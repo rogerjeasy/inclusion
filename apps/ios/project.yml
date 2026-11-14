@@ -1,0 +1,25 @@
+# Generate the Xcode project with: xcodegen generate   (the .xcodeproj is git-ignored)
+name: Inclusion
+options:
+  bundleIdPrefix: app.inclusion
+  deploymentTarget:
+    iOS: '26.0'
+packages:
+  InclusionDomain: { path: InclusionDomain }
+  InclusionRecords: { path: InclusionRecords }
+  InclusionInfra: { path: InclusionInfra }
+targets:
+  Inclusion:
+    type: application
+    platform: iOS
+    sources: [App/Sources]
+    dependencies:
+      - package: InclusionDomain
+      - package: InclusionRecords
+      - package: InclusionInfra
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.inclusion
+        SWIFT_VERSION: '6.0'
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
