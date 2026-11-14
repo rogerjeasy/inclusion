@@ -2,13 +2,16 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023"],
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "target": "ES2022",
-    "outDir": "lib",
-    "rootDir": "src",
     "types": ["node"],
-    "sourceMap": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    // Workspace packages are bundled by esbuild (see package.json "build"), never installed: Cloud
+    // Build runs npm, which cannot resolve pnpm's workspace: protocol.
+    "paths": {
+      "@inclusion/trials": ["../packages/trials/src/index.ts"],
+      "@inclusion/schema": ["../packages/schema/src/index.ts"],
+      "@inclusion/schema/*": ["../packages/schema/*"]
+    }
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

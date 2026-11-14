@@ -6,3 +6,4 @@ build
 *.xcodeproj
 pnpm-lock.yaml
 packages/schema/generated
+functions/lib
