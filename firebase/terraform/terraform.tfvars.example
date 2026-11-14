@@ -1,0 +1,4 @@
+# cp terraform.tfvars.example terraform.tfvars   (git-ignored)
+billing_account_id = ""   # e.g. 0XXXXX-XXXXXX-XXXXXX from: gcloud billing accounts list
+budget_amount      = 5
+enable_ttl         = false
