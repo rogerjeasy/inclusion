@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>
   <linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1">
-    <stop offset="0" stop-color="#1A0B3A"/><stop offset="1" stop-color="#4A1670"/>
+    <stop offset="0" stop-color="#0B2B25"/><stop offset="1" stop-color="#1F5F4F"/>
   </linearGradient>
   <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FBE3FF"/><stop offset="1" stop-color="#C6A8FF"/>
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFE4BC"/><stop offset="1" stop-color="#F2A65A"/>
   </linearGradient>
   <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#F3D9FF" stop-opacity=".75"/><stop offset="1" stop-color="#F3D9FF" stop-opacity="0"/>
+    <stop offset="0" stop-color="#FFD9A6" stop-opacity=".75"/><stop offset="1" stop-color="#FFD9A6" stop-opacity="0"/>
   </linearGradient>
   <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#2B0F52"/><stop offset="1" stop-color="#4D1F86"/>
+    <stop offset="0" stop-color="#0F3A31"/><stop offset="1" stop-color="#2A7461"/>
   </linearGradient>
   <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/>
@@ -19,11 +19,11 @@
   </linearGradient>
   <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter>
 </defs><rect width="100" height="100" fill="url(#bg)"/><g transform="translate(50.0 50.0) scale(0.8) translate(-50 -50)">
-  <path d="M33 80 V37 A17 17 0 0 1 67 37 V80 Z" fill="#E7B8FF" opacity=".55" filter="url(#soft)"/>
+  <path d="M33 80 V37 A17 17 0 0 1 67 37 V80 Z" fill="#FFC98A" opacity=".55" filter="url(#soft)"/>
   <path d="M34 80 H66 L90 100 H10 Z" fill="url(#floor)"/>
   <path d="M34 80 V37 A16 16 0 0 1 66 37 V80 Z" fill="url(#door)"/>
   <path d="M34 80 L34 37 Q34 27 43 22.6 L43 76 Z" fill="url(#leaf)"/>
-  <path d="M51.5 80 L59 80 L68 100 L46 100 Z" fill="#1A0833" opacity=".35"/>
-  <circle cx="55.2" cy="55.5" r="4.3" fill="#1A0833"/>
-  <path d="M49.6 80 C49.6 68 51.6 61.6 55.2 61.6 C58.8 61.6 60.8 68 60.8 80 Z" fill="#1A0833"/></g>
+  <path d="M51.5 80 L59 80 L68 100 L46 100 Z" fill="#0A221D" opacity=".35"/>
+  <circle cx="55.2" cy="55.5" r="4.3" fill="#0A221D"/>
+  <path d="M49.6 80 C49.6 68 51.6 61.6 55.2 61.6 C58.8 61.6 60.8 68 60.8 80 Z" fill="#0A221D"/></g>
 </svg>

@@ -14,14 +14,17 @@ Edit the shapes or colours in that script, never the generated files, then re-ru
 
 ## Palette
 
-| Name        | Hex       | Use                                  |
-| ----------- | --------- | ------------------------------------ |
-| Night plum  | `#1A0B3A` | Ground (top-left), web `theme_color` |
-| Dusk plum   | `#4A1670` | Ground (bottom-right)                |
-| Petal light | `#FBE3FF` | Light through the door               |
-| Lilac       | `#C6A8FF` | Light at the floor                   |
-| Halo        | `#E7B8FF` | Glow around the door                 |
-| Figure      | `#1A0833` | The person and their shadow          |
+| Name         | Hex       | Use                                  |
+| ------------ | --------- | ------------------------------------ |
+| Night spruce | `#0B2B25` | Ground (top-left), web `theme_color` |
+| Deep spruce  | `#1F5F4F` | Ground (bottom-right)                |
+| Dawn light   | `#FFE4BC` | Light through the door               |
+| Amber        | `#F2A65A` | Light at the floor                   |
+| Halo         | `#FFC98A` | Glow around the door                 |
+| Figure       | `#0A221D` | The person and their shadow          |
+
+The web app uses the same palette as design tokens in `apps/web/src/ui/styles/global.css`
+("Threshold at dawn": deep spruce, dawn light, warm paper).
 
 ## Which file to use
 

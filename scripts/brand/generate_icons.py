@@ -29,25 +29,25 @@ ANDROID_RES = ROOT / "apps/android/app/src/main/res"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 # --------------------------------------------------------------------------- palette
-NIGHT_PLUM = "#1A0B3A"  # ground, top-left
-DUSK_PLUM = "#4A1670"  # ground, bottom-right
-PETAL_LIGHT = "#FBE3FF"  # light through the door
-LILAC = "#C6A8FF"  # light at the floor
-HALO = "#E7B8FF"  # glow around the door
-LEAF_DARK = "#2B0F52"
-LEAF_LIGHT = "#4D1F86"
-FIGURE = "#1A0833"
+NIGHT_SPRUCE = "#0B2B25"  # ground, top-left
+DEEP_SPRUCE = "#1F5F4F"  # ground, bottom-right
+DAWN_LIGHT = "#FFE4BC"  # light through the door
+AMBER = "#F2A65A"  # light at the floor
+HALO = "#FFC98A"  # glow around the door
+LEAF_DARK = "#0F3A31"
+LEAF_LIGHT = "#2A7461"
+FIGURE = "#0A221D"
 
 # --------------------------------------------------------------------------- geometry (100-unit grid)
 DEFS = f"""
   <linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1">
-    <stop offset="0" stop-color="{NIGHT_PLUM}"/><stop offset="1" stop-color="{DUSK_PLUM}"/>
+    <stop offset="0" stop-color="{NIGHT_SPRUCE}"/><stop offset="1" stop-color="{DEEP_SPRUCE}"/>
   </linearGradient>
   <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="{PETAL_LIGHT}"/><stop offset="1" stop-color="{LILAC}"/>
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="{DAWN_LIGHT}"/><stop offset="1" stop-color="{AMBER}"/>
   </linearGradient>
   <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#F3D9FF" stop-opacity=".75"/><stop offset="1" stop-color="#F3D9FF" stop-opacity="0"/>
+    <stop offset="0" stop-color="#FFD9A6" stop-opacity=".75"/><stop offset="1" stop-color="#FFD9A6" stop-opacity="0"/>
   </linearGradient>
   <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="{LEAF_DARK}"/><stop offset="1" stop-color="{LEAF_LIGHT}"/>
@@ -194,15 +194,15 @@ def render(source: str, size: int, out: Path, opaque: bool = False) -> Path:
 def banner(width: int, height: int, out: Path, icon_px: int, title_px: int, tag_px: int) -> None:
     icon = (BRAND / "svg" / "inclusion-icon-rounded.svg").as_uri()
     html = f"""<!doctype html><html><head>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@500&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible+Next:wght@500&display=block">
 <style>
 html,body{{margin:0;width:{width}px;height:{height}px;overflow:hidden}}
 body{{display:flex;align-items:center;justify-content:center;gap:{int(icon_px * 0.28)}px;
-  background:radial-gradient(60% 90% at 30% 50%, rgba(231,184,255,.28), transparent 70%),
-  linear-gradient(135deg,{NIGHT_PLUM},{DUSK_PLUM});color:#FFFFFF}}
-img{{width:{icon_px}px;height:{icon_px}px;filter:drop-shadow(0 {icon_px // 12}px {icon_px // 6}px rgba(10,0,30,.55))}}
-h1{{margin:0;font:700 {title_px}px/1 Unbounded,'Avenir Next',sans-serif;letter-spacing:-.03em}}
-p{{margin:{int(tag_px * 0.7)}px 0 0;font:500 {tag_px}px/1.35 Manrope,'Helvetica Neue',sans-serif;color:{PETAL_LIGHT};max-width:{int(width * 0.48)}px}}
+  background:radial-gradient(60% 90% at 30% 50%, rgba(242,166,90,.16), transparent 70%),
+  linear-gradient(135deg,{NIGHT_SPRUCE},{DEEP_SPRUCE});color:#FFFFFF}}
+img{{width:{icon_px}px;height:{icon_px}px;filter:drop-shadow(0 {icon_px // 12}px {icon_px // 6}px rgba(0,20,15,.55))}}
+h1{{margin:0;font:700 {title_px}px/1 Fraunces,Georgia,serif;letter-spacing:-.03em}}
+p{{margin:{int(tag_px * 0.7)}px 0 0;font:500 {tag_px}px/1.35 'Atkinson Hyperlegible Next','Helvetica Neue',sans-serif;color:{DAWN_LIGHT};max-width:{int(width * 0.48)}px}}
 </style></head><body><img src="{icon}"><div><h1>Inclusion</h1>
 <p>The cloud reads the trials.<br>Your phone reads you.</p></div></body></html>"""
     chrome_screenshot(html, width, height, out)

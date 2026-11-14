@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" color="#FFFFFF"><defs>
   <linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1">
-    <stop offset="0" stop-color="#1A0B3A"/><stop offset="1" stop-color="#4A1670"/>
+    <stop offset="0" stop-color="#0B2B25"/><stop offset="1" stop-color="#1F5F4F"/>
   </linearGradient>
   <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FBE3FF"/><stop offset="1" stop-color="#C6A8FF"/>
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFE4BC"/><stop offset="1" stop-color="#F2A65A"/>
   </linearGradient>
   <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#F3D9FF" stop-opacity=".75"/><stop offset="1" stop-color="#F3D9FF" stop-opacity="0"/>
+    <stop offset="0" stop-color="#FFD9A6" stop-opacity=".75"/><stop offset="1" stop-color="#FFD9A6" stop-opacity="0"/>
   </linearGradient>
   <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#2B0F52"/><stop offset="1" stop-color="#4D1F86"/>
+    <stop offset="0" stop-color="#0F3A31"/><stop offset="1" stop-color="#2A7461"/>
   </linearGradient>
   <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/>
