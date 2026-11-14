@@ -83,6 +83,15 @@ resource "google_service_account_iam_member" "deployer_act_as_build" {
   member             = "serviceAccount:${google_service_account.deployer.email}"
 }
 
+# The Firebase CLI checks actAs on the App Engine default account before any functions deploy,
+# though nothing runs as it. Same rule: only while that account has no Editor role.
+resource "google_service_account_iam_member" "deployer_act_as_appengine" {
+  count              = var.strip_default_compute_editor ? 1 : 0
+  service_account_id = "projects/${var.project_id}/serviceAccounts/${local.appengine_sa}"
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.deployer.email}"
+}
+
 output "github_workload_identity_provider" {
   value = google_iam_workload_identity_pool_provider.github.name
 }

@@ -107,3 +107,17 @@ resource "google_project_iam_member_remove" "compute_editor" {
   role    = "roles/editor"
   member  = "serviceAccount:${local.compute_sa}"
 }
+
+# ---- App Engine default service account: unused, no roles ----
+# Nothing runs as it (functions use functions-runtime), but the Firebase CLI refuses to deploy
+# functions unless the deployer can act as it. Removing its Editor role makes that grant harmless.
+locals {
+  appengine_sa = "${var.project_id}@appspot.gserviceaccount.com"
+}
+
+resource "google_project_iam_member_remove" "appengine_editor" {
+  count   = var.strip_default_compute_editor ? 1 : 0
+  project = var.project_id
+  role    = "roles/editor"
+  member  = "serviceAccount:${local.appengine_sa}"
+}
