@@ -1,0 +1,10 @@
+# Keeps the SHA-pinned GitHub Actions current (deploy.yml pins by commit, not by tag).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
