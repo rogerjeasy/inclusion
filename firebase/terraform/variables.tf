@@ -81,3 +81,9 @@ variable "sms_allowed_regions" {
   type        = list(string)
   default     = ["US", "CH"]
 }
+
+variable "github_repository" {
+  description = "owner/name of the GitHub repository whose main branch may deploy (Workload Identity Federation)."
+  type        = string
+  default     = "rogerjeasy/inclusion"
+}

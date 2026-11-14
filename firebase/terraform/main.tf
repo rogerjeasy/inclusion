@@ -25,6 +25,10 @@ locals {
     "cloudscheduler.googleapis.com",
     "eventarc.googleapis.com",
     "pubsub.googleapis.com",
+    # Keyless deploys from GitHub Actions (cicd.tf).
+    "iam.googleapis.com",
+    "iamcredentials.googleapis.com",
+    "sts.googleapis.com",
   ]
   billing_managed = var.billing_account_id != ""
 }

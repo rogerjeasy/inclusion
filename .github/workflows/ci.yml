@@ -24,6 +24,20 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  # Security rules and the bundle build against the Firestore emulator (needs Java 21).
+  firebase:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:rules
+      - run: pnpm test:bundle
+
   android:
     runs-on: ubuntu-latest
     steps:

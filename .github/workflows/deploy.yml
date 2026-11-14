@@ -1,0 +1,102 @@
+# Continuous deployment (architecture §18.3): after `ci` passes on main, build and deploy both
+# Hosting sites and Cloud Functions to the Firebase project. Keyless: GitHub's OIDC token is
+# exchanged for the github-deployer service account through Workload Identity Federation
+# (firebase/terraform/cicd.tf). Infrastructure (rules, Remote Config, IAM) is not deployed here;
+# it stays a reviewed `terraform apply`.
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  # Redeploy main by hand (for example after a manual Terraform change).
+  workflow_dispatch:
+
+# One deploy at a time; a newer commit waits for the running deploy instead of cancelling it
+# halfway through a functions rollout.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for Workload Identity Federation
+
+jobs:
+  deploy:
+    # Only a green CI run on a push to main (never a PR, never a failed run).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://inclusion-2fd28-app.web.app
+    env:
+      FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT_ID }}
+      # Public web config (not secrets; it ships in every page). The App Check debug token is
+      # never set here, so production bundles cannot contain it.
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The exact commit CI tested, not whatever main points to now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Configuration is present
+        run: |
+          missing=0
+          for v in FIREBASE_PROJECT VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_STORAGE_BUCKET \
+                   VITE_FIREBASE_MESSAGING_SENDER_ID VITE_FIREBASE_APP_ID VITE_RECAPTCHA_ENTERPRISE_SITE_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Repository variable for $v is not set (scripts/setup-deploy.sh)"; missing=1; fi
+          done
+          exit $missing
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+
+      # Functions are built by firebase.json's predeploy hook during the deploy itself.
+      - name: Build web app and console
+        run: |
+          pnpm --filter @inclusion/web build
+          pnpm --filter @inclusion/console build
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Deploy Hosting (app, console) and Cloud Functions
+        # --force: functions removed from the code are deleted instead of blocking a
+        # non-interactive deploy. Unchanged functions are skipped by the CLI.
+        run: >-
+          pnpm exec firebase deploy
+          --only hosting:app,hosting:console,functions
+          --project "$FIREBASE_PROJECT"
+          --non-interactive --force
+          --message "${{ github.event.workflow_run.head_sha || github.sha }}"
+
+      - name: Smoke test the live sites
+        run: |
+          set -eu
+          app="https://${FIREBASE_PROJECT}-app.web.app"
+          console="https://${FIREBASE_PROJECT}-console.web.app"
+          for url in "$app/" "$app/dashboard" "$console/"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+            echo "$url -> $code"; [ "$code" = 200 ]
+          done
+          # /bundles/** must reach serveBundle (a 404 from it carries a 60-second cache), never the SPA.
+          headers=$(curl -s -D - -o /dev/null "$app/bundles/oncology-us.json")
+          echo "$headers" | head -1
+          echo "$headers" | grep -qiE '^HTTP/[0-9.]+ (200|404)'
+          echo "$headers" | grep -qiE '^cache-control: public, max-age=(60|300)'

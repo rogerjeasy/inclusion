@@ -27,7 +27,8 @@ APIs, GCP project + billing link (Blaze) + budget alert, Firebase project, web/A
 Firestore security rules (from `../firestore.rules`), Hosting sites, reCAPTCHA Enterprise key, App Check, IAM for the
 Admin SDK service account, the `briefs.expireAt` TTL, the App Check debug token, the state bucket, Firebase AI Logic
 (Gemini Developer API config + its key, telemetry off), App Check enforcement on AI Logic (`firebaseml.googleapis.com`),
-the Gemini tooling key, and Remote Config (published from `../remoteconfig.template.json`).
+the Gemini tooling key, Remote Config (published from `../remoteconfig.template.json`), the trial pipeline's
+functions APIs, image cleanup and bundle bucket (`functions.tf`), and keyless GitHub deploys (`cicd.tf`).
 
 Pre-existing resources were adopted with one-time `import` blocks, removed after the import (they live in state now).
 
@@ -37,6 +38,17 @@ Remote, in `gs://inclusion-2fd28-tfstate/terraform/state` (versioned, private, k
 `google_storage_bucket.tfstate`, `prevent_destroy`). No local state file. Changes always go through
 `terraform plan -out=tfplan` then `terraform apply tfplan`.
 
-## Not infrastructure (still the Firebase CLI)
+## Not infrastructure: continuous deployment
 
-Deploying app content: Hosting files and Cloud Functions code.
+App content (both Hosting sites and Cloud Functions code) is deployed by GitHub Actions, not by hand:
+`.github/workflows/deploy.yml` runs after `ci` passes on `main`. It authenticates keylessly through
+Workload Identity Federation as `github-deployer` (`cicd.tf`): only `refs/heads/main` of
+`var.github_repository` can use it, and it can deploy Hosting and Functions but not change rules,
+Remote Config or IAM. Those stay a reviewed `terraform apply` from a person.
+
+One-time setup, after `terraform apply` has created the pool and the deployer:
+
+```sh
+bash scripts/setup-deploy.sh     # stores the provider, deployer and public web config as repo variables
+gh workflow run deploy           # optional: deploy main now instead of waiting for the next push
+```

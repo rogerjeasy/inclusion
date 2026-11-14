@@ -64,6 +64,13 @@ Publishing requires a clean, pushed `main` and a new `versionName`.
 The key's SHA-1 and SHA-256 are registered through `android_sha1_hashes` / `android_sha256_hashes` in
 `firebase/terraform/terraform.tfvars`, which Google sign-in needs. The same key becomes the Play upload key later.
 
+## Deployment
+
+Every push to `main` that passes `ci` is deployed by `.github/workflows/deploy.yml`: the web app, the
+compiler console and Cloud Functions, keyless through Workload Identity Federation. Infrastructure
+changes (security rules, Remote Config, IAM) are applied with Terraform (`firebase/terraform`). Setup
+and details: `firebase/terraform/README.md`.
+
 ## Project rules
 
 Every change follows [AGENTS.md](AGENTS.md): privacy and security, authentication and per-user isolation,
