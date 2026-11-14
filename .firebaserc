@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "inclusion-2fd28",
+    "dev": "inclusion-2fd28"
+  },
+  "targets": {
+    "inclusion-2fd28": {
+      "hosting": {
+        "app": ["inclusion-2fd28-app"],
+        "console": ["inclusion-2fd28-console"]
+      }
+    }
+  }
+}
