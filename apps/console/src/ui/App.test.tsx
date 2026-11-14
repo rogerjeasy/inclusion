@@ -41,6 +41,8 @@ function compilerDeps(over: Partial<CompilerPageDeps> = {}): CompilerPageDeps {
       concurrency: 5,
     }),
     runIngest: async () => ({ enqueued: 4 }),
+    revalidate: async () => ({ PUBLISH: 7, REVIEW: 2, STALE: 1 }),
+    buildBundle: async () => ({ version: 3, trials: 7, gzipBytes: 204_800 }),
     compile: async () => undefined,
     ...over,
   };
@@ -105,5 +107,18 @@ describe('App', () => {
     render(<App deps={{ auth, compiler: () => compilerDeps() }} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Run ingestion now' }));
     expect(await screen.findByText('Ingestion finished: 4 trials queued.')).toBeInTheDocument();
+  });
+
+  it('re-runs the gates and builds the bundle on request', async () => {
+    const { auth } = fakeAuth(staff(true));
+    render(<App deps={{ auth, compiler: () => compilerDeps() }} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Re-run the gates' }));
+    expect(
+      await screen.findByText('Gates finished: 7 published, 2 need review, 1 out of date.'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Build the trial bundle' }));
+    expect(
+      await screen.findByText('Bundle v3 is live: 7 trials, 200 KB to download.'),
+    ).toBeInTheDocument();
   });
 });

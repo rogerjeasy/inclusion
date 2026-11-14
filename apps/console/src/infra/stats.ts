@@ -55,13 +55,24 @@ export async function loadStats(db: Firestore): Promise<PipelineStats> {
   };
 }
 
-export async function runIngestNow(
-  app: FirebaseApp,
-): Promise<{ enqueued: number; complete: boolean }> {
-  const call = httpsCallable<void, { enqueued: number; complete: boolean }>(
-    getFunctions(app),
-    'runIngestNow',
-    { timeout: 1_800_000 },
-  );
-  return (await call()).data;
+function callable<T>(app: FirebaseApp, name: string, timeoutMs: number): () => Promise<T> {
+  const call = httpsCallable<void, T>(getFunctions(app), name, { timeout: timeoutMs });
+  return async () => (await call()).data;
 }
+
+export const runIngestNow = (app: FirebaseApp) =>
+  callable<{ enqueued: number; complete: boolean }>(app, 'runIngestNow', 1_800_000)();
+
+export const revalidateNow = (app: FirebaseApp) =>
+  callable<{ PUBLISH: number; REVIEW: number; STALE: number }>(
+    app,
+    'revalidateCandidates',
+    1_800_000,
+  )();
+
+export const buildBundleNow = (app: FirebaseApp) =>
+  callable<{ version: number; trials: number; gzipBytes: number }>(
+    app,
+    'buildBundleNow',
+    900_000,
+  )();

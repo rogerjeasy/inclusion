@@ -9,7 +9,7 @@ import { consoleAuth } from './infra/auth';
 import { aiLogicCompiler } from './infra/model';
 import { firestoreQueue, firestoreRegistry } from './infra/queue';
 import { loadSettings } from './infra/settings';
-import { loadStats, runIngestNow } from './infra/stats';
+import { buildBundleNow, loadStats, revalidateNow, runIngestNow } from './infra/stats';
 import { App, type AppDeps } from './ui/App';
 import './ui/styles.css';
 
@@ -22,6 +22,8 @@ const deps: AppDeps = {
     loadStats: () => loadStats(db),
     loadSettings: () => loadSettings(app),
     runIngest: () => runIngestNow(app),
+    revalidate: () => revalidateNow(app),
+    buildBundle: () => buildBundleNow(app),
     compile: (settings, signal, onOutcome) =>
       runCompiler(
         {

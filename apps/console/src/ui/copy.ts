@@ -25,6 +25,17 @@ export const copy = {
     done: (enqueued: number) => `Ingestion finished: ${enqueued} trials queued.`,
     failed: 'Ingestion failed. Check the function logs, then try again.',
   },
+  actions: {
+    revalidate: 'Re-run the gates',
+    revalidating: 'Running the gates on every compiled trial…',
+    revalidated: (published: number, review: number, stale: number) =>
+      `Gates finished: ${published} published, ${review} need review, ${stale} out of date.`,
+    build: 'Build the trial bundle',
+    building: 'Building the bundle…',
+    built: (version: number, trials: number, kb: number) =>
+      `Bundle v${version} is live: ${trials} trials, ${kb.toLocaleString()} KB to download.`,
+    failed: 'That did not finish. Check the function logs, then try again.',
+  },
   compiler: {
     heading: 'Compiler',
     settings: (model: string, version: string, rpm: number, concurrency: number) =>
