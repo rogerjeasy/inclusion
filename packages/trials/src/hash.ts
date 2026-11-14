@@ -40,3 +40,18 @@ export async function sourceHash(s: RegistryStudy): Promise<string> {
 export async function recordHash(s: RegistryStudy): Promise<string> {
   return `sha256:${await sha256Hex(canonicalJson(s))}`;
 }
+
+/** The normalized form of a soft question: identical questions in different trials share a qhash. */
+export function normalizeQuestion(q: string): string {
+  return q
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[\s\u200b]+/g, ' ')
+    .trim()
+    .replace(/[.?!]+$/, '');
+}
+
+/** `qhash` (architecture §10.4): the judge answers each distinct question once per screening. */
+export async function questionHash(q: string): Promise<string> {
+  return `sha256:${await sha256Hex(normalizeQuestion(q))}`;
+}
