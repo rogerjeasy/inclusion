@@ -24,8 +24,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+      # The runner ships the Android SDK (ANDROID_HOME). setup-android@v3 breaks on cmdline-tools 16
+      # ("Failed to find package 'tools'"), so use the preinstalled sdkmanager directly.
+      - name: Install Android SDK platform 37
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
       - working-directory: apps/android
         run: ./gradlew :domain:test :app:assembleDebug
 
