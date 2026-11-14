@@ -11,7 +11,15 @@ import {
   type MessageKey,
   type SignInProvider,
 } from '../../application';
-import { Alert, AppShell, Button, ButtonLink, ProviderButtons, TextField } from '../components';
+import {
+  Alert,
+  AuthLayout,
+  Button,
+  ButtonLink,
+  Icon,
+  ProviderButtons,
+  TextField,
+} from '../components';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import { useGoToDashboard } from '../hooks/useGoToDashboard';
 import { PATHS } from '../routing/paths';
@@ -92,55 +100,59 @@ export function AuthPage({ mode }: { mode: Mode }) {
     );
 
   return (
-    <AppShell>
-      <section className="card card--narrow stack" aria-labelledby="auth-title">
-        <h1 id="auth-title" className="title-lg">
+    <AuthLayout labelledBy="auth-title">
+      <header className="stack stack--sm">
+        <span className="eyebrow">{t('app.name')}</span>
+        <h1 id="auth-title" className="title-xl">
           {t(copy.title)}
         </h1>
-        {error && <Alert tone="error">{error}</Alert>}
-        {notice && <Alert>{t(notice)}</Alert>}
-        <div className="stack stack--sm">
-          <ProviderButtons busy={busy} onSelect={withProvider} />
-          <ButtonLink to={PATHS.phoneSignIn} variant="secondary" block>
-            {t('auth.phone')}
-          </ButtonLink>
-        </div>
-        <div className="divider">{t('auth.orEmail')}</div>
-        <form className="stack" onSubmit={submit} noValidate>
-          <TextField
-            label={t('auth.email')}
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={show(fieldErrors.email)}
-          />
-          <TextField
-            label={t('auth.password')}
-            type="password"
-            autoComplete={mode === 'create' ? 'new-password' : 'current-password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={show(fieldErrors.password)}
-          />
-          <Button type="submit" block busy={busy}>
-            {t(copy.submit)}
+      </header>
+      {error && <Alert tone="error">{error}</Alert>}
+      {notice && <Alert>{t(notice)}</Alert>}
+      <div className="stack stack--sm">
+        <ProviderButtons busy={busy} onSelect={withProvider} />
+        <ButtonLink to={PATHS.phoneSignIn} variant="secondary" block>
+          <Icon name="device" />
+          {t('auth.phone')}
+        </ButtonLink>
+      </div>
+      <div className="divider">{t('auth.orEmail')}</div>
+      <form className="stack" onSubmit={submit} noValidate>
+        <TextField
+          label={t('auth.email')}
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={show(fieldErrors.email)}
+        />
+        <TextField
+          label={t('auth.password')}
+          type="password"
+          autoComplete={mode === 'create' ? 'new-password' : 'current-password'}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={show(fieldErrors.password)}
+        />
+        <Button type="submit" block busy={busy}>
+          {t(copy.submit)}
+          <Icon name="arrow-right" className="icon--end" />
+        </Button>
+      </form>
+      <div className="cluster cluster--between">
+        <Button variant="ghost" onClick={sendSignInLink} disabled={busy}>
+          <Icon name="mail" />
+          {t('auth.emailLink')}
+        </Button>
+        {mode === 'sign-in' && (
+          <Button variant="ghost" onClick={resetPassword} disabled={busy}>
+            {t('auth.forgotPassword')}
           </Button>
-        </form>
-        <div className="cluster cluster--between">
-          <Button variant="ghost" onClick={sendSignInLink} disabled={busy}>
-            {t('auth.emailLink')}
-          </Button>
-          {mode === 'sign-in' && (
-            <Button variant="ghost" onClick={resetPassword} disabled={busy}>
-              {t('auth.forgotPassword')}
-            </Button>
-          )}
-        </div>
-        <p className="muted">
-          {t(copy.switchText)} <Link to={copy.switchTo}>{t(copy.switchLink)}</Link>
-        </p>
-      </section>
-    </AppShell>
+        )}
+      </div>
+      <p className="muted">
+        {t(copy.switchText)} <Link to={copy.switchTo}>{t(copy.switchLink)}</Link>
+      </p>
+    </AuthLayout>
   );
 }

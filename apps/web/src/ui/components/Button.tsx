@@ -1,16 +1,22 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost';
 
 interface Look {
   variant?: ButtonVariant | undefined;
   block?: boolean | undefined;
+  size?: 'md' | 'lg' | undefined;
 }
 
 /** Shared by Button and ButtonLink, so both always look the same. */
-export const buttonClass = ({ variant = 'primary', block = false }: Look, extra = ''): string =>
-  ['btn', `btn--${variant}`, block && 'btn--block', extra].filter(Boolean).join(' ');
+export const buttonClass = (
+  { variant = 'primary', block = false, size = 'md' }: Look,
+  extra = '',
+): string =>
+  ['btn', `btn--${variant}`, block && 'btn--block', size === 'lg' && 'btn--lg', extra]
+    .filter(Boolean)
+    .join(' ');
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Look {
   busy?: boolean;
@@ -19,6 +25,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Look {
 export function Button({
   variant,
   block,
+  size,
   busy = false,
   className,
   disabled,
@@ -29,13 +36,13 @@ export function Button({
     <button
       {...rest}
       type={type}
-      className={buttonClass({ variant, block }, className)}
+      className={buttonClass({ variant, block, size }, className)}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
     />
   );
 }
 
-export function ButtonLink({ variant, block, className, ...rest }: LinkProps & Look) {
-  return <Link {...rest} className={buttonClass({ variant, block }, className)} />;
+export function ButtonLink({ variant, block, size, className, ...rest }: LinkProps & Look) {
+  return <Link {...rest} className={buttonClass({ variant, block, size }, className)} />;
 }

@@ -1,0 +1,92 @@
+// Small illustrations for the feature tiles. Decorative; the tile's text carries the meaning.
+import { usePreferences, useShowcase, type Showcase } from '../../../application';
+import { Icon } from '../../components';
+import { formatDate, pluralOf } from '../../lib/format';
+
+const readyData = (state: ReturnType<typeof useShowcase>): Showcase | null =>
+  state.status === 'ready' ? state.data : null;
+
+export function EvidenceVisual() {
+  const { t } = usePreferences();
+  const criterion = readyData(useShowcase())?.screening.criteria[1];
+  return (
+    <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+      <p className="evidence-quote">
+        <Icon name="quote" className="text-accent-text" />
+        <mark>{t('landing.features.evidenceQuote')}</mark>
+      </p>
+      <Icon name="arrow-right" className="hidden shrink-0 text-muted sm:block" />
+      {criterion && (
+        <span className="match-pill match-pill--possible">
+          <Icon name="circle-check" />
+          {criterion.text}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function FactVisual() {
+  const { t, language } = usePreferences();
+  const trials = readyData(useShowcase())?.trials ?? [];
+  const count = trials.filter((trial) => trial.status === 'unknown').length;
+  const settles = t(
+    pluralOf(language, count) === 'one'
+      ? 'landing.features.factCountOne'
+      : 'landing.features.factCountOther',
+    { count },
+  );
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <span className="text-sm font-bold">{t('landing.features.factItem')}</span>
+      <span className="fact-bar" />
+      <span className="text-xs text-muted">{settles}</span>
+    </div>
+  );
+}
+
+export function CalendarVisual() {
+  const { t, language } = usePreferences();
+  const later = readyData(useShowcase())?.trials.find((trial) => trial.opensOn);
+  if (!later?.opensOn) return null;
+  return (
+    <div className="calendar-chip">
+      <span className="calendar-chip__month">
+        {formatDate(language, later.opensOn, { month: 'short' })}
+      </span>
+      <span className="calendar-chip__day">
+        {formatDate(language, later.opensOn, { day: 'numeric' })}
+      </span>
+      <span className="text-xs text-muted">{t('landing.features.calendarOpens')}</span>
+    </div>
+  );
+}
+
+export function BriefVisual() {
+  const { t } = usePreferences();
+  return (
+    <div className="flex w-full items-center justify-center gap-3 text-xs font-bold">
+      <span className="brief-node">
+        <Icon name="device" />
+        {t('landing.features.briefDevice')}
+      </span>
+      <span className="brief-link" />
+      <span className="brief-node">
+        <Icon name="stethoscope" />
+        {t('landing.features.briefDoctor')}
+      </span>
+    </div>
+  );
+}
+
+export function WatchVisual() {
+  const { t } = usePreferences();
+  return (
+    <div className="flex items-center gap-3">
+      <span className="watch-ping">
+        <Icon name="door" />
+      </span>
+      <span className="text-sm font-bold">{t('landing.features.watchNote')}</span>
+    </div>
+  );
+}

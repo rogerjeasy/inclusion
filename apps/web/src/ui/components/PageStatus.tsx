@@ -6,9 +6,12 @@ export function PageStatus({ message = 'app.loading' }: { message?: Message }) {
   const t = useT();
   return (
     <AppShell>
-      <p className="muted" role="status">
-        {t(message)}
-      </p>
+      <div className="page-status">
+        <div className="page-status__door" aria-hidden="true" />
+        <p className="muted" role="status">
+          {t(message)}
+        </p>
+      </div>
     </AppShell>
   );
 }

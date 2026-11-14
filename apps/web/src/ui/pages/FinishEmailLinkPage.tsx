@@ -8,7 +8,7 @@ import {
   validateEmail,
   type Message,
 } from '../../application';
-import { Alert, AppShell, Button, PageStatus, TextField } from '../components';
+import { Alert, AuthLayout, Button, Icon, PageStatus, TextField } from '../components';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import { useGoToDashboard } from '../hooks/useGoToDashboard';
 import { PATHS } from '../routing/paths';
@@ -58,50 +58,53 @@ export function FinishEmailLinkPage() {
   const needsEmail = mayProceed && !remembered;
 
   return (
-    <AppShell>
-      <section className="card card--narrow stack" aria-labelledby="link-title">
-        <h1 id="link-title" className="title-lg">
+    <AuthLayout labelledBy="link-title">
+      <header className="stack stack--sm">
+        <span className="icon-tile">
+          <Icon name="link" className="icon--lg" />
+        </span>
+        <h1 id="link-title" className="title-xl">
           {t('emailLink.title')}
         </h1>
-        {!isLink && <Alert tone="error">{t('emailLink.invalid')}</Alert>}
-        {error && <Alert tone="error">{error}</Alert>}
-        {askToReplace && (
-          <div className="stack">
-            <p>
-              {session.status === 'demo' ? t('emailLink.activeDemo') : t('emailLink.activeAccount')}
-            </p>
-            <div className="cluster">
-              <Button onClick={() => setConfirmed(true)}>{t('emailLink.continue')}</Button>
-              <Button
-                variant="secondary"
-                onClick={() => navigate(PATHS.dashboard, { replace: true })}
-              >
-                {t('emailLink.stay')}
-              </Button>
-            </div>
-          </div>
-        )}
-        {mayProceed && remembered && !error && <p className="muted">{t('emailLink.signingIn')}</p>}
-        {needsEmail && (
-          <form className="stack" onSubmit={submit} noValidate>
-            <p className="muted">{t('emailLink.otherDevice')}</p>
-            <TextField
-              label={t('auth.email')}
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={fieldError && t(fieldError)}
-            />
-            <Button type="submit" block busy={busy}>
-              {t('emailLink.submit')}
+      </header>
+      {!isLink && <Alert tone="error">{t('emailLink.invalid')}</Alert>}
+      {error && <Alert tone="error">{error}</Alert>}
+      {askToReplace && (
+        <div className="stack">
+          <p>
+            {session.status === 'demo' ? t('emailLink.activeDemo') : t('emailLink.activeAccount')}
+          </p>
+          <div className="cluster">
+            <Button onClick={() => setConfirmed(true)}>{t('emailLink.continue')}</Button>
+            <Button
+              variant="secondary"
+              onClick={() => navigate(PATHS.dashboard, { replace: true })}
+            >
+              {t('emailLink.stay')}
             </Button>
-          </form>
-        )}
-        <p className="muted">
-          <Link to={PATHS.signIn}>{t('emailLink.back')}</Link>
-        </p>
-      </section>
-    </AppShell>
+          </div>
+        </div>
+      )}
+      {mayProceed && remembered && !error && <p className="muted">{t('emailLink.signingIn')}</p>}
+      {needsEmail && (
+        <form className="stack" onSubmit={submit} noValidate>
+          <p className="muted">{t('emailLink.otherDevice')}</p>
+          <TextField
+            label={t('auth.email')}
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={fieldError && t(fieldError)}
+          />
+          <Button type="submit" block busy={busy}>
+            {t('emailLink.submit')}
+          </Button>
+        </form>
+      )}
+      <p className="muted">
+        <Link to={PATHS.signIn}>{t('emailLink.back')}</Link>
+      </p>
+    </AuthLayout>
   );
 }

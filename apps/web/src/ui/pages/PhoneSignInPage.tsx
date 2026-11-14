@@ -9,7 +9,7 @@ import {
   type Message,
   type PhoneVerification,
 } from '../../application';
-import { Alert, AppShell, Button, TextField } from '../components';
+import { Alert, AuthLayout, Button, Icon, TextField } from '../components';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import { useGoToDashboard } from '../hooks/useGoToDashboard';
 import { PATHS } from '../routing/paths';
@@ -53,54 +53,58 @@ export function PhoneSignInPage() {
   };
 
   return (
-    <AppShell>
-      <section className="card card--narrow stack" aria-labelledby="phone-title">
-        <h1 id="phone-title" className="title-lg">
+    <AuthLayout labelledBy="phone-title">
+      <header className="stack stack--sm">
+        <span className="icon-tile">
+          <Icon name="device" className="icon--lg" />
+        </span>
+        <h1 id="phone-title" className="title-xl">
           {t('phone.title')}
         </h1>
-        {error && <Alert tone="error">{error}</Alert>}
-        {verification ? (
-          <form className="stack" onSubmit={confirm} noValidate>
-            <Alert>{t('phone.codeSent', { phone: normalizePhone(phone) })}</Alert>
-            <TextField
-              label={t('phone.code')}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              error={fieldError && t(fieldError)}
-            />
-            <Button type="submit" block busy={busy}>
-              {t('phone.confirm')}
-            </Button>
-            <Button variant="ghost" onClick={changeNumber} disabled={busy}>
-              {t('phone.changeNumber')}
-            </Button>
-          </form>
-        ) : (
-          <form className="stack" onSubmit={sendCode} noValidate>
-            <TextField
-              label={t('phone.number')}
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder={t('phone.placeholder')}
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              error={fieldError && t(fieldError)}
-            />
-            <p className="muted">{t('phone.hint')}</p>
-            <Button type="submit" block busy={busy}>
-              {t('phone.send')}
-            </Button>
-          </form>
-        )}
-        <div id={RECAPTCHA_CONTAINER_ID} />
-        <p className="muted">
-          <Link to={PATHS.signIn}>{t('phone.otherMethods')}</Link>
-        </p>
-      </section>
-    </AppShell>
+      </header>
+      {error && <Alert tone="error">{error}</Alert>}
+      {verification ? (
+        <form className="stack" onSubmit={confirm} noValidate>
+          <Alert>{t('phone.codeSent', { phone: normalizePhone(phone) })}</Alert>
+          <TextField
+            label={t('phone.code')}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            code
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            error={fieldError && t(fieldError)}
+          />
+          <Button type="submit" block busy={busy}>
+            {t('phone.confirm')}
+          </Button>
+          <Button variant="ghost" onClick={changeNumber} disabled={busy}>
+            {t('phone.changeNumber')}
+          </Button>
+        </form>
+      ) : (
+        <form className="stack" onSubmit={sendCode} noValidate>
+          <TextField
+            label={t('phone.number')}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder={t('phone.placeholder')}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            error={fieldError && t(fieldError)}
+          />
+          <p className="muted">{t('phone.hint')}</p>
+          <Button type="submit" block busy={busy}>
+            {t('phone.send')}
+          </Button>
+        </form>
+      )}
+      <div id={RECAPTCHA_CONTAINER_ID} className="recaptcha" />
+      <p className="muted">
+        <Link to={PATHS.signIn}>{t('phone.otherMethods')}</Link>
+      </p>
+    </AuthLayout>
   );
 }

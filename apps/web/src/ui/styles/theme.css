@@ -1,0 +1,142 @@
+/*
+ * Design tokens: the single source of truth for colour, type, space, shape and motion.
+ * Declared as a Tailwind theme, so each token is both a CSS variable (var(--color-primary)) and a
+ * utility (bg-primary, text-muted, rounded-lg…). Tailwind's default palette and breakpoints are
+ * cleared: only these tokens exist, so screens cannot reach for one-off values (AGENTS.md §3.5).
+ *
+ * "Threshold at dawn": deep spruce (trust, calm, the doorway) and warm dawn light (hope, the way
+ * in), on warm paper. Each theme colour is written once as light-dark(light, dark), WCAG 2.2 AA.
+ */
+
+@theme static {
+  --color-*: initial;
+  --breakpoint-*: initial;
+
+  /* Breakpoints: mobile first from 320px. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 64rem;
+
+  /* Brand constants (brand/README.md): the same in both themes. */
+  --color-night: #0b2b25;
+  --color-deep: #134136;
+  --color-pine: #1f5f4f;
+  --color-leaf: #2a7461;
+  --color-mint: #8fd9c0;
+  --color-dawn: #ffd9a6;
+  --color-cream: #fff6e8;
+  --color-ivory: #fffaf0;
+  --color-amber: #f2a65a;
+  --color-ember: #e0703a;
+  --color-figure: #0a221d;
+  --color-band-text: #f6efe3;
+  --color-band-muted: #b9ccc4;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Theme colours. */
+  --color-bg: light-dark(#f6f2ea, #0a1412);
+  --color-surface: light-dark(#fffdf9, #13211d);
+  --color-surface-2: light-dark(#efe9dd, #0f1b18);
+  --color-text: light-dark(#14211d, #ecf2ee);
+  --color-muted: light-dark(#52605a, #9fb0a8);
+  --color-border: light-dark(#e3dbcc, #22332e);
+  --color-border-strong: light-dark(#7a8680, #5e716a);
+  --color-primary: light-dark(#155446, #8fd9c0);
+  --color-primary-hover: light-dark(#0f4136, #aee6d3);
+  --color-on-primary: light-dark(#ffffff, #0a1412);
+  --color-primary-soft: light-dark(#e3eee8, #15302a);
+  --color-accent: light-dark(#f2a65a, #f4b06c);
+  --color-accent-hover: light-dark(#ec9442, #f7c089);
+  --color-on-accent: #14211d;
+  --color-accent-text: light-dark(#9a4a16, #f4b06c);
+  --color-focus: light-dark(#155446, #f4b06c);
+  --color-danger: light-dark(#9f2727, #ff9d92);
+  --color-danger-bg: light-dark(#fbeae6, #3a1714);
+  --color-info-bg: light-dark(#e3eee8, #15302a);
+  --color-warm-bg: light-dark(#fff1dc, #241a10);
+  --color-highlight: light-dark(#ffd9a6, rgb(143 217 192 / 0.16));
+  --color-header: light-dark(rgb(246 242 234 / 0.78), rgb(10 20 18 / 0.74));
+  --color-glass: light-dark(rgb(255 253 249 / 0.72), rgb(19 33 29 / 0.72));
+  --color-glow: light-dark(rgb(242 166 90 / 0.3), rgb(242 166 90 / 0.16));
+  --color-mint-glow: light-dark(rgb(143 217 192 / 0.35), rgb(143 217 192 / 0.12));
+  --color-shadow: light-dark(rgb(20 33 29 / 0.1), rgb(0 0 0 / 0.45));
+  --color-band-line: rgb(255 255 255 / 0.1);
+
+  /* Type: self-hosted (no font requests leave the device). */
+  --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  --text-xl: clamp(1.375rem, 1.15rem + 1.1vw, 1.875rem);
+  --text-2xl: clamp(1.75rem, 1.3rem + 2.2vw, 2.75rem);
+  --text-3xl: clamp(2.25rem, 1.3rem + 4.4vw, 4.75rem);
+  --text-4xl: clamp(2.5rem, 1.5rem + 3.4vw, 4.5rem);
+
+  /* Space and shape */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: clamp(4.5rem, 3rem + 6vw, 8rem);
+  --radius-sm: 0.625rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  --radius-pill: 999px;
+  --tap: 2.75rem; /* 44px minimum touch target */
+  --control: 3rem;
+  --content-max: 76rem;
+  --measure: 65ch;
+  --gutter: max(var(--space-4), env(safe-area-inset-left, 0px));
+  --shadow-sm: 0 1px 2px var(--color-shadow);
+  --shadow: 0 1px 2px var(--color-shadow), 0 12px 32px -16px var(--color-shadow);
+  --shadow-lg: 0 2px 4px var(--color-shadow), 0 32px 64px -24px var(--color-shadow);
+  --shadow-glow: 0 24px 60px -20px var(--color-glow);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 150ms;
+  --dur-2: 260ms;
+  --dur-3: 520ms;
+  --dur-4: 900ms;
+}
+
+/* shadcn/ui names, mapped onto the tokens above (components in ui/components/ui use these). */
+@theme inline {
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-text);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-text);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-text);
+  --color-primary-foreground: var(--color-on-primary);
+  --color-secondary: var(--color-surface-2);
+  --color-secondary-foreground: var(--color-text);
+  --color-muted-foreground: var(--color-muted);
+  --color-accent-foreground: var(--color-on-accent);
+  --color-destructive: var(--color-danger);
+  --color-input: var(--color-border-strong);
+  --color-ring: var(--color-focus);
+}
+
+/* `dark:` follows the app theme: a saved choice wins, otherwise the device setting. */
+@custom-variant dark {
+  :root[data-theme='dark'] & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) & {
+      @slot;
+    }
+  }
+}

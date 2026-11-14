@@ -1,29 +1,37 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useT } from '../../application';
-import { PATHS } from '../routing/paths';
-import { PreferencesControls } from './PreferencesControls';
+import { SiteFooter } from './site/SiteFooter';
+import { SiteHeader } from './site/SiteHeader';
 
-/** Page frame shared by every screen: header, main content, and a footer with preferences. */
-export function AppShell({ actions, children }: { actions?: ReactNode; children: ReactNode }) {
+const MAIN_ID = 'main';
+
+/**
+ * Page frame shared by every screen. `site` (public pages): section navigation, sign-in and demo
+ * in the header, link columns in the footer. `app` (signed-in pages): brand, page actions,
+ * preferences. `bleed` lets a page lay out its own full-width sections.
+ */
+export function AppShell({
+  actions,
+  variant = 'app',
+  bleed = false,
+  children,
+}: {
+  actions?: ReactNode;
+  variant?: 'site' | 'app';
+  bleed?: boolean;
+  children: ReactNode;
+}) {
   const t = useT();
   return (
     <>
-      <header className="app-header">
-        <div className="container app-header__inner">
-          <Link to={PATHS.home} className="brand">
-            <img src="/icon.svg" alt="" width={32} height={32} />
-            {t('app.name')}
-          </Link>
-          {actions && <div className="cluster">{actions}</div>}
-        </div>
-      </header>
-      <main className="app-main container">{children}</main>
-      <footer className="app-footer">
-        <div className="container">
-          <PreferencesControls />
-        </div>
-      </footer>
+      <a className="skip-link" href={`#${MAIN_ID}`}>
+        {t('app.skip')}
+      </a>
+      <SiteHeader variant={variant} actions={actions} />
+      <main id={MAIN_ID} tabIndex={-1} className={bleed ? 'app-main--bleed' : 'app-main container'}>
+        {children}
+      </main>
+      <SiteFooter variant={variant} />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createFirebaseAuth, initFirebase } from './infra/firebase';
 import { createBrowserPreferences } from './infra/preferences';
 import { createPwaUpdates } from './infra/pwa';
+import { createSampleShowcase } from './infra/showcase';
 import { App } from './ui/App';
 
 // Composition root: Firebase and App Check come up before any UI that could call a Firebase service.
@@ -16,6 +17,7 @@ createRoot(document.getElementById('root')!).render(
         auth: createFirebaseAuth(app),
         updates: createPwaUpdates(),
         preferences: createBrowserPreferences(),
+        showcase: createSampleShowcase(),
       }}
     />
   </StrictMode>,

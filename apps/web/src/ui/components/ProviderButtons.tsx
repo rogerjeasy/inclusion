@@ -1,5 +1,6 @@
 import { useT, type MessageKey, type SignInProvider } from '../../application';
 import { Button } from './Button';
+import { Icon } from './Icon';
 
 const LABELS: Record<SignInProvider, MessageKey> = {
   google: 'auth.google',
@@ -25,6 +26,7 @@ export function ProviderButtons({
           disabled={busy}
           onClick={() => onSelect(provider)}
         >
+          <Icon name={provider} />
           {t(LABELS[provider])}
         </Button>
       ))}

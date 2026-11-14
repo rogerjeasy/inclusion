@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AuthError } from '../application';
 import { fakeAuth } from '../test/fakeAuth';
 import { fakePreferences } from '../test/fakePreferences';
+import { fakeShowcase } from '../test/fakeShowcase';
 import { fakeUpdates } from '../test/fakeUpdates';
 import { AppRoutes } from './App';
 
@@ -15,7 +16,12 @@ function renderAt(
   render(
     <MemoryRouter initialEntries={[path]}>
       <AppRoutes
-        services={{ auth: auth.port, updates: updates.port, preferences: preferences.port }}
+        services={{
+          auth: auth.port,
+          updates: updates.port,
+          preferences: preferences.port,
+          showcase: fakeShowcase().port,
+        }}
       />
     </MemoryRouter>,
   );
@@ -264,6 +270,26 @@ describe('new version', () => {
 });
 
 describe('language and theme', () => {
+  // Radix menus open from the keyboard in jsdom (it has no pointer events).
+  const openMenu = async (name: string | RegExp) =>
+    fireEvent.keyDown(await screen.findByRole('button', { name }), { key: 'ArrowDown' });
+
+  it('changes the language from the header menu', async () => {
+    const preferences = fakePreferences();
+    renderAt('/', fakeAuth(), fakeUpdates(), preferences);
+    await openMenu('Language: English');
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Italiano' }));
+    expect(preferences.stored()).toEqual({ language: 'it', theme: 'system' });
+  });
+
+  it('changes the appearance from the header menu', async () => {
+    const preferences = fakePreferences();
+    renderAt('/', fakeAuth(), fakeUpdates(), preferences);
+    await openMenu('Appearance: Match device');
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Dark' }));
+    expect(preferences.stored()).toEqual({ language: null, theme: 'dark' });
+  });
+
   it('follows the device language and theme by default', async () => {
     const preferences = fakePreferences(undefined, ['de-CH', 'en']);
     const auth = fakeAuth();
@@ -273,7 +299,7 @@ describe('language and theme', () => {
     expect(auth.port.setLanguage).toHaveBeenLastCalledWith('de');
     expect(screen.getByLabelText('Language')).toHaveValue('device');
     expect(screen.getByRole('option', { name: 'Device language (Deutsch)' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Appearance')).toHaveValue('system');
+    expect(screen.getByRole('radio', { name: 'Match device' })).toBeChecked();
   });
 
   it('offers all five languages, each named in itself', async () => {
@@ -301,7 +327,7 @@ describe('language and theme', () => {
   it('applies and remembers a light or dark choice', async () => {
     const preferences = fakePreferences();
     renderAt('/', fakeAuth(), fakeUpdates(), preferences);
-    fireEvent.change(await screen.findByLabelText('Appearance'), { target: { value: 'dark' } });
+    fireEvent.click(await screen.findByRole('radio', { name: 'Dark' }));
     expect(preferences.stored()).toEqual({ language: null, theme: 'dark' });
     expect(preferences.port.apply).toHaveBeenLastCalledWith('en', 'dark');
   });
@@ -310,7 +336,7 @@ describe('language and theme', () => {
     const preferences = fakePreferences({ language: 'fr', theme: 'light' });
     renderAt('/', fakeAuth(), fakeUpdates(), preferences);
     expect(await screen.findByLabelText('Language')).toHaveValue('fr');
-    expect(screen.getByLabelText('Appearance')).toHaveValue('light');
+    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
     expect(preferences.port.apply).toHaveBeenLastCalledWith('fr', 'light');
   });
 });

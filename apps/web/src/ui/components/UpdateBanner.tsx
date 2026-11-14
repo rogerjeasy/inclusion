@@ -1,6 +1,7 @@
 import { useAppUpdate, useT } from '../../application';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import { Button } from './Button';
+import { Icon } from './Icon';
 
 const updateFailed = () => 'update.failed' as const;
 
@@ -16,9 +17,12 @@ export function UpdateBanner() {
   return (
     <div className="update-banner" role="status">
       <div className="container cluster cluster--between">
-        <span>{t('update.ready')}</span>
-        <div className="cluster">
-          <Button busy={busy} onClick={() => run(apply)}>
+        <span className="update-banner__text">
+          <Icon name="restart" />
+          {t('update.ready')}
+        </span>
+        <div className="cluster cluster--sm">
+          <Button variant="accent" busy={busy} onClick={() => run(apply)}>
             {t('update.now')}
           </Button>
           <Button variant="ghost" onClick={dismiss} disabled={busy}>

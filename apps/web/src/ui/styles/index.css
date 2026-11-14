@@ -1,0 +1,6 @@
+/* Style entry: Tailwind, its animation helpers, the design tokens, then Inclusion's own base and
+   component styles in the `components` layer (so utilities override them). */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './theme.css';
+@import './global.css' layer(components);
