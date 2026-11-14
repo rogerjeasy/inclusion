@@ -17,3 +17,4 @@ export { SectionHeading } from './SectionHeading';
 export { SiteHeader } from './site/SiteHeader';
 export { SiteFooter } from './site/SiteFooter';
 export { SectionLink } from './site/SectionLink';
+export { TrialListStatus } from './TrialListStatus';

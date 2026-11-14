@@ -5,11 +5,13 @@ import {
   PreferencesProvider,
   SessionProvider,
   ShowcaseProvider,
+  TrialsProvider,
   type AppUpdatePort,
   type AuthPort,
   type Language,
   type PreferencesPort,
   type ShowcasePort,
+  type TrialsPort,
 } from '../application';
 import { PageStatus, UpdateBanner } from './components';
 import { AuthPage } from './pages/AuthPage';
@@ -32,11 +34,12 @@ export interface AppServices {
   updates: AppUpdatePort;
   preferences: PreferencesPort;
   showcase: ShowcasePort;
+  trials: TrialsPort;
 }
 
 /** Routes without the router, so tests can mount them in a MemoryRouter. */
 export function AppRoutes({
-  services: { auth, updates, preferences, showcase },
+  services: { auth, updates, preferences, showcase, trials },
 }: {
   services: AppServices;
 }) {
@@ -66,7 +69,14 @@ export function AppRoutes({
                 {/* Outside GuestOnly: opening a sign-in link replaces whatever session is open. */}
                 <Route path={PATHS.finishEmailLink} element={<FinishEmailLinkPage />} />
                 <Route element={<RequireSession />}>
-                  <Route path={PATHS.dashboard} element={<DashboardPage />} />
+                  <Route
+                    path={PATHS.dashboard}
+                    element={
+                      <TrialsProvider trials={trials}>
+                        <DashboardPage />
+                      </TrialsProvider>
+                    }
+                  />
                 </Route>
                 <Route path="*" element={<Navigate to={PATHS.home} replace />} />
               </Route>

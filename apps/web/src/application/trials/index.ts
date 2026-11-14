@@ -1,0 +1,13 @@
+export * from './types';
+export {
+  BUNDLE_MAX_AGE_DAYS,
+  EXPECTED_SCHEMA,
+  installedFrom,
+  isStale,
+  MANIFEST_PATH,
+  parseInstalled,
+  parseManifest,
+  planSync,
+  type SyncPlan,
+} from './sync';
+export { TrialsProvider, useTrials, type TrialsState } from './TrialsProvider';

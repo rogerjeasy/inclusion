@@ -4,6 +4,7 @@ import { AuthError } from '../application';
 import { fakeAuth } from '../test/fakeAuth';
 import { fakePreferences } from '../test/fakePreferences';
 import { fakeShowcase } from '../test/fakeShowcase';
+import { fakeTrials } from '../test/fakeTrials';
 import { fakeUpdates } from '../test/fakeUpdates';
 import { AppRoutes } from './App';
 
@@ -21,6 +22,7 @@ function renderAt(
           updates: updates.port,
           preferences: preferences.port,
           showcase: fakeShowcase().port,
+          trials: fakeTrials().port,
         }}
       />
     </MemoryRouter>,

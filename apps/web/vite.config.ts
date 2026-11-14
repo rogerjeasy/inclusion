@@ -9,6 +9,10 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // Local dev: the trial bundle comes from the deployed app site (served by serveBundle there).
+  server: {
+    proxy: { '/bundles': { target: 'https://inclusion-2fd28-app.web.app', changeOrigin: true } },
+  },
   plugins: [
     react(),
     tailwindcss(),

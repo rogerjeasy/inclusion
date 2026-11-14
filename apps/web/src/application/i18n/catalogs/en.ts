@@ -258,6 +258,21 @@ export const en = {
     privacyShare: 'Nothing is shared unless you choose to.',
     stepsTitle: 'What happens next',
   },
+  trials: {
+    title: 'Trial list',
+    loading: 'Getting the latest trial list…',
+    readyOne: '{count} study is ready to check on this device.',
+    readyOther: '{count} studies are ready to check on this device.',
+    version:
+      'List {version}, updated {date}. Everyone gets the same list, so downloading it says nothing about you.',
+    stale:
+      'This trial list is more than 3 weeks old. Connect to the internet to get the latest one.',
+    offline:
+      'We couldn’t get the trial list. Check your connection. Inclusion will try again next time you open it.',
+    invalid:
+      'The trial list didn’t pass its safety check, so it wasn’t used. Inclusion will try again later.',
+    schema: 'A newer trial list needs a newer version of Inclusion. Update the app to get it.',
+  },
   validation: {
     email: 'Enter a valid email address, like name@example.com.',
     passwordRequired: 'Enter your password.',

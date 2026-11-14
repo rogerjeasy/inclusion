@@ -9,6 +9,7 @@ import {
   HowItWorks,
   Icon,
   ThresholdScene,
+  TrialListStatus,
 } from '../components';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import { PATHS } from '../routing/paths';
@@ -65,6 +66,7 @@ export function DashboardPage() {
           </h1>
           <p className="lede">{t('dashboard.lede')}</p>
         </header>
+        <TrialListStatus />
         <div className="dash-grid">
           <section className="card dash-empty" aria-labelledby="empty-title">
             <ThresholdScene size="sm" />

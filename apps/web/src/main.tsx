@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createFirestoreTrials } from './infra/bundle';
 import { createFirebaseAuth, initFirebase } from './infra/firebase';
 import { createBrowserPreferences } from './infra/preferences';
 import { createPwaUpdates } from './infra/pwa';
@@ -18,6 +19,7 @@ createRoot(document.getElementById('root')!).render(
         updates: createPwaUpdates(),
         preferences: createBrowserPreferences(),
         showcase: createSampleShowcase(),
+        trials: createFirestoreTrials(app),
       }}
     />
   </StrictMode>,

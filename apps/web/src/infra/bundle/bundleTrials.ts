@@ -1,0 +1,116 @@
+// The trial bundle manager (architecture §6.3, §7.1): fetch the manifest, download a newer bundle,
+// verify its length and SHA-256, load it into the local cache, and read programs back offline.
+// The network, storage and Firestore pieces are injected, so the decisions are unit-tested.
+//
+// TODO(ledger, G3): both downloads are Public requests; record them in the privacy ledger at this
+// call site once the ledger exists.
+import {
+  installedFrom,
+  isStale,
+  MANIFEST_PATH,
+  parseInstalled,
+  parseManifest,
+  planSync,
+  type InstalledBundle,
+  type TrialsPort,
+  type TrialsSync,
+} from '../../application';
+import type { CriteriaProgram } from '../../domain';
+
+export interface BundleIO {
+  /** GET a same-origin path. Rejects on network failure. */
+  fetch(path: string, init: { cache: RequestCache }): Promise<Response>;
+  sha256Hex(bytes: ArrayBuffer): Promise<string>;
+  /** Loads verified bundle bytes into the Firestore cache. */
+  load(bytes: ArrayBuffer): Promise<void>;
+  /** Reads the named query's documents from the cache only. */
+  read(namedQuery: string): Promise<readonly unknown[]>;
+  getInstalled(): string | null;
+  setInstalled(value: string): void;
+  now(): Date;
+}
+
+export const INSTALLED_KEY = 'inclusion.trialBundle';
+
+function looksLikeProgram(v: unknown): v is CriteriaProgram {
+  if (typeof v !== 'object' || v === null) return false;
+  const p = v as Record<string, unknown>;
+  return (
+    typeof p.nctId === 'string' &&
+    Array.isArray(p.hard) &&
+    Array.isArray(p.soft) &&
+    Array.isArray(p.sites)
+  );
+}
+
+export function createBundleTrials(io: BundleIO): TrialsPort {
+  const installed = (): InstalledBundle | undefined => {
+    try {
+      const raw = io.getInstalled();
+      return raw === null ? undefined : parseInstalled(JSON.parse(raw));
+    } catch {
+      return undefined;
+    }
+  };
+
+  const ready = (bundle: InstalledBundle, updated: boolean): TrialsSync => ({
+    status: 'ready',
+    bundle,
+    updated,
+    stale: isStale(bundle.builtAt, io.now()),
+  });
+
+  return {
+    async sync(): Promise<TrialsSync> {
+      const current = installed();
+      const fallback = (reason: 'offline' | 'invalid' | 'schema'): TrialsSync =>
+        current === undefined ? { status: 'unavailable', reason } : ready(current, false);
+
+      let manifest;
+      try {
+        const res = await io.fetch(MANIFEST_PATH, { cache: 'no-cache' });
+        if (!res.ok) return fallback('offline');
+        manifest = parseManifest(await res.json());
+      } catch {
+        return fallback('offline');
+      }
+      if (manifest === undefined) return fallback('invalid');
+
+      const plan = planSync(current, manifest);
+      if (plan === 'REJECT_SCHEMA') return fallback('schema');
+      if (plan === 'KEEP' && current !== undefined) return ready(current, false);
+
+      let bytes: ArrayBuffer;
+      try {
+        const res = await io.fetch(manifest.path, { cache: 'default' });
+        if (!res.ok) return fallback('offline');
+        bytes = await res.arrayBuffer();
+      } catch {
+        return fallback('offline');
+      }
+      // Integrity: only the exact bytes buildBundle published are ever loaded.
+      if (bytes.byteLength !== manifest.bytes || (await io.sha256Hex(bytes)) !== manifest.sha256) {
+        return fallback('invalid');
+      }
+      try {
+        await io.load(bytes);
+      } catch {
+        return fallback('invalid');
+      }
+      const next = installedFrom(manifest);
+      io.setInstalled(JSON.stringify(next));
+      return ready(next, true);
+    },
+
+    async programs(): Promise<readonly CriteriaProgram[]> {
+      const current = installed();
+      if (current === undefined) return [];
+      const docs = await io.read(current.namedQuery);
+      return docs
+        .map((d) =>
+          typeof d === 'object' && d !== null ? (d as { program?: unknown }).program : undefined,
+        )
+        .filter(looksLikeProgram);
+    },
+  };
+}
