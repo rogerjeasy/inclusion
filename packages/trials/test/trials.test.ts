@@ -165,6 +165,8 @@ describe('scope', () => {
 describe('registry text', () => {
   it('decodes Markdown escapes so spans copy cleanly', () => {
     expect(unescapeMarkdown('Age \\>= 18 \\* note')).toBe('Age >= 18 * note');
+    expect(unescapeMarkdown('10\\^9/L \\[ULN\\] A \\& B')).toBe('10^9/L [ULN] A & B');
+    expect(unescapeMarkdown('C:\\path\\n')).toBe('C:\\path\\n');
   });
 
   it('includes criteria, structured age and sex, design, arms and description', () => {

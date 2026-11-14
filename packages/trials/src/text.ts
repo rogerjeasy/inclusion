@@ -8,7 +8,8 @@ import type { RegistryStudy } from './registry.ts';
  * the model sees the text, so the model copies `>=` and the span matches.
  */
 export function unescapeMarkdown(s: string): string {
-  return s.replace(/\\([\\`*_{}[\]()#+\-.!<>~|=])/g, '$1');
+  // CommonMark: a backslash before any ASCII punctuation is an escape (seen: < > [ ] * - ^ & .).
+  return s.replace(/\\([!-/:-@[-`{-~])/g, '$1');
 }
 
 /**
