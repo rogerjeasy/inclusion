@@ -42,6 +42,11 @@ cd apps/ios && xcodegen generate && open Inclusion.xcodeproj
 
 Firebase config files (`google-services.json`, `GoogleService-Info.plist`, `.env*`) are git-ignored.
 
+## Project rules
+
+Every change follows [AGENTS.md](AGENTS.md): privacy and security, authentication and per-user isolation,
+responsive layout, code quality, and the definition of done.
+
 ## Layer rules
 
 UI → Application → Domain / Records / Infrastructure ports. Only the infrastructure layer may import
