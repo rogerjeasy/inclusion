@@ -1,0 +1,1 @@
+export { createPwaUpdates } from './appUpdate';
