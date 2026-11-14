@@ -1,0 +1,160 @@
+// buildBundle (architecture §7.1): refresh published trials' sites from the registry, drop
+// withdrawn trials, build one Firestore bundle for the scope, upload it gzip-encoded with its
+// SHA-256, point the manifest at it, and ping the FCM topic with the version only.
+import { createHash } from 'node:crypto';
+import { promisify } from 'node:util';
+import { gzip as gzipCb } from 'node:zlib';
+import { FieldValue, type Firestore } from 'firebase-admin/firestore';
+import type { Messaging } from 'firebase-admin/messaging';
+import type { Site } from '@inclusion/trials';
+import {
+  BUNDLE_TOPIC,
+  bundleFile,
+  bundleId,
+  MANIFEST_FILE,
+  NAMED_QUERY,
+  nextVersion,
+  SCOPE,
+  sitesEqual,
+  type BundleManifest,
+} from './paths.js';
+
+const gzip = promisify(gzipCb);
+
+/** The few Storage calls buildBundle needs (firebase-admin's Bucket satisfies it). */
+export interface BundleBucket {
+  file(name: string): {
+    save(
+      data: Buffer | string,
+      options: { contentType: string; metadata?: Record<string, unknown>; resumable?: boolean },
+    ): Promise<unknown>;
+  };
+}
+
+export interface BuildReport {
+  readonly version: number;
+  readonly trials: number;
+  readonly sitesRefreshed: number;
+  readonly withdrawn: number;
+  readonly bytes: number;
+  readonly gzipBytes: number;
+  readonly sha256: string;
+}
+
+const PUBLISHED = 'PUBLISHED';
+
+async function lastVersions(db: Firestore): Promise<number[]> {
+  const snap = await db.collection('bundles').where('scope', '==', SCOPE).select('version').get();
+  return snap.docs.map((d) => Number(d.get('version')));
+}
+
+export async function buildBundleOnce(
+  db: Firestore,
+  bucket: BundleBucket,
+  messaging: Messaging | undefined,
+  now: Date,
+): Promise<BuildReport> {
+  const trials = db.collection('trials');
+
+  // 1. Refresh sites and drop trials that left the scope (G13: no recompilation needed).
+  const published = await trials.where('status', '==', PUBLISHED).get();
+  const regRefs = published.docs.map((d) => db.collection('registry').doc(d.id));
+  const registry =
+    regRefs.length === 0
+      ? []
+      : await db.getAll(...regRefs, { fieldMask: ['scopeStatus', 'study.sites'] });
+  const regById = new Map(registry.map((r) => [r.id, r]));
+  let sitesRefreshed = 0;
+  let withdrawn = 0;
+  const writer = db.bulkWriter();
+  for (const t of published.docs) {
+    const reg = regById.get(t.id);
+    if (reg === undefined || !reg.exists || reg.get('scopeStatus') !== 'IN_SCOPE') {
+      withdrawn++;
+      writer.update(t.ref, { status: 'WITHDRAWN', withdrawnAt: FieldValue.serverTimestamp() });
+      continue;
+    }
+    const sites = (reg.get('study.sites') ?? []) as Site[];
+    if (!sitesEqual(sites, (t.get('program.sites') ?? []) as Site[])) {
+      sitesRefreshed++;
+      writer.update(t.ref, {
+        'program.sites': sites,
+        sitesRefreshedAt: FieldValue.serverTimestamp(),
+      });
+    }
+  }
+  await writer.close();
+
+  // 2. The next version and its in-bundle manifest document.
+  const version = nextVersion(await lastVersions(db));
+  const id = bundleId(version);
+  const included = await trials.where('status', '==', PUBLISHED).get();
+  const manifestRef = db.collection('bundles').doc(id);
+  await manifestRef.set({
+    scope: SCOPE,
+    version,
+    status: 'BUILDING',
+    schemaVersion: 'facts-onc-1',
+    namedQuery: NAMED_QUERY,
+    trials: included.size,
+    builtAt: now,
+  });
+
+  // 3. Build: the trials (as a named query the apps run offline) plus the manifest document.
+  const builder = db.bundle(id);
+  builder.add(NAMED_QUERY, included);
+  builder.add(await manifestRef.get());
+  const raw = builder.build();
+  const sha256 = createHash('sha256').update(raw).digest('hex');
+  const zipped = await gzip(raw, { level: 9 });
+
+  // 4. Upload the immutable bundle, then repoint the manifest (the order matters: a client that
+  //    reads the new manifest can always fetch the file it names).
+  await bucket.file(bundleFile(version)).save(zipped, {
+    contentType: 'application/octet-stream',
+    metadata: { contentEncoding: 'gzip', cacheControl: 'public, max-age=31536000, immutable' },
+    resumable: false,
+  });
+  const manifest: BundleManifest = {
+    scope: SCOPE,
+    version,
+    path: `/bundles/${bundleFile(version)}`,
+    sha256,
+    bytes: raw.length,
+    gzipBytes: zipped.length,
+    trials: included.size,
+    schemaVersion: 'facts-onc-1',
+    namedQuery: NAMED_QUERY,
+    builtAt: now.toISOString(),
+  };
+  await bucket.file(MANIFEST_FILE).save(JSON.stringify(manifest), {
+    contentType: 'application/json',
+    metadata: { cacheControl: 'public, max-age=300' },
+    resumable: false,
+  });
+  await manifestRef.update({
+    status: 'PUBLISHED',
+    sha256,
+    bytes: raw.length,
+    gzipBytes: zipped.length,
+    sitesRefreshed,
+    withdrawn,
+  });
+
+  // 5. Content-free ping: the version number only, to everyone subscribed to the scope.
+  if (messaging !== undefined) {
+    await messaging
+      .send({ topic: BUNDLE_TOPIC, data: { v: String(version) } })
+      .catch(() => undefined);
+  }
+
+  return {
+    version,
+    trials: included.size,
+    sitesRefreshed,
+    withdrawn,
+    bytes: raw.length,
+    gzipBytes: zipped.length,
+    sha256,
+  };
+}

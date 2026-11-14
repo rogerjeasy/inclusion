@@ -1,0 +1,138 @@
+// Runs only against the Firestore emulator (FIRESTORE_EMULATOR_HOST), with an in-memory bucket:
+//   pnpm --filter @inclusion/functions test:emulator
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildBundleOnce, type BundleBucket } from '../src/bundle/build.js';
+
+const enabled = process.env.FIRESTORE_EMULATOR_HOST !== undefined;
+const site = (city: string, status = 'RECRUITING') => ({
+  facility: `Synthetic ${city}`,
+  city,
+  country: 'United States',
+  lat: 40,
+  lon: -80,
+  status,
+});
+
+class MemoryBucket implements BundleBucket {
+  files = new Map<
+    string,
+    { data: Buffer; contentType: string; metadata?: Record<string, unknown> }
+  >();
+  file(name: string) {
+    return {
+      save: async (
+        data: Buffer | string,
+        o: { contentType: string; metadata?: Record<string, unknown> },
+      ) => {
+        this.files.set(name, {
+          data: Buffer.from(data),
+          contentType: o.contentType,
+          ...(o.metadata ? { metadata: o.metadata } : {}),
+        });
+      },
+    };
+  }
+}
+
+/** A Firestore bundle is a sequence of length-prefixed JSON elements. */
+function elements(raw: Buffer): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  const s = raw.toString('utf8');
+  let i = 0;
+  while (i < s.length) {
+    const brace = s.indexOf('{', i);
+    const len = Number(s.slice(i, brace));
+    const bytes = Buffer.from(s.slice(brace), 'utf8').subarray(0, len).toString('utf8');
+    out.push(JSON.parse(bytes));
+    i = brace + bytes.length;
+  }
+  return out;
+}
+
+describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
+  let db: Firestore;
+
+  beforeAll(async () => {
+    db = getFirestore(initializeApp({ projectId: 'demo-inclusion' }, 'bundle-test'));
+    const batch = db.batch();
+    const trial = (id: string, sites: unknown[]) =>
+      batch.set(db.doc(`trials/${id}`), {
+        nctId: id,
+        status: 'PUBLISHED',
+        program: { nctId: id, sites },
+      });
+    trial('NCT99100001', [site('Columbus')]);
+    trial('NCT99100002', [site('Boston')]);
+    trial('NCT99100003', [site('Austin')]);
+    batch.set(db.doc('trials/NCT99100004'), {
+      nctId: 'NCT99100004',
+      status: 'WITHDRAWN',
+      program: {},
+    });
+    batch.set(db.doc('registry/NCT99100001'), {
+      scopeStatus: 'IN_SCOPE',
+      study: { sites: [site('Columbus')] },
+    });
+    batch.set(db.doc('registry/NCT99100002'), {
+      scopeStatus: 'IN_SCOPE',
+      study: { sites: [site('Boston', 'COMPLETED'), site('Cambridge')] },
+    });
+    batch.set(db.doc('registry/NCT99100003'), { scopeStatus: 'WITHDRAWN', study: { sites: [] } });
+    batch.set(db.doc('bundles/oncology-us-v4'), { scope: 'oncology-us', version: 4 });
+    await batch.commit();
+  });
+
+  afterAll(async () => {
+    await Promise.all(getApps().map((a) => deleteApp(a)));
+  });
+
+  it('refreshes sites, drops withdrawn trials and publishes the next version', async () => {
+    const bucket = new MemoryBucket();
+    const r = await buildBundleOnce(db, bucket, undefined, new Date('2026-11-16T08:00:00Z'));
+    expect(r).toMatchObject({ version: 5, trials: 2, sitesRefreshed: 1, withdrawn: 1 });
+
+    expect((await db.doc('trials/NCT99100002').get()).get('program.sites')).toHaveLength(2);
+    expect((await db.doc('trials/NCT99100003').get()).get('status')).toBe('WITHDRAWN');
+    expect((await db.doc('bundles/oncology-us-v5').get()).data()).toMatchObject({
+      status: 'PUBLISHED',
+      trials: 2,
+      sha256: r.sha256,
+    });
+
+    const file = bucket.files.get('oncology-us-v5.bundle');
+    expect(file?.metadata).toMatchObject({ contentEncoding: 'gzip' });
+    const raw = gunzipSync(file?.data ?? Buffer.alloc(0));
+    expect(createHash('sha256').update(raw).digest('hex')).toBe(r.sha256);
+
+    const els = elements(raw);
+    expect(els[0]).toHaveProperty('metadata.id', 'oncology-us-v5');
+    expect(
+      els.some(
+        (e) => (e.namedQuery as { name?: string } | undefined)?.name === 'oncology-us-trials',
+      ),
+    ).toBe(true);
+    const docs = els.flatMap((e) =>
+      e.document ? [String((e.document as { name: string }).name)] : [],
+    );
+    expect(docs.map((n) => n.split('/documents/')[1]).sort()).toEqual([
+      'bundles/oncology-us-v5',
+      'trials/NCT99100001',
+      'trials/NCT99100002',
+    ]);
+
+    const manifest = JSON.parse(bucket.files.get('oncology-us.json')?.data.toString() ?? '{}');
+    expect(manifest).toMatchObject({
+      scope: 'oncology-us',
+      version: 5,
+      path: '/bundles/oncology-us-v5.bundle',
+      sha256: r.sha256,
+      bytes: raw.length,
+      trials: 2,
+      namedQuery: 'oncology-us-trials',
+    });
+  });
+});

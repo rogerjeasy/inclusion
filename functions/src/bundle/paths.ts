@@ -1,0 +1,67 @@
+// Bundle naming and the public paths serveBundle answers (architecture §7.1, ADR-03, PRV-06).
+// Everyone in scope downloads the same two files: the manifest, then the bundle it names.
+import { canonicalJson, type Site } from '@inclusion/trials';
+
+export const SCOPE = 'oncology-us';
+export const BUNDLE_TOPIC = `bundle-${SCOPE}`;
+/** The named query clients run against the loaded bundle (`namedQuery(db, ...)`). */
+export const NAMED_QUERY = `${SCOPE}-trials`;
+export const MANIFEST_FILE = `${SCOPE}.json`;
+
+export const bundleId = (version: number) => `${SCOPE}-v${version}`;
+export const bundleFile = (version: number) => `${bundleId(version)}.bundle`;
+
+export interface ServedObject {
+  readonly object: string;
+  readonly contentType: string;
+  readonly cacheControl: string;
+  readonly gzip: boolean;
+}
+
+const BUNDLE_PATH = new RegExp(`^/bundles/(${SCOPE}-v[1-9][0-9]{0,6}\\.bundle)$`);
+const MANIFEST_PATH = `/bundles/${MANIFEST_FILE}`;
+
+/** Maps a request path to the object to serve, or undefined (404) for anything else. */
+export function resolveServePath(path: string): ServedObject | undefined {
+  if (path === MANIFEST_PATH) {
+    // Short cache: a new bundle reaches clients within minutes of a build.
+    return {
+      object: MANIFEST_FILE,
+      contentType: 'application/json',
+      cacheControl: 'public, max-age=300',
+      gzip: false,
+    };
+  }
+  const m = path.match(BUNDLE_PATH);
+  if (m?.[1] === undefined) return undefined;
+  // Versioned file names never change content, so the CDN may keep them forever.
+  return {
+    object: m[1],
+    contentType: 'application/octet-stream',
+    cacheControl: 'public, max-age=31536000, immutable',
+    gzip: true,
+  };
+}
+
+/** The manifest clients fetch to find, and verify, the current bundle. */
+export interface BundleManifest {
+  readonly scope: string;
+  readonly version: number;
+  readonly path: string;
+  /** SHA-256 of the uncompressed bundle, as the client holds it after download. */
+  readonly sha256: string;
+  readonly bytes: number;
+  readonly gzipBytes: number;
+  readonly trials: number;
+  readonly schemaVersion: string;
+  readonly namedQuery: string;
+  readonly builtAt: string;
+}
+
+export function nextVersion(versions: readonly number[]): number {
+  return versions.reduce((m, v) => (Number.isInteger(v) && v > m ? v : m), 0) + 1;
+}
+
+export function sitesEqual(a: readonly Site[], b: readonly Site[]): boolean {
+  return canonicalJson(a) === canonicalJson(b);
+}
