@@ -3,7 +3,7 @@
 // about who asked.
 import { getStorage } from 'firebase-admin/storage';
 import { onRequest } from 'firebase-functions/v2/https';
-import { db } from './admin.js';
+import { adminApp } from './admin.js';
 import { bundleBucketName } from './buildBundle.js';
 import { resolveServePath } from './bundle/paths.js';
 
@@ -17,8 +17,7 @@ export const serveBundle = onRequest({ memory: '256MiB', concurrency: 80 }, asyn
     res.status(404).set('Cache-Control', 'public, max-age=60').send('');
     return;
   }
-  db(); // initializes the Admin SDK
-  const file = getStorage().bucket(bundleBucketName()).file(target.object);
+  const file = getStorage(adminApp()).bucket(bundleBucketName()).file(target.object);
   const [exists] = await file.exists();
   if (!exists) {
     res.status(404).set('Cache-Control', 'public, max-age=60').send('');

@@ -4,7 +4,7 @@ import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { db } from './admin.js';
+import { adminApp, db } from './admin.js';
 import { buildBundleOnce, type BuildReport } from './bundle/build.js';
 
 export const bundleBucketName = () => `${process.env.GCLOUD_PROJECT ?? 'inclusion-2fd28'}-bundles`;
@@ -15,8 +15,8 @@ async function buildOnce(): Promise<BuildReport> {
   const database = db();
   const report = await buildBundleOnce(
     database,
-    getStorage().bucket(bundleBucketName()),
-    getMessaging(),
+    getStorage(adminApp()).bucket(bundleBucketName()),
+    getMessaging(adminApp()),
     new Date(),
   );
   logger.info('bundle_built', { ...report });
