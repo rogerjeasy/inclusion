@@ -1,0 +1,170 @@
+{
+  "totalCount": 4,
+  "nextPageToken": "page-2",
+  "studies": [
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT99100001",
+          "briefTitle": "Synthetic ADC Study in HER2-low Metastatic Breast Cancer",
+          "officialTitle": "A Synthetic Phase 3 Study of an Antibody-Drug Conjugate Versus Chemotherapy"
+        },
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": { "date": "2026-05" },
+          "lastUpdatePostDateStruct": { "date": "2026-10-01" }
+        },
+        "conditionsModule": {
+          "conditions": ["Breast Cancer", "HER2-low Breast Carcinoma"],
+          "keywords": ["antibody-drug conjugate"]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": ["PHASE3"],
+          "designInfo": {
+            "allocation": "RANDOMIZED",
+            "interventionModel": "PARALLEL",
+            "primaryPurpose": "TREATMENT",
+            "maskingInfo": { "masking": "NONE" }
+          },
+          "enrollmentInfo": { "count": 540 }
+        },
+        "armsInterventionsModule": {
+          "armGroups": [
+            {
+              "label": "Arm A: ADC",
+              "type": "EXPERIMENTAL",
+              "description": "Synthetic ADC every 3 weeks until progression.",
+              "interventionNames": ["Drug: SYN-101"]
+            },
+            {
+              "label": "Arm B: Chemotherapy",
+              "type": "ACTIVE_COMPARATOR",
+              "description": "Physician's choice chemotherapy.",
+              "interventionNames": ["Drug: Capecitabine"]
+            }
+          ],
+          "interventions": [
+            { "type": "DRUG", "name": "SYN-101", "description": "IV infusion every 3 weeks" },
+            { "type": "DRUG", "name": "Capecitabine" }
+          ]
+        },
+        "eligibilityModule": {
+          "eligibilityCriteria": "Inclusion Criteria:\n\n* Age \\>= 18 years\n* HER2-low (IHC 1+ or IHC 2+/ISH-negative)\n* No more than 2 prior lines of chemotherapy for metastatic disease\n* LVEF \\>= 50%\n\nExclusion Criteria:\n\n* Active or untreated brain metastases\n* Chemotherapy within 21 days before randomization",
+          "healthyVolunteers": false,
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "stdAges": ["ADULT", "OLDER_ADULT"]
+        },
+        "contactsLocationsModule": {
+          "centralContacts": [
+            {
+              "name": "Central Desk",
+              "role": "CONTACT",
+              "phone": "555-0100",
+              "email": "central@example.org"
+            }
+          ],
+          "locations": [
+            {
+              "facility": "Synthetic Cancer Center",
+              "status": "RECRUITING",
+              "city": "Columbus",
+              "state": "Ohio",
+              "zip": "43210",
+              "country": "United States",
+              "contacts": [{ "name": "Site Coordinator", "phone": "555-0101", "phoneExt": "12" }],
+              "geoPoint": { "lat": 39.9612, "lon": -82.9988 }
+            },
+            {
+              "facility": "Synthetic Clinic Without Coordinates",
+              "status": "RECRUITING",
+              "city": "Dayton",
+              "country": "United States"
+            },
+            {
+              "facility": "Synthetic Hospital Toronto",
+              "status": "RECRUITING",
+              "city": "Toronto",
+              "country": "Canada",
+              "geoPoint": { "lat": 43.65, "lon": -79.38 }
+            },
+            {
+              "facility": "Synthetic Health Cleveland",
+              "city": "Cleveland",
+              "state": "Ohio",
+              "country": "United States",
+              "geoPoint": { "lat": 41.4993, "lon": -81.6944 }
+            }
+          ]
+        },
+        "descriptionModule": {
+          "briefSummary": "This synthetic study compares SYN-101 with chemotherapy. A new tumor biopsy is required before treatment."
+        }
+      },
+      "derivedSection": {
+        "conditionBrowseModule": { "meshes": [{ "id": "D001943", "term": "Breast Neoplasms" }] }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT99100002",
+          "briefTitle": "Synthetic Osimertinib Combination in EGFR NSCLC"
+        },
+        "statusModule": { "overallStatus": "RECRUITING" },
+        "conditionsModule": { "conditions": ["Carcinoma, Non-Small-Cell Lung"] },
+        "designModule": { "studyType": "INTERVENTIONAL", "phases": ["PHASE1", "PHASE2"] },
+        "eligibilityModule": {
+          "eligibilityCriteria": "Inclusion Criteria:\n* EGFR mutation\nExclusion Criteria:\n* Prior osimertinib",
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "stdAges": ["ADULT"]
+        },
+        "contactsLocationsModule": {
+          "locations": [
+            {
+              "facility": "Synthetic Lung Institute",
+              "status": "NOT_YET_RECRUITING",
+              "city": "Boston",
+              "state": "Massachusetts",
+              "country": "United States",
+              "geoPoint": { "lat": 42.36, "lon": -71.06 }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT99100003",
+          "briefTitle": "Synthetic Small Cell Lung Cancer Study"
+        },
+        "statusModule": { "overallStatus": "RECRUITING" },
+        "conditionsModule": { "conditions": ["Small Cell Lung Cancer"] },
+        "designModule": { "studyType": "INTERVENTIONAL" },
+        "eligibilityModule": {
+          "eligibilityCriteria": "Inclusion Criteria:\n* Extensive-stage SCLC",
+          "stdAges": ["ADULT"]
+        },
+        "contactsLocationsModule": {
+          "locations": [
+            {
+              "facility": "Synthetic Center",
+              "status": "RECRUITING",
+              "city": "Austin",
+              "country": "United States",
+              "geoPoint": { "lat": 30.27, "lon": -97.74 }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": { "nctId": "not-an-id", "briefTitle": "Broken record" }
+      }
+    }
+  ]
+}
