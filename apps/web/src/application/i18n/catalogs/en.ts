@@ -82,7 +82,12 @@ export const en = {
     invalid: 'This isn’t a valid sign-in link. Ask for a new one.',
     signingIn: 'Signing you in…',
     otherDevice:
-      'You opened the link on a different device. Enter the email you used, so we can confirm it’s you.',
+      'You opened the link on a different device. Enter the email address this link was sent to. Only continue if you asked for this link yourself.',
+    activeAccount:
+      'You’re already signed in. Continuing signs you out and signs you in with this link instead.',
+    activeDemo: 'You’re in a demo. Continuing ends the demo and signs you in with this link.',
+    continue: 'Continue',
+    stay: 'Stay signed in',
     submit: 'Sign in',
     back: 'Back to sign in',
   },

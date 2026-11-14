@@ -189,6 +189,44 @@ describe('email link sign-in', () => {
     expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument();
   });
 
+  // Security: completing a link ends the current session, so a link someone else sent must not
+  // be able to sign a person out (or into another account) without their say-so.
+  it('never replaces a signed-in session without asking', async () => {
+    const auth = fakeAuth({
+      status: 'account',
+      uid: 'u1',
+      email: 'rosa@example.com',
+      displayName: null,
+      emailVerified: true,
+      providers: ['password'],
+    });
+    auth.remember('rosa@example.com');
+    window.history.replaceState(null, '', '/finish-sign-in?oobCode=abc');
+    renderAt('/finish-sign-in', auth);
+    expect(await screen.findByText(/already signed in/)).toBeInTheDocument();
+    expect(auth.port.completeEmailLink).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(auth.port.completeEmailLink).toHaveBeenCalledTimes(1));
+  });
+
+  it('lets a demo user keep the demo', async () => {
+    const auth = fakeAuth({ status: 'demo', uid: 'demo-1' });
+    auth.remember('rosa@example.com');
+    window.history.replaceState(null, '', '/finish-sign-in?oobCode=abc');
+    renderAt('/finish-sign-in', auth);
+    expect(await screen.findByText(/ends the demo/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Stay signed in' }));
+    expect(await screen.findByRole('button', { name: 'End demo' })).toBeInTheDocument();
+    expect(auth.port.completeEmailLink).not.toHaveBeenCalled();
+    expect(auth.current()).toEqual({ status: 'demo', uid: 'demo-1' });
+  });
+
+  it('warns on another device to use only links the person asked for', async () => {
+    window.history.replaceState(null, '', '/finish-sign-in?oobCode=abc');
+    renderAt('/finish-sign-in');
+    expect(await screen.findByText(/Only continue if you asked for this link/)).toBeInTheDocument();
+  });
+
   it('rejects a link that isn’t a sign-in link', async () => {
     window.history.replaceState(null, '', '/finish-sign-in');
     renderAt('/finish-sign-in');
