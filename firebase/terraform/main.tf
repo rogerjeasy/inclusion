@@ -16,6 +16,15 @@ locals {
     "cloudbilling.googleapis.com",
     "storage.googleapis.com",
     "apikeys.googleapis.com",
+    # Cloud Functions (2nd gen) for the trial pipeline: ingestRegistry, validateCompiled,
+    # buildBundle, serveBundle. Enabled here so `firebase deploy --only functions` never has to.
+    "cloudfunctions.googleapis.com",
+    "run.googleapis.com",
+    "cloudbuild.googleapis.com",
+    "artifactregistry.googleapis.com",
+    "cloudscheduler.googleapis.com",
+    "eventarc.googleapis.com",
+    "pubsub.googleapis.com",
   ]
   billing_managed = var.billing_account_id != ""
 }
