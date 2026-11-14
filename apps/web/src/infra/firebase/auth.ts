@@ -4,19 +4,31 @@ import {
   createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
+  isSignInWithEmailLink,
   OAuthProvider,
   onAuthStateChanged,
+  PhoneAuthProvider,
+  RecaptchaVerifier,
   sendEmailVerification,
   sendPasswordResetEmail,
+  sendSignInLinkToEmail,
   signInAnonymously,
+  signInWithCredential,
   signInWithEmailAndPassword,
+  signInWithEmailLink,
+  signInWithPhoneNumber,
   signInWithPopup,
   signInWithRedirect,
   signOut,
   type Auth,
   type AuthProvider,
 } from 'firebase/auth';
-import { AuthError, type AuthPort, type SignInProvider } from '../../application';
+import {
+  AuthError,
+  type AuthPort,
+  type PhoneVerification,
+  type SignInProvider,
+} from '../../application';
 import { firebaseErrorCode, toAuthErrorCode, toSession } from './authMapping';
 
 function providerFor(id: SignInProvider): AuthProvider {
@@ -30,6 +42,34 @@ function providerFor(id: SignInProvider): AuthProvider {
   apple.addScope('name');
   return apple;
 }
+
+// Firebase's recommended pattern: remember the address on this device, so the person doesn't have
+// to type it again when they open the link here. It's an email address, not health data.
+const EMAIL_FOR_LINK_KEY = 'inclusion.emailForSignInLink';
+
+const emailStore = {
+  get(): string | null {
+    try {
+      return window.localStorage.getItem(EMAIL_FOR_LINK_KEY);
+    } catch {
+      return null;
+    }
+  },
+  set(email: string): void {
+    try {
+      window.localStorage.setItem(EMAIL_FOR_LINK_KEY, email);
+    } catch {
+      // Storage blocked (private window): the person types the email again when they return.
+    }
+  },
+  clear(): void {
+    try {
+      window.localStorage.removeItem(EMAIL_FOR_LINK_KEY);
+    } catch {
+      // Nothing to clear.
+    }
+  },
+};
 
 /** Runs an SDK call and rethrows any failure as an AuthError the UI can explain. */
 async function guarded<T>(call: () => Promise<T>): Promise<T> {
@@ -61,7 +101,7 @@ async function endCurrentSession(auth: Auth): Promise<void> {
 
 export function createFirebaseAuth(app: FirebaseApp): AuthPort {
   const auth = getAuth(app);
-  auth.useDeviceLanguage();
+  auth.useDeviceLanguage(); // replaced by setLanguage() once preferences load
 
   return {
     onSessionChange: (listener) => onAuthStateChanged(auth, (user) => listener(toSession(user))),
@@ -102,7 +142,52 @@ export function createFirebaseAuth(app: FirebaseApp): AuthPort {
         }
       }),
 
+    setLanguage: (language) => {
+      auth.languageCode = language;
+    },
+
     sendPasswordReset: (email) => guarded(() => sendPasswordResetEmail(auth, email.trim())),
+
+    sendPhoneCode: (phoneNumber, recaptchaContainerId) =>
+      guarded(async (): Promise<PhoneVerification> => {
+        const verifier = new RecaptchaVerifier(auth, recaptchaContainerId, { size: 'invisible' });
+        try {
+          const { verificationId } = await signInWithPhoneNumber(auth, phoneNumber, verifier);
+          return {
+            // Ends the current session (a demo is deleted, never linked), then signs in. Firebase
+            // checks the code only at sign-in, so a wrong code also ends a demo; someone signing
+            // in from a demo is leaving it anyway.
+            confirm: (code) =>
+              guarded(async () => {
+                const credential = PhoneAuthProvider.credential(verificationId, code.trim());
+                await endCurrentSession(auth);
+                await signInWithCredential(auth, credential);
+              }),
+          };
+        } finally {
+          verifier.clear();
+        }
+      }),
+
+    sendEmailLink: (email, continueUrl) =>
+      guarded(async () => {
+        await sendSignInLinkToEmail(auth, email.trim(), {
+          url: continueUrl,
+          handleCodeInApp: true,
+        });
+        emailStore.set(email.trim());
+      }),
+
+    isEmailLink: (url) => isSignInWithEmailLink(auth, url),
+
+    rememberedEmailForLink: () => emailStore.get(),
+
+    completeEmailLink: (email, url) =>
+      guarded(async () => {
+        await endCurrentSession(auth);
+        await signInWithEmailLink(auth, email.trim(), url);
+        emailStore.clear();
+      }),
 
     signOut: () => guarded(() => endCurrentSession(auth)),
   };

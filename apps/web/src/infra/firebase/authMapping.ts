@@ -13,6 +13,7 @@ export interface UserLike {
 
 const PROVIDERS: Record<string, AccountProvider> = {
   password: 'password',
+  phone: 'phone',
   'google.com': 'google',
   'apple.com': 'apple',
 };
@@ -46,7 +47,16 @@ const ERROR_CODES: Record<string, AuthErrorCode> = {
   'auth/cancelled-popup-request': 'popup-closed',
   'auth/operation-not-allowed': 'provider-unavailable',
   'auth/admin-restricted-operation': 'provider-unavailable',
+  'auth/invalid-phone-number': 'invalid-phone',
+  'auth/missing-phone-number': 'invalid-phone',
+  'auth/invalid-verification-code': 'invalid-code',
+  'auth/missing-verification-code': 'invalid-code',
+  'auth/code-expired': 'code-expired',
+  'auth/invalid-action-code': 'invalid-link',
+  'auth/expired-action-code': 'invalid-link',
+  'auth/captcha-check-failed': 'captcha-failed',
   'auth/too-many-requests': 'too-many-requests',
+  'auth/quota-exceeded': 'too-many-requests',
   'auth/network-request-failed': 'network',
 };
 

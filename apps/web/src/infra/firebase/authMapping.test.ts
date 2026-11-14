@@ -11,6 +11,11 @@ const user = (over: Partial<UserLike> = {}): UserLike => ({
 });
 
 describe('toSession', () => {
+  it('maps phone accounts', () => {
+    expect(toSession(user({ email: null, providerData: [{ providerId: 'phone' }] }))).toMatchObject(
+      { status: 'account', providers: ['phone'] },
+    );
+  });
   it('maps no user to signed-out', () => {
     expect(toSession(null)).toEqual({ status: 'signed-out' });
   });
@@ -26,7 +31,7 @@ describe('toSession', () => {
         providerData: [
           { providerId: 'google.com' },
           { providerId: 'apple.com' },
-          { providerId: 'phone' },
+          { providerId: 'oidc.other' },
         ],
       }),
     );
@@ -38,6 +43,8 @@ describe('toAuthErrorCode', () => {
   it('maps Firebase codes', () => {
     expect(toAuthErrorCode({ code: 'auth/email-already-in-use' })).toBe('email-in-use');
     expect(toAuthErrorCode({ code: 'auth/popup-closed-by-user' })).toBe('popup-closed');
+    expect(toAuthErrorCode({ code: 'auth/invalid-verification-code' })).toBe('invalid-code');
+    expect(toAuthErrorCode({ code: 'auth/expired-action-code' })).toBe('invalid-link');
   });
   it('never reveals whether an email has an account', () => {
     expect(toAuthErrorCode({ code: 'auth/user-not-found' })).toBe('invalid-credentials');
