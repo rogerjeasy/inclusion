@@ -47,11 +47,9 @@ Workload Identity Federation as `github-deployer` (`cicd.tf`): only `refs/heads/
 Remote Config or IAM. Those stay a reviewed `terraform apply` from a person.
 
 Deployed functions run as `functions-runtime` (Firestore, the bundle bucket, FCM, logs; nothing
-else), never as the default compute account, which holds `roles/editor` until you remove it:
-
-1. `terraform apply`, then let one deploy run (every function moves to `functions-runtime`).
-2. Set `strip_default_compute_editor = true` in `terraform.tfvars` and `terraform apply` again: the
-   default compute account keeps only what Cloud Build needs to build the functions.
+else). The default compute account only builds them: Terraform removes its `roles/editor`
+(`strip_default_compute_editor`, default true), and the deployer may act as it only while that
+holds, so a deploy can never run code with project-wide Editor.
 
 Nothing to configure in GitHub: the workflow names the provider and the deployer directly (they
 are identifiers, not secrets) and fetches the public web config from Firebase at deploy time. After

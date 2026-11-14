@@ -74,7 +74,10 @@ resource "google_service_account_iam_member" "deployer_act_as_runtime" {
   member             = "serviceAccount:${google_service_account.deployer.email}"
 }
 
+# Granted only while the compute account is build-only: actAs on it must never coexist with its
+# roles/editor, or a deploy could run code with project-wide Editor. Off => deploys fail closed.
 resource "google_service_account_iam_member" "deployer_act_as_build" {
+  count              = var.strip_default_compute_editor ? 1 : 0
   service_account_id = "projects/${var.project_id}/serviceAccounts/${local.compute_sa}"
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.deployer.email}"

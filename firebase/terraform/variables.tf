@@ -89,7 +89,7 @@ variable "github_repository" {
 }
 
 variable "strip_default_compute_editor" {
-  description = "Remove roles/editor from the default compute service account. Set true only after functions run as functions-runtime (first deploy with functions/src/options.ts)."
+  description = "Remove roles/editor from the default compute service account (functions run as functions-runtime; the compute account only builds). Also gates the deployer's actAs on it, so the two never coexist. Keep true."
   type        = bool
-  default     = false
+  default     = true
 }

@@ -84,9 +84,8 @@ resource "google_project_iam_member" "functions_runtime" {
 }
 
 # ---- Default compute service account: builds only ----
-# Cloud Build builds 2nd-gen functions as this account. Once every function runs as
-# functions-runtime (after the first deploy with functions/src/options.ts), set
-# strip_default_compute_editor = true to remove its project-wide Editor role.
+# Cloud Build builds 2nd-gen functions as this account. Its project-wide Editor role is removed
+# (strip_default_compute_editor, default true); functions run as functions-runtime instead.
 locals {
   compute_sa = "${google_project.this.number}-compute@developer.gserviceaccount.com"
 }
