@@ -4,7 +4,10 @@
 # var.github_repository running on refs/heads/main can use it.
 #
 # The deployer ships application code only: both Hosting sites and Cloud Functions. Infrastructure
-# (rules, Remote Config, IAM, this file) stays a reviewed `terraform apply` from a person.
+# (rules, Remote Config, IAM, this file) stays a reviewed `terraform apply` from a person. Code it
+# deploys runs as functions-runtime (functions.tf), so it cannot reach further than that account.
+# `roles/run.admin` is for setting the public invoker on HTTPS/callable services; with actAs limited
+# to least-privilege accounts it grants no wider identity.
 
 resource "google_iam_workload_identity_pool" "github" {
   project                   = var.project_id
@@ -62,9 +65,17 @@ resource "google_project_iam_member" "deployer" {
   member  = "serviceAccount:${google_service_account.deployer.email}"
 }
 
-# Functions run as the default compute service account; deploying them means acting as it.
+# Deploying a function means acting as the account it runs as (functions-runtime, least
+# privilege) and the account Cloud Build builds it with (the default compute account, build-only
+# once strip_default_compute_editor is true). Nothing grants actAs on an account with Editor.
 resource "google_service_account_iam_member" "deployer_act_as_runtime" {
-  service_account_id = "projects/${var.project_id}/serviceAccounts/${google_project.this.number}-compute@developer.gserviceaccount.com"
+  service_account_id = google_service_account.functions_runtime.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.deployer.email}"
+}
+
+resource "google_service_account_iam_member" "deployer_act_as_build" {
+  service_account_id = "projects/${var.project_id}/serviceAccounts/${local.compute_sa}"
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.deployer.email}"
 }

@@ -54,9 +54,57 @@ resource "google_storage_bucket" "bundles" {
   depends_on = [google_project_service.apis]
 }
 
-# Cloud Functions (2nd gen) run as the default compute service account.
+# buildBundle writes bundles; serveBundle reads them. Only the functions' runtime identity.
 resource "google_storage_bucket_iam_member" "bundles_functions" {
   bucket = google_storage_bucket.bundles.name
   role   = "roles/storage.objectAdmin"
-  member = "serviceAccount:${google_project.this.number}-compute@developer.gserviceaccount.com"
+  member = "serviceAccount:${google_service_account.functions_runtime.email}"
+}
+
+# ---- Runtime identity of every Cloud Function (functions/src/options.ts) ----
+# Least privilege instead of the default compute service account, which holds roles/editor:
+# whoever can deploy code that runs as this account gets exactly these permissions, no more.
+resource "google_service_account" "functions_runtime" {
+  project      = var.project_id
+  account_id   = "functions-runtime"
+  display_name = "Cloud Functions runtime (trial pipeline)"
+}
+
+resource "google_project_iam_member" "functions_runtime" {
+  for_each = toset([
+    "roles/datastore.user",               # registry, queue, candidates, trials, review queue, bundles
+    "roles/firebasecloudmessaging.admin", # content-free bundle ping to the topic
+    "roles/logging.logWriter",
+    "roles/eventarc.eventReceiver", # Firestore trigger (validateCompiled)
+    "roles/run.invoker",            # Scheduler and Eventarc invoke the functions as this account
+  ])
+  project = var.project_id
+  role    = each.value
+  member  = "serviceAccount:${google_service_account.functions_runtime.email}"
+}
+
+# ---- Default compute service account: builds only ----
+# Cloud Build builds 2nd-gen functions as this account. Once every function runs as
+# functions-runtime (after the first deploy with functions/src/options.ts), set
+# strip_default_compute_editor = true to remove its project-wide Editor role.
+locals {
+  compute_sa = "${google_project.this.number}-compute@developer.gserviceaccount.com"
+}
+
+resource "google_project_iam_member" "compute_build" {
+  for_each = toset([
+    "roles/cloudbuild.builds.builder",
+    "roles/artifactregistry.writer",
+    "roles/logging.logWriter",
+  ])
+  project = var.project_id
+  role    = each.value
+  member  = "serviceAccount:${local.compute_sa}"
+}
+
+resource "google_project_iam_member_remove" "compute_editor" {
+  count   = var.strip_default_compute_editor ? 1 : 0
+  project = var.project_id
+  role    = "roles/editor"
+  member  = "serviceAccount:${local.compute_sa}"
 }

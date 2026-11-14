@@ -1,4 +1,6 @@
 // Cloud Functions (2nd gen). Deterministic work only: NO AI calls (ADR-01).
+// options.js must stay first: it sets the runtime service account before any function is defined.
+import './options.js';
 export { ingestRegistry, runIngestNow } from './ingestRegistry.js';
 export { revalidateCandidates, validateCompiled } from './validateCompiled.js';
 export { buildBundle, buildBundleNow } from './buildBundle.js';

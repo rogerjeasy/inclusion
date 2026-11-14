@@ -87,3 +87,9 @@ variable "github_repository" {
   type        = string
   default     = "rogerjeasy/inclusion"
 }
+
+variable "strip_default_compute_editor" {
+  description = "Remove roles/editor from the default compute service account. Set true only after functions run as functions-runtime (first deploy with functions/src/options.ts)."
+  type        = bool
+  default     = false
+}
