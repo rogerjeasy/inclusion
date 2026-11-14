@@ -13,6 +13,12 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - name: Generated schema code is up to date
+        run: |
+          pnpm schema:generate
+          git diff --exit-code -- packages/schema/generated \
+            apps/android/domain/src/main/kotlin/app/inclusion/domain/generated \
+            apps/ios/InclusionDomain/Sources/InclusionDomain/Generated
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
