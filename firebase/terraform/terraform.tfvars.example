@@ -2,3 +2,9 @@
 billing_account_id = ""   # e.g. 0XXXXX-XXXXXX-XXXXXX from: gcloud billing accounts list
 budget_amount      = 5
 enable_ttl         = false
+
+# Sign-in providers. Leave empty to keep a provider disabled. Never commit real values.
+google_oauth_client_id     = ""
+google_oauth_client_secret = ""
+apple_services_id          = ""
+apple_client_secret        = ""

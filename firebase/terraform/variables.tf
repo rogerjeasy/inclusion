@@ -31,3 +31,35 @@ variable "admin_sdk_service_account" {
   type    = string
   default = "firebase-adminsdk-fbsvc@inclusion-2fd28.iam.gserviceaccount.com"
 }
+
+variable "auth_domains" {
+  description = "Domains allowed to complete Firebase Auth sign-in (popups and redirects)."
+  type        = list(string)
+  default     = ["localhost", "inclusion-2fd28.web.app", "inclusion-2fd28.firebaseapp.com", "inclusion-2fd28-app.web.app", "inclusion-2fd28-console.web.app"]
+}
+
+variable "google_oauth_client_id" {
+  description = "OAuth 2.0 web client ID for Google sign-in. Empty = Google sign-in disabled."
+  type        = string
+  default     = ""
+}
+
+variable "google_oauth_client_secret" {
+  description = "OAuth 2.0 web client secret for Google sign-in."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "apple_services_id" {
+  description = "Apple Services ID for Sign in with Apple. Empty = Apple sign-in disabled."
+  type        = string
+  default     = ""
+}
+
+variable "apple_client_secret" {
+  description = "Client secret for Sign in with Apple."
+  type        = string
+  default     = ""
+  sensitive   = true
+}

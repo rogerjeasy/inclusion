@@ -4,6 +4,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+
+    // Per-user data is sealed on the device (AES-GCM) before it is written: the server stores
+    // ciphertext only (invariant I1), for real accounts and demo instances alike.
+    function validSealed(d) {
+      return d.keys().hasOnly(['ct', 'iv', 'v', 'updatedAt'])
+        && d.ct is bytes && d.ct.size() <= 262144
+        && d.iv is bytes && d.iv.size() == 12
+        && d.v is int
+        && d.updatedAt == request.time;
+    }
     function isAdmin()    { return isSignedIn() && request.auth.token.admin == true; }
     function isStaff()    { return isAdmin() || (isSignedIn() && request.auth.token.reviewer == true); }
 
@@ -28,6 +39,19 @@ service cloud.firestore {
         && d.nctId is string && d.category is string
         && (!('comment' in d) || (d.comment is string && d.comment.size() <= 500))
         && d.createdAt == request.time;
+    }
+
+    // Each user (an account, or one anonymous demo instance) sees only its own subtree. No one can
+    // list users, and staff claims grant nothing here.
+    match /users/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow list: if false;
+      allow create, update: if isOwner(uid) && validSealed(request.resource.data);
+
+      match /{collection}/{docId} {
+        allow get, list, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validSealed(request.resource.data);
+      }
     }
 
     match /registry/{id}     { allow read, write: if isAdmin(); }

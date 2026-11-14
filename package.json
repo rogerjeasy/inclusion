@@ -18,7 +18,7 @@
     "format:check": "prettier --check .",
     "schema:generate": "pnpm --filter @inclusion/schema generate",
     "emulators": "firebase emulators:start",
-    "test:rules": "firebase emulators:exec --only firestore \"pnpm --filter @inclusion/firebase-rules-tests test\""
+    "test:rules": "firebase emulators:exec --project demo-inclusion --only firestore \"pnpm --filter @inclusion/firebase-rules-tests test:emulator\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
