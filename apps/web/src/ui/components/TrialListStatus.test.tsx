@@ -46,6 +46,13 @@ describe('trial list status on the dashboard', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Check your connection');
   });
 
+  it('says the list is not published yet without blaming the connection', async () => {
+    dashboard({ status: 'unavailable', reason: 'notPublished' });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('isn’t published yet');
+    expect(alert).not.toHaveTextContent('connection');
+  });
+
   it('asks for an app update when the list needs a newer schema', async () => {
     dashboard({ status: 'unavailable', reason: 'schema' });
     expect(await screen.findByRole('alert')).toHaveTextContent('Update the app');

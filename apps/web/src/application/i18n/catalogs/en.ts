@@ -269,6 +269,8 @@ export const en = {
       'This trial list is more than 3 weeks old. Connect to the internet to get the latest one.',
     offline:
       'We couldn’t get the trial list. Check your connection. Inclusion will try again next time you open it.',
+    notPublished:
+      'The trial list isn’t published yet. Inclusion will check again next time you open it.',
     invalid:
       'The trial list didn’t pass its safety check, so it wasn’t used. Inclusion will try again later.',
     schema: 'A newer trial list needs a newer version of Inclusion. Update the app to get it.',

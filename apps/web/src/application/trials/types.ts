@@ -26,7 +26,8 @@ export interface InstalledBundle {
   readonly builtAt: string;
 }
 
-export type TrialsUnavailable = 'offline' | 'invalid' | 'schema';
+/** `notPublished`: the server has no trial list yet (404), which is not the person's connection. */
+export type TrialsUnavailable = 'offline' | 'notPublished' | 'invalid' | 'schema';
 
 export type TrialsSync =
   | {

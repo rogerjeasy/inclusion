@@ -19,6 +19,7 @@ const manifest = (over: Record<string, unknown> = {}) => ({
 function io(
   opts: {
     manifest?: unknown;
+    status?: number;
     offline?: boolean;
     bytes?: ArrayBuffer;
     sha?: string;
@@ -31,7 +32,9 @@ function io(
   const fetch = vi.fn(async (path: string) => {
     if (opts.offline) throw new TypeError('Failed to fetch');
     if (path === '/bundles/oncology-us.json')
-      return new Response(JSON.stringify(opts.manifest ?? manifest()));
+      return new Response(JSON.stringify(opts.manifest ?? manifest()), {
+        status: opts.status ?? 200,
+      });
     return new Response(opts.bytes ?? BYTES);
   });
   const load = vi.fn(async () => undefined);
@@ -99,6 +102,17 @@ describe('sync', () => {
       status: 'ready',
       updated: false,
       stale: true,
+    });
+  });
+
+  it('says the list is not published yet when the manifest is missing, not that the person is offline', async () => {
+    expect(await createBundleTrials(io({ status: 404 }).port).sync()).toEqual({
+      status: 'unavailable',
+      reason: 'notPublished',
+    });
+    expect(await createBundleTrials(io({ status: 503 }).port).sync()).toEqual({
+      status: 'unavailable',
+      reason: 'offline',
     });
   });
 

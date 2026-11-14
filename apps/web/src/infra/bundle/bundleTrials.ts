@@ -14,6 +14,7 @@ import {
   type InstalledBundle,
   type TrialsPort,
   type TrialsSync,
+  type TrialsUnavailable,
 } from '../../application';
 import type { CriteriaProgram } from '../../domain';
 
@@ -63,12 +64,13 @@ export function createBundleTrials(io: BundleIO): TrialsPort {
   return {
     async sync(): Promise<TrialsSync> {
       const current = installed();
-      const fallback = (reason: 'offline' | 'invalid' | 'schema'): TrialsSync =>
+      const fallback = (reason: TrialsUnavailable): TrialsSync =>
         current === undefined ? { status: 'unavailable', reason } : ready(current, false);
 
       let manifest;
       try {
         const res = await io.fetch(MANIFEST_PATH, { cache: 'no-cache' });
+        if (res.status === 404) return fallback('notPublished');
         if (!res.ok) return fallback('offline');
         manifest = parseManifest(await res.json());
       } catch {
