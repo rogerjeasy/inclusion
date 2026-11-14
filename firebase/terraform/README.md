@@ -53,9 +53,7 @@ else), never as the default compute account, which holds `roles/editor` until yo
 2. Set `strip_default_compute_editor = true` in `terraform.tfvars` and `terraform apply` again: the
    default compute account keeps only what Cloud Build needs to build the functions.
 
-One-time setup, after `terraform apply` has created the pool and the deployer:
-
-```sh
-bash scripts/setup-deploy.sh     # stores the provider, deployer and public web config as repo variables
-gh workflow run deploy           # optional: deploy main now instead of waiting for the next push
-```
+Nothing to configure in GitHub: the workflow names the provider and the deployer directly (they
+are identifiers, not secrets) and fetches the public web config from Firebase at deploy time. After
+`terraform apply` has created the pool and the deployer, every green CI run on `main` deploys;
+`gh workflow run deploy` redeploys `main` by hand.

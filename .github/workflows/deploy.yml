@@ -39,46 +39,47 @@ jobs:
       name: production
       url: https://inclusion-2fd28-app.web.app
     env:
-      FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT_ID }}
-      # Public web config (not secrets; it ships in every page). The App Check debug token is
-      # never set here, so production bundles cannot contain it.
-      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
-      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
-      VITE_FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
-      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
-      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
-      VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
+      # Identifiers, not secrets: Terraform derives them (firebase/terraform/cicd.tf, main.tf), and
+      # only main of this repository can use the provider. Nothing to configure in GitHub.
+      FIREBASE_PROJECT: inclusion-2fd28
+      WORKLOAD_IDENTITY_PROVIDER: projects/423456218618/locations/global/workloadIdentityPools/github/providers/github-actions
+      DEPLOY_SERVICE_ACCOUNT: github-deployer@inclusion-2fd28.iam.gserviceaccount.com
+      WEB_APP_ID: '1:423456218618:web:818208d34c3a6c36639843'
+      # The reCAPTCHA Enterprise site key is public by design (it ships in every page).
+      VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: 6Lc_2B8uAAAAAAAet3aZzOXmfhOzkdeDhylAbzWU
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The exact commit CI tested, not whatever main points to now.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      - name: Configuration is present
-        run: |
-          missing=0
-          for v in FIREBASE_PROJECT VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_STORAGE_BUCKET \
-                   VITE_FIREBASE_MESSAGING_SENDER_ID VITE_FIREBASE_APP_ID VITE_RECAPTCHA_ENTERPRISE_SITE_KEY; do
-            if [ -z "${!v}" ]; then echo "::error::Repository variable for $v is not set (scripts/setup-deploy.sh)"; missing=1; fi
-          done
-          exit $missing
-
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SERVICE_ACCOUNT }}
+
+      # The public web config comes from Firebase itself at deploy time, so it can never drift
+      # from the project. The App Check debug token is never set, so it cannot reach a bundle.
+      - name: Fetch the web app's Firebase config
+        run: |
+          set -euo pipefail
+          cfg=$(pnpm exec firebase apps:sdkconfig WEB "$WEB_APP_ID" --project "$FIREBASE_PROJECT" --json | jq -e '.result.sdkConfig')
+          for pair in apiKey:VITE_FIREBASE_API_KEY authDomain:VITE_FIREBASE_AUTH_DOMAIN projectId:VITE_FIREBASE_PROJECT_ID \
+                      storageBucket:VITE_FIREBASE_STORAGE_BUCKET messagingSenderId:VITE_FIREBASE_MESSAGING_SENDER_ID appId:VITE_FIREBASE_APP_ID; do
+            value=$(jq -er ".${pair%%:*}" <<<"$cfg")
+            echo "${pair##*:}=$value" >> "$GITHUB_ENV"
+          done
 
       # Functions are built by firebase.json's predeploy hook during the deploy itself.
       - name: Build web app and console
         run: |
           pnpm --filter @inclusion/web build
           pnpm --filter @inclusion/console build
-
-      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
-        with:
-          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
 
       - name: Deploy Hosting (app, console) and Cloud Functions
         # --force: functions removed from the code are deleted instead of blocking a
