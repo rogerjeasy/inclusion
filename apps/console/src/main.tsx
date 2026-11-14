@@ -8,6 +8,7 @@ import { initFirebase } from './firebase/app';
 import { consoleAuth } from './infra/auth';
 import { aiLogicCompiler } from './infra/model';
 import { firestoreQueue, firestoreRegistry } from './infra/queue';
+import { firestoreReview } from './infra/review';
 import { loadSettings } from './infra/settings';
 import { buildBundleNow, loadStats, revalidateNow, runIngestNow } from './infra/stats';
 import { App, type AppDeps } from './ui/App';
@@ -16,8 +17,11 @@ import './ui/styles.css';
 const { app } = initFirebase();
 const db = getFirestore(app);
 
+const review = firestoreReview(db, app);
+
 const deps: AppDeps = {
   auth: consoleAuth(app),
+  review: () => review,
   compiler: (uid) => ({
     loadStats: () => loadStats(db),
     loadSettings: () => loadSettings(app),

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest';
 import type { ConsoleAuth, StaffSession } from '../infra/auth';
 import type { Outcome } from '../compile/worker';
+import { sampleReview } from '../dev/samples';
 import { App } from './App';
 import type { CompilerPageDeps } from './CompilerPage';
 
@@ -51,7 +52,9 @@ function compilerDeps(over: Partial<CompilerPageDeps> = {}): CompilerPageDeps {
 describe('App', () => {
   it('asks a signed-out visitor to sign in', async () => {
     const { auth } = fakeAuth({ state: 'signedOut' });
-    render(<App deps={{ auth, compiler: () => compilerDeps() }} />);
+    render(
+      <App deps={{ auth, review: () => sampleReview().port, compiler: () => compilerDeps() }} />,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
     expect(auth.signIn).toHaveBeenCalled();
   });
@@ -59,14 +62,16 @@ describe('App', () => {
   it('shows no pipeline data to an account without the admin claim', () => {
     const { auth } = fakeAuth(staff(false));
     const compiler = vi.fn(() => compilerDeps());
-    render(<App deps={{ auth, compiler }} />);
+    render(<App deps={{ auth, review: () => sampleReview().port, compiler }} />);
     expect(screen.getByRole('alert')).toHaveTextContent('has no staff access');
     expect(compiler).not.toHaveBeenCalled();
   });
 
   it('shows pipeline counts and the compiler settings to an admin', async () => {
     const { auth } = fakeAuth(staff(true));
-    render(<App deps={{ auth, compiler: () => compilerDeps() }} />);
+    render(
+      <App deps={{ auth, review: () => sampleReview().port, compiler: () => compilerDeps() }} />,
+    );
     expect(await screen.findByText('1,142', { selector: 'dd' })).toBeInTheDocument();
     expect(screen.getByText(/Last ingestion: 1142 trials in scope/)).toBeInTheDocument();
     expect(await screen.findByText(/Model gemini-4-argon · prompt 2026.11.1/)).toBeInTheDocument();
@@ -78,7 +83,15 @@ describe('App', () => {
       onOutcome({ kind: 'COMPILED', nctId: 'NCT99100001', hard: 5, soft: 2, issues: 1 });
       onOutcome({ kind: 'FAILED', nctId: 'NCT99100002', code: 'TIMEOUT' });
     });
-    render(<App deps={{ auth, compiler: () => compilerDeps({ compile }) }} />);
+    render(
+      <App
+        deps={{
+          auth,
+          review: () => sampleReview().port,
+          compiler: () => compilerDeps({ compile }),
+        }}
+      />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Start compiling' }));
     await waitFor(() =>
       expect(screen.getByText('The queue has no more free trials.')).toBeInTheDocument(),
@@ -96,7 +109,15 @@ describe('App', () => {
       (_s, signal: AbortSignal) =>
         new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve())),
     );
-    render(<App deps={{ auth, compiler: () => compilerDeps({ compile }) }} />);
+    render(
+      <App
+        deps={{
+          auth,
+          review: () => sampleReview().port,
+          compiler: () => compilerDeps({ compile }),
+        }}
+      />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Start compiling' }));
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(await screen.findByText('Not running.')).toBeInTheDocument();
@@ -104,14 +125,18 @@ describe('App', () => {
 
   it('runs ingestion and reports how many trials were queued', async () => {
     const { auth } = fakeAuth(staff(true));
-    render(<App deps={{ auth, compiler: () => compilerDeps() }} />);
+    render(
+      <App deps={{ auth, review: () => sampleReview().port, compiler: () => compilerDeps() }} />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Run ingestion now' }));
     expect(await screen.findByText('Ingestion finished: 4 trials queued.')).toBeInTheDocument();
   });
 
   it('re-runs the gates and builds the bundle on request', async () => {
     const { auth } = fakeAuth(staff(true));
-    render(<App deps={{ auth, compiler: () => compilerDeps() }} />);
+    render(
+      <App deps={{ auth, review: () => sampleReview().port, compiler: () => compilerDeps() }} />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Re-run the gates' }));
     expect(
       await screen.findByText('Gates finished: 7 published, 2 need review, 1 out of date.'),
