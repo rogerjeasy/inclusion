@@ -1,5 +1,5 @@
 # ---- Firebase Authentication (Identity Platform) ----
-# Sign-in methods: anonymous (the demo), email/password, Google, Apple.
+# Sign-in methods: anonymous (the demo), email (password or email link), phone, Google, Apple.
 # The demo needs no account: each "Try the demo" tap creates a new anonymous user, so demo
 # instances never share data (firestore.rules: users/{uid} is owner-only).
 
@@ -19,14 +19,21 @@ resource "google_identity_platform_config" "auth" {
       enabled = true
     }
 
+    # password_required = false allows both email + password and passwordless email links.
     email {
       enabled           = true
-      password_required = true
+      password_required = false
     }
 
-    # Not offered. Declared so the API's explicit "disabled" doesn't show as drift.
     phone_number {
-      enabled = false
+      enabled = true
+    }
+  }
+
+  # SMS codes go only to these regions: limits cost and SMS-pumping fraud.
+  sms_region_config {
+    allowlist_only {
+      allowed_regions = var.sms_allowed_regions
     }
   }
 

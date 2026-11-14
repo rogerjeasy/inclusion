@@ -75,3 +75,9 @@ variable "android_sha256_hashes" {
   type        = list(string)
   default     = []
 }
+
+variable "sms_allowed_regions" {
+  description = "Regions (CLDR codes) that may receive phone sign-in codes. Keep this list short."
+  type        = list(string)
+  default     = ["US", "CH"]
+}
