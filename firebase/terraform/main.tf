@@ -111,7 +111,11 @@ resource "google_firebase_android_app" "android" {
   project      = var.project_id
   display_name = "Inclusion Android"
   package_name = "app.inclusion"
-  depends_on   = [google_project_service.apis]
+  # Signing-certificate fingerprints, needed for Google sign-in on Android. Add the Play app-signing
+  # key's fingerprints before release.
+  sha1_hashes   = var.android_sha1_hashes
+  sha256_hashes = var.android_sha256_hashes
+  depends_on    = [google_project_service.apis]
 }
 
 resource "google_firebase_apple_app" "ios" {

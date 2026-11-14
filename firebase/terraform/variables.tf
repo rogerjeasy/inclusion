@@ -63,3 +63,15 @@ variable "apple_client_secret" {
   default     = ""
   sensitive   = true
 }
+
+variable "android_sha1_hashes" {
+  description = "SHA-1 fingerprints of the Android signing certificates (lowercase hex, no colons)."
+  type        = list(string)
+  default     = []
+}
+
+variable "android_sha256_hashes" {
+  description = "SHA-256 fingerprints of the Android signing certificates (lowercase hex, no colons)."
+  type        = list(string)
+  default     = []
+}

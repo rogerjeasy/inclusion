@@ -8,3 +8,8 @@ google_oauth_client_id     = ""
 google_oauth_client_secret = ""
 apple_services_id          = ""
 apple_client_secret        = ""
+
+# Android signing-certificate fingerprints (Google sign-in). Debug key:
+#   keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+android_sha1_hashes   = []
+android_sha256_hashes = []
