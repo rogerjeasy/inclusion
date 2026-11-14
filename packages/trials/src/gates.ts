@@ -1,0 +1,218 @@
+// Validation gates (TRI-02, architecture §7.1): deterministic checks between a compiled candidate
+// and publication. G4 (double compilation) is H2; until it lands every trial is compiled once and
+// the human audit sample rises to 25%.
+import type {
+  CriteriaProgram1,
+  HardCriterion,
+} from '@inclusion/schema/generated/ts/criteria-program-1.d.ts';
+import { validateCriteriaProgram } from '@inclusion/schema/validate';
+import type { CompileIssue } from './compile/assemble.ts';
+import { sha256Hex } from './hash.ts';
+import type { RegistryStudy } from './registry.ts';
+import { isVerbatimSpan, normalizeText, registryText } from './text.ts';
+
+export type Gate = 'G1' | 'G2' | 'G3' | 'G5';
+
+export interface GateFailure {
+  readonly gate: Gate;
+  readonly code: string;
+  /** A criterion ID or a short, non-free-text detail. Never patient data (there is none here). */
+  readonly detail?: string;
+}
+
+export interface GateResult {
+  readonly pass: boolean;
+  readonly failures: readonly GateFailure[];
+  /** The program with any non-verbatim items removed (G3 drops them). */
+  readonly program: CriteriaProgram1;
+}
+
+/** Review sample while every trial is compiled once (no G4). */
+export const SINGLE_PASS_REVIEW_SAMPLE_RATE = 0.25;
+/** Plain summaries target grade 6–8; above this grade the trial goes to review. */
+export const MAX_READING_GRADE = 10;
+const BANNED = /\beligib(le|ility)\b/i;
+
+// ---------- G2: registry cross-check ----------
+
+const AGE_UNITS: Readonly<Record<string, number>> = {
+  year: 1,
+  month: 1 / 12,
+  week: 7 / 365.25,
+  day: 1 / 365.25,
+  hour: 1 / 8766,
+  minute: 1 / 525960,
+};
+
+/** "18 Years" → 18, "6 Months" → 0.5; undefined for absent or unparseable values. */
+export function registryAgeYears(v: string | undefined): number | undefined {
+  const m = v?.trim().match(/^(\d+(?:\.\d+)?)\s*(year|month|week|day|hour|minute)s?$/i);
+  if (!m) return undefined;
+  return Number(m[1]) * (AGE_UNITS[(m[2] ?? '').toLowerCase()] ?? NaN);
+}
+
+interface Bounds {
+  min?: number;
+  max?: number;
+}
+
+/** The age range the compiled hard rules allow, from inclusion bounds and exclusion complements. */
+export function compiledAgeBounds(hard: readonly HardCriterion[]): Bounds {
+  const b: Bounds = {};
+  const raiseMin = (n: number) => (b.min = b.min === undefined ? n : Math.max(b.min, n));
+  const lowerMax = (n: number) => (b.max = b.max === undefined ? n : Math.min(b.max, n));
+  for (const h of hard) {
+    if (!('fact' in h) || h.fact !== 'age_years') continue;
+    const v = h.value as unknown;
+    const inc = h.kind === 'INCLUSION';
+    if (h.op === 'gte' && typeof v === 'number')
+      (inc ? raiseMin : (n: number) => lowerMax(n - 1))(v);
+    else if (h.op === 'lte' && typeof v === 'number')
+      (inc ? lowerMax : (n: number) => raiseMin(n + 1))(v);
+    else if (h.op === 'between' && inc && typeof v === 'object' && v !== null) {
+      const r = v as { min: number; max: number };
+      raiseMin(r.min);
+      lowerMax(r.max);
+    }
+  }
+  return b;
+}
+
+function sexValues(hard: readonly HardCriterion[]): Set<string> | undefined {
+  let allowed: Set<string> | undefined;
+  for (const h of hard) {
+    if (!('fact' in h) || h.fact !== 'sex_at_birth') continue;
+    const vals = new Set((Array.isArray(h.value) ? h.value : [h.value]).map(String));
+    const inc = h.kind === 'INCLUSION' && (h.op === 'eq' || h.op === 'in');
+    const set = inc ? vals : new Set(['FEMALE', 'MALE'].filter((s) => !vals.has(s)));
+    allowed = allowed === undefined ? set : new Set([...allowed].filter((s) => set.has(s)));
+  }
+  return allowed;
+}
+
+export function crossCheck(program: CriteriaProgram1, study: RegistryStudy): GateFailure[] {
+  const out: GateFailure[] = [];
+  const reg = {
+    min: registryAgeYears(study.eligibility.minimumAge),
+    max: registryAgeYears(study.eligibility.maximumAge),
+  };
+  const c = compiledAgeBounds(program.hard);
+  // Compare whole years: "18 Years" and age_years >= 18 agree; a compiled bound the registry
+  // does not state is a disagreement (it could rule people out on a misread).
+  const differs = (a: number | undefined, b: number | undefined) =>
+    a !== undefined && (b === undefined || Math.floor(a) !== Math.floor(b));
+  if (differs(c.min, reg.min)) out.push({ gate: 'G2', code: 'AGE_MIN_MISMATCH' });
+  if (differs(c.max, reg.max)) out.push({ gate: 'G2', code: 'AGE_MAX_MISMATCH' });
+
+  const sex = sexValues(program.hard);
+  if (sex !== undefined) {
+    const regSex = study.eligibility.sex;
+    const expected = regSex === 'ALL' ? ['FEMALE', 'MALE'] : [regSex];
+    if (sex.size !== expected.length || !expected.every((s) => sex.has(s))) {
+      out.push({ gate: 'G2', code: 'SEX_MISMATCH' });
+    }
+  }
+  return out;
+}
+
+// ---------- G5: sanity ----------
+
+function syllables(word: string): number {
+  const w = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (w.length <= 3) return 1;
+  const groups = w
+    .replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '')
+    .replace(/^y/, '')
+    .match(/[aeiouy]{1,2}/g);
+  return Math.max(1, groups?.length ?? 1);
+}
+
+/** Flesch–Kincaid grade level; a heuristic, good enough to catch clinician-grade summaries. */
+export function readingGrade(text: string): number {
+  const words = text.match(/[A-Za-z][A-Za-z'-]*/g) ?? [];
+  if (words.length === 0) return 0;
+  const sentences = Math.max(1, (text.match(/[.!?]+(\s|$)/g) ?? []).length);
+  const syl = words.reduce((n, w) => n + syllables(w), 0);
+  return 0.39 * (words.length / sentences) + 11.8 * (syl / words.length) - 15.59;
+}
+
+export function sanity(program: CriteriaProgram1): GateFailure[] {
+  const out: GateFailure[] = [];
+  const inclusion = [...program.hard, ...program.soft].some((c) => c.kind === 'INCLUSION');
+  if (!inclusion) out.push({ gate: 'G5', code: 'NO_INCLUSION_CRITERIA' });
+  if (BANNED.test(program.plainSummary))
+    out.push({ gate: 'G5', code: 'BANNED_WORD', detail: 'plainSummary' });
+  for (const s of program.soft) {
+    if (BANNED.test(s.plainQuestion)) out.push({ gate: 'G5', code: 'BANNED_WORD', detail: s.id });
+  }
+  if (readingGrade(program.plainSummary) > MAX_READING_GRADE) {
+    out.push({ gate: 'G5', code: 'READING_GRADE' });
+  }
+  return out;
+}
+
+// ---------- all gates ----------
+
+export interface GateInput {
+  readonly program: CriteriaProgram1;
+  readonly issues: readonly CompileIssue[];
+  readonly study: RegistryStudy;
+}
+
+export function runGates({ program, issues, study }: GateInput): GateResult {
+  const failures: GateFailure[] = [];
+
+  // G3 first: items without a verbatim span are dropped, and the rest of the gates see the
+  // program as it would be published.
+  const text = normalizeText(registryText(study));
+  const keep = <T extends { span: string; id?: string }>(items: readonly T[], label: string): T[] =>
+    items.filter((i) => {
+      if (isVerbatimSpan(i.span, text)) return true;
+      failures.push({ gate: 'G3', code: 'SPAN_NOT_VERBATIM', detail: i.id ?? label });
+      return false;
+    });
+  const cleaned = {
+    ...program,
+    hard: keep(program.hard, 'hard'),
+    soft: keep(program.soft, 'soft'),
+    burden: program.burden.filter((b) => {
+      if (isVerbatimSpan(b.span, text)) return true;
+      failures.push({ gate: 'G3', code: 'SPAN_NOT_VERBATIM', detail: b.item });
+      return false;
+    }),
+  } as CriteriaProgram1;
+
+  // G1: schema, plus anything the assembler had to drop.
+  const schema = validateCriteriaProgram(cleaned);
+  for (const e of schema.errors.slice(0, 20)) {
+    failures.push({ gate: 'G1', code: 'SCHEMA', detail: e.slice(0, 120) });
+  }
+  for (const i of issues) {
+    failures.push({ gate: 'G1', code: `DROPPED_${i.code}`, detail: `${i.where}${i.index ?? ''}` });
+  }
+
+  if (schema.ok) {
+    failures.push(...crossCheck(cleaned, study));
+    failures.push(...sanity(cleaned));
+  }
+  return { pass: failures.length === 0, failures, program: cleaned };
+}
+
+/** Deterministic audit sample: the same trial version is always in or out. */
+export async function inReviewSample(
+  nctId: string,
+  sourceHash: string,
+  rate: number,
+): Promise<boolean> {
+  const h = await sha256Hex(`${nctId}|${sourceHash}`);
+  return parseInt(h.slice(0, 8), 16) / 0x1_0000_0000 < rate;
+}
+
+/** The program as published: current registry sites and the review status. */
+export function publishable(
+  program: CriteriaProgram1,
+  study: RegistryStudy,
+  review: CriteriaProgram1['review'],
+): CriteriaProgram1 {
+  return { ...program, sites: [...study.sites], review };
+}

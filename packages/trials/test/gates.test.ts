@@ -1,0 +1,254 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  compiledAgeBounds,
+  inReviewSample,
+  publishable,
+  readingGrade,
+  registryAgeYears,
+  runGates,
+} from '../src/gates.ts';
+import {
+  assemble,
+  parsePage,
+  projectStudy,
+  type CompilerOutput,
+  type RegistryStudy,
+} from '../src/index.ts';
+
+const page = parsePage(
+  JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/ctgov-page.json'), 'utf8')),
+);
+const study = projectStudy(page.studies[0] ?? {}) as RegistryStudy;
+const HASH = `sha256:${'c'.repeat(64)}`;
+
+type Hard = CompilerOutput['hard'][number];
+type Soft = CompilerOutput['soft'][number];
+const AGE: Hard = {
+  kind: 'INCLUSION',
+  fact: 'age_years',
+  op: 'gte',
+  value: '18',
+  key: true,
+  rescreened: false,
+  span: 'Age >= 18 years',
+};
+const BRAIN: Hard = {
+  kind: 'EXCLUSION',
+  fact: 'brain_mets_status',
+  op: 'in',
+  value: 'ACTIVE',
+  key: true,
+  rescreened: false,
+  span: 'Active or untreated brain metastases',
+};
+const HER2: Soft = {
+  kind: 'INCLUSION',
+  key: true,
+  question: 'The patient has HER2-low breast cancer.',
+  plainQuestion: 'Is your breast cancer HER2-low?',
+  facts: ['her2_status'],
+  span: 'HER2-low (IHC 1+ or IHC 2+/ISH-negative)',
+};
+
+const base: CompilerOutput = {
+  scope: ['BREAST'],
+  plainSummary:
+    'This study tests a new drug for breast cancer that has spread. It is compared with a usual drug.',
+  hard: [AGE, BRAIN],
+  soft: [HER2],
+  burden: [{ item: 'RANDOMIZED', value: 'YES', span: 'Allocation: RANDOMIZED' }],
+};
+
+async function gate(over: Partial<CompilerOutput> = {}, s: RegistryStudy = study) {
+  const { program, issues } = await assemble({
+    study: s,
+    sourceHash: HASH,
+    compilerVersion: '2026.11.1',
+    output: { ...base, ...over },
+  });
+  return runGates({ program, issues, study: s });
+}
+const codes = (r: Awaited<ReturnType<typeof gate>>) => r.failures.map((f) => `${f.gate}:${f.code}`);
+
+describe('runGates', () => {
+  it('passes a grounded, consistent program', async () => {
+    const r = await gate();
+    expect(r.failures).toEqual([]);
+    expect(r.pass).toBe(true);
+  });
+
+  it('G3: drops a paraphrased span and fails the trial', async () => {
+    const r = await gate({
+      hard: [
+        ...base.hard,
+        {
+          kind: 'INCLUSION',
+          fact: 'ecog',
+          op: 'lte',
+          value: '1',
+          key: true,
+          rescreened: false,
+          span: 'ECOG 0 or 1',
+        },
+      ],
+    });
+    expect(codes(r)).toEqual(['G3:SPAN_NOT_VERBATIM']);
+    expect(r.failures[0]?.detail).toBe('h3');
+    expect(r.program.hard.map((h) => h.id)).toEqual(['h1', 'h2']);
+  });
+
+  it('G1: anything the assembler dropped sends the trial to review', async () => {
+    const r = await gate({
+      hard: [
+        ...base.hard,
+        {
+          kind: 'INCLUSION',
+          fact: 'nope',
+          op: 'eq',
+          value: '1',
+          key: true,
+          rescreened: false,
+          span: 'x',
+        },
+      ],
+    });
+    expect(codes(r)).toEqual(['G1:DROPPED_UNKNOWN_FACT']);
+  });
+
+  it('G1: an empty scope fails the schema', async () => {
+    const r = await gate({ scope: [] });
+    expect(codes(r)).toEqual(expect.arrayContaining(['G1:SCHEMA', 'G1:DROPPED_SCOPE_EMPTY']));
+  });
+
+  it('G2: a compiled minimum age the registry does not state', async () => {
+    const r = await gate({
+      hard: [{ ...AGE, value: '21' }, BRAIN],
+    });
+    expect(codes(r)).toEqual(['G2:AGE_MIN_MISMATCH']);
+  });
+
+  it('G2: a maximum age missing from the registry, and a sex restriction it does not have', async () => {
+    const r = await gate({
+      hard: [
+        ...base.hard,
+        {
+          kind: 'INCLUSION',
+          fact: 'age_years',
+          op: 'lte',
+          value: '75',
+          key: true,
+          rescreened: false,
+          span: 'Age >= 18 years',
+        },
+        {
+          kind: 'INCLUSION',
+          fact: 'sex_at_birth',
+          op: 'eq',
+          value: 'FEMALE',
+          key: true,
+          rescreened: false,
+          span: 'Age >= 18 years',
+        },
+      ],
+    });
+    expect(codes(r)).toEqual(['G2:AGE_MAX_MISMATCH', 'G2:SEX_MISMATCH']);
+  });
+
+  it('G2: agrees with the registry when the bounds match', async () => {
+    const s: RegistryStudy = {
+      ...study,
+      eligibility: { ...study.eligibility, maximumAge: '75 Years', sex: 'FEMALE' },
+    };
+    const r = await gate(
+      {
+        hard: [
+          ...base.hard,
+          {
+            kind: 'EXCLUSION',
+            fact: 'age_years',
+            op: 'gte',
+            value: '76',
+            key: true,
+            rescreened: false,
+            span: 'Age >= 18 years',
+          },
+          {
+            kind: 'EXCLUSION',
+            fact: 'sex_at_birth',
+            op: 'eq',
+            value: 'MALE',
+            key: true,
+            rescreened: false,
+            span: 'Age >= 18 years',
+          },
+        ],
+      },
+      s,
+    );
+    expect(r.failures).toEqual([]);
+  });
+
+  it('G5: no inclusion criteria, the word "eligible", or a summary written for clinicians', async () => {
+    const r = await gate({
+      hard: [BRAIN],
+      soft: [{ ...HER2, kind: 'EXCLUSION', plainQuestion: 'Are you eligible for HER2 therapy?' }],
+      plainSummary:
+        'This randomized, multicenter, open-label investigation evaluates the antineoplastic pharmacodynamics of trastuzumab deruxtecan administered intravenously in individuals with histologically confirmed unresectable metastatic adenocarcinoma.',
+    });
+    expect(codes(r)).toEqual(['G5:NO_INCLUSION_CRITERIA', 'G5:BANNED_WORD', 'G5:READING_GRADE']);
+  });
+});
+
+describe('helpers', () => {
+  it('reads registry ages', () => {
+    expect(registryAgeYears('18 Years')).toBe(18);
+    expect(registryAgeYears('6 Months')).toBe(0.5);
+    expect(registryAgeYears('N/A')).toBeUndefined();
+    expect(registryAgeYears(undefined)).toBeUndefined();
+  });
+
+  it('derives age bounds from inclusion rules and exclusion complements', () => {
+    expect(
+      compiledAgeBounds([
+        {
+          id: 'h1',
+          kind: 'INCLUSION',
+          span: 's',
+          op: 'between',
+          fact: 'age_years',
+          value: { min: 18, max: 80 },
+        },
+        { id: 'h2', kind: 'EXCLUSION', span: 's', op: 'gte', fact: 'age_years', value: 76 },
+      ]),
+    ).toEqual({ min: 18, max: 75 });
+  });
+
+  it('scores plain text lower than clinical text', () => {
+    expect(
+      readingGrade('This study tests a new drug. It is for adults with breast cancer.'),
+    ).toBeLessThan(6);
+    expect(readingGrade('')).toBe(0);
+  });
+
+  it('samples deterministically at roughly the requested rate', async () => {
+    const ids = Array.from({ length: 400 }, (_, i) => `NCT${String(i).padStart(8, '0')}`);
+    const picked = (await Promise.all(ids.map((id) => inReviewSample(id, HASH, 0.25)))).filter(
+      Boolean,
+    ).length;
+    expect(picked).toBeGreaterThan(60);
+    expect(picked).toBeLessThan(140);
+    expect(await inReviewSample('NCT00000001', HASH, 0.25)).toBe(
+      await inReviewSample('NCT00000001', HASH, 0.25),
+    );
+    expect(await inReviewSample('NCT00000001', HASH, 0)).toBe(false);
+  });
+
+  it('publishes with the current registry sites', async () => {
+    const r = await gate();
+    const p = publishable(r.program, study, { status: 'AUTO_ACCEPTED' });
+    expect(p.sites).toHaveLength(2);
+    expect(p.review).toEqual({ status: 'AUTO_ACCEPTED' });
+  });
+});
