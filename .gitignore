@@ -1,0 +1,60 @@
+# JS
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log
+ui-debug.log
+*.local
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
+google-services.json
+
+# iOS / Swift
+.build/
+.swiftpm/
+xcuserdata/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+GoogleService-Info.plist
+
+# OS
+.DS_Store
+
+# Secrets: service-account keys and credentials must NEVER be committed
+inclusion-2fd28-firebase-adminsdk-*.json
+*-firebase-adminsdk-*.json
+*serviceAccount*.json
+*service-account*.json
+*-credentials.json
+*.pem
+*.p8
+*.p12
+*.keystore
+*.jks
+
+# Terraform (state can contain secrets)
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.auto.tfvars
+crash.log
+*.tfplan
+tfplan
