@@ -1,7 +1,6 @@
-import { useNavigate } from 'react-router-dom';
-import { useAuthActions } from '../../application';
+import { useAuthActions, useT, type MessageKey } from '../../application';
 import { useAsyncAction } from '../hooks/useAsyncAction';
-import { PATHS } from '../routing/paths';
+import { useGoToDashboard } from '../hooks/useGoToDashboard';
 import { Alert } from './Alert';
 import { Button, type ButtonVariant } from './Button';
 
@@ -10,24 +9,25 @@ import { Button, type ButtonVariant } from './Button';
  * No account, no form. Used on the landing page and to restart a demo.
  */
 export function DemoButton({
-  label = 'Try the demo',
+  label = 'demo.start',
   variant = 'primary',
 }: {
-  label?: string;
+  label?: MessageKey;
   variant?: ButtonVariant;
 }) {
+  const t = useT();
   const auth = useAuthActions();
-  const navigate = useNavigate();
+  const goToDashboard = useGoToDashboard();
   const { run, busy, error } = useAsyncAction();
 
   const start = async () => {
-    if (await run(() => auth.startDemo())) navigate(PATHS.dashboard, { replace: true });
+    goToDashboard(await run(() => auth.startDemo()));
   };
 
   return (
     <div className="stack stack--sm">
       <Button variant={variant} busy={busy} onClick={start}>
-        {busy ? 'Starting the demo…' : label}
+        {busy ? t('demo.starting') : t(label)}
       </Button>
       {error && <Alert tone="error">{error}</Alert>}
     </div>

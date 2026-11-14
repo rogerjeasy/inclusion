@@ -13,10 +13,13 @@ export function RequireSession() {
   return <Outlet />;
 }
 
-/** Landing and sign-in pages: someone already signed in goes straight to the dashboard. */
+/**
+ * Landing and sign-in pages. Someone with an account goes straight to the dashboard. A demo user
+ * may stay: signing in from a demo ends it, and "Try the demo" starts a new instance.
+ */
 export function GuestOnly() {
   const session = useSession();
   if (session.status === 'loading') return <PageStatus />;
-  if (isActive(session)) return <Navigate to={PATHS.dashboard} replace />;
+  if (session.status === 'account') return <Navigate to={PATHS.dashboard} replace />;
   return <Outlet />;
 }

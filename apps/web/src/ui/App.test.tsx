@@ -1,13 +1,22 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthError } from '../application';
 import { fakeAuth } from '../test/fakeAuth';
+import { fakePreferences } from '../test/fakePreferences';
+import { fakeUpdates } from '../test/fakeUpdates';
 import { AppRoutes } from './App';
 
-function renderAt(path: string, auth = fakeAuth()) {
+function renderAt(
+  path: string,
+  auth = fakeAuth(),
+  updates = fakeUpdates(),
+  preferences = fakePreferences(),
+) {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <AppRoutes auth={auth.port} />
+      <AppRoutes
+        services={{ auth: auth.port, updates: updates.port, preferences: preferences.port }}
+      />
     </MemoryRouter>,
   );
   return auth;
@@ -21,9 +30,25 @@ describe('access control', () => {
     ).toBeInTheDocument();
   });
 
-  it('sends a signed-in user from the landing page to the dashboard', async () => {
-    renderAt('/', fakeAuth({ status: 'demo', uid: 'demo-1' }));
-    expect(await screen.findByText(/synthetic patient/i)).toBeInTheDocument();
+  it('sends someone with an account from the sign-in page to the dashboard', async () => {
+    renderAt(
+      '/sign-in',
+      fakeAuth({
+        status: 'account',
+        uid: 'u1',
+        email: 'rosa@example.com',
+        displayName: null,
+        emailVerified: true,
+        providers: ['password'],
+      }),
+    );
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument();
+  });
+
+  it('lets a demo user open "Create an account" from the demo banner', async () => {
+    renderAt('/dashboard', fakeAuth({ status: 'demo', uid: 'demo-1' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Create an account' }));
+    expect(await screen.findByRole('heading', { name: 'Create an account' })).toBeInTheDocument();
   });
 });
 
@@ -31,7 +56,9 @@ describe('demo', () => {
   it('opens the dashboard straight away, without an account', async () => {
     const auth = renderAt('/');
     fireEvent.click(screen.getByRole('button', { name: 'Try the demo' }));
-    expect(await screen.findByText(/synthetic patient/i)).toBeInTheDocument();
+    // "End demo" exists only on the dashboard (the landing page also mentions a synthetic patient).
+    expect(await screen.findByRole('button', { name: 'End demo' })).toBeInTheDocument();
+    expect(screen.getByText(/You’re seeing a synthetic patient/)).toBeInTheDocument();
     expect(auth.port.startDemo).toHaveBeenCalledTimes(1);
     expect(auth.current()).toEqual({ status: 'demo', uid: 'demo-1' });
   });
@@ -89,5 +116,163 @@ describe('sign-in form', () => {
     renderAt('/sign-in');
     expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Continue with Apple' })).toBeInTheDocument();
+  });
+});
+
+describe('phone sign-in', () => {
+  it('sends a code to the normalized number, then signs in with it', async () => {
+    const auth = renderAt('/sign-in/phone');
+    fireEvent.change(await screen.findByLabelText('Phone number'), {
+      target: { value: '+1 (555) 123-4567' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    expect(await screen.findByLabelText('Code')).toBeInTheDocument();
+    expect(auth.port.sendPhoneCode).toHaveBeenCalledWith('+15551234567', 'phone-recaptcha');
+    fireEvent.change(screen.getByLabelText('Code'), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument();
+  });
+
+  it('asks for the country code before sending anything', async () => {
+    const auth = renderAt('/sign-in/phone');
+    fireEvent.change(await screen.findByLabelText('Phone number'), {
+      target: { value: '555 1234' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    expect(await screen.findByText(/country code/)).toBeInTheDocument();
+    expect(auth.port.sendPhoneCode).not.toHaveBeenCalled();
+  });
+
+  it('explains a wrong code', async () => {
+    renderAt('/sign-in/phone');
+    fireEvent.change(await screen.findByLabelText('Phone number'), {
+      target: { value: '+41791234567' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    fireEvent.change(await screen.findByLabelText('Code'), { target: { value: '000000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/code isn’t right/);
+  });
+});
+
+describe('email link sign-in', () => {
+  it('sends a link that returns to the finish page', async () => {
+    const auth = renderAt('/sign-in');
+    fireEvent.change(await screen.findByLabelText('Email'), {
+      target: { value: 'rosa@example.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
+    expect(await screen.findByText(/We sent a sign-in link/)).toBeInTheDocument();
+    expect(auth.port.sendEmailLink).toHaveBeenCalledWith(
+      'rosa@example.com',
+      `${window.location.origin}/finish-sign-in`,
+    );
+  });
+
+  it('finishes on its own on the device that asked for the link', async () => {
+    const auth = fakeAuth();
+    auth.remember('rosa@example.com');
+    window.history.replaceState(null, '', '/finish-sign-in?oobCode=abc');
+    renderAt('/finish-sign-in', auth);
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument();
+    expect(auth.port.completeEmailLink).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the email on another device', async () => {
+    const auth = fakeAuth();
+    window.history.replaceState(null, '', '/finish-sign-in?oobCode=abc');
+    renderAt('/finish-sign-in', auth);
+    fireEvent.change(await screen.findByLabelText('Email'), {
+      target: { value: 'rosa@example.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument();
+  });
+
+  it('rejects a link that isn’t a sign-in link', async () => {
+    window.history.replaceState(null, '', '/finish-sign-in');
+    renderAt('/finish-sign-in');
+    expect(await screen.findByText(/isn’t a valid sign-in link/)).toBeInTheDocument();
+  });
+});
+
+describe('new version', () => {
+  it('stays hidden until a new version is ready', async () => {
+    renderAt('/');
+    await screen.findByRole('button', { name: 'Try the demo' });
+    expect(screen.queryByText(/new version/)).not.toBeInTheDocument();
+  });
+
+  it('offers the update and applies it only when the person chooses', async () => {
+    const updates = fakeUpdates();
+    renderAt('/', fakeAuth(), updates);
+    await screen.findByRole('button', { name: 'Try the demo' });
+    act(() => updates.announce());
+    expect(screen.getByText(/new version of Inclusion is ready/)).toBeInTheDocument();
+    expect(updates.port.applyUpdate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Update now' }));
+    await waitFor(() => expect(updates.port.applyUpdate).toHaveBeenCalledTimes(1));
+  });
+
+  it('can be put off until later', async () => {
+    const updates = fakeUpdates();
+    renderAt('/', fakeAuth(), updates);
+    await screen.findByRole('button', { name: 'Try the demo' });
+    act(() => updates.announce());
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    expect(screen.queryByText(/new version/)).not.toBeInTheDocument();
+    expect(updates.port.applyUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe('language and theme', () => {
+  it('follows the device language and theme by default', async () => {
+    const preferences = fakePreferences(undefined, ['de-CH', 'en']);
+    const auth = fakeAuth();
+    renderAt('/', auth, fakeUpdates(), preferences);
+    await screen.findByRole('button', { name: 'Try the demo' });
+    expect(preferences.port.apply).toHaveBeenLastCalledWith('de', 'system');
+    expect(auth.port.setLanguage).toHaveBeenLastCalledWith('de');
+    expect(screen.getByLabelText('Language')).toHaveValue('device');
+    expect(screen.getByRole('option', { name: 'Device language (Deutsch)' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Appearance')).toHaveValue('system');
+  });
+
+  it('offers all five languages, each named in itself', async () => {
+    renderAt('/');
+    await screen.findByLabelText('Language');
+    for (const name of ['English', 'Français', 'Español', 'Deutsch', 'Italiano'])
+      expect(screen.getByRole('option', { name })).toBeInTheDocument();
+  });
+
+  it('applies and remembers a chosen language, and can return to the device language', async () => {
+    const preferences = fakePreferences();
+    const auth = fakeAuth();
+    renderAt('/', auth, fakeUpdates(), preferences);
+    fireEvent.change(await screen.findByLabelText('Language'), { target: { value: 'it' } });
+    expect(preferences.stored()).toEqual({ language: 'it', theme: 'system' });
+    expect(preferences.port.apply).toHaveBeenLastCalledWith('it', 'system');
+    expect(auth.port.setLanguage).toHaveBeenLastCalledWith('it');
+    // Not yet translated: Italian falls back to English text.
+    expect(screen.getByRole('button', { name: 'Try the demo' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'device' } });
+    expect(preferences.stored().language).toBeNull();
+    expect(preferences.port.apply).toHaveBeenLastCalledWith('en', 'system');
+  });
+
+  it('applies and remembers a light or dark choice', async () => {
+    const preferences = fakePreferences();
+    renderAt('/', fakeAuth(), fakeUpdates(), preferences);
+    fireEvent.change(await screen.findByLabelText('Appearance'), { target: { value: 'dark' } });
+    expect(preferences.stored()).toEqual({ language: null, theme: 'dark' });
+    expect(preferences.port.apply).toHaveBeenLastCalledWith('en', 'dark');
+  });
+
+  it('starts from a saved choice', async () => {
+    const preferences = fakePreferences({ language: 'fr', theme: 'light' });
+    renderAt('/', fakeAuth(), fakeUpdates(), preferences);
+    expect(await screen.findByLabelText('Language')).toHaveValue('fr');
+    expect(screen.getByLabelText('Appearance')).toHaveValue('light');
+    expect(preferences.port.apply).toHaveBeenLastCalledWith('fr', 'light');
   });
 });

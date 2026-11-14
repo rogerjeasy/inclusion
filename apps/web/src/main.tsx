@@ -1,14 +1,22 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createFirebaseAuth, initFirebase } from './infra/firebase';
+import { createBrowserPreferences } from './infra/preferences';
+import { createPwaUpdates } from './infra/pwa';
 import { App } from './ui/App';
 
 // Composition root: Firebase and App Check come up before any UI that could call a Firebase service.
-// The UI receives the auth adapter through the application's AuthPort, never Firebase itself.
+// The UI receives adapters through application ports, never SDKs or browser storage.
 const { app } = initFirebase();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App auth={createFirebaseAuth(app)} />
+    <App
+      services={{
+        auth: createFirebaseAuth(app),
+        updates: createPwaUpdates(),
+        preferences: createBrowserPreferences(),
+      }}
+    />
   </StrictMode>,
 );

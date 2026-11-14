@@ -5,3 +5,6 @@ export { PageStatus } from './PageStatus';
 export { TextField } from './TextField';
 export { DemoButton } from './DemoButton';
 export { ProviderButtons } from './ProviderButtons';
+export { UpdateBanner } from './UpdateBanner';
+export { PreferencesControls } from './PreferencesControls';
+export { SelectField, type SelectOption } from './SelectField';

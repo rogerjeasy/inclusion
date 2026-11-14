@@ -1,50 +1,61 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   hasErrors,
   useAuthActions,
+  useT,
   validateCredentials,
+  validateEmail,
   type CredentialErrors,
+  type Message,
+  type MessageKey,
   type SignInProvider,
 } from '../../application';
-import { Alert, AppShell, Button, ProviderButtons, TextField } from '../components';
+import { Alert, AppShell, Button, ButtonLink, ProviderButtons, TextField } from '../components';
 import { useAsyncAction } from '../hooks/useAsyncAction';
+import { useGoToDashboard } from '../hooks/useGoToDashboard';
 import { PATHS } from '../routing/paths';
 
 type Mode = 'sign-in' | 'create';
 
 const COPY: Record<
   Mode,
-  { title: string; submit: string; switchText: string; switchLink: string; switchTo: string }
+  {
+    title: MessageKey;
+    submit: MessageKey;
+    switchText: MessageKey;
+    switchLink: MessageKey;
+    switchTo: string;
+  }
 > = {
   'sign-in': {
-    title: 'Sign in',
-    submit: 'Sign in',
-    switchText: 'New to Inclusion?',
-    switchLink: 'Create an account',
+    title: 'auth.signInTitle',
+    submit: 'auth.signInSubmit',
+    switchText: 'auth.newHere',
+    switchLink: 'auth.createLink',
     switchTo: PATHS.createAccount,
   },
   create: {
-    title: 'Create an account',
-    submit: 'Create account',
-    switchText: 'Already have an account?',
-    switchLink: 'Sign in',
+    title: 'auth.createTitle',
+    submit: 'auth.createSubmit',
+    switchText: 'auth.haveAccount',
+    switchLink: 'auth.signInLink',
     switchTo: PATHS.signIn,
   },
 };
 
 /** Sign-in and account creation share one screen; only the copy and the submit action differ. */
 export function AuthPage({ mode }: { mode: Mode }) {
+  const t = useT();
   const auth = useAuthActions();
-  const navigate = useNavigate();
+  const succeed = useGoToDashboard();
   const { run, busy, error } = useAsyncAction();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<CredentialErrors>({});
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Message | null>(null);
   const copy = COPY[mode];
-
-  const succeed = (ok: boolean) => ok && navigate(PATHS.dashboard, { replace: true });
+  const show = (m: Message | undefined) => (m ? t(m) : undefined);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -63,52 +74,71 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const withProvider = async (provider: SignInProvider) =>
     succeed(await run(() => auth.signInWithProvider(provider)));
 
-  const resetPassword = async () => {
-    const errors = validateCredentials(email, 'x', 'sign-in');
-    setFieldErrors(errors);
-    if (hasErrors(errors)) return;
-    if (await run(() => auth.sendPasswordReset(email)))
-      setNotice('If an account exists for this email, we sent a link to reset the password.');
+  /** Runs an email-only action (reset, sign-in link) after checking just the email field. */
+  const withEmailOnly = async (action: () => Promise<void>, sent: Message) => {
+    const emailError = validateEmail(email);
+    setFieldErrors({ email: emailError });
+    setNotice(null);
+    if (emailError) return;
+    if (await run(action)) setNotice(sent);
   };
+
+  const resetPassword = () => withEmailOnly(() => auth.sendPasswordReset(email), 'auth.resetSent');
+
+  const sendSignInLink = () =>
+    withEmailOnly(
+      () => auth.sendEmailLink(email, new URL(PATHS.finishEmailLink, window.location.origin).href),
+      { key: 'auth.linkSent', params: { email: email.trim() } },
+    );
 
   return (
     <AppShell>
       <section className="card card--narrow stack" aria-labelledby="auth-title">
         <h1 id="auth-title" className="title-lg">
-          {copy.title}
+          {t(copy.title)}
         </h1>
         {error && <Alert tone="error">{error}</Alert>}
-        {notice && <Alert>{notice}</Alert>}
-        <ProviderButtons busy={busy} onSelect={withProvider} />
-        <div className="divider">or with email</div>
+        {notice && <Alert>{t(notice)}</Alert>}
+        <div className="stack stack--sm">
+          <ProviderButtons busy={busy} onSelect={withProvider} />
+          <ButtonLink to={PATHS.phoneSignIn} variant="secondary" block>
+            {t('auth.phone')}
+          </ButtonLink>
+        </div>
+        <div className="divider">{t('auth.orEmail')}</div>
         <form className="stack" onSubmit={submit} noValidate>
           <TextField
-            label="Email"
+            label={t('auth.email')}
             type="email"
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            error={fieldErrors.email}
+            error={show(fieldErrors.email)}
           />
           <TextField
-            label="Password"
+            label={t('auth.password')}
             type="password"
             autoComplete={mode === 'create' ? 'new-password' : 'current-password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            error={fieldErrors.password}
+            error={show(fieldErrors.password)}
           />
           <Button type="submit" block busy={busy}>
-            {copy.submit}
+            {t(copy.submit)}
           </Button>
         </form>
-        {mode === 'sign-in' && (
-          <Button variant="ghost" onClick={resetPassword} disabled={busy}>
-            Forgot your password?
+        <div className="cluster cluster--between">
+          <Button variant="ghost" onClick={sendSignInLink} disabled={busy}>
+            {t('auth.emailLink')}
           </Button>
-        )}
+          {mode === 'sign-in' && (
+            <Button variant="ghost" onClick={resetPassword} disabled={busy}>
+              {t('auth.forgotPassword')}
+            </Button>
+          )}
+        </div>
         <p className="muted">
-          {copy.switchText} <Link to={copy.switchTo}>{copy.switchLink}</Link>
+          {t(copy.switchText)} <Link to={copy.switchTo}>{t(copy.switchLink)}</Link>
         </p>
       </section>
     </AppShell>
