@@ -54,6 +54,8 @@ export function registryAgeYears(v: string | undefined): number | undefined {
 interface Bounds {
   min?: number;
   max?: number;
+  /** An age rule the cross-check cannot model (eq, in, notIn, an excluded range): fail closed. */
+  unsupported?: true;
 }
 
 /** The age range the compiled hard rules allow, from inclusion bounds and exclusion complements. */
@@ -65,29 +67,44 @@ export function compiledAgeBounds(hard: readonly HardCriterion[]): Bounds {
     if (!('fact' in h) || h.fact !== 'age_years') continue;
     const v = h.value as unknown;
     const inc = h.kind === 'INCLUSION';
-    if (h.op === 'gte' && typeof v === 'number')
-      (inc ? raiseMin : (n: number) => lowerMax(n - 1))(v);
-    else if (h.op === 'lte' && typeof v === 'number')
-      (inc ? lowerMax : (n: number) => raiseMin(n + 1))(v);
-    else if (h.op === 'between' && inc && typeof v === 'object' && v !== null) {
+    if (h.op === 'gte' && typeof v === 'number') {
+      if (inc) raiseMin(v);
+      else lowerMax(v - 1);
+    } else if (h.op === 'lte' && typeof v === 'number') {
+      if (inc) lowerMax(v);
+      else raiseMin(v + 1);
+    } else if (h.op === 'between' && inc && typeof v === 'object' && v !== null) {
       const r = v as { min: number; max: number };
       raiseMin(r.min);
       lowerMax(r.max);
+    } else {
+      b.unsupported = true;
     }
   }
   return b;
 }
 
-function sexValues(hard: readonly HardCriterion[]): Set<string> | undefined {
+const SEXES = ['FEMALE', 'MALE'] as const;
+
+/** The sexes the compiled rules allow; `unsupported` when a rule's shape is not one we model. */
+export function compiledSexes(hard: readonly HardCriterion[]): {
+  allowed?: Set<string>;
+  unsupported?: true;
+} {
   let allowed: Set<string> | undefined;
   for (const h of hard) {
     if (!('fact' in h) || h.fact !== 'sex_at_birth') continue;
+    const listed = h.op === 'eq' || h.op === 'in' || h.op === 'notIn';
+    if (!listed) return { unsupported: true };
     const vals = new Set((Array.isArray(h.value) ? h.value : [h.value]).map(String));
-    const inc = h.kind === 'INCLUSION' && (h.op === 'eq' || h.op === 'in');
-    const set = inc ? vals : new Set(['FEMALE', 'MALE'].filter((s) => !vals.has(s)));
-    allowed = allowed === undefined ? set : new Set([...allowed].filter((s) => set.has(s)));
+    const complement = new Set(SEXES.filter((x) => !vals.has(x)));
+    // Allowed sexes: INCLUSION in → listed; INCLUSION notIn → the rest;
+    // EXCLUSION in → the rest; EXCLUSION notIn → listed.
+    const positive = (h.kind === 'INCLUSION') === (h.op !== 'notIn');
+    const set = positive ? vals : complement;
+    allowed = allowed === undefined ? set : new Set([...allowed].filter((x) => set.has(x)));
   }
-  return allowed;
+  return allowed === undefined ? {} : { allowed };
 }
 
 export function crossCheck(program: CriteriaProgram1, study: RegistryStudy): GateFailure[] {
@@ -97,6 +114,7 @@ export function crossCheck(program: CriteriaProgram1, study: RegistryStudy): Gat
     max: registryAgeYears(study.eligibility.maximumAge),
   };
   const c = compiledAgeBounds(program.hard);
+  if (c.unsupported) out.push({ gate: 'G2', code: 'AGE_RULE_UNSUPPORTED' });
   // Compare whole years: "18 Years" and age_years >= 18 agree; a compiled bound the registry
   // does not state is a disagreement (it could rule people out on a misread).
   const differs = (a: number | undefined, b: number | undefined) =>
@@ -104,11 +122,12 @@ export function crossCheck(program: CriteriaProgram1, study: RegistryStudy): Gat
   if (differs(c.min, reg.min)) out.push({ gate: 'G2', code: 'AGE_MIN_MISMATCH' });
   if (differs(c.max, reg.max)) out.push({ gate: 'G2', code: 'AGE_MAX_MISMATCH' });
 
-  const sex = sexValues(program.hard);
-  if (sex !== undefined) {
+  const sex = compiledSexes(program.hard);
+  if (sex.unsupported) out.push({ gate: 'G2', code: 'SEX_RULE_UNSUPPORTED' });
+  if (sex.allowed !== undefined) {
     const regSex = study.eligibility.sex;
-    const expected = regSex === 'ALL' ? ['FEMALE', 'MALE'] : [regSex];
-    if (sex.size !== expected.length || !expected.every((s) => sex.has(s))) {
+    const expected: readonly string[] = regSex === 'ALL' ? SEXES : [regSex];
+    if (sex.allowed.size !== expected.length || !expected.every((x) => sex.allowed?.has(x))) {
       out.push({ gate: 'G2', code: 'SEX_MISMATCH' });
     }
   }

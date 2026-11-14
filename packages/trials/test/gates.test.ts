@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   compiledAgeBounds,
+  compiledSexes,
   inReviewSample,
   publishable,
   readingGrade,
@@ -198,6 +199,59 @@ describe('runGates', () => {
         'This randomized, multicenter, open-label investigation evaluates the antineoplastic pharmacodynamics of trastuzumab deruxtecan administered intravenously in individuals with histologically confirmed unresectable metastatic adenocarcinoma.',
     });
     expect(codes(r)).toEqual(['G5:NO_INCLUSION_CRITERIA', 'G5:BANNED_WORD', 'G5:READING_GRADE']);
+  });
+});
+
+describe('G2 fails closed', () => {
+  const h = (kind: 'INCLUSION' | 'EXCLUSION', fact: string, op: string, value: unknown) =>
+    ({ id: 'h1', kind, span: 's', fact, op, value }) as never;
+
+  it('flags age rules it cannot model', () => {
+    expect(compiledAgeBounds([h('INCLUSION', 'age_years', 'eq', 18)]).unsupported).toBe(true);
+    expect(compiledAgeBounds([h('INCLUSION', 'age_years', 'in', [18, 19])]).unsupported).toBe(true);
+    expect(
+      compiledAgeBounds([h('EXCLUSION', 'age_years', 'between', { min: 40, max: 50 })]).unsupported,
+    ).toBe(true);
+    expect(compiledAgeBounds([h('INCLUSION', 'age_years', 'gte', 18)]).unsupported).toBeUndefined();
+  });
+
+  it('reads every sex rule shape the right way round', () => {
+    const allowed = (kind: 'INCLUSION' | 'EXCLUSION', op: string, v: unknown) => [
+      ...(compiledSexes([h(kind, 'sex_at_birth', op, v)]).allowed ?? []),
+    ];
+    expect(allowed('INCLUSION', 'eq', 'FEMALE')).toEqual(['FEMALE']);
+    expect(allowed('INCLUSION', 'in', ['FEMALE'])).toEqual(['FEMALE']);
+    expect(allowed('INCLUSION', 'notIn', ['MALE'])).toEqual(['FEMALE']);
+    expect(allowed('EXCLUSION', 'eq', 'MALE')).toEqual(['FEMALE']);
+    expect(allowed('EXCLUSION', 'notIn', ['FEMALE'])).toEqual(['FEMALE']);
+  });
+
+  it('fails an INCLUSION notIn rule that contradicts a female-only registry', async () => {
+    const s: RegistryStudy = { ...study, eligibility: { ...study.eligibility, sex: 'FEMALE' } };
+    const r = await gate(
+      {
+        hard: [
+          AGE,
+          BRAIN,
+          {
+            kind: 'INCLUSION',
+            fact: 'sex_at_birth',
+            op: 'notIn',
+            value: 'FEMALE',
+            key: true,
+            rescreened: false,
+            span: 'Age >= 18 years',
+          },
+        ],
+      },
+      s,
+    );
+    expect(codes(r)).toEqual(['G2:SEX_MISMATCH']);
+  });
+
+  it('sends an unmodelled age rule to review', async () => {
+    const r = await gate({ hard: [{ ...AGE, op: 'eq' }, BRAIN] });
+    expect(codes(r)).toContain('G2:AGE_RULE_UNSUPPORTED');
   });
 });
 
