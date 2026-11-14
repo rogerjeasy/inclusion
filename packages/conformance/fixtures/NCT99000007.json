@@ -1,0 +1,142 @@
+{
+  "nctId": "NCT99000007",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:aa3f04fac36ecb19d1eb52c7f58bcf629d358c6556716d4eff8411706b748c2d",
+  "scope": ["NSCLC"],
+  "phase": ["PHASE3"],
+  "startDate": "2026-03",
+  "lastUpdated": "2026-10-01",
+  "title": "Adding a new immune drug to first treatment for PD-L1-high lung cancer",
+  "plainSummary": "This study tests whether adding a new immune drug to standard immunotherapy helps people with newly diagnosed lung cancer that has spread and is PD-L1-high. Some people get a placebo (a dummy drug) instead of the new drug.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    },
+    {
+      "facility": "Synthetic Clinic Cleveland",
+      "city": "Cleveland",
+      "state": "OH",
+      "zip": "44106",
+      "country": "United States",
+      "lat": 41.4993,
+      "lon": -81.6944,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    },
+    {
+      "facility": "Synthetic Institute Pittsburgh",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "zip": "15213",
+      "country": "United States",
+      "lat": 40.4406,
+      "lon": -79.9959,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Age ≥ 18 years",
+      "op": "gte",
+      "fact": "age_years",
+      "value": 18
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "no prior systemic therapy for metastatic disease",
+      "op": "eq",
+      "fact": "prior_lines_metastatic",
+      "value": 0
+    },
+    {
+      "id": "h3",
+      "kind": "INCLUSION",
+      "span": "PD-L1 tumor proportion score ≥ 50%",
+      "op": "gte",
+      "fact": "pdl1_tps_percent",
+      "value": 50
+    },
+    {
+      "id": "h4",
+      "kind": "INCLUSION",
+      "span": "No EGFR, ALK or ROS1 alteration",
+      "op": "all",
+      "args": [
+        {
+          "op": "eq",
+          "fact": "egfr_status",
+          "value": "NOT_DETECTED"
+        },
+        {
+          "op": "eq",
+          "fact": "alk_status",
+          "value": "NOT_DETECTED"
+        },
+        {
+          "op": "eq",
+          "fact": "ros1_status",
+          "value": "NOT_DETECTED"
+        }
+      ]
+    },
+    {
+      "id": "h5",
+      "kind": "INCLUSION",
+      "span": "Diagnosed within the last 6 months",
+      "op": "withinMonths",
+      "fact": "diagnosis_date",
+      "value": 6
+    },
+    {
+      "id": "h6",
+      "kind": "EXCLUSION",
+      "span": "Active autoimmune disease or prior organ transplant",
+      "op": "exists",
+      "fact": "conditions",
+      "value": ["AUTOIMMUNE_DISEASE_ACTIVE", "ORGAN_TRANSPLANT"]
+    }
+  ],
+  "soft": [],
+  "burden": [
+    {
+      "item": "PLACEBO",
+      "value": "YES",
+      "span": "placebo-controlled"
+    },
+    {
+      "item": "RANDOMIZED",
+      "value": "RATIO_1_1",
+      "span": "randomized 1:1"
+    }
+  ],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

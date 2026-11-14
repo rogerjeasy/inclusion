@@ -1,0 +1,56 @@
+{
+  "id": "ranking-001-ties",
+  "description": "Identical criteria; the order follows the published keys: group, open key criteria, distance, phase, sites in range, start date, NCT ID.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 50
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    }
+  },
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": [
+    "NCT99000201.json",
+    "NCT99000202.json",
+    "NCT99000203.json",
+    "NCT99000204.json",
+    "NCT99000205.json",
+    "NCT99000206.json",
+    "NCT99000207.json"
+  ],
+  "expect": {
+    "groups": {
+      "NCT99000202": "POSSIBLE_MATCH",
+      "NCT99000203": "POSSIBLE_MATCH",
+      "NCT99000204": "POSSIBLE_MATCH",
+      "NCT99000201": "POSSIBLE_MATCH",
+      "NCT99000205": "POSSIBLE_MATCH",
+      "NCT99000206": "POSSIBLE_MATCH",
+      "NCT99000207": "NEEDS_CONVERSATION"
+    },
+    "ranking": [
+      "NCT99000202",
+      "NCT99000203",
+      "NCT99000204",
+      "NCT99000201",
+      "NCT99000205",
+      "NCT99000206",
+      "NCT99000207"
+    ],
+    "distances": {
+      "NCT99000202": 0.17,
+      "NCT99000203": 0.17,
+      "NCT99000204": 0.17,
+      "NCT99000201": 0.17,
+      "NCT99000205": 0.17,
+      "NCT99000206": 104.14,
+      "NCT99000207": 0.17
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "_note": "Rosa, 47: metastatic triple-negative breast cancer after 2 lines. Synthetic patient.",
+  "facts": {
+    "age_years": {
+      "value": 47
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "pregnancy_status": {
+      "value": "NOT_PREGNANT"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    },
+    "histology": {
+      "value": "DUCTAL"
+    },
+    "stage": {
+      "value": "IV"
+    },
+    "metastatic_sites": {
+      "value": ["LUNG", "BONE"],
+      "complete": true
+    },
+    "brain_mets_status": {
+      "value": "NONE"
+    },
+    "measurable_disease": {
+      "value": true
+    },
+    "diagnosis_date": {
+      "value": "2024-03-12"
+    },
+    "er_status": {
+      "value": "NEGATIVE"
+    },
+    "pr_status": {
+      "value": "NEGATIVE"
+    },
+    "her2_status": {
+      "value": "LOW",
+      "qualifier": "IHC 1+"
+    },
+    "germline_brca": {
+      "value": "NEGATIVE"
+    },
+    "prior_lines_metastatic": {
+      "value": 2
+    },
+    "prior_therapy_classes": {
+      "value": ["TAXANE", "PLATINUM", "ANTHRACYCLINE"],
+      "complete": true
+    },
+    "last_systemic_therapy_date": {
+      "value": "2026-10-02"
+    },
+    "last_chemotherapy_date": {
+      "value": "2026-10-02"
+    },
+    "prior_radiation": {
+      "value": false
+    },
+    "ecog": {
+      "value": 1,
+      "observedAt": "2026-10-20"
+    },
+    "anc": {
+      "value": 2.1,
+      "observedAt": "2026-10-20"
+    },
+    "platelets": {
+      "value": 210,
+      "observedAt": "2026-10-20"
+    },
+    "hemoglobin": {
+      "value": 11.4,
+      "observedAt": "2026-10-20"
+    },
+    "creatinine_clearance": {
+      "value": 88,
+      "observedAt": "2026-10-20"
+    },
+    "bilirubin_x_uln": {
+      "value": 0.6,
+      "observedAt": "2026-10-20"
+    },
+    "ast_x_uln": {
+      "value": 0.9,
+      "observedAt": "2026-10-20"
+    },
+    "alt_x_uln": {
+      "value": 0.8,
+      "observedAt": "2026-10-20"
+    },
+    "conditions": {
+      "value": [],
+      "complete": true
+    }
+  }
+}

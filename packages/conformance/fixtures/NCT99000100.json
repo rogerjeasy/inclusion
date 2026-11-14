@@ -1,0 +1,268 @@
+{
+  "nctId": "NCT99000100",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:12c4def183d7586b43dc2383272df5da621b802d9f8dd0e0cfa40b5c3bcc1470",
+  "scope": ["BREAST", "NSCLC"],
+  "phase": ["NA"],
+  "startDate": "2026-01",
+  "lastUpdated": "2026-10-01",
+  "title": "Operator coverage fixture (not a real study)",
+  "plainSummary": "A test fixture that exercises every operator. It is not a real study.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "age at least 18",
+      "op": "gte",
+      "fact": "age_years",
+      "value": 18
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "age at most 75",
+      "op": "lte",
+      "fact": "age_years",
+      "value": 75
+    },
+    {
+      "id": "h3",
+      "kind": "INCLUSION",
+      "span": "age 18 to 75",
+      "op": "between",
+      "fact": "age_years",
+      "value": {
+        "min": 18,
+        "max": 75
+      }
+    },
+    {
+      "id": "h4",
+      "kind": "INCLUSION",
+      "span": "sex female",
+      "op": "eq",
+      "fact": "sex_at_birth",
+      "value": "FEMALE"
+    },
+    {
+      "id": "h5",
+      "kind": "INCLUSION",
+      "span": "stage IV only",
+      "op": "in",
+      "fact": "stage",
+      "value": ["IV"]
+    },
+    {
+      "id": "h6",
+      "kind": "INCLUSION",
+      "span": "stage not I or II",
+      "op": "notIn",
+      "fact": "stage",
+      "value": ["I", "II"]
+    },
+    {
+      "id": "h7",
+      "kind": "INCLUSION",
+      "span": "prior anthracycline",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["ANTHRACYCLINE"]
+    },
+    {
+      "id": "h8",
+      "kind": "INCLUSION",
+      "span": "no prior taxane",
+      "op": "absent",
+      "fact": "prior_therapy_classes",
+      "value": ["TAXANE"]
+    },
+    {
+      "id": "h9",
+      "kind": "EXCLUSION",
+      "span": "brain metastases status known not active",
+      "op": "in",
+      "fact": "brain_mets_status",
+      "value": ["ACTIVE"]
+    },
+    {
+      "id": "h10",
+      "kind": "INCLUSION",
+      "span": "last chemotherapy at least 3 months ago",
+      "op": "elapsedAtLeast",
+      "fact": "last_chemotherapy_date",
+      "value": {
+        "months": 3
+      }
+    },
+    {
+      "id": "h11",
+      "kind": "INCLUSION",
+      "span": "last radiation within 6 months",
+      "op": "withinMonths",
+      "fact": "last_radiation_date",
+      "value": 6
+    },
+    {
+      "id": "h12",
+      "kind": "INCLUSION",
+      "span": "diagnosis within 12 months",
+      "op": "elapsedAtMost",
+      "fact": "diagnosis_date",
+      "value": {
+        "months": 12
+      }
+    },
+    {
+      "id": "h13",
+      "kind": "INCLUSION",
+      "span": "diagnosis at most 24 months ago",
+      "op": "elapsedAtMost",
+      "fact": "diagnosis_date",
+      "value": {
+        "days": 730
+      }
+    },
+    {
+      "id": "h14",
+      "kind": "INCLUSION",
+      "key": false,
+      "rescreened": true,
+      "span": "ANC at least 1.5",
+      "op": "gte",
+      "fact": "anc",
+      "value": 1.5
+    },
+    {
+      "id": "h15",
+      "kind": "INCLUSION",
+      "span": "hemoglobin 9 to 18",
+      "op": "between",
+      "fact": "hemoglobin",
+      "value": {
+        "min": 9,
+        "max": 18
+      }
+    },
+    {
+      "id": "h16",
+      "kind": "INCLUSION",
+      "span": "female and adult",
+      "op": "all",
+      "args": [
+        {
+          "op": "eq",
+          "fact": "sex_at_birth",
+          "value": "FEMALE"
+        },
+        {
+          "op": "gte",
+          "fact": "age_years",
+          "value": 18
+        }
+      ]
+    },
+    {
+      "id": "h17",
+      "kind": "INCLUSION",
+      "span": "female or HER2-positive",
+      "op": "any",
+      "args": [
+        {
+          "op": "eq",
+          "fact": "sex_at_birth",
+          "value": "FEMALE"
+        },
+        {
+          "op": "eq",
+          "fact": "her2_status",
+          "value": "POSITIVE"
+        }
+      ]
+    },
+    {
+      "id": "h18",
+      "kind": "INCLUSION",
+      "span": "adult and lines at most 2 and PD-L1 at least 1",
+      "op": "all",
+      "args": [
+        {
+          "op": "gte",
+          "fact": "age_years",
+          "value": 18
+        },
+        {
+          "op": "lte",
+          "fact": "prior_lines_metastatic",
+          "value": 2
+        },
+        {
+          "op": "gte",
+          "fact": "pdl1_tps_percent",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "h19",
+      "kind": "INCLUSION",
+      "key": false,
+      "span": "any prior chemotherapy or radiation",
+      "op": "any",
+      "args": [
+        {
+          "op": "exists",
+          "fact": "prior_therapy_classes",
+          "value": ["CHEMOTHERAPY"]
+        },
+        {
+          "op": "eq",
+          "fact": "prior_radiation",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "h20",
+      "kind": "EXCLUSION",
+      "key": false,
+      "span": "lungs or liver involved",
+      "op": "exists",
+      "fact": "metastatic_sites",
+      "value": ["LUNG", "LIVER"]
+    },
+    {
+      "id": "h21",
+      "kind": "INCLUSION",
+      "key": false,
+      "span": "LVEF at least 50",
+      "op": "gte",
+      "fact": "lvef_percent",
+      "value": 50
+    }
+  ],
+  "soft": [],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

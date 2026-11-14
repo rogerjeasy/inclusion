@@ -1,0 +1,175 @@
+{
+  "nctId": "NCT99000001",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:d0863058b2ff821f4e16784155f582a70416997f2b27919655b7b3eea9dcadd4",
+  "scope": ["BREAST"],
+  "phase": ["PHASE3"],
+  "startDate": "2026-05",
+  "lastUpdated": "2026-10-01",
+  "title": "Duplicate of NCT99000001 with a different question (a bundle must never contain this)",
+  "plainSummary": "This study tests a new kind of drug that carries chemotherapy straight to cancer cells. It is for adults whose breast cancer has spread and is HER2-low. Phase 3 means it is compared with a standard treatment in a large group of people.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    },
+    {
+      "facility": "Synthetic Health Cincinnati",
+      "city": "Cincinnati",
+      "state": "OH",
+      "zip": "45202",
+      "country": "United States",
+      "lat": 39.1031,
+      "lon": -84.512,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    },
+    {
+      "facility": "Synthetic Clinic Cleveland",
+      "city": "Cleveland",
+      "state": "OH",
+      "zip": "44106",
+      "country": "United States",
+      "lat": 41.4993,
+      "lon": -81.6944,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Age ≥ 18 years",
+      "op": "gte",
+      "fact": "age_years",
+      "value": 18
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "Metastatic or unresectable breast cancer",
+      "op": "eq",
+      "fact": "primary_cancer",
+      "value": "BREAST"
+    },
+    {
+      "id": "h3",
+      "kind": "INCLUSION",
+      "span": "HER2-low (IHC 1+ or IHC 2+/ISH-negative)",
+      "op": "in",
+      "fact": "her2_status",
+      "value": ["LOW"]
+    },
+    {
+      "id": "h4",
+      "kind": "INCLUSION",
+      "span": "No more than 2 prior lines of chemotherapy in the metastatic setting",
+      "op": "lte",
+      "fact": "prior_lines_metastatic",
+      "value": 2
+    },
+    {
+      "id": "h5",
+      "kind": "INCLUSION",
+      "span": "At least 28 days since last chemotherapy",
+      "op": "elapsedAtLeast",
+      "fact": "last_chemotherapy_date",
+      "value": {
+        "days": 28
+      }
+    },
+    {
+      "id": "h6",
+      "kind": "INCLUSION",
+      "span": "ECOG performance status 0 or 1",
+      "op": "in",
+      "fact": "ecog",
+      "value": [0, 1]
+    },
+    {
+      "id": "h7",
+      "kind": "INCLUSION",
+      "key": false,
+      "rescreened": true,
+      "span": "ANC ≥ 1.5 × 10⁹/L",
+      "op": "gte",
+      "fact": "anc",
+      "value": 1.5
+    },
+    {
+      "id": "h8",
+      "kind": "EXCLUSION",
+      "span": "Active or untreated brain metastases",
+      "op": "in",
+      "fact": "brain_mets_status",
+      "value": ["ACTIVE"]
+    },
+    {
+      "id": "h9",
+      "kind": "EXCLUSION",
+      "span": "Prior treatment with a topoisomerase-I inhibitor antibody–drug conjugate",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["ADC_TOPO1"]
+    }
+  ],
+  "soft": [
+    {
+      "id": "s1",
+      "kind": "EXCLUSION",
+      "span": "LVEF ≥ 50% by echocardiogram or MUGA",
+      "question": "Has the patient had a heart attack in the last 6 months?",
+      "plainQuestion": "Has the patient had a heart attack in the last 6 months?",
+      "facts": ["conditions"],
+      "qhash": "sha256:c89aacc62c2ae85f375891ba20a0f6e6044a0448673301c32db55d7c50afc1fb"
+    }
+  ],
+  "burden": [
+    {
+      "item": "RANDOMIZED",
+      "value": "RATIO_1_1",
+      "span": "randomized 1:1"
+    },
+    {
+      "item": "VISIT_FREQUENCY",
+      "value": "EVERY_3_WEEKS",
+      "span": "Visits every 3 weeks"
+    },
+    {
+      "item": "NEW_BIOPSY",
+      "value": "REQUIRED",
+      "span": "A new tumor biopsy is required before starting"
+    },
+    {
+      "item": "DURATION",
+      "value": "UNTIL_PROGRESSION",
+      "span": "Treatment continues until disease progression"
+    }
+  ],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

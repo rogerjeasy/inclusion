@@ -1,0 +1,141 @@
+{
+  "nctId": "NCT99000003",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:9590c131747019930fa7616eaee2cd8f00a704aedc703362bdc7246d270bf54e",
+  "scope": ["BREAST"],
+  "phase": ["PHASE3"],
+  "startDate": "2025-11",
+  "lastUpdated": "2026-10-01",
+  "title": "A new oral hormone therapy for ESR1-mutated breast cancer after a CDK4/6 inhibitor",
+  "plainSummary": "This study tests a new hormone pill for breast cancer that grows with estrogen and has an ESR1 change. It is for adults whose cancer grew during earlier hormone treatment with a CDK4/6 inhibitor.",
+  "sites": [
+    {
+      "facility": "Synthetic Oncology Dayton",
+      "city": "Dayton",
+      "state": "OH",
+      "zip": "45402",
+      "country": "United States",
+      "lat": 39.7589,
+      "lon": -84.1916,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    },
+    {
+      "facility": "Synthetic Institute Pittsburgh",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "zip": "15213",
+      "country": "United States",
+      "lat": 40.4406,
+      "lon": -79.9959,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Age ≥ 18 years",
+      "op": "gte",
+      "fact": "age_years",
+      "value": 18
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "ER-positive",
+      "op": "eq",
+      "fact": "er_status",
+      "value": "POSITIVE"
+    },
+    {
+      "id": "h3",
+      "kind": "INCLUSION",
+      "span": "HER2-negative",
+      "op": "in",
+      "fact": "her2_status",
+      "value": ["NEGATIVE", "LOW"]
+    },
+    {
+      "id": "h4",
+      "kind": "INCLUSION",
+      "span": "Disease progression on prior endocrine therapy combined with a CDK4/6 inhibitor",
+      "op": "all",
+      "args": [
+        {
+          "op": "exists",
+          "fact": "prior_therapy_classes",
+          "value": ["ENDOCRINE"]
+        },
+        {
+          "op": "exists",
+          "fact": "prior_therapy_classes",
+          "value": ["CDK46_INHIBITOR"]
+        }
+      ]
+    },
+    {
+      "id": "h5",
+      "kind": "INCLUSION",
+      "span": "Tumor or blood test showing an ESR1 mutation",
+      "op": "eq",
+      "fact": "esr1_status",
+      "value": "MUTATED"
+    },
+    {
+      "id": "h6",
+      "kind": "EXCLUSION",
+      "span": "Prior treatment with an oral SERD",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["SERD"]
+    }
+  ],
+  "soft": [
+    {
+      "id": "s1",
+      "kind": "INCLUSION",
+      "span": "At most 1 prior chemotherapy regimen for advanced disease",
+      "question": "Has the patient had no more than 1 chemotherapy regimen for advanced disease?",
+      "plainQuestion": "Have you had at most one chemotherapy treatment since the cancer spread?",
+      "facts": ["prior_therapy_classes", "prior_lines_metastatic"],
+      "qhash": "sha256:bacfafa31e104283bc94c26542096e731856ab8e0f59806d51940fd94ddfb98a"
+    },
+    {
+      "id": "s2",
+      "kind": "EXCLUSION",
+      "span": "Symptomatic visceral disease requiring chemotherapy",
+      "question": "Does the patient have symptomatic visceral disease that needs chemotherapy now?",
+      "plainQuestion": "Is the cancer in your organs causing symptoms that need chemotherapy right away?",
+      "facts": ["metastatic_sites", "ecog"],
+      "qhash": "sha256:ae16167dc3b2dbefb7b0f7306656aa2342a46f0fe557af6f9903bd14ed538684"
+    }
+  ],
+  "burden": [
+    {
+      "item": "RANDOMIZED",
+      "value": "RATIO_2_1",
+      "span": "randomized 2:1"
+    },
+    {
+      "item": "VISIT_FREQUENCY",
+      "value": "EVERY_4_WEEKS",
+      "span": "Visits every 4 weeks"
+    }
+  ],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

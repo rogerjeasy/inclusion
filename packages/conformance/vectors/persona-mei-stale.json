@@ -1,0 +1,33 @@
+{
+  "id": "persona-mei-stale",
+  "description": "Mei seven months later: her LVEF is now older than 6 months, so it is unknown, never a reason to exclude.",
+  "now": "2027-01-10",
+  "persona": "mei",
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": ["NCT99000004.json"],
+  "expect": {
+    "groups": {
+      "NCT99000004": "NEEDS_CONVERSATION"
+    },
+    "openKey": {
+      "NCT99000004": ["h4"]
+    },
+    "unknownReasons": {
+      "NCT99000004": {
+        "h4": ["FACT_STALE"]
+      }
+    },
+    "oneFactAway": [
+      {
+        "fact": "lvef_percent",
+        "settles": 1,
+        "score": 0.9966,
+        "trials": ["NCT99000004"]
+      }
+    ]
+  }
+}

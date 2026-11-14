@@ -1,0 +1,52 @@
+{
+  "id": "ranking-002-no-location",
+  "description": "Without a location every recruiting site counts and distance is null, so phase and site count decide.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 50
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    }
+  },
+  "profile": null,
+  "trials": [
+    "NCT99000201.json",
+    "NCT99000202.json",
+    "NCT99000203.json",
+    "NCT99000204.json",
+    "NCT99000205.json",
+    "NCT99000206.json",
+    "NCT99000207.json"
+  ],
+  "expect": {
+    "groups": {
+      "NCT99000202": "POSSIBLE_MATCH",
+      "NCT99000206": "POSSIBLE_MATCH",
+      "NCT99000203": "POSSIBLE_MATCH",
+      "NCT99000204": "POSSIBLE_MATCH",
+      "NCT99000201": "POSSIBLE_MATCH",
+      "NCT99000205": "POSSIBLE_MATCH",
+      "NCT99000207": "NEEDS_CONVERSATION"
+    },
+    "ranking": [
+      "NCT99000202",
+      "NCT99000206",
+      "NCT99000203",
+      "NCT99000204",
+      "NCT99000201",
+      "NCT99000205",
+      "NCT99000207"
+    ],
+    "distances": {
+      "NCT99000202": null,
+      "NCT99000206": null,
+      "NCT99000203": null,
+      "NCT99000204": null,
+      "NCT99000201": null,
+      "NCT99000205": null,
+      "NCT99000207": null
+    }
+  }
+}

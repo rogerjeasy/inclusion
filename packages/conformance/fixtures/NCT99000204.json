@@ -1,0 +1,46 @@
+{
+  "nctId": "NCT99000204",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:350cdedca41773263577894c1d4a0eddd09241610825b223ec13a900ea899191",
+  "scope": ["BREAST"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-06",
+  "lastUpdated": "2026-10-01",
+  "title": "Ranking fixture NCT99000204 (not a real study)",
+  "plainSummary": "A test fixture for the ranking order. It is not a real study.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Age ≥ 18 years",
+      "op": "gte",
+      "fact": "age_years",
+      "value": 18
+    }
+  ],
+  "soft": [],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

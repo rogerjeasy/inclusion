@@ -1,0 +1,130 @@
+{
+  "nctId": "NCT99000005",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:d2f26acfcf5ddc82689111d9e90637b0fcfad885d0148dd6e81b6053269ffe90",
+  "scope": ["NSCLC"],
+  "phase": ["PHASE3"],
+  "startDate": "2026-01",
+  "lastUpdated": "2026-10-01",
+  "title": "A new drug after EGFR-targeted pills for EGFR-mutant lung cancer",
+  "plainSummary": "This study tests a new drug for non-small-cell lung cancer with an EGFR change. It is for adults whose cancer grew while taking an EGFR-targeted pill.",
+  "sites": [
+    {
+      "facility": "Synthetic Health Cincinnati",
+      "city": "Cincinnati",
+      "state": "OH",
+      "zip": "45202",
+      "country": "United States",
+      "lat": 39.1031,
+      "lon": -84.512,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    },
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Age ≥ 18 years",
+      "op": "gte",
+      "fact": "age_years",
+      "value": 18
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "stage IIIB to IV",
+      "op": "in",
+      "fact": "stage",
+      "value": ["IIIB", "IIIC", "IV"]
+    },
+    {
+      "id": "h3",
+      "kind": "INCLUSION",
+      "span": "EGFR exon 19 deletion or L858R mutation",
+      "op": "in",
+      "fact": "egfr_status",
+      "value": ["EXON19_DEL", "L858R"]
+    },
+    {
+      "id": "h4",
+      "kind": "INCLUSION",
+      "span": "Disease progression on a prior EGFR tyrosine kinase inhibitor",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["EGFR_TKI"]
+    },
+    {
+      "id": "h5",
+      "kind": "INCLUSION",
+      "span": "ECOG 0–1",
+      "op": "lte",
+      "fact": "ecog",
+      "value": 1
+    },
+    {
+      "id": "h6",
+      "kind": "INCLUSION",
+      "key": false,
+      "rescreened": true,
+      "span": "Platelets ≥ 100 × 10⁹/L",
+      "op": "gte",
+      "fact": "platelets",
+      "value": 100
+    },
+    {
+      "id": "h7",
+      "kind": "EXCLUSION",
+      "span": "History of interstitial lung disease",
+      "op": "exists",
+      "fact": "conditions",
+      "value": ["INTERSTITIAL_LUNG_DISEASE"]
+    },
+    {
+      "id": "h8",
+      "kind": "EXCLUSION",
+      "span": "Prior platinum-based chemotherapy for advanced disease",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["PLATINUM"]
+    }
+  ],
+  "soft": [],
+  "burden": [
+    {
+      "item": "RANDOMIZED",
+      "value": "RATIO_1_1",
+      "span": "randomized 1:1"
+    },
+    {
+      "item": "VISIT_FREQUENCY",
+      "value": "EVERY_3_WEEKS",
+      "span": "Visits every 3 weeks"
+    }
+  ],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

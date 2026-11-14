@@ -1,0 +1,99 @@
+{
+  "id": "operators-002-false-boundaries",
+  "description": "Every operator just past its boundary: inclusions FALSE and exclusions TRUE, so all FAIL except h1 (one age cannot fail both bounds) and h19 (TAXANE implies CHEMOTHERAPY, so the any() is TRUE).",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 80
+    },
+    "sex_at_birth": {
+      "value": "MALE"
+    },
+    "stage": {
+      "value": "II"
+    },
+    "her2_status": {
+      "value": "NEGATIVE"
+    },
+    "prior_therapy_classes": {
+      "value": ["TAXANE"],
+      "complete": true
+    },
+    "brain_mets_status": {
+      "value": "ACTIVE"
+    },
+    "last_chemotherapy_date": {
+      "value": "2026-08-21"
+    },
+    "last_radiation_date": {
+      "value": "2026-05-19"
+    },
+    "diagnosis_date": {
+      "value": "2024-11-19"
+    },
+    "anc": {
+      "value": 1.4,
+      "observedAt": "2026-11-01"
+    },
+    "hemoglobin": {
+      "value": 18.1,
+      "observedAt": "2026-11-01"
+    },
+    "prior_lines_metastatic": {
+      "value": 3
+    },
+    "pdl1_tps_percent": {
+      "value": 0
+    },
+    "prior_radiation": {
+      "value": false
+    },
+    "metastatic_sites": {
+      "value": ["LIVER"],
+      "complete": true
+    },
+    "lvef_percent": {
+      "value": 49.5,
+      "observedAt": "2026-10-01"
+    }
+  },
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": ["NCT99000100.json"],
+  "expect": {
+    "groups": {
+      "NCT99000100": "NOT_A_MATCH"
+    },
+    "criteria": {
+      "NCT99000100": {
+        "h1": "PASS",
+        "h2": "FAIL",
+        "h3": "FAIL",
+        "h4": "FAIL",
+        "h5": "FAIL",
+        "h6": "FAIL",
+        "h7": "FAIL",
+        "h8": "FAIL",
+        "h9": "FAIL",
+        "h10": "FAIL",
+        "h11": "FAIL",
+        "h12": "FAIL",
+        "h13": "FAIL",
+        "h14": "FAIL",
+        "h15": "FAIL",
+        "h16": "FAIL",
+        "h17": "FAIL",
+        "h18": "FAIL",
+        "h19": "PASS",
+        "h20": "FAIL",
+        "h21": "FAIL"
+      }
+    },
+    "unknownReasons": {
+      "NCT99000100": {}
+    }
+  }
+}

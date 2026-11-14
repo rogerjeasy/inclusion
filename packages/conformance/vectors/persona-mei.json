@@ -1,0 +1,51 @@
+{
+  "id": "persona-mei",
+  "description": "Mei: HER2-positive breast cancer with treated brain metastases. LVEF is 5 months old (fresh) and ECOG is missing.",
+  "now": "2026-11-20",
+  "persona": "mei",
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": [
+    "NCT99000001.json",
+    "NCT99000002.json",
+    "NCT99000003.json",
+    "NCT99000004.json",
+    "NCT99000008.json"
+  ],
+  "expect": {
+    "groups": {
+      "NCT99000004": "POSSIBLE_MATCH",
+      "NCT99000001": "NOT_A_MATCH",
+      "NCT99000002": "NOT_A_MATCH",
+      "NCT99000003": "NOT_A_MATCH"
+    },
+    "reasons": {
+      "NCT99000001": ["h3"],
+      "NCT99000002": ["h2", "h4"],
+      "NCT99000003": ["h3", "h4"]
+    },
+    "openKey": {
+      "NCT99000001": ["h6", "s1", "s2"],
+      "NCT99000002": ["h6", "h9"],
+      "NCT99000003": ["h5", "s1", "s2"]
+    },
+    "ranking": ["NCT99000004"],
+    "excluded": {
+      "NCT99000008": "OUT_OF_AREA"
+    },
+    "distances": {
+      "NCT99000004": 0.17,
+      "NCT99000001": 0.17,
+      "NCT99000002": 0.17,
+      "NCT99000003": 104.14
+    },
+    "calendar": [],
+    "oneFactAway": [],
+    "nearMisses": [],
+    "summary": "F1 age_years=52\nF2 sex_at_birth=FEMALE\nF3 pregnancy_status=NOT_PREGNANT\nF4 primary_cancer=BREAST\nF5 histology=DUCTAL\nF6 stage=IV\nF7 metastatic_sites=LIVER,BRAIN\nF8 brain_mets_status=TREATED_STABLE\nF9 measurable_disease=UNKNOWN\nF10 months_since_diagnosis=UNKNOWN\nF11 er_status=POSITIVE\nF12 pr_status=NEGATIVE\nF13 her2_status=POSITIVE (IHC 3+)\nF14 germline_brca=UNKNOWN\nF15 pik3ca_status=UNKNOWN\nF16 esr1_status=UNKNOWN\nF17 egfr_status=UNKNOWN\nF18 alk_status=UNKNOWN\nF19 ros1_status=UNKNOWN\nF20 kras_g12c_status=UNKNOWN\nF21 braf_v600e_status=UNKNOWN\nF22 met_exon14_status=UNKNOWN\nF23 ret_status=UNKNOWN\nF24 ntrk_status=UNKNOWN\nF25 erbb2_status=UNKNOWN\nF26 pdl1_tps_percent=UNKNOWN\nF27 prior_lines_metastatic=1\nF28 prior_therapy_classes=CHEMOTHERAPY,TAXANE,ANTI_HER2,ANTI_HER2_ANTIBODY\nF29 months_since_last_systemic_therapy=2\nF30 months_since_last_chemotherapy=7\nF31 prior_radiation=UNKNOWN\nF32 months_since_last_radiation=UNKNOWN\nF33 ecog=UNKNOWN\nF34 lvef_percent=58 (5 months old)\nF35 anc=UNKNOWN\nF36 platelets=UNKNOWN\nF37 hemoglobin=UNKNOWN\nF38 creatinine_clearance=UNKNOWN\nF39 estimated_gfr=UNKNOWN\nF40 bilirubin_x_uln=UNKNOWN\nF41 ast_x_uln=UNKNOWN\nF42 alt_x_uln=UNKNOWN\nF43 conditions=UNKNOWN\nF44 allergies=UNKNOWN",
+    "summaryMaxTokens": 600
+  }
+}

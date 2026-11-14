@@ -1,0 +1,54 @@
+{
+  "nctId": "NCT99000008",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:6d0d6cd726f31fdf2e637828a0526540aca96d22e486637e146835331fa00346",
+  "scope": ["BREAST"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-04",
+  "lastUpdated": "2026-10-01",
+  "title": "A breast cancer study offered only in Seattle",
+  "plainSummary": "This study tests a new drug for breast cancer that has spread. It is offered at one site in Seattle.",
+  "sites": [
+    {
+      "facility": "Synthetic Research Seattle",
+      "city": "Seattle",
+      "state": "WA",
+      "zip": "98109",
+      "country": "United States",
+      "lat": 47.6062,
+      "lon": -122.3321,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Age ≥ 18 years",
+      "op": "gte",
+      "fact": "age_years",
+      "value": 18
+    },
+    {
+      "id": "h2",
+      "kind": "EXCLUSION",
+      "span": "Active brain metastases",
+      "op": "eq",
+      "fact": "brain_mets_status",
+      "value": "ACTIVE"
+    }
+  ],
+  "soft": [],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

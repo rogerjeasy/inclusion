@@ -1,0 +1,163 @@
+{
+  "nctId": "NCT99000002",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:abd1bdab645eabafd84fd250940ddecca838dcbc4ff1f92191120ce2183ff999",
+  "scope": ["BREAST"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-02-15",
+  "lastUpdated": "2026-10-01",
+  "title": "Immunotherapy plus a targeted drug for metastatic triple-negative breast cancer",
+  "plainSummary": "This study tests an immune therapy given with a new targeted drug. It is for adults whose triple-negative breast cancer has spread after earlier treatment. Phase 2 means the study checks how well the drugs work in a medium-sized group.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    },
+    {
+      "facility": "Synthetic Oncology Dayton",
+      "city": "Dayton",
+      "state": "OH",
+      "zip": "45402",
+      "country": "United States",
+      "lat": 39.7589,
+      "lon": -84.1916,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Adults aged 18 to 75",
+      "op": "between",
+      "fact": "age_years",
+      "value": {
+        "min": 18,
+        "max": 75
+      }
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "ER < 10%",
+      "op": "in",
+      "fact": "er_status",
+      "value": ["NEGATIVE", "LOW"]
+    },
+    {
+      "id": "h3",
+      "kind": "INCLUSION",
+      "span": "PR-negative",
+      "op": "eq",
+      "fact": "pr_status",
+      "value": "NEGATIVE"
+    },
+    {
+      "id": "h4",
+      "kind": "INCLUSION",
+      "span": "HER2-negative or HER2-low",
+      "op": "in",
+      "fact": "her2_status",
+      "value": ["NEGATIVE", "LOW"]
+    },
+    {
+      "id": "h5",
+      "kind": "INCLUSION",
+      "span": "1 to 3 prior lines of systemic therapy for metastatic disease",
+      "op": "between",
+      "fact": "prior_lines_metastatic",
+      "value": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "id": "h6",
+      "kind": "INCLUSION",
+      "span": "Measurable disease per RECIST 1.1",
+      "op": "eq",
+      "fact": "measurable_disease",
+      "value": true
+    },
+    {
+      "id": "h7",
+      "kind": "INCLUSION",
+      "span": "At least 21 days since last systemic anticancer therapy",
+      "op": "elapsedAtLeast",
+      "fact": "last_systemic_therapy_date",
+      "value": {
+        "days": 21
+      }
+    },
+    {
+      "id": "h8",
+      "kind": "EXCLUSION",
+      "span": "Prior anti-PD-1 or anti-PD-L1 therapy",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["PD1_PDL1_INHIBITOR"]
+    },
+    {
+      "id": "h9",
+      "kind": "EXCLUSION",
+      "span": "Active autoimmune disease requiring systemic treatment in the past 2 years",
+      "op": "exists",
+      "fact": "conditions",
+      "value": ["AUTOIMMUNE_DISEASE_ACTIVE"]
+    },
+    {
+      "id": "h10",
+      "kind": "EXCLUSION",
+      "span": "Pregnant or breastfeeding",
+      "op": "eq",
+      "fact": "pregnancy_status",
+      "value": "PREGNANT"
+    }
+  ],
+  "soft": [
+    {
+      "id": "s1",
+      "kind": "INCLUSION",
+      "key": false,
+      "span": "Adequate organ function",
+      "question": "Does the patient have adequate kidney and liver function for this study?",
+      "plainQuestion": "Do your recent blood tests show your kidneys and liver are working well?",
+      "facts": ["creatinine_clearance", "bilirubin_x_uln", "ast_x_uln", "alt_x_uln"],
+      "qhash": "sha256:e0884798a83961f86c744870ae06dd5fc4964fbe8bacfec25f09b8d1349d83e6"
+    }
+  ],
+  "burden": [
+    {
+      "item": "PLACEBO",
+      "value": "NO",
+      "span": "no placebo"
+    },
+    {
+      "item": "INFUSIONS",
+      "value": "YES",
+      "span": "Infusions every 2 weeks"
+    }
+  ],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

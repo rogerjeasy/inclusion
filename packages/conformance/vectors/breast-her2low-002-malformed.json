@@ -1,0 +1,97 @@
+{
+  "id": "breast-her2low-002-malformed",
+  "description": "Same patient; the judge returns malformed JSON, so the whole batch is UNKNOWN and nothing is cached.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 54
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    },
+    "stage": {
+      "value": "IV"
+    },
+    "brain_mets_status": {
+      "value": "NONE"
+    },
+    "er_status": {
+      "value": "POSITIVE"
+    },
+    "pr_status": {
+      "value": "POSITIVE"
+    },
+    "her2_status": {
+      "value": "LOW",
+      "qualifier": "IHC 2+/ISH-negative"
+    },
+    "prior_lines_metastatic": {
+      "value": 2
+    },
+    "prior_therapy_classes": {
+      "value": ["TAXANE", "CDK46_INHIBITOR", "AROMATASE_INHIBITOR"],
+      "complete": true
+    },
+    "last_systemic_therapy_date": {
+      "value": "2026-11-05"
+    },
+    "last_chemotherapy_date": {
+      "value": "2026-11-05"
+    },
+    "ecog": {
+      "value": 1,
+      "observedAt": "2026-11-01"
+    },
+    "anc": {
+      "value": 1.9,
+      "observedAt": "2026-11-01"
+    }
+  },
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": ["NCT99000001.json", "NCT99000003.json"],
+  "judgeReplies": [
+    {
+      "kind": "TEXT",
+      "text": "{not json"
+    }
+  ],
+  "expect": {
+    "groups": {
+      "NCT99000003": "NEEDS_CONVERSATION",
+      "NCT99000001": "NOT_A_MATCH"
+    },
+    "openKey": {
+      "NCT99000003": ["h5", "s1", "s2"],
+      "NCT99000001": ["s1", "s2"]
+    },
+    "shortlist": ["NCT99000003"],
+    "judgeBatches": [
+      [
+        "sha256:ae16167dc3b2dbefb7b0f7306656aa2342a46f0fe557af6f9903bd14ed538684",
+        "sha256:bacfafa31e104283bc94c26542096e731856ab8e0f59806d51940fd94ddfb98a"
+      ]
+    ],
+    "validator": [
+      [
+        {
+          "label": "q1",
+          "verdict": "UNKNOWN",
+          "reason": "MALFORMED"
+        },
+        {
+          "label": "q2",
+          "verdict": "UNKNOWN",
+          "reason": "MALFORMED"
+        }
+      ]
+    ],
+    "verdictsAfter": {}
+  }
+}

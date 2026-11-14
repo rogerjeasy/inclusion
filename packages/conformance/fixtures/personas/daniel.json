@@ -1,0 +1,83 @@
+{
+  "_note": "Daniel, 63: EGFR exon 19 NSCLC progressing on osimertinib. Synthetic patient.",
+  "facts": {
+    "age_years": {
+      "value": 63
+    },
+    "sex_at_birth": {
+      "value": "MALE"
+    },
+    "pregnancy_status": {
+      "value": "NOT_APPLICABLE"
+    },
+    "primary_cancer": {
+      "value": "NSCLC"
+    },
+    "histology": {
+      "value": "ADENOCARCINOMA"
+    },
+    "stage": {
+      "value": "IV"
+    },
+    "metastatic_sites": {
+      "value": ["BONE", "PLEURA"],
+      "complete": false
+    },
+    "brain_mets_status": {
+      "value": "TREATED_STABLE"
+    },
+    "measurable_disease": {
+      "value": true
+    },
+    "diagnosis_date": {
+      "value": "2025-01-20"
+    },
+    "egfr_status": {
+      "value": "EXON19_DEL"
+    },
+    "alk_status": {
+      "value": "NOT_DETECTED"
+    },
+    "ros1_status": {
+      "value": "NOT_DETECTED"
+    },
+    "kras_g12c_status": {
+      "value": "NOT_DETECTED"
+    },
+    "pdl1_tps_percent": {
+      "value": 5
+    },
+    "prior_lines_metastatic": {
+      "value": 1
+    },
+    "prior_therapy_classes": {
+      "value": ["EGFR_TKI"],
+      "complete": true
+    },
+    "last_systemic_therapy_date": {
+      "value": "2026-11-01"
+    },
+    "prior_radiation": {
+      "value": true
+    },
+    "last_radiation_date": {
+      "value": "2025-03-01"
+    },
+    "ecog": {
+      "value": 1,
+      "observedAt": "2026-11-03"
+    },
+    "platelets": {
+      "value": 180,
+      "observedAt": "2026-11-03"
+    },
+    "creatinine_clearance": {
+      "value": 72,
+      "observedAt": "2026-11-03"
+    },
+    "conditions": {
+      "value": [],
+      "complete": false
+    }
+  }
+}

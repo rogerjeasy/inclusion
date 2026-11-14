@@ -1,0 +1,57 @@
+{
+  "_note": "Mei, 52: HER2-positive metastatic breast cancer after trastuzumab and pertuzumab. Synthetic patient.",
+  "facts": {
+    "age_years": {
+      "value": 52
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "pregnancy_status": {
+      "value": "NOT_PREGNANT"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    },
+    "histology": {
+      "value": "DUCTAL"
+    },
+    "stage": {
+      "value": "IV"
+    },
+    "metastatic_sites": {
+      "value": ["LIVER", "BRAIN"],
+      "complete": true
+    },
+    "brain_mets_status": {
+      "value": "TREATED_STABLE"
+    },
+    "er_status": {
+      "value": "POSITIVE"
+    },
+    "pr_status": {
+      "value": "NEGATIVE"
+    },
+    "her2_status": {
+      "value": "POSITIVE",
+      "qualifier": "IHC 3+"
+    },
+    "prior_lines_metastatic": {
+      "value": 1
+    },
+    "prior_therapy_classes": {
+      "value": ["ANTI_HER2_ANTIBODY", "TAXANE"],
+      "complete": true
+    },
+    "last_systemic_therapy_date": {
+      "value": "2026-09-15"
+    },
+    "last_chemotherapy_date": {
+      "value": "2026-04-10"
+    },
+    "lvef_percent": {
+      "value": 58,
+      "observedAt": "2026-06-01"
+    }
+  }
+}

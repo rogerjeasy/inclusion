@@ -1,0 +1,99 @@
+{
+  "id": "operators-001-true-boundaries",
+  "description": "Every operator at its inclusive boundary evaluates TRUE (exclusions FALSE): all PASS.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 50
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "stage": {
+      "value": "IV"
+    },
+    "her2_status": {
+      "value": "NEGATIVE"
+    },
+    "prior_therapy_classes": {
+      "value": ["ANTHRACYCLINE"],
+      "complete": true
+    },
+    "brain_mets_status": {
+      "value": "NONE"
+    },
+    "last_chemotherapy_date": {
+      "value": "2026-08-20"
+    },
+    "last_radiation_date": {
+      "value": "2026-06-01"
+    },
+    "diagnosis_date": {
+      "value": "2026-01-15"
+    },
+    "anc": {
+      "value": 1.5,
+      "observedAt": "2026-11-01"
+    },
+    "hemoglobin": {
+      "value": 18,
+      "observedAt": "2026-11-01"
+    },
+    "prior_lines_metastatic": {
+      "value": 2
+    },
+    "pdl1_tps_percent": {
+      "value": 1
+    },
+    "prior_radiation": {
+      "value": true
+    },
+    "metastatic_sites": {
+      "value": ["BONE"],
+      "complete": true
+    },
+    "lvef_percent": {
+      "value": 50,
+      "observedAt": "2026-10-01"
+    }
+  },
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": ["NCT99000100.json"],
+  "expect": {
+    "groups": {
+      "NCT99000100": "POSSIBLE_MATCH"
+    },
+    "criteria": {
+      "NCT99000100": {
+        "h1": "PASS",
+        "h2": "PASS",
+        "h3": "PASS",
+        "h4": "PASS",
+        "h5": "PASS",
+        "h6": "PASS",
+        "h7": "PASS",
+        "h8": "PASS",
+        "h9": "PASS",
+        "h10": "PASS",
+        "h11": "PASS",
+        "h12": "PASS",
+        "h13": "PASS",
+        "h14": "PASS",
+        "h15": "PASS",
+        "h16": "PASS",
+        "h17": "PASS",
+        "h18": "PASS",
+        "h19": "PASS",
+        "h20": "PASS",
+        "h21": "PASS"
+      }
+    },
+    "unknownReasons": {
+      "NCT99000100": {}
+    }
+  }
+}

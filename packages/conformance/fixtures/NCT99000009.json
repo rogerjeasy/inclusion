@@ -1,0 +1,61 @@
+{
+  "nctId": "NCT99000009",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:8d692e5ee0bad160b1fe7086a46efcaaa50819425e8488b44064e135bb9d1395",
+  "scope": ["BREAST"],
+  "phase": ["PHASE1"],
+  "startDate": "2027-01",
+  "lastUpdated": "2026-10-01",
+  "title": "A breast cancer study that has not started recruiting",
+  "plainSummary": "This study will test a new drug for breast cancer that has spread. It has not started yet.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "NOT_YET_RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    },
+    {
+      "facility": "Synthetic Oncology Dayton",
+      "city": "Dayton",
+      "state": "OH",
+      "zip": "45402",
+      "country": "United States",
+      "lat": 39.7589,
+      "lon": -84.1916,
+      "status": "COMPLETED",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Age ≥ 18 years",
+      "op": "gte",
+      "fact": "age_years",
+      "value": 18
+    }
+  ],
+  "soft": [],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "nctId": "NCT99000301",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:6208011a1b7cb0cbab73ed4276a69ae525108bad8370f70f07aac357f1f317a4",
+  "scope": ["BREAST", "NSCLC"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-01",
+  "lastUpdated": "2026-10-01",
+  "title": "Calendar fixture: a window that closes first (not a real study)",
+  "plainSummary": "A test fixture for the Eligibility Calendar. It is not a real study.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "At least 28 days since last systemic therapy",
+      "op": "elapsedAtLeast",
+      "fact": "last_systemic_therapy_date",
+      "value": {
+        "days": 28
+      }
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "Diagnosed within the last 6 months",
+      "op": "withinMonths",
+      "fact": "diagnosis_date",
+      "value": 6
+    }
+  ],
+  "soft": [],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

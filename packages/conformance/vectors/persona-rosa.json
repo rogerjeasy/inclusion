@@ -1,0 +1,58 @@
+{
+  "id": "persona-rosa",
+  "description": "Rosa: metastatic triple-negative breast cancer after 2 lines, near Columbus. Full summary and token budget.",
+  "now": "2026-11-20",
+  "persona": "rosa",
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": [
+    "NCT99000001.json",
+    "NCT99000002.json",
+    "NCT99000003.json",
+    "NCT99000004.json",
+    "NCT99000005.json",
+    "NCT99000006.json",
+    "NCT99000007.json",
+    "NCT99000008.json",
+    "NCT99000009.json"
+  ],
+  "expect": {
+    "groups": {
+      "NCT99000002": "POSSIBLE_MATCH",
+      "NCT99000001": "NEEDS_CONVERSATION",
+      "NCT99000003": "NOT_A_MATCH",
+      "NCT99000004": "NOT_A_MATCH"
+    },
+    "reasons": {
+      "NCT99000003": ["h2", "h4"],
+      "NCT99000004": ["h2", "h3"]
+    },
+    "openKey": {
+      "NCT99000001": ["s1", "s2"],
+      "NCT99000003": ["h5", "s1", "s2"],
+      "NCT99000004": ["h4"]
+    },
+    "ranking": ["NCT99000002", "NCT99000001"],
+    "excluded": {
+      "NCT99000005": "OUT_OF_SCOPE",
+      "NCT99000006": "OUT_OF_SCOPE",
+      "NCT99000007": "OUT_OF_SCOPE",
+      "NCT99000008": "OUT_OF_AREA",
+      "NCT99000009": "NO_RECRUITING_SITE"
+    },
+    "distances": {
+      "NCT99000002": 0.17,
+      "NCT99000001": 0.17,
+      "NCT99000003": 104.14,
+      "NCT99000004": 0.17
+    },
+    "calendar": [],
+    "oneFactAway": [],
+    "nearMisses": [],
+    "summary": "F1 age_years=47\nF2 sex_at_birth=FEMALE\nF3 pregnancy_status=NOT_PREGNANT\nF4 primary_cancer=BREAST\nF5 histology=DUCTAL\nF6 stage=IV\nF7 metastatic_sites=BONE,LUNG\nF8 brain_mets_status=NONE\nF9 measurable_disease=YES\nF10 months_since_diagnosis=32\nF11 er_status=NEGATIVE\nF12 pr_status=NEGATIVE\nF13 her2_status=LOW (IHC 1+)\nF14 germline_brca=NEGATIVE\nF15 pik3ca_status=UNKNOWN\nF16 esr1_status=UNKNOWN\nF17 egfr_status=UNKNOWN\nF18 alk_status=UNKNOWN\nF19 ros1_status=UNKNOWN\nF20 kras_g12c_status=UNKNOWN\nF21 braf_v600e_status=UNKNOWN\nF22 met_exon14_status=UNKNOWN\nF23 ret_status=UNKNOWN\nF24 ntrk_status=UNKNOWN\nF25 erbb2_status=UNKNOWN\nF26 pdl1_tps_percent=UNKNOWN\nF27 prior_lines_metastatic=2\nF28 prior_therapy_classes=CHEMOTHERAPY,PLATINUM,TAXANE,ANTHRACYCLINE\nF29 months_since_last_systemic_therapy=1\nF30 months_since_last_chemotherapy=1\nF31 prior_radiation=NO\nF32 months_since_last_radiation=UNKNOWN\nF33 ecog=1 (1 month old)\nF34 lvef_percent=UNKNOWN\nF35 anc=2.1 (1 month old)\nF36 platelets=210 (1 month old)\nF37 hemoglobin=11.4 (1 month old)\nF38 creatinine_clearance=88 (1 month old)\nF39 estimated_gfr=UNKNOWN\nF40 bilirubin_x_uln=0.6 (1 month old)\nF41 ast_x_uln=0.9 (1 month old)\nF42 alt_x_uln=0.8 (1 month old)\nF43 conditions=NONE\nF44 allergies=UNKNOWN",
+    "summaryMaxTokens": 600
+  }
+}

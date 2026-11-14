@@ -1,0 +1,42 @@
+{
+  "id": "persona-daniel-near-miss",
+  "description": "Daniel with platelets of 90: one re-measured lab fails, so the trial is a near miss, and the conditions list is now confirmed complete.",
+  "now": "2026-11-20",
+  "persona": "daniel",
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": ["NCT99000005.json", "NCT99000006.json", "NCT99000007.json"],
+  "factsPatch": {
+    "platelets": {
+      "value": 90,
+      "observedAt": "2026-11-03"
+    },
+    "conditions": {
+      "value": [],
+      "complete": true
+    }
+  },
+  "expect": {
+    "groups": {
+      "NCT99000005": "NOT_A_MATCH",
+      "NCT99000006": "NOT_A_MATCH",
+      "NCT99000007": "NOT_A_MATCH"
+    },
+    "reasons": {
+      "NCT99000005": ["h6"],
+      "NCT99000006": ["h2"],
+      "NCT99000007": ["h2", "h3", "h4", "h5"]
+    },
+    "nearMisses": [
+      {
+        "nctId": "NCT99000005",
+        "criterion": "h6",
+        "reason": "RESCREENED"
+      }
+    ],
+    "oneFactAway": []
+  }
+}

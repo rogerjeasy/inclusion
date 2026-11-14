@@ -1,0 +1,49 @@
+{
+  "id": "calendar-001",
+  "description": "One trial opens on the later of two windows; another would open but its diagnosis window closes first, so no date is offered.",
+  "now": "2026-11-20",
+  "facts": {
+    "last_systemic_therapy_date": {
+      "value": "2026-11-10"
+    },
+    "diagnosis_date": {
+      "value": "2026-05-25"
+    },
+    "last_chemotherapy_date": {
+      "value": "2026-11-10"
+    },
+    "last_radiation_date": {
+      "value": "2026-09-15"
+    }
+  },
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": ["NCT99000301.json", "NCT99000302.json"],
+  "expect": {
+    "groups": {
+      "NCT99000301": "NOT_A_MATCH",
+      "NCT99000302": "NOT_A_MATCH"
+    },
+    "reasons": {
+      "NCT99000301": ["h1"],
+      "NCT99000302": ["h1", "h2"]
+    },
+    "calendar": [
+      {
+        "nctId": "NCT99000302",
+        "date": "2026-12-15",
+        "criteria": ["h1", "h2"]
+      }
+    ],
+    "nearMisses": [
+      {
+        "nctId": "NCT99000301",
+        "criterion": "h1",
+        "reason": "TIME_WINDOW"
+      }
+    ]
+  }
+}

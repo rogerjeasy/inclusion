@@ -1,0 +1,79 @@
+{
+  "id": "persona-daniel-door-check",
+  "description": "Daniel: EGFR exon 19 NSCLC. Door Check for starting platinum chemotherapy as a new line.",
+  "now": "2026-11-20",
+  "persona": "daniel",
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": [
+    "NCT99000001.json",
+    "NCT99000002.json",
+    "NCT99000003.json",
+    "NCT99000004.json",
+    "NCT99000005.json",
+    "NCT99000006.json",
+    "NCT99000007.json",
+    "NCT99000008.json",
+    "NCT99000009.json"
+  ],
+  "doorCheckPlan": {
+    "therapyClass": "PLATINUM",
+    "newMetastaticLine": true
+  },
+  "expect": {
+    "groups": {
+      "NCT99000005": "NEEDS_CONVERSATION",
+      "NCT99000006": "NOT_A_MATCH",
+      "NCT99000007": "NOT_A_MATCH"
+    },
+    "reasons": {
+      "NCT99000006": ["h2"],
+      "NCT99000007": ["h2", "h3", "h4", "h5"]
+    },
+    "openKey": {
+      "NCT99000005": ["h7"],
+      "NCT99000007": ["h6"]
+    },
+    "ranking": ["NCT99000005"],
+    "excluded": {
+      "NCT99000001": "OUT_OF_SCOPE",
+      "NCT99000002": "OUT_OF_SCOPE",
+      "NCT99000003": "OUT_OF_SCOPE",
+      "NCT99000004": "OUT_OF_SCOPE",
+      "NCT99000008": "OUT_OF_SCOPE",
+      "NCT99000009": "OUT_OF_SCOPE"
+    },
+    "distances": {
+      "NCT99000005": 0.17,
+      "NCT99000006": 104.14,
+      "NCT99000007": 0.17
+    },
+    "calendar": [],
+    "oneFactAway": [
+      {
+        "fact": "conditions",
+        "settles": 1,
+        "score": 0.9966,
+        "trials": ["NCT99000005"]
+      }
+    ],
+    "nearMisses": [],
+    "summary": "F1 age_years=63\nF2 sex_at_birth=MALE\nF3 pregnancy_status=NOT_APPLICABLE\nF4 primary_cancer=NSCLC\nF5 histology=ADENOCARCINOMA\nF6 stage=IV\nF7 metastatic_sites=BONE,PLEURA (incomplete list)\nF8 brain_mets_status=TREATED_STABLE\nF9 measurable_disease=YES\nF10 months_since_diagnosis=22\nF11 er_status=UNKNOWN\nF12 pr_status=UNKNOWN\nF13 her2_status=UNKNOWN\nF14 germline_brca=UNKNOWN\nF15 pik3ca_status=UNKNOWN\nF16 esr1_status=UNKNOWN\nF17 egfr_status=EXON19_DEL\nF18 alk_status=NOT_DETECTED\nF19 ros1_status=NOT_DETECTED\nF20 kras_g12c_status=NOT_DETECTED\nF21 braf_v600e_status=UNKNOWN\nF22 met_exon14_status=UNKNOWN\nF23 ret_status=UNKNOWN\nF24 ntrk_status=UNKNOWN\nF25 erbb2_status=UNKNOWN\nF26 pdl1_tps_percent=5\nF27 prior_lines_metastatic=1\nF28 prior_therapy_classes=EGFR_TKI\nF29 months_since_last_systemic_therapy=0\nF30 months_since_last_chemotherapy=UNKNOWN\nF31 prior_radiation=YES\nF32 months_since_last_radiation=20\nF33 ecog=1\nF34 lvef_percent=UNKNOWN\nF35 anc=UNKNOWN\nF36 platelets=180\nF37 hemoglobin=UNKNOWN\nF38 creatinine_clearance=72\nF39 estimated_gfr=UNKNOWN\nF40 bilirubin_x_uln=UNKNOWN\nF41 ast_x_uln=UNKNOWN\nF42 alt_x_uln=UNKNOWN\nF43 conditions=UNKNOWN\nF44 allergies=UNKNOWN",
+    "doorCheck": {
+      "closes": [
+        {
+          "nctId": "NCT99000005",
+          "from": "NEEDS_CONVERSATION",
+          "to": "NOT_A_MATCH",
+          "criteria": ["h8"]
+        }
+      ],
+      "opens": [],
+      "shifts": []
+    },
+    "summaryMaxTokens": 600
+  }
+}

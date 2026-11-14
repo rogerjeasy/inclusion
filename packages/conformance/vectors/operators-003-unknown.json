@@ -1,0 +1,90 @@
+{
+  "id": "operators-003-unknown",
+  "description": "Missing, stale, undated, invalid and incomplete facts: every affected criterion is OPEN, never FAIL; Kleene any is TRUE with one TRUE child.",
+  "now": "2026-11-20",
+  "facts": {
+    "prior_therapy_classes": {
+      "value": ["PLATINUM"],
+      "complete": false
+    },
+    "anc": {
+      "value": 2.0,
+      "observedAt": "2026-07-01"
+    },
+    "hemoglobin": {
+      "value": 12
+    },
+    "metastatic_sites": {
+      "value": ["BONE"],
+      "complete": false
+    },
+    "lvef_percent": {
+      "value": 140,
+      "observedAt": "2026-10-01"
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "her2_status": {
+      "value": "BANANA"
+    }
+  },
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": ["NCT99000100.json"],
+  "expect": {
+    "groups": {
+      "NCT99000100": "NEEDS_CONVERSATION"
+    },
+    "criteria": {
+      "NCT99000100": {
+        "h1": "OPEN",
+        "h2": "OPEN",
+        "h3": "OPEN",
+        "h4": "PASS",
+        "h5": "OPEN",
+        "h6": "OPEN",
+        "h7": "OPEN",
+        "h8": "OPEN",
+        "h9": "OPEN",
+        "h10": "OPEN",
+        "h11": "OPEN",
+        "h12": "OPEN",
+        "h13": "OPEN",
+        "h14": "OPEN",
+        "h15": "OPEN",
+        "h16": "OPEN",
+        "h17": "PASS",
+        "h18": "OPEN",
+        "h19": "PASS",
+        "h20": "OPEN",
+        "h21": "OPEN"
+      }
+    },
+    "unknownReasons": {
+      "NCT99000100": {
+        "h1": ["FACT_MISSING"],
+        "h2": ["FACT_MISSING"],
+        "h3": ["FACT_MISSING"],
+        "h5": ["FACT_MISSING"],
+        "h6": ["FACT_MISSING"],
+        "h7": ["LIST_INCOMPLETE"],
+        "h8": ["LIST_INCOMPLETE"],
+        "h9": ["FACT_MISSING"],
+        "h10": ["FACT_MISSING"],
+        "h11": ["FACT_MISSING"],
+        "h12": ["FACT_MISSING"],
+        "h13": ["FACT_MISSING"],
+        "h14": ["FACT_STALE"],
+        "h15": ["FACT_UNDATED"],
+        "h16": ["FACT_MISSING"],
+        "h18": ["FACT_MISSING"],
+        "h20": ["LIST_INCOMPLETE"],
+        "h21": ["FACT_INVALID"]
+      }
+    }
+  }
+}

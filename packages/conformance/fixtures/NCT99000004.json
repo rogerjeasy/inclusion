@@ -1,0 +1,92 @@
+{
+  "nctId": "NCT99000004",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:c04f0b1d02945d2028aab7f915816b30631ce0bd268c556ebec7a536fa404eb3",
+  "scope": ["BREAST"],
+  "phase": ["PHASE1", "PHASE2"],
+  "startDate": "2026-08-01",
+  "lastUpdated": "2026-10-01",
+  "title": "A HER2-targeted drug combination for HER2-positive breast cancer, including treated brain metastases",
+  "plainSummary": "This study tests a combination of two drugs aimed at HER2. It is for adults with HER2-positive breast cancer that has spread, including people whose brain metastases were treated and are stable.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING"
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Age ≥ 18 years",
+      "op": "gte",
+      "fact": "age_years",
+      "value": 18
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "HER2-positive metastatic breast cancer (IHC 3+ or ISH-positive)",
+      "op": "eq",
+      "fact": "her2_status",
+      "value": "POSITIVE"
+    },
+    {
+      "id": "h3",
+      "kind": "INCLUSION",
+      "span": "Prior treatment with at least one anti-HER2 therapy",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["ANTI_HER2"]
+    },
+    {
+      "id": "h4",
+      "kind": "INCLUSION",
+      "span": "LVEF ≥ 50%",
+      "op": "gte",
+      "fact": "lvef_percent",
+      "value": 50
+    },
+    {
+      "id": "h5",
+      "kind": "EXCLUSION",
+      "span": "Active brain metastases",
+      "op": "eq",
+      "fact": "brain_mets_status",
+      "value": "ACTIVE"
+    },
+    {
+      "id": "h6",
+      "kind": "EXCLUSION",
+      "span": "Prior treatment with a HER2-directed tyrosine kinase inhibitor",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["ANTI_HER2_TKI"]
+    }
+  ],
+  "soft": [],
+  "burden": [
+    {
+      "item": "VISIT_FREQUENCY",
+      "value": "EVERY_3_WEEKS",
+      "span": "Visits every 3 weeks"
+    },
+    {
+      "item": "TRAVEL_SUPPORT",
+      "value": "YES",
+      "span": "Travel support is available"
+    }
+  ],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

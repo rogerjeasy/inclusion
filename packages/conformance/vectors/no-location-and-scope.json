@@ -1,0 +1,26 @@
+{
+  "id": "no-location-and-scope",
+  "description": "Rosa without a location: no distance filter, distances are null, lung trials are out of scope, unrecruiting trials are excluded.",
+  "now": "2026-11-20",
+  "persona": "rosa",
+  "profile": null,
+  "trials": ["NCT99000001.json", "NCT99000005.json", "NCT99000008.json", "NCT99000009.json"],
+  "expect": {
+    "groups": {
+      "NCT99000008": "POSSIBLE_MATCH",
+      "NCT99000001": "NEEDS_CONVERSATION"
+    },
+    "openKey": {
+      "NCT99000001": ["s1", "s2"]
+    },
+    "ranking": ["NCT99000008", "NCT99000001"],
+    "excluded": {
+      "NCT99000005": "OUT_OF_SCOPE",
+      "NCT99000009": "NO_RECRUITING_SITE"
+    },
+    "distances": {
+      "NCT99000008": null,
+      "NCT99000001": null
+    }
+  }
+}

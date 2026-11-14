@@ -1,0 +1,152 @@
+{
+  "id": "breast-her2low-001",
+  "description": "The architecture §17.1 patient: HER2-low, 2 prior lines, chemotherapy 15 days ago, LVEF unknown. One judge round with valid citations.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 54
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    },
+    "stage": {
+      "value": "IV"
+    },
+    "brain_mets_status": {
+      "value": "NONE"
+    },
+    "er_status": {
+      "value": "POSITIVE"
+    },
+    "pr_status": {
+      "value": "POSITIVE"
+    },
+    "her2_status": {
+      "value": "LOW",
+      "qualifier": "IHC 2+/ISH-negative"
+    },
+    "prior_lines_metastatic": {
+      "value": 2
+    },
+    "prior_therapy_classes": {
+      "value": ["TAXANE", "CDK46_INHIBITOR", "AROMATASE_INHIBITOR"],
+      "complete": true
+    },
+    "last_systemic_therapy_date": {
+      "value": "2026-11-05"
+    },
+    "last_chemotherapy_date": {
+      "value": "2026-11-05"
+    },
+    "ecog": {
+      "value": 1,
+      "observedAt": "2026-11-01"
+    },
+    "anc": {
+      "value": 1.9,
+      "observedAt": "2026-11-01"
+    }
+  },
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": [
+    "NCT99000001.json",
+    "NCT99000002.json",
+    "NCT99000003.json",
+    "NCT99000004.json",
+    "NCT99000008.json",
+    "NCT99000009.json"
+  ],
+  "judgeReplies": [
+    {
+      "kind": "TEXT",
+      "text": "[{\"id\":\"q1\",\"verdict\":\"DOES_NOT_APPLY\",\"facts\":[\"F33\"]},{\"id\":\"q2\",\"verdict\":\"APPLIES\",\"facts\":[\"F27\",\"F28\"]}]"
+    }
+  ],
+  "expect": {
+    "groups": {
+      "NCT99000003": "NEEDS_CONVERSATION",
+      "NCT99000001": "NOT_A_MATCH",
+      "NCT99000002": "NOT_A_MATCH",
+      "NCT99000004": "NOT_A_MATCH"
+    },
+    "reasons": {
+      "NCT99000001": ["h5"],
+      "NCT99000002": ["h2", "h3", "h7"],
+      "NCT99000004": ["h2", "h3"]
+    },
+    "openKey": {
+      "NCT99000003": ["h5"],
+      "NCT99000001": ["s1", "s2"],
+      "NCT99000002": ["h6", "h9", "h10"],
+      "NCT99000004": ["h4"]
+    },
+    "ranking": ["NCT99000003"],
+    "excluded": {
+      "NCT99000008": "OUT_OF_AREA",
+      "NCT99000009": "NO_RECRUITING_SITE"
+    },
+    "distances": {
+      "NCT99000003": 104.14,
+      "NCT99000001": 0.17,
+      "NCT99000002": 0.17,
+      "NCT99000004": 0.17
+    },
+    "calendar": [
+      {
+        "nctId": "NCT99000001",
+        "date": "2026-12-03",
+        "criteria": ["h5"]
+      }
+    ],
+    "oneFactAway": [
+      {
+        "fact": "esr1_status",
+        "settles": 1,
+        "score": 0.3244,
+        "trials": ["NCT99000003"]
+      }
+    ],
+    "nearMisses": [
+      {
+        "nctId": "NCT99000001",
+        "criterion": "h5",
+        "reason": "TIME_WINDOW"
+      }
+    ],
+    "summary": "F1 age_years=54\nF2 sex_at_birth=FEMALE\nF3 pregnancy_status=UNKNOWN\nF4 primary_cancer=BREAST\nF5 histology=UNKNOWN\nF6 stage=IV\nF7 metastatic_sites=UNKNOWN\nF8 brain_mets_status=NONE\nF9 measurable_disease=UNKNOWN\nF10 months_since_diagnosis=UNKNOWN\nF11 er_status=POSITIVE\nF12 pr_status=POSITIVE\nF13 her2_status=LOW (IHC 2+/ISH-negative)\nF14 germline_brca=UNKNOWN\nF15 pik3ca_status=UNKNOWN\nF16 esr1_status=UNKNOWN\nF17 egfr_status=UNKNOWN\nF18 alk_status=UNKNOWN\nF19 ros1_status=UNKNOWN\nF20 kras_g12c_status=UNKNOWN\nF21 braf_v600e_status=UNKNOWN\nF22 met_exon14_status=UNKNOWN\nF23 ret_status=UNKNOWN\nF24 ntrk_status=UNKNOWN\nF25 erbb2_status=UNKNOWN\nF26 pdl1_tps_percent=UNKNOWN\nF27 prior_lines_metastatic=2\nF28 prior_therapy_classes=CHEMOTHERAPY,TAXANE,ENDOCRINE,AROMATASE_INHIBITOR,CDK46_INHIBITOR\nF29 months_since_last_systemic_therapy=0\nF30 months_since_last_chemotherapy=0\nF31 prior_radiation=UNKNOWN\nF32 months_since_last_radiation=UNKNOWN\nF33 ecog=1\nF34 lvef_percent=UNKNOWN\nF35 anc=1.9\nF36 platelets=UNKNOWN\nF37 hemoglobin=UNKNOWN\nF38 creatinine_clearance=UNKNOWN\nF39 estimated_gfr=UNKNOWN\nF40 bilirubin_x_uln=UNKNOWN\nF41 ast_x_uln=UNKNOWN\nF42 alt_x_uln=UNKNOWN\nF43 conditions=UNKNOWN\nF44 allergies=UNKNOWN",
+    "shortlist": [],
+    "judgeBatches": [
+      [
+        "sha256:ae16167dc3b2dbefb7b0f7306656aa2342a46f0fe557af6f9903bd14ed538684",
+        "sha256:bacfafa31e104283bc94c26542096e731856ab8e0f59806d51940fd94ddfb98a"
+      ]
+    ],
+    "validator": [
+      [
+        {
+          "label": "q1",
+          "verdict": "DOES_NOT_APPLY",
+          "reason": "ACCEPTED"
+        },
+        {
+          "label": "q2",
+          "verdict": "APPLIES",
+          "reason": "ACCEPTED"
+        }
+      ]
+    ],
+    "verdictsAfter": {
+      "sha256:ae16167dc3b2dbefb7b0f7306656aa2342a46f0fe557af6f9903bd14ed538684": "DOES_NOT_APPLY",
+      "sha256:bacfafa31e104283bc94c26542096e731856ab8e0f59806d51940fd94ddfb98a": "APPLIES"
+    },
+    "prompt": "You check one patient's facts against clinical-trial criteria.\nUse only the FACTS. If the facts do not answer a question, answer UNKNOWN.\nAPPLIES means the facts show the statement is true for this patient. DOES_NOT_APPLY means the facts show it is false.\nCite the F numbers you used, only from the facts listed for that question. A fact shown as UNKNOWN cannot be cited.\n\nFACTS\nF1 age_years=54\nF2 sex_at_birth=FEMALE\nF3 pregnancy_status=UNKNOWN\nF4 primary_cancer=BREAST\nF5 histology=UNKNOWN\nF6 stage=IV\nF7 metastatic_sites=UNKNOWN\nF8 brain_mets_status=NONE\nF9 measurable_disease=UNKNOWN\nF10 months_since_diagnosis=UNKNOWN\nF11 er_status=POSITIVE\nF12 pr_status=POSITIVE\nF13 her2_status=LOW (IHC 2+/ISH-negative)\nF14 germline_brca=UNKNOWN\nF15 pik3ca_status=UNKNOWN\nF16 esr1_status=UNKNOWN\nF17 egfr_status=UNKNOWN\nF18 alk_status=UNKNOWN\nF19 ros1_status=UNKNOWN\nF20 kras_g12c_status=UNKNOWN\nF21 braf_v600e_status=UNKNOWN\nF22 met_exon14_status=UNKNOWN\nF23 ret_status=UNKNOWN\nF24 ntrk_status=UNKNOWN\nF25 erbb2_status=UNKNOWN\nF26 pdl1_tps_percent=UNKNOWN\nF27 prior_lines_metastatic=2\nF28 prior_therapy_classes=CHEMOTHERAPY,TAXANE,ENDOCRINE,AROMATASE_INHIBITOR,CDK46_INHIBITOR\nF29 months_since_last_systemic_therapy=0\nF30 months_since_last_chemotherapy=0\nF31 prior_radiation=UNKNOWN\nF32 months_since_last_radiation=UNKNOWN\nF33 ecog=1\nF34 lvef_percent=UNKNOWN\nF35 anc=1.9\nF36 platelets=UNKNOWN\nF37 hemoglobin=UNKNOWN\nF38 creatinine_clearance=UNKNOWN\nF39 estimated_gfr=UNKNOWN\nF40 bilirubin_x_uln=UNKNOWN\nF41 ast_x_uln=UNKNOWN\nF42 alt_x_uln=UNKNOWN\nF43 conditions=UNKNOWN\nF44 allergies=UNKNOWN\n\nQUESTIONS\nq1 Does the patient have symptomatic visceral disease that needs chemotherapy now? [facts: F7, F33]\nq2 Has the patient had no more than 1 chemotherapy regimen for advanced disease? [facts: F27, F28]\n\nReturn only JSON, one object per question: [{\"id\":\"q1\",\"verdict\":\"APPLIES|DOES_NOT_APPLY|UNKNOWN\",\"facts\":[\"F…\"]}]",
+    "summaryMaxTokens": 600
+  }
+}

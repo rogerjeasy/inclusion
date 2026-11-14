@@ -1,0 +1,58 @@
+{
+  "nctId": "NCT99000302",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:45b431feff5441099a0cfac1235daf78219fb990e790e71967e4f789dc194d83",
+  "scope": ["BREAST", "NSCLC"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-01",
+  "lastUpdated": "2026-10-01",
+  "title": "Calendar fixture: two windows (not a real study)",
+  "plainSummary": "A test fixture for the Eligibility Calendar. It is not a real study.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "At least 28 days since last chemotherapy",
+      "op": "elapsedAtLeast",
+      "fact": "last_chemotherapy_date",
+      "value": {
+        "days": 28
+      }
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "At least 3 months since radiation therapy",
+      "op": "elapsedAtLeast",
+      "fact": "last_radiation_date",
+      "value": {
+        "months": 3
+      }
+    }
+  ],
+  "soft": [],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}
