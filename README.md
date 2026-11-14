@@ -52,6 +52,15 @@ Release builds are signed with the upload key when these properties are set in `
 cd apps/android && ./gradlew :app:assembleRelease   # app/build/outputs/apk/release/app-release.apk
 ```
 
+To share a build with judges and testers without Google Play, publish it as a GitHub pre-release:
+
+```sh
+pnpm release:android              # dry run: build, check the signature, preview the release notes
+pnpm release:android --publish    # tag android-v<versionName> and upload the APK and its SHA-256
+```
+
+Publishing requires a clean, pushed `main` and a new `versionName`.
+
 The key's SHA-1 and SHA-256 are registered through `android_sha1_hashes` / `android_sha256_hashes` in
 `firebase/terraform/terraform.tfvars`, which Google sign-in needs. The same key becomes the Play upload key later.
 
