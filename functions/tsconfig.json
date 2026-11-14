@@ -9,6 +9,7 @@
     // Build runs npm, which cannot resolve pnpm's workspace: protocol.
     "paths": {
       "@inclusion/trials": ["../packages/trials/src/index.ts"],
+      "@inclusion/trials/gates": ["../packages/trials/src/gates.ts"],
       "@inclusion/schema": ["../packages/schema/src/index.ts"],
       "@inclusion/schema/catalog": ["../packages/schema/src/catalog.ts"],
       "@inclusion/schema/validate": ["../packages/schema/src/validate.ts"],

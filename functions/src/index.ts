@@ -1,5 +1,5 @@
 // Cloud Functions (2nd gen). Deterministic work only: NO AI calls (ADR-01).
 export { ingestRegistry, runIngestNow } from './ingestRegistry.js';
-export { validateCompiled } from './validateCompiled.js';
+export { revalidateCandidates, validateCompiled } from './validateCompiled.js';
 export { buildBundle } from './buildBundle.js';
 export { serveBundle } from './serveBundle.js';
