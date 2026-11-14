@@ -42,6 +42,19 @@ cd apps/ios && xcodegen generate && open Inclusion.xcodeproj
 
 Firebase config files (`google-services.json`, `GoogleService-Info.plist`, `.env*`) are git-ignored.
 
+### Android release builds
+
+Release builds are signed with the upload key when these properties are set in `~/.gradle/gradle.properties`
+(never in the repo): `INCLUSION_UPLOAD_STORE_FILE`, `INCLUSION_UPLOAD_STORE_PASSWORD`, `INCLUSION_UPLOAD_KEY_ALIAS`,
+`INCLUSION_UPLOAD_KEY_PASSWORD`. Without them, `assembleRelease` produces an unsigned APK.
+
+```sh
+cd apps/android && ./gradlew :app:assembleRelease   # app/build/outputs/apk/release/app-release.apk
+```
+
+The key's SHA-1 and SHA-256 are registered through `android_sha1_hashes` / `android_sha256_hashes` in
+`firebase/terraform/terraform.tfvars`, which Google sign-in needs. The same key becomes the Play upload key later.
+
 ## Project rules
 
 Every change follows [AGENTS.md](AGENTS.md): privacy and security, authentication and per-user isolation,

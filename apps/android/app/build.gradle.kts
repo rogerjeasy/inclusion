@@ -3,6 +3,11 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Release signing. The upload key and its passwords live outside the repo, in the developer's
+// ~/.gradle/gradle.properties (INCLUSION_UPLOAD_*). Without them, release builds stay unsigned,
+// so CI and other machines still build.
+val uploadStoreFile = providers.gradleProperty("INCLUSION_UPLOAD_STORE_FILE").orNull
+
 android {
     namespace = "app.inclusion"
     compileSdk = 37
@@ -12,6 +17,21 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.0.1"
+    }
+    signingConfigs {
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadStoreFile)
+                storePassword = providers.gradleProperty("INCLUSION_UPLOAD_STORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("INCLUSION_UPLOAD_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("INCLUSION_UPLOAD_KEY_PASSWORD").get()
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (uploadStoreFile != null) signingConfig = signingConfigs.getByName("upload")
+        }
     }
     buildFeatures { compose = true }
     compileOptions {
