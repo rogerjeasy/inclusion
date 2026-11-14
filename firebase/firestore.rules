@@ -54,7 +54,10 @@ service cloud.firestore {
       }
     }
 
-    match /registry/{id}     { allow read, write: if isAdmin(); }
+    // Trial pipeline (architecture §7.1). Registry records and ingestion reports are public trial
+    // data written only by Cloud Functions (Admin SDK); staff read them in the console.
+    match /registry/{id}     { allow read: if isStaff(); allow write: if false; }
+    match /ingestRuns/{id}   { allow read: if isStaff(); allow write: if false; }
     match /compileQueue/{id} { allow read, write: if isAdmin(); }
 
     match /candidates/{id}/{pass=**} {
