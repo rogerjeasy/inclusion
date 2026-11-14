@@ -9,13 +9,15 @@ These rules apply to every feature, on every platform, for humans and AI agents 
 3. **The server never holds readable health data** (invariant I1). Anything written under `users/{uid}` is sealed on the device first (AES-GCM: `ct`, `iv`, `v`, `updatedAt` only); the rules reject any other field. Raw records, notes and identifiers never leave the device in any mode.
 4. **Never trust the client.** Validate shape, size and types in the security rules; use `request.time` for timestamps. Client-side checks exist for usability only.
 5. **Secrets stay out of the repo and out of bundles.** No service-account keys, OAuth secrets or `.env` values in git. Read env variables by static property access only (see `apps/web/src/infra/firebase/app.ts`). `pnpm --filter @inclusion/web build` runs the bundle secret check.
-6. **Infrastructure only through Terraform** (`firebase/terraform`): auth providers, rules releases, API keys, App Check. Never change these in the console or with `firebase deploy --only firestore`.
+6. **Infrastructure only through Terraform** (`firebase/terraform`): auth providers, SMS regions, app fingerprints, rules releases, API keys, App Check. Never change these in the console or with `firebase deploy --only firestore`. If something was changed in the console, import it into Terraform (`import` blocks) before the next apply; never let an apply silently revert it.
 7. **App Check stays on** for Firestore, Functions and AI Logic.
 8. **Errors never leak internals.** Show the person a plain message that says what to do next. Log codes, not payloads, and never log health data.
 
 ## 2. Authentication and authorization
 
-1. **Firebase Authentication is the only identity system.** Sign-in methods: email and password, Google, Apple, and anonymous (the demo). On every platform where Google is offered, Apple is offered next to it (App Store guideline 4.8).
+1. **Firebase Authentication is the only identity system.** Sign-in methods: email (password or a one-time email link), phone (SMS code), Google, Apple, and anonymous (the demo). On every platform where Google is offered, Apple is offered next to it (App Store guideline 4.8).
+   - **Phone:** numbers are normalized to E.164 before sending. SMS goes only to the regions in `sms_allowed_regions` (US and Switzerland); widen the list in Terraform only for a launch market, never "allow all".
+   - **Email link:** the link returns to `/finish-sign-in`. The address is remembered on the requesting device only; on another device the person retypes it.
 2. **The demo needs no account.** "Try the demo" signs in anonymously and opens the dashboard directly, with no form.
 3. **Every demo is its own instance.** Each tap ends the current session and creates a new anonymous user, so demo instances never share or mix data. Ending a demo deletes its anonymous user. Identity Platform also deletes anonymous users after 30 days.
 4. **The demo shows synthetic data only.** Every demo screen says so ("synthetic patient"), and no real person's data ever enters a demo instance.
