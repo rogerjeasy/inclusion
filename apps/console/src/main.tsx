@@ -1,21 +1,46 @@
+// Composition root of the compiler and reviewer console (architecture §4, ADR-01).
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { getFirestore } from 'firebase/firestore';
+import { Pacer } from './compile/pacer';
+import { runCompiler } from './compile/worker';
 import { initFirebase } from './firebase/app';
+import { consoleAuth } from './infra/auth';
+import { aiLogicCompiler } from './infra/model';
+import { firestoreQueue, firestoreRegistry } from './infra/queue';
+import { loadSettings } from './infra/settings';
+import { loadStats, runIngestNow } from './infra/stats';
+import { App, type AppDeps } from './ui/App';
+import './ui/styles.css';
 
-initFirebase();
+const { app } = initFirebase();
+const db = getFirestore(app);
 
-// Compiler and reviewer console: drains the compile queue via AI Logic (ONLY_IN_CLOUD),
-// reviews flagged trials, publishes. Admin/reviewer custom claims required (Firebase Auth).
-function App() {
-  return (
-    <main>
-      <h1>Inclusion Console</h1>
-    </main>
-  );
-}
+const deps: AppDeps = {
+  auth: consoleAuth(app),
+  compiler: (uid) => ({
+    loadStats: () => loadStats(db),
+    loadSettings: () => loadSettings(app),
+    runIngest: () => runIngestNow(app),
+    compile: (settings, signal, onOutcome) =>
+      runCompiler(
+        {
+          queue: firestoreQueue(db, uid),
+          registry: firestoreRegistry(db),
+          model: aiLogicCompiler(app, settings.model),
+          pacer: new Pacer(settings.rpm),
+        },
+        settings,
+        signal,
+        onOutcome,
+      ),
+  }),
+};
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root');
+if (root === null) throw new Error('missing #root');
+createRoot(root).render(
   <StrictMode>
-    <App />
+    <App deps={deps} />
   </StrictMode>,
 );
