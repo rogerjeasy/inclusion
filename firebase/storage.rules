@@ -1,0 +1,7 @@
+rules_version = '2';
+// Bundle files are written only by Cloud Functions (Admin SDK) and served through Hosting.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

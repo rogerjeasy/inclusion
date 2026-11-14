@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// Architecture §7.3. Deny by default; patients never query `trials` (they use the bundle).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin()    { return isSignedIn() && request.auth.token.admin == true; }
+    function isStaff()    { return isAdmin() || (isSignedIn() && request.auth.token.reviewer == true); }
+
+    function validBrief(d) {
+      return d.keys().hasOnly(['ct', 'iv', 'v', 'createdAt', 'expireAt'])
+        && d.ct is bytes && d.ct.size() <= 65536
+        && d.iv is bytes
+        && d.createdAt == request.time
+        && d.expireAt <= request.time + duration.value(7, 'd');
+    }
+    function validAnswer(d) {
+      return d.keys().hasOnly(['ct', 'iv', 'createdAt'])
+        && d.ct is bytes && d.ct.size() <= 65536
+        && d.iv is bytes
+        && d.createdAt == request.time;
+    }
+    function parentNotExpired(id) {
+      return get(/databases/$(database)/documents/briefs/$(id)).data.expireAt > request.time;
+    }
+    function validReport(d) {
+      return d.keys().hasOnly(['nctId', 'category', 'comment', 'createdAt'])
+        && d.nctId is string && d.category is string
+        && (!('comment' in d) || (d.comment is string && d.comment.size() <= 500))
+        && d.createdAt == request.time;
+    }
+
+    match /registry/{id}     { allow read, write: if isAdmin(); }
+    match /compileQueue/{id} { allow read, write: if isAdmin(); }
+
+    match /candidates/{id}/{pass=**} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+    match /reviewQueue/{id} { allow read, write: if isStaff(); }
+    match /trials/{id}      { allow read, write: if isStaff(); }
+    match /bundles/{id}     { allow read: if isStaff(); }
+
+    match /briefs/{id} {
+      allow get: if true;            // knowing the 128-bit id is the capability
+      allow list: if false;
+      allow create: if validBrief(request.resource.data);
+      allow update, delete: if false;
+
+      match /answers/{answerId} {
+        allow read: if true;
+        allow create: if validAnswer(request.resource.data) && parentNotExpired(id);
+        allow update, delete: if false;
+      }
+    }
+
+    match /problemReports/{id} {
+      allow create: if validReport(request.resource.data);
+      allow read: if isStaff();
+    }
+  }
+}
