@@ -81,6 +81,8 @@ resource "google_service_account_iam_member" "deployer_act_as_build" {
   service_account_id = "projects/${var.project_id}/serviceAccounts/${local.compute_sa}"
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.deployer.email}"
+  # Grant only after Editor is gone: if the removal fails, this is never created (fail closed).
+  depends_on = [google_project_iam_member_remove.compute_editor]
 }
 
 # The Firebase CLI checks actAs on the App Engine default account before any functions deploy,
@@ -90,6 +92,8 @@ resource "google_service_account_iam_member" "deployer_act_as_appengine" {
   service_account_id = "projects/${var.project_id}/serviceAccounts/${local.appengine_sa}"
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.deployer.email}"
+  # Grant only after Editor is gone: if the removal fails, this is never created (fail closed).
+  depends_on = [google_project_iam_member_remove.appengine_editor]
 }
 
 output "github_workload_identity_provider" {
