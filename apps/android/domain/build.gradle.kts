@@ -6,6 +6,13 @@ plugins {
 
 kotlin { jvmToolchain(17) }
 
+// The conformance runner reads the shared vectors and fixtures from outside this module; declare
+// them as inputs so Gradle never reports a stale test run as up to date.
+tasks.test {
+    inputs.dir(rootProject.file("../../packages/conformance/vectors")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file("../../packages/conformance/fixtures")).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.kotlin.test)
