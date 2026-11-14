@@ -7,23 +7,29 @@
  */
 
 :root {
-  /* Colour: the Threshold palette (brand/README.md) plus readable neutrals. WCAG 2.2 AA. */
+  /*
+   * Theme: "system" follows the device (color-scheme: light dark); a saved choice sets
+   * data-theme on <html>. Each colour is defined once as light-dark(light, dark).
+   */
+  color-scheme: light dark;
+
+  /* Colour: the Threshold palette (brand/README.md) plus readable neutrals. WCAG 2.2 AA in both themes. */
   --color-night: #1a0b3a;
   --color-dusk: #4a1670;
   --color-petal: #fbe3ff;
   --color-lilac: #c6a8ff;
-  --color-bg: #f8f6fc;
-  --color-surface: #ffffff;
-  --color-text: #1d1530;
-  --color-muted: #5b5170;
-  --color-border: #e2dcee;
-  --color-primary: #4a1670;
-  --color-primary-hover: #3a105a;
-  --color-on-primary: #ffffff;
+  --color-bg: light-dark(#f8f6fc, #0f0a1f);
+  --color-surface: light-dark(#ffffff, #1a1330);
+  --color-text: light-dark(#1d1530, #f1ecfa);
+  --color-muted: light-dark(#5b5170, #b8aed0);
+  --color-border: light-dark(#e2dcee, #2e2448);
+  --color-primary: light-dark(#4a1670, #c6a8ff);
+  --color-primary-hover: light-dark(#3a105a, #d9c6ff);
+  --color-on-primary: light-dark(#ffffff, #1a0b3a);
   --color-focus: #8b5cf6;
-  --color-danger: #a8123a;
-  --color-danger-bg: #fdecef;
-  --color-info-bg: #f1e9ff;
+  --color-danger: light-dark(#a8123a, #ff8fa8);
+  --color-danger-bg: light-dark(#fdecef, #3a1020);
+  --color-info-bg: light-dark(#f1e9ff, #261a45);
 
   /* Type: fluid sizes, so text scales with the screen without breakpoints. */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -51,21 +57,11 @@
   --shadow: 0 1px 2px rgb(26 11 58 / 0.06), 0 8px 24px -12px rgb(26 11 58 / 0.18);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0f0a1f;
-    --color-surface: #1a1330;
-    --color-text: #f1ecfa;
-    --color-muted: #b8aed0;
-    --color-border: #2e2448;
-    --color-primary: #c6a8ff;
-    --color-primary-hover: #d9c6ff;
-    --color-on-primary: #1a0b3a;
-    --color-danger: #ff8fa8;
-    --color-danger-bg: #3a1020;
-    --color-info-bg: #261a45;
-    color-scheme: dark;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 /* ---------- Base: nothing may overflow the viewport ---------- */
@@ -111,6 +107,10 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.15em;
 }
 :focus-visible {
   outline: 3px solid var(--color-focus);
@@ -204,8 +204,30 @@ textarea {
   width: 2rem;
   height: 2rem;
 }
+.app-footer {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding-block: var(--space-4) max(var(--space-4), env(safe-area-inset-bottom, 0px));
+}
+.preferences {
+  --cluster-gap: var(--space-4);
+  align-items: flex-end;
+}
+.preferences .field {
+  flex: 1 1 12rem; /* side by side when there is room, stacked on narrow phones */
+}
 .app-main {
   padding-block: var(--space-6) var(--space-7);
+}
+
+/* In the page flow above the header, never fixed: it pushes content down instead of covering it. */
+.update-banner {
+  background: var(--color-info-bg);
+  border-bottom: 1px solid var(--color-border);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.update-banner > .container {
+  padding-block: var(--space-2);
 }
 
 /* ---------- Components ---------- */
