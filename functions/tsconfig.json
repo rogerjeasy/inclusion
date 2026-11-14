@@ -10,7 +10,10 @@
     "paths": {
       "@inclusion/trials": ["../packages/trials/src/index.ts"],
       "@inclusion/schema": ["../packages/schema/src/index.ts"],
-      "@inclusion/schema/*": ["../packages/schema/*"]
+      "@inclusion/schema/catalog": ["../packages/schema/src/catalog.ts"],
+      "@inclusion/schema/validate": ["../packages/schema/src/validate.ts"],
+      "@inclusion/schema/generated/*": ["../packages/schema/generated/*"],
+      "@inclusion/schema/schemas/*": ["../packages/schema/schemas/*"]
     }
   },
   "include": ["src", "test"]
