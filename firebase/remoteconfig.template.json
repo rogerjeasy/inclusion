@@ -1,0 +1,101 @@
+{
+  "parameters": {
+    "bundle_manifest": {
+      "defaultValue": {
+        "value": ""
+      },
+      "description": "Active bundle manifest (URL, sha256, version, date)"
+    },
+    "bundle_max_age_days": {
+      "defaultValue": {
+        "value": "21"
+      },
+      "valueType": "NUMBER"
+    },
+    "facts_schema_version": {
+      "defaultValue": {
+        "value": "facts-onc-1"
+      }
+    },
+    "min_app_version_web": {
+      "defaultValue": {
+        "value": "0.0.0"
+      }
+    },
+    "min_app_version_android": {
+      "defaultValue": {
+        "value": "0.0.0"
+      }
+    },
+    "min_app_version_ios": {
+      "defaultValue": {
+        "value": "0.0.0"
+      }
+    },
+    "cloud_backup_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN"
+    },
+    "judge_cloud_model": {
+      "defaultValue": {
+        "value": "gemini-3.5-flash-lite"
+      },
+      "description": "JudgeModel cloud backup (PREFER_ON_DEVICE, de-identified summary only). See eval/RESULTS.md"
+    },
+    "compiler_model": {
+      "defaultValue": {
+        "value": "gemini-4-argon"
+      },
+      "description": "Console compiler (ONLY_IN_CLOUD). Chosen by eval/scripts/select-models.ts, see eval/RESULTS.md"
+    },
+    "compiler_prompt_version": {
+      "defaultValue": {
+        "value": ""
+      }
+    },
+    "compile_rpm": {
+      "defaultValue": {
+        "value": "10"
+      },
+      "valueType": "NUMBER"
+    },
+    "double_compile_threshold": {
+      "defaultValue": {
+        "value": "0.9"
+      },
+      "valueType": "NUMBER"
+    },
+    "review_sample_rate": {
+      "defaultValue": {
+        "value": "0.10"
+      },
+      "valueType": "NUMBER"
+    },
+    "shortlist_size": {
+      "defaultValue": {
+        "value": "30"
+      },
+      "valueType": "NUMBER"
+    },
+    "judge_batch_size": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "valueType": "NUMBER"
+    },
+    "judge_timeout_ms": {
+      "defaultValue": {
+        "value": "8000"
+      },
+      "valueType": "NUMBER"
+    },
+    "telemetry_enabled_default": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN"
+    }
+  }
+}
