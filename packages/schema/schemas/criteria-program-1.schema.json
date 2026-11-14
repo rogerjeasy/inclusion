@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inclusion.example/schemas/criteria-program-1.schema.json",
+  "title": "CriteriaProgram1",
+  "description": "Compiled trial criteria: hard predicates, soft questions, burden items, plain text, review metadata. Placeholder: fill from architecture §8.2.",
+  "type": "object",
+  "required": ["schemaVersion", "trialId", "hard", "soft"],
+  "properties": {
+    "schemaVersion": { "const": "criteria-program-1" },
+    "trialId": { "type": "string" },
+    "hard": { "type": "array", "items": { "$ref": "predicates-1.schema.json#/$defs/predicate" } },
+    "soft": { "type": "array", "items": { "type": "object" } },
+    "burden": { "type": "array", "items": { "type": "object" } },
+    "review": { "type": "object" }
+  },
+  "additionalProperties": false
+}

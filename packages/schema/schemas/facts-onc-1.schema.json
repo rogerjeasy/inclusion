@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inclusion.example/schemas/facts-onc-1.schema.json",
+  "title": "FactsOnc1",
+  "description": "Fact IDs, value types, enum domains and units for facts-onc-1. Placeholder: fill from architecture §8.1.",
+  "type": "object",
+  "properties": {
+    "age_years": { "type": ["integer", "null"], "minimum": 0, "maximum": 130 },
+    "her2_status": { "enum": ["POSITIVE", "NEGATIVE", "LOW", "UNKNOWN"] },
+    "prior_lines_metastatic": { "type": ["integer", "null"], "minimum": 0 },
+    "last_chemotherapy_date": { "type": ["string", "null"], "format": "date" },
+    "lvef_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }
+  },
+  "additionalProperties": false
+}
