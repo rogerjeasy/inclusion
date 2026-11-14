@@ -1,0 +1,7 @@
+packages:
+  - apps/web
+  - apps/console
+  - packages/*
+  - functions
+  - eval
+  - firebase/rules-tests

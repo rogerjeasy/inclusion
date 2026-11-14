@@ -1,0 +1,46 @@
+{
+  "name": "inclusion",
+  "private": true,
+  "version": "0.0.0",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @inclusion/web dev",
+    "dev:console": "pnpm --filter @inclusion/console dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "schema:generate": "pnpm --filter @inclusion/schema generate",
+    "emulators": "firebase emulators:start",
+    "test:rules": "firebase emulators:exec --only firestore \"pnpm --filter @inclusion/firebase-rules-tests test\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "ajv": "^8.20.0",
+    "eslint": "^10.15.0",
+    "firebase-tools": "^15.36.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "typescript": "~6.0.3"
+    },
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "protobufjs",
+      "re2",
+      "@firebase/util"
+    ]
+  }
+}
