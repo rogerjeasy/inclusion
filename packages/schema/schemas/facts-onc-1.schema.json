@@ -2,14 +2,842 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://inclusion.example/schemas/facts-onc-1.schema.json",
   "title": "FactsOnc1",
-  "description": "Fact IDs, value types, enum domains and units for facts-onc-1. Placeholder: fill from architecture §8.1.",
+  "description": "facts-onc-1: the shared vocabulary that compiled trials and patient records both map into (architecture §8.1, description §6.4). Version 1 covers adult breast cancer and non-small-cell lung cancer. A fact that is not known is absent from the document; there is no UNKNOWN value. `x-fact` carries the metadata the engines need: `n` (stable summary line number), `unit`, `step` (one unit, used by One Fact Away), `maxAgeMonths` (older values evaluate as unknown), `deidName` (date facts appear in the de-identified summary only as whole months since the date) and `implies` (set members that imply others).",
   "type": "object",
   "properties": {
-    "age_years": { "type": ["integer", "null"], "minimum": 0, "maximum": 130 },
-    "her2_status": { "enum": ["POSITIVE", "NEGATIVE", "LOW", "UNKNOWN"] },
-    "prior_lines_metastatic": { "type": ["integer", "null"], "minimum": 0 },
-    "last_chemotherapy_date": { "type": ["string", "null"], "format": "date" },
-    "lvef_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }
+    "age_years": {
+      "x-fact": {
+        "n": 1,
+        "area": "BASICS",
+        "unit": "years",
+        "step": 1
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 130
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "sex_at_birth": {
+      "x-fact": {
+        "n": 2,
+        "area": "BASICS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["FEMALE", "MALE"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "pregnancy_status": {
+      "x-fact": {
+        "n": 3,
+        "area": "BASICS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["PREGNANT", "NOT_PREGNANT", "NOT_APPLICABLE"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "primary_cancer": {
+      "x-fact": {
+        "n": 4,
+        "area": "DIAGNOSIS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["BREAST", "NSCLC"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "histology": {
+      "x-fact": {
+        "n": 5,
+        "area": "DIAGNOSIS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": [
+            "DUCTAL",
+            "LOBULAR",
+            "OTHER_BREAST",
+            "ADENOCARCINOMA",
+            "SQUAMOUS",
+            "LARGE_CELL",
+            "NSCLC_NOS",
+            "OTHER_LUNG"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "stage": {
+      "x-fact": {
+        "n": 6,
+        "area": "DIAGNOSIS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["I", "II", "IIIA", "IIIB", "IIIC", "IV"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "metastatic_sites": {
+      "x-fact": {
+        "n": 7,
+        "area": "DIAGNOSIS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "BONE",
+              "LIVER",
+              "LUNG",
+              "PLEURA",
+              "BRAIN",
+              "LEPTOMENINGES",
+              "DISTANT_LYMPH_NODES",
+              "ADRENAL",
+              "SKIN_SOFT_TISSUE",
+              "OTHER"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "brain_mets_status": {
+      "x-fact": {
+        "n": 8,
+        "area": "DIAGNOSIS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["NONE", "TREATED_STABLE", "ACTIVE"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "measurable_disease": {
+      "x-fact": {
+        "n": 9,
+        "area": "DIAGNOSIS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "diagnosis_date": {
+      "x-fact": {
+        "n": 10,
+        "area": "DIAGNOSIS",
+        "deidName": "months_since_diagnosis"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "er_status": {
+      "x-fact": {
+        "n": 11,
+        "area": "BREAST_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["POSITIVE", "LOW", "NEGATIVE"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "pr_status": {
+      "x-fact": {
+        "n": 12,
+        "area": "BREAST_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["POSITIVE", "NEGATIVE"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "her2_status": {
+      "x-fact": {
+        "n": 13,
+        "area": "BREAST_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["NEGATIVE", "LOW", "POSITIVE"]
+        },
+        "qualifier": {
+          "enum": [
+            "IHC 0",
+            "IHC 1+",
+            "IHC 2+/ISH-negative",
+            "IHC 2+/ISH-positive",
+            "IHC 3+",
+            "ISH-positive"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "germline_brca": {
+      "x-fact": {
+        "n": 14,
+        "area": "BREAST_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["BRCA1", "BRCA2", "NEGATIVE"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "pik3ca_status": {
+      "x-fact": {
+        "n": 15,
+        "area": "BREAST_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["MUTATED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "esr1_status": {
+      "x-fact": {
+        "n": 16,
+        "area": "BREAST_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["MUTATED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "egfr_status": {
+      "x-fact": {
+        "n": 17,
+        "area": "LUNG_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["EXON19_DEL", "L858R", "EXON20_INS", "OTHER_MUTATION", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "alk_status": {
+      "x-fact": {
+        "n": 18,
+        "area": "LUNG_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["REARRANGED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "ros1_status": {
+      "x-fact": {
+        "n": 19,
+        "area": "LUNG_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["REARRANGED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "kras_g12c_status": {
+      "x-fact": {
+        "n": 20,
+        "area": "LUNG_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["DETECTED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "braf_v600e_status": {
+      "x-fact": {
+        "n": 21,
+        "area": "LUNG_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["DETECTED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "met_exon14_status": {
+      "x-fact": {
+        "n": 22,
+        "area": "LUNG_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["DETECTED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "ret_status": {
+      "x-fact": {
+        "n": 23,
+        "area": "LUNG_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["REARRANGED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "ntrk_status": {
+      "x-fact": {
+        "n": 24,
+        "area": "LUNG_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["REARRANGED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "erbb2_status": {
+      "x-fact": {
+        "n": 25,
+        "area": "LUNG_BIOMARKERS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "enum": ["MUTATED", "NOT_DETECTED"]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "pdl1_tps_percent": {
+      "x-fact": {
+        "n": 26,
+        "area": "LUNG_BIOMARKERS",
+        "unit": "%",
+        "step": 1
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "prior_lines_metastatic": {
+      "x-fact": {
+        "n": 27,
+        "area": "TREATMENT",
+        "unit": "lines",
+        "step": 1
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "prior_therapy_classes": {
+      "x-fact": {
+        "n": 28,
+        "area": "TREATMENT",
+        "implies": {
+          "PLATINUM": ["CHEMOTHERAPY"],
+          "TAXANE": ["CHEMOTHERAPY"],
+          "ANTHRACYCLINE": ["CHEMOTHERAPY"],
+          "ANTIMETABOLITE": ["CHEMOTHERAPY"],
+          "AROMATASE_INHIBITOR": ["ENDOCRINE"],
+          "SERD": ["ENDOCRINE"],
+          "ANTI_HER2_ANTIBODY": ["ANTI_HER2"],
+          "ANTI_HER2_TKI": ["ANTI_HER2"],
+          "ADC_TOPO1": ["ADC"],
+          "ADC_OTHER": ["ADC"]
+        }
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "CHEMOTHERAPY",
+              "PLATINUM",
+              "TAXANE",
+              "ANTHRACYCLINE",
+              "ANTIMETABOLITE",
+              "ENDOCRINE",
+              "AROMATASE_INHIBITOR",
+              "SERD",
+              "CDK46_INHIBITOR",
+              "ANTI_HER2",
+              "ANTI_HER2_ANTIBODY",
+              "ANTI_HER2_TKI",
+              "ADC",
+              "ADC_TOPO1",
+              "ADC_OTHER",
+              "PD1_PDL1_INHIBITOR",
+              "CTLA4_INHIBITOR",
+              "EGFR_TKI",
+              "ALK_TKI",
+              "KRAS_G12C_INHIBITOR",
+              "MET_INHIBITOR",
+              "RET_INHIBITOR",
+              "PARP_INHIBITOR",
+              "PI3K_AKT_MTOR_INHIBITOR",
+              "ANTI_VEGF",
+              "OTHER_TARGETED",
+              "INVESTIGATIONAL"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "last_systemic_therapy_date": {
+      "x-fact": {
+        "n": 29,
+        "area": "TREATMENT",
+        "deidName": "months_since_last_systemic_therapy"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "last_chemotherapy_date": {
+      "x-fact": {
+        "n": 30,
+        "area": "TREATMENT",
+        "deidName": "months_since_last_chemotherapy"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "prior_radiation": {
+      "x-fact": {
+        "n": 31,
+        "area": "TREATMENT"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "last_radiation_date": {
+      "x-fact": {
+        "n": 32,
+        "area": "TREATMENT",
+        "deidName": "months_since_last_radiation"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "ecog": {
+      "x-fact": {
+        "n": 33,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "ECOG",
+        "step": 1,
+        "maxAgeMonths": 3
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "lvef_percent": {
+      "x-fact": {
+        "n": 34,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "%",
+        "step": 1,
+        "maxAgeMonths": 6
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "anc": {
+      "x-fact": {
+        "n": 35,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "10^9/L",
+        "step": 0.1,
+        "maxAgeMonths": 3
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "platelets": {
+      "x-fact": {
+        "n": 36,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "10^9/L",
+        "step": 1,
+        "maxAgeMonths": 3
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "hemoglobin": {
+      "x-fact": {
+        "n": 37,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "g/dL",
+        "step": 0.1,
+        "maxAgeMonths": 3
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 25
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "creatinine_clearance": {
+      "x-fact": {
+        "n": 38,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "mL/min",
+        "step": 1,
+        "maxAgeMonths": 3
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "estimated_gfr": {
+      "x-fact": {
+        "n": 39,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "mL/min/1.73m2",
+        "step": 1,
+        "maxAgeMonths": 3
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "bilirubin_x_uln": {
+      "x-fact": {
+        "n": 40,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "xULN",
+        "step": 0.1,
+        "maxAgeMonths": 3
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "ast_x_uln": {
+      "x-fact": {
+        "n": 41,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "xULN",
+        "step": 0.1,
+        "maxAgeMonths": 3
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "alt_x_uln": {
+      "x-fact": {
+        "n": 42,
+        "area": "FUNCTION_AND_LABS",
+        "unit": "xULN",
+        "step": 0.1,
+        "maxAgeMonths": 3
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "conditions": {
+      "x-fact": {
+        "n": 43,
+        "area": "CONDITIONS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "HIV",
+              "HEPATITIS_B",
+              "HEPATITIS_C",
+              "AUTOIMMUNE_DISEASE_ACTIVE",
+              "INTERSTITIAL_LUNG_DISEASE",
+              "OTHER_CANCER_5Y",
+              "ORGAN_TRANSPLANT",
+              "CARDIAC_DISEASE_SIGNIFICANT",
+              "UNCONTROLLED_INFECTION"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "allergies": {
+      "x-fact": {
+        "n": 44,
+        "area": "CONDITIONS"
+      },
+      "type": "object",
+      "$ref": "#/$defs/fact",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "enum": ["MONOCLONAL_ANTIBODY", "PLATINUM", "TAXANE", "CONTRAST_MEDIA", "OTHER"]
+          },
+          "uniqueItems": true
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false
+    }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "fact": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": true,
+        "observedAt": {
+          "type": "string",
+          "format": "date",
+          "description": "When the value was measured or recorded. Required for facts with maxAgeMonths."
+        },
+        "complete": {
+          "type": "boolean",
+          "description": "Set facts only: the patient confirmed the list is complete. `absent` over an incomplete list is unknown."
+        },
+        "qualifier": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["CONFIRMED", "EXTRACTED", "UNKNOWN"]
+        },
+        "method": {
+          "enum": ["DETERMINISTIC", "DEVICE_MODEL", "PATIENT", "CARE_TEAM"]
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "resource": {
+              "type": "string"
+            },
+            "quote": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  }
 }

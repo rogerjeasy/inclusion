@@ -2,16 +2,361 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://inclusion.example/schemas/criteria-program-1.schema.json",
   "title": "CriteriaProgram1",
-  "description": "Compiled trial criteria: hard predicates, soft questions, burden items, plain text, review metadata. Placeholder: fill from architecture §8.2.",
+  "description": "criteria-program-1: one compiled trial (architecture §8.2). Hard criteria are predicates the engine evaluates on the device; soft questions are what the on-device judge answers. Every criterion, question and burden item carries a verbatim `span` of the registry text (gate G3). Sponsor and funding fields are deliberately absent, so they cannot reach the engine or the ranking (invariant I8); additionalProperties is false everywhere to enforce it.",
   "type": "object",
-  "required": ["schemaVersion", "trialId", "hard", "soft"],
+  "required": [
+    "nctId",
+    "schemaVersion",
+    "programVersion",
+    "compilerVersion",
+    "sourceHash",
+    "scope",
+    "phase",
+    "title",
+    "plainSummary",
+    "sites",
+    "hard",
+    "soft",
+    "burden",
+    "review"
+  ],
   "properties": {
-    "schemaVersion": { "const": "criteria-program-1" },
-    "trialId": { "type": "string" },
-    "hard": { "type": "array", "items": { "$ref": "predicates-1.schema.json#/$defs/predicate" } },
-    "soft": { "type": "array", "items": { "type": "object" } },
-    "burden": { "type": "array", "items": { "type": "object" } },
-    "review": { "type": "object" }
+    "nctId": {
+      "type": "string",
+      "pattern": "^NCT[0-9]{8}$"
+    },
+    "schemaVersion": {
+      "const": "facts-onc-1"
+    },
+    "programVersion": {
+      "const": "criteria-program-1"
+    },
+    "compilerVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "sourceHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "scope": {
+      "description": "Cancers this trial enrols, in facts-onc-1 `primary_cancer` terms.",
+      "type": "array",
+      "items": {
+        "enum": ["BREAST", "NSCLC"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "phase": {
+      "type": "array",
+      "items": {
+        "enum": ["EARLY_PHASE1", "PHASE1", "PHASE2", "PHASE3", "PHASE4", "NA"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "startDate": {
+      "description": "Registry start date, YYYY-MM or YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?$"
+    },
+    "lastUpdated": {
+      "type": "string",
+      "format": "date"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "plainSummary": {
+      "description": "Grade 6–8 summary for the trial card (TRI-03). Never says \"eligible\" (gate G5).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "sites": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/site"
+      },
+      "maxItems": 2000
+    },
+    "hard": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/hardCriterion"
+      },
+      "maxItems": 200
+    },
+    "soft": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/softQuestion"
+      },
+      "maxItems": 100
+    },
+    "burden": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/burdenItem"
+      },
+      "maxItems": 20
+    },
+    "diff": {
+      "type": "object",
+      "required": ["fromVersion", "changed"],
+      "properties": {
+        "fromVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/criterionId"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["AUTO_ACCEPTED", "REVIEWED", "NEEDS_REVIEW", "REJECTED"]
+        },
+        "doubleCompileAgreement": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "additionalProperties": false
+    }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "criterionId": {
+      "type": "string",
+      "pattern": "^[hs][0-9]{1,3}$"
+    },
+    "span": {
+      "description": "A verbatim substring of the normalized registry text (gate G3).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "site": {
+      "type": "object",
+      "required": ["facility", "city", "country", "lat", "lon", "status"],
+      "properties": {
+        "facility": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "zip": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "status": {
+          "enum": [
+            "RECRUITING",
+            "NOT_YET_RECRUITING",
+            "ACTIVE_NOT_RECRUITING",
+            "ENROLLING_BY_INVITATION",
+            "COMPLETED",
+            "SUSPENDED",
+            "TERMINATED",
+            "WITHDRAWN"
+          ]
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "phone": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "email": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "criterionMeta": {
+      "type": "object",
+      "required": ["id", "kind", "span"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/criterionId"
+        },
+        "kind": {
+          "enum": ["INCLUSION", "EXCLUSION"]
+        },
+        "key": {
+          "description": "Whether an unknown on this criterion sends the trial to Needs a conversation. Default true.",
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        }
+      }
+    },
+    "hardCriterion": {
+      "description": "A criterion the engine evaluates: metadata plus one predicates-1 predicate (leaf or composite) inlined.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/criterionMeta"
+        },
+        {
+          "$ref": "predicates-1.schema.json#/$defs/predicate"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "kind": true,
+        "key": true,
+        "span": true,
+        "op": true,
+        "fact": true,
+        "value": true,
+        "args": true,
+        "rescreened": {
+          "description": "The study re-measures this at screening (recent labs). Always key: false (gate G1).",
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "required": ["rescreened"],
+        "properties": {
+          "rescreened": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": ["key"],
+        "properties": {
+          "key": {
+            "const": false
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "softQuestion": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/criterionMeta"
+        }
+      ],
+      "required": ["question", "plainQuestion", "facts", "qhash"],
+      "properties": {
+        "id": true,
+        "kind": true,
+        "key": true,
+        "span": true,
+        "question": {
+          "description": "What the judge answers. Capped at 300 characters (invariant I10).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "plainQuestion": {
+          "description": "The same question for the patient and the Oncologist Brief.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "facts": {
+          "description": "The facts-onc-1 IDs the judge may cite for this question.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "qhash": {
+          "description": "Hash of the normalized question, so identical questions across trials are judged once.",
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{8,64}$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "burdenItem": {
+      "description": "TRI-04 Burden Profile. Only what the registry states; anything missing is not listed.",
+      "type": "object",
+      "required": ["item", "value", "span"],
+      "properties": {
+        "item": {
+          "enum": [
+            "VISIT_FREQUENCY",
+            "NEW_BIOPSY",
+            "PLACEBO",
+            "RANDOMIZED",
+            "DURATION",
+            "TRAVEL_SUPPORT",
+            "OVERNIGHT_STAY",
+            "INFUSIONS"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "description": "VISIT_FREQUENCY: EVERY_<N>_WEEKS | WEEKLY | MONTHLY. NEW_BIOPSY: REQUIRED | OPTIONAL | NOT_REQUIRED. PLACEBO/RANDOMIZED/TRAVEL_SUPPORT/OVERNIGHT_STAY/INFUSIONS: YES | NO, RANDOMIZED may be RATIO_<a>_<b>. DURATION: UNTIL_PROGRESSION | <N>_MONTHS.",
+          "pattern": "^[A-Z0-9_]{1,40}$"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
 }
