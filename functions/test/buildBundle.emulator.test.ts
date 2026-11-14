@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildBundleOnce, type BundleBucket } from '../src/bundle/build.js';
 
@@ -16,6 +17,15 @@ const site = (city: string, status = 'RECRUITING') => ({
   lon: -80,
   status,
 });
+
+// A valid criteria-program-1 (a synthetic conformance trial), re-identified per test trial.
+const template = JSON.parse(
+  readFileSync(
+    new URL('../../packages/conformance/fixtures/NCT99000001.json', import.meta.url),
+    'utf8',
+  ),
+) as Record<string, unknown>;
+const program = (nctId: string, sites: unknown[]) => ({ ...template, nctId, sites });
 
 class MemoryBucket implements BundleBucket {
   files = new Map<
@@ -63,7 +73,7 @@ describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
       batch.set(db.doc(`trials/${id}`), {
         nctId: id,
         status: 'PUBLISHED',
-        program: { nctId: id, sites },
+        program: program(id, sites),
       });
     trial('NCT99100001', [site('Columbus')]);
     trial('NCT99100002', [site('Boston')]);
@@ -82,6 +92,13 @@ describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
       study: { sites: [site('Boston', 'COMPLETED'), site('Cambridge')] },
     });
     batch.set(db.doc('registry/NCT99100003'), { scopeStatus: 'WITHDRAWN', study: { sites: [] } });
+    // Published but not a valid program (as if written around the gates): never shipped.
+    batch.set(db.doc('trials/NCT99100005'), {
+      nctId: 'NCT99100005',
+      status: 'PUBLISHED',
+      program: { nctId: 'NCT99100005' },
+    });
+    batch.set(db.doc('registry/NCT99100005'), { scopeStatus: 'IN_SCOPE', study: { sites: [] } });
     batch.set(db.doc('bundles/oncology-us-v4'), { scope: 'oncology-us', version: 4 });
     await batch.commit();
   });
@@ -93,7 +110,8 @@ describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
   it('refreshes sites, drops withdrawn trials and publishes the next version', async () => {
     const bucket = new MemoryBucket();
     const r = await buildBundleOnce(db, bucket, undefined, new Date('2026-11-16T08:00:00Z'));
-    expect(r).toMatchObject({ version: 5, trials: 2, sitesRefreshed: 1, withdrawn: 1 });
+    expect(r).toMatchObject({ version: 5, trials: 2, sitesRefreshed: 1, withdrawn: 1, invalid: 1 });
+    expect((await db.doc('trials/NCT99100005').get()).get('status')).toBe('INVALID');
 
     expect((await db.doc('trials/NCT99100002').get()).get('program.sites')).toHaveLength(2);
     expect((await db.doc('trials/NCT99100003').get()).get('status')).toBe('WITHDRAWN');

@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { gzip as gzipCb } from 'node:zlib';
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { Messaging } from 'firebase-admin/messaging';
+import { validateCriteriaProgram } from '@inclusion/schema/validate';
 import type { Site } from '@inclusion/trials';
 import {
   BUNDLE_TOPIC,
@@ -36,6 +37,7 @@ export interface BuildReport {
   readonly trials: number;
   readonly sitesRefreshed: number;
   readonly withdrawn: number;
+  readonly invalid: number;
   readonly bytes: number;
   readonly gzipBytes: number;
   readonly sha256: string;
@@ -66,12 +68,20 @@ export async function buildBundleOnce(
   const regById = new Map(registry.map((r) => [r.id, r]));
   let sitesRefreshed = 0;
   let withdrawn = 0;
+  let invalid = 0;
   const writer = db.bulkWriter();
   for (const t of published.docs) {
     const reg = regById.get(t.id);
     if (reg === undefined || !reg.exists || reg.get('scopeStatus') !== 'IN_SCOPE') {
       withdrawn++;
       writer.update(t.ref, { status: 'WITHDRAWN', withdrawnAt: FieldValue.serverTimestamp() });
+      continue;
+    }
+    // Defense in depth: rules already stop clients writing `trials`, but a program that does not
+    // validate never ships, whoever wrote it.
+    if (!validateCriteriaProgram(t.get('program')).ok) {
+      invalid++;
+      writer.update(t.ref, { status: 'INVALID', invalidAt: FieldValue.serverTimestamp() });
       continue;
     }
     const sites = (reg.get('study.sites') ?? []) as Site[];
@@ -139,6 +149,7 @@ export async function buildBundleOnce(
     gzipBytes: zipped.length,
     sitesRefreshed,
     withdrawn,
+    invalid,
   });
 
   // 5. Content-free ping: the version number only, to everyone subscribed to the scope.
@@ -153,6 +164,7 @@ export async function buildBundleOnce(
     trials: included.size,
     sitesRefreshed,
     withdrawn,
+    invalid,
     bytes: raw.length,
     gzipBytes: zipped.length,
     sha256,

@@ -42,6 +42,8 @@ beforeEach(async () => {
       scopeStatus: 'IN_SCOPE',
     });
     await setDoc(doc(db, 'ingestRuns/run-1'), { complete: true });
+    await setDoc(doc(db, 'trials/NCT99100001'), { status: 'PUBLISHED' });
+    await setDoc(doc(db, 'reviewQueue/NCT99100001'), { status: 'OPEN' });
   });
 });
 
@@ -49,7 +51,12 @@ afterAll(async () => {
   await env.cleanup();
 });
 
-describe.each(['registry/NCT99100001', 'ingestRuns/run-1'])('%s', (path) => {
+describe.each([
+  'registry/NCT99100001',
+  'ingestRuns/run-1',
+  'trials/NCT99100001',
+  'reviewQueue/NCT99100001',
+])('%s', (path) => {
   const coll = path.split('/')[0] ?? '';
 
   it('lets staff read', async () => {
