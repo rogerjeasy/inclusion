@@ -120,4 +120,6 @@ resource "google_project_iam_member_remove" "appengine_editor" {
   project = var.project_id
   role    = "roles/editor"
   member  = "serviceAccount:${local.appengine_sa}"
+  # Project IAM edits are read-modify-write: two at once fail with 409 (concurrent policy changes).
+  depends_on = [google_project_iam_member_remove.compute_editor]
 }
