@@ -1,0 +1,41 @@
+// The matching engine (architecture §9): pure, deterministic, conformance-tested.
+export * from './types';
+export type { IsoDate, Window } from './dates';
+export { FACTS, factDef, expandSet, type FactDef, type FactKind } from './catalog';
+export { evaluate, factsOf, type Evaluation } from './predicates';
+export { outcomeOf, evaluateTrial, type SoftOverride, type TrialEvaluation } from './classify';
+export { haversineKm } from './geo';
+export { phaseRank } from './rank';
+export { screen, screenTrial, EngineInputError } from './screen';
+export {
+  summarize,
+  estimateTokens,
+  formatNumber,
+  SUMMARY_TOKEN_BUDGET,
+  SUMMARY_TOKEN_CEILING,
+} from './summary';
+export {
+  planJudging,
+  buildJudgePrompt,
+  validateJudgeReply,
+  mergeVerdicts,
+  MAX_BATCH_SIZE,
+  type JudgeBatch,
+  type JudgeQuestion,
+  type JudgeReply,
+  type ValidatedVerdict,
+  type ValidationReason,
+} from './judge';
+export {
+  doorCheck,
+  applyPlan,
+  eligibilityCalendar,
+  oneFactAway,
+  nearMisses,
+  type TreatmentPlan,
+  type DoorCheckResult,
+  type DoorChange,
+  type CalendarEntry,
+  type FactImpact,
+  type NearMiss,
+} from './simulators';
