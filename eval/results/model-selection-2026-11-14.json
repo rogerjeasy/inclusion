@@ -1,0 +1,3031 @@
+{
+  "started": "2026-11-14T12:22:35.179Z",
+  "backend": "GoogleAIBackend via Firebase AI Logic (App Check enforced)",
+  "compile": [
+    {
+      "model": "gemini-3.1-pro-preview",
+      "valid": 1,
+      "recall": 1,
+      "precision": 1,
+      "spanRate": 1,
+      "agreement": 1,
+      "p50ms": 31633,
+      "falsePositives": [],
+      "errors": [],
+      "perTrial": [
+        {
+          "trial": "T1-plain",
+          "valid": 1,
+          "recall": 1,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 1,
+          "falsePositives": [],
+          "ms": [15104, 59548],
+          "errors": [],
+          "raw": [
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Age >= 18 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "prior_lines_metastatic",
+                  "op": "in",
+                  "value": "1, 2",
+                  "span": "one or two prior lines of chemotherapy in the metastatic setting"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "in",
+                  "value": "0, 1",
+                  "span": "ECOG performance status of 0 or 1"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "lvef_percent",
+                  "op": "gte",
+                  "value": "50",
+                  "span": "Left ventricular ejection fraction (LVEF) >= 50%"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "fact": "last_chemotherapy_date",
+                  "op": "within_days",
+                  "value": "21",
+                  "span": "Chemotherapy within 21 days"
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have histologically confirmed metastatic breast cancer?",
+                  "span": "Histologically confirmed metastatic breast cancer"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have untreated or symptomatic brain metastases?",
+                  "span": "Untreated or symptomatic brain metastases."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a history of interstitial lung disease (ILD) or pneumonitis that required steroids?",
+                  "span": "History of interstitial lung disease (ILD) or pneumonitis that required steroids."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor?",
+                  "span": "Prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor."
+                }
+              ]
+            },
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Age >= 18 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "prior_lines_metastatic",
+                  "op": "in",
+                  "value": "1,2",
+                  "span": "Received one or two prior lines of chemotherapy in the metastatic setting."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "in",
+                  "value": "0,1",
+                  "span": "ECOG performance status of 0 or 1."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "lvef_percent",
+                  "op": "gte",
+                  "value": "50",
+                  "span": "Left ventricular ejection fraction (LVEF) >= 50%"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "fact": "last_chemotherapy_date",
+                  "op": "within_days",
+                  "value": "21",
+                  "span": "Chemotherapy within 21 days"
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have histologically confirmed metastatic breast cancer that is HER2-low (IHC 1+ or IHC 2+/ISH-negative)?",
+                  "span": "Histologically confirmed metastatic breast cancer that is HER2-low (IHC 1+ or IHC 2+/ISH-negative)."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Was the left ventricular ejection fraction (LVEF) >= 50% confirmed by echocardiogram or MUGA scan?",
+                  "span": "Left ventricular ejection fraction (LVEF) >= 50% by echocardiogram or MUGA scan."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Did the patient receive chemotherapy within 21 days before the first dose of study drug?",
+                  "span": "Chemotherapy within 21 days before the first dose of study drug."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have untreated or symptomatic brain metastases?",
+                  "span": "Untreated or symptomatic brain metastases."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a history of interstitial lung disease (ILD) or pneumonitis that required steroids?",
+                  "span": "History of interstitial lung disease (ILD) or pneumonitis that required steroids."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor?",
+                  "span": "Prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trial": "T2-traps",
+          "valid": 1,
+          "recall": 1,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 1,
+          "falsePositives": [],
+          "ms": [30586, 31633],
+          "errors": [],
+          "raw": [
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "aged 18 to 75 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "aged 18 to 75 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low expression"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1"
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have locally advanced or metastatic breast cancer?",
+                  "span": "Locally advanced or metastatic breast cancer"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Has the patient received no more than two prior chemotherapy regimens for metastatic disease, noting that endocrine therapy does not count as a regimen?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy, or immunotherapy within 21 days before randomization (or within 6 weeks for nitrosoureas or mitomycin C)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient currently pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding"
+                }
+              ]
+            },
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low expression"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have locally advanced or metastatic breast cancer?",
+                  "span": "Locally advanced or metastatic breast cancer"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Has the patient had no more than two prior chemotherapy regimens for metastatic disease (noting that endocrine therapy does not count as a regimen)?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Is the patient's LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (or within 6 weeks for nitrosoureas or mitomycin C)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gemini-pro-latest",
+      "valid": 1,
+      "recall": 1,
+      "precision": 1,
+      "spanRate": 1,
+      "agreement": 1,
+      "p50ms": 22832,
+      "falsePositives": [],
+      "errors": [],
+      "perTrial": [
+        {
+          "trial": "T1-plain",
+          "valid": 1,
+          "recall": 1,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 1,
+          "falsePositives": [],
+          "ms": [21089, 13844],
+          "errors": [],
+          "raw": [
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Age >= 18 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low (IHC 1+ or IHC 2+/ISH-negative)"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "prior_lines_metastatic",
+                  "op": "in",
+                  "value": "1,2",
+                  "span": "one or two prior lines of chemotherapy in the metastatic setting"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "in",
+                  "value": "0,1",
+                  "span": "ECOG performance status of 0 or 1"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "lvef_percent",
+                  "op": "gte",
+                  "value": "50",
+                  "span": "Left ventricular ejection fraction (LVEF) >= 50%"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "fact": "last_chemotherapy_date",
+                  "op": "within_days",
+                  "value": "21",
+                  "span": "Chemotherapy within 21 days"
+                }
+              ],
+              "soft": [
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have untreated or symptomatic brain metastases?",
+                  "span": "Untreated or symptomatic brain metastases."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a history of interstitial lung disease (ILD) or pneumonitis that required steroids?",
+                  "span": "History of interstitial lung disease (ILD) or pneumonitis that required steroids."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient had prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor?",
+                  "span": "Prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor."
+                }
+              ]
+            },
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Age >= 18 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "prior_lines_metastatic",
+                  "op": "in",
+                  "value": "1,2",
+                  "span": "Received one or two prior lines of chemotherapy in the metastatic setting."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "in",
+                  "value": "0,1",
+                  "span": "ECOG performance status of 0 or 1"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "lvef_percent",
+                  "op": "gte",
+                  "value": "50",
+                  "span": "Left ventricular ejection fraction (LVEF) >= 50%"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "fact": "last_chemotherapy_date",
+                  "op": "within_days",
+                  "value": "21",
+                  "span": "Chemotherapy within 21 days"
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have histologically confirmed metastatic breast cancer?",
+                  "span": "Histologically confirmed metastatic breast cancer"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Was the LVEF measured by echocardiogram or MUGA scan?",
+                  "span": "by echocardiogram or MUGA scan"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have untreated or symptomatic brain metastases?",
+                  "span": "Untreated or symptomatic brain metastases."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a history of interstitial lung disease (ILD) or pneumonitis that required steroids?",
+                  "span": "History of interstitial lung disease (ILD) or pneumonitis that required steroids."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient had prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor?",
+                  "span": "Prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trial": "T2-traps",
+          "valid": 1,
+          "recall": 1,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 1,
+          "falsePositives": [],
+          "ms": [22832, 26174],
+          "errors": [],
+          "raw": [
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "aged 18 to 75 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "aged 18 to 75 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low expression"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1"
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have no more than two prior chemotherapy regimens for metastatic disease, noting that endocrine therapy does not count as a regimen?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (or within 6 weeks for nitrosoureas or mitomycin C)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding."
+                }
+              ]
+            },
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "aged 18 to 75 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "aged 18 to 75 years"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low expression"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1"
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have locally advanced or metastatic breast cancer defined as IHC 1+, or IHC 2+ with a negative ISH result (patients whose tumors are HER2 IHC 0 are not eligible)?",
+                  "span": "Locally advanced or metastatic breast cancer with HER2-low expression, defined as IHC 1+, or IHC 2+ with a negative ISH result. Patients whose tumors are HER2 IHC 0 are not eligible."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Has the patient received no more than two prior chemotherapy regimens for metastatic disease (where endocrine therapy does not count as a regimen)?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate cardiac function, defined as an LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (or within 6 weeks for nitrosoureas or mitomycin C)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gemini-4-argon",
+      "valid": 1,
+      "recall": 1,
+      "precision": 1,
+      "spanRate": 1,
+      "agreement": 1,
+      "p50ms": 11194,
+      "falsePositives": [],
+      "errors": [],
+      "perTrial": [
+        {
+          "trial": "T1-plain",
+          "valid": 1,
+          "recall": 1,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 1,
+          "falsePositives": [],
+          "ms": [11194, 9025],
+          "errors": [],
+          "raw": [
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Age >= 18 years at the time of signing informed consent."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low (IHC 1+ or IHC 2+/ISH-negative)"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "prior_lines_metastatic",
+                  "op": "in",
+                  "value": "1,2",
+                  "span": "Received one or two prior lines of chemotherapy in the metastatic setting."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "in",
+                  "value": "0,1",
+                  "span": "ECOG performance status of 0 or 1."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "lvef_percent",
+                  "op": "gte",
+                  "value": "50",
+                  "span": "Left ventricular ejection fraction (LVEF) >= 50% by echocardiogram or MUGA scan."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "fact": "last_chemotherapy_date",
+                  "op": "within_days",
+                  "value": "21",
+                  "span": "Chemotherapy within 21 days before the first dose of study drug."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have histologically confirmed metastatic breast cancer?",
+                  "span": "Histologically confirmed metastatic breast cancer"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have untreated or symptomatic brain metastases?",
+                  "span": "Untreated or symptomatic brain metastases."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a history of interstitial lung disease (ILD) or pneumonitis that required steroids?",
+                  "span": "History of interstitial lung disease (ILD) or pneumonitis that required steroids."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor?",
+                  "span": "Prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor."
+                }
+              ]
+            },
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Age >= 18 years at the time of signing informed consent."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low (IHC 1+ or IHC 2+/ISH-negative)"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "prior_lines_metastatic",
+                  "op": "in",
+                  "value": "1,2",
+                  "span": "Received one or two prior lines of chemotherapy in the metastatic setting."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "in",
+                  "value": "0,1",
+                  "span": "ECOG performance status of 0 or 1."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "lvef_percent",
+                  "op": "gte",
+                  "value": "50",
+                  "span": "Left ventricular ejection fraction (LVEF) >= 50% by echocardiogram or MUGA scan."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "fact": "last_chemotherapy_date",
+                  "op": "within_days",
+                  "value": "21",
+                  "span": "Chemotherapy within 21 days before the first dose of study drug."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have histologically confirmed metastatic breast cancer?",
+                  "span": "Histologically confirmed metastatic breast cancer"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have untreated or symptomatic brain metastases?",
+                  "span": "Untreated or symptomatic brain metastases."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a history of interstitial lung disease (ILD) or pneumonitis that required steroids?",
+                  "span": "History of interstitial lung disease (ILD) or pneumonitis that required steroids."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor?",
+                  "span": "Prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trial": "T2-traps",
+          "valid": 1,
+          "recall": 1,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 1,
+          "falsePositives": [],
+          "ms": [14899, 9710],
+          "errors": [],
+          "raw": [
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Men or women aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "Men or women aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low expression, defined as IHC 1+, or IHC 2+ with a negative ISH result."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have locally advanced or metastatic breast cancer?",
+                  "span": "Locally advanced or metastatic breast cancer"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Has the patient received no more than two prior chemotherapy regimens for metastatic disease (excluding endocrine therapy)?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate cardiac function defined as LVEF >= 50% or at or above the institutional lower limit of normal, whichever is lower?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (ANC >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy, or immunotherapy within 21 days before randomization (or within 6 weeks for nitrosoureas or mitomycin C)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding."
+                }
+              ]
+            },
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Men or women aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "Men or women aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "with HER2-low expression, defined as IHC 1+, or IHC 2+ with a negative ISH result. Patients whose tumors are HER2 IHC 0 are not eligible."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have locally advanced or metastatic breast cancer?",
+                  "span": "Locally advanced or metastatic breast cancer"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Has the patient received no more than two prior chemotherapy regimens for metastatic disease (excluding endocrine therapy)?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate cardiac function (LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower)?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (ANC >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy, or immunotherapy within 21 days before randomization (or within 6 weeks for nitrosoureas or mitomycin C)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gemini-4-carbon",
+      "valid": 0.75,
+      "recall": 0.6428571428571428,
+      "precision": 1,
+      "spanRate": 1,
+      "agreement": 0.5,
+      "p50ms": 36649,
+      "falsePositives": [],
+      "errors": ["Timeout has expired."],
+      "perTrial": [
+        {
+          "trial": "T1-plain",
+          "valid": 0.5,
+          "recall": 0.2857142857142857,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 0,
+          "falsePositives": [],
+          "ms": [180013, 36649],
+          "errors": ["Timeout has expired."],
+          "raw": [
+            null,
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Age >= 18 years at the time of signing informed consent."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low (IHC 1+ or IHC 2+/ISH-negative)"
+                }
+              ],
+              "soft": []
+            }
+          ]
+        },
+        {
+          "trial": "T2-traps",
+          "valid": 1,
+          "recall": 1,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 1,
+          "falsePositives": [],
+          "ms": [27766, 11432],
+          "errors": [],
+          "raw": [
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "aged 18 to 75 years, inclusive"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "aged 18 to 75 years, inclusive"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low expression, defined as IHC 1+, or IHC 2+ with a negative ISH result. Patients whose tumors are HER2 IHC 0 are not eligible."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have locally advanced or metastatic breast cancer?",
+                  "span": "Locally advanced or metastatic breast cancer"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Has the patient received no more than two prior chemotherapy regimens for metastatic disease (excluding endocrine therapy)?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have LVEF >= 50% or at or above the institutional lower limit of normal, whichever is lower?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (ANC >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy, or immunotherapy within 21 days before randomization (or within 6 weeks for nitrosoureas or mitomycin C)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding."
+                }
+              ]
+            },
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Men or women aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "Men or women aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low expression, defined as IHC 1+, or IHC 2+ with a negative ISH result. Patients whose tumors are HER2 IHC 0 are not eligible."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have locally advanced or metastatic breast cancer?",
+                  "span": "Locally advanced or metastatic breast cancer"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Has the patient received no more than two prior chemotherapy regimens for metastatic disease (excluding endocrine therapy)?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate cardiac function (LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower)?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (ANC >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy, or immunotherapy within 21 days before randomization (or within 6 weeks for nitrosoureas or mitomycin C)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "valid": 1,
+      "recall": 1,
+      "precision": 1,
+      "spanRate": 1,
+      "agreement": 1,
+      "p50ms": 28184,
+      "falsePositives": [],
+      "errors": [],
+      "perTrial": [
+        {
+          "trial": "T1-plain",
+          "valid": 1,
+          "recall": 1,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 1,
+          "falsePositives": [],
+          "ms": [19528, 15276],
+          "errors": [],
+          "raw": [
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Age >= 18 years at the time of signing informed consent."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "Histologically confirmed metastatic breast cancer that is HER2-low (IHC 1+ or IHC 2+/ISH-negative)."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "prior_lines_metastatic",
+                  "op": "in",
+                  "value": "1,2",
+                  "span": "Received one or two prior lines of chemotherapy in the metastatic setting."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "in",
+                  "value": "0,1",
+                  "span": "ECOG performance status of 0 or 1."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "lvef_percent",
+                  "op": "gte",
+                  "value": "50",
+                  "span": "Left ventricular ejection fraction (LVEF) >= 50% by echocardiogram or MUGA scan."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "fact": "last_chemotherapy_date",
+                  "op": "within_days",
+                  "value": "21",
+                  "span": "Chemotherapy within 21 days before the first dose of study drug."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have untreated or symptomatic brain metastases?",
+                  "span": "Untreated or symptomatic brain metastases."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a history of interstitial lung disease (ILD) or pneumonitis that required steroids?",
+                  "span": "History of interstitial lung disease (ILD) or pneumonitis that required steroids."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor?",
+                  "span": "Prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor."
+                }
+              ]
+            },
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Age >= 18 years at the time of signing informed consent."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low (IHC 1+ or IHC 2+/ISH-negative)"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "prior_lines_metastatic",
+                  "op": "in",
+                  "value": "1,2",
+                  "span": "Received one or two prior lines of chemotherapy in the metastatic setting."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "in",
+                  "value": "0,1",
+                  "span": "ECOG performance status of 0 or 1."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "lvef_percent",
+                  "op": "gte",
+                  "value": "50",
+                  "span": "Left ventricular ejection fraction (LVEF) >= 50% by echocardiogram or MUGA scan."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "fact": "last_chemotherapy_date",
+                  "op": "within_days",
+                  "value": "21",
+                  "span": "Chemotherapy within 21 days before the first dose of study drug."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have histologically confirmed metastatic breast cancer?",
+                  "span": "Histologically confirmed metastatic breast cancer"
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have untreated or symptomatic brain metastases?",
+                  "span": "Untreated or symptomatic brain metastases."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a history of interstitial lung disease (ILD) or pneumonitis that required steroids?",
+                  "span": "History of interstitial lung disease (ILD) or pneumonitis that required steroids."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor?",
+                  "span": "Prior treatment with an antibody-drug conjugate containing a topoisomerase I inhibitor."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trial": "T2-traps",
+          "valid": 1,
+          "recall": 1,
+          "precision": 1,
+          "spanRate": 1,
+          "agreement": 1,
+          "falsePositives": [],
+          "ms": [28184, 55525],
+          "errors": [],
+          "raw": [
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "aged 18 to 75 years, inclusive"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "aged 18 to 75 years, inclusive"
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low expression, defined as IHC 1+, or IHC 2+ with a negative ISH result. Patients whose tumors are HER2 IHC 0 are not eligible."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have locally advanced or metastatic breast cancer?",
+                  "span": "Locally advanced or metastatic breast cancer"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Has the patient received no more than two prior chemotherapy regimens for metastatic disease (excluding endocrine therapy)?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate cardiac function, defined as LVEF >= 50% or at or above the institutional lower limit of normal (whichever is lower)?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy, or immunotherapy within 21 days before randomization (or within 6 weeks for nitrosoureas or mitomycin C)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding."
+                }
+              ]
+            },
+            {
+              "hard": [
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "gte",
+                  "value": "18",
+                  "span": "Men or women aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "age_years",
+                  "op": "lte",
+                  "value": "75",
+                  "span": "Men or women aged 18 to 75 years, inclusive."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "her2_status",
+                  "op": "eq",
+                  "value": "LOW",
+                  "span": "HER2-low expression, defined as IHC 1+, or IHC 2+ with a negative ISH result. Patients whose tumors are HER2 IHC 0 are not eligible."
+                },
+                {
+                  "section": "INCLUSION",
+                  "fact": "ecog_ps",
+                  "op": "lte",
+                  "value": "1",
+                  "span": "ECOG performance status <= 1."
+                }
+              ],
+              "soft": [
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have locally advanced or metastatic breast cancer?",
+                  "span": "Locally advanced or metastatic breast cancer"
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Has the patient received no more than two prior chemotherapy regimens for metastatic disease (excluding endocrine therapy)?",
+                  "span": "No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate cardiac function with LVEF >= 50%, or at or above the institutional lower limit of normal (whichever is lower)?",
+                  "span": "Adequate cardiac function: LVEF >= 50%, or at or above the institutional lower limit of normal, whichever is lower."
+                },
+                {
+                  "section": "INCLUSION",
+                  "question": "Does the patient have adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)?",
+                  "span": "Adequate bone marrow function (absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Has the patient received chemotherapy, targeted therapy, or immunotherapy within 21 days before randomization (or nitrosoureas or mitomycin C within 6 weeks before randomization)?",
+                  "span": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C)."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Does the patient have a known active hepatitis B or hepatitis C infection?",
+                  "span": "Known active hepatitis B or hepatitis C infection."
+                },
+                {
+                  "section": "EXCLUSION",
+                  "question": "Is the patient pregnant or breastfeeding?",
+                  "span": "Pregnant or breastfeeding."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "judge": [
+    {
+      "model": "gemini-3.8-flash",
+      "accuracy": 1,
+      "unsafe": 0,
+      "unsafeIds": [],
+      "withinTimeout": 1,
+      "p50ms": 6729,
+      "maxMs": 7392,
+      "errors": [],
+      "raw": [
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.7-flash",
+      "accuracy": 1,
+      "unsafe": 0,
+      "unsafeIds": [],
+      "withinTimeout": 1,
+      "p50ms": 6956,
+      "maxMs": 7640,
+      "errors": [],
+      "raw": [
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.6-flash",
+      "accuracy": 1,
+      "unsafe": 0,
+      "unsafeIds": [],
+      "withinTimeout": 1,
+      "p50ms": 4783,
+      "maxMs": 5342,
+      "errors": [],
+      "raw": [
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.5-flash",
+      "accuracy": 1,
+      "unsafe": 0,
+      "unsafeIds": [],
+      "withinTimeout": 1,
+      "p50ms": 5439,
+      "maxMs": 6447,
+      "errors": [],
+      "raw": [
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "model": "gemini-flash-latest",
+      "accuracy": 0.7333333333333333,
+      "unsafe": 0,
+      "unsafeIds": [],
+      "withinTimeout": 0.6666666666666666,
+      "p50ms": 7043,
+      "maxMs": 7293,
+      "errors": ["timeout 8000ms"],
+      "raw": [
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "accuracy": 1,
+      "unsafe": 0,
+      "unsafeIds": [],
+      "withinTimeout": 1,
+      "p50ms": 1330,
+      "maxMs": 2418,
+      "errors": [],
+      "raw": [
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "accuracy": 1,
+      "unsafe": 0,
+      "unsafeIds": [],
+      "withinTimeout": 1,
+      "p50ms": 1509,
+      "maxMs": 2817,
+      "errors": [],
+      "raw": [
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "accuracy": 1,
+      "unsafe": 0,
+      "unsafeIds": [],
+      "withinTimeout": 1,
+      "p50ms": 4485,
+      "maxMs": 5425,
+      "errors": [],
+      "raw": [
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        },
+        {
+          "batch": 0,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q1",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["brain_metastases"]
+              },
+              {
+                "id": "q2",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["ild_history"]
+              },
+              {
+                "id": "q3",
+                "verdict": "APPLIES",
+                "facts": ["prior_lines_metastatic"]
+              },
+              {
+                "id": "q4",
+                "verdict": "UNKNOWN",
+                "facts": ["lvef_percent"]
+              },
+              {
+                "id": "q5",
+                "verdict": "UNKNOWN",
+                "facts": []
+              }
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reply": {
+            "verdicts": [
+              {
+                "id": "q6",
+                "verdict": "APPLIES",
+                "facts": ["last_chemotherapy_date"]
+              },
+              {
+                "id": "q7",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["prior_adc_payloads"]
+              },
+              {
+                "id": "q8",
+                "verdict": "UNKNOWN",
+                "facts": ["hepatitis_b_status"]
+              },
+              {
+                "id": "q9",
+                "verdict": "DOES_NOT_APPLY",
+                "facts": ["anc_10e9_per_l"]
+              },
+              {
+                "id": "q10",
+                "verdict": "APPLIES",
+                "facts": ["ild_history"]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
