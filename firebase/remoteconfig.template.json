@@ -1,11 +1,5 @@
 {
   "parameters": {
-    "bundle_manifest": {
-      "defaultValue": {
-        "value": ""
-      },
-      "description": "Active bundle manifest (URL, sha256, version, date)"
-    },
     "bundle_max_age_days": {
       "defaultValue": {
         "value": "21"

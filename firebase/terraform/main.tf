@@ -320,8 +320,8 @@ resource "google_firebase_app_check_service_config" "ai_logic" {
 }
 
 # ---- Remote Config (source of truth: ../remoteconfig.template.json) ----
-# OPEN (architecture §7.1): buildBundle will set `bundle_manifest` at runtime; a later terraform
-# apply would revert it. Resolve when buildBundle is implemented (see docs/FRICTIONS.md #23).
+# Terraform owns the whole template. Nothing writes Remote Config at runtime: the active bundle is
+# announced by the manifest file buildBundle writes next to it (/bundles/oncology-us.json).
 locals {
   rc_params = jsondecode(file("${path.module}/../remoteconfig.template.json")).parameters
 }
