@@ -54,7 +54,17 @@ These rules apply to every feature, on every platform, for humans and AI agents 
 7. **Type strictly.** No `any`, no non-null assertions outside the composition root, and `exactOptionalPropertyTypes` stays on.
 8. **Copy is plain and honest.** Write for a grade 6–8 reading level. Never tell a patient they are "eligible": results say "Possible match: only the study team can confirm" (invariant I7).
 
-## 5. Definition of done
+## 5. Language and theme
+
+1. **No user-facing text in components.** Every string lives in `apps/web/src/application/i18n/catalogs/en.ts` and is shown with `t('key')` from `useT()`. Validation and error code returns message keys (`Message`), never English sentences.
+2. **Five languages:** English, French, Spanish, German and Italian. The default is the device or browser language, and English is the fallback. English is the source catalog. Other catalogs may be partial; a missing key falls back to English. Keep every `{placeholder}` (tests enforce known keys and matching placeholders).
+3. **Design for longer text.** German and French run 30–40% longer than English: no fixed widths on text, and buttons and labels must wrap.
+4. **Format with `Intl`, not by hand:** dates, numbers, units and plurals use the active language.
+5. **Theme: Match device (default), Light or Dark.** Colours are tokens written once as `light-dark(light, dark)` in `global.css`, so a new colour never needs a separate dark-mode rule. A saved choice sets `data-theme` on `<html>`, applied before first paint by the script in `index.html`.
+6. **Both themes meet WCAG 2.2 AA.** Check every new colour pair in light and dark.
+7. **Preferences stay on the device** (local storage through `PreferencesPort`). They are not health data and never go to the server.
+
+## 6. Definition of done
 
 Run from the repo root:
 
@@ -63,4 +73,4 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm test:rules        # Firestore emulator; needs Java 21+ (e.g. JAVA_HOME=/opt/homebrew/opt/openjdk@21)
 ```
 
-Then check the responsive widths (§3.8) for any UI change, and run `terraform -chdir=firebase/terraform validate` for any infrastructure change.
+Then check the responsive widths (§3.8) in light and dark mode for any UI change, and run `terraform -chdir=firebase/terraform validate` for any infrastructure change.
