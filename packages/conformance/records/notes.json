@@ -1,0 +1,400 @@
+[
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 (IHC): 1+ (low). ER: negative (<1%). PR: negative."
+    },
+    "candidates": [
+      {
+        "id": "her2_status",
+        "value": "LOW",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "HER2 (IHC): 1+"
+        },
+        "qualifier": "IHC 1+"
+      },
+      {
+        "id": "er_status",
+        "value": "NEGATIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "ER: negative"
+        }
+      },
+      {
+        "id": "pr_status",
+        "value": "NEGATIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "PR: negative"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 IHC 2+, ISH not amplified (ratio 1.4)."
+    },
+    "candidates": [
+      {
+        "id": "her2_status",
+        "value": "LOW",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "HER2 IHC 2+, ISH not amplified"
+        },
+        "qualifier": "IHC 2+/ISH-negative"
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 IHC 3+. Estrogen receptor positive, 95% of cells."
+    },
+    "candidates": [
+      {
+        "id": "her2_status",
+        "value": "POSITIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "HER2 IHC 3+"
+        },
+        "qualifier": "IHC 3+"
+      },
+      {
+        "id": "er_status",
+        "value": "POSITIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "Estrogen receptor positive"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 IHC 0. ER positive (80%), PR positive (40%)."
+    },
+    "candidates": [
+      {
+        "id": "her2_status",
+        "value": "NEGATIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "HER2 IHC 0"
+        },
+        "qualifier": "IHC 0"
+      },
+      {
+        "id": "er_status",
+        "value": "POSITIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "ER positive"
+        }
+      },
+      {
+        "id": "pr_status",
+        "value": "POSITIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "PR positive"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 (22C3) tumor proportion score: 60%."
+    },
+    "candidates": [
+      {
+        "id": "pdl1_tps_percent",
+        "value": 60,
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "PD-L1 (22C3) tumor proportion score: 60%"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 TPS <1%."
+    },
+    "candidates": [
+      {
+        "id": "pdl1_tps_percent",
+        "value": 0,
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "PD-L1 TPS <1%"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "EGFR exon 19 deletion detected. ALK rearrangement not detected."
+    },
+    "candidates": [
+      {
+        "id": "egfr_status",
+        "value": "EXON19_DEL",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "EGFR exon 19 deletion"
+        }
+      },
+      {
+        "id": "alk_status",
+        "value": "NOT_DETECTED",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "ALK rearrangement not detected"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "EGFR L858R mutation detected. KRAS G12C not detected."
+    },
+    "candidates": [
+      {
+        "id": "egfr_status",
+        "value": "L858R",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "EGFR L858R"
+        }
+      },
+      {
+        "id": "kras_g12c_status",
+        "value": "NOT_DETECTED",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "KRAS G12C not detected"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "Invasive ductal carcinoma, grade 3."
+    },
+    "candidates": [
+      {
+        "id": "histology",
+        "value": "DUCTAL",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "Invasive ductal carcinoma"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "Lung adenocarcinoma. Pathologic stage IVB."
+    },
+    "candidates": [
+      {
+        "id": "histology",
+        "value": "ADENOCARCINOMA",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "Lung adenocarcinoma"
+        }
+      },
+      {
+        "id": "stage",
+        "value": "IV",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "Pathologic stage IVB"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "IMAGING_REPORT",
+      "text": "New sclerotic bone lesions."
+    },
+    "candidates": []
+  },
+  {
+    "note": {
+      "document": "IMAGING_REPORT",
+      "text": "Impression: measurable disease per RECIST 1.1."
+    },
+    "candidates": [
+      {
+        "id": "measurable_disease",
+        "value": true,
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "IMAGING_REPORT",
+          "quote": "measurable disease per RECIST 1.1"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "IMAGING_REPORT",
+      "text": "Bone-only, non-measurable disease."
+    },
+    "candidates": [
+      {
+        "id": "measurable_disease",
+        "value": false,
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "IMAGING_REPORT",
+          "quote": "non-measurable disease"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "IMAGING_REPORT",
+      "text": "No measurable disease."
+    },
+    "candidates": [
+      {
+        "id": "measurable_disease",
+        "value": false,
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "IMAGING_REPORT",
+          "quote": "No measurable disease"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "IMAGING_REPORT",
+      "text": "Two new brain metastases in the left parietal lobe."
+    },
+    "candidates": [
+      {
+        "id": "brain_mets_status",
+        "value": "ACTIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "IMAGING_REPORT",
+          "quote": "new brain metastases"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "IMAGING_REPORT",
+      "text": "Impression: Two treated metastases, stable. No new intracranial lesions."
+    },
+    "candidates": [
+      {
+        "id": "brain_mets_status",
+        "value": "TREATED_STABLE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "IMAGING_REPORT",
+          "quote": "treated metastases, stable"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "IMAGING_REPORT",
+      "text": "No evidence of intracranial metastatic disease."
+    },
+    "candidates": [
+      {
+        "id": "brain_mets_status",
+        "value": "NONE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "IMAGING_REPORT",
+          "quote": "No evidence of intracranial metastatic disease"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "CLINICAL_NOTE",
+      "text": "ECOG performance status 1. LVEF 58% on echo."
+    },
+    "candidates": [
+      {
+        "id": "ecog",
+        "value": 1,
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "CLINICAL_NOTE",
+          "quote": "ECOG performance status 1"
+        }
+      },
+      {
+        "id": "lvef_percent",
+        "value": 58,
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "CLINICAL_NOTE",
+          "quote": "LVEF 58%"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "CLINICAL_NOTE",
+      "text": "Germline testing: BRCA2 pathogenic variant."
+    },
+    "candidates": [
+      {
+        "id": "germline_brca",
+        "value": "BRCA2",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "CLINICAL_NOTE",
+          "quote": "Germline testing: BRCA2 pathogenic"
+        }
+      }
+    ]
+  }
+]

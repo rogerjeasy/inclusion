@@ -22,5 +22,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "inclusion-android"
 
-// :domain is the pure-JVM engine (conformance-tested). The others are Android modules.
-include(":domain", ":records", ":infra", ":app")
+// :domain is the pure-JVM engine (conformance-tested). :records maps records to facts, :application
+// holds the ports and use cases, :infra implements the ports (the only module with Firebase, network
+// or crypto), and :app is the Compose UI and composition root.
+include(":domain", ":records", ":application", ":infra", ":app")

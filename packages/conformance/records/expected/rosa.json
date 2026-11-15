@@ -1,0 +1,519 @@
+{
+  "now": "2026-11-15",
+  "candidates": [
+    {
+      "id": "age_years",
+      "value": 47,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DEMOGRAPHICS",
+        "quote": "birthDate: 1979-06-14",
+        "ref": "Patient/patient-1"
+      }
+    },
+    {
+      "id": "sex_at_birth",
+      "value": "FEMALE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DEMOGRAPHICS",
+        "quote": "gender: female",
+        "ref": "Patient/patient-1"
+      }
+    },
+    {
+      "id": "primary_cancer",
+      "value": "BREAST",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Infiltrating ductal carcinoma of upper-outer quadrant of left breast",
+        "date": "2024-03-12",
+        "ref": "Condition/condition-2"
+      }
+    },
+    {
+      "id": "diagnosis_date",
+      "value": "2024-03-12",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Infiltrating ductal carcinoma of upper-outer quadrant of left breast",
+        "date": "2024-03-12",
+        "ref": "Condition/condition-2"
+      }
+    },
+    {
+      "id": "histology",
+      "value": "DUCTAL",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Infiltrating ductal carcinoma of upper-outer quadrant of left breast",
+        "date": "2024-03-12",
+        "ref": "Condition/condition-2"
+      }
+    },
+    {
+      "id": "stage",
+      "value": "IV",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Stage IV (recurrent, metastatic)",
+        "date": "2024-03-12",
+        "ref": "Condition/condition-2"
+      }
+    },
+    {
+      "id": "metastatic_sites",
+      "value": [
+        "BONE",
+        "LUNG"
+      ],
+      "method": "DETERMINISTIC",
+      "complete": false,
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Secondary malignant neoplasm of bone; Secondary malignant neoplasm of right lung",
+        "date": "2025-02-10",
+        "ref": "Condition/condition-3"
+      }
+    },
+    {
+      "id": "ecog",
+      "value": 1,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "ECOG performance status score: 1",
+        "date": "2026-10-20",
+        "ref": "Observation/obs-11"
+      },
+      "observedAt": "2026-10-20"
+    },
+    {
+      "id": "anc",
+      "value": 2.1,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "Neutrophils [#/volume] in Blood: 2.1 10*3/uL",
+        "date": "2026-10-20",
+        "ref": "Observation/obs-12"
+      },
+      "observedAt": "2026-10-20"
+    },
+    {
+      "id": "platelets",
+      "value": 210,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "Platelets [#/volume] in Blood: 210 10*3/uL",
+        "date": "2026-10-20",
+        "ref": "Observation/obs-13"
+      },
+      "observedAt": "2026-10-20"
+    },
+    {
+      "id": "hemoglobin",
+      "value": 11.4,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "Hemoglobin [Mass/volume] in Blood: 11.4 g/dL",
+        "date": "2026-10-20",
+        "ref": "Observation/obs-14"
+      },
+      "observedAt": "2026-10-20"
+    },
+    {
+      "id": "creatinine_clearance",
+      "value": 88,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "Creatinine renal clearance: 88 mL/min",
+        "date": "2026-10-20",
+        "ref": "Observation/obs-15"
+      },
+      "observedAt": "2026-10-20"
+    },
+    {
+      "id": "bilirubin_x_uln",
+      "value": 0.6,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "Bilirubin.total [Mass/volume] in Serum: 0.72 mg/dL",
+        "date": "2026-10-20",
+        "ref": "Observation/obs-16"
+      },
+      "observedAt": "2026-10-20"
+    },
+    {
+      "id": "ast_x_uln",
+      "value": 0.9,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "AST [Enzymatic activity/volume] in Serum: 27 U/L",
+        "date": "2026-10-20",
+        "ref": "Observation/obs-17"
+      },
+      "observedAt": "2026-10-20"
+    },
+    {
+      "id": "alt_x_uln",
+      "value": 0.79,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "ALT [Enzymatic activity/volume] in Serum: 26 U/L",
+        "date": "2026-10-20",
+        "ref": "Observation/obs-18"
+      },
+      "observedAt": "2026-10-20"
+    },
+    {
+      "id": "prior_lines_metastatic",
+      "value": 2,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Cyclophosphamide 600 mg/m2 IV + Doxorubicin 60 mg/m2 IV (2024-04-08 to 2024-06-03); Paclitaxel 80 mg/m2 IV weekly (2024-06-24 to 2024-09-09); Carboplatin AUC 2 IV + Gemcitabine 1000 mg/m2 IV (2025-03-03 to 2025-09-15); Eribulin 1.4 mg/m2 IV (2025-10-06 to 2026-10-02)"
+      }
+    },
+    {
+      "id": "prior_therapy_classes",
+      "value": [
+        "CHEMOTHERAPY",
+        "ANTHRACYCLINE",
+        "TAXANE",
+        "PLATINUM",
+        "ANTIMETABOLITE"
+      ],
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Cyclophosphamide 600 mg/m2 IV + Doxorubicin 60 mg/m2 IV (2024-04-08 to 2024-06-03); Paclitaxel 80 mg/m2 IV weekly (2024-06-24 to 2024-09-09); Carboplatin AUC 2 IV + Gemcitabine 1000 mg/m2 IV (2025-03-03 to 2025-09-15); Eribulin 1.4 mg/m2 IV (2025-10-06 to 2026-10-02)"
+      }
+    },
+    {
+      "id": "last_systemic_therapy_date",
+      "value": "2026-10-02",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Cyclophosphamide 600 mg/m2 IV + Doxorubicin 60 mg/m2 IV (2024-04-08 to 2024-06-03); Paclitaxel 80 mg/m2 IV weekly (2024-06-24 to 2024-09-09); Carboplatin AUC 2 IV + Gemcitabine 1000 mg/m2 IV (2025-03-03 to 2025-09-15); Eribulin 1.4 mg/m2 IV (2025-10-06 to 2026-10-02)"
+      }
+    },
+    {
+      "id": "last_chemotherapy_date",
+      "value": "2026-10-02",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Cyclophosphamide 600 mg/m2 IV + Doxorubicin 60 mg/m2 IV (2024-04-08 to 2024-06-03); Paclitaxel 80 mg/m2 IV weekly (2024-06-24 to 2024-09-09); Carboplatin AUC 2 IV + Gemcitabine 1000 mg/m2 IV (2025-03-03 to 2025-09-15); Eribulin 1.4 mg/m2 IV (2025-10-06 to 2026-10-02)"
+      }
+    },
+    {
+      "id": "her2_status",
+      "value": "NEGATIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "HER2 (IHC): 0",
+        "title": "Surgical pathology report: left breast core biopsy",
+        "date": "2024-03-14",
+        "ref": "DocumentReference/doc-19"
+      },
+      "qualifier": "IHC 0"
+    },
+    {
+      "id": "er_status",
+      "value": "NEGATIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "Estrogen receptor (ER): negative",
+        "title": "Surgical pathology report: left breast core biopsy",
+        "date": "2024-03-14",
+        "ref": "DocumentReference/doc-19"
+      }
+    },
+    {
+      "id": "pr_status",
+      "value": "NEGATIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "Progesterone receptor (PR): negative",
+        "title": "Surgical pathology report: left breast core biopsy",
+        "date": "2024-03-14",
+        "ref": "DocumentReference/doc-19"
+      }
+    },
+    {
+      "id": "histology",
+      "value": "DUCTAL",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "Invasive ductal carcinoma",
+        "title": "Surgical pathology report: left breast core biopsy",
+        "date": "2024-03-14",
+        "ref": "DocumentReference/doc-19"
+      }
+    },
+    {
+      "id": "her2_status",
+      "value": "LOW",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "HER2 (IHC): 1+",
+        "title": "Surgical pathology report: lung nodule biopsy",
+        "date": "2025-02-12",
+        "ref": "DocumentReference/doc-20"
+      },
+      "qualifier": "IHC 1+"
+    },
+    {
+      "id": "her2_status",
+      "value": "NEGATIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "HER2 status differs from the 2024 breast biopsy (IHC 0",
+        "title": "Surgical pathology report: lung nodule biopsy",
+        "date": "2025-02-12",
+        "ref": "DocumentReference/doc-20"
+      },
+      "qualifier": "IHC 0"
+    },
+    {
+      "id": "er_status",
+      "value": "NEGATIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "ER: negative",
+        "title": "Surgical pathology report: lung nodule biopsy",
+        "date": "2025-02-12",
+        "ref": "DocumentReference/doc-20"
+      }
+    },
+    {
+      "id": "pr_status",
+      "value": "NEGATIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "PR: negative",
+        "title": "Surgical pathology report: lung nodule biopsy",
+        "date": "2025-02-12",
+        "ref": "DocumentReference/doc-20"
+      }
+    },
+    {
+      "id": "germline_brca",
+      "value": "NEGATIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "CLINICAL_NOTE",
+        "quote": "germline BRCA1/2 negative",
+        "title": "Genetic counseling note",
+        "date": "2024-05-02",
+        "ref": "DocumentReference/doc-21"
+      }
+    },
+    {
+      "id": "measurable_disease",
+      "value": true,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "IMAGING_REPORT",
+        "quote": "measurable disease per RECIST 1.1",
+        "title": "CT chest, abdomen and pelvis",
+        "date": "2026-10-16",
+        "ref": "DocumentReference/doc-22"
+      }
+    },
+    {
+      "id": "brain_mets_status",
+      "value": "NONE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "IMAGING_REPORT",
+        "quote": "No evidence of intracranial metastatic disease",
+        "title": "MRI brain with and without contrast",
+        "date": "2026-10-18",
+        "ref": "DocumentReference/doc-23"
+      }
+    }
+  ],
+  "timeline": {
+    "regimens": [
+      {
+        "id": "r1",
+        "start": "2024-04-08",
+        "end": "2024-06-03",
+        "courses": [
+          {
+            "drug": {
+              "name": "cyclophosphamide",
+              "classes": [
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "cytoxan"
+              ],
+              "rxcui": "3002"
+            },
+            "label": "Cyclophosphamide 600 mg/m2 IV",
+            "start": "2024-04-08",
+            "end": "2024-06-03",
+            "ref": "MedicationStatement/med-6"
+          },
+          {
+            "drug": {
+              "name": "doxorubicin",
+              "classes": [
+                "ANTHRACYCLINE",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "adriamycin"
+              ],
+              "rxcui": "3639"
+            },
+            "label": "Doxorubicin 60 mg/m2 IV",
+            "start": "2024-04-08",
+            "end": "2024-06-03",
+            "ref": "MedicationStatement/med-5"
+          }
+        ],
+        "classes": [
+          "CHEMOTHERAPY",
+          "ANTHRACYCLINE"
+        ],
+        "setting": "EARLY",
+        "uncertain": false
+      },
+      {
+        "id": "r2",
+        "start": "2024-06-24",
+        "end": "2024-09-09",
+        "courses": [
+          {
+            "drug": {
+              "name": "paclitaxel",
+              "classes": [
+                "TAXANE",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "taxol"
+              ],
+              "rxcui": "56946"
+            },
+            "label": "Paclitaxel 80 mg/m2 IV weekly",
+            "start": "2024-06-24",
+            "end": "2024-09-09",
+            "ref": "MedicationStatement/med-7"
+          }
+        ],
+        "classes": [
+          "TAXANE",
+          "CHEMOTHERAPY"
+        ],
+        "setting": "EARLY",
+        "uncertain": false
+      },
+      {
+        "id": "r3",
+        "start": "2025-03-03",
+        "end": "2025-09-15",
+        "courses": [
+          {
+            "drug": {
+              "name": "carboplatin",
+              "classes": [
+                "PLATINUM",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "paraplatin"
+              ],
+              "rxcui": "40048"
+            },
+            "label": "Carboplatin AUC 2 IV",
+            "start": "2025-03-03",
+            "end": "2025-09-15",
+            "ref": "MedicationStatement/med-8"
+          },
+          {
+            "drug": {
+              "name": "gemcitabine",
+              "classes": [
+                "ANTIMETABOLITE",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "gemzar"
+              ],
+              "rxcui": "12574"
+            },
+            "label": "Gemcitabine 1000 mg/m2 IV",
+            "start": "2025-03-03",
+            "end": "2025-09-15",
+            "ref": "MedicationStatement/med-9"
+          }
+        ],
+        "classes": [
+          "PLATINUM",
+          "CHEMOTHERAPY",
+          "ANTIMETABOLITE"
+        ],
+        "setting": "METASTATIC",
+        "uncertain": false
+      },
+      {
+        "id": "r4",
+        "start": "2025-10-06",
+        "end": "2026-10-02",
+        "courses": [
+          {
+            "drug": {
+              "name": "eribulin",
+              "classes": [
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "halaven"
+              ],
+              "rxcui": "1045453"
+            },
+            "label": "Eribulin 1.4 mg/m2 IV",
+            "start": "2025-10-06",
+            "end": "2026-10-02",
+            "ref": "MedicationStatement/med-10"
+          }
+        ],
+        "classes": [
+          "CHEMOTHERAPY"
+        ],
+        "setting": "METASTATIC",
+        "uncertain": false
+      }
+    ],
+    "metastaticLines": 2
+  },
+  "notes": 5
+}

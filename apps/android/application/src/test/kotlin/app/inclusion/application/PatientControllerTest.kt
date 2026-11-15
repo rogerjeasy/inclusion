@@ -1,0 +1,273 @@
+package app.inclusion.application
+
+import app.inclusion.domain.DeidentifiedSummary
+import app.inclusion.domain.engine.CriteriaProgram
+import app.inclusion.domain.engine.Decode
+import app.inclusion.domain.engine.JudgeBatch
+import app.inclusion.domain.engine.JudgeError
+import app.inclusion.domain.engine.JudgeReply
+import app.inclusion.records.DrugTable
+import app.inclusion.records.FactStatus
+import app.inclusion.records.SamplePatient
+import app.inclusion.records.Samples
+import app.inclusion.records.ZipIndex
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+object Files {
+    val conformance: File by lazy {
+        var dir: File? = File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null) {
+            val c = File(dir, "packages/conformance")
+            if (c.isDirectory) return@lazy c
+            dir = dir.parentFile
+        }
+        error("packages/conformance not found")
+    }
+    fun text(p: String) = File(conformance, p).readText()
+    val programs: List<CriteriaProgram> by lazy {
+        File(conformance, "fixtures").listFiles { f -> f.name.endsWith(".json") && !f.name.contains("duplicate") }!!.sorted()
+            .map { Decode.program(Json.parseToJsonElement(it.readText()).jsonObject) }
+    }
+    val data = object : RecordsData {
+        override val drugs = DrugTable.parse(text("records/drugs.json"))
+        override val zip = ZipIndex(text("records/zip-centroids.txt"))
+        override fun sample(id: String): SamplePatient? = runCatching { Samples.parse(text("records/${Samples.asset(id)}")) }.getOrNull()
+    }
+}
+
+class MemoryVault : VaultPort {
+    val map = LinkedHashMap<String, JsonElement>()
+    var wiped = false
+    override suspend fun get(key: String) = map[key]
+    override suspend fun set(key: String, value: JsonElement) { map[key] = value }
+    override suspend fun delete(key: String) { map.remove(key) }
+    override suspend fun wipe() { map.clear(); wiped = true }
+}
+
+class MemoryLedger : BindableLedger {
+    private val entries = ArrayList<LedgerEntry>()
+    private val listeners = ArrayList<() -> Unit>()
+    override suspend fun bind(vault: VaultPort?) { entries.clear() }
+    override suspend fun append(entry: NewLedgerEntry) {
+        entries += LedgerEntry("${entries.size}", "t", entry.host, entry.purpose, entry.bytesOut, entry.bytesIn, entry.dataClass, entry.carriesPatientData)
+        listeners.forEach { it() }
+    }
+    override suspend fun list() = entries.toList()
+    override fun subscribe(listener: () -> Unit): () -> Unit { listeners += listener; return { listeners -= listener } }
+}
+
+/** Answers every question "does not apply", citing its facts, on the device. */
+class FakeJudge(var available: Boolean = true) : JudgePort {
+    val modes = ArrayList<PrivacyMode>()
+    val prompts = ArrayList<DeidentifiedSummary>()
+    override suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult {
+        modes += mode
+        prompts += summary
+        if (!available) return JudgeResult(JudgeReply.Error(JudgeError.SDK), null)
+        val arr = buildJsonArray {
+            for (q in batch.questions) add(buildJsonObject {
+                put("id", q.label); put("verdict", "UNKNOWN"); put("facts", JsonArray(emptyList()))
+            })
+        }
+        return JudgeResult(JudgeReply.Text(arr.toString()), InferenceSource.ON_DEVICE)
+    }
+}
+
+class FakeRelay : BriefRelayPort {
+    val shared = ArrayList<JsonElement>()
+    var replies: List<JsonElement> = emptyList()
+    override suspend fun share(brief: JsonElement, ttlDays: Int): SealedBriefRef { shared += brief; return SealedBriefRef("id${shared.size}", "key", "2026-11-22T00:00:00Z") }
+    override suspend fun answers(id: String, key: String) = replies
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PatientControllerTest {
+    private val vaults = HashMap<String, MemoryVault>()
+    private val judge = FakeJudge()
+    private val relay = FakeRelay()
+    private val clock = object : Clock {
+        override fun nowIso() = "2026-11-15T10:00:00Z"
+        override fun today() = "2026-11-15"
+    }
+
+    private fun controller(scope: TestScope, programs: List<CriteriaProgram> = Files.programs): PatientController {
+        val services = PatientServices(
+            openVault = { uid -> vaults.getOrPut(uid) { MemoryVault() } },
+            ledger = MemoryLedger(),
+            trials = object : TrialsPort {
+                override suspend fun sync() = TrialsSync.Ready(InstalledBundle(3, "a".repeat(64), programs.size, "oncology-us", "2026-11-14T00:00:00Z"), true, false)
+                override suspend fun programs() = programs
+            },
+            judge = judge,
+            device = object : DeviceModelPort {
+                override suspend fun availability() = ModelAvailability.UNAVAILABLE
+                override suspend fun download(onProgress: (Long) -> Unit) = ModelAvailability.UNAVAILABLE
+                override suspend fun readText(prompt: String) = error("no model")
+                override suspend fun readImage(prompt: String, image: Any) = error("no model")
+            },
+            relay = relay,
+            reports = object : ReportsPort { override suspend fun send(nctId: String, category: ReportCategory, comment: String?) {} },
+            config = object : ConfigPort {
+                override fun cloudBackupEnabled() = true
+                override fun shortlistSize() = 30
+                override suspend fun refresh() {}
+            },
+            data = Files.data,
+            clock = clock,
+        )
+        return PatientController(services, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.test.StandardTestDispatcher(scope.testScheduler) + kotlinx.coroutines.SupervisorJob()))
+    }
+
+    private val demo = SessionUser("demo-1", anonymous = true)
+
+    @Test
+    fun `a sample patient loads facts to review, then confirmed facts drive screening`() = runTest(StandardTestDispatcher()) {
+        val c = controller(this)
+        c.start(); c.bindSession(demo); advanceUntilIdle()
+        assertTrue(c.view.value.ready)
+        val summary = c.loadSample("rosa")
+        assertTrue(summary.facts > 10)
+        val v = c.view.value
+        assertEquals("rosa", v.state.sampleId)
+        assertTrue(v.state.facts.values.all { it.status == FactStatus.EXTRACTED })
+        assertNotNull(v.state.travel)
+        assertNull(v.insights, "nothing is screened before the patient confirms")
+        c.confirmAllFacts()
+        assertNotNull(c.view.value.insights)
+        c.runScreening(); advanceUntilIdle()
+        val run = c.view.value.screening
+        assertIs<ScreeningEvent.Done>(run.event)
+        assertEquals(Files.programs.size, run.stats?.trials)
+        assertTrue(judge.modes.isNotEmpty() && judge.modes.all { it == PrivacyMode.DEVICE_ONLY })
+        assertEquals(run.stats?.questions, run.stats?.judgedOnDevice)
+        // Verdicts and the screening record were checkpointed into the vault.
+        val saved = PatientJson.decode(vaults.getValue("demo-1").map[PATIENT_KEY])
+        assertEquals(c.view.value.state.verdicts, saved.verdicts)
+        assertNotNull(saved.lastScreening)
+    }
+
+    @Test
+    fun `without any model the screening is rules only`() = runTest(StandardTestDispatcher()) {
+        judge.available = false
+        val c = controller(this)
+        c.start(); c.bindSession(demo); advanceUntilIdle()
+        c.loadSample("rosa"); c.confirmAllFacts()
+        c.runScreening(); advanceUntilIdle()
+        assertEquals(1, judge.modes.size, "one probe call, then rules only")
+        assertEquals(true, c.view.value.screening.stats?.rulesOnly)
+    }
+
+    @Test
+    fun `the demo can't import a real record`() = runTest(StandardTestDispatcher()) {
+        val c = controller(this)
+        c.start(); c.bindSession(demo); advanceUntilIdle()
+        assertEquals(Either.Err(ImportError.DEMO_ONLY), c.importFhir("{}", "x"))
+        assertEquals(Either.Err(ImportError.DEMO_ONLY), c.readReport("HER2 IHC 1+", "x"))
+    }
+
+    @Test
+    fun `an account imports a report, and the vault is per user`() = runTest(StandardTestDispatcher()) {
+        val c = controller(this)
+        c.start(); c.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        val r = c.readReport("HER2 IHC 2+, ISH not amplified. ER positive (80%).", "Biopsy")
+        assertIs<Either.Ok<ImportSummary>>(r)
+        assertEquals(2, r.value.facts)
+        advanceUntilIdle()
+        c.bindSession(SessionUser("u2", anonymous = false)); advanceUntilIdle()
+        assertTrue(c.view.value.state.facts.isEmpty(), "another user starts empty")
+        assertTrue(vaults.getValue("u2").map[PATIENT_KEY]?.jsonObject?.get("facts")?.jsonObject?.isEmpty() != false)
+        assertEquals(2, PatientJson.decode(vaults.getValue("u1").map[PATIENT_KEY]).facts.size)
+    }
+
+    @Test
+    fun `travel, privacy dial, wipe`() = runTest(StandardTestDispatcher()) {
+        val c = controller(this)
+        c.start(); c.bindSession(demo); advanceUntilIdle()
+        assertEquals(TravelError.ZIP_INVALID, c.setTravel("12", 100))
+        assertEquals(TravelError.ZIP_UNKNOWN, c.setTravel("00000", 100))
+        assertNull(c.setTravel("02115", 100))
+        c.setPrivacy(PrivacyMode.CLOUD_BACKUP)
+        assertNotNull(c.view.value.state.cloudConsentAt)
+        c.wipe(); advanceUntilIdle()
+        assertTrue(vaults.getValue("demo-1").wiped)
+        assertNull(c.view.value.state.travel)
+    }
+
+    @Test
+    fun `brief is shared encrypted, and only valid care-team answers are offered`() = runTest(StandardTestDispatcher()) {
+        val c = controller(this)
+        c.start(); c.bindSession(demo); advanceUntilIdle()
+        c.loadSample("mei"); c.confirmAllFacts()
+        val brief = assertNotNull(c.buildBrief())
+        assertEquals(1, (brief["v"] as JsonPrimitive).content.toInt())
+        assertTrue(brief["facts"]!!.jsonArray.isNotEmpty())
+        val share = c.shareBrief()
+        assertEquals(1, relay.shared.size)
+        relay.replies = listOf(Json.parseToJsonElement("""{"v":1,"answeredAt":"x","answers":[{"fact":"ecog","value":1},{"fact":"ecog","value":9},{"fact":"nope","value":1}]}"""))
+        assertEquals(1, c.checkAnswers())
+        val answer = c.view.value.answers.single().reply.answers.single()
+        c.applyAnswer(share, answer)
+        assertEquals(FactStatus.CONFIRMED, c.view.value.state.facts.getValue("ecog").status)
+    }
+
+    @Test
+    fun `Door Check names the drug's class and only counts deterministic changes`() = runTest(StandardTestDispatcher()) {
+        val c = controller(this)
+        c.start(); c.bindSession(demo); advanceUntilIdle()
+        c.loadSample("rosa"); c.confirmAllFacts()
+        val s = assertNotNull(c.doorCheck(DoorCheckQuery.Drug("Enhertu")))
+        assertEquals("ADC_TOPO1", s.therapyClass)
+        assertTrue(s.closes.all { it.spans.isNotEmpty() })
+        assertNull(c.doorCheck(DoorCheckQuery.Drug("vitamin c")))
+    }
+
+    @Test
+    fun `patient state round-trips through the vault JSON`() {
+        val s = PatientState(privacy = PrivacyMode.CLOUD_BACKUP, cloudConsentAt = "t", saved = listOf("NCT1"), autoWipeDays = 30, shares = listOf(SharedBrief("a", "b", "c", "d")))
+        assertEquals(s, PatientJson.decode(PatientJson.encode(s)))
+        // Cloud backup without a recorded consent is never restored.
+        val noConsent = PatientJson.encode(s.copy(cloudConsentAt = null))
+        assertEquals(PrivacyMode.DEVICE_ONLY, PatientJson.decode(noConsent).privacy)
+        assertEquals(PatientState(), PatientJson.decode(JsonObject(mapOf("v" to JsonPrimitive(2)))))
+    }
+
+    @Test
+    fun `manifest parsing and sync plan follow the web`() {
+        val m = Json.parseToJsonElement("""{"scope":"oncology-us","version":3,"path":"/bundles/oncology-us-v3.bundle","sha256":"${"a".repeat(64)}","bytes":10,"trials":215,"schemaVersion":"facts-onc-1","namedQuery":"oncology-us","builtAt":"2026-11-14T00:00:00Z"}""")
+        val manifest = assertNotNull(parseManifest(m))
+        assertEquals(SyncPlan.DOWNLOAD, planSync(null, manifest))
+        assertEquals(SyncPlan.KEEP, planSync(installedFrom(manifest), manifest))
+        assertNull(parseManifest(Json.parseToJsonElement("""{"scope":"oncology-us","version":3,"path":"/bundles/oncology-us-v4.bundle"}""")))
+        assertTrue(isStale("2026-10-01T00:00:00Z", "2026-11-15T00:00:00Z"))
+    }
+}
+
+class FixturesTest {
+    @Test
+    fun `every conformance fixture decodes`() {
+        java.io.File(Files.conformance, "fixtures").listFiles { f -> f.name.endsWith(".json") }!!.sorted().forEach { f ->
+            runCatching { Decode.program(Json.parseToJsonElement(f.readText()).jsonObject) }.onFailure { throw AssertionError("${f.name}: $it") }
+        }
+    }
+}

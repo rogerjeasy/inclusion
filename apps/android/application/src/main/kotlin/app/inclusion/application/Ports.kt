@@ -1,0 +1,184 @@
+// Ports the patient side needs from infrastructure (mirror apps/web/src/application/patient/ports.ts
+// and session/types.ts). The application decides; infra stores, encrypts, talks to the model and
+// records every network request in the privacy ledger.
+package app.inclusion.application
+
+import app.inclusion.domain.DeidentifiedSummary
+import app.inclusion.domain.engine.CriteriaProgram
+import app.inclusion.domain.engine.JudgeBatch
+import app.inclusion.domain.engine.JudgeReply
+import kotlinx.serialization.json.JsonElement
+
+// ---------- Session (AGENTS.md §2) ----------
+
+data class SessionUser(
+    val uid: String,
+    /** The demo: an anonymous user with a synthetic patient only. */
+    val anonymous: Boolean,
+    val email: String? = null,
+    val phone: String? = null,
+    val name: String? = null,
+)
+
+/** Auth error codes; the UI shows `errors_<code>` and never reveals whether an email has an account. */
+enum class AuthError(val key: String) {
+    INVALID_CREDENTIALS("invalid_credentials"), INVALID_EMAIL("invalid_email"), WEAK_PASSWORD("weak_password"),
+    EMAIL_IN_USE("email_in_use"), OTHER_PROVIDER("account_exists_with_other_provider"), POPUP_CLOSED("popup_closed"),
+    PROVIDER_UNAVAILABLE("provider_unavailable"), INVALID_PHONE("invalid_phone"), INVALID_CODE("invalid_code"),
+    CODE_EXPIRED("code_expired"), INVALID_LINK("invalid_link"), CAPTCHA_FAILED("captcha_failed"),
+    TOO_MANY_REQUESTS("too_many_requests"), NETWORK("network"), UNKNOWN("unknown"),
+}
+
+class AuthException(val error: AuthError) : Exception(error.key)
+
+/** Only the auth adapter talks to Firebase Auth (AGENTS.md §2.8). */
+interface AuthPort {
+    val current: SessionUser?
+    fun observe(listener: (SessionUser?) -> Unit): () -> Unit
+
+    /** Every demo is its own instance: ends any session, then signs in anonymously. */
+    suspend fun startDemo(): SessionUser
+
+    /** Ends the demo and deletes its anonymous user. */
+    suspend fun endDemo()
+    suspend fun signInEmail(email: String, password: String): SessionUser
+    suspend fun createAccount(email: String, password: String): SessionUser
+    suspend fun sendPasswordReset(email: String)
+
+    /** Google through Credential Manager; [activity] is the Android context the UI passes. */
+    suspend fun signInGoogle(activity: Any): SessionUser
+    suspend fun signInApple(activity: Any): SessionUser
+
+    /** Sends an SMS code; returns a verification id. */
+    suspend fun sendPhoneCode(activity: Any, e164: String): String
+    suspend fun confirmPhoneCode(verificationId: String, code: String): SessionUser
+    suspend fun signOut()
+    fun setLanguage(language: String)
+}
+
+// ---------- Vault (PRV-09) ----------
+
+/** Encrypted local store for everything private. One vault per signed-in user or demo instance. */
+interface VaultPort {
+    suspend fun get(key: String): JsonElement?
+    suspend fun set(key: String, value: JsonElement)
+    suspend fun delete(key: String)
+
+    /** Panic Wipe (PRV-10): deletes the key first, then the store. */
+    suspend fun wipe()
+}
+
+// ---------- Privacy ledger (PRV-03) ----------
+
+enum class DataClass { PUBLIC, DEIDENTIFIED, ENCRYPTED, NONE }
+
+enum class LedgerPurpose {
+    TRIAL_LIST_CHECK, TRIAL_LIST_DOWNLOAD, MODEL_ON_DEVICE, MODEL_CLOUD_BACKUP, MODEL_DOWNLOAD,
+    BRIEF_UPLOAD, BRIEF_ANSWERS, BRIEF_DELETE, RECORDS_PORTAL, PROBLEM_REPORT, REMOTE_CONFIG, SIGN_IN, APP_CHECK,
+}
+
+data class LedgerEntry(
+    val id: String,
+    val at: String,
+    /** Destination host; "this device" for on-device model calls. */
+    val host: String,
+    val purpose: LedgerPurpose,
+    val bytesOut: Long,
+    val bytesIn: Long,
+    val dataClass: DataClass,
+    val carriesPatientData: Boolean,
+)
+
+data class NewLedgerEntry(
+    val host: String,
+    val purpose: LedgerPurpose,
+    val bytesOut: Long,
+    val bytesIn: Long,
+    val dataClass: DataClass,
+    val carriesPatientData: Boolean,
+)
+
+interface LedgerPort {
+    /** Appends before the request is sent. */
+    suspend fun append(entry: NewLedgerEntry)
+    suspend fun list(): List<LedgerEntry>
+    fun subscribe(listener: () -> Unit): () -> Unit
+}
+
+// ---------- Models (ADR-06: two ports, deliberately) ----------
+
+enum class ModelAvailability { AVAILABLE, DOWNLOADABLE, DOWNLOADING, UNAVAILABLE, UNSUPPORTED }
+
+enum class InferenceSource { ON_DEVICE, IN_CLOUD }
+
+/** Privacy Dial (PRV-01): the patient's setting is the judge's inference mode. */
+enum class PrivacyMode { DEVICE_ONLY, CLOUD_BACKUP }
+
+data class JudgeResult(val reply: JudgeReply, val source: InferenceSource?)
+
+/** The judge's prompt can only be built from a DeidentifiedSummary and public questions. */
+interface JudgePort {
+    suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult
+}
+
+/** Always ONLY_ON_DEVICE, whatever the Privacy Dial says (Pathology Lens, Report Snap). */
+interface DeviceModelPort {
+    suspend fun availability(): ModelAvailability
+    suspend fun download(onProgress: (Long) -> Unit): ModelAvailability
+
+    /** Reads private text on the device. Throws when no on-device model is available. */
+    suspend fun readText(prompt: String): String
+
+    /** Reads a photo of a report on the device (Report Snap). [image] is an android.graphics.Bitmap. */
+    suspend fun readImage(prompt: String, image: Any): String
+}
+
+// ---------- Trial bundle ----------
+
+enum class TrialsUnavailable { OFFLINE, NOT_PUBLISHED, INVALID, SCHEMA }
+
+data class InstalledBundle(val version: Int, val sha256: String, val trials: Int, val namedQuery: String, val builtAt: String)
+
+sealed interface TrialsSync {
+    data class Ready(val bundle: InstalledBundle, val updated: Boolean, val stale: Boolean) : TrialsSync
+    data class Unavailable(val reason: TrialsUnavailable) : TrialsSync
+}
+
+interface TrialsPort {
+    suspend fun sync(): TrialsSync
+    suspend fun programs(): List<CriteriaProgram>
+}
+
+// ---------- Encrypted brief relay (CARE-02/03) ----------
+
+data class SealedBriefRef(val id: String, val key: String, val expiresAt: String)
+
+interface BriefRelayPort {
+    /** Encrypts on the device and uploads ciphertext only. */
+    suspend fun share(brief: JsonElement, ttlDays: Int): SealedBriefRef
+
+    /** Decrypts every answer the care team sent for this brief (unvalidated JSON). */
+    suspend fun answers(id: String, key: String): List<JsonElement>
+}
+
+// ---------- Remote Config (OPS-05) ----------
+
+interface ConfigPort {
+    fun cloudBackupEnabled(): Boolean
+    fun shortlistSize(): Int
+    suspend fun refresh()
+}
+
+// ---------- Problem reports (OPS-02) ----------
+
+enum class ReportCategory { RULE, SITE, OTHER }
+
+interface ReportsPort {
+    suspend fun send(nctId: String, category: ReportCategory, comment: String?)
+}
+
+/** A clock, so the use cases are testable. */
+interface Clock {
+    fun nowIso(): String
+    fun today(): String
+}

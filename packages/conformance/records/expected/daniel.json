@@ -1,0 +1,304 @@
+{
+  "now": "2026-11-15",
+  "candidates": [
+    {
+      "id": "age_years",
+      "value": 63,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DEMOGRAPHICS",
+        "quote": "birthDate: 1963-02-08",
+        "ref": "Patient/patient-24"
+      }
+    },
+    {
+      "id": "sex_at_birth",
+      "value": "MALE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DEMOGRAPHICS",
+        "quote": "gender: male",
+        "ref": "Patient/patient-24"
+      }
+    },
+    {
+      "id": "primary_cancer",
+      "value": "NSCLC",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Adenocarcinoma of upper lobe of right lung",
+        "date": "2025-01-20",
+        "ref": "Condition/condition-25"
+      }
+    },
+    {
+      "id": "diagnosis_date",
+      "value": "2025-01-20",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Adenocarcinoma of upper lobe of right lung",
+        "date": "2025-01-20",
+        "ref": "Condition/condition-25"
+      }
+    },
+    {
+      "id": "histology",
+      "value": "ADENOCARCINOMA",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Adenocarcinoma of upper lobe of right lung",
+        "date": "2025-01-20",
+        "ref": "Condition/condition-25"
+      }
+    },
+    {
+      "id": "stage",
+      "value": "IV",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Stage IVB",
+        "date": "2025-01-20",
+        "ref": "Condition/condition-25"
+      }
+    },
+    {
+      "id": "metastatic_sites",
+      "value": [
+        "BONE",
+        "PLEURA",
+        "BRAIN"
+      ],
+      "method": "DETERMINISTIC",
+      "complete": false,
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Secondary malignant neoplasm of bone; Secondary malignant neoplasm of pleura; Secondary malignant neoplasm of brain",
+        "date": "2025-01-20",
+        "ref": "Condition/condition-26"
+      }
+    },
+    {
+      "id": "ecog",
+      "value": 1,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "ECOG performance status score: 1",
+        "date": "2026-11-03",
+        "ref": "Observation/obs-31"
+      },
+      "observedAt": "2026-11-03"
+    },
+    {
+      "id": "platelets",
+      "value": 180,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "Platelets [#/volume] in Blood: 180 10*3/uL",
+        "date": "2026-11-03",
+        "ref": "Observation/obs-32"
+      },
+      "observedAt": "2026-11-03"
+    },
+    {
+      "id": "creatinine_clearance",
+      "value": 72,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "Creatinine renal clearance: 72 mL/min",
+        "date": "2026-11-03",
+        "ref": "Observation/obs-33"
+      },
+      "observedAt": "2026-11-03"
+    },
+    {
+      "id": "prior_radiation",
+      "value": true,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PROCEDURE",
+        "quote": "Stereotactic radiosurgery to brain metastasis",
+        "date": "2025-03-01",
+        "ref": "Procedure/proc-30"
+      }
+    },
+    {
+      "id": "last_radiation_date",
+      "value": "2025-03-01",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PROCEDURE",
+        "quote": "Stereotactic radiosurgery to brain metastasis",
+        "date": "2025-03-01",
+        "ref": "Procedure/proc-30"
+      }
+    },
+    {
+      "id": "prior_lines_metastatic",
+      "value": 1,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Osimertinib 80 mg oral daily (2025-02-01)"
+      }
+    },
+    {
+      "id": "prior_therapy_classes",
+      "value": [
+        "EGFR_TKI"
+      ],
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Osimertinib 80 mg oral daily (2025-02-01)"
+      }
+    },
+    {
+      "id": "last_systemic_therapy_date",
+      "value": "2026-11-15",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Osimertinib 80 mg oral daily (2025-02-01)"
+      }
+    },
+    {
+      "id": "pdl1_tps_percent",
+      "value": 5,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "PD-L1 (22C3) tumor proportion score (TPS): 5%",
+        "title": "Molecular pathology report: lung biopsy",
+        "date": "2025-01-28",
+        "ref": "DocumentReference/doc-34"
+      }
+    },
+    {
+      "id": "egfr_status",
+      "value": "EXON19_DEL",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "EGFR exon 19 deletion",
+        "title": "Molecular pathology report: lung biopsy",
+        "date": "2025-01-28",
+        "ref": "DocumentReference/doc-34"
+      }
+    },
+    {
+      "id": "alk_status",
+      "value": "NOT_DETECTED",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "ALK rearrangement: not detected",
+        "title": "Molecular pathology report: lung biopsy",
+        "date": "2025-01-28",
+        "ref": "DocumentReference/doc-34"
+      }
+    },
+    {
+      "id": "ros1_status",
+      "value": "NOT_DETECTED",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "ROS1 fusion: not detected",
+        "title": "Molecular pathology report: lung biopsy",
+        "date": "2025-01-28",
+        "ref": "DocumentReference/doc-34"
+      }
+    },
+    {
+      "id": "kras_g12c_status",
+      "value": "NOT_DETECTED",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "KRAS: not detected",
+        "title": "Molecular pathology report: lung biopsy",
+        "date": "2025-01-28",
+        "ref": "DocumentReference/doc-34"
+      }
+    },
+    {
+      "id": "histology",
+      "value": "ADENOCARCINOMA",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "Lung adenocarcinoma",
+        "title": "Molecular pathology report: lung biopsy",
+        "date": "2025-01-28",
+        "ref": "DocumentReference/doc-34"
+      }
+    },
+    {
+      "id": "brain_mets_status",
+      "value": "TREATED_STABLE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "IMAGING_REPORT",
+        "quote": "Treated right frontal metastasis, stable",
+        "title": "MRI brain with and without contrast",
+        "date": "2026-10-30",
+        "ref": "DocumentReference/doc-35"
+      }
+    },
+    {
+      "id": "measurable_disease",
+      "value": true,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "IMAGING_REPORT",
+        "quote": "target lesion per RECIST 1.1",
+        "title": "CT chest, abdomen and pelvis",
+        "date": "2026-10-30",
+        "ref": "DocumentReference/doc-36"
+      }
+    }
+  ],
+  "timeline": {
+    "regimens": [
+      {
+        "id": "r1",
+        "start": "2025-02-01",
+        "courses": [
+          {
+            "drug": {
+              "name": "osimertinib",
+              "classes": [
+                "EGFR_TKI"
+              ],
+              "aliases": [
+                "tagrisso"
+              ],
+              "rxcui": "1721560"
+            },
+            "label": "Osimertinib 80 mg oral daily",
+            "start": "2025-02-01",
+            "active": true,
+            "ref": "MedicationStatement/med-29"
+          }
+        ],
+        "classes": [
+          "EGFR_TKI"
+        ],
+        "setting": "METASTATIC",
+        "uncertain": false
+      }
+    ],
+    "metastaticLines": 1
+  },
+  "notes": 3
+}

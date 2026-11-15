@@ -1,0 +1,381 @@
+{
+  "id": "mei",
+  "name": "Mei",
+  "zip": "94143",
+  "radiusKm": 400,
+  "intake": [
+    {
+      "id": "pregnancy_status",
+      "value": "NOT_PREGNANT",
+      "method": "PATIENT",
+      "source": {
+        "document": "INTAKE",
+        "date": "2026-11-05",
+        "quote": "I am not pregnant."
+      }
+    },
+    {
+      "id": "conditions",
+      "value": [],
+      "method": "PATIENT",
+      "source": {
+        "document": "INTAKE",
+        "date": "2026-11-05",
+        "quote": "No other health conditions."
+      },
+      "complete": true
+    },
+    {
+      "id": "allergies",
+      "value": [],
+      "method": "PATIENT",
+      "source": {
+        "document": "INTAKE",
+        "date": "2026-11-05",
+        "quote": "No allergies to medicines."
+      },
+      "complete": true
+    },
+    {
+      "id": "measurable_disease",
+      "value": true,
+      "method": "PATIENT",
+      "source": {
+        "document": "INTAKE",
+        "date": "2026-11-05",
+        "quote": "My oncologist said the liver spots can be measured on scans."
+      }
+    }
+  ],
+  "bundle": {
+    "resourceType": "Bundle",
+    "type": "collection",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "Patient",
+          "id": "patient-37",
+          "gender": "female",
+          "birthDate": "1974-09-03",
+          "name": [
+            {
+              "text": "Synthetic patient"
+            }
+          ]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "id": "condition-38",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                "code": "active",
+                "display": "Active"
+              }
+            ],
+            "text": "Active"
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10-cm",
+                "code": "C50.911",
+                "display": "Infiltrating duct carcinoma of right female breast"
+              }
+            ],
+            "text": "Infiltrating duct carcinoma of right female breast"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "onsetDateTime": "2023-05-02",
+          "stage": [
+            {
+              "summary": {
+                "text": "Stage IV"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "id": "condition-39",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                "code": "active",
+                "display": "Active"
+              }
+            ],
+            "text": "Active"
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10-cm",
+                "code": "C78.7",
+                "display": "Secondary malignant neoplasm of liver"
+              }
+            ],
+            "text": "Secondary malignant neoplasm of liver"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "onsetDateTime": "2025-11-20"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "id": "condition-40",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                "code": "active",
+                "display": "Active"
+              }
+            ],
+            "text": "Active"
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10-cm",
+                "code": "C79.31",
+                "display": "Secondary malignant neoplasm of brain"
+              }
+            ],
+            "text": "Secondary malignant neoplasm of brain"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "onsetDateTime": "2025-11-20"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "MedicationStatement",
+          "id": "med-41",
+          "status": "completed",
+          "medicationCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                "code": "224905",
+                "display": "Trastuzumab 6 mg/kg IV every 3 weeks"
+              }
+            ],
+            "text": "Trastuzumab 6 mg/kg IV every 3 weeks"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "effectivePeriod": {
+            "start": "2025-12-01",
+            "end": "2026-09-15"
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "MedicationStatement",
+          "id": "med-42",
+          "status": "completed",
+          "medicationCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                "code": "1298944",
+                "display": "Pertuzumab 420 mg IV every 3 weeks"
+              }
+            ],
+            "text": "Pertuzumab 420 mg IV every 3 weeks"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "effectivePeriod": {
+            "start": "2025-12-01",
+            "end": "2026-09-15"
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "MedicationStatement",
+          "id": "med-43",
+          "status": "completed",
+          "medicationCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                "code": "72962",
+                "display": "Docetaxel 75 mg/m2 IV"
+              }
+            ],
+            "text": "Docetaxel 75 mg/m2 IV"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "effectivePeriod": {
+            "start": "2025-12-01",
+            "end": "2026-04-10"
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Procedure",
+          "id": "proc-44",
+          "status": "completed",
+          "code": {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "108290001",
+                "display": "Stereotactic radiosurgery, brain"
+              }
+            ],
+            "text": "Stereotactic radiosurgery, brain"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "performedPeriod": {
+            "start": "2025-12-08",
+            "end": "2025-12-12"
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-45",
+          "status": "final",
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "laboratory",
+                  "display": "Laboratory"
+                }
+              ],
+              "text": "Laboratory"
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "10230-1",
+                "display": "Left ventricular ejection fraction"
+              }
+            ],
+            "text": "Left ventricular ejection fraction"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "effectiveDateTime": "2026-06-01",
+          "valueQuantity": {
+            "value": 58,
+            "unit": "%"
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-46",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "89247-1",
+                "display": "ECOG performance status score"
+              }
+            ],
+            "text": "ECOG performance status score"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "effectiveDateTime": "2026-10-28",
+          "valueInteger": 1
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "DocumentReference",
+          "id": "doc-47",
+          "status": "current",
+          "type": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "11526-1",
+                "display": "Surgical pathology report: right breast biopsy"
+              }
+            ],
+            "text": "Surgical pathology report: right breast biopsy"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "date": "2023-05-04T12:00:00Z",
+          "content": [
+            {
+              "attachment": {
+                "contentType": "text/plain",
+                "data": "U1VSR0lDQUwgUEFUSE9MT0dZIFJFUE9SVCAoc3ludGhldGljKQpEaWFnbm9zaXM6IEludmFzaXZlIGR1Y3RhbCBjYXJjaW5vbWEsIGdyYWRlIDIuCkVSOiBwb3NpdGl2ZSAoODUlKS4gUFI6IG5lZ2F0aXZlICg8MSUpLgpIRVIyIChJSEMpOiAzKy4=",
+                "title": "Surgical pathology report: right breast biopsy"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "DocumentReference",
+          "id": "doc-48",
+          "status": "current",
+          "type": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "24590-2",
+                "display": "MRI brain with and without contrast"
+              }
+            ],
+            "text": "MRI brain with and without contrast"
+          },
+          "subject": {
+            "reference": "Patient/1"
+          },
+          "date": "2026-10-02T12:00:00Z",
+          "content": [
+            {
+              "attachment": {
+                "contentType": "text/plain",
+                "data": "SW1wcmVzc2lvbjogVHdvIHRyZWF0ZWQgbWV0YXN0YXNlcywgc3RhYmxlLiBObyBuZXcgaW50cmFjcmFuaWFsIGxlc2lvbnMu",
+                "title": "MRI brain with and without contrast"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

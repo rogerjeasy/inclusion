@@ -1,0 +1,300 @@
+{
+  "now": "2026-11-15",
+  "candidates": [
+    {
+      "id": "age_years",
+      "value": 52,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DEMOGRAPHICS",
+        "quote": "birthDate: 1974-09-03",
+        "ref": "Patient/patient-37"
+      }
+    },
+    {
+      "id": "sex_at_birth",
+      "value": "FEMALE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DEMOGRAPHICS",
+        "quote": "gender: female",
+        "ref": "Patient/patient-37"
+      }
+    },
+    {
+      "id": "primary_cancer",
+      "value": "BREAST",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Infiltrating duct carcinoma of right female breast",
+        "date": "2023-05-02",
+        "ref": "Condition/condition-38"
+      }
+    },
+    {
+      "id": "diagnosis_date",
+      "value": "2023-05-02",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Infiltrating duct carcinoma of right female breast",
+        "date": "2023-05-02",
+        "ref": "Condition/condition-38"
+      }
+    },
+    {
+      "id": "stage",
+      "value": "IV",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Stage IV",
+        "date": "2023-05-02",
+        "ref": "Condition/condition-38"
+      }
+    },
+    {
+      "id": "metastatic_sites",
+      "value": [
+        "LIVER",
+        "BRAIN"
+      ],
+      "method": "DETERMINISTIC",
+      "complete": false,
+      "source": {
+        "document": "DIAGNOSIS",
+        "quote": "Secondary malignant neoplasm of liver; Secondary malignant neoplasm of brain",
+        "date": "2025-11-20",
+        "ref": "Condition/condition-39"
+      }
+    },
+    {
+      "id": "lvef_percent",
+      "value": 58,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "Left ventricular ejection fraction: 58 %",
+        "date": "2026-06-01",
+        "ref": "Observation/obs-45"
+      },
+      "observedAt": "2026-06-01"
+    },
+    {
+      "id": "ecog",
+      "value": 1,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "LAB_RESULT",
+        "quote": "ECOG performance status score: 1",
+        "date": "2026-10-28",
+        "ref": "Observation/obs-46"
+      },
+      "observedAt": "2026-10-28"
+    },
+    {
+      "id": "prior_radiation",
+      "value": true,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PROCEDURE",
+        "quote": "Stereotactic radiosurgery, brain",
+        "date": "2025-12-12",
+        "ref": "Procedure/proc-44"
+      }
+    },
+    {
+      "id": "last_radiation_date",
+      "value": "2025-12-12",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PROCEDURE",
+        "quote": "Stereotactic radiosurgery, brain",
+        "date": "2025-12-12",
+        "ref": "Procedure/proc-44"
+      }
+    },
+    {
+      "id": "prior_lines_metastatic",
+      "value": 1,
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Docetaxel 75 mg/m2 IV + Pertuzumab 420 mg IV every 3 weeks + Trastuzumab 6 mg/kg IV every 3 weeks (2025-12-01 to 2026-09-15)"
+      }
+    },
+    {
+      "id": "prior_therapy_classes",
+      "value": [
+        "TAXANE",
+        "CHEMOTHERAPY",
+        "ANTI_HER2_ANTIBODY",
+        "ANTI_HER2"
+      ],
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Docetaxel 75 mg/m2 IV + Pertuzumab 420 mg IV every 3 weeks + Trastuzumab 6 mg/kg IV every 3 weeks (2025-12-01 to 2026-09-15)"
+      }
+    },
+    {
+      "id": "last_systemic_therapy_date",
+      "value": "2026-09-15",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Docetaxel 75 mg/m2 IV + Pertuzumab 420 mg IV every 3 weeks + Trastuzumab 6 mg/kg IV every 3 weeks (2025-12-01 to 2026-09-15)"
+      }
+    },
+    {
+      "id": "last_chemotherapy_date",
+      "value": "2026-04-10",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "TREATMENT_TIMELINE",
+        "date": "2026-11-15",
+        "quote": "Docetaxel 75 mg/m2 IV + Pertuzumab 420 mg IV every 3 weeks + Trastuzumab 6 mg/kg IV every 3 weeks (2025-12-01 to 2026-09-15)"
+      }
+    },
+    {
+      "id": "her2_status",
+      "value": "POSITIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "HER2 (IHC): 3+",
+        "title": "Surgical pathology report: right breast biopsy",
+        "date": "2023-05-04",
+        "ref": "DocumentReference/doc-47"
+      },
+      "qualifier": "IHC 3+"
+    },
+    {
+      "id": "er_status",
+      "value": "POSITIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "ER: positive",
+        "title": "Surgical pathology report: right breast biopsy",
+        "date": "2023-05-04",
+        "ref": "DocumentReference/doc-47"
+      }
+    },
+    {
+      "id": "pr_status",
+      "value": "NEGATIVE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "PR: negative",
+        "title": "Surgical pathology report: right breast biopsy",
+        "date": "2023-05-04",
+        "ref": "DocumentReference/doc-47"
+      }
+    },
+    {
+      "id": "histology",
+      "value": "DUCTAL",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "PATHOLOGY_REPORT",
+        "quote": "Invasive ductal carcinoma",
+        "title": "Surgical pathology report: right breast biopsy",
+        "date": "2023-05-04",
+        "ref": "DocumentReference/doc-47"
+      }
+    },
+    {
+      "id": "brain_mets_status",
+      "value": "TREATED_STABLE",
+      "method": "DETERMINISTIC",
+      "source": {
+        "document": "IMAGING_REPORT",
+        "quote": "treated metastases, stable",
+        "title": "MRI brain with and without contrast",
+        "date": "2026-10-02",
+        "ref": "DocumentReference/doc-48"
+      }
+    }
+  ],
+  "timeline": {
+    "regimens": [
+      {
+        "id": "r1",
+        "start": "2025-12-01",
+        "end": "2026-09-15",
+        "courses": [
+          {
+            "drug": {
+              "name": "docetaxel",
+              "classes": [
+                "TAXANE",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "taxotere"
+              ],
+              "rxcui": "72962"
+            },
+            "label": "Docetaxel 75 mg/m2 IV",
+            "start": "2025-12-01",
+            "end": "2026-04-10",
+            "ref": "MedicationStatement/med-43"
+          },
+          {
+            "drug": {
+              "name": "pertuzumab",
+              "classes": [
+                "ANTI_HER2_ANTIBODY",
+                "ANTI_HER2"
+              ],
+              "aliases": [
+                "perjeta"
+              ],
+              "rxcui": "1298944"
+            },
+            "label": "Pertuzumab 420 mg IV every 3 weeks",
+            "start": "2025-12-01",
+            "end": "2026-09-15",
+            "ref": "MedicationStatement/med-42"
+          },
+          {
+            "drug": {
+              "name": "trastuzumab",
+              "classes": [
+                "ANTI_HER2_ANTIBODY",
+                "ANTI_HER2"
+              ],
+              "aliases": [
+                "herceptin",
+                "herzuma",
+                "ogivri",
+                "kanjinti"
+              ],
+              "rxcui": "224905"
+            },
+            "label": "Trastuzumab 6 mg/kg IV every 3 weeks",
+            "start": "2025-12-01",
+            "end": "2026-09-15",
+            "ref": "MedicationStatement/med-41"
+          }
+        ],
+        "classes": [
+          "TAXANE",
+          "CHEMOTHERAPY",
+          "ANTI_HER2_ANTIBODY",
+          "ANTI_HER2"
+        ],
+        "setting": "METASTATIC",
+        "uncertain": false
+      }
+    ],
+    "metastaticLines": 1
+  },
+  "notes": 2
+}
