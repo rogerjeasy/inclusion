@@ -181,3 +181,18 @@ struct PatientControllerTests {
         #expect(isStale("2026-10-01T00:00:00Z", nowIso: "2026-11-15T00:00:00Z"))
     }
 }
+
+@MainActor
+struct SessionIsolationTests {
+    @Test func anImportThatFinishesAfterASessionChangeIsDropped() async {
+        let t = PatientControllerTests()
+        let c = await t.started(SessionUser(uid: "a", anonymous: false))
+        async let result = c.readReport("HER2 IHC 1+. ER negative (0%).", title: "x")
+        c.bindSession(SessionUser(uid: "b", anonymous: false))
+        _ = await result
+        for _ in 0..<50 where !c.ready { await t.settle() }
+        await t.settle()
+        #expect(c.state.facts.isEmpty)
+        #expect(PatientJSON.decode(await t.box.vaults["b"]?.get(PATIENT_KEY)).facts.isEmpty)
+    }
+}

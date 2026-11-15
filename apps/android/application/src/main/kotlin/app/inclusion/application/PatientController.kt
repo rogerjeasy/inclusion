@@ -134,11 +134,19 @@ class PatientController(private val services: PatientServices, private val scope
     private var vault: VaultPort? = null
     private var owner: String? = null
     private var screeningJob: Job? = null
-    private val writes = Channel<Pair<VaultPort, PatientState>>(Channel.CONFLATED)
+    private val writes = Channel<Triple<VaultPort, Int, PatientState>>(Channel.CONFLATED)
+
+    /**
+     * Bumped on every session change and wipe. Async work captures it and drops its result when the
+     * session changed meanwhile, so one user's data never lands in another's state or vault.
+     */
+    @Volatile private var generation = 0
     private var unsubscribeLedger: (() -> Unit)? = null
 
     init {
-        scope.launch { for ((v, s) in writes) if (v === vault) runCatching { v.set(PATIENT_KEY, PatientJson.encode(s)) } }
+        scope.launch {
+            for ((v, gen, s) in writes) if (v === vault && gen == generation) runCatching { v.set(PATIENT_KEY, PatientJson.encode(s)) }
+        }
         unsubscribeLedger = services.ledger.subscribe { scope.launch { _view.update { it.copy(ledger = services.ledger.list()) } } }
     }
 
@@ -151,6 +159,8 @@ class PatientController(private val services: PatientServices, private val scope
         val uid = user?.uid
         if (uid == owner) return
         owner = uid
+        generation++
+        val gen = generation
         screeningJob?.cancel()
         vault = null
         _view.value = PatientView(trials = _view.value.trials, programs = _view.value.programs, modelAvailability = _view.value.modelAvailability)
@@ -160,7 +170,7 @@ class PatientController(private val services: PatientServices, private val scope
             var loaded = PatientJson.decode(runCatching { v.get(PATIENT_KEY) }.getOrNull())
             if (shouldAutoWipe(loaded, services.clock.nowIso())) { v.wipe(); loaded = PatientState() }
             services.ledger.bind(v)
-            if (owner != uid) return@launch
+            if (owner != uid || gen != generation) return@launch
             vault = v
             commit(user.anonymous) { loaded.copy(lastUsedAt = services.clock.nowIso()) }
             _view.update { it.copy(ready = true, isDemo = user.anonymous, ledger = services.ledger.list()) }
@@ -184,7 +194,7 @@ class PatientController(private val services: PatientServices, private val scope
     private fun commit(isDemo: Boolean = _view.value.isDemo, f: (PatientState) -> PatientState) {
         _view.update { it.copy(state = f(it.state), isDemo = isDemo) }
         recompute()
-        vault?.let { writes.trySend(it to state) }
+        vault?.let { writes.trySend(Triple(it, generation, state)) }
     }
 
     private fun update(f: (PatientState) -> PatientState) = commit(f = f)
@@ -218,7 +228,7 @@ class PatientController(private val services: PatientServices, private val scope
         if (s.lastBundleVersion == version && s.lastGroups != null) return
         val changes = if (s.lastBundleVersion != null && s.lastBundleVersion != version) watchChanges(s.lastGroups, groups, version, services.clock.nowIso()) else emptyList()
         _view.update { it.copy(state = it.state.copy(lastGroups = groups, lastBundleVersion = version, changes = (changes + it.state.changes).take(50))) }
-        vault?.let { writes.trySend(it to state) }
+        vault?.let { writes.trySend(Triple(it, generation, state)) }
     }
 
     // ---------- records ----------
@@ -264,9 +274,11 @@ class PatientController(private val services: PatientServices, private val scope
 
     suspend fun importFhir(text: String, label: String, kind: SourceKind = SourceKind.FILE): Either<ImportSummary, ImportError> {
         if (_view.value.isDemo) return Either.Err(ImportError.DEMO_ONLY)
+        val gen = generation
         return try {
             val imp = mapFhir(parseFhirText(text), services.clock.today(), services.data.drugs)
             val extra = lensPass(imp.notes)
+            if (gen != generation) return Either.Err(ImportError.NOTHING_FOUND)
             val all = imp.candidates + extra
             if (all.isEmpty()) return Either.Err(ImportError.NOTHING_FOUND)
             addCandidates(all, kind, label)
@@ -280,8 +292,10 @@ class PatientController(private val services: PatientServices, private val scope
     suspend fun readReport(text: String, title: String): Either<ImportSummary, ImportError> {
         if (_view.value.isDemo) return Either.Err(ImportError.DEMO_ONLY)
         val doc = NoteDoc(text, DocumentKind.PATHOLOGY_REPORT, title, services.clock.today())
+        val gen = generation
         val rules = readNote(doc)
         val extra = lensPass(listOf(doc))
+        if (gen != generation) return Either.Err(ImportError.NOTHING_FOUND)
         val all = rules + extra
         if (all.isEmpty()) return Either.Err(ImportError.NOTHING_FOUND)
         addCandidates(all, SourceKind.NOTE, title)
@@ -292,8 +306,10 @@ class PatientController(private val services: PatientServices, private val scope
     suspend fun readPhoto(image: Any, title: String): Either<ImportSummary, ImportError> {
         if (_view.value.isDemo) return Either.Err(ImportError.DEMO_ONLY)
         if (services.device.availability() != ModelAvailability.AVAILABLE) return Either.Err(ImportError.NOTHING_FOUND)
+        val gen = generation
         return runCatching {
             val reply = services.device.readImage(photoPrompt(), image)
+            if (gen != generation) return Either.Err(ImportError.NOTHING_FOUND)
             val found = validateLens(reply, DocumentKind.REPORT_PHOTO, title).candidates
             if (found.isEmpty()) Either.Err(ImportError.NOTHING_FOUND) else {
                 addCandidates(found, SourceKind.PHOTO, title)
@@ -349,6 +365,7 @@ class PatientController(private val services: PatientServices, private val scope
         screeningJob?.cancel()
         _view.update { it.copy(screening = ScreeningRun(running = true)) }
         val bundleVersion = v.bundleVersion
+        val gen = generation
         screeningJob = scope.launch {
             try {
                 val input = screenInput()
@@ -366,8 +383,9 @@ class PatientController(private val services: PatientServices, private val scope
                     },
                     config = input.config,
                     onEvent = { e -> _view.update { it.copy(screening = it.screening.copy(event = e)) } },
-                    onCheckpoint = { verdicts -> update { it.copy(verdicts = verdicts) } },
+                    onCheckpoint = { verdicts -> if (gen == generation) update { it.copy(verdicts = verdicts) } },
                 )
+                if (gen != generation) return@launch
                 update {
                     it.copy(
                         verdicts = out.verdicts,
@@ -427,7 +445,9 @@ class PatientController(private val services: PatientServices, private val scope
 
     suspend fun shareBrief(): SharedBrief {
         val brief = buildBrief() ?: error("no-brief")
+        val gen = generation
         val ref = services.relay.share(brief, BRIEF_TTL_DAYS)
+        check(gen == generation) { "session changed" }
         val share = SharedBrief(ref.id, ref.key, services.clock.nowIso(), ref.expiresAt)
         update { it.copy(shares = (listOf(share) + it.shares).take(10)) }
         return share
@@ -435,10 +455,12 @@ class PatientController(private val services: PatientServices, private val scope
 
     suspend fun checkAnswers(): Int {
         val now = Instant.parse(services.clock.nowIso())
+        val gen = generation
         val found = state.shares.filter { runCatching { Instant.parse(it.expiresAt) > now }.getOrDefault(false) }.flatMap { share ->
             runCatching { services.relay.answers(share.id, share.key) }.getOrDefault(emptyList())
                 .mapNotNull(::parseReply).filter { it.answers.isNotEmpty() }.map { AnswerSet(share, it) }
         }
+        if (gen != generation) return 0
         _view.update { it.copy(answers = found) }
         return found.sumOf { it.reply.answers.size }
     }
@@ -461,6 +483,7 @@ class PatientController(private val services: PatientServices, private val scope
     /** Panic Wipe: the vault's key first, then its records; then a fresh vault for the same owner. */
     suspend fun wipe() {
         screeningJob?.cancel()
+        generation++ // queued writes for the old state are dropped before the wipe
         services.ledger.bind(null)
         vault?.wipe()
         vault = null

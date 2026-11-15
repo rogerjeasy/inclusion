@@ -70,6 +70,9 @@ public final class PatientController {
     private var owner: String?
     private var screeningTask: Task<Void, Never>?
     private var saving: Task<Void, Never>?
+    /// Bumped on every session change and wipe. Async work captures it and drops its result if the
+    /// session changed meanwhile, so one user's data can never land in another's state or vault.
+    private var generation = 0
 
     public init(services: PatientServices) { self.services = services }
 
@@ -82,6 +85,7 @@ public final class PatientController {
     public func bindSession(_ user: SessionUser?) {
         guard user?.uid != owner else { return }
         owner = user?.uid
+        generation += 1
         screeningTask?.cancel()
         vault = nil
         ready = false
@@ -89,11 +93,12 @@ public final class PatientController {
         recompute()
         guard let user else { Task { await services.ledger.bind(nil) }; return }
         let v = services.openVault(user.uid)
+        let gen = generation
         Task {
             var loaded = PatientJSON.decode(await v.get(PATIENT_KEY))
             if shouldAutoWipe(loaded, nowIso: services.clock.nowIso()) { await v.wipe(); loaded = PatientState() }
             await services.ledger.bind(v)
-            guard owner == user.uid else { return }
+            guard owner == user.uid, gen == generation else { return }
             vault = v
             isDemo = user.anonymous
             loaded.lastUsedAt = services.clock.nowIso()
@@ -133,7 +138,12 @@ public final class PatientController {
         guard let v = vault else { return }
         let snapshot = PatientJSON.encode(state)
         let previous = saving
-        saving = Task { await previous?.value; await v.set(PATIENT_KEY, snapshot) }
+        let gen = generation
+        saving = Task { [weak self] in
+            await previous?.value
+            guard await MainActor.run(body: { self?.generation == gen }) else { return }
+            await v.set(PATIENT_KEY, snapshot)
+        }
     }
 
     private var profile: LocationProfile? { state.travel.map { LocationProfile(lat: $0.lat, lon: $0.lon, radiusKm: Double($0.radiusKm)) } }
@@ -207,9 +217,11 @@ public final class PatientController {
 
     public func importFhir(_ text: String, label: String) async -> Result<ImportSummary, ImportError> {
         if isDemo { return .failure(.DEMO_ONLY) }
+        let gen = generation
         do {
             let imp = mapFhir(try parseFhirText(text), now: today, drugs: services.data.drugs)
             let extra = await lensPass(imp.notes)
+            guard gen == generation else { return .failure(.NOTHING_FOUND) }
             let all = imp.candidates + extra
             if all.isEmpty { return .failure(.NOTHING_FOUND) }
             add(all, .FILE, label)
@@ -222,8 +234,10 @@ public final class PatientController {
 
     public func readReport(_ text: String, title: String) async -> Result<ImportSummary, ImportError> {
         if isDemo { return .failure(.DEMO_ONLY) }
+        let gen = generation
         let doc = NoteDoc(text: text, document: .PATHOLOGY_REPORT, title: title, date: today)
         let all = readNote(doc) + (await lensPass([doc]))
+        guard gen == generation else { return .failure(.NOTHING_FOUND) }
         if all.isEmpty { return .failure(.NOTHING_FOUND) }
         add(all, .NOTE, title)
         return .success(ImportSummary(facts: Set(all.map(\.id)).count, notes: 1, fromModel: all.filter { $0.method == .DEVICE_MODEL }.count))
@@ -276,6 +290,7 @@ public final class PatientController {
         let input = screenInput()
         let version = bundleVersion
         let services = self.services
+        let gen = generation
         screeningTask = Task {
             defer { running = false }
             guard let out = try? await InclusionApplication.runScreening(
@@ -283,8 +298,9 @@ public final class PatientController {
                 mode: { [weak self] in await MainActor.run { self?.state.privacy ?? .DEVICE_ONLY } },
                 judge: services.judge, shortlistSize: input.shortlistSize,
                 onEvent: { [weak self] e in await MainActor.run { self?.event = e } },
-                onCheckpoint: { [weak self] v in await MainActor.run { self?.update { $0.verdicts = v } } }
+                onCheckpoint: { [weak self] v in await MainActor.run { if self?.generation == gen { self?.update { $0.verdicts = v } } } }
             ) else { return }
+            guard gen == generation, !Task.isCancelled else { return }
             let at = services.clock.nowIso()
             update {
                 $0.verdicts = out.verdicts
@@ -326,7 +342,9 @@ public final class PatientController {
 
     public func shareBrief() async throws -> SharedBrief {
         guard let brief = buildBriefJSON() else { throw ImportError.NOTHING_FOUND }
+        let gen = generation
         let ref = try await services.relay.share(brief, ttlDays: BRIEF_TTL_DAYS)
+        guard gen == generation else { throw CancellationError() }
         let share = SharedBrief(id: ref.id, key: ref.key, createdAt: services.clock.nowIso(), expiresAt: ref.expiresAt)
         update { $0.shares = Array(([share] + $0.shares).prefix(10)) }
         await refreshLedger()
@@ -337,11 +355,13 @@ public final class PatientController {
     public func checkAnswers() async -> Int {
         let now = iso(services.clock.nowIso()) ?? Date()
         var found: [AnswerSet] = []
+        let gen = generation
         for share in state.shares where (iso(share.expiresAt) ?? .distantPast) > now {
             for raw in (try? await services.relay.answers(id: share.id, key: share.key)) ?? [] {
                 if let r = parseReply(raw), !r.answers.isEmpty { found.append(AnswerSet(share: share, reply: r)) }
             }
         }
+        guard gen == generation else { return 0 }
         answers = found
         await refreshLedger()
         return found.reduce(0) { $0 + $1.reply.answers.count }
@@ -367,7 +387,8 @@ public final class PatientController {
     /// Panic Wipe: the vault's key first, then its records; then a fresh vault for the same owner.
     public func wipe() async {
         screeningTask?.cancel()
-        saving?.cancel()
+        generation += 1          // queued saves for the old state are dropped
+        await saving?.value      // and any save already running finishes before the wipe
         await services.ledger.bind(nil)
         await vault?.wipe()
         vault = nil

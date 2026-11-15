@@ -12,6 +12,7 @@ import app.inclusion.records.SamplePatient
 import app.inclusion.records.Samples
 import app.inclusion.records.ZipIndex
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -198,6 +199,17 @@ class PatientControllerTest {
         assertTrue(c.view.value.state.facts.isEmpty(), "another user starts empty")
         assertTrue(vaults.getValue("u2").map[PATIENT_KEY]?.jsonObject?.get("facts")?.jsonObject?.isEmpty() != false)
         assertEquals(2, PatientJson.decode(vaults.getValue("u1").map[PATIENT_KEY]).facts.size)
+    }
+
+    @Test
+    fun `an import that finishes after a session change is dropped`() = runTest(StandardTestDispatcher()) {
+        val c = controller(this)
+        c.start(); c.bindSession(SessionUser("a", anonymous = false)); advanceUntilIdle()
+        val pending = backgroundScope.async { c.readReport("HER2 IHC 1+. ER negative (0%).", "x") }
+        c.bindSession(SessionUser("b", anonymous = false))
+        advanceUntilIdle(); pending.await(); advanceUntilIdle()
+        assertTrue(c.view.value.state.facts.isEmpty())
+        assertTrue(PatientJson.decode(vaults["b"]?.map?.get(PATIENT_KEY)).facts.isEmpty())
     }
 
     @Test
