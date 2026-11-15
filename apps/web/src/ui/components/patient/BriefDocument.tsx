@@ -47,7 +47,11 @@ export function BriefDocument({ brief }: { brief: Brief }) {
             {brief.questions.map((q) => (
               <li key={q.fact}>
                 {t('brief.question', { fact: factLabel(t, q.fact) })}{' '}
-                <span className="muted">{t('brief.questionSettles', { count: n(q.settles) })}</span>
+                <span className="muted">
+                  {q.settles > 0
+                    ? t('brief.questionSettles', { count: n(q.settles) })
+                    : t('brief.questionOpenIn', { count: n(q.openIn ?? 0) })}
+                </span>
               </li>
             ))}
           </ol>

@@ -11,7 +11,7 @@ const linkOf = (s: SharedBrief) => `${location.origin}/b/${s.id}#${s.key}`;
 
 export function BriefPage() {
   const { t, language } = usePreferences();
-  const { insights, actions, state, answers, now } = usePatient();
+  const { actions, state, answers, now } = usePatient();
   const brief = useMemo(() => actions.buildBrief(), [actions]);
   const [busy, setBusy] = useState<'share' | 'answers' | null>(null);
   const [error, setError] = useState(false);
@@ -106,13 +106,15 @@ export function BriefPage() {
           {t('brief.questions')}
         </h2>
         <p className="muted">{t('brief.questionsLede')}</p>
-        {insights && insights.impacts.length > 0 ? (
+        {brief && brief.questions.length > 0 ? (
           <ol className="numbered">
-            {insights.impacts.map((i) => (
-              <li key={i.fact}>
-                {t('brief.question', { fact: factLabel(t, i.fact) })}{' '}
+            {brief.questions.map((q) => (
+              <li key={q.fact}>
+                {t('brief.question', { fact: factLabel(t, q.fact) })}{' '}
                 <span className="muted">
-                  {t('brief.questionSettles', { count: formatNumber(language, i.settles) })}
+                  {q.settles > 0
+                    ? t('brief.questionSettles', { count: formatNumber(language, q.settles) })
+                    : t('brief.questionOpenIn', { count: formatNumber(language, q.openIn ?? 0) })}
                 </span>
               </li>
             ))}

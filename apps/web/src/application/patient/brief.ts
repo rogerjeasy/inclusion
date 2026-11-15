@@ -42,7 +42,41 @@ export interface BriefTrial {
 
 export interface BriefQuestion {
   readonly fact: string;
+  /** Trials this fact would settle (One Fact Away), or 0 for a fact that is open in `openIn` trials. */
   readonly settles: number;
+  /** Trials that still need a conversation where this fact is unknown. */
+  readonly openIn?: number;
+}
+
+/**
+ * Questions for the care team (CARE-04): first the facts that would settle trials (One Fact Away),
+ * then other unknown facts that open criteria of Needs-a-conversation trials rely on, by how many
+ * trials they come up in. Only facts with a catalog entry the care team can answer.
+ */
+export function careTeamQuestions(
+  results: ScreeningResults,
+  impacts: readonly FactImpact[],
+  known: ReadonlySet<string>,
+  max = 10,
+): BriefQuestion[] {
+  const out: BriefQuestion[] = impacts.map((i) => ({ fact: i.fact, settles: i.settles }));
+  const seen = new Set(out.map((q) => q.fact));
+  const counts = new Map<string, number>();
+  for (const t of results.trials) {
+    if (t.group !== 'NEEDS_CONVERSATION') continue;
+    const facts = new Set(
+      t.criteria
+        .filter((c) => c.outcome === 'OPEN')
+        .flatMap((c) => [...c.unknownFacts, ...(c.source === 'SOFT' ? c.facts : [])]),
+    );
+    for (const f of facts)
+      if (!known.has(f) && !seen.has(f) && factDef(f)?.kind !== 'set')
+        counts.set(f, (counts.get(f) ?? 0) + 1);
+  }
+  const rest = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || (factDef(a[0])?.n ?? 0) - (factDef(b[0])?.n ?? 0))
+    .map(([fact, n]) => ({ fact, settles: 0, openIn: n }));
+  return [...out, ...rest].slice(0, max);
 }
 
 export interface Brief {
@@ -118,7 +152,15 @@ export function buildBrief(input: BriefInput): Brief {
     createdAt: input.createdAt,
     facts,
     trials,
-    questions: input.impacts.slice(0, 8).map((i) => ({ fact: i.fact, settles: i.settles })),
+    questions: careTeamQuestions(
+      input.results,
+      input.impacts,
+      new Set(
+        Object.values(input.facts)
+          .filter((f) => f.status === 'CONFIRMED')
+          .map((f) => f.id),
+      ),
+    ),
     calendar: input.calendar.slice(0, 10).map((c) => ({ nctId: c.nctId, date: c.date })),
     doorChecks: input.doorChecks.slice(0, 3),
     bundleVersion: input.bundleVersion,

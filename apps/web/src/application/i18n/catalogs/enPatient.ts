@@ -412,6 +412,7 @@ export const enPatient = {
     questionsLede: 'Ordered by how many trials each answer would settle.',
     question: 'What is my {fact}?',
     questionSettles: 'This would settle {count} trials.',
+    questionOpenIn: 'This is still open in {count} trials.',
     noQuestions: 'No open questions right now.',
     printQuestions: 'Print the questions',
     printBrief: 'Print the brief',
