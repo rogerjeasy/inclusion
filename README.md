@@ -25,9 +25,31 @@ cloud call is listed in the Privacy Ledger with the exact de-identified summary 
 | Care team  | Printable Oncologist Brief and questions, encrypted share link (key only in the `#fragment`), clinician viewer with encrypted answers the patient approves one by one, Contact Kit with selective disclosure                                       |
 | Privacy    | Encrypted IndexedDB vault per user or demo (non-extractable AES-GCM key), append-only Privacy Ledger, Privacy Dial, model readiness and download, capability badge, Panic Wipe and auto-expire, Remote Config kill switch                          |
 
+All five languages (English, French, Spanish, German, Italian) are complete. The web catalogs are the
+single source: the Android string resources and the iOS string catalog are generated from them and
+checked by `apps/web/src/application/i18n/nativeCatalogs.test.ts`.
+
+## Android and iOS
+
+Both apps implement the patient workspace natively (Compose / SwiftUI) on the same engine, checked
+against the shared conformance vectors: demo and sign-in, sample patients, FHIR file import, pasted
+reports (Pathology Lens), facts with sources and an editor, travel, treatment timeline, screening
+(rules first, then the on-device model; cloud backup only with consent), results with evidence, One
+Fact Away, calendar and near misses, trial page with Contact Kit, Door Check, the brief (print and an
+encrypted share link the web viewer opens), and Privacy (dial, ledger, wipe). Records parsing is
+ported and checked against `packages/conformance/records`, generated from the web code by
+`apps/web/src/records/nativeFixtures.test.ts`.
+
+| Platform | On-device model                                                                    | Cloud backup (opt-in)                      | Not yet                                                         |
+| -------- | ---------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`) | Firebase AI Logic                          | Health Connect, patient-portal connect                          |
+| iOS      | Apple Foundation Models (`SystemLanguageModel`)                                    | `FirebaseAI.geminiLanguageModel` (iOS 27+) | HealthKit, Report Snap (text-only on iOS), Google/Apple sign-in |
+
 Operator scripts (run the deployed code paths once, with operator credentials):
-`eval/scripts/compile-batch.ts` (compile queued trials), `functions/scripts/revalidate.ts`
-(re-run the gates), `functions/scripts/build-bundle.ts` (publish a bundle).
+`eval/scripts/compile-batch.ts` (compile queued trials), `eval/scripts/requeue-review.ts` (re-queue
+gate-held trials for the newest compiler), `eval/scripts/pipeline-status.ts` (queue and gate report),
+`functions/scripts/revalidate.ts` (re-run the gates), `functions/scripts/build-bundle.ts` (publish a
+bundle).
 
 ## Layout
 
@@ -60,11 +82,11 @@ pnpm schema:generate                         # regenerate types from packages/sc
 pnpm emulators                               # Firestore, Functions, Hosting, Auth
 
 # Android (needs sdk.dir in apps/android/local.properties)
-cd apps/android && ./gradlew :domain:test :app:assembleDebug
+cd apps/android && ./gradlew :domain:test :records:testDebugUnitTest :application:testDebugUnitTest :infra:testDebugUnitTest :app:assembleDebug
 
 # iOS
 cd apps/ios && xcodegen generate && open Inclusion.xcodeproj
-(cd InclusionDomain && swift test)
+for p in InclusionDomain InclusionRecords InclusionApplication InclusionInfra; do (cd $p && swift test); done
 ```
 
 Firebase config files (`google-services.json`, `GoogleService-Info.plist`, `.env*`) are git-ignored.
