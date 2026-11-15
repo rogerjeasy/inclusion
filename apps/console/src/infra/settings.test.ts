@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { releaseDelayMs, PARK_MS } from './queue';
 import { modelErrorCode } from './model';
+import { DEFAULT_COMPILER_VERSION } from '@inclusion/trials';
 import { settingsFrom } from './settings';
 
 describe('settingsFrom', () => {
@@ -17,7 +18,7 @@ describe('settingsFrom', () => {
   it('falls back to safe defaults for missing or nonsense values', () => {
     expect(settingsFrom({ model: ' ', version: 'nope', rpm: 0 })).toEqual({
       model: 'gemini-4-argon',
-      version: '2026.11.1',
+      version: DEFAULT_COMPILER_VERSION,
       rpm: 10,
       concurrency: 5,
     });
