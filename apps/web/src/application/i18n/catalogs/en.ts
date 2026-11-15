@@ -138,7 +138,7 @@ export const en = {
       briefDoctor: 'Your oncologist',
       briefDevice: 'Your phone',
       watchNote: 'A door just opened',
-      calendarTitle: 'Eligibility calendar',
+      calendarTitle: 'Coming-up calendar',
       calendarBody: 'Some trials ask you to wait. Inclusion tells you the date.',
       briefTitle: 'Round-trip brief',
       briefBody: 'Your oncologist answers the unknowns. Your phone checks again.',

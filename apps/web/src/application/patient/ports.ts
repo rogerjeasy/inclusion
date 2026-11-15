@@ -28,6 +28,7 @@ export type LedgerPurpose =
   | 'BRIEF_DELETE'
   | 'RECORDS_PORTAL'
   | 'PROBLEM_REPORT'
+  | 'REMOTE_CONFIG'
   | 'SIGN_IN'
   | 'APP_CHECK';
 

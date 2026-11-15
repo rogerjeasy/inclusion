@@ -130,11 +130,15 @@ export interface AiLogicModels {
 export function createAiLogicModels(
   app: FirebaseApp,
   ledger: LedgerPort,
-  options: { judgeCloudModel?: string; cloudBackupEnabled?: () => boolean } = {},
+  options: {
+    judgeCloudModel?: () => string;
+    judgeTimeoutMs?: () => number;
+    cloudBackupEnabled?: () => boolean;
+  } = {},
 ): AiLogicModels {
   let ai: AI | undefined;
   const getAi = () => (ai ??= getAI(app, { backend: new GoogleAIBackend() }));
-  const cloudModel = options.judgeCloudModel ?? DEFAULT_JUDGE_CLOUD_MODEL;
+  const cloudModel = () => options.judgeCloudModel?.() ?? DEFAULT_JUDGE_CLOUD_MODEL;
 
   const onDevice = (): Promise<void> =>
     ledger.append({
@@ -169,16 +173,17 @@ export function createAiLogicModels(
     return m;
   };
 
-  const judges = new Map<PrivacyMode, GenerativeModel>();
+  const judges = new Map<string, GenerativeModel>();
   const judgeModel = (mode: PrivacyMode): GenerativeModel => {
-    let m = judges.get(mode);
+    const key = `${mode}:${cloudModel()}`;
+    let m = judges.get(key);
     if (!m) {
       m = getGenerativeModel(getAi(), {
         mode:
           mode === 'CLOUD_BACKUP' ? InferenceMode.PREFER_ON_DEVICE : InferenceMode.ONLY_ON_DEVICE,
         onDeviceParams: { promptOptions: { responseConstraint: JUDGE_RESPONSE_SCHEMA } },
         inCloudParams: {
-          model: cloudModel,
+          model: cloudModel(),
           generationConfig: {
             responseMimeType: 'application/json',
             responseJsonSchema: JUDGE_RESPONSE_SCHEMA as unknown as Record<string, unknown>,
@@ -186,7 +191,7 @@ export function createAiLogicModels(
           },
         },
       });
-      judges.set(mode, m);
+      judges.set(key, m);
     }
     return m;
   };
@@ -207,7 +212,7 @@ export function createAiLogicModels(
       try {
         const res = await withTimeout(
           judgeModel(mode).generateContent(prompt),
-          expectCloud ? JUDGE_CLOUD_TIMEOUT_MS : DEVICE_TIMEOUT_MS,
+          expectCloud ? (options.judgeTimeoutMs?.() ?? JUDGE_CLOUD_TIMEOUT_MS) : DEVICE_TIMEOUT_MS,
         );
         const source = sourceOf(res.response.inferenceSource);
         const text = res.response.text();

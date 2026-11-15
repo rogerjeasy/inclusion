@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createFirestoreRelay } from './infra/brief';
 import { createFirestoreTrials } from './infra/bundle';
+import { createRemoteConfig } from './infra/config';
 import { createFirebaseAuth, initFirebase } from './infra/firebase';
 import { loadZipLookup } from './infra/geo';
 import { createLedger } from './infra/ledger';
@@ -19,7 +20,13 @@ import { App } from './ui/App';
 const { app } = initFirebase();
 // The privacy ledger is created first, so every adapter below records its requests in it.
 const ledger = createLedger();
-const models = createAiLogicModels(app, ledger);
+const config = createRemoteConfig(app, ledger);
+void config.refresh();
+const models = createAiLogicModels(app, ledger, {
+  judgeCloudModel: config.judgeCloudModel,
+  judgeTimeoutMs: config.judgeTimeoutMs,
+  cloudBackupEnabled: config.cloudBackupEnabled,
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
