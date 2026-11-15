@@ -161,7 +161,13 @@ const worker = async () => {
     if (quotaStreak >= 5) return; // credits or quota exhausted: stop instead of spinning
     const item = await queue.lease();
     if (!item) return;
-    const o = await compileOne(item, deps, settings);
+    let o: Awaited<ReturnType<typeof compileOne>>;
+    try {
+      o = await compileOne(item, deps, settings);
+    } catch {
+      // Transient Firestore or network failure: the lease expires and the item is retried later.
+      o = { kind: 'FAILED', nctId: item.nctId, code: 'NETWORK' };
+    }
     counts[o.kind]++;
     quotaStreak = o.kind === 'FAILED' && o.code === 'QUOTA' ? quotaStreak + 1 : 0;
     console.log(

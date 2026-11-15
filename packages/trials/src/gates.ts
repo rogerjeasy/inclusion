@@ -146,16 +146,69 @@ function syllables(word: string): number {
   return Math.max(1, groups?.length ?? 1);
 }
 
-/** Flesch–Kincaid grade level; a heuristic, good enough to catch clinician-grade summaries. */
-export function readingGrade(text: string): number {
-  const words = text.match(/[A-Za-z][A-Za-z'-]*/g) ?? [];
+/**
+ * Words a plain summary can't avoid: the drug and condition names. They are scored as one
+ * syllable, so "pembrolizumab" or "adenocarcinoma" don't make a short, plain sentence look like
+ * clinician prose. Drug-name stems (INN suffixes) are recognized even when the registry spells the
+ * drug differently, and a term in parentheses (an explanation of a plain word) is not scored.
+ */
+const DRUG_STEM =
+  /(?:mab|nib|lib|ciclib|parib|platin|taxel|rubicin|mustine|tecan|mide|stat|stin|trozole|strant|fene|sertib|lisib|gene|cel|leucel)$/i;
+const UNAVOIDABLE = new Set([
+  'chemotherapy',
+  'immunotherapy',
+  'radiotherapy',
+  'radiation',
+  'biopsy',
+  'placebo',
+  'carcinoma',
+  'adenocarcinoma',
+  'metastatic',
+  'hormone',
+  'antibody',
+  'conjugate',
+  'mutation',
+  'receptor',
+]);
+
+function exemptWords(names: readonly string[]): Set<string> {
+  const out = new Set<string>(UNAVOIDABLE);
+  for (const n of names) for (const w of n.toLowerCase().match(/[a-z][a-z'-]*/g) ?? []) out.add(w);
+  return out;
+}
+
+/**
+ * Flesch–Kincaid grade level; a heuristic, good enough to catch clinician-grade summaries.
+ * `exempt` words (drug and condition names) count as one syllable.
+ */
+export function readingGrade(text: string, exempt: ReadonlySet<string> = new Set()): number {
+  const scored = text.replace(/\([^)]*\)/g, ' ');
+  const words = scored.match(/[A-Za-z][A-Za-z'-]*/g) ?? [];
   if (words.length === 0) return 0;
-  const sentences = Math.max(1, (text.match(/[.!?]+(\s|$)/g) ?? []).length);
-  const syl = words.reduce((n, w) => n + syllables(w), 0);
+  const sentences = Math.max(1, (scored.match(/[.!?]+(\s|$)/g) ?? []).length);
+  const syl = words.reduce((n, w) => {
+    const lw = w.toLowerCase();
+    return n + (exempt.has(lw) || DRUG_STEM.test(lw) ? 1 : syllables(w));
+  }, 0);
   return 0.39 * (words.length / sentences) + 11.8 * (syl / words.length) - 15.59;
 }
 
-export function sanity(program: CriteriaProgram1): GateFailure[] {
+/** The names a summary may use without penalty, from the trial's own registry record. */
+export function summaryVocabulary(
+  study: Pick<RegistryStudy, 'interventions' | 'conditions' | 'keywords' | 'arms'>,
+): Set<string> {
+  return exemptWords([
+    ...study.interventions.map((i) => i.name),
+    ...study.arms.flatMap((a) => a.interventions),
+    ...study.conditions,
+    ...study.keywords,
+  ]);
+}
+
+export function sanity(
+  program: CriteriaProgram1,
+  vocabulary: ReadonlySet<string> = new Set(),
+): GateFailure[] {
   const out: GateFailure[] = [];
   const inclusion = [...program.hard, ...program.soft].some((c) => c.kind === 'INCLUSION');
   if (!inclusion) out.push({ gate: 'G5', code: 'NO_INCLUSION_CRITERIA' });
@@ -164,7 +217,7 @@ export function sanity(program: CriteriaProgram1): GateFailure[] {
   for (const s of program.soft) {
     if (BANNED.test(s.plainQuestion)) out.push({ gate: 'G5', code: 'BANNED_WORD', detail: s.id });
   }
-  if (readingGrade(program.plainSummary) > MAX_READING_GRADE) {
+  if (readingGrade(program.plainSummary, vocabulary) > MAX_READING_GRADE) {
     out.push({ gate: 'G5', code: 'READING_GRADE' });
   }
   return out;
@@ -212,7 +265,7 @@ export function runGates({ program, issues, study }: GateInput): GateResult {
 
   if (schema.ok) {
     failures.push(...crossCheck(cleaned, study));
-    failures.push(...sanity(cleaned));
+    failures.push(...sanity(cleaned, summaryVocabulary(study)));
   }
   return { pass: failures.length === 0, failures, program: cleaned };
 }

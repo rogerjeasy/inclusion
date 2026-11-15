@@ -7,6 +7,7 @@ import {
   inReviewSample,
   publishable,
   readingGrade,
+  summaryVocabulary,
   registryAgeYears,
   runGates,
 } from '../src/gates.ts';
@@ -284,6 +285,22 @@ describe('helpers', () => {
       readingGrade('This study tests a new drug. It is for adults with breast cancer.'),
     ).toBeLessThan(6);
     expect(readingGrade('')).toBe(0);
+  });
+
+  it('does not let unavoidable drug and condition names fail a plain summary', () => {
+    const summary =
+      'This phase 2 study tests an oral drug called osimertinib for adults with advanced non-small cell lung cancer that has an EGFR exon 20 insertion mutation. Phase 2 means researchers are studying how well the drug shrinks tumors and what side effects it causes in a medium-sized group of people.';
+    const vocab = summaryVocabulary({
+      interventions: [{ name: 'Osimertinib' }],
+      arms: [],
+      conditions: ['Non-small Cell Lung Cancer', 'EGFR Exon 20 Insertion'],
+      keywords: [],
+    });
+    expect(readingGrade(summary, vocab)).toBeLessThanOrEqual(10);
+    // Clinician prose still fails, names or not.
+    const clinical =
+      'Participants with histologically confirmed unresectable locally advanced or metastatic adenocarcinoma demonstrating epidermal growth factor receptor exon twenty insertion alterations will receive continuous administration.';
+    expect(readingGrade(clinical, vocab)).toBeGreaterThan(10);
   });
 
   it('samples deterministically at roughly the requested rate', async () => {
