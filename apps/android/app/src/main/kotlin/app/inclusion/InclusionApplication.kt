@@ -1,0 +1,91 @@
+// Composition root: wires domain, records, application and infra (the only place that knows every
+// layer). Screens get the PatientController and the AuthPort, never an SDK.
+package app.inclusion
+
+import android.app.Application
+import android.app.LocaleManager
+import android.content.Context
+import android.os.Build
+import android.os.LocaleList
+import app.inclusion.application.AuthPort
+import app.inclusion.application.Clock
+import app.inclusion.application.PatientController
+import app.inclusion.application.PatientServices
+import app.inclusion.application.RecordsData
+import app.inclusion.infra.createInfra
+import app.inclusion.records.DrugTable
+import app.inclusion.records.SamplePatient
+import app.inclusion.records.Samples
+import app.inclusion.records.ZipIndex
+import app.inclusion.ui.ThemeChoice
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.Instant
+import java.time.LocalDate
+
+class InclusionApplication : Application() {
+    lateinit var auth: AuthPort
+    lateinit var patient: PatientController
+    lateinit var preferences: Preferences
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    override fun onCreate() {
+        super.onCreate()
+        preferences = Preferences(this)
+        val infra = createInfra(this, BuildConfig.PUBLIC_APP_URL, AppCheckSetup::install)
+        auth = infra.auth
+        patient = PatientController(
+            PatientServices(
+                openVault = infra.openVault,
+                ledger = infra.ledger,
+                trials = infra.trials,
+                judge = infra.judge,
+                device = infra.device,
+                relay = infra.relay,
+                reports = infra.reports,
+                config = infra.config,
+                data = AssetRecords(this),
+                clock = object : Clock {
+                    override fun nowIso() = Instant.now().toString()
+                    override fun today() = LocalDate.now().toString()
+                },
+            ),
+            scope,
+        )
+        patient.start()
+        auth.observe { user -> patient.bindSession(user) }
+        auth.setLanguage(resources.configuration.locales[0].language)
+    }
+}
+
+/** Shared records data, read from the assets that come from packages/conformance/records. */
+class AssetRecords(private val context: Context) : RecordsData {
+    private fun asset(path: String) = context.assets.open(path).use { String(it.readBytes()) }
+    override val drugs: DrugTable by lazy { DrugTable.parse(asset("drugs.json")) }
+    override val zip: ZipIndex by lazy { ZipIndex(asset("zip-centroids.txt")) }
+    override fun sample(id: String): SamplePatient? = runCatching { Samples.parse(asset(Samples.asset(id))) }.getOrNull()
+}
+
+/** Theme and language: preferences, not health data; they stay on the device (AGENTS.md §5.7). */
+class Preferences(private val context: Context) {
+    private val prefs = context.getSharedPreferences("inclusion_preferences", Context.MODE_PRIVATE)
+    val theme = MutableStateFlow(runCatching { ThemeChoice.valueOf(prefs.getString("theme", null) ?: "SYSTEM") }.getOrDefault(ThemeChoice.SYSTEM))
+
+    fun setTheme(t: ThemeChoice) {
+        prefs.edit().putString("theme", t.name).apply()
+        theme.value = t
+    }
+
+    /** The chosen app language, or null for the device language. Android 13+ per-app languages. */
+    var language: String?
+        get() = if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).applicationLocales.takeIf { !it.isEmpty }?.get(0)?.language else null
+        set(value) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                context.getSystemService(LocaleManager::class.java).applicationLocales = if (value == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(value)
+            }
+        }
+
+    val canChooseLanguage get() = Build.VERSION.SDK_INT >= 33
+}

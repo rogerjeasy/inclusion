@@ -232,6 +232,25 @@ resource "google_firebase_app_check_debug_token" "web_dev" {
   depends_on   = [google_project_service.apis]
 }
 
+# The same local-development token for the native debug builds (Android reads it from the
+# git-ignored apps/web/.env.local at build time, debug builds only; release builds attest with Play
+# Integrity / App Attest and never contain it).
+resource "google_firebase_app_check_debug_token" "android_dev" {
+  provider     = google-beta
+  app_id       = google_firebase_android_app.android.app_id
+  display_name = "local-dev"
+  token        = local.appcheck_debug_token
+  depends_on   = [google_project_service.apis]
+}
+
+resource "google_firebase_app_check_debug_token" "ios_dev" {
+  provider     = google-beta
+  app_id       = google_firebase_apple_app.ios.app_id
+  display_name = "local-dev"
+  token        = local.appcheck_debug_token
+  depends_on   = [google_project_service.apis]
+}
+
 # ---- Terraform remote state bucket (versioned, private) ----
 resource "google_storage_bucket" "tfstate" {
   name                        = "${var.project_id}-tfstate"

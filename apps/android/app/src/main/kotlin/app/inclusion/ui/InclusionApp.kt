@@ -1,0 +1,138 @@
+// App shell: guests see the welcome and sign-in screens (GuestOnly); a signed-in person or a demo
+// sees the workspace (RequireSession). The security rules remain the boundary (AGENTS.md §2.6).
+package app.inclusion.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.DoorFront
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import app.inclusion.InclusionApplication
+import app.inclusion.R
+import app.inclusion.application.SessionUser
+
+object Routes {
+    const val WELCOME = "welcome"
+    const val SIGN_IN = "signin"
+    const val CREATE = "create"
+    const val PHONE = "phone"
+    const val HOME = "home"
+    const val RECORDS = "records"
+    const val FACTS = "facts"
+    const val TIMELINE = "timeline"
+    const val RESULTS = "results"
+    const val TRIAL = "trial/{id}"
+    const val DOOR = "door"
+    const val BRIEF = "brief"
+    const val PRIVACY = "privacy"
+    const val SETTINGS = "settings"
+    fun trial(id: String) = "trial/$id"
+}
+
+private data class Tab(val route: String, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+
+private val TABS = listOf(
+    Tab(Routes.HOME, R.string.appNav_home, Icons.Filled.Home),
+    Tab(Routes.FACTS, R.string.appNav_facts, Icons.Filled.Checklist),
+    Tab(Routes.RESULTS, R.string.appNav_results, Icons.Filled.Search),
+    Tab(Routes.DOOR, R.string.appNav_doorCheck, Icons.Filled.DoorFront),
+    Tab(Routes.PRIVACY, R.string.appNav_privacy, Icons.Filled.Lock),
+)
+
+@Composable
+fun InclusionApp(app: InclusionApplication) {
+    var user by remember { mutableStateOf(app.auth.current) }
+    DisposableEffect(Unit) { onDispose(app.auth.observe { user = it }) }
+    val nav = rememberNavController()
+    if (user == null) GuestApp(app, nav) else Workspace(app, nav, user!!)
+}
+
+@Composable
+private fun GuestApp(app: InclusionApplication, nav: NavHostController) {
+    Scaffold { pad ->
+        NavHost(nav, startDestination = Routes.WELCOME, modifier = Modifier.padding(pad)) {
+            composable(Routes.WELCOME) { WelcomeScreen(app, nav) }
+            composable(Routes.SIGN_IN) { EmailAuthScreen(app, nav, create = false) }
+            composable(Routes.CREATE) { EmailAuthScreen(app, nav, create = true) }
+            composable(Routes.PHONE) { PhoneScreen(app, nav) }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Workspace(app: InclusionApplication, nav: NavHostController, user: SessionUser) {
+    val view by app.patient.view.collectAsState()
+    val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route ?: Routes.HOME
+    val isTab = TABS.any { it.route == route }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(t(R.string.app_name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = {
+                    if (!isTab) IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t(R.string.common_back)) }
+                },
+                actions = {
+                    IconButton(onClick = { nav.navigate(Routes.SETTINGS) }) { Icon(Icons.Filled.Settings, t(R.string.preferences_label)) }
+                },
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                for (tab in TABS) {
+                    NavigationBarItem(
+                        selected = route == tab.route,
+                        onClick = { nav.navigate(tab.route) { popUpTo(Routes.HOME); launchSingleTop = true } },
+                        icon = { Icon(tab.icon, null) },
+                        label = { Text(t(tab.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    )
+                }
+            }
+        },
+    ) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize()) {
+            if (!view.ready) { Screen { item { Muted(t(R.string.app_loading)) } }; return@Column }
+            NavHost(nav, startDestination = Routes.HOME) {
+                composable(Routes.HOME) { HomeScreen(app, nav, view) }
+                composable(Routes.RECORDS) { RecordsScreen(app, nav, view) }
+                composable(Routes.FACTS) { FactsScreen(app, nav, view) }
+                composable(Routes.TIMELINE) { TimelineScreen(app, view) }
+                composable(Routes.RESULTS) { ResultsScreen(app, nav, view) }
+                composable(Routes.TRIAL) { e -> TrialScreen(app, nav, view, e.arguments?.getString("id") ?: "") }
+                composable(Routes.DOOR) { DoorCheckScreen(app, view) }
+                composable(Routes.BRIEF) { BriefScreen(app, view) }
+                composable(Routes.PRIVACY) { PrivacyScreen(app, view) }
+                composable(Routes.SETTINGS) { SettingsScreen(app, user) }
+            }
+        }
+    }
+}

@@ -17,6 +17,9 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.0.1"
+        // The patient web app's origin: public trial manifest and bundles, and the clinician viewer
+        // that opens shared briefs (/b/{id}#{key}).
+        buildConfigField("String", "PUBLIC_APP_URL", "\"https://inclusion-2fd28-app.web.app\"")
     }
     signingConfigs {
         if (uploadStoreFile != null) {
@@ -29,11 +32,21 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Local development only: the App Check debug token registered by Terraform
+            // (google_firebase_app_check_debug_token.android_dev), read from the git-ignored web env file.
+            val env = rootProject.file("../web/.env.local").takeIf { it.exists() }?.readLines().orEmpty()
+            val token = env.firstOrNull { it.startsWith("VITE_APPCHECK_DEBUG_TOKEN=") }?.substringAfter("=")?.trim().orEmpty()
+            buildConfigField("String", "APPCHECK_DEBUG_TOKEN", "\"$token\"")
+        }
         release {
             if (uploadStoreFile != null) signingConfig = signingConfigs.getByName("upload")
         }
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -49,7 +62,12 @@ if (file("google-services.json").exists()) {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":records"))
+    implementation(project(":application"))
     implementation(project(":infra"))
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
+    implementation(libs.compose.material.icons)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
