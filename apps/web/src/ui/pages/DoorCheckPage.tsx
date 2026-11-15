@@ -41,7 +41,8 @@ function Items({ items }: { items: readonly DoorCheckItem[] }) {
 
 export function DoorCheckPage() {
   const { t, language } = usePreferences();
-  const { actions, insights } = usePatient();
+  const { actions, insights, programs, counts } = usePatient();
+  const loadingTrials = programs.length === 0 && counts.confirmed > 0;
   const listId = useId();
   const [drug, setDrug] = useState('');
   const [cls, setCls] = useState('');
@@ -56,7 +57,7 @@ export function DoorCheckPage() {
     e.preventDefault();
     setAdded(false);
     setError(null);
-    if (!insights) return setError(t('door.needResults'));
+    if (!insights) return setError(t(loadingTrials ? 'trials.loading' : 'door.needResults'));
     const r = drug.trim()
       ? actions.doorCheck({ kind: 'drug', text: drug }, newLine)
       : cls
@@ -121,7 +122,11 @@ export function DoorCheckPage() {
           <span>{t('door.newLine')}</span>
         </label>
         <div>
-          <Button type="submit" disabled={!drug.trim() && !cls}>
+          <Button
+            type="submit"
+            disabled={(!drug.trim() && !cls) || loadingTrials}
+            busy={loadingTrials}
+          >
             <Icon name="door" />
             {t('door.check')}
           </Button>
