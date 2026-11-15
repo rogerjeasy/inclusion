@@ -6,6 +6,7 @@ import { fakePreferences } from '../../test/fakePreferences';
 import { fakeShowcase } from '../../test/fakeShowcase';
 import { READY, fakeTrials } from '../../test/fakeTrials';
 import { fakeUpdates } from '../../test/fakeUpdates';
+import { fakePatient } from '../../test/fakePatient';
 import { AppRoutes } from '../App';
 
 function dashboard(result: TrialsSync) {
@@ -19,6 +20,7 @@ function dashboard(result: TrialsSync) {
           preferences: fakePreferences().port,
           showcase: fakeShowcase().port,
           trials: trials.port,
+          patient: fakePatient().port,
         }}
       />
     </MemoryRouter>,

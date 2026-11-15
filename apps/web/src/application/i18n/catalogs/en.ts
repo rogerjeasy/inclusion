@@ -2,7 +2,12 @@
 // Other languages translate these keys; any key they leave out falls back to this text.
 // Placeholders in {braces} are filled in at runtime and must be kept in every translation.
 
+import { enFacts } from './enFacts';
+import { enPatient } from './enPatient';
+
 export const en = {
+  ...enFacts,
+  ...enPatient,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',

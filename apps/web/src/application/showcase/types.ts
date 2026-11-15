@@ -25,17 +25,17 @@ export interface SampleTrial {
   opensOn?: string;
 }
 
-export type CriterionResult = 'met' | 'unknown';
+export type ShowcaseCriterion = 'met' | 'unknown';
 
 export interface SampleCriterion {
   id: string;
   text: string;
-  result: CriterionResult;
+  result: ShowcaseCriterion;
 }
 
 export type LedgerKind = 'bundle' | 'screening' | 'brief';
 
-export interface LedgerEntry {
+export interface ShowcaseLedgerEntry {
   id: string;
   kind: LedgerKind;
   /** Bytes that left the device. */
@@ -56,7 +56,7 @@ export interface Showcase {
   stats: readonly Stat[];
   trials: readonly SampleTrial[];
   screening: { trialTitle: string; criteria: readonly SampleCriterion[] };
-  ledger: readonly LedgerEntry[];
+  ledger: readonly ShowcaseLedgerEntry[];
 }
 
 /** Where home-page content comes from. Implemented in src/infra (sample data now, API later). */

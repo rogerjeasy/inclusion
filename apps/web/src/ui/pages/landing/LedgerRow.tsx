@@ -1,4 +1,4 @@
-import { usePreferences, type LedgerEntry, type LedgerKind } from '../../../application';
+import { usePreferences, type ShowcaseLedgerEntry, type LedgerKind } from '../../../application';
 import { Icon, type IconName } from '../../components';
 import { formatBytes, formatDate } from '../../lib/format';
 
@@ -9,7 +9,7 @@ const KIND: Record<LedgerKind, IconName> = {
 };
 
 /** One line of the privacy ledger: what happened, when, and how many bytes moved each way. */
-export function LedgerRow({ entry }: { entry: LedgerEntry }) {
+export function LedgerRow({ entry }: { entry: ShowcaseLedgerEntry }) {
   const { t, language } = usePreferences();
   return (
     <li className="ledger-row">

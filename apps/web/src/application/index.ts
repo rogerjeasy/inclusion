@@ -5,3 +5,18 @@ export * from './i18n';
 export * from './preferences';
 export * from './showcase';
 export * from './trials';
+export * from './patient';
+// The UI reads domain types and the fact catalog through the application layer (AGENTS.md §4.1).
+export * from '../domain';
+export type {
+  Candidate,
+  FactStore,
+  ForgedFact,
+  FactSource,
+  DocumentKind,
+  FactMethod,
+} from '../records/facts';
+export type { Timeline, Regimen, Setting } from '../records/lines';
+export { mergeWithNext, splitCourse, setSetting, countLines } from '../records/lines';
+export { searchDrugs, findDrug, type DrugEntry } from '../records/drugs';
+export { SAMPLE_PATIENTS, type SampleId } from '../records/samples';

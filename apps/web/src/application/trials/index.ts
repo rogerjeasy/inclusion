@@ -10,4 +10,4 @@ export {
   planSync,
   type SyncPlan,
 } from './sync';
-export { TrialsProvider, useTrials, type TrialsState } from './TrialsProvider';
+export { TrialsProvider, useTrials, useTrialPrograms, type TrialsState } from './TrialsProvider';

@@ -1,106 +1,235 @@
-import { useNavigate } from 'react-router-dom';
-import { useAuthActions, useSession, useT, type MessageKey } from '../../application';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  Alert,
-  AppShell,
-  Button,
-  ButtonLink,
-  DemoButton,
-  HowItWorks,
-  Icon,
-  ThresholdScene,
-  TrialListStatus,
-} from '../components';
-import { useAsyncAction } from '../hooks/useAsyncAction';
-import { PATHS } from '../routing/paths';
+  SAMPLE_PATIENTS,
+  usePatient,
+  usePreferences,
+  useSession,
+  type MessageKey,
+  type SampleId,
+} from '../../application';
+import { Alert, Button, ButtonLink, Icon, TrialListStatus } from '../components';
+import { CalendarList, ImpactList } from '../components/patient/insights';
+import { PageHeader } from '../components/patient/bits';
+import { PatientShell } from '../components/patient/PatientShell';
+import { formatNumber } from '../lib/format';
+import { PATHS, trialPath } from '../routing/paths';
 
-const PRIVACY: readonly MessageKey[] = [
-  'dashboard.privacyRecords',
-  'dashboard.privacyChecks',
-  'dashboard.privacyShare',
-];
+const SAMPLE_COPY: Record<SampleId, { title: MessageKey; body: MessageKey }> = {
+  rosa: { title: 'home.sampleRosa', body: 'home.sampleRosaBody' },
+  daniel: { title: 'home.sampleDaniel', body: 'home.sampleDanielBody' },
+  mei: { title: 'home.sampleMei', body: 'home.sampleMeiBody' },
+};
+
+export function SamplePicker() {
+  const { t } = usePreferences();
+  const { actions, state } = usePatient();
+  const [loading, setLoading] = useState<SampleId | null>(null);
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const hasData = state.sources.length > 0;
+  const pick = async (id: SampleId, name: string) => {
+    setLoading(id);
+    await actions.loadSample(id);
+    setLoading(null);
+    setLoaded(name);
+  };
+  return (
+    <section className="stack stack--md" aria-labelledby="samples-title">
+      <div className="stack stack--sm">
+        <h2 id="samples-title" className="title-lg">
+          {t('home.pickSample')}
+        </h2>
+        <p className="muted">{t('home.pickSampleBody')}</p>
+        {hasData && <p className="fine-print">{t('home.replaceWarning')}</p>}
+      </div>
+      <ul className="grid sample-grid">
+        {SAMPLE_PATIENTS.map((s) => (
+          <li key={s.id} className="card stack stack--sm">
+            <span className="chip">{t('common.synthetic')}</span>
+            <h3 className="title-lg">{t(SAMPLE_COPY[s.id].title)}</h3>
+            <p className="muted">{t(SAMPLE_COPY[s.id].body)}</p>
+            <Button variant="secondary" busy={loading === s.id} onClick={() => pick(s.id, s.name)}>
+              {t('home.loadSample', { name: s.name })}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {loaded && (
+        <Alert>
+          {t('home.loaded', { name: loaded })} <Link to={PATHS.facts}>{t('home.reviewFacts')}</Link>
+        </Alert>
+      )}
+    </section>
+  );
+}
 
 export function DashboardPage() {
-  const t = useT();
+  const { t, language } = usePreferences();
+  const p = usePatient();
   const session = useSession();
-  const auth = useAuthActions();
-  const navigate = useNavigate();
-  const { run, busy, error } = useAsyncAction();
-  const isDemo = session.status === 'demo';
-
-  const signOut = async () => {
-    if (await run(() => auth.signOut())) navigate(PATHS.home, { replace: true });
-  };
+  const { state, counts, insights, isDemo } = p;
+  const welcome =
+    session.status === 'account' && session.displayName
+      ? t('dashboard.welcomeName', { name: session.displayName })
+      : t('dashboard.welcome');
+  const sample = state.sources.find((s) => s.kind === 'SAMPLE');
+  const n = (x: number) => formatNumber(language, x);
+  const possible = insights?.results.trials.filter((r) => r.group === 'POSSIBLE_MATCH').length ?? 0;
+  const needs =
+    insights?.results.trials.filter((r) => r.group === 'NEEDS_CONVERSATION').length ?? 0;
+  const answers = p.answers.reduce((x, a) => x + a.reply.answers.length, 0);
 
   return (
-    <AppShell
-      actions={
-        <Button variant="ghost" busy={busy} onClick={signOut}>
-          {!busy && <Icon name="sign-out" />}
-          {isDemo ? t('demo.end') : t('auth.signOut')}
-        </Button>
-      }
-    >
-      <div className="stack stack--lg page">
-        {isDemo && (
-          <div className="demo-banner" role="status">
-            <p className="demo-banner__text">
-              <span className="badge">{t('demo.badge')}</span>
-              <span>{t('demo.banner')}</span>
-            </p>
-            <div className="cluster cluster--sm">
-              <DemoButton label="demo.restart" variant="secondary" />
-              <ButtonLink to={PATHS.createAccount} variant="ghost">
-                {t('auth.createLink')}
+    <PatientShell>
+      <PageHeader
+        eyebrow={t('home.eyebrow')}
+        title={sample ? t('home.titleSample', { name: sample.label }) : welcome}
+        lede={t('home.lede')}
+      />
+
+      {state.changes.length > 0 && (
+        <section className="card card--accent stack stack--sm" aria-labelledby="changes-title">
+          <h2 id="changes-title" className="title-lg cluster cluster--sm">
+            <Icon name="door" />
+            {t('home.changesTitle')}
+          </h2>
+          <p>{t('home.changesBody')}</p>
+          <ul className="stack stack--sm">
+            {state.changes.slice(0, 5).map((c) => (
+              <li key={`${c.nctId}-${c.bundleVersion}`}>
+                <Link to={trialPath(c.nctId)}>{p.programsById.get(c.nctId)?.title ?? c.nctId}</Link>{' '}
+                <span className="muted">
+                  ({c.from === 'NEW' ? t('home.changeNew') : t(`groups.${c.from}`)} →{' '}
+                  {t(`groups.${c.to}`)})
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Button variant="ghost" onClick={p.actions.dismissChanges}>
+              {t('home.dismiss')}
+            </Button>
+          </div>
+        </section>
+      )}
+
+      {answers > 0 && (
+        <Alert>
+          <strong>{t('home.answersTitle')}</strong> {t('home.answersBody')}{' '}
+          <Link to={PATHS.careBrief}>{t('home.reviewAnswers')}</Link>
+        </Alert>
+      )}
+
+      {counts.total === 0 &&
+        (isDemo ? (
+          <SamplePicker />
+        ) : (
+          <section className="card stack stack--sm" aria-labelledby="start-title">
+            <h2 id="start-title" className="title-lg">
+              {t('home.startTitle')}
+            </h2>
+            <p className="muted">{t('home.startBody')}</p>
+            <div>
+              <ButtonLink to={PATHS.records} variant="primary">
+                <Icon name="file" />
+                {t('home.startButton')}
               </ButtonLink>
             </div>
-          </div>
-        )}
-        {error && <Alert tone="error">{error}</Alert>}
-        <header className="stack stack--sm">
-          <span className="eyebrow">{t('dashboard.eyebrow')}</span>
-          <h1 className="title-xl">
-            {session.status === 'account' && session.displayName
-              ? t('dashboard.welcomeName', { name: session.displayName })
-              : t('dashboard.welcome')}
-          </h1>
-          <p className="lede">{t('dashboard.lede')}</p>
-        </header>
-        <TrialListStatus />
-        <div className="dash-grid">
-          <section className="card dash-empty" aria-labelledby="empty-title">
-            <ThresholdScene size="sm" />
-            <div className="stack stack--sm">
-              <h2 id="empty-title" className="title-lg">
-                {t('dashboard.emptyTitle')}
-              </h2>
-              <p className="muted">{t('dashboard.emptyBody')}</p>
+          </section>
+        ))}
+
+      {counts.total > 0 && (
+        <div className="grid dash-cards">
+          <section className="card stack stack--sm" aria-labelledby="facts-card">
+            <h2 id="facts-card" className="title-lg cluster cluster--sm">
+              <Icon name="checklist" />
+              {t('home.factsCard')}
+            </h2>
+            <ul className="stack stack--sm">
+              <li>{t('home.factsConfirmed', { count: n(counts.confirmed) })}</li>
+              {counts.toReview > 0 && (
+                <li>{t('home.factsToReview', { count: n(counts.toReview) })}</li>
+              )}
+              {counts.conflicts > 0 && (
+                <li>{t('home.factsConflicts', { count: n(counts.conflicts) })}</li>
+              )}
+            </ul>
+            <div>
+              <ButtonLink to={PATHS.facts} variant={counts.toReview > 0 ? 'primary' : 'secondary'}>
+                {t('home.reviewFacts')}
+              </ButtonLink>
             </div>
           </section>
-          <section className="band stack" aria-labelledby="private-title">
-            <span className="icon-tile icon-tile--dawn">
-              <Icon name="lock" className="icon--lg" />
-            </span>
-            <h2 id="private-title" className="title-lg">
-              {t('dashboard.privacyTitle')}
+          <section className="card stack stack--sm" aria-labelledby="travel-card">
+            <h2 id="travel-card" className="title-lg cluster cluster--sm">
+              <Icon name="map-pin" />
+              {t('home.travelCard')}
             </h2>
-            <ul className="checklist">
-              {PRIVACY.map((key) => (
-                <li key={key}>
-                  <Icon name="check" />
-                  <span>{t(key)}</span>
-                </li>
-              ))}
-            </ul>
+            <p>
+              {state.travel
+                ? t('home.travelSet', { km: n(state.travel.radiusKm), zip: state.travel.zip })
+                : t('home.travelUnset')}
+            </p>
+            <div>
+              <ButtonLink to={`${PATHS.facts}#travel`} variant="secondary">
+                {t('common.edit')}
+              </ButtonLink>
+            </div>
+          </section>
+          <section className="card stack stack--sm" aria-labelledby="results-card">
+            <h2 id="results-card" className="title-lg cluster cluster--sm">
+              <Icon name="flask" />
+              {t('home.resultsCard')}
+            </h2>
+            <p>
+              {insights
+                ? t('home.resultsBody', { possible: n(possible), needs: n(needs) })
+                : t('results.noFacts')}
+            </p>
+            <div>
+              <ButtonLink to={PATHS.results} variant="primary">
+                {state.lastScreening ? t('home.seeResults') : t('home.checkTrials')}
+              </ButtonLink>
+            </div>
           </section>
         </div>
-        <section className="stack stack--md" aria-labelledby="next-title">
+      )}
+
+      {insights && insights.impacts.length > 0 && (
+        <section className="stack stack--sm" aria-labelledby="next-title">
           <h2 id="next-title" className="title-lg">
-            {t('dashboard.stepsTitle')}
+            {t('home.nextSteps')}
           </h2>
-          <HowItWorks />
+          <ImpactList impacts={insights.impacts.slice(0, 3)} />
         </section>
-      </div>
-    </AppShell>
+      )}
+
+      {insights && insights.calendar.length > 0 && (
+        <section className="stack stack--sm" aria-labelledby="soon-title">
+          <h2 id="soon-title" className="title-lg">
+            {t('home.comingUp')}
+          </h2>
+          <CalendarList entries={insights.calendar.slice(0, 3)} />
+        </section>
+      )}
+
+      {counts.total > 0 && !state.airplaneOffered && (
+        <section className="band stack stack--sm" aria-labelledby="airplane-title">
+          <h2 id="airplane-title" className="title-lg cluster cluster--sm">
+            <Icon name="plane" />
+            {t('home.airplaneTitle')}
+          </h2>
+          <p>{t('home.airplaneBody')}</p>
+          <div>
+            <Button variant="accent" onClick={p.actions.markAirplaneOffered}>
+              {t('home.airplaneDone')}
+            </Button>
+          </div>
+        </section>
+      )}
+
+      {isDemo && counts.total > 0 && <SamplePicker />}
+      <TrialListStatus />
+    </PatientShell>
   );
 }

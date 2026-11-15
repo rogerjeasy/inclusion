@@ -1,0 +1,76 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const created: { mode: string }[] = [];
+vi.mock('firebase/ai', () => ({
+  InferenceMode: {
+    ONLY_ON_DEVICE: 'only_on_device',
+    PREFER_ON_DEVICE: 'prefer_on_device',
+    ONLY_IN_CLOUD: 'only_in_cloud',
+  },
+  InferenceSource: { ON_DEVICE: 'on_device', IN_CLOUD: 'in_cloud' },
+  GoogleAIBackend: class {},
+  getAI: () => ({}),
+  getGenerativeModel: (_ai: unknown, params: { mode: string }) => {
+    created.push(params);
+    return {
+      generateContent: async () => ({
+        response: {
+          text: () => '[]',
+          inferenceSource: params.mode === 'only_on_device' ? 'on_device' : 'in_cloud',
+        },
+      }),
+      initializeDeviceModel: async () => undefined,
+    };
+  },
+}));
+
+const { createAiLogicModels } = await import('./aiLogic');
+const { createLedger } = await import('../ledger');
+const { summarize } = await import('../../domain');
+
+const batch = { questions: [{ label: 'q1', qhash: 'h', question: 'Q?', facts: ['ecog'] }] };
+
+describe('AI Logic models', () => {
+  beforeEach(() => {
+    created.length = 0;
+    (globalThis as { LanguageModel?: unknown }).LanguageModel = undefined;
+  });
+
+  it('never calls a model in Device only mode when the device has none', async () => {
+    const ledger = createLedger();
+    const { judge } = createAiLogicModels({} as never, ledger);
+    const r = await judge.judge(summarize({}, '2026-11-15'), batch, 'DEVICE_ONLY');
+    expect(r.reply.kind).toBe('ERROR');
+    expect(created).toHaveLength(0);
+    expect(await ledger.list()).toHaveLength(0);
+  });
+
+  it('uses PREFER_ON_DEVICE only for the cloud backup, and records a de-identified upload', async () => {
+    const ledger = createLedger();
+    const { judge } = createAiLogicModels({} as never, ledger);
+    const r = await judge.judge(summarize({}, '2026-11-15'), batch, 'CLOUD_BACKUP');
+    expect(created[0]?.mode).toBe('prefer_on_device');
+    expect(r.source).toBe('IN_CLOUD');
+    const [e] = await ledger.list();
+    expect(e?.dataClass).toBe('DEIDENTIFIED');
+    expect(e?.carriesPatientData).toBe(true);
+  });
+
+  it('honours the Remote Config kill switch for the cloud backup', async () => {
+    const { judge } = createAiLogicModels({} as never, createLedger(), {
+      cloudBackupEnabled: () => false,
+    });
+    const r = await judge.judge(summarize({}, '2026-11-15'), batch, 'CLOUD_BACKUP');
+    expect(r.reply.kind).toBe('ERROR');
+    expect(created).toHaveLength(0);
+  });
+
+  it('pins the device model to ONLY_ON_DEVICE', async () => {
+    (globalThis as { LanguageModel?: unknown }).LanguageModel = {
+      availability: async () => 'available',
+    };
+    const { device } = createAiLogicModels({} as never, createLedger());
+    await device.readText('x', { type: 'object' });
+    expect(created.every((c) => c.mode === 'only_on_device')).toBe(true);
+  });
+});

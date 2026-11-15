@@ -7,3 +7,4 @@ build
 pnpm-lock.yaml
 packages/schema/generated
 functions/lib
+apps/web/src/records/geo/zipCentroids.data.ts

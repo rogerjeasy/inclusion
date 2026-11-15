@@ -1,0 +1,285 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { usePatient, usePreferences, type TrialResult } from '../../application';
+import { Alert, Button, ButtonLink, Icon } from '../components';
+import { CalendarList, ImpactList, NearMissList } from '../components/patient/insights';
+import { GroupPill, PageHeader, TrialRow } from '../components/patient/bits';
+import { PatientShell } from '../components/patient/PatientShell';
+import { formatDate, formatNumber } from '../lib/format';
+import { PATHS, trialPath } from '../routing/paths';
+
+function ScreeningPanel() {
+  const { t, language } = usePreferences();
+  const { screening, actions, state, programs, counts } = usePatient();
+  const n = (x: number) => formatNumber(language, x);
+  const e = screening.event;
+  const progress = e?.phase === 'JUDGE' ? Math.round((e.done / Math.max(1, e.total)) * 100) : null;
+  const canRun = programs.length > 0 && counts.confirmed > 0;
+
+  return (
+    <section
+      className="card stack stack--sm"
+      aria-labelledby="screen-title"
+      aria-busy={screening.running}
+    >
+      <div className="cluster cluster--between">
+        <h2 id="screen-title" className="title-lg cluster cluster--sm">
+          <Icon name="activity" />
+          {screening.running
+            ? t('common.loading')
+            : state.lastScreening
+              ? t('results.rerun')
+              : t('results.run')}
+        </h2>
+        {screening.running ? (
+          <Button variant="secondary" onClick={actions.cancelScreening}>
+            {t('results.cancel')}
+          </Button>
+        ) : (
+          <Button size="lg" disabled={!canRun} onClick={() => void actions.runScreening()}>
+            {state.lastScreening ? t('results.rerun') : t('results.run')}
+          </Button>
+        )}
+      </div>
+      {programs.length === 0 && <p className="muted">{t('results.noTrials')}</p>}
+      {programs.length > 0 && counts.confirmed === 0 && (
+        <p className="muted">{t('results.noFacts')}</p>
+      )}
+      <div aria-live="polite" className="stack stack--sm">
+        {e?.phase === 'RULES' && (
+          <p>
+            {t('results.progressRules', { trials: n(e.trials), shortlisted: n(e.shortlisted) })}
+          </p>
+        )}
+        {e?.phase === 'JUDGE' && (
+          <>
+            <p>
+              {t(e.source === 'IN_CLOUD' ? 'results.progressJudgeCloud' : 'results.progressJudge', {
+                done: n(e.done),
+                total: n(e.total),
+              })}
+            </p>
+            <progress className="progress" max={100} value={progress ?? 0}>
+              {progress}%
+            </progress>
+          </>
+        )}
+        {e?.phase === 'DONE' && (
+          <p>
+            {t('results.doneSummary', {
+              trials: n(e.stats.trials),
+              onDevice: n(e.stats.judgedOnDevice),
+              inCloud: n(e.stats.judgedInCloud),
+              unknown: n(e.stats.unknown),
+            })}
+          </p>
+        )}
+        {e?.phase === 'DONE' && e.stats.rulesOnly && <Alert>{t('results.rulesOnly')}</Alert>}
+      </div>
+      {state.lastScreening && !screening.running && (
+        <p className="fine-print muted">
+          {t('results.lastRun', {
+            date: formatDate(language, state.lastScreening.at, {
+              day: 'numeric',
+              month: 'long',
+              hour: 'numeric',
+              minute: '2-digit',
+            }),
+          })}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function GroupSection({
+  group,
+  results,
+}: {
+  group: TrialResult['group'];
+  results: readonly TrialResult[];
+}) {
+  const { t } = usePreferences();
+  const { programsById } = usePatient();
+  if (results.length === 0) return null;
+  return (
+    <section className="stack stack--sm" aria-labelledby={`g-${group}`}>
+      <div className="stack stack--sm">
+        <h2 id={`g-${group}`} className="title-lg cluster cluster--sm">
+          <GroupPill group={group} />
+          <span className="muted">({results.length})</span>
+        </h2>
+        <p className="muted">{t(`groupHelp.${group}`)}</p>
+      </div>
+      <ul className="stack stack--sm">
+        {results.map((r) => {
+          const p = programsById.get(r.nctId);
+          return p ? <TrialRow key={r.nctId} result={r} program={p} /> : null;
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function ResultsPage() {
+  const { t, language } = usePreferences();
+  const { insights, programsById, state } = usePatient();
+  const [showNot, setShowNot] = useState(false);
+  const [showWhy, setShowWhy] = useState(false);
+  const n = (x: number) => formatNumber(language, x);
+
+  const trials = insights?.results.trials ?? [];
+  const possible = trials.filter((r) => r.group === 'POSSIBLE_MATCH');
+  const needs = trials.filter((r) => r.group === 'NEEDS_CONVERSATION');
+  const notMatch = trials.filter((r) => r.group === 'NOT_A_MATCH');
+  const outOfArea =
+    insights?.results.excluded.filter((x) => x.reason !== 'OUT_OF_SCOPE').length ?? 0;
+
+  return (
+    <PatientShell>
+      <PageHeader
+        eyebrow={t('results.eyebrow')}
+        title={t('results.title')}
+        lede={t('results.lede')}
+      />
+      <p className="cluster cluster--sm">
+        <Icon name="info" />
+        <strong>{t('common.onlyTeam')}</strong>
+      </p>
+      <ScreeningPanel />
+
+      {insights && (
+        <>
+          {insights.impacts.length > 0 && (
+            <section className="stack stack--sm" aria-labelledby="impact-title">
+              <h2 id="impact-title" className="title-lg">
+                {t('impact.title')}
+              </h2>
+              <p className="muted">{t('impact.lede')}</p>
+              <ImpactList impacts={insights.impacts.slice(0, 5)} />
+              <div>
+                <ButtonLink to={PATHS.careBrief} variant="secondary">
+                  <Icon name="stethoscope" />
+                  {t('impact.askTeam')}
+                </ButtonLink>
+              </div>
+            </section>
+          )}
+
+          {possible.length === 0 && (
+            <section className="card stack stack--sm" aria-labelledby="empty-title">
+              <h2 id="empty-title" className="title-lg">
+                {t('results.emptyTitle')}
+              </h2>
+              <p>{t('results.emptyBody')}</p>
+              <ul className="checklist">
+                <li>
+                  <Icon name="map-pin" />
+                  <Link to={`${PATHS.facts}#travel`}>{t('results.emptyRadius')}</Link>
+                </li>
+                <li>
+                  <Icon name="checklist" />
+                  <span>{t('results.emptyFacts')}</span>
+                </li>
+                <li>
+                  <Icon name="calendar" />
+                  <span>{t('results.emptyCalendar')}</span>
+                </li>
+                <li>
+                  <Icon name="heart" />
+                  <span>{t('results.emptyTeam')}</span>
+                </li>
+              </ul>
+            </section>
+          )}
+
+          <GroupSection group="POSSIBLE_MATCH" results={possible} />
+          <GroupSection group="NEEDS_CONVERSATION" results={needs} />
+
+          <div className="stack stack--sm">
+            <Button variant="ghost" aria-expanded={showWhy} onClick={() => setShowWhy((s) => !s)}>
+              <Icon name="info" />
+              {t('results.whyOrder')}
+            </Button>
+            {showWhy && <p className="muted">{t('results.whyOrderBody')}</p>}
+          </div>
+
+          {insights.calendar.length > 0 && (
+            <section className="stack stack--sm" aria-labelledby="cal-title">
+              <h2 id="cal-title" className="title-lg">
+                {t('calendar.title')}
+              </h2>
+              <p className="muted">{t('calendar.lede')}</p>
+              <CalendarList entries={insights.calendar} />
+            </section>
+          )}
+
+          {insights.nearMisses.length > 0 && (
+            <section className="stack stack--sm" aria-labelledby="near-title">
+              <h2 id="near-title" className="title-lg">
+                {t('results.nearMisses')}
+              </h2>
+              <p className="muted">{t('results.nearMissesBody')}</p>
+              <NearMissList items={insights.nearMisses} />
+            </section>
+          )}
+
+          {notMatch.length > 0 && (
+            <section className="stack stack--sm" aria-labelledby="not-title">
+              <h2 id="not-title" className="visually-hidden">
+                {t('groups.NOT_A_MATCH')}
+              </h2>
+              <div>
+                <Button
+                  variant="secondary"
+                  aria-expanded={showNot}
+                  onClick={() => setShowNot((s) => !s)}
+                >
+                  {showNot
+                    ? t('results.hideNotMatch')
+                    : t('results.showNotMatch', { count: n(notMatch.length) })}
+                </Button>
+              </div>
+              {showNot && (
+                <ul className="stack stack--sm">
+                  {notMatch.map((r) => {
+                    const p = programsById.get(r.nctId);
+                    if (!p) return null;
+                    const reasons = p.hard
+                      .filter((h) => r.reasons.includes(h.id))
+                      .map((h) => h.span);
+                    const softReasons = p.soft
+                      .filter((q) => r.reasons.includes(q.id))
+                      .map((q) => q.span);
+                    return (
+                      <li key={r.nctId} className="card stack stack--sm">
+                        <div className="cluster cluster--between">
+                          <GroupPill group={r.group} />
+                          <span className="nct">{r.nctId}</span>
+                        </div>
+                        <Link to={trialPath(r.nctId)}>{p.title}</Link>
+                        <p className="fine-print">
+                          <strong>{t('results.reasons')}:</strong>
+                        </p>
+                        <ul className="stack stack--sm">
+                          {[...reasons, ...softReasons].slice(0, 3).map((s, i) => (
+                            <li key={i}>
+                              <blockquote className="rule-quote">{s}</blockquote>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          )}
+          {outOfArea > 0 && state.travel && (
+            <p className="fine-print muted">{t('results.excluded', { count: n(outOfArea) })}</p>
+          )}
+        </>
+      )}
+    </PatientShell>
+  );
+}

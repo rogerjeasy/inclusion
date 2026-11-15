@@ -1,0 +1,151 @@
+// Ports the patient side needs from infrastructure (architecture §6.3). The application decides;
+// infra stores, encrypts, talks to the model and records every network request.
+import type { DeidentifiedSummary, JudgeBatch, JudgeReply } from '../../domain';
+
+// ---------- Vault (PRV-09) ----------
+
+/** Encrypted local store for everything private. One vault per signed-in user (or demo instance). */
+export interface VaultPort {
+  get<T>(key: string): Promise<T | undefined>;
+  set(key: string, value: unknown): Promise<void>;
+  delete(key: string): Promise<void>;
+  /** Panic Wipe (PRV-10): deletes the key first, then the store. */
+  wipe(): Promise<void>;
+}
+
+// ---------- Privacy ledger (PRV-03) ----------
+
+export type DataClass = 'PUBLIC' | 'DEIDENTIFIED' | 'ENCRYPTED' | 'NONE';
+
+export type LedgerPurpose =
+  | 'TRIAL_LIST_CHECK'
+  | 'TRIAL_LIST_DOWNLOAD'
+  | 'MODEL_ON_DEVICE'
+  | 'MODEL_CLOUD_BACKUP'
+  | 'MODEL_DOWNLOAD'
+  | 'BRIEF_UPLOAD'
+  | 'BRIEF_ANSWERS'
+  | 'BRIEF_DELETE'
+  | 'RECORDS_PORTAL'
+  | 'PROBLEM_REPORT'
+  | 'SIGN_IN'
+  | 'APP_CHECK';
+
+export interface LedgerEntry {
+  readonly id: string;
+  /** ISO timestamp. */
+  readonly at: string;
+  /** Destination host; "this device" for on-device model calls. */
+  readonly host: string;
+  readonly purpose: LedgerPurpose;
+  /** Bytes sent off the device (0 for on-device work). */
+  readonly bytesOut: number;
+  readonly bytesIn: number;
+  readonly dataClass: DataClass;
+  /** Whether the request carried anything derived from the patient. */
+  readonly carriesPatientData: boolean;
+}
+
+export type NewLedgerEntry = Omit<LedgerEntry, 'id' | 'at'>;
+
+export interface LedgerPort {
+  /** Appends before the request is sent (architecture §6.3). */
+  append(entry: NewLedgerEntry): Promise<void>;
+  list(): Promise<readonly LedgerEntry[]>;
+  subscribe(listener: () => void): () => void;
+}
+
+// ---------- Models (ADR-06: two ports, deliberately) ----------
+
+export type ModelAvailability =
+  | 'available'
+  | 'downloadable'
+  | 'downloading'
+  | 'unavailable'
+  /** The browser has no on-device model API at all. */
+  | 'unsupported';
+
+export type InferenceSource = 'ON_DEVICE' | 'IN_CLOUD';
+
+/** Privacy Dial (PRV-01): the patient's setting *is* the judge's inference mode. */
+export type PrivacyMode = 'DEVICE_ONLY' | 'CLOUD_BACKUP';
+
+export interface JudgeResult {
+  readonly reply: JudgeReply;
+  /** null when the call failed before any model answered. */
+  readonly source: InferenceSource | null;
+}
+
+/**
+ * The judge. Its prompt can only be built from a DeidentifiedSummary and public questions, so
+ * nothing else about the patient can reach an instance that may fall back to the cloud.
+ */
+export interface JudgePort {
+  judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): Promise<JudgeResult>;
+}
+
+/** Always ONLY_ON_DEVICE, whatever the Privacy Dial says (Pathology Lens, Report Snap). */
+export interface DeviceModelPort {
+  availability(): Promise<ModelAvailability>;
+  /** Starts or resumes the model download; must follow a user gesture (PLT-03). */
+  download(onProgress: (fraction: number) => void): Promise<ModelAvailability>;
+  /** Reads private text on the device. Throws when no on-device model is available. */
+  readText(prompt: string, schema: object): Promise<string>;
+  /** Reads a photo of a report on the device (Report Snap). */
+  readImage(prompt: string, image: Blob, schema: object): Promise<string>;
+}
+
+// ---------- Encrypted brief relay (CARE-02/03, architecture §7.2) ----------
+
+export interface SealedBriefRef {
+  /** Firestore document ID: 128 random bits, base64url. */
+  readonly id: string;
+  /** 256-bit AES-GCM key, base64url. Only ever placed in the link's #fragment. */
+  readonly key: string;
+  readonly expiresAt: string;
+}
+
+export type OpenBriefError = 'NOT_FOUND' | 'EXPIRED' | 'BAD_KEY' | 'OFFLINE';
+
+export interface BriefRelayPort {
+  /** Encrypts on the device and uploads ciphertext only. */
+  share(brief: unknown, ttlDays: number): Promise<SealedBriefRef>;
+  /** Decrypts every answer the care team sent for this brief (unvalidated JSON). */
+  answers(ref: Pick<SealedBriefRef, 'id' | 'key'>): Promise<readonly unknown[]>;
+  /** Clinician side: fetch and decrypt a brief. */
+  open(
+    id: string,
+    key: string,
+  ): Promise<{ brief: unknown; expiresAt: string } | { error: OpenBriefError }>;
+  /** Clinician side: encrypt and send answers. */
+  reply(id: string, key: string, reply: unknown): Promise<void>;
+}
+
+// ---------- ZIP lookup (gap G9) ----------
+
+export interface ZipLookupPort {
+  lookup(zip5: string): { lat: number; lon: number } | null;
+}
+
+// ---------- Patient portal (REC-03) ----------
+
+export interface PortalPort {
+  /** Redirects to the portal's sign-in (SMART on FHIR standalone launch). */
+  connect(returnPath: string): Promise<void>;
+  /** The page was opened by the portal's redirect. */
+  isReturning(): boolean;
+  /** Finishes sign-in and returns the patient's records as JSON text (an array of resources). */
+  complete(): Promise<string>;
+}
+
+// ---------- Problem reports (OPS-02) ----------
+
+export interface ProblemReport {
+  readonly nctId: string;
+  readonly category: 'RULE' | 'SITE' | 'OTHER';
+  readonly comment?: string;
+}
+
+export interface ReportsPort {
+  send(report: ProblemReport): Promise<void>;
+}

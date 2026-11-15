@@ -13,6 +13,7 @@ export default tseslint.config(
       '**/.gradle/**',
       '**/.build/**',
       'packages/schema/generated/**',
+      'apps/web/src/records/geo/zipCentroids.data.ts',
       'apps/android/**',
       'apps/ios/**',
     ],

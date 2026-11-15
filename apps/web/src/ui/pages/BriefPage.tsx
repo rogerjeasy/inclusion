@@ -1,0 +1,218 @@
+import { useEffect, useMemo, useState } from 'react';
+import { usePatient, usePreferences, type SharedBrief } from '../../application';
+import { Alert, Button, Icon } from '../components';
+import { BriefDocument } from '../components/patient/BriefDocument';
+import { PageHeader } from '../components/patient/bits';
+import { PatientShell } from '../components/patient/PatientShell';
+import { factLabel, formatFactValue } from '../lib/facts';
+import { formatDate, formatNumber } from '../lib/format';
+
+const linkOf = (s: SharedBrief) => `${location.origin}/b/${s.id}#${s.key}`;
+
+export function BriefPage() {
+  const { t, language } = usePreferences();
+  const { insights, actions, state, answers, now } = usePatient();
+  const brief = useMemo(() => actions.buildBrief(), [actions]);
+  const [busy, setBusy] = useState<'share' | 'answers' | null>(null);
+  const [error, setError] = useState(false);
+  const [created, setCreated] = useState<SharedBrief | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [approved, setApproved] = useState<string[]>([]);
+  const d = (iso: string) =>
+    formatDate(language, iso, { day: 'numeric', month: 'long', year: 'numeric' });
+
+  useEffect(() => {
+    if (state.shares.length > 0) void actions.checkAnswers().then(() => setChecked(true));
+  }, []);
+
+  const share = async () => {
+    setBusy('share');
+    setError(false);
+    try {
+      setCreated(await actions.shareBrief());
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const copy = async (s: SharedBrief) => {
+    try {
+      await navigator.clipboard.writeText(linkOf(s));
+      setCopied(s.id);
+    } catch {
+      setCopied(null);
+    }
+  };
+
+  return (
+    <PatientShell>
+      <PageHeader eyebrow={t('brief.eyebrow')} title={t('brief.title')} lede={t('brief.lede')} />
+
+      {answers.length > 0 && (
+        <section className="card card--accent stack stack--sm" aria-labelledby="answers-title">
+          <h2 id="answers-title" className="title-lg cluster cluster--sm">
+            <Icon name="stethoscope" />
+            {t('brief.answersTitle')}
+          </h2>
+          <p className="muted">{t('brief.answersLede')}</p>
+          {answers.map(({ share: s, reply }) => (
+            <div key={`${s.id}-${reply.answeredAt}`} className="stack stack--sm">
+              <ul className="stack stack--sm">
+                {reply.answers.map((a) => {
+                  const key = `${s.id}:${reply.answeredAt}:${a.fact}`;
+                  const done = approved.includes(key);
+                  return (
+                    <li key={key} className="cluster cluster--between answer-row">
+                      <span>
+                        {t('brief.answerLine', {
+                          fact: factLabel(t, a.fact),
+                          value: formatFactValue(t, language, a.fact, { value: a.value }),
+                        })}
+                      </span>
+                      <Button
+                        variant={done ? 'ghost' : 'primary'}
+                        disabled={done}
+                        onClick={() => {
+                          actions.applyAnswer(s, a);
+                          setApproved((xs) => [...xs, key]);
+                        }}
+                      >
+                        <Icon name="check" />
+                        {done ? t('brief.approved') : t('brief.approve')}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {reply.note && (
+                <p>
+                  <strong>{t('brief.clinicianNote')}:</strong> {reply.note}
+                </p>
+              )}
+            </div>
+          ))}
+          {approved.length > 0 && (
+            <div>
+              <Button onClick={() => void actions.runScreening()}>{t('brief.rescreen')}</Button>
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="stack stack--sm no-print" aria-labelledby="q-title">
+        <h2 id="q-title" className="title-lg">
+          {t('brief.questions')}
+        </h2>
+        <p className="muted">{t('brief.questionsLede')}</p>
+        {insights && insights.impacts.length > 0 ? (
+          <ol className="numbered">
+            {insights.impacts.map((i) => (
+              <li key={i.fact}>
+                {t('brief.question', { fact: factLabel(t, i.fact) })}{' '}
+                <span className="muted">
+                  {t('brief.questionSettles', { count: formatNumber(language, i.settles) })}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="muted">{t('brief.noQuestions')}</p>
+        )}
+      </section>
+
+      {brief ? (
+        <>
+          <div className="cluster cluster--sm no-print">
+            <Button variant="secondary" onClick={() => window.print()}>
+              <Icon name="file" />
+              {t('brief.printBrief')}
+            </Button>
+          </div>
+          <div className="card print-area">
+            <BriefDocument brief={brief} />
+          </div>
+
+          <section className="card stack stack--sm no-print" aria-labelledby="share-title">
+            <h2 id="share-title" className="title-lg cluster cluster--sm">
+              <Icon name="lock" />
+              {t('brief.share')}
+            </h2>
+            <p className="muted">{t('brief.shareLede')}</p>
+            <div>
+              <Button busy={busy === 'share'} onClick={share}>
+                {t('brief.shareButton')}
+              </Button>
+            </div>
+            {error && <Alert tone="error">{t('brief.shareFailed')}</Alert>}
+            {created && (
+              <Alert>
+                {t('brief.shareCreated', { date: d(created.expiresAt) })}
+                <div className="share-link">
+                  <label className="field__label" htmlFor="share-link">
+                    {t('brief.linkLabel')}
+                  </label>
+                  <input
+                    id="share-link"
+                    className="field__input"
+                    readOnly
+                    value={linkOf(created)}
+                    onFocus={(e) => e.target.select()}
+                  />
+                  <Button variant="secondary" onClick={() => void copy(created)}>
+                    {copied === created.id ? t('common.copied') : t('common.copy')}
+                  </Button>
+                </div>
+              </Alert>
+            )}
+            {state.shares.length > 0 && (
+              <div className="stack stack--sm">
+                <h3 className="title-md">{t('brief.shares')}</h3>
+                <ul className="stack stack--sm">
+                  {state.shares.map((s) => {
+                    const expired =
+                      Date.parse(s.expiresAt) <= Date.parse(`${now}T23:59:59Z`) &&
+                      Date.parse(s.expiresAt) < Date.now();
+                    return (
+                      <li key={s.id} className="cluster cluster--between">
+                        <span className="muted">
+                          {t('brief.shareLine', { date: d(s.createdAt), expires: d(s.expiresAt) })}
+                          {expired && ` · ${t('brief.expired')}`}
+                        </span>
+                        {!expired && (
+                          <Button variant="ghost" onClick={() => void copy(s)}>
+                            {copied === s.id ? t('common.copied') : t('common.copy')}
+                          </Button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="cluster cluster--sm">
+                  <Button
+                    variant="secondary"
+                    busy={busy === 'answers'}
+                    onClick={async () => {
+                      setBusy('answers');
+                      await actions.checkAnswers();
+                      setChecked(true);
+                      setBusy(null);
+                    }}
+                  >
+                    {t('brief.checkAnswers')}
+                  </Button>
+                  {checked && answers.length === 0 && (
+                    <span className="muted">{t('brief.answersNone')}</span>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        </>
+      ) : (
+        <Alert>{t('brief.noBrief')}</Alert>
+      )}
+    </PatientShell>
+  );
+}

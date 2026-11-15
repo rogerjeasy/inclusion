@@ -1,0 +1,129 @@
+// The Oncologist Brief (CARE-01) as a printable page. Used on the patient's Brief screen and, after
+// decryption, in the clinician's viewer.
+import { usePreferences, type Brief } from '../../../application';
+import { factLabel, formatFactValue, tDynamic } from '../../lib/facts';
+import { formatDate, formatNumber } from '../../lib/format';
+import { enumLabel } from '../../lib/facts';
+
+export function BriefDocument({ brief }: { brief: Brief }) {
+  const { t, language } = usePreferences();
+  const n = (x: number) => formatNumber(language, x);
+  return (
+    <article className="brief-doc stack stack--md" aria-labelledby="brief-doc-title">
+      <header className="stack stack--sm">
+        <h2 id="brief-doc-title" className="title-lg">
+          {t('brief.briefTitle')}
+        </h2>
+        <p className="fine-print muted">
+          {t('brief.briefFor', {
+            date: formatDate(language, brief.createdAt, {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            }),
+          })}
+        </p>
+      </header>
+      <section className="stack stack--sm">
+        <h3 className="title-md">{t('brief.briefFacts')}</h3>
+        <div className="scroll-x">
+          <table className="brief-table">
+            <tbody>
+              {brief.facts.map((f) => (
+                <tr key={f.id}>
+                  <th scope="row">{factLabel(t, f.id)}</th>
+                  <td>{formatFactValue(t, language, f.id, f)}</td>
+                  <td className="muted">{tDynamic(t, `documents.${f.source}`, f.source)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {brief.questions.length > 0 && (
+        <section className="stack stack--sm">
+          <h3 className="title-md">{t('brief.questions')}</h3>
+          <ol className="numbered">
+            {brief.questions.map((q) => (
+              <li key={q.fact}>
+                {t('brief.question', { fact: factLabel(t, q.fact) })}{' '}
+                <span className="muted">{t('brief.questionSettles', { count: n(q.settles) })}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {brief.trials.length > 0 && (
+        <section className="stack stack--sm">
+          <h3 className="title-md">{t('brief.briefTrials')}</h3>
+          <ul className="stack stack--sm">
+            {brief.trials.map((tr) => (
+              <li key={tr.nctId} className="brief-trial">
+                <p>
+                  <strong>{tr.nctId}</strong> · {t(`groups.${tr.group}`)} ·{' '}
+                  {tr.phase.map((p) => tDynamic(t, `phases.${p}`, p)).join('/')}
+                  {tr.distanceKm !== null &&
+                    ` · ${t('common.km', { km: n(Math.round(tr.distanceKm)) })}`}
+                </p>
+                <p>{tr.title}</p>
+                {tr.site && (
+                  <p className="fine-print muted">
+                    {tr.site.facility}, {tr.site.city}
+                    {tr.site.state ? `, ${tr.site.state}` : ''}
+                    {tr.site.phone ? ` · ${tr.site.phone}` : ''}
+                  </p>
+                )}
+                {tr.open.length > 0 && (
+                  <>
+                    <p className="fine-print">{t('brief.briefOpen')}</p>
+                    <ul className="fine-print bullets">
+                      {tr.open.map((s, i) => (
+                        <li key={i}>{s}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {brief.calendar.length > 0 && (
+        <section className="stack stack--sm">
+          <h3 className="title-md">{t('brief.briefCalendar')}</h3>
+          <ul className="bullets">
+            {brief.calendar.map((c) => (
+              <li key={c.nctId}>
+                {c.nctId}:{' '}
+                {t('calendar.entry', {
+                  date: formatDate(language, c.date, {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  }),
+                })}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {brief.doorChecks.length > 0 && (
+        <section className="stack stack--sm">
+          <h3 className="title-md">{t('brief.briefDoor')}</h3>
+          <ul className="bullets">
+            {brief.doorChecks.map((d) => (
+              <li key={d.therapyClass}>
+                {t('brief.briefDoorLine', {
+                  drug: d.label === d.therapyClass ? enumLabel(t, d.label) : d.label,
+                  closes: n(d.closes.length),
+                  opens: n(d.opens.length),
+                })}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p className="fine-print muted">{t('brief.briefDisclaimer')}</p>
+    </article>
+  );
+}

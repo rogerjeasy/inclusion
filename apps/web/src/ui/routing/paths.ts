@@ -6,6 +6,14 @@ export const PATHS = {
   finishEmailLink: '/finish-sign-in',
   createAccount: '/create-account',
   dashboard: '/dashboard',
+  records: '/records',
+  facts: '/facts',
+  timeline: '/timeline',
+  results: '/results',
+  trial: '/trials/:nctId',
+  doorCheck: '/door-check',
+  careBrief: '/brief',
+  privacy: '/privacy',
   brief: '/b/:id',
 } as const;
 
@@ -18,3 +26,6 @@ export const SECTIONS = {
   faq: 'faq',
 } as const;
 export type SectionId = (typeof SECTIONS)[keyof typeof SECTIONS];
+
+/** The trial detail route for one NCT ID. */
+export const trialPath = (nctId: string): string => `/trials/${encodeURIComponent(nctId)}`;

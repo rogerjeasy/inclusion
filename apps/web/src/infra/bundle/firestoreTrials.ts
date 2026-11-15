@@ -11,12 +11,12 @@ import {
   persistentMultipleTabManager,
   type Firestore,
 } from 'firebase/firestore';
-import type { TrialsPort } from '../../application';
+import type { LedgerPort, TrialsPort } from '../../application';
 import { createBundleTrials, INSTALLED_KEY } from './bundleTrials';
 
 let db: Firestore | undefined;
 
-function firestore(app: FirebaseApp): Firestore {
+export function firestore(app: FirebaseApp): Firestore {
   db ??= initializeFirestore(app, {
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
   });
@@ -28,10 +28,23 @@ async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export function createFirestoreTrials(app: FirebaseApp): TrialsPort {
+export function createFirestoreTrials(app: FirebaseApp, ledger?: LedgerPort): TrialsPort {
   const store = firestore(app);
   return createBundleTrials({
-    fetch: (path, init) => fetch(path, { ...init, credentials: 'omit' }),
+    // Egress call site (architecture §6.3): both downloads are Public and identical for everyone.
+    fetch: async (path, init) => {
+      const res = await fetch(path, { ...init, credentials: 'omit' });
+      const bytesIn = Number(res.headers.get('content-length') ?? 0) || 0;
+      void ledger?.append({
+        host: location.host,
+        purpose: path.endsWith('.json') ? 'TRIAL_LIST_CHECK' : 'TRIAL_LIST_DOWNLOAD',
+        bytesOut: 0,
+        bytesIn,
+        dataClass: 'PUBLIC',
+        carriesPatientData: false,
+      });
+      return res;
+    },
     sha256Hex,
     load: async (bytes) => {
       await loadBundle(store, bytes);

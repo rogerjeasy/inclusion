@@ -1,9 +1,8 @@
 // The trial bundle manager (architecture §6.3, §7.1): fetch the manifest, download a newer bundle,
 // verify its length and SHA-256, load it into the local cache, and read programs back offline.
 // The network, storage and Firestore pieces are injected, so the decisions are unit-tested.
-//
-// TODO(ledger, G3): both downloads are Public requests; record them in the privacy ledger at this
-// call site once the ledger exists.
+// Both downloads are Public requests, recorded in the privacy ledger by the fetch wrapper
+// (firestoreTrials.ts).
 import {
   installedFrom,
   isStale,

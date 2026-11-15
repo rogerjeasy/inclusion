@@ -1,0 +1,692 @@
+// The patient's private workspace: facts, travel, privacy mode, screening and results. Everything is
+// kept in the encrypted Vault of the current user (one vault per account or demo instance) and
+// computed on the device. The UI reads it through usePatient() and never touches storage, models
+// or the network.
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  eligibilityCalendar,
+  nearMisses,
+  oneFactAway,
+  screen,
+  summarize,
+  type CalendarEntry,
+  type CriteriaProgram,
+  type DeidentifiedSummary,
+  type FactImpact,
+  type FactInput,
+  type Group,
+  type LocationProfile,
+  type NearMiss,
+  type ScreenInput,
+  type ScreeningResults,
+} from '../../domain';
+import {
+  confirmAll,
+  confirmFact,
+  countFacts,
+  engineFacts,
+  forge,
+  removeFact,
+  resolveConflict,
+  setFact,
+  type Candidate,
+  type FactCounts,
+  type FactSource,
+} from '../../records/facts';
+import { FhirInputError, mapFhir, parseFhirText } from '../../records/fhir';
+import { timelineCandidates, type Timeline } from '../../records/lines';
+import {
+  lensPrompt,
+  lensSchema,
+  newOnly,
+  photoPrompt,
+  validateLens,
+} from '../../records/notes/lens';
+import { readNote } from '../../records/notes/patterns';
+import { samplePatient, type SampleId } from '../../records/samples';
+import { normalizeZip } from '../../records/geo';
+import { isActive, useSession } from '../session';
+import { useTrialPrograms, useTrials } from '../trials';
+import {
+  buildBrief,
+  parseReply,
+  type Brief,
+  type CareTeamAnswer,
+  type CareTeamReply,
+} from './brief';
+import { runDoorCheck, type DoorCheckQuery, type DoorCheckSummary } from './doorCheck';
+import type {
+  BriefRelayPort,
+  DeviceModelPort,
+  JudgePort,
+  LedgerEntry,
+  LedgerPort,
+  ModelAvailability,
+  PortalPort,
+  PrivacyMode,
+  ReportsPort,
+  ProblemReport,
+  VaultPort,
+  ZipLookupPort,
+} from './ports';
+import { runScreening, type ScreeningEvent, type ScreeningStats } from './screening';
+import {
+  EMPTY_PATIENT,
+  PATIENT_KEY,
+  parsePatient,
+  shouldAutoWipe,
+  toggleSaved,
+  watchChanges,
+  type PatientState,
+  type SharedBrief,
+  type SourceKind,
+  type TravelProfile,
+} from './state';
+
+export interface PatientServices {
+  openVault(owner: string): VaultPort;
+  ledger: LedgerPort & { bind(vault: VaultPort | null): Promise<void> };
+  judge: JudgePort;
+  device: DeviceModelPort;
+  relay: BriefRelayPort;
+  portal: PortalPort;
+  reports: ReportsPort;
+  zip(): Promise<ZipLookupPort>;
+  now(): Date;
+}
+
+export type ImportError = 'NOT_JSON' | 'NOT_FHIR' | 'EMPTY' | 'DEMO_ONLY' | 'NOTHING_FOUND';
+export type TravelError = 'ZIP_INVALID' | 'ZIP_UNKNOWN';
+
+export interface ImportSummary {
+  readonly facts: number;
+  readonly notes: number;
+  readonly fromModel: number;
+}
+
+export interface ScreeningRun {
+  readonly running: boolean;
+  readonly event: ScreeningEvent | null;
+  readonly stats: ScreeningStats | null;
+}
+
+export interface PatientInsights {
+  readonly results: ScreeningResults;
+  readonly impacts: readonly FactImpact[];
+  readonly calendar: readonly CalendarEntry[];
+  readonly nearMisses: readonly NearMiss[];
+}
+
+export interface PatientContextValue {
+  readonly ready: boolean;
+  readonly isDemo: boolean;
+  readonly state: PatientState;
+  readonly counts: FactCounts;
+  readonly now: string;
+  readonly programs: readonly CriteriaProgram[];
+  readonly programsById: ReadonlyMap<string, CriteriaProgram>;
+  readonly insights: PatientInsights | null;
+  readonly summary: DeidentifiedSummary;
+  readonly screening: ScreeningRun;
+  readonly device: {
+    readonly availability: ModelAvailability | null;
+    readonly progress: number | null;
+  };
+  readonly ledger: readonly LedgerEntry[];
+  readonly answers: readonly { readonly share: SharedBrief; readonly reply: CareTeamReply }[];
+  readonly actions: PatientActions;
+}
+
+export interface PatientActions {
+  loadSample(id: SampleId): Promise<ImportSummary>;
+  importFhir(
+    text: string,
+    label: string,
+    kind?: Extract<SourceKind, 'FILE' | 'PORTAL'>,
+  ): Promise<ImportSummary | ImportError>;
+  readReport(text: string, title: string): Promise<ImportSummary | ImportError>;
+  readPhoto(image: Blob, title: string): Promise<ImportSummary | ImportError>;
+  confirm(id: string): void;
+  confirmAll(): void;
+  setFact(id: string, input: FactInput): void;
+  remove(id: string): void;
+  resolve(id: string, choice: Candidate): void;
+  applyTimeline(t: Timeline): void;
+  setTravel(zip: string, radiusKm: number): Promise<TravelError | null>;
+  clearTravel(): void;
+  setPrivacy(mode: PrivacyMode): void;
+  runScreening(): Promise<void>;
+  cancelScreening(): void;
+  doorCheck(q: DoorCheckQuery, newLine?: boolean): DoorCheckSummary | null;
+  rememberDoorCheck(s: DoorCheckSummary): void;
+  readonly doorChecks: readonly DoorCheckSummary[];
+  toggleSaved(nctId: string): void;
+  setTrialNote(nctId: string, note: string): void;
+  downloadModel(): Promise<void>;
+  refreshModel(): Promise<void>;
+  buildBrief(): Brief | null;
+  shareBrief(): Promise<SharedBrief>;
+  checkAnswers(): Promise<number>;
+  applyAnswer(share: SharedBrief, answer: CareTeamAnswer): void;
+  markReviewed(share: SharedBrief): void;
+  setAutoWipe(days: number | null): void;
+  markAirplaneOffered(): void;
+  dismissChanges(): void;
+  wipe(): Promise<void>;
+  connectPortal(returnPath: string): Promise<void>;
+  portalReturning(): boolean;
+  completePortal(): Promise<ImportSummary | ImportError>;
+  sendReport(r: ProblemReport): Promise<void>;
+}
+
+const PatientContext = createContext<PatientContextValue | null>(null);
+
+/** The device's local calendar date (the engine's `now`). */
+export function localIsoDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+const BRIEF_TTL_DAYS = 7;
+
+export function PatientProvider({
+  services,
+  children,
+}: {
+  services: PatientServices;
+  children: ReactNode;
+}) {
+  const session = useSession();
+  const trials = useTrials();
+  const owner = isActive(session) ? session.uid : null;
+  const isDemo = session.status === 'demo';
+
+  const [vault, setVault] = useState<VaultPort | null>(null);
+  const [state, setState] = useState<PatientState>(EMPTY_PATIENT);
+  const [ready, setReady] = useState(false);
+  const [screening, setScreening] = useState<ScreeningRun>({
+    running: false,
+    event: null,
+    stats: null,
+  });
+  const [availability, setAvailability] = useState<ModelAvailability | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [ledger, setLedger] = useState<readonly LedgerEntry[]>([]);
+  const [answers, setAnswers] = useState<readonly { share: SharedBrief; reply: CareTeamReply }[]>(
+    [],
+  );
+  const [doorChecks, setDoorChecks] = useState<readonly DoorCheckSummary[]>([]);
+  const abort = useRef<AbortController | null>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  const nowIso = () => services.now().toISOString();
+  const today = localIsoDate(services.now());
+
+  // ---- open the vault of whoever is signed in ----
+  useEffect(() => {
+    if (!owner) return;
+    let live = true;
+    const v = services.openVault(owner);
+    (async () => {
+      let loaded = parsePatient(await v.get(PATIENT_KEY).catch(() => undefined));
+      if (shouldAutoWipe(loaded, services.now())) {
+        await v.wipe();
+        loaded = EMPTY_PATIENT;
+      }
+      await services.ledger.bind(v);
+      if (!live) return;
+      setVault(v);
+      setState({ ...loaded, lastUsedAt: services.now().toISOString() });
+      setReady(true);
+    })();
+    return () => {
+      live = false;
+      abort.current?.abort();
+      void services.ledger.bind(null);
+      setVault(null);
+      setReady(false);
+      setState(EMPTY_PATIENT);
+    };
+  }, [owner, services]);
+
+  // ---- persist every change (debounced) ----
+  useEffect(() => {
+    if (!vault || !ready) return;
+    const t = setTimeout(() => void vault.set(PATIENT_KEY, state).catch(() => undefined), 150);
+    return () => clearTimeout(t);
+  }, [state, vault, ready]);
+
+  // ---- ledger ----
+  useEffect(() => {
+    const refresh = () => void services.ledger.list().then(setLedger);
+    refresh();
+    return services.ledger.subscribe(refresh);
+  }, [services]);
+
+  // ---- trial programs from the loaded bundle ----
+  const bundleVersion = trials.status === 'ready' ? trials.bundle.version : null;
+  const programs = useTrialPrograms();
+
+  // ---- on-device model readiness (PRV-07) ----
+  const refreshModel = useCallback(async () => {
+    setAvailability(await services.device.availability());
+  }, [services]);
+  useEffect(() => {
+    void refreshModel();
+  }, [refreshModel]);
+
+  const update = useCallback((f: (s: PatientState) => PatientState) => setState((s) => f(s)), []);
+
+  // ---- derived: confirmed facts → engine input → results and simulators ----
+  const facts = useMemo(() => engineFacts(state.facts), [state.facts]);
+  const profile: LocationProfile | null = useMemo(
+    () =>
+      state.travel
+        ? { lat: state.travel.lat, lon: state.travel.lon, radiusKm: state.travel.radiusKm }
+        : null,
+    [state.travel],
+  );
+  const screenInput: ScreenInput = useMemo(
+    () => ({ facts, trials: programs, profile, verdicts: state.verdicts, now: today }),
+    [facts, programs, profile, state.verdicts, today],
+  );
+  const insights: PatientInsights | null = useMemo(() => {
+    if (programs.length === 0 || Object.keys(facts).length === 0) return null;
+    try {
+      const results = screen(screenInput);
+      return {
+        results,
+        impacts: oneFactAway(screenInput, results),
+        calendar: eligibilityCalendar(screenInput, results),
+        nearMisses: nearMisses(screenInput, results),
+      };
+    } catch {
+      return null;
+    }
+  }, [screenInput, programs.length, facts]);
+  const summary = useMemo(() => summarize(facts, today), [facts, today]);
+  const programsById = useMemo(() => new Map(programs.map((p) => [p.nctId, p])), [programs]);
+
+  // ---- Amendment Watch: compare groups after a new trial list ----
+  useEffect(() => {
+    if (!insights || bundleVersion === null || !ready) return;
+    const groups: Record<string, Group> = {};
+    for (const t of insights.results.trials) groups[t.nctId] = t.group;
+    const s = stateRef.current;
+    if (s.lastBundleVersion === bundleVersion && s.lastGroups) return;
+    const changes =
+      s.lastBundleVersion !== undefined && s.lastBundleVersion !== bundleVersion
+        ? watchChanges(s.lastGroups, groups, bundleVersion, nowIso())
+        : [];
+    update((p) => ({
+      ...p,
+      lastGroups: groups,
+      lastBundleVersion: bundleVersion,
+      changes: [...changes, ...p.changes].slice(0, 50),
+    }));
+  }, [insights, bundleVersion, ready]);
+
+  // ---- actions ----
+  const addCandidates = useCallback(
+    (cands: readonly Candidate[], kind: SourceKind, label: string) => {
+      const at = nowIso();
+      update((s) => ({
+        ...s,
+        facts: forge(s.facts, cands, at),
+        sources: [...s.sources, { kind, label, at, facts: new Set(cands.map((c) => c.id)).size }],
+      }));
+    },
+    [update],
+  );
+
+  /** Runs the on-device Pathology Lens over notes the rules have read; adds only what they missed. */
+  const lensPass = useCallback(
+    async (
+      notes: readonly {
+        text: string;
+        document: FactSource['document'];
+        title?: string;
+        date?: string;
+        ref?: string;
+      }[],
+    ): Promise<Candidate[]> => {
+      if ((await services.device.availability()) !== 'available') return [];
+      const out: Candidate[] = [];
+      for (const n of notes.slice(0, 12)) {
+        try {
+          const reply = await services.device.readText(lensPrompt(n.text), lensSchema());
+          out.push(...newOnly(readNote(n), validateLens(reply, n).candidates));
+        } catch {
+          // The rules' findings stand; the model is optional.
+        }
+      }
+      return out;
+    },
+    [services],
+  );
+
+  const importBundleText = useCallback(
+    async (text: string, label: string, kind: SourceKind): Promise<ImportSummary | ImportError> => {
+      try {
+        const imp = mapFhir(parseFhirText(text), localIsoDate(services.now()));
+        const extra = await lensPass(imp.notes);
+        const all = [...imp.candidates, ...extra];
+        if (all.length === 0) return 'NOTHING_FOUND';
+        addCandidates(all, kind, label);
+        update((s) => ({ ...s, timeline: imp.timeline }));
+        return {
+          facts: new Set(all.map((c) => c.id)).size,
+          notes: imp.notes.length,
+          fromModel: extra.length,
+        };
+      } catch (e) {
+        return e instanceof FhirInputError ? e.code : 'NOT_FHIR';
+      }
+    },
+    [addCandidates, lensPass, services, update],
+  );
+
+  const actions: PatientActions = {
+    async loadSample(id) {
+      const s = samplePatient(id);
+      if (!s) return { facts: 0, notes: 0, fromModel: 0 };
+      // A sample replaces whatever is on the device: synthetic data never mixes with anything else.
+      const at = nowIso();
+      const imp = mapFhir(parseFhirText(JSON.stringify(s.bundle)), localIsoDate(services.now()));
+      const zip = await services.zip();
+      const point = zip.lookup(s.zip);
+      setState((prev) => ({
+        ...EMPTY_PATIENT,
+        privacy: prev.privacy,
+        ...(prev.cloudConsentAt !== undefined && { cloudConsentAt: prev.cloudConsentAt }),
+        autoWipeDays: prev.autoWipeDays,
+        facts: forge({}, imp.candidates, at),
+        sources: [
+          {
+            kind: 'SAMPLE',
+            label: s.name,
+            at,
+            facts: new Set(imp.candidates.map((c) => c.id)).size,
+          },
+        ],
+        timeline: imp.timeline,
+        travel: point ? { zip: s.zip, radiusKm: s.radiusKm, lat: point.lat, lon: point.lon } : null,
+        changes: [],
+        lastUsedAt: at,
+      }));
+      setScreening({ running: false, event: null, stats: null });
+      return {
+        facts: new Set(imp.candidates.map((c) => c.id)).size,
+        notes: imp.notes.length,
+        fromModel: 0,
+      };
+    },
+    async importFhir(text, label, kind = 'FILE') {
+      if (isDemo) return 'DEMO_ONLY';
+      return importBundleText(text, label, kind);
+    },
+    async readReport(text, title) {
+      if (isDemo) return 'DEMO_ONLY';
+      const doc = {
+        text,
+        document: 'PATHOLOGY_REPORT' as const,
+        title,
+        date: localIsoDate(services.now()),
+      };
+      const rules = readNote(doc);
+      const extra = await lensPass([doc]);
+      const all = [...rules, ...extra];
+      if (all.length === 0) return 'NOTHING_FOUND';
+      addCandidates(all, 'NOTE', title);
+      return { facts: new Set(all.map((c) => c.id)).size, notes: 1, fromModel: extra.length };
+    },
+    async readPhoto(image, title) {
+      if (isDemo) return 'DEMO_ONLY';
+      if ((await services.device.availability()) !== 'available') return 'NOTHING_FOUND';
+      try {
+        const reply = await services.device.readImage(photoPrompt(), image, lensSchema());
+        const { candidates } = validateLens(reply, { document: 'REPORT_PHOTO', title });
+        if (candidates.length === 0) return 'NOTHING_FOUND';
+        addCandidates(candidates, 'PHOTO', title);
+        return { facts: candidates.length, notes: 1, fromModel: candidates.length };
+      } catch {
+        return 'NOTHING_FOUND';
+      }
+    },
+    confirm: (id) => update((s) => ({ ...s, facts: confirmFact(s.facts, id, nowIso()) })),
+    confirmAll: () => update((s) => ({ ...s, facts: confirmAll(s.facts, nowIso()) })),
+    setFact: (id, input) =>
+      update((s) => ({ ...s, facts: setFact(s.facts, id, input, 'PATIENT', nowIso()) })),
+    remove: (id) => update((s) => ({ ...s, facts: removeFact(s.facts, id) })),
+    resolve: (id, choice) =>
+      update((s) => ({ ...s, facts: resolveConflict(s.facts, id, choice, nowIso()) })),
+    applyTimeline: (t) =>
+      update((s) => {
+        const at = nowIso();
+        // The patient confirmed the timeline: its facts are theirs.
+        let f = forge(s.facts, timelineCandidates(t, localIsoDate(services.now())), at);
+        for (const c of timelineCandidates(t, localIsoDate(services.now())))
+          f = confirmFact(f, c.id, at);
+        return { ...s, timeline: t, facts: f };
+      }),
+    async setTravel(raw, radiusKm) {
+      const zip5 = normalizeZip(raw);
+      if (!zip5) return 'ZIP_INVALID';
+      const point = (await services.zip()).lookup(zip5);
+      if (!point) return 'ZIP_UNKNOWN';
+      const travel: TravelProfile = { zip: zip5, radiusKm, lat: point.lat, lon: point.lon };
+      update((s) => ({ ...s, travel }));
+      return null;
+    },
+    clearTravel: () => update((s) => ({ ...s, travel: null })),
+    setPrivacy: (mode) => {
+      if (mode === 'DEVICE_ONLY') {
+        // Takes effect immediately, even mid-screening (PRV-01).
+        abort.current?.abort();
+        update((s) => ({ ...s, privacy: 'DEVICE_ONLY' }));
+      } else {
+        update((s) => ({ ...s, privacy: 'CLOUD_BACKUP', cloudConsentAt: nowIso() }));
+      }
+    },
+    async runScreening() {
+      if (screening.running || programs.length === 0) return;
+      abort.current?.abort();
+      const ctrl = new AbortController();
+      abort.current = ctrl;
+      setScreening({ running: true, event: null, stats: null });
+      try {
+        const out = await runScreening({
+          facts,
+          programs,
+          profile,
+          verdicts: stateRef.current.verdicts,
+          now: today,
+          mode: stateRef.current.privacy,
+          judge: {
+            // The dial is re-read on every call, so switching it off stops the cloud at once.
+            judge: (sum, batch) => services.judge.judge(sum, batch, stateRef.current.privacy),
+          },
+          signal: ctrl.signal,
+          onEvent: (event) => setScreening((r) => ({ ...r, event })),
+          onCheckpoint: (verdicts) => update((s) => ({ ...s, verdicts })),
+        });
+        update((s) => ({
+          ...s,
+          verdicts: out.verdicts,
+          lastScreening: {
+            at: nowIso(),
+            trials: out.stats.trials,
+            judgedOnDevice: out.stats.judgedOnDevice,
+            judgedInCloud: out.stats.judgedInCloud,
+            unknown: out.stats.unknown,
+            bundleVersion,
+          },
+        }));
+        setScreening({
+          running: false,
+          event: { phase: 'DONE', stats: out.stats },
+          stats: out.stats,
+        });
+      } catch {
+        setScreening((r) => ({ ...r, running: false }));
+      }
+    },
+    cancelScreening: () => abort.current?.abort(),
+    doorCheck: (q, newLine = true) => {
+      if (!insights) return null;
+      const open = insights.results.trials.filter((t) => t.group !== 'NOT_A_MATCH').length;
+      try {
+        return runDoorCheck(screenInput, programs, q, open, newLine);
+      } catch {
+        return null;
+      }
+    },
+    rememberDoorCheck: (s) =>
+      setDoorChecks((list) =>
+        [s, ...list.filter((x) => x.therapyClass !== s.therapyClass)].slice(0, 3),
+      ),
+    doorChecks,
+    toggleSaved: (nctId) => update((s) => toggleSaved(s, nctId)),
+    setTrialNote: (nctId, note) =>
+      update((s) => {
+        const trialNotes = { ...s.trialNotes };
+        if (note.trim() === '') delete trialNotes[nctId];
+        else trialNotes[nctId] = note.slice(0, 2000);
+        return { ...s, trialNotes };
+      }),
+    async downloadModel() {
+      setProgress(0);
+      const a = await services.device.download((f) => setProgress(f));
+      setAvailability(a);
+      setProgress(null);
+    },
+    refreshModel,
+    buildBrief: () =>
+      insights
+        ? buildBrief({
+            facts: state.facts,
+            results: insights.results,
+            programs,
+            impacts: insights.impacts,
+            calendar: insights.calendar,
+            doorChecks,
+            createdAt: nowIso(),
+            bundleVersion,
+          })
+        : null,
+    async shareBrief() {
+      const brief = actions.buildBrief();
+      if (!brief) throw new Error('no-brief');
+      const ref = await services.relay.share(brief, BRIEF_TTL_DAYS);
+      const share: SharedBrief = {
+        id: ref.id,
+        key: ref.key,
+        expiresAt: ref.expiresAt,
+        createdAt: nowIso(),
+      };
+      update((s) => ({ ...s, shares: [share, ...s.shares].slice(0, 10) }));
+      return share;
+    },
+    async checkAnswers() {
+      const now = services.now().getTime();
+      const active = stateRef.current.shares.filter((s) => Date.parse(s.expiresAt) > now);
+      const found: { share: SharedBrief; reply: CareTeamReply }[] = [];
+      for (const share of active) {
+        try {
+          for (const raw of await services.relay.answers(share)) {
+            const reply = parseReply(raw);
+            if (reply && reply.answers.length > 0) found.push({ share, reply });
+          }
+        } catch {
+          // Offline: try again next time.
+        }
+      }
+      setAnswers(found);
+      return found.reduce((n, f) => n + f.reply.answers.length, 0);
+    },
+    applyAnswer: (share, a) => {
+      const source: FactSource = {
+        document: 'CARE_TEAM',
+        date: localIsoDate(services.now()),
+        ref: `brief/${share.id}`,
+      };
+      update((s) => ({
+        ...s,
+        facts: setFact(
+          s.facts,
+          a.fact,
+          { value: a.value, ...(a.observedAt !== undefined && { observedAt: a.observedAt }) },
+          'CARE_TEAM',
+          nowIso(),
+          source,
+        ),
+      }));
+    },
+    markReviewed: (share) =>
+      update((s) => ({
+        ...s,
+        shares: s.shares.map((x) => (x.id === share.id ? { ...x, reviewedAt: nowIso() } : x)),
+      })),
+    setAutoWipe: (days) => update((s) => ({ ...s, autoWipeDays: days })),
+    markAirplaneOffered: () => update((s) => ({ ...s, airplaneOffered: true })),
+    dismissChanges: () => update((s) => ({ ...s, changes: [] })),
+    connectPortal: (returnPath) => services.portal.connect(returnPath),
+    portalReturning: () => services.portal.isReturning(),
+    async completePortal() {
+      // The only portal wired up is the SMART Health IT sandbox (synthetic patients), so the demo may use it.
+      const text = await services.portal.complete();
+      return importBundleText(text, 'SMART Health IT', 'PORTAL');
+    },
+    sendReport: (r) => services.reports.send(r),
+    async wipe() {
+      abort.current?.abort();
+      await services.ledger.bind(null);
+      if (vault) await vault.wipe();
+      setState({ ...EMPTY_PATIENT });
+      setAnswers([]);
+      setDoorChecks([]);
+      setScreening({ running: false, event: null, stats: null });
+      if (owner) {
+        const fresh = services.openVault(owner);
+        await services.ledger.bind(fresh);
+        setVault(fresh);
+      }
+    },
+  };
+
+  const value: PatientContextValue = {
+    ready: ready && owner !== null,
+    isDemo,
+    state,
+    counts: countFacts(state.facts),
+    now: today,
+    programs,
+    programsById,
+    insights,
+    summary,
+    screening,
+    device: { availability, progress },
+    ledger,
+    answers,
+    actions,
+  };
+  return <PatientContext.Provider value={value}>{children}</PatientContext.Provider>;
+}
+
+export function usePatient(): PatientContextValue {
+  const v = useContext(PatientContext);
+  if (!v) throw new Error('usePatient must be used inside <PatientProvider>.');
+  return v;
+}

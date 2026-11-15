@@ -6,6 +6,7 @@ import { fakePreferences } from '../test/fakePreferences';
 import { fakeShowcase } from '../test/fakeShowcase';
 import { fakeTrials } from '../test/fakeTrials';
 import { fakeUpdates } from '../test/fakeUpdates';
+import { fakePatient } from '../test/fakePatient';
 import { AppRoutes } from './App';
 
 function renderAt(
@@ -23,6 +24,7 @@ function renderAt(
           preferences: preferences.port,
           showcase: fakeShowcase().port,
           trials: fakeTrials().port,
+          patient: fakePatient().port,
         }}
       />
     </MemoryRouter>,
@@ -81,7 +83,8 @@ describe('demo', () => {
   it('ends the demo and returns to the landing page', async () => {
     const auth = renderAt('/dashboard', fakeAuth({ status: 'demo', uid: 'demo-1' }));
     fireEvent.click(await screen.findByRole('button', { name: 'End demo' }));
-    expect(auth.port.signOut).toHaveBeenCalled();
+    // The demo's vault is erased first, then the anonymous user is signed out.
+    await waitFor(() => expect(auth.port.signOut).toHaveBeenCalled());
     expect(await screen.findByRole('button', { name: 'Try the demo' })).toBeInTheDocument();
   });
 });
