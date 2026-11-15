@@ -1,0 +1,183 @@
+import Foundation
+import InclusionDomain
+import InclusionRecords
+import Testing
+@testable import InclusionApplication
+
+enum Files {
+    static let conformance: URL = {
+        var dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        while dir.path != "/" {
+            let c = dir.appendingPathComponent("packages/conformance")
+            if FileManager.default.fileExists(atPath: c.appendingPathComponent("vectors").path) { return c }
+            dir = dir.deletingLastPathComponent()
+        }
+        fatalError("packages/conformance not found")
+    }()
+    static func text(_ p: String) -> String { try! String(contentsOf: conformance.appendingPathComponent(p), encoding: .utf8) }
+    static let programs: [CriteriaProgram] = {
+        let dir = conformance.appendingPathComponent("fixtures")
+        return try! FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".json") && !$0.contains("duplicate") }.sorted()
+            .map { try! JSONDecoder().decode(CriteriaProgram.self, from: Data(contentsOf: dir.appendingPathComponent($0))) }
+    }()
+}
+
+struct TestData: RecordsData {
+    let drugs = DrugTable.parse(Files.text("records/drugs.json"))
+    let zip = ZipIndex(Files.text("records/zip-centroids.txt"))
+    func sample(_ id: String) -> SamplePatient? { SamplePatient.parse(Files.text("records/patients/\(id).json")) }
+}
+
+actor MemoryVault: VaultPort {
+    var map: [String: JSONValue] = [:]
+    var wiped = false
+    func get(_ k: String) -> JSONValue? { map[k] }
+    func set(_ k: String, _ v: JSONValue) { map[k] = v }
+    func delete(_ k: String) { map[k] = nil }
+    func wipe() { map = [:]; wiped = true }
+}
+
+actor MemoryLedger: LedgerPort {
+    var entries: [LedgerEntry] = []
+    func bind(_ v: VaultPort?) { entries = [] }
+    func append(_ e: NewLedgerEntry) { entries.append(LedgerEntry(id: "\(entries.count)", at: "t", e)) }
+    func list() -> [LedgerEntry] { entries }
+}
+
+final class FakeJudge: JudgePort, @unchecked Sendable {
+    var available = true
+    var calls = 0
+    var modes: [PrivacyMode] = []
+    func judge(_ s: DeidentifiedSummary, _ b: JudgeBatch, _ m: PrivacyMode) async -> JudgeResult {
+        calls += 1; modes.append(m)
+        if !available { return JudgeResult(reply: .error(.sdk), source: nil) }
+        let arr = b.questions.map { "{\"id\":\"\($0.label)\",\"verdict\":\"UNKNOWN\",\"facts\":[]}" }.joined(separator: ",")
+        return JudgeResult(reply: .text("[\(arr)]"), source: .ON_DEVICE)
+    }
+}
+
+final class FakeRelay: BriefRelayPort, @unchecked Sendable {
+    var shared: [JSONValue] = []
+    var replies: [JSONValue] = []
+    func share(_ b: JSONValue, ttlDays: Int) async throws -> SealedBriefRef { shared.append(b); return SealedBriefRef(id: "id", key: "k", expiresAt: "2099-01-01T00:00:00Z") }
+    func answers(id: String, key: String) async throws -> [JSONValue] { replies }
+}
+
+struct NoModel: DeviceModelPort { func availability() async -> ModelAvailability { .unavailable }; func readText(_ p: String) async throws -> String { throw ImportError.NOTHING_FOUND } }
+struct NoConfig: ConfigPort { func cloudBackupEnabled() -> Bool { true }; func shortlistSize() -> Int { 30 }; func refresh() async {} }
+struct NoReports: ReportsPort { func send(nctId: String, category: ReportCategory, comment: String?) async throws {} }
+struct FixedClock: Clock { func nowIso() -> String { "2026-11-15T10:00:00Z" }; func today() -> String { "2026-11-15" } }
+struct FixtureTrials: TrialsPort {
+    func sync() async -> TrialsSync { .ready(InstalledBundle(version: 4, sha256: String(repeating: "a", count: 64), trials: Files.programs.count, namedQuery: "q", builtAt: "2026-11-14T00:00:00Z"), updated: true, stale: false) }
+    func programs() async -> [CriteriaProgram] { Files.programs }
+}
+
+final class VaultBox: @unchecked Sendable { var vaults: [String: MemoryVault] = [:] }
+
+@MainActor
+struct PatientControllerTests {
+    let box = VaultBox()
+    let judge = FakeJudge()
+    let relay = FakeRelay()
+
+    func controller() -> PatientController {
+        let box = self.box
+        return PatientController(services: PatientServices(
+            openVault: { uid in if let v = box.vaults[uid] { return v }; let v = MemoryVault(); box.vaults[uid] = v; return v },
+            ledger: MemoryLedger(), trials: FixtureTrials(), judge: judge, device: NoModel(), relay: relay, reports: NoReports(),
+            config: NoConfig(), data: TestData(), clock: FixedClock()))
+    }
+
+    func settle() async { for _ in 0..<50 { await Task.yield() }; try? await Task.sleep(nanoseconds: 50_000_000) }
+
+    func started(_ user: SessionUser = SessionUser(uid: "demo", anonymous: true)) async -> PatientController {
+        let c = controller()
+        c.start(); c.bindSession(user)
+        for _ in 0..<100 where !(c.ready && !c.trialsLoading) { await settle() }
+        return c
+    }
+
+    @Test func sampleThenConfirmThenScreenOnDevice() async {
+        let c = await started()
+        #expect(c.ready && c.isDemo && c.programs.count == Files.programs.count)
+        let s = c.loadSample("rosa")
+        #expect(s.facts > 10)
+        #expect(c.state.facts.values.allSatisfy { $0.status == .EXTRACTED })
+        #expect(c.insights == nil)
+        c.confirmAllFacts()
+        #expect(c.insights != nil)
+        c.runScreening()
+        for _ in 0..<100 where c.running { await settle() }
+        #expect(c.stats?.trials == Files.programs.count)
+        #expect(judge.calls > 0 && judge.modes.allSatisfy { $0 == .DEVICE_ONLY })
+        #expect(c.stats?.judgedOnDevice == c.stats?.questions)
+        await settle()
+        let saved = PatientJSON.decode(await box.vaults["demo"]!.get(PATIENT_KEY))
+        #expect(saved.verdicts == c.state.verdicts && saved.lastScreening != nil)
+    }
+
+    @Test func withoutAModelScreeningIsRulesOnly() async {
+        judge.available = false
+        let c = await started()
+        c.loadSample("rosa"); c.confirmAllFacts(); c.runScreening()
+        for _ in 0..<100 where c.running { await settle() }
+        #expect(judge.calls == 1 && c.stats?.rulesOnly == true)
+    }
+
+    @Test func demoCannotImportRealRecordsAndVaultsAreSeparate() async {
+        let c = await started()
+        if case .failure(let e) = await c.readReport("HER2 IHC 1+", title: "x") { #expect(e == .DEMO_ONLY) } else { Issue.record("expected DEMO_ONLY") }
+        let a = await started(SessionUser(uid: "u1", anonymous: false))
+        if case .success(let s) = await a.readReport("HER2 IHC 2+, ISH not amplified. ER positive (80%).", title: "Biopsy") { #expect(s.facts == 2) } else { Issue.record("import failed") }
+        await settle()
+        a.bindSession(SessionUser(uid: "u2", anonymous: false))
+        for _ in 0..<50 where !a.ready { await settle() }
+        #expect(a.state.facts.isEmpty)
+        #expect(PatientJSON.decode(await box.vaults["u1"]!.get(PATIENT_KEY)).facts.count == 2)
+    }
+
+    @Test func travelPrivacyWipe() async {
+        let c = await started()
+        #expect(c.setTravel("12", radiusKm: 100) == .ZIP_INVALID)
+        #expect(c.setTravel("00000", radiusKm: 100) == .ZIP_UNKNOWN)
+        #expect(c.setTravel("02115", radiusKm: 100) == nil)
+        c.setPrivacy(.CLOUD_BACKUP)
+        #expect(c.state.cloudConsentAt != nil)
+        await c.wipe()
+        #expect(await box.vaults["demo"]!.wiped && c.state.travel == nil)
+    }
+
+    @Test func briefSharedAndOnlyValidAnswersOffered() async throws {
+        let c = await started()
+        c.loadSample("mei"); c.confirmAllFacts()
+        let brief = try #require(c.buildBriefJSON())
+        #expect(brief["v"] == 1 && (brief["facts"]?.arrayValue?.isEmpty == false))
+        let share = try await c.shareBrief()
+        relay.replies = [RecordsJSON.parse(#"{"v":1,"answeredAt":"x","answers":[{"fact":"ecog","value":1},{"fact":"ecog","value":9},{"fact":"nope","value":1}]}"#)!]
+        #expect(await c.checkAnswers() == 1)
+        c.applyAnswer(share, c.answers[0].reply.answers[0])
+        #expect(c.state.facts["ecog"]?.status == .CONFIRMED)
+    }
+
+    @Test func doorCheckNamesTheClass() async throws {
+        let c = await started()
+        c.loadSample("rosa"); c.confirmAllFacts()
+        let s = try #require(c.doorCheck(.drug("Enhertu")))
+        #expect(s.therapyClass == "ADC_TOPO1" && s.closes.allSatisfy { !$0.spans.isEmpty })
+        #expect(c.doorCheck(.drug("vitamin c")) == nil)
+    }
+
+    @Test func stateRoundTripsAndManifestRules() {
+        var s = PatientState()
+        s.privacy = .CLOUD_BACKUP; s.cloudConsentAt = "t"; s.saved = ["NCT1"]; s.autoWipeDays = 30
+        s.shares = [SharedBrief(id: "a", key: "b", createdAt: "c", expiresAt: "d")]
+        #expect(PatientJSON.decode(PatientJSON.encode(s)) == s)
+        s.cloudConsentAt = nil
+        #expect(PatientJSON.decode(PatientJSON.encode(s)).privacy == .DEVICE_ONLY)
+        let m = RecordsJSON.parse(#"{"scope":"oncology-us","version":4,"path":"/bundles/oncology-us-v4.bundle","sha256":"\#(String(repeating: "a", count: 64))","bytes":10,"trials":485,"schemaVersion":"facts-onc-1","namedQuery":"oncology-us-trials","builtAt":"2026-11-15T12:33:47.681Z"}"#)!
+        let manifest = parseManifest(m)
+        #expect(manifest != nil)
+        #expect(planSync(nil, manifest!) == .download && planSync(installedFrom(manifest!), manifest!) == .keep)
+        #expect(isStale("2026-10-01T00:00:00Z", nowIso: "2026-11-15T00:00:00Z"))
+    }
+}
