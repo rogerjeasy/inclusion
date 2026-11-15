@@ -2,6 +2,33 @@
 
 Private clinical-trial screening that runs on the patient's device. Apache-2.0.
 
+## Try it
+
+**Live app:** https://inclusion-2fd28-app.web.app — tap **Try the demo** (no account), pick a synthetic
+patient (Rosa, Daniel or Mei), confirm the facts, then **Check trials**. The trial list is real:
+recruiting US breast-cancer and NSCLC trials from ClinicalTrials.gov, compiled into checklists by
+Firebase AI Logic and published only after deterministic validation gates.
+
+In a browser without on-device Gemini Nano, open **Privacy** and switch the dial to _Device first,
+private cloud backup_ to see hybrid inference: the judge then runs `PREFER_ON_DEVICE`, and every
+cloud call is listed in the Privacy Ledger with the exact de-identified summary it could carry.
+
+## What the web app does (patient side)
+
+| Area       | Features                                                                                                                                                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Records    | FHIR R4 file import, SMART on FHIR portal connect (sandbox), synthetic sample patients, Pathology Lens (rules + on-device model, verbatim quotes), Report Snap (photo, on-device only), Treatment Line Reconstructor, manual editor for every fact |
+| Your facts | Fact Forge: value, source, quote, date; records that disagree shown side by side; only confirmed facts are used                                                                                                                                    |
+| Screening  | Rules over every trial, then soft questions via Firebase AI Logic (`ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` with consent), fail-closed validator, checkpoints after every batch, narrated progress                                                  |
+| Results    | Possible match / Needs a conversation / Not a match, Evidence Trail per criterion, One Fact Away, Coming-up calendar, near misses, Burden Profile, transparent ranking, empty-result care path                                                     |
+| Door Check | Drug name → class (RxNorm-based table) → which trials a treatment would close or open, with the rule wording                                                                                                                                       |
+| Care team  | Printable Oncologist Brief and questions, encrypted share link (key only in the `#fragment`), clinician viewer with encrypted answers the patient approves one by one, Contact Kit with selective disclosure                                       |
+| Privacy    | Encrypted IndexedDB vault per user or demo (non-extractable AES-GCM key), append-only Privacy Ledger, Privacy Dial, model readiness and download, capability badge, Panic Wipe and auto-expire, Remote Config kill switch                          |
+
+Operator scripts (run the deployed code paths once, with operator credentials):
+`eval/scripts/compile-batch.ts` (compile queued trials), `functions/scripts/revalidate.ts`
+(re-run the gates), `functions/scripts/build-bundle.ts` (publish a bundle).
+
 ## Layout
 
 | Path                   | What                                                                                               |
