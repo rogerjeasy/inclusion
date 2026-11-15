@@ -262,26 +262,35 @@ export function PatientProvider({
   }, [owner, services]);
 
   // ---- persist every change at once (a reload right after a tap must not lose it) ----
-  // Writes are serialized; if several changes queue up, only the newest is written.
-  const saving = useRef<{ running: boolean; next: PatientState | null }>({
-    running: false,
-    next: null,
-  });
+  // Writes are serialized and newest-wins. Each queued write carries the vault it belongs to, and a
+  // vault change (another user, a new demo instance, a wipe) drops anything still queued for the
+  // old one, so one user's state can never land in another's vault.
+  const saving = useRef<{
+    running: boolean;
+    next: { vault: VaultPort; state: PatientState } | null;
+  }>({ running: false, next: null });
   useEffect(() => {
     if (!vault || !ready) return;
     const q = saving.current;
-    q.next = state;
+    q.next = { vault, state };
     if (q.running) return;
     q.running = true;
     void (async () => {
       while (q.next) {
-        const s = q.next;
+        const item = q.next;
         q.next = null;
-        await vault.set(PATIENT_KEY, s).catch(() => undefined);
+        await item.vault.set(PATIENT_KEY, item.state).catch(() => undefined);
       }
       q.running = false;
     })();
   }, [state, vault, ready]);
+  useEffect(
+    () => () => {
+      const q = saving.current;
+      if (q.next && q.next.vault === vault) q.next = null;
+    },
+    [vault],
+  );
 
   // ---- ledger ----
   useEffect(() => {
@@ -667,6 +676,7 @@ export function PatientProvider({
     sendReport: (r) => services.reports.send(r),
     async wipe() {
       abort.current?.abort();
+      saving.current.next = null;
       await services.ledger.bind(null);
       if (vault) await vault.wipe();
       setState({ ...EMPTY_PATIENT });
