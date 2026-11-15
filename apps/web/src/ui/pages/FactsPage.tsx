@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   FACTS,
   factDef,
@@ -238,6 +238,9 @@ export function FactsPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [showMissing, setShowMissing] = useState(false);
   useScrollToHash();
+  const location = useLocation();
+  const loadedSample = (location.state as { loadedSample?: string } | null)?.loadedSample;
+  const sampleName = state.sources.find((x) => x.kind === 'SAMPLE')?.label;
 
   const areas = new Map<string, string[]>();
   for (const d of FACTS.values()) areas.set(d.area, [...(areas.get(d.area) ?? []), d.id]);
@@ -246,6 +249,7 @@ export function FactsPage() {
   return (
     <PatientShell>
       <PageHeader eyebrow={t('facts.eyebrow')} title={t('facts.title')} lede={t('facts.lede')} />
+      {loadedSample && sampleName && <Alert>{t('home.loaded', { name: sampleName })}</Alert>}
       {counts.total === 0 ? (
         <div className="card stack stack--sm">
           <p>{t('facts.empty')}</p>

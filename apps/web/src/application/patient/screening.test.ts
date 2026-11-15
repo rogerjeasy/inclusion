@@ -1,5 +1,4 @@
 import { listFixtures, loadFixture, loadPersona } from '@inclusion/conformance';
-import { describe, expect, it, vi } from 'vitest';
 import type { CriteriaProgram, DeidentifiedSummary, Facts, JudgeBatch } from '../../domain';
 import type { JudgePort, JudgeResult } from './ports';
 import { runScreening } from './screening';

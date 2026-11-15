@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   SAMPLE_PATIENTS,
   usePatient,
@@ -25,13 +25,14 @@ export function SamplePicker() {
   const { t } = usePreferences();
   const { actions, state } = usePatient();
   const [loading, setLoading] = useState<SampleId | null>(null);
-  const [loaded, setLoaded] = useState<string | null>(null);
+  const navigate = useNavigate();
   const hasData = state.sources.length > 0;
-  const pick = async (id: SampleId, name: string) => {
+  const pick = async (id: SampleId) => {
     setLoading(id);
     await actions.loadSample(id);
     setLoading(null);
-    setLoaded(name);
+    // Next step: the patient reviews and confirms the facts read from the records.
+    navigate(PATHS.facts, { state: { loadedSample: id } });
   };
   return (
     <section className="stack stack--md" aria-labelledby="samples-title">
@@ -48,17 +49,12 @@ export function SamplePicker() {
             <span className="chip">{t('common.synthetic')}</span>
             <h3 className="title-lg">{t(SAMPLE_COPY[s.id].title)}</h3>
             <p className="muted">{t(SAMPLE_COPY[s.id].body)}</p>
-            <Button variant="secondary" busy={loading === s.id} onClick={() => pick(s.id, s.name)}>
+            <Button variant="secondary" busy={loading === s.id} onClick={() => pick(s.id)}>
               {t('home.loadSample', { name: s.name })}
             </Button>
           </li>
         ))}
       </ul>
-      {loaded && (
-        <Alert>
-          {t('home.loaded', { name: loaded })} <Link to={PATHS.facts}>{t('home.reviewFacts')}</Link>
-        </Alert>
-      )}
     </section>
   );
 }

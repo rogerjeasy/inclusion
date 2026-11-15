@@ -261,11 +261,26 @@ export function PatientProvider({
     };
   }, [owner, services]);
 
-  // ---- persist every change (debounced) ----
+  // ---- persist every change at once (a reload right after a tap must not lose it) ----
+  // Writes are serialized; if several changes queue up, only the newest is written.
+  const saving = useRef<{ running: boolean; next: PatientState | null }>({
+    running: false,
+    next: null,
+  });
   useEffect(() => {
     if (!vault || !ready) return;
-    const t = setTimeout(() => void vault.set(PATIENT_KEY, state).catch(() => undefined), 150);
-    return () => clearTimeout(t);
+    const q = saving.current;
+    q.next = state;
+    if (q.running) return;
+    q.running = true;
+    void (async () => {
+      while (q.next) {
+        const s = q.next;
+        q.next = null;
+        await vault.set(PATIENT_KEY, s).catch(() => undefined);
+      }
+      q.running = false;
+    })();
   }, [state, vault, ready]);
 
   // ---- ledger ----
