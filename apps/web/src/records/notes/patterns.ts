@@ -248,12 +248,17 @@ const lvef: Rule = (text) => {
 
 const stage: Rule = (text) => {
   const re =
-    /\b(?:clinical\s+|pathologic(?:al)?\s+)?stage\s*[:]?\s*(IV|III[ABC]|II[AB]?|I[AB]?)\b/i;
+    /\b(?:clinical\s+|pathologic(?:al)?\s+)?stage\s*[:]?\s*(IV[ABC]?|III[ABC]|II[AB]?|I[AB]?)\b/i;
   const out: Hit[] = [];
   for (const m of matches(re, text)) {
     const raw = (m[1] ?? '').toUpperCase();
-    const value =
-      raw === 'IV' ? 'IV' : raw.startsWith('III') ? raw : raw.startsWith('II') ? 'II' : 'I';
+    const value = raw.startsWith('IV')
+      ? 'IV'
+      : raw.startsWith('III')
+        ? raw
+        : raw.startsWith('II')
+          ? 'II'
+          : 'I';
     if (value === 'III') continue; // III without A/B/C is ambiguous in facts-onc-1
     out.push({ id: 'stage', value, quote: quoteOf(m) });
   }

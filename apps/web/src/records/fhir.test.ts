@@ -50,6 +50,7 @@ describe('sample patients through the FHIR mapper', () => {
     const { facts, imp } = factsOf('daniel');
     expect(facts.primary_cancer?.value).toBe('NSCLC');
     expect(facts.histology?.value).toBe('ADENOCARCINOMA');
+    expect(facts.stage?.value).toBe('IV');
     expect(facts.egfr_status?.value).toBe('EXON19_DEL');
     expect(facts.alk_status?.value).toBe('NOT_DETECTED');
     expect(facts.ros1_status?.value).toBe('NOT_DETECTED');

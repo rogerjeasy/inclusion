@@ -139,7 +139,7 @@ const HISTOLOGY: readonly [RegExp, string][] = [
   [/adenocarcinoma/i, 'ADENOCARCINOMA'],
 ];
 
-const STAGE = /\bstage\s*(IV|III\s?[ABC]|II[AB]?|I[AB]?)\b/i;
+const STAGE = /\bstage\s*(IV[ABC]?|III\s?[ABC]|II[AB]?|I[AB]?)\b/i;
 
 const MET_ICD: readonly [RegExp, string][] = [
   [/^C79\.5/, 'BONE'],
@@ -250,8 +250,13 @@ function mapConditions(conditions: readonly Condition[]): ConditionFacts {
         const m = STAGE.exec(st);
         if (!m) continue;
         const raw = (m[1] as string).toUpperCase().replace(/\s/g, '');
-        const stage =
-          raw === 'IV' || raw.startsWith('III') ? raw : raw.startsWith('II') ? 'II' : 'I';
+        const stage = raw.startsWith('IV')
+          ? 'IV'
+          : raw.startsWith('III')
+            ? raw
+            : raw.startsWith('II')
+              ? 'II'
+              : 'I';
         if (['I', 'II', 'IIIA', 'IIIB', 'IIIC', 'IV'].includes(stage)) {
           out.push({
             id: 'stage',
