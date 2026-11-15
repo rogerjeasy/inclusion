@@ -3,7 +3,8 @@
 import type { Cancer, OutOfScopeReason, RegistryStudy } from '@inclusion/trials';
 
 export type ScopeStatus = 'IN_SCOPE' | 'WITHDRAWN';
-export type QueueReason = 'NEW' | 'AMENDED';
+// RECOMPILE: an operator re-queued a trial held in review (eval/scripts/requeue-review.ts).
+export type QueueReason = 'NEW' | 'AMENDED' | 'RECOMPILE';
 
 /** What ingestion needs to know about a stored `registry/{nctId}` document. */
 export interface PreviousEntry {

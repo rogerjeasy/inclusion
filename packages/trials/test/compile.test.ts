@@ -338,8 +338,24 @@ describe('prompt', () => {
 
   it('falls back to the shipped version for an unknown Remote Config value', () => {
     expect(resolveCompilerVersion('2026.11.1')).toBe('2026.11.1');
-    expect(resolveCompilerVersion('')).toBe('2026.11.1');
-    expect(resolveCompilerVersion('9999.1')).toBe('2026.11.1');
+    expect(resolveCompilerVersion('2026.11.2')).toBe('2026.11.2');
+    expect(resolveCompilerVersion('')).toBe('2026.11.3');
+    expect(resolveCompilerVersion('9999.1')).toBe('2026.11.3');
+  });
+
+  it('keeps version 2026.11.1 verbatim and caps summary sentences from 2026.11.2', () => {
+    const v1 = compilerPrompt(study, '2026.11.1');
+    const v2 = compilerPrompt(study, '2026.11.2');
+    expect(v1).toContain('2 to 4 short sentences');
+    expect(v1).not.toContain('at most 15 words');
+    expect(v2).toContain('Every sentence has at most 15 words');
+    expect(v2).not.toContain('2 to 4 short sentences');
+    expect(v2.slice(v2.indexOf('RECORD'))).toBe(v1.slice(v1.indexOf('RECORD')));
+    const v3 = compilerPrompt(study, '2026.11.3');
+    expect(v2).toContain('could follow, at most 300 characters');
+    expect(v3).toContain('Every sentence has at most 15 words');
+    expect(v3).toContain('could follow, at most 200 characters');
+    expect(v3).not.toContain('at most 300 characters');
   });
 
   it('offers only fact IDs and operators the assembler accepts', () => {
