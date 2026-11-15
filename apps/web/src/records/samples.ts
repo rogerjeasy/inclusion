@@ -2,6 +2,7 @@
 // goes through the same deterministic mapper and Pathology Lens rules as real records. Every name,
 // date and value here is invented. No real person's data is in this file (AGENTS.md §2.4).
 import type { Bundle, FhirResource } from 'fhir/r4';
+import type { Candidate } from './facts';
 
 export type SampleId = 'rosa' | 'daniel' | 'mei';
 
@@ -13,7 +14,25 @@ export interface SamplePatient {
   readonly zip: string;
   readonly radiusKm: number;
   readonly bundle: Bundle;
+  /**
+   * What the synthetic patient answered in the intake (Guided Fact Interview, REC-12): facts a
+   * record can't state, such as "no other conditions". They still wait for confirmation.
+   */
+  readonly intake: readonly Candidate[];
 }
+
+const intake = (
+  date: string,
+  facts: Readonly<Record<string, Candidate['value']>>,
+  quotes: Readonly<Record<string, string>>,
+): Candidate[] =>
+  Object.entries(facts).map(([id, value]) => ({
+    id,
+    value,
+    method: 'PATIENT',
+    source: { document: 'INTAKE', date, quote: quotes[id] ?? '' },
+    ...(Array.isArray(value) && { complete: true }),
+  }));
 
 const ICD = 'http://hl7.org/fhir/sid/icd-10-cm';
 const LOINC = 'http://loinc.org';
@@ -285,9 +304,55 @@ const MEI = bundle([
 ]);
 
 export const SAMPLE_PATIENTS: readonly SamplePatient[] = [
-  { id: 'rosa', name: 'Rosa', zip: '43210', radiusKm: 400, bundle: ROSA },
-  { id: 'daniel', name: 'Daniel', zip: '02115', radiusKm: 400, bundle: DANIEL },
-  { id: 'mei', name: 'Mei', zip: '94143', radiusKm: 400, bundle: MEI },
+  {
+    id: 'rosa',
+    name: 'Rosa',
+    zip: '43210',
+    radiusKm: 400,
+    bundle: ROSA,
+    intake: intake(
+      '2026-11-10',
+      { pregnancy_status: 'NOT_PREGNANT', conditions: [], allergies: [] },
+      {
+        pregnancy_status: 'I am not pregnant.',
+        conditions: 'No other health conditions.',
+        allergies: 'No allergies to medicines.',
+      },
+    ),
+  },
+  {
+    id: 'daniel',
+    name: 'Daniel',
+    zip: '02115',
+    radiusKm: 400,
+    bundle: DANIEL,
+    intake: intake(
+      '2026-11-08',
+      { pregnancy_status: 'NOT_APPLICABLE', conditions: [], allergies: ['CONTRAST_MEDIA'] },
+      {
+        pregnancy_status: 'Does not apply.',
+        conditions: 'No other health conditions.',
+        allergies: 'Allergic to CT contrast dye (hives).',
+      },
+    ),
+  },
+  {
+    id: 'mei',
+    name: 'Mei',
+    zip: '94143',
+    radiusKm: 400,
+    bundle: MEI,
+    intake: intake(
+      '2026-11-05',
+      { pregnancy_status: 'NOT_PREGNANT', conditions: [], allergies: [], measurable_disease: true },
+      {
+        pregnancy_status: 'I am not pregnant.',
+        conditions: 'No other health conditions.',
+        allergies: 'No allergies to medicines.',
+        measurable_disease: 'My oncologist said the liver spots can be measured on scans.',
+      },
+    ),
+  },
 ];
 
 export function samplePatient(id: string): SamplePatient | undefined {

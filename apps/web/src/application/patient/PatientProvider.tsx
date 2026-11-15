@@ -436,7 +436,7 @@ export function PatientProvider({
         privacy: prev.privacy,
         ...(prev.cloudConsentAt !== undefined && { cloudConsentAt: prev.cloudConsentAt }),
         autoWipeDays: prev.autoWipeDays,
-        facts: forge({}, imp.candidates, at),
+        facts: forge({}, [...imp.candidates, ...s.intake], at),
         sources: [
           {
             kind: 'SAMPLE',

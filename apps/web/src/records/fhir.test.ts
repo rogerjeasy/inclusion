@@ -73,6 +73,18 @@ describe('sample patients through the FHIR mapper', () => {
     expect(facts.prior_lines_metastatic?.value).toBe(1);
   });
 
+  it('intake answers are catalog facts with a quote, waiting for confirmation', () => {
+    for (const s of SAMPLE_PATIENTS) {
+      const store = forge({}, s.intake, AT);
+      expect(Object.keys(store).length).toBe(s.intake.length);
+      for (const f of Object.values(store)) {
+        expect(f.status).toBe('EXTRACTED');
+        expect(f.source.document).toBe('INTAKE');
+        expect(f.source.quote).not.toBe('');
+      }
+    }
+  });
+
   it('every sample yields only catalog facts with a source quote', () => {
     for (const s of SAMPLE_PATIENTS) {
       const imp = mapFhir(parseFhirText(JSON.stringify(s.bundle)), NOW);
