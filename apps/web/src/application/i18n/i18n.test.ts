@@ -58,5 +58,9 @@ describe('catalogs', () => {
         expect(placeholders(lookup(catalog, key))).toBe(placeholders(lookup(en, key)));
       }
     });
+    it(`${language}: translates every English key`, () => {
+      const translated = new Set(keys(catalog));
+      expect([...english].filter((k) => !translated.has(k))).toEqual([]);
+    });
   }
 });

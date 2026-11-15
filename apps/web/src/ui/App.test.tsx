@@ -299,12 +299,12 @@ describe('language and theme', () => {
     const preferences = fakePreferences(undefined, ['de-CH', 'en']);
     const auth = fakeAuth();
     renderAt('/', auth, fakeUpdates(), preferences);
-    await screen.findByRole('button', { name: 'Try the demo' });
+    await screen.findByRole('button', { name: 'Demo ausprobieren' });
     expect(preferences.port.apply).toHaveBeenLastCalledWith('de', 'system');
     expect(auth.port.setLanguage).toHaveBeenLastCalledWith('de');
-    expect(screen.getByLabelText('Language')).toHaveValue('device');
-    expect(screen.getByRole('option', { name: 'Device language (Deutsch)' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Match device' })).toBeChecked();
+    expect(screen.getByLabelText('Sprache')).toHaveValue('device');
+    expect(screen.getByRole('option', { name: 'Gerätesprache (Deutsch)' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Wie das Gerät' })).toBeChecked();
   });
 
   it('offers all five languages, each named in itself', async () => {
@@ -322,9 +322,8 @@ describe('language and theme', () => {
     expect(preferences.stored()).toEqual({ language: 'it', theme: 'system' });
     expect(preferences.port.apply).toHaveBeenLastCalledWith('it', 'system');
     expect(auth.port.setLanguage).toHaveBeenLastCalledWith('it');
-    // Not yet translated: Italian falls back to English text.
-    expect(screen.getByRole('button', { name: 'Try the demo' })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'device' } });
+    expect(screen.getByRole('button', { name: 'Prova la demo' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Lingua'), { target: { value: 'device' } });
     expect(preferences.stored().language).toBeNull();
     expect(preferences.port.apply).toHaveBeenLastCalledWith('en', 'system');
   });
@@ -340,8 +339,8 @@ describe('language and theme', () => {
   it('starts from a saved choice', async () => {
     const preferences = fakePreferences({ language: 'fr', theme: 'light' });
     renderAt('/', fakeAuth(), fakeUpdates(), preferences);
-    expect(await screen.findByLabelText('Language')).toHaveValue('fr');
-    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+    expect(await screen.findByLabelText('Langue')).toHaveValue('fr');
+    expect(screen.getByRole('radio', { name: 'Clair' })).toBeChecked();
     expect(preferences.port.apply).toHaveBeenLastCalledWith('fr', 'light');
   });
 });
