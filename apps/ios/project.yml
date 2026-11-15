@@ -7,15 +7,26 @@ options:
 packages:
   InclusionDomain: { path: InclusionDomain }
   InclusionRecords: { path: InclusionRecords }
+  InclusionApplication: { path: InclusionApplication }
   InclusionInfra: { path: InclusionInfra }
 targets:
   Inclusion:
     type: application
     platform: iOS
-    sources: [App/Sources, App/Resources]
+    sources:
+      - App/Sources
+      - App/Resources
+      - path: App/GoogleService-Info.plist
+        optional: true
+        buildPhase: resources
+      # Shared with web and Android: drug table, ZIP centroids, synthetic patients.
+      - path: ../../packages/conformance/records
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: InclusionDomain
       - package: InclusionRecords
+      - package: InclusionApplication
       - package: InclusionInfra
     settings:
       base:
@@ -24,3 +35,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Inclusion
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: NO
