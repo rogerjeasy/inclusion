@@ -77,7 +77,7 @@ export const enPatient = {
     factsCard: 'Your facts',
     factsConfirmed: '{count} confirmed',
     factsToReview: '{count} to review',
-    factsConflicts: '{count} records disagree',
+    factsConflicts: 'Records disagree on {count}',
     reviewFacts: 'Review facts',
     travelCard: 'Travel',
     travelSet: 'Within {km} km of {zip}',

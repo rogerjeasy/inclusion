@@ -281,7 +281,23 @@ const brain: Rule = (text) => {
     : [];
 };
 
+// RECIST measurable disease, as radiology reports state it. "Non-measurable" and "no measurable"
+// are checked first so they are never read as measurable.
+const measurable: Rule = (text) => {
+  const no =
+    /\b(?:no|non-?)\s*measurable\s+disease\b|\bnon-?measurable\b|\bevaluable(?:,| but) not measurable\b/i.exec(
+      text,
+    );
+  if (no) return [{ id: 'measurable_disease', value: false, quote: quoteOf(no) }];
+  const yes =
+    /\bmeasurable disease\b(?:\s+(?:per|by)\s+RECIST(?:\s*(?:v(?:ersion)?\s*)?1\.1)?)?|\btarget lesions?\b(?:\s+per\s+RECIST(?:\s*1\.1)?)?/i.exec(
+      text,
+    );
+  return yes ? [{ id: 'measurable_disease', value: true, quote: quoteOf(yes) }] : [];
+};
+
 const RULES: readonly Rule[] = [
+  measurable,
   her2,
   er,
   pr,

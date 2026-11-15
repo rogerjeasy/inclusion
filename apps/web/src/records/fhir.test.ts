@@ -34,6 +34,7 @@ describe('sample patients through the FHIR mapper', () => {
     expect(facts.her2_status).toBeUndefined();
     expect(facts.germline_brca?.value).toBe('NEGATIVE');
     expect(facts.brain_mets_status?.value).toBe('NONE');
+    expect(facts.measurable_disease?.value).toBe(true);
     expect(facts.metastatic_sites?.value).toEqual(['BONE', 'LUNG']);
     expect(imp.timeline.metastaticLines).toBe(2);
     expect(facts.prior_lines_metastatic?.value).toBe(2);
@@ -144,6 +145,12 @@ describe('Pathology Lens brain rules', () => {
     expect(
       doc('New sclerotic bone lesions.').find((c) => c.id === 'brain_mets_status'),
     ).toBeUndefined();
+  });
+  it('reads RECIST measurable disease, and never non-measurable as measurable', () => {
+    const m = (text: string) => doc(text).find((c) => c.id === 'measurable_disease')?.value;
+    expect(m('Impression: measurable disease per RECIST 1.1.')).toBe(true);
+    expect(m('Bone-only, non-measurable disease.')).toBe(false);
+    expect(m('No measurable disease.')).toBe(false);
   });
   it('reads new brain metastases as active', () => {
     expect(doc('Two new brain metastases in the left parietal lobe.')[0]?.value).toBe('ACTIVE');

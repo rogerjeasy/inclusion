@@ -16,6 +16,9 @@ import { factLabel, formatFactValue, tDynamic } from '../lib/facts';
 import { formatDate, formatNumber } from '../lib/format';
 import { PATHS } from '../routing/paths';
 
+/** A plain email address: no spaces, commas, query or percent characters. */
+const SAFE_EMAIL = /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}$/;
+
 const OUTCOME_ICON = { PASS: 'circle-check', FAIL: 'alert', OPEN: 'circle-dashed' } as const;
 
 function Criterion({ c, program }: { c: CriterionResult; program: CriteriaProgram }) {
@@ -137,9 +140,12 @@ function ContactKit({
     ...(lines.length > 0 ? [t('trial.contactFacts'), ...lines, ''] : []),
     t('trial.contactOutro'),
   ].join('\n');
-  const email = site?.contact?.email;
+  // Registry data is untrusted: only a plain address may become the recipient, so nothing in it
+  // can add hidden recipients (?bcc=…) or headers to a message that carries the patient's facts.
+  const rawEmail = site?.contact?.email?.trim();
+  const email = rawEmail && SAFE_EMAIL.test(rawEmail) ? rawEmail : undefined;
   const phone = site?.contact?.phone;
-  const mailto = `mailto:${email ?? ''}?subject=${encodeURIComponent(t('trial.contactSubject', { id: program.nctId }))}&body=${encodeURIComponent(body)}`;
+  const mailto = `mailto:${email ? encodeURIComponent(email).replace('%40', '@') : ''}?subject=${encodeURIComponent(t('trial.contactSubject', { id: program.nctId }))}&body=${encodeURIComponent(body)}`;
   return (
     <section className="card stack stack--sm" aria-labelledby="contact-title">
       <h2 id="contact-title" className="title-lg cluster cluster--sm">
@@ -172,6 +178,7 @@ function ContactKit({
           <Icon name="mail" />
           {t('trial.contactEmail')}
         </a>
+        {email && <span className="muted nct">{email}</span>}
         {phone && (
           <a className="btn btn--secondary" href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
             {t('trial.contactPhone', { phone })}

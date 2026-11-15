@@ -185,6 +185,12 @@ const ROSA = bundle([
     'Germline genetic testing (84-gene panel): germline BRCA1/2 negative. No pathogenic variants identified.',
   ),
   document(
+    '18748-4',
+    'CT chest, abdomen and pelvis',
+    '2026-10-16',
+    'Findings: right lower lobe nodule 2.1 cm and sclerotic lesions in T8 and the left iliac bone. Impression: measurable disease per RECIST 1.1.',
+  ),
+  document(
     '24590-2',
     'MRI brain with and without contrast',
     '2026-10-18',
@@ -238,7 +244,7 @@ const DANIEL = bundle([
     '18748-4',
     'CT chest, abdomen and pelvis',
     '2026-10-30',
-    'Impression: Enlarging right pleural-based mass and new sclerotic bone lesions, consistent with progression.',
+    'Impression: Enlarging right pleural-based mass (target lesion per RECIST 1.1) and new sclerotic bone lesions, consistent with progression.',
   ),
 ]);
 
