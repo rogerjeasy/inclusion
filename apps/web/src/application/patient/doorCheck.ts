@@ -53,11 +53,18 @@ export function runDoorCheck(
     const spans = (p?.hard ?? []).filter((h) => c.criteria.includes(h.id)).map((h) => h.span);
     return { nctId: c.nctId, title: p?.title ?? c.nctId, spans };
   };
+  // The simulator drops cached AI verdicts that depend on the changed facts, so a trial excluded by
+  // such a verdict reappears as "unknown". That is not a door opening: only count changes where
+  // every criterion responsible is a deterministic rule the engine re-evaluated.
+  const deterministic = (c: DoorChange): boolean => {
+    const hard = new Set((byId.get(c.nctId)?.hard ?? []).map((h) => h.id));
+    return c.criteria.length > 0 && c.criteria.every((id) => hard.has(id));
+  };
   return {
     label: resolved.label,
     therapyClass: resolved.therapyClass,
-    closes: r.closes.map(item),
-    opens: r.opens.map(item),
+    closes: r.closes.filter(deterministic).map(item),
+    opens: r.opens.filter(deterministic).map(item),
     shifts: r.shifts.length,
     before: currentOpen,
   };
