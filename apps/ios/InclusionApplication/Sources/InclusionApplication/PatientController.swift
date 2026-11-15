@@ -386,18 +386,21 @@ public final class PatientController {
 
     /// Panic Wipe: the vault's key first, then its records; then a fresh vault for the same owner.
     public func wipe() async {
+        // Detach first, before any suspension: no save can reach the old vault from here on.
         screeningTask?.cancel()
-        generation += 1          // queued saves for the old state are dropped
-        await saving?.value      // and any save already running finishes before the wipe
-        await services.ledger.bind(nil)
-        await vault?.wipe()
+        generation += 1
+        let old = vault
         vault = nil
         state = PatientState(); answers = []; doorChecks = []; timeline = nil; stats = nil; event = nil; ledger = []
         recompute()
+        await saving?.value // a save already running finishes before the wipe
+        await services.ledger.bind(nil)
+        await old?.wipe()
         if let uid = owner {
             let fresh = services.openVault(uid)
             await services.ledger.bind(fresh)
             vault = fresh
         }
     }
+
 }

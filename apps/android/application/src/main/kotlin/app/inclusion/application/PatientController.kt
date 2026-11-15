@@ -482,20 +482,24 @@ class PatientController(private val services: PatientServices, private val scope
 
     /** Panic Wipe: the vault's key first, then its records; then a fresh vault for the same owner. */
     suspend fun wipe() {
+        // Detach first, before any suspension: no queued write can reach the old vault from here
+        // on. A write already running holds the vault's lock, so the wipe below runs after it.
         screeningJob?.cancel()
-        generation++ // queued writes for the old state are dropped before the wipe
-        services.ledger.bind(null)
-        vault?.wipe()
+        generation++
+        val old = vault
         vault = null
         val uid = owner
         _view.update { it.copy(state = PatientState(), answers = emptyList(), doorChecks = emptyList(), screening = ScreeningRun(), ledger = emptyList(), timeline = null) }
         recompute()
+        services.ledger.bind(null)
+        old?.wipe()
         if (uid != null) {
             val fresh = services.openVault(uid)
             services.ledger.bind(fresh)
             vault = fresh
         }
     }
+
 
     fun close() { unsubscribeLedger?.invoke(); screeningJob?.cancel() }
 }
