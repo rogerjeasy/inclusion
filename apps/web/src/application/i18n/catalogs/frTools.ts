@@ -2,6 +2,48 @@
 import type { Translation } from '../translate';
 
 export const frTools = {
+  pressure: {
+    nav: 'Carte des critères bloquants',
+    eyebrow: 'Données ouvertes',
+    title: 'Quelles règles des essais écartent des patients',
+    lede: 'Des règles strictes tiennent beaucoup de personnes à l’écart des essais. Avec leur accord, des appareils Inclusion partagent un mot sur le type de règle qui les a le plus bloquées. Chaque mot est brouillé : aucun rapport isolé ne permet de savoir quoi que ce soit sur une personne.',
+    howTitle: 'Comment votre vie privée est protégée',
+    how1: 'Seules les personnes qui l’activent participent. La démo ne le fait jamais.',
+    how2: 'Après une vérification, l’appareil choisit le type de règle qui a bloqué le plus d’essais, par exemple « les traitements déjà reçus ».',
+    how3: 'Avant l’envoi, l’appareil remplace généralement ce mot par un mot au hasard. Un rapport isolé n’est vrai que dans environ {p} % des cas.',
+    how4: 'Le serveur ne garde que des totaux, et le brouillage est retiré par le calcul. Les petits nombres sont masqués.',
+    how5: 'Au plus un rapport par semaine. Rien d’autre n’est envoyé : ni diagnostic, ni essai, ni lieu.',
+    chartTitle: 'Ce qui a le plus bloqué les gens',
+    reports: 'Rapports reçus jusqu’ici : {count}',
+    notEnough:
+      'Il n’y a pas encore assez de rapports pour afficher quoi que ce soit en toute sécurité. La carte apparaît après {min} rapports.',
+    unavailable:
+      'Impossible de charger la carte pour le moment. Vérifiez votre connexion et réessayez.',
+    share: 'Environ {share} % des personnes (estimation)',
+    suppressed: 'Masqué car les nombres sont trop petits : {count} types de règles.',
+    method:
+      'Méthode : réponse aléatoire sur {k} catégories avec ε = ln 4, puis totaux corrigés du brouillage. Le code est ouvert.',
+    optTitle: 'Aidez à élargir l’accès aux essais',
+    optBody:
+      'Après une vérification, partagez un mot brouillé sur le type de règle qui vous a le plus bloqué (au plus une fois par semaine). Ensemble, ces mots montrent aux promoteurs quelles règles écartent de vrais patients.',
+    optLabel: 'Partager un mot brouillé après une vérification',
+    optDemo: 'La démo ne partage jamais rien.',
+    lastSent: 'Dernier partage le {date}.',
+    seeMap: 'Voir la Carte des critères bloquants',
+    back: 'Retour à Inclusion',
+    categories: {
+      PRIOR_TREATMENT: 'Traitements déjà reçus',
+      TIME_SINCE_TREATMENT: 'Délai d’attente depuis un traitement',
+      BRAIN_METASTASES: 'Cancer qui s’est propagé au cerveau',
+      PERFORMANCE_STATUS: 'Niveau d’activité de la personne (ECOG)',
+      BLOOD_COUNTS: 'Numérations sanguines',
+      ORGAN_FUNCTION: 'Examens du cœur, des reins ou du foie',
+      BIOMARKER: 'Marqueurs de la tumeur, comme HER2 ou EGFR',
+      STAGE_OR_TYPE: 'Type ou stade du cancer',
+      OTHER_CONDITIONS: 'Autres problèmes de santé',
+      AGE_OR_SEX: 'Âge ou sexe',
+    },
+  },
   interview: {
     eyebrow: 'Questions guidées',
     title: 'Parlez-nous de votre cancer',

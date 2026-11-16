@@ -2,6 +2,47 @@
 // English source catalog (AGENTS.md §5). Grade 6–8 reading level; never "eligible" (invariant I7).
 
 export const enTools = {
+  pressure: {
+    nav: 'Criteria Pressure Map',
+    eyebrow: 'Open data',
+    title: 'Which trial rules shut patients out',
+    lede: 'Strict trial rules keep many people out of studies. With their permission, Inclusion devices share one word about the kind of rule that blocked them most. Each word is scrambled so that no single report can be trusted about anyone.',
+    howTitle: 'How your privacy is protected',
+    how1: 'Only people who turn it on take part. The demo never does.',
+    how2: 'After a check, the device picks the kind of rule that blocked the most trials, like “treatments you’ve already had”.',
+    how3: 'Before sending, the device usually swaps that word for a random one. Any single report is true only about {p}% of the time.',
+    how4: 'The server keeps only totals, and the noise is removed with math. Small numbers are hidden.',
+    how5: 'At most one report a week. Nothing else is sent: no diagnosis, no trial, no place.',
+    chartTitle: 'What blocked people most',
+    reports: 'Reports so far: {count}',
+    notEnough:
+      'Not enough reports yet to show anything safely. The map appears after {min} reports.',
+    unavailable: 'The map can’t be loaded right now. Check your connection and try again.',
+    share: 'About {share}% of people (estimated)',
+    suppressed: 'Hidden because the numbers are too small: {count} kinds of rule.',
+    method:
+      'Method: randomized response over {k} categories with ε = ln 4, then debiased totals. The code is open source.',
+    optTitle: 'Help widen trial access',
+    optBody:
+      'After a check, share one scrambled word about the kind of rule that blocked you most (at most once a week). Together, these show sponsors which rules shut real patients out.',
+    optLabel: 'Share one scrambled word after a check',
+    optDemo: 'The demo never shares anything.',
+    lastSent: 'Last shared {date}.',
+    seeMap: 'See the Criteria Pressure Map',
+    back: 'Back to Inclusion',
+    categories: {
+      PRIOR_TREATMENT: 'Treatments already had',
+      TIME_SINCE_TREATMENT: 'Waiting time since a treatment',
+      BRAIN_METASTASES: 'Cancer spread to the brain',
+      PERFORMANCE_STATUS: 'How active a person is (ECOG)',
+      BLOOD_COUNTS: 'Blood counts',
+      ORGAN_FUNCTION: 'Heart, kidney or liver tests',
+      BIOMARKER: 'Tumor markers, like HER2 or EGFR',
+      STAGE_OR_TYPE: 'Cancer type or stage',
+      OTHER_CONDITIONS: 'Other health conditions',
+      AGE_OR_SEX: 'Age or sex',
+    },
+  },
   interview: {
     eyebrow: 'Guided questions',
     title: 'Tell us about your cancer',

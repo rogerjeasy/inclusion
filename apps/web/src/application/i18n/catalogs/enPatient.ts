@@ -522,6 +522,8 @@ export const enPatient = {
       BRIEF_DELETE: 'Delete a brief',
       RECORDS_PORTAL: 'Your records, from your patient portal',
       PROBLEM_REPORT: 'Report a trial problem (no personal data)',
+      PRESSURE_REPORT: 'Criteria Pressure Map: one randomized word',
+      PRESSURE_MAP: 'Criteria Pressure Map totals (same for everyone)',
       REMOTE_CONFIG: 'App settings (same for everyone)',
       SIGN_IN: 'Sign in',
       APP_CHECK: 'App integrity check',

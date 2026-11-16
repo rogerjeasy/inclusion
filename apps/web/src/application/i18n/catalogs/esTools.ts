@@ -2,6 +2,47 @@
 import type { Translation } from '../translate';
 
 export const esTools = {
+  pressure: {
+    nav: 'Mapa de criterios que excluyen',
+    eyebrow: 'Datos abiertos',
+    title: 'Qué reglas de los ensayos dejan fuera a los pacientes',
+    lede: 'Las reglas estrictas de los ensayos dejan a muchas personas fuera de los estudios. Con su permiso, los dispositivos de Inclusion comparten una palabra sobre el tipo de regla que más las bloqueó. Cada palabra se mezcla para que ningún informe aislado permita saber nada de nadie.',
+    howTitle: 'Cómo se protege su privacidad',
+    how1: 'Solo participan las personas que lo activan. La demo nunca lo hace.',
+    how2: 'Tras una comprobación, el dispositivo elige el tipo de regla que bloqueó más ensayos, por ejemplo «tratamientos ya recibidos».',
+    how3: 'Antes de enviarla, el dispositivo suele cambiar esa palabra por otra al azar. Un informe aislado solo es cierto alrededor del {p} % de las veces.',
+    how4: 'El servidor guarda solo totales, y el ruido se elimina con cálculos. Las cifras pequeñas se ocultan.',
+    how5: 'Como máximo un informe a la semana. No se envía nada más: ni diagnóstico, ni ensayo, ni lugar.',
+    chartTitle: 'Qué bloqueó más a las personas',
+    reports: 'Informes hasta ahora: {count}',
+    notEnough:
+      'Todavía no hay suficientes informes para mostrar nada con seguridad. El mapa aparece después de {min} informes.',
+    unavailable: 'No se puede cargar el mapa ahora mismo. Revise su conexión e inténtelo de nuevo.',
+    share: 'Alrededor del {share} % de las personas (estimado)',
+    suppressed: 'Oculto porque las cifras son demasiado pequeñas: {count} tipos de regla.',
+    method:
+      'Método: respuesta aleatoria en {k} categorías con ε = ln 4, y después totales corregidos del ruido. El código es abierto.',
+    optTitle: 'Ayude a ampliar el acceso a los ensayos',
+    optBody:
+      'Tras una comprobación, comparta una palabra mezclada sobre el tipo de regla que más le bloqueó (como máximo una vez a la semana). Juntas, estas palabras muestran a los promotores qué reglas dejan fuera a pacientes reales.',
+    optLabel: 'Compartir una palabra mezclada tras una comprobación',
+    optDemo: 'La demo nunca comparte nada.',
+    lastSent: 'Último envío: {date}.',
+    seeMap: 'Ver el Mapa de criterios que excluyen',
+    back: 'Volver a Inclusion',
+    categories: {
+      PRIOR_TREATMENT: 'Tratamientos ya recibidos',
+      TIME_SINCE_TREATMENT: 'Tiempo de espera desde un tratamiento',
+      BRAIN_METASTASES: 'Cáncer que se ha extendido al cerebro',
+      PERFORMANCE_STATUS: 'Nivel de actividad de la persona (ECOG)',
+      BLOOD_COUNTS: 'Recuentos de células de la sangre',
+      ORGAN_FUNCTION: 'Pruebas del corazón, los riñones o el hígado',
+      BIOMARKER: 'Marcadores del tumor, como HER2 o EGFR',
+      STAGE_OR_TYPE: 'Tipo o estadio del cáncer',
+      OTHER_CONDITIONS: 'Otras condiciones de salud',
+      AGE_OR_SEX: 'Edad o sexo',
+    },
+  },
   interview: {
     eyebrow: 'Preguntas guiadas',
     title: 'Cuéntenos sobre su cáncer',

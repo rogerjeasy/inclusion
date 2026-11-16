@@ -532,6 +532,8 @@ export const itPatient = {
       BRIEF_DELETE: 'Elimina un riepilogo',
       RECORDS_PORTAL: 'I suoi documenti, dal portale paziente',
       PROBLEM_REPORT: 'Segnala un problema di uno studio (senza dati personali)',
+      PRESSURE_REPORT: 'Mappa dei criteri che escludono: una parola resa casuale',
+      PRESSURE_MAP: 'Totali della mappa dei criteri che escludono (uguali per tutti)',
       REMOTE_CONFIG: 'Impostazioni dell’app (uguali per tutti)',
       SIGN_IN: 'Accesso',
       APP_CHECK: 'Controllo di integrità dell’app',

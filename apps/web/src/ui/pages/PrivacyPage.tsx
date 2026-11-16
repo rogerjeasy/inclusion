@@ -3,6 +3,7 @@ import { usePatient, usePreferences, type LedgerEntry, type PrivacyMode } from '
 import { Alert, Button, Icon } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
+import { PressureOptIn } from '../components/patient/PressureOptIn';
 import { formatBytes, formatDate, formatNumber } from '../lib/format';
 
 const WIPE_DAYS = [null, 7, 30, 90] as const;
@@ -225,6 +226,8 @@ export function PrivacyPage() {
           </div>
         )}
       </section>
+
+      <PressureOptIn />
 
       <section className="band stack stack--sm" aria-labelledby="air-title">
         <h2 id="air-title" className="title-lg cluster cluster--sm">

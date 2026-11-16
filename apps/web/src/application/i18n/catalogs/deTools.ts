@@ -3,6 +3,48 @@
 import type { Translation } from '../translate';
 
 export const deTools = {
+  pressure: {
+    nav: 'Karte der ausschließenden Kriterien',
+    eyebrow: 'Offene Daten',
+    title: 'Welche Studienregeln Patientinnen und Patienten ausschließen',
+    lede: 'Strenge Studienregeln halten viele Menschen von Studien fern. Mit ihrer Erlaubnis teilen Geräte mit Inclusion ein Wort über die Art von Regel, die sie am häufigsten ausgeschlossen hat. Jedes Wort wird verschleiert, damit man aus keiner einzelnen Meldung etwas über eine Person erfahren kann.',
+    howTitle: 'So wird Ihre Privatsphäre geschützt',
+    how1: 'Nur Menschen, die es einschalten, machen mit. In der Demo geschieht das nie.',
+    how2: 'Nach einer Prüfung wählt das Gerät die Art von Regel, die die meisten Studien blockiert hat, zum Beispiel „bereits erhaltene Behandlungen“.',
+    how3: 'Vor dem Senden tauscht das Gerät dieses Wort meistens gegen ein zufälliges aus. Eine einzelne Meldung stimmt nur in etwa {p} % der Fälle.',
+    how4: 'Der Server speichert nur Summen, und das Rauschen wird rechnerisch entfernt. Kleine Zahlen werden ausgeblendet.',
+    how5: 'Höchstens eine Meldung pro Woche. Sonst wird nichts gesendet: keine Diagnose, keine Studie, kein Ort.',
+    chartTitle: 'Was die Menschen am häufigsten ausgeschlossen hat',
+    reports: 'Bisherige Meldungen: {count}',
+    notEnough:
+      'Es gibt noch nicht genug Meldungen, um etwas sicher anzuzeigen. Die Karte erscheint nach {min} Meldungen.',
+    unavailable:
+      'Die Karte kann gerade nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+    share: 'Etwa {share} % der Menschen (geschätzt)',
+    suppressed: 'Ausgeblendet, weil die Zahlen zu klein sind: {count} Arten von Regeln.',
+    method:
+      'Methode: Randomized Response über {k} Kategorien mit ε = ln 4, danach um das Rauschen bereinigte Summen. Der Code ist Open Source.',
+    optTitle: 'Helfen Sie, den Zugang zu Studien zu erweitern',
+    optBody:
+      'Teilen Sie nach einer Prüfung ein verschleiertes Wort über die Art von Regel, die Sie am häufigsten ausgeschlossen hat (höchstens einmal pro Woche). Zusammen zeigen diese Wörter den Sponsoren, welche Regeln echte Patientinnen und Patienten ausschließen.',
+    optLabel: 'Nach einer Prüfung ein verschleiertes Wort teilen',
+    optDemo: 'Die Demo teilt nie etwas.',
+    lastSent: 'Zuletzt geteilt am {date}.',
+    seeMap: 'Karte der ausschließenden Kriterien ansehen',
+    back: 'Zurück zu Inclusion',
+    categories: {
+      PRIOR_TREATMENT: 'Bereits erhaltene Behandlungen',
+      TIME_SINCE_TREATMENT: 'Wartezeit seit einer Behandlung',
+      BRAIN_METASTASES: 'Krebs, der sich im Gehirn ausgebreitet hat',
+      PERFORMANCE_STATUS: 'Wie aktiv eine Person ist (ECOG)',
+      BLOOD_COUNTS: 'Blutwerte',
+      ORGAN_FUNCTION: 'Herz-, Nieren- oder Leberwerte',
+      BIOMARKER: 'Tumormarker, zum Beispiel HER2 oder EGFR',
+      STAGE_OR_TYPE: 'Krebsart oder Stadium',
+      OTHER_CONDITIONS: 'Andere Gesundheitsprobleme',
+      AGE_OR_SEX: 'Alter oder Geschlecht',
+    },
+  },
   interview: {
     eyebrow: 'Geführte Fragen',
     title: 'Erzählen Sie uns von Ihrer Krebserkrankung',

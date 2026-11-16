@@ -27,6 +27,7 @@ import { ComparePage } from './pages/ComparePage';
 import { GlossaryPage } from './pages/GlossaryPage';
 import { BrowsePage } from './pages/BrowsePage';
 import { InterviewPage } from './pages/InterviewPage';
+import { PressurePage } from './pages/PressurePage';
 import { DoorCheckPage } from './pages/DoorCheckPage';
 import { FactsPage } from './pages/FactsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
@@ -85,6 +86,11 @@ export function AppRoutes({
                   </Route>
                   {/* Outside GuestOnly: opening a sign-in link replaces whatever session is open. */}
                   <Route path={PATHS.finishEmailLink} element={<FinishEmailLinkPage />} />
+                  {/* Public, no account needed: the open Criteria Pressure Map (ECO-02). */}
+                  <Route
+                    path={PATHS.pressure}
+                    element={<PressurePage pressure={patient.pressure} />}
+                  />
                   <Route element={<RequireSession />}>
                     <Route
                       element={

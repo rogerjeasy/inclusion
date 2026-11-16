@@ -540,6 +540,8 @@ export const dePatient = {
       BRIEF_DELETE: 'Kurzbericht löschen',
       RECORDS_PORTAL: 'Ihre Unterlagen aus Ihrem Patientenportal',
       PROBLEM_REPORT: 'Studienproblem melden (ohne persönliche Daten)',
+      PRESSURE_REPORT: 'Karte der ausschließenden Kriterien: ein zufällig verändertes Wort',
+      PRESSURE_MAP: 'Summen der Karte der ausschließenden Kriterien (für alle gleich)',
       REMOTE_CONFIG: 'App-Einstellungen (für alle gleich)',
       SIGN_IN: 'Anmeldung',
       APP_CHECK: 'Integritätsprüfung der App',

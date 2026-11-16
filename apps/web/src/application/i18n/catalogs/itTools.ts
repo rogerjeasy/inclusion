@@ -3,6 +3,48 @@
 import type { Translation } from '../translate';
 
 export const itTools = {
+  pressure: {
+    nav: 'Mappa dei criteri che escludono',
+    eyebrow: 'Dati aperti',
+    title: 'Quali regole degli studi lasciano fuori i pazienti',
+    lede: 'Le regole rigide degli studi tengono fuori molte persone. Con il loro permesso, i dispositivi di Inclusion condividono una parola sul tipo di regola che le ha bloccate di più. Ogni parola viene mescolata, così nessuna segnalazione isolata permette di sapere qualcosa su una persona.',
+    howTitle: 'Come è protetta la sua privacy',
+    how1: 'Partecipano solo le persone che lo attivano. La demo non lo fa mai.',
+    how2: 'Dopo un controllo, il dispositivo sceglie il tipo di regola che ha bloccato più studi, per esempio «terapie già ricevute».',
+    how3: 'Prima di inviarla, il dispositivo di solito cambia quella parola con una a caso. Una singola segnalazione è vera solo per circa il {p}% dei casi.',
+    how4: 'Il server conserva solo i totali e il disturbo viene tolto con il calcolo. I numeri piccoli vengono nascosti.',
+    how5: 'Al massimo una segnalazione a settimana. Non viene inviato nient’altro: né diagnosi, né studio, né luogo.',
+    chartTitle: 'Che cosa ha bloccato di più le persone',
+    reports: 'Segnalazioni finora: {count}',
+    notEnough:
+      'Non ci sono ancora abbastanza segnalazioni per mostrare qualcosa in modo sicuro. La mappa compare dopo {min} segnalazioni.',
+    unavailable:
+      'Al momento non è possibile caricare la mappa. Controlli la connessione e riprovi.',
+    share: 'Circa il {share}% delle persone (stima)',
+    suppressed: 'Nascosto perché i numeri sono troppo piccoli: {count} tipi di regola.',
+    method:
+      'Metodo: risposta casuale su {k} categorie con ε = ln 4, poi totali corretti dal disturbo. Il codice è open source.',
+    optTitle: 'Aiuti ad ampliare l’accesso agli studi',
+    optBody:
+      'Dopo un controllo, condivida una parola mescolata sul tipo di regola che l’ha bloccata di più (al massimo una volta a settimana). Insieme, queste parole mostrano agli sponsor quali regole lasciano fuori pazienti reali.',
+    optLabel: 'Condividere una parola mescolata dopo un controllo',
+    optDemo: 'La demo non condivide mai nulla.',
+    lastSent: 'Ultima condivisione il {date}.',
+    seeMap: 'Vedere la Mappa dei criteri che escludono',
+    back: 'Torna a Inclusion',
+    categories: {
+      PRIOR_TREATMENT: 'Terapie già ricevute',
+      TIME_SINCE_TREATMENT: 'Tempo di attesa dall’ultima terapia',
+      BRAIN_METASTASES: 'Tumore diffuso al cervello',
+      PERFORMANCE_STATUS: 'Quanto è attiva una persona (ECOG)',
+      BLOOD_COUNTS: 'Esami del sangue (emocromo)',
+      ORGAN_FUNCTION: 'Esami di cuore, reni o fegato',
+      BIOMARKER: 'Marcatori del tumore, come HER2 o EGFR',
+      STAGE_OR_TYPE: 'Tipo o stadio del tumore',
+      OTHER_CONDITIONS: 'Altre condizioni di salute',
+      AGE_OR_SEX: 'Età o sesso',
+    },
+  },
   interview: {
     eyebrow: 'Domande guidate',
     title: 'Ci parli del suo tumore',

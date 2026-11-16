@@ -539,6 +539,8 @@ export const frPatient = {
       BRIEF_DELETE: 'Supprimer une synthèse',
       RECORDS_PORTAL: 'Vos dossiers, depuis votre portail patient',
       PROBLEM_REPORT: 'Signaler un problème d’essai (sans données personnelles)',
+      PRESSURE_REPORT: 'Carte des critères bloquants : un mot rendu aléatoire',
+      PRESSURE_MAP: 'Totaux de la carte des critères bloquants (les mêmes pour tous)',
       REMOTE_CONFIG: 'Réglages de l’application (les mêmes pour tous)',
       SIGN_IN: 'Connexion',
       APP_CHECK: 'Contrôle d’intégrité de l’application',

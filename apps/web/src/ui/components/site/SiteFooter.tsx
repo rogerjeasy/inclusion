@@ -34,6 +34,11 @@ export function SiteFooter({ variant }: { variant: 'site' | 'app' }) {
                     </SectionLink>
                   </li>
                 ))}
+                <li>
+                  <Link to={PATHS.pressure} className="footer-link">
+                    {t('pressure.nav')}
+                  </Link>
+                </li>
               </FooterColumn>
               <FooterColumn title={t('footer.account')}>
                 <li>

@@ -23,6 +23,8 @@ export interface RenderPatientOptions {
   readonly programs?: readonly CriteriaProgram[];
   readonly patient?: Partial<PatientServices>;
   readonly uid?: string;
+  /** Sign in with an account instead of the demo. */
+  readonly account?: boolean;
 }
 
 export async function renderPatient(path: string, options: RenderPatientOptions = {}) {
@@ -30,7 +32,18 @@ export async function renderPatient(path: string, options: RenderPatientOptions 
   const patient = fakePatient(options.patient);
   await patient.port.openVault(uid).set(PATIENT_KEY, { ...EMPTY_PATIENT, ...options.state });
   const trials = fakeTrials(undefined, options.programs ?? FAKE_PROGRAMS);
-  const auth = fakeAuth({ status: 'demo', uid });
+  const auth = fakeAuth(
+    options.account
+      ? {
+          status: 'account',
+          uid,
+          email: 'test@example.com',
+          displayName: null,
+          emailVerified: true,
+          providers: ['password'],
+        }
+      : { status: 'demo', uid },
+  );
   render(
     <MemoryRouter initialEntries={[path]}>
       <AppRoutes

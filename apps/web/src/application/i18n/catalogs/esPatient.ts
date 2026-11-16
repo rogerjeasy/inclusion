@@ -529,6 +529,8 @@ export const esPatient = {
       BRIEF_DELETE: 'Eliminar un resumen',
       RECORDS_PORTAL: 'Sus registros, desde su portal del paciente',
       PROBLEM_REPORT: 'Informar de un problema de un ensayo (sin datos personales)',
+      PRESSURE_REPORT: 'Mapa de criterios que excluyen: una palabra aleatorizada',
+      PRESSURE_MAP: 'Totales del mapa de criterios que excluyen (iguales para todos)',
       REMOTE_CONFIG: 'Ajustes de la app (iguales para todos)',
       SIGN_IN: 'Inicio de sesión',
       APP_CHECK: 'Control de integridad de la app',
