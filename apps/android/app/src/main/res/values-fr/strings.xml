@@ -383,6 +383,7 @@
     <string name="results_rulesOnly">Cet appareil n’a pas d’IA intégrée, donc seules les règles ont été utilisées. Les essais avec des questions ouvertes apparaissent comme « Pas encore examiné en détail ».</string>
     <string name="results_lastRun">Dernière vérification le {date}.</string>
     <string name="results_demoSummary">{trials} essais vérifiés. {prepared} questions ont reçu une réponse préparée à l’avance pour ce patient fictif et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA.</string>
+    <string name="results_demoPackMissing">Les réponses préparées pour ce patient fictif ne sont pas encore prêtes pour la nouvelle liste d’essais. Les questions ouvertes sont donc vérifiées sur cet appareil seulement.</string>
     <string name="results_demoNoPack">Les réponses préparées pour ce patient fictif ne s’appliquent plus (ses données ont été modifiées, ou la liste des essais est nouvelle) : les questions ouvertes sont vérifiées sur cet appareil seulement.</string>
     <string name="results_notChecked">Pas encore examiné en détail</string>
     <string name="results_open">{count} questions ouvertes</string>

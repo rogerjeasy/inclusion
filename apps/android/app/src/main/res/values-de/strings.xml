@@ -383,6 +383,7 @@
     <string name="results_rulesOnly">Dieses Gerät hat keine KI auf dem Gerät, daher wurden nur Regeln verwendet. Studien mit offenen Fragen erscheinen als „Noch nicht genau geprüft“.</string>
     <string name="results_lastRun">Zuletzt geprüft am {date}.</string>
     <string name="results_demoSummary">{trials} Studien geprüft. {prepared} Fragen wurden für diese erfundene Person vorab beantwortet und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.</string>
+    <string name="results_demoPackMissing">Die vorbereiteten Antworten für diese erfundene Person sind für die neue Studienliste noch nicht fertig. Offene Fragen werden daher nur auf diesem Gerät geprüft.</string>
     <string name="results_demoNoPack">Die vorab vorbereiteten Antworten für diese erfundene Person gelten nicht mehr (ihre Angaben wurden geändert oder die Studienliste ist neu). Offene Fragen werden nur auf diesem Gerät geprüft.</string>
     <string name="results_notChecked">Noch nicht genau geprüft</string>
     <string name="results_open">{count} offene Fragen</string>
