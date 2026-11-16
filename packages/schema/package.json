@@ -8,7 +8,8 @@
     "./catalog": "./src/catalog.ts",
     "./validate": "./src/validate.ts",
     "./schemas/*": "./schemas/*",
-    "./generated/*": "./generated/*"
+    "./generated/*": "./generated/*",
+    "./pressure": "./src/pressure.ts"
   },
   "scripts": {
     "generate": "tsx scripts/generate.ts",
