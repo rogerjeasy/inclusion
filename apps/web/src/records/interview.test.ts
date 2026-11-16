@@ -87,3 +87,27 @@ describe('validateInterview', () => {
     ).toBeNull();
   });
 });
+
+describe('validateInterview numbers', () => {
+  const read = (id: string, value: unknown, quote: string, answer: string) =>
+    validateInterview(id, JSON.stringify({ value, quote }), answer);
+
+  it('accepts a number the person wrote, in digits or words', () => {
+    expect(read('prior_lines_metastatic', 2, 'two treatments', 'I had two treatments')).toEqual({
+      value: 2,
+      quote: 'two treatments',
+    });
+    expect(read('age_years', '62', 'I am 62', 'I am 62, diagnosed at 45')?.value).toBe(62);
+  });
+
+  it('rejects numbers the person never wrote, and words turned into digits', () => {
+    expect(read('prior_lines_metastatic', 'unknown', "I don't know", "I don't know")).toBeNull();
+    expect(read('prior_lines_metastatic', '1-2', 'one or two', 'maybe one or two')).toBeNull();
+    expect(read('age_years', 45, 'I am 62', 'I am 62, diagnosed at 45')).toBeNull();
+    expect(read('pdl1_tps_percent', 50, 'I', 'I think it was high')).toBeNull();
+  });
+
+  it('needs more than a letter as the quote for a listed value', () => {
+    expect(read('her2_status', 'LOW', 'I', 'I think HER2 was low')).toBeNull();
+  });
+});

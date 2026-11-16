@@ -144,6 +144,43 @@ export function validateInterview(
     if (value === false || value === 'false') return { value: false, quote: q };
     return null;
   }
+  if (d.kind === 'integer' || d.kind === 'number') {
+    // Strictly a number: never a word the coercion would strip to digits ("unknown" -> 0, "1-2" -> 12).
+    const n =
+      typeof value === 'number'
+        ? value
+        : typeof value === 'string' && /^\s*-?\d+(?:\.\d+)?\s*$/.test(value)
+          ? Number(value)
+          : NaN;
+    const v = Number.isFinite(n) ? coerce(id, n) : null;
+    // And the number must be in the person's own words that the model quoted.
+    return typeof v === 'number' && mentionsNumber(q, v) ? { value: v, quote: q } : null;
+  }
+  if (q.replace(/\s/g, '').length < 3) return null;
   const v = coerce(id, value);
   return v === null ? null : { value: v, quote: q };
+}
+
+const NUMBER_WORDS = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+] as const;
+
+/** Whether text states the number, in digits or (0–12) as an English word. */
+export function mentionsNumber(text: string, n: number): boolean {
+  const digits = new RegExp(`(?<![\\d.])${String(n).replace('.', '\\.')}(?![\\d]|\\.\\d)`);
+  if (digits.test(text)) return true;
+  const word = Number.isInteger(n) ? NUMBER_WORDS[n] : undefined;
+  return word !== undefined && new RegExp(`\\b${word}\\b`, 'i').test(text);
 }
