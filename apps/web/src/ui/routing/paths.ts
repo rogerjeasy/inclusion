@@ -17,6 +17,7 @@ export const PATHS = {
   browse: '/browse',
   interview: '/interview',
   pressure: '/pressure',
+  profiles: '/people',
   careBrief: '/brief',
   privacy: '/privacy',
   brief: '/b/:id',

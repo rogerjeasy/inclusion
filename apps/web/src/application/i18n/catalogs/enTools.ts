@@ -2,6 +2,32 @@
 // English source catalog (AGENTS.md §5). Grade 6–8 reading level; never "eligible" (invariant I7).
 
 export const enTools = {
+  profiles: {
+    label: 'Whose workspace',
+    self: 'You',
+    manage: 'Manage people',
+    cta: 'Checking trials for someone else?',
+    eyebrow: 'People you care for',
+    title: 'People on this device',
+    lede: 'Check trials for a parent, a partner or a friend. Each person’s facts are encrypted separately on this device, and nothing is shared between them.',
+    selfName: 'You (your own workspace)',
+    open: 'Open',
+    current: 'Open now',
+    rename: 'Rename',
+    renameLabel: 'New name for {name}',
+    save: 'Save',
+    cancel: 'Cancel',
+    remove: 'Remove',
+    removeConfirm: 'Remove {name}? Their facts on this device are erased for good.',
+    removeYes: 'Yes, erase',
+    addTitle: 'Add a person',
+    addLabel: 'What do you call them?',
+    addHint: 'For example: Mom. The name stays on this device, encrypted.',
+    add: 'Add and open',
+    full: 'You can keep up to {max} people on this device.',
+    active: 'You’re looking at {name}’s workspace.',
+    wipeNote: 'Panic Wipe on the Privacy page erases every person’s workspace.',
+  },
   pressure: {
     nav: 'Criteria Pressure Map',
     eyebrow: 'Open data',

@@ -3,6 +3,33 @@
 import type { Translation } from '../translate';
 
 export const itTools = {
+  profiles: {
+    label: 'Spazio di chi',
+    self: 'Lei',
+    manage: 'Gestisci le persone',
+    cta: 'Cerca studi per un’altra persona?',
+    eyebrow: 'Le persone che assiste',
+    title: 'Persone su questo dispositivo',
+    lede: 'Cerchi studi per un genitore, il partner o un amico. I dati di ogni persona sono cifrati separatamente su questo dispositivo e nulla viene condiviso tra loro.',
+    selfName: 'Lei (il suo spazio)',
+    open: 'Apri',
+    current: 'Aperto ora',
+    rename: 'Rinomina',
+    renameLabel: 'Nuovo nome per {name}',
+    save: 'Salva',
+    cancel: 'Annulla',
+    remove: 'Rimuovi',
+    removeConfirm:
+      'Rimuovere {name}? I suoi dati su questo dispositivo saranno cancellati per sempre.',
+    removeYes: 'Sì, cancella',
+    addTitle: 'Aggiungi una persona',
+    addLabel: 'Come la chiama?',
+    addHint: 'Per esempio: Mamma. Il nome resta su questo dispositivo, cifrato.',
+    add: 'Aggiungi e apri',
+    full: 'Può tenere fino a {max} persone su questo dispositivo.',
+    active: 'Sta guardando lo spazio di {name}.',
+    wipeNote: 'Cancella tutto, nella pagina Privacy, cancella lo spazio di ogni persona.',
+  },
   pressure: {
     nav: 'Mappa dei criteri che escludono',
     eyebrow: 'Dati aperti',

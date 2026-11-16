@@ -2,6 +2,33 @@
 import type { Translation } from '../translate';
 
 export const frTools = {
+  profiles: {
+    label: 'Espace de qui',
+    self: 'Vous',
+    manage: 'Gérer les personnes',
+    cta: 'Vous cherchez des essais pour quelqu’un d’autre ?',
+    eyebrow: 'Les personnes que vous aidez',
+    title: 'Personnes sur cet appareil',
+    lede: 'Cherchez des essais pour un parent, un partenaire ou un ami. Les données de chaque personne sont chiffrées séparément sur cet appareil, et rien n’est partagé entre elles.',
+    selfName: 'Vous (votre propre espace)',
+    open: 'Ouvrir',
+    current: 'Ouvert',
+    rename: 'Renommer',
+    renameLabel: 'Nouveau nom pour {name}',
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    remove: 'Retirer',
+    removeConfirm: 'Retirer {name} ? Ses données sur cet appareil seront effacées définitivement.',
+    removeYes: 'Oui, effacer',
+    addTitle: 'Ajouter une personne',
+    addLabel: 'Comment l’appelez-vous ?',
+    addHint: 'Par exemple : Maman. Le nom reste sur cet appareil, chiffré.',
+    add: 'Ajouter et ouvrir',
+    full: 'Vous pouvez garder jusqu’à {max} personnes sur cet appareil.',
+    active: 'Vous consultez l’espace de {name}.',
+    wipeNote:
+      'L’effacement complet, dans la page Confidentialité, efface l’espace de chaque personne.',
+  },
   pressure: {
     nav: 'Carte des critères bloquants',
     eyebrow: 'Données ouvertes',

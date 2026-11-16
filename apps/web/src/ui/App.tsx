@@ -28,6 +28,7 @@ import { GlossaryPage } from './pages/GlossaryPage';
 import { BrowsePage } from './pages/BrowsePage';
 import { InterviewPage } from './pages/InterviewPage';
 import { PressurePage } from './pages/PressurePage';
+import { ProfilesPage } from './pages/ProfilesPage';
 import { DoorCheckPage } from './pages/DoorCheckPage';
 import { FactsPage } from './pages/FactsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
@@ -112,6 +113,7 @@ export function AppRoutes({
                       <Route path={PATHS.glossary} element={<GlossaryPage />} />
                       <Route path={PATHS.browse} element={<BrowsePage />} />
                       <Route path={PATHS.interview} element={<InterviewPage />} />
+                      <Route path={PATHS.profiles} element={<ProfilesPage />} />
                       <Route path={PATHS.careBrief} element={<BriefPage />} />
                       <Route path={PATHS.privacy} element={<PrivacyPage />} />
                     </Route>

@@ -2763,3 +2763,17 @@ select.field__input {
   padding-top: var(--space-4);
   border-top: 1px dashed var(--color-border);
 }
+
+/* Caregiver profiles (REC-14) */
+.profile-switcher {
+  align-items: flex-end;
+}
+.profile-switcher .field {
+  min-width: min(100%, 14rem);
+}
+.profile-banner {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-warm-bg);
+  font-weight: 600;
+}

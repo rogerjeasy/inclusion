@@ -3,6 +3,32 @@
 import type { Translation } from '../translate';
 
 export const deTools = {
+  profiles: {
+    label: 'Wessen Bereich',
+    self: 'Sie',
+    manage: 'Personen verwalten',
+    cta: 'Suchen Sie Studien für jemand anderen?',
+    eyebrow: 'Menschen, die Sie begleiten',
+    title: 'Personen auf diesem Gerät',
+    lede: 'Suchen Sie Studien für einen Elternteil, Partner oder eine Freundin. Die Angaben jeder Person werden auf diesem Gerät getrennt verschlüsselt, und nichts wird zwischen ihnen geteilt.',
+    selfName: 'Sie (Ihr eigener Bereich)',
+    open: 'Öffnen',
+    current: 'Jetzt geöffnet',
+    rename: 'Umbenennen',
+    renameLabel: 'Neuer Name für {name}',
+    save: 'Speichern',
+    cancel: 'Abbrechen',
+    remove: 'Entfernen',
+    removeConfirm: '{name} entfernen? Die Angaben auf diesem Gerät werden endgültig gelöscht.',
+    removeYes: 'Ja, löschen',
+    addTitle: 'Person hinzufügen',
+    addLabel: 'Wie nennen Sie die Person?',
+    addHint: 'Zum Beispiel: Mama. Der Name bleibt verschlüsselt auf diesem Gerät.',
+    add: 'Hinzufügen und öffnen',
+    full: 'Sie können bis zu {max} Personen auf diesem Gerät haben.',
+    active: 'Sie sehen den Bereich von {name}.',
+    wipeNote: 'Alles löschen auf der Seite Datenschutz löscht den Bereich jeder Person.',
+  },
   pressure: {
     nav: 'Karte der ausschließenden Kriterien',
     eyebrow: 'Offene Daten',

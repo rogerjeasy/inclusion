@@ -1,0 +1,83 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
+import {
+  PATIENT_KEY,
+  PROFILES_KEY,
+  type PatientState,
+  type ProfilesIndex,
+} from '../../application';
+import { setFact } from '../../records/facts';
+import { renderPatient } from '../../test/renderPatient';
+
+const AT = '2026-11-15T10:00:00Z';
+
+async function addPerson(name: string) {
+  fireEvent.change(await screen.findByLabelText('What do you call them?'), {
+    target: { value: name },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Add and open' }));
+  await screen.findByText(`You’re looking at ${name}’s workspace.`);
+}
+
+describe('Caregiver profiles', () => {
+  it('opens a new person in their own, empty, separately stored workspace', async () => {
+    const facts = setFact({}, 'primary_cancer', { value: 'BREAST' }, 'PATIENT', AT);
+    const { patient } = await renderPatient('/people', {
+      account: true,
+      uid: 'u1',
+      state: { facts },
+    });
+    await addPerson('Mom');
+
+    const idx = (await patient.port.openVault('u1').get(PROFILES_KEY)) as ProfilesIndex;
+    expect(idx.list.map((p) => p.label)).toEqual(['Mom']);
+    const momOwner = `u1.p.${idx.active}`;
+
+    // Mom's workspace starts empty and is saved in her own vault; the account's facts are untouched.
+    fireEvent.click(screen.getByRole('link', { name: 'Your facts' }));
+    await waitFor(async () =>
+      expect(await patient.port.openVault(momOwner).get(PATIENT_KEY)).toBeDefined(),
+    );
+    const mom = (await patient.port.openVault(momOwner).get(PATIENT_KEY)) as PatientState;
+    expect(mom.facts).toEqual({});
+    const own = (await patient.port.openVault('u1').get(PATIENT_KEY)) as PatientState;
+    expect(own.facts.primary_cancer?.value).toBe('BREAST');
+
+    // Switching back opens the account holder's own workspace again.
+    fireEvent.change(screen.getByLabelText('Whose workspace'), { target: { value: '__self__' } });
+    await waitFor(() =>
+      expect(screen.queryByText('You’re looking at Mom’s workspace.')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('erases a person’s vault when they are removed', async () => {
+    const { patient } = await renderPatient('/people', { account: true, uid: 'u1' });
+    await addPerson('Dad');
+    const idx = (await patient.port.openVault('u1').get(PROFILES_KEY)) as ProfilesIndex;
+    const dadVault = patient.port.openVault(`u1.p.${idx.active}`);
+    await waitFor(async () => expect(await dadVault.get(PATIENT_KEY)).toBeDefined());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, erase' }));
+    await waitFor(async () => expect(await dadVault.get(PATIENT_KEY)).toBeUndefined());
+    expect(((await patient.port.openVault('u1').get(PROFILES_KEY)) as ProfilesIndex).list).toEqual(
+      [],
+    );
+    expect(screen.queryByText(/looking at Dad/)).not.toBeInTheDocument();
+  });
+
+  it('Panic Wipe erases every person’s workspace', async () => {
+    const { patient } = await renderPatient('/people', { account: true, uid: 'u1' });
+    await addPerson('Mom');
+    const idx = (await patient.port.openVault('u1').get(PROFILES_KEY)) as ProfilesIndex;
+    const momVault = patient.port.openVault(`u1.p.${idx.active}`);
+    await waitFor(async () => expect(await momVault.get(PATIENT_KEY)).toBeDefined());
+
+    fireEvent.click(screen.getByRole('link', { name: 'Privacy' }));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.click(await screen.findByRole('button', { name: 'Erase everything now' }));
+    expect(confirm).toHaveBeenCalled();
+    await waitFor(async () => expect(await momVault.get(PATIENT_KEY)).toBeUndefined());
+    expect(await patient.port.openVault('u1').get(PROFILES_KEY)).toBeUndefined();
+  });
+});

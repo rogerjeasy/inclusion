@@ -236,6 +236,10 @@ export function DashboardPage() {
             <Icon name="book" />
             {t('glossary.nav')}
           </ButtonLink>
+          <ButtonLink to={PATHS.profiles} variant="ghost">
+            <Icon name="heart" />
+            {t('profiles.cta')}
+          </ButtonLink>
         </div>
       )}
     </PatientShell>

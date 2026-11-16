@@ -2,6 +2,32 @@
 import type { Translation } from '../translate';
 
 export const esTools = {
+  profiles: {
+    label: 'Espacio de quién',
+    self: 'Usted',
+    manage: 'Gestionar personas',
+    cta: '¿Busca ensayos para otra persona?',
+    eyebrow: 'Las personas que cuida',
+    title: 'Personas en este dispositivo',
+    lede: 'Busque ensayos para un familiar, su pareja o un amigo. Los datos de cada persona se cifran por separado en este dispositivo y nada se comparte entre ellas.',
+    selfName: 'Usted (su propio espacio)',
+    open: 'Abrir',
+    current: 'Abierto ahora',
+    rename: 'Cambiar nombre',
+    renameLabel: 'Nuevo nombre para {name}',
+    save: 'Guardar',
+    cancel: 'Cancelar',
+    remove: 'Quitar',
+    removeConfirm: '¿Quitar a {name}? Sus datos en este dispositivo se borrarán para siempre.',
+    removeYes: 'Sí, borrar',
+    addTitle: 'Añadir una persona',
+    addLabel: '¿Cómo la llama?',
+    addHint: 'Por ejemplo: Mamá. El nombre se queda en este dispositivo, cifrado.',
+    add: 'Añadir y abrir',
+    full: 'Puede tener hasta {max} personas en este dispositivo.',
+    active: 'Está viendo el espacio de {name}.',
+    wipeNote: 'El borrado total, en la página de Privacidad, borra el espacio de cada persona.',
+  },
   pressure: {
     nav: 'Mapa de criterios que excluyen',
     eyebrow: 'Datos abiertos',

@@ -10,6 +10,7 @@ import { DemoButton } from '../DemoButton';
 import { Icon } from '../Icon';
 import { AppNav } from './AppNav';
 import { CapabilityBadge } from './CapabilityBadge';
+import { ProfileSwitcher } from './ProfileSwitcher';
 
 /** Frame for every signed-in screen: capability badge, sign out, section nav and the demo banner. */
 export function PatientShell({ children }: { children: ReactNode }) {
@@ -41,6 +42,16 @@ export function PatientShell({ children }: { children: ReactNode }) {
     >
       <div className="stack stack--lg page">
         <AppNav />
+        <ProfileSwitcher />
+        {patient.profiles.active !== null && (
+          <p className="profile-banner cluster cluster--sm" role="status">
+            <Icon name="heart" />
+            {t('profiles.active', {
+              name:
+                patient.profiles.list.find((p) => p.id === patient.profiles.active)?.label ?? '',
+            })}
+          </p>
+        )}
         {isDemo && (
           <div className="demo-banner" role="status">
             <p className="demo-banner__text">
