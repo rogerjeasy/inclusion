@@ -612,6 +612,8 @@
     <string name="privacy_purposes_BRIEF_DELETE">Eliminar un resumen</string>
     <string name="privacy_purposes_RECORDS_PORTAL">Sus registros, desde su portal del paciente</string>
     <string name="privacy_purposes_PROBLEM_REPORT">Informar de un problema de un ensayo (sin datos personales)</string>
+    <string name="privacy_purposes_PRESSURE_REPORT">Mapa de criterios que excluyen: una palabra aleatorizada</string>
+    <string name="privacy_purposes_PRESSURE_MAP">Totales del mapa de criterios que excluyen (iguales para todos)</string>
     <string name="privacy_purposes_REMOTE_CONFIG">Ajustes de la app (iguales para todos)</string>
     <string name="privacy_purposes_SIGN_IN">Inicio de sesión</string>
     <string name="privacy_purposes_APP_CHECK">Control de integridad de la app</string>
@@ -629,6 +631,40 @@
     <string name="privacy_autoWipe">Borrar automáticamente si no uso Inclusion durante</string>
     <string name="privacy_autoWipeNever">Nunca</string>
     <string name="privacy_autoWipeDays">{days} días</string>
+    <string name="pressure_nav">Mapa de criterios que excluyen</string>
+    <string name="pressure_eyebrow">Datos abiertos</string>
+    <string name="pressure_title">Qué reglas de los ensayos dejan fuera a los pacientes</string>
+    <string name="pressure_lede">Las reglas estrictas de los ensayos dejan a muchas personas fuera de los estudios. Con su permiso, los dispositivos de Inclusion comparten una palabra sobre el tipo de regla que más las bloqueó. Cada palabra se mezcla para que ningún informe aislado permita saber nada de nadie.</string>
+    <string name="pressure_howTitle">Cómo se protege su privacidad</string>
+    <string name="pressure_how1">Solo participan las personas que lo activan. La demo nunca lo hace.</string>
+    <string name="pressure_how2">Tras una comprobación, el dispositivo elige el tipo de regla que bloqueó más ensayos, por ejemplo «tratamientos ya recibidos».</string>
+    <string name="pressure_how3" formatted="false">Antes de enviarla, el dispositivo suele cambiar esa palabra por otra al azar. Un informe aislado solo es cierto alrededor del {p} % de las veces.</string>
+    <string name="pressure_how4">El servidor guarda solo totales, y el ruido se elimina con cálculos. Las cifras pequeñas se ocultan.</string>
+    <string name="pressure_how5">Como máximo un informe a la semana. No se envía nada más: ni diagnóstico, ni ensayo, ni lugar.</string>
+    <string name="pressure_chartTitle">Qué bloqueó más a las personas</string>
+    <string name="pressure_reports">Informes hasta ahora: {count}</string>
+    <string name="pressure_notEnough">Todavía no hay suficientes informes para mostrar nada con seguridad. El mapa aparece después de {min} informes.</string>
+    <string name="pressure_unavailable">No se puede cargar el mapa ahora mismo. Revise su conexión e inténtelo de nuevo.</string>
+    <string name="pressure_share" formatted="false">Alrededor del {share} % de las personas (estimado)</string>
+    <string name="pressure_suppressed">Oculto porque las cifras son demasiado pequeñas: {count} tipos de regla.</string>
+    <string name="pressure_method">Método: respuesta aleatoria en {k} categorías con ε = ln 4, y después totales corregidos del ruido. El código es abierto.</string>
+    <string name="pressure_optTitle">Ayude a ampliar el acceso a los ensayos</string>
+    <string name="pressure_optBody">Tras una comprobación, comparta una palabra mezclada sobre el tipo de regla que más le bloqueó (como máximo una vez a la semana). Juntas, estas palabras muestran a los promotores qué reglas dejan fuera a pacientes reales.</string>
+    <string name="pressure_optLabel">Compartir una palabra mezclada tras una comprobación</string>
+    <string name="pressure_optDemo">La demo nunca comparte nada.</string>
+    <string name="pressure_lastSent">Último envío: {date}.</string>
+    <string name="pressure_seeMap">Ver el Mapa de criterios que excluyen</string>
+    <string name="pressure_back">Volver a Inclusion</string>
+    <string name="pressure_categories_PRIOR_TREATMENT">Tratamientos ya recibidos</string>
+    <string name="pressure_categories_TIME_SINCE_TREATMENT">Tiempo de espera desde un tratamiento</string>
+    <string name="pressure_categories_BRAIN_METASTASES">Cáncer que se ha extendido al cerebro</string>
+    <string name="pressure_categories_PERFORMANCE_STATUS">Nivel de actividad de la persona (ECOG)</string>
+    <string name="pressure_categories_BLOOD_COUNTS">Recuentos de células de la sangre</string>
+    <string name="pressure_categories_ORGAN_FUNCTION">Pruebas del corazón, los riñones o el hígado</string>
+    <string name="pressure_categories_BIOMARKER">Marcadores del tumor, como HER2 o EGFR</string>
+    <string name="pressure_categories_STAGE_OR_TYPE">Tipo o estadio del cáncer</string>
+    <string name="pressure_categories_OTHER_CONDITIONS">Otras condiciones de salud</string>
+    <string name="pressure_categories_AGE_OR_SEX">Edad o sexo</string>
     <string name="interview_eyebrow">Preguntas guiadas</string>
     <string name="interview_title">Cuéntenos sobre su cáncer</string>
     <string name="interview_lede">¿No tiene registros? Responda unas preguntas cortas. Elija una respuesta o escríbala con sus propias palabras. Deje de lado lo que no sepa: se convertirá en una pregunta para su equipo médico.</string>

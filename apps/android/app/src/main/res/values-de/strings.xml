@@ -612,6 +612,8 @@
     <string name="privacy_purposes_BRIEF_DELETE">Kurzbericht löschen</string>
     <string name="privacy_purposes_RECORDS_PORTAL">Ihre Unterlagen aus Ihrem Patientenportal</string>
     <string name="privacy_purposes_PROBLEM_REPORT">Studienproblem melden (ohne persönliche Daten)</string>
+    <string name="privacy_purposes_PRESSURE_REPORT">Karte der ausschließenden Kriterien: ein zufällig verändertes Wort</string>
+    <string name="privacy_purposes_PRESSURE_MAP">Summen der Karte der ausschließenden Kriterien (für alle gleich)</string>
     <string name="privacy_purposes_REMOTE_CONFIG">App-Einstellungen (für alle gleich)</string>
     <string name="privacy_purposes_SIGN_IN">Anmeldung</string>
     <string name="privacy_purposes_APP_CHECK">Integritätsprüfung der App</string>
@@ -629,6 +631,40 @@
     <string name="privacy_autoWipe">Automatisch löschen, wenn ich Inclusion nicht nutze für</string>
     <string name="privacy_autoWipeNever">Nie</string>
     <string name="privacy_autoWipeDays">{days} Tage</string>
+    <string name="pressure_nav">Karte der ausschließenden Kriterien</string>
+    <string name="pressure_eyebrow">Offene Daten</string>
+    <string name="pressure_title">Welche Studienregeln Patientinnen und Patienten ausschließen</string>
+    <string name="pressure_lede">Strenge Studienregeln halten viele Menschen von Studien fern. Mit ihrer Erlaubnis teilen Geräte mit Inclusion ein Wort über die Art von Regel, die sie am häufigsten ausgeschlossen hat. Jedes Wort wird verschleiert, damit man aus keiner einzelnen Meldung etwas über eine Person erfahren kann.</string>
+    <string name="pressure_howTitle">So wird Ihre Privatsphäre geschützt</string>
+    <string name="pressure_how1">Nur Menschen, die es einschalten, machen mit. In der Demo geschieht das nie.</string>
+    <string name="pressure_how2">Nach einer Prüfung wählt das Gerät die Art von Regel, die die meisten Studien blockiert hat, zum Beispiel „bereits erhaltene Behandlungen“.</string>
+    <string name="pressure_how3" formatted="false">Vor dem Senden tauscht das Gerät dieses Wort meistens gegen ein zufälliges aus. Eine einzelne Meldung stimmt nur in etwa {p} % der Fälle.</string>
+    <string name="pressure_how4">Der Server speichert nur Summen, und das Rauschen wird rechnerisch entfernt. Kleine Zahlen werden ausgeblendet.</string>
+    <string name="pressure_how5">Höchstens eine Meldung pro Woche. Sonst wird nichts gesendet: keine Diagnose, keine Studie, kein Ort.</string>
+    <string name="pressure_chartTitle">Was die Menschen am häufigsten ausgeschlossen hat</string>
+    <string name="pressure_reports">Bisherige Meldungen: {count}</string>
+    <string name="pressure_notEnough">Es gibt noch nicht genug Meldungen, um etwas sicher anzuzeigen. Die Karte erscheint nach {min} Meldungen.</string>
+    <string name="pressure_unavailable">Die Karte kann gerade nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="pressure_share" formatted="false">Etwa {share} % der Menschen (geschätzt)</string>
+    <string name="pressure_suppressed">Ausgeblendet, weil die Zahlen zu klein sind: {count} Arten von Regeln.</string>
+    <string name="pressure_method">Methode: Randomized Response über {k} Kategorien mit ε = ln 4, danach um das Rauschen bereinigte Summen. Der Code ist Open Source.</string>
+    <string name="pressure_optTitle">Helfen Sie, den Zugang zu Studien zu erweitern</string>
+    <string name="pressure_optBody">Teilen Sie nach einer Prüfung ein verschleiertes Wort über die Art von Regel, die Sie am häufigsten ausgeschlossen hat (höchstens einmal pro Woche). Zusammen zeigen diese Wörter den Sponsoren, welche Regeln echte Patientinnen und Patienten ausschließen.</string>
+    <string name="pressure_optLabel">Nach einer Prüfung ein verschleiertes Wort teilen</string>
+    <string name="pressure_optDemo">Die Demo teilt nie etwas.</string>
+    <string name="pressure_lastSent">Zuletzt geteilt am {date}.</string>
+    <string name="pressure_seeMap">Karte der ausschließenden Kriterien ansehen</string>
+    <string name="pressure_back">Zurück zu Inclusion</string>
+    <string name="pressure_categories_PRIOR_TREATMENT">Bereits erhaltene Behandlungen</string>
+    <string name="pressure_categories_TIME_SINCE_TREATMENT">Wartezeit seit einer Behandlung</string>
+    <string name="pressure_categories_BRAIN_METASTASES">Krebs, der sich im Gehirn ausgebreitet hat</string>
+    <string name="pressure_categories_PERFORMANCE_STATUS">Wie aktiv eine Person ist (ECOG)</string>
+    <string name="pressure_categories_BLOOD_COUNTS">Blutwerte</string>
+    <string name="pressure_categories_ORGAN_FUNCTION">Herz-, Nieren- oder Leberwerte</string>
+    <string name="pressure_categories_BIOMARKER">Tumormarker, zum Beispiel HER2 oder EGFR</string>
+    <string name="pressure_categories_STAGE_OR_TYPE">Krebsart oder Stadium</string>
+    <string name="pressure_categories_OTHER_CONDITIONS">Andere Gesundheitsprobleme</string>
+    <string name="pressure_categories_AGE_OR_SEX">Alter oder Geschlecht</string>
     <string name="interview_eyebrow">Geführte Fragen</string>
     <string name="interview_title">Erzählen Sie uns von Ihrer Krebserkrankung</string>
     <string name="interview_lede">Keine Unterlagen? Beantworten Sie stattdessen kurze Fragen. Wählen Sie eine Antwort aus oder schreiben Sie sie mit Ihren eigenen Worten. Überspringen Sie, was Sie nicht wissen: Es wird zu einer Frage an Ihr Behandlungsteam.</string>

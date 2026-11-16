@@ -612,6 +612,8 @@
     <string name="privacy_purposes_BRIEF_DELETE">Elimina un riepilogo</string>
     <string name="privacy_purposes_RECORDS_PORTAL">I suoi documenti, dal portale paziente</string>
     <string name="privacy_purposes_PROBLEM_REPORT">Segnala un problema di uno studio (senza dati personali)</string>
+    <string name="privacy_purposes_PRESSURE_REPORT">Mappa dei criteri che escludono: una parola resa casuale</string>
+    <string name="privacy_purposes_PRESSURE_MAP">Totali della mappa dei criteri che escludono (uguali per tutti)</string>
     <string name="privacy_purposes_REMOTE_CONFIG">Impostazioni dell’app (uguali per tutti)</string>
     <string name="privacy_purposes_SIGN_IN">Accesso</string>
     <string name="privacy_purposes_APP_CHECK">Controllo di integrità dell’app</string>
@@ -629,6 +631,40 @@
     <string name="privacy_autoWipe">Cancella automaticamente se non uso Inclusion per</string>
     <string name="privacy_autoWipeNever">Mai</string>
     <string name="privacy_autoWipeDays">{days} giorni</string>
+    <string name="pressure_nav">Mappa dei criteri che escludono</string>
+    <string name="pressure_eyebrow">Dati aperti</string>
+    <string name="pressure_title">Quali regole degli studi lasciano fuori i pazienti</string>
+    <string name="pressure_lede">Le regole rigide degli studi tengono fuori molte persone. Con il loro permesso, i dispositivi di Inclusion condividono una parola sul tipo di regola che le ha bloccate di più. Ogni parola viene mescolata, così nessuna segnalazione isolata permette di sapere qualcosa su una persona.</string>
+    <string name="pressure_howTitle">Come è protetta la sua privacy</string>
+    <string name="pressure_how1">Partecipano solo le persone che lo attivano. La demo non lo fa mai.</string>
+    <string name="pressure_how2">Dopo un controllo, il dispositivo sceglie il tipo di regola che ha bloccato più studi, per esempio «terapie già ricevute».</string>
+    <string name="pressure_how3" formatted="false">Prima di inviarla, il dispositivo di solito cambia quella parola con una a caso. Una singola segnalazione è vera solo per circa il {p}% dei casi.</string>
+    <string name="pressure_how4">Il server conserva solo i totali e il disturbo viene tolto con il calcolo. I numeri piccoli vengono nascosti.</string>
+    <string name="pressure_how5">Al massimo una segnalazione a settimana. Non viene inviato nient’altro: né diagnosi, né studio, né luogo.</string>
+    <string name="pressure_chartTitle">Che cosa ha bloccato di più le persone</string>
+    <string name="pressure_reports">Segnalazioni finora: {count}</string>
+    <string name="pressure_notEnough">Non ci sono ancora abbastanza segnalazioni per mostrare qualcosa in modo sicuro. La mappa compare dopo {min} segnalazioni.</string>
+    <string name="pressure_unavailable">Al momento non è possibile caricare la mappa. Controlli la connessione e riprovi.</string>
+    <string name="pressure_share" formatted="false">Circa il {share}% delle persone (stima)</string>
+    <string name="pressure_suppressed">Nascosto perché i numeri sono troppo piccoli: {count} tipi di regola.</string>
+    <string name="pressure_method">Metodo: risposta casuale su {k} categorie con ε = ln 4, poi totali corretti dal disturbo. Il codice è open source.</string>
+    <string name="pressure_optTitle">Aiuti ad ampliare l’accesso agli studi</string>
+    <string name="pressure_optBody">Dopo un controllo, condivida una parola mescolata sul tipo di regola che l’ha bloccata di più (al massimo una volta a settimana). Insieme, queste parole mostrano agli sponsor quali regole lasciano fuori pazienti reali.</string>
+    <string name="pressure_optLabel">Condividere una parola mescolata dopo un controllo</string>
+    <string name="pressure_optDemo">La demo non condivide mai nulla.</string>
+    <string name="pressure_lastSent">Ultima condivisione il {date}.</string>
+    <string name="pressure_seeMap">Vedere la Mappa dei criteri che escludono</string>
+    <string name="pressure_back">Torna a Inclusion</string>
+    <string name="pressure_categories_PRIOR_TREATMENT">Terapie già ricevute</string>
+    <string name="pressure_categories_TIME_SINCE_TREATMENT">Tempo di attesa dall’ultima terapia</string>
+    <string name="pressure_categories_BRAIN_METASTASES">Tumore diffuso al cervello</string>
+    <string name="pressure_categories_PERFORMANCE_STATUS">Quanto è attiva una persona (ECOG)</string>
+    <string name="pressure_categories_BLOOD_COUNTS">Esami del sangue (emocromo)</string>
+    <string name="pressure_categories_ORGAN_FUNCTION">Esami di cuore, reni o fegato</string>
+    <string name="pressure_categories_BIOMARKER">Marcatori del tumore, come HER2 o EGFR</string>
+    <string name="pressure_categories_STAGE_OR_TYPE">Tipo o stadio del tumore</string>
+    <string name="pressure_categories_OTHER_CONDITIONS">Altre condizioni di salute</string>
+    <string name="pressure_categories_AGE_OR_SEX">Età o sesso</string>
     <string name="interview_eyebrow">Domande guidate</string>
     <string name="interview_title">Ci parli del suo tumore</string>
     <string name="interview_lede">Non ha documenti? Risponda invece a brevi domande. Scelga una risposta o la scriva con parole sue. Salti ciò che non sa: diventerà una domanda per il suo team di cura.</string>

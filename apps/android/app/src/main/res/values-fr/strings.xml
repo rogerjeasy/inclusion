@@ -612,6 +612,8 @@
     <string name="privacy_purposes_BRIEF_DELETE">Supprimer une synthèse</string>
     <string name="privacy_purposes_RECORDS_PORTAL">Vos dossiers, depuis votre portail patient</string>
     <string name="privacy_purposes_PROBLEM_REPORT">Signaler un problème d’essai (sans données personnelles)</string>
+    <string name="privacy_purposes_PRESSURE_REPORT">Carte des critères bloquants : un mot rendu aléatoire</string>
+    <string name="privacy_purposes_PRESSURE_MAP">Totaux de la carte des critères bloquants (les mêmes pour tous)</string>
     <string name="privacy_purposes_REMOTE_CONFIG">Réglages de l’application (les mêmes pour tous)</string>
     <string name="privacy_purposes_SIGN_IN">Connexion</string>
     <string name="privacy_purposes_APP_CHECK">Contrôle d’intégrité de l’application</string>
@@ -629,6 +631,40 @@
     <string name="privacy_autoWipe">Tout effacer automatiquement si je n’utilise pas Inclusion pendant</string>
     <string name="privacy_autoWipeNever">Jamais</string>
     <string name="privacy_autoWipeDays">{days} jours</string>
+    <string name="pressure_nav">Carte des critères bloquants</string>
+    <string name="pressure_eyebrow">Données ouvertes</string>
+    <string name="pressure_title">Quelles règles des essais écartent des patients</string>
+    <string name="pressure_lede">Des règles strictes tiennent beaucoup de personnes à l’écart des essais. Avec leur accord, des appareils Inclusion partagent un mot sur le type de règle qui les a le plus bloquées. Chaque mot est brouillé : aucun rapport isolé ne permet de savoir quoi que ce soit sur une personne.</string>
+    <string name="pressure_howTitle">Comment votre vie privée est protégée</string>
+    <string name="pressure_how1">Seules les personnes qui l’activent participent. La démo ne le fait jamais.</string>
+    <string name="pressure_how2">Après une vérification, l’appareil choisit le type de règle qui a bloqué le plus d’essais, par exemple « les traitements déjà reçus ».</string>
+    <string name="pressure_how3" formatted="false">Avant l’envoi, l’appareil remplace généralement ce mot par un mot au hasard. Un rapport isolé n’est vrai que dans environ {p} % des cas.</string>
+    <string name="pressure_how4">Le serveur ne garde que des totaux, et le brouillage est retiré par le calcul. Les petits nombres sont masqués.</string>
+    <string name="pressure_how5">Au plus un rapport par semaine. Rien d’autre n’est envoyé : ni diagnostic, ni essai, ni lieu.</string>
+    <string name="pressure_chartTitle">Ce qui a le plus bloqué les gens</string>
+    <string name="pressure_reports">Rapports reçus jusqu’ici : {count}</string>
+    <string name="pressure_notEnough">Il n’y a pas encore assez de rapports pour afficher quoi que ce soit en toute sécurité. La carte apparaît après {min} rapports.</string>
+    <string name="pressure_unavailable">Impossible de charger la carte pour le moment. Vérifiez votre connexion et réessayez.</string>
+    <string name="pressure_share" formatted="false">Environ {share} % des personnes (estimation)</string>
+    <string name="pressure_suppressed">Masqué car les nombres sont trop petits : {count} types de règles.</string>
+    <string name="pressure_method">Méthode : réponse aléatoire sur {k} catégories avec ε = ln 4, puis totaux corrigés du brouillage. Le code est ouvert.</string>
+    <string name="pressure_optTitle">Aidez à élargir l’accès aux essais</string>
+    <string name="pressure_optBody">Après une vérification, partagez un mot brouillé sur le type de règle qui vous a le plus bloqué (au plus une fois par semaine). Ensemble, ces mots montrent aux promoteurs quelles règles écartent de vrais patients.</string>
+    <string name="pressure_optLabel">Partager un mot brouillé après une vérification</string>
+    <string name="pressure_optDemo">La démo ne partage jamais rien.</string>
+    <string name="pressure_lastSent">Dernier partage le {date}.</string>
+    <string name="pressure_seeMap">Voir la Carte des critères bloquants</string>
+    <string name="pressure_back">Retour à Inclusion</string>
+    <string name="pressure_categories_PRIOR_TREATMENT">Traitements déjà reçus</string>
+    <string name="pressure_categories_TIME_SINCE_TREATMENT">Délai d’attente depuis un traitement</string>
+    <string name="pressure_categories_BRAIN_METASTASES">Cancer qui s’est propagé au cerveau</string>
+    <string name="pressure_categories_PERFORMANCE_STATUS">Niveau d’activité de la personne (ECOG)</string>
+    <string name="pressure_categories_BLOOD_COUNTS">Numérations sanguines</string>
+    <string name="pressure_categories_ORGAN_FUNCTION">Examens du cœur, des reins ou du foie</string>
+    <string name="pressure_categories_BIOMARKER">Marqueurs de la tumeur, comme HER2 ou EGFR</string>
+    <string name="pressure_categories_STAGE_OR_TYPE">Type ou stade du cancer</string>
+    <string name="pressure_categories_OTHER_CONDITIONS">Autres problèmes de santé</string>
+    <string name="pressure_categories_AGE_OR_SEX">Âge ou sexe</string>
     <string name="interview_eyebrow">Questions guidées</string>
     <string name="interview_title">Parlez-nous de votre cancer</string>
     <string name="interview_lede">Pas de dossier ? Répondez plutôt à de courtes questions. Choisissez une réponse ou écrivez-la avec vos propres mots. Passez ce que vous ne savez pas : cela deviendra une question pour votre équipe soignante.</string>

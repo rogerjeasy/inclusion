@@ -612,6 +612,8 @@
     <string name="privacy_purposes_BRIEF_DELETE">Delete a brief</string>
     <string name="privacy_purposes_RECORDS_PORTAL">Your records, from your patient portal</string>
     <string name="privacy_purposes_PROBLEM_REPORT">Report a trial problem (no personal data)</string>
+    <string name="privacy_purposes_PRESSURE_REPORT">Criteria Pressure Map: one randomized word</string>
+    <string name="privacy_purposes_PRESSURE_MAP">Criteria Pressure Map totals (same for everyone)</string>
     <string name="privacy_purposes_REMOTE_CONFIG">App settings (same for everyone)</string>
     <string name="privacy_purposes_SIGN_IN">Sign in</string>
     <string name="privacy_purposes_APP_CHECK">App integrity check</string>
@@ -629,6 +631,40 @@
     <string name="privacy_autoWipe">Erase automatically if I don’t use Inclusion for</string>
     <string name="privacy_autoWipeNever">Never</string>
     <string name="privacy_autoWipeDays">{days} days</string>
+    <string name="pressure_nav">Criteria Pressure Map</string>
+    <string name="pressure_eyebrow">Open data</string>
+    <string name="pressure_title">Which trial rules shut patients out</string>
+    <string name="pressure_lede">Strict trial rules keep many people out of studies. With their permission, Inclusion devices share one word about the kind of rule that blocked them most. Each word is scrambled so that no single report can be trusted about anyone.</string>
+    <string name="pressure_howTitle">How your privacy is protected</string>
+    <string name="pressure_how1">Only people who turn it on take part. The demo never does.</string>
+    <string name="pressure_how2">After a check, the device picks the kind of rule that blocked the most trials, like “treatments you’ve already had”.</string>
+    <string name="pressure_how3" formatted="false">Before sending, the device usually swaps that word for a random one. Any single report is true only about {p}% of the time.</string>
+    <string name="pressure_how4">The server keeps only totals, and the noise is removed with math. Small numbers are hidden.</string>
+    <string name="pressure_how5">At most one report a week. Nothing else is sent: no diagnosis, no trial, no place.</string>
+    <string name="pressure_chartTitle">What blocked people most</string>
+    <string name="pressure_reports">Reports so far: {count}</string>
+    <string name="pressure_notEnough">Not enough reports yet to show anything safely. The map appears after {min} reports.</string>
+    <string name="pressure_unavailable">The map can’t be loaded right now. Check your connection and try again.</string>
+    <string name="pressure_share" formatted="false">About {share}% of people (estimated)</string>
+    <string name="pressure_suppressed">Hidden because the numbers are too small: {count} kinds of rule.</string>
+    <string name="pressure_method">Method: randomized response over {k} categories with ε = ln 4, then debiased totals. The code is open source.</string>
+    <string name="pressure_optTitle">Help widen trial access</string>
+    <string name="pressure_optBody">After a check, share one scrambled word about the kind of rule that blocked you most (at most once a week). Together, these show sponsors which rules shut real patients out.</string>
+    <string name="pressure_optLabel">Share one scrambled word after a check</string>
+    <string name="pressure_optDemo">The demo never shares anything.</string>
+    <string name="pressure_lastSent">Last shared {date}.</string>
+    <string name="pressure_seeMap">See the Criteria Pressure Map</string>
+    <string name="pressure_back">Back to Inclusion</string>
+    <string name="pressure_categories_PRIOR_TREATMENT">Treatments already had</string>
+    <string name="pressure_categories_TIME_SINCE_TREATMENT">Waiting time since a treatment</string>
+    <string name="pressure_categories_BRAIN_METASTASES">Cancer spread to the brain</string>
+    <string name="pressure_categories_PERFORMANCE_STATUS">How active a person is (ECOG)</string>
+    <string name="pressure_categories_BLOOD_COUNTS">Blood counts</string>
+    <string name="pressure_categories_ORGAN_FUNCTION">Heart, kidney or liver tests</string>
+    <string name="pressure_categories_BIOMARKER">Tumor markers, like HER2 or EGFR</string>
+    <string name="pressure_categories_STAGE_OR_TYPE">Cancer type or stage</string>
+    <string name="pressure_categories_OTHER_CONDITIONS">Other health conditions</string>
+    <string name="pressure_categories_AGE_OR_SEX">Age or sex</string>
     <string name="interview_eyebrow">Guided questions</string>
     <string name="interview_title">Tell us about your cancer</string>
     <string name="interview_lede">No records? Answer short questions instead. Pick an answer, or type it in your own words. Skip anything you don’t know: it becomes a question for your care team.</string>
