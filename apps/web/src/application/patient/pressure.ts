@@ -3,6 +3,7 @@
 // is handed to the PressurePort. Never from a demo (synthetic data), never without opt-in, and at
 // most once per interval.
 import {
+  isPressureCategory,
   PRESSURE_REPORT_INTERVAL_DAYS,
   randomize,
   topBlocker,
@@ -33,13 +34,23 @@ export function pressureDue(
   );
 }
 
-/** The randomized category to send, or null when there is nothing to report. */
+/**
+ * The randomized category to send, or null when there is nothing to report. Permanent randomized
+ * response (as in RAPPOR): the answer for a true category is drawn once and kept (encrypted, on the
+ * device) in `memo`, and the same answer is sent every time that category is the blocker again. So
+ * weekly reports don't add up: the privacy cost is bounded by the number of distinct categories
+ * this device has ever reported, not by how many times it reported.
+ */
 export function pressureReport(
   results: ScreeningResults,
   random: () => number,
-): PressureCategory | null {
+  memo: Readonly<Record<string, string>> = {},
+): { readonly send: PressureCategory; readonly memo: Record<string, string> } | null {
   const truth = screeningBlocker(results);
-  return truth === null ? null : randomize(truth, random);
+  if (truth === null) return null;
+  const kept = memo[truth];
+  const send = isPressureCategory(kept) ? kept : randomize(truth, random);
+  return { send, memo: { ...memo, [truth]: send } };
 }
 
 // The UI reads the shared method (estimates, suppression, labels) through the application layer.

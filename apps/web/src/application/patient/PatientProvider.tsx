@@ -715,12 +715,15 @@ export function PatientProvider({
         // Criteria Pressure Map: one randomized category, only with opt-in, never from a demo.
         const s = stateRef.current;
         if (pressureDue(s.pressureOptIn === true, s.pressureSentAt, isDemo, services.now())) {
-          const category = pressureReport(
+          const report = pressureReport(
             screen({ ...screenInput, verdicts: out.verdicts }),
             services.random,
+            s.pressureMemo,
           );
-          if (category) {
-            void services.pressure.send(category).then((r) => {
+          if (report) {
+            // Keep the permanent answer whether or not the send succeeds.
+            update((p) => ({ ...p, pressureMemo: report.memo }));
+            void services.pressure.send(report.send).then((r) => {
               if (r !== 'FAILED' && still()) update((p) => ({ ...p, pressureSentAt: nowIso() }));
             });
           }

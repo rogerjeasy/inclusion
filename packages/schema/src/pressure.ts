@@ -10,8 +10,14 @@
 // - The server keeps only per-category totals. With n reports and c_j reports of category j, an
 //   unbiased estimate of how many devices truly had category j is
 //       (c_j − n·q) / (p − q),   where q = (1 − p) / (k − 1).
-// - Estimates are hidden until there are enough reports overall (MIN_REPORTS) and for a category
-//   whose estimate is small (MIN_ESTIMATE), so a rare category can't point at a few people.
+// - The device draws its randomized answer once per true category and resends that same answer
+//   (permanent randomized response, as in RAPPOR), so weekly reports don't add up: the privacy cost
+//   is bounded by the number of distinct categories a device ever reports, not by how often.
+// - The privacy guarantee is the randomization on the device: the server sees each (randomized)
+//   report and the raw totals are public. Hiding small estimates (MIN_REPORTS, MIN_ESTIMATE) is a
+//   display rule against over-reading noise, not a privacy mechanism.
+// - Known limit: reports need a signed-in account, App Check and at most one per account a week,
+//   but many accounts could still skew the public totals.
 // Shared by the web app (randomizes and displays) and Cloud Functions (validates and counts).
 
 export const PRESSURE_CATEGORIES = [

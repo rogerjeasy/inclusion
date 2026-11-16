@@ -76,6 +76,8 @@ export interface PatientState {
   readonly pressureOptIn?: boolean;
   /** When this device last sent a Pressure Map report (at most once a week). */
   readonly pressureSentAt?: string | undefined;
+  /** Permanent randomized answers, one per true category (kept so repeat reports leak nothing). */
+  readonly pressureMemo?: Readonly<Record<string, string>>;
   /** The synthetic patient this demo started from (the demo pack applies to it). */
   readonly sampleId?: string;
 }

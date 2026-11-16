@@ -56,10 +56,21 @@ describe('screeningBlocker', () => {
 describe('pressureReport', () => {
   it('randomizes the true category on the device', () => {
     const r = results([failing('A', ['brain_mets_status'])]);
-    expect(pressureReport(r, () => 0)).toBe('BRAIN_METASTASES');
+    expect(pressureReport(r, () => 0)?.send).toBe('BRAIN_METASTASES');
     const seq = [0.99, 0];
-    expect(pressureReport(r, () => seq.shift() ?? 0)).not.toBe('BRAIN_METASTASES');
+    expect(pressureReport(r, () => seq.shift() ?? 0)?.send).not.toBe('BRAIN_METASTASES');
     expect(pressureReport(results([]), () => 0)).toBeNull();
+  });
+
+  it('keeps one permanent answer per true category, so repeat reports leak nothing new', () => {
+    const r = results([failing('A', ['brain_mets_status'])]);
+    const seq = [0.99, 0];
+    const first = pressureReport(r, () => seq.shift() ?? 0);
+    expect(first?.memo).toEqual({ BRAIN_METASTASES: first?.send });
+    // Fresh randomness would now keep the truth; the kept answer is sent instead.
+    const again = pressureReport(r, () => 0, first?.memo);
+    expect(again?.send).toBe(first?.send);
+    expect(again?.send).not.toBe('BRAIN_METASTASES');
   });
 });
 
