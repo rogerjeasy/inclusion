@@ -8,8 +8,10 @@ import {
 } from '../../application';
 import { setFact } from '../../records/facts';
 import { renderPatient } from '../../test/renderPatient';
+import { en } from '../../application/i18n/catalogs/en';
 
 const AT = '2026-11-15T10:00:00Z';
+const REPORT_BUTTON = en.records.reportButton;
 
 async function addPerson(name: string) {
   fireEvent.change(await screen.findByLabelText('What do you call them?'), {
@@ -79,5 +81,55 @@ describe('Caregiver profiles', () => {
     expect(confirm).toHaveBeenCalled();
     await waitFor(async () => expect(await momVault.get(PATIENT_KEY)).toBeUndefined());
     expect(await patient.port.openVault('u1').get(PROFILES_KEY)).toBeUndefined();
+  });
+
+  it('keeps a person added while another is being removed', async () => {
+    const { patient } = await renderPatient('/people', { account: true, uid: 'u1' });
+    await addPerson('Dad');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, erase' }));
+    // Add Mom at once, while Dad's vault is still being erased.
+    fireEvent.change(screen.getByLabelText('What do you call them?'), { target: { value: 'Mom' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add and open' }));
+    await waitFor(async () =>
+      expect(
+        ((await patient.port.openVault('u1').get(PROFILES_KEY)) as ProfilesIndex).list.map(
+          (p) => p.label,
+        ),
+      ).toEqual(['Mom']),
+    );
+  });
+
+  it('drops an on-device reading that finishes after switching to another person', async () => {
+    let release: (v: string) => void = () => undefined;
+    const slow = new Promise<string>((r) => (release = r));
+    const { patient } = await renderPatient('/records', {
+      account: true,
+      uid: 'u1',
+      patient: {
+        device: {
+          availability: vi.fn(async () => 'available' as const),
+          download: vi.fn(async () => 'available' as const),
+          readText: vi.fn(() => slow),
+          readImage: vi.fn(async () => ''),
+        },
+      },
+    });
+    const report = await screen.findByLabelText('Report text');
+    fireEvent.change(report, { target: { value: 'HER2 (IHC): 1+. ER positive (80%).' } });
+    fireEvent.click(screen.getByRole('button', { name: REPORT_BUTTON }));
+    // Switch to a new person while the model is still reading.
+    fireEvent.click(screen.getByRole('link', { name: 'Home' }));
+    fireEvent.click(await screen.findByRole('link', { name: /someone else/i }));
+    await addPerson('Mom');
+    release('{"facts":[{"id":"her2_status","value":"LOW","quote":"HER2 (IHC): 1+"}]}');
+    const idx = (await patient.port.openVault('u1').get(PROFILES_KEY)) as ProfilesIndex;
+    await waitFor(async () =>
+      expect(await patient.port.openVault(`u1.p.${idx.active}`).get(PATIENT_KEY)).toBeDefined(),
+    );
+    const mom = (await patient.port
+      .openVault(`u1.p.${idx.active}`)
+      .get(PATIENT_KEY)) as PatientState;
+    expect(mom.facts).toEqual({});
   });
 });

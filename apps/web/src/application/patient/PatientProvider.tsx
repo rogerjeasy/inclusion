@@ -282,6 +282,16 @@ export function PatientProvider({
   const abort = useRef<AbortController | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
+  /**
+   * Bumped whenever the open workspace changes (another profile, another user, a wipe). An async
+   * action captures it first and drops its result if it changed, so a late import, screening or
+   * answer never lands in someone else's workspace or in a freshly wiped vault.
+   */
+  const workspace = useRef(0);
+  const current = () => {
+    const g = workspace.current;
+    return () => g === workspace.current;
+  };
 
   const nowIso = () => services.now().toISOString();
   const today = localIsoDate(services.now());
@@ -293,6 +303,7 @@ export function PatientProvider({
     const main = services.openVault(owner);
     (async () => {
       const idx = parseProfiles(await main.get(PROFILES_KEY).catch(() => undefined));
+      if (!live) return;
       await services.ledger.bind(main);
       if (!live) return;
       setMainVault(main);
@@ -326,6 +337,7 @@ export function PatientProvider({
     })();
     return () => {
       live = false;
+      workspace.current++;
       abort.current?.abort();
       setVault(null);
       setReady(false);
@@ -337,9 +349,9 @@ export function PatientProvider({
   }, [owner, mainVault, activeProfile, services]);
 
   // ---- persist every change at once (a reload right after a tap must not lose it) ----
-  // Writes are serialized and newest-wins. Each queued write carries the vault it belongs to, and a
-  // vault change (another user, a new demo instance, a wipe) drops anything still queued for the
-  // old one, so one user's state can never land in another's vault.
+  // Writes are serialized and newest-wins. Each queued write carries the vault it belongs to, so a
+  // switch to another profile or user still saves the last edit into its own vault, and one
+  // workspace's state can never land in another's. Only a wipe drops what is still queued.
   const saving = useRef<{
     running: boolean;
     next: { vault: VaultPort; state: PatientState } | null;
@@ -359,13 +371,6 @@ export function PatientProvider({
       q.running = false;
     })();
   }, [state, vault, ready]);
-  useEffect(
-    () => () => {
-      const q = saving.current;
-      if (q.next && q.next.vault === vault) q.next = null;
-    },
-    [vault],
-  );
 
   // ---- ledger ----
   useEffect(() => {
@@ -478,9 +483,11 @@ export function PatientProvider({
 
   const importBundleText = useCallback(
     async (text: string, label: string, kind: SourceKind): Promise<ImportSummary | ImportError> => {
+      const still = current();
       try {
         const imp = mapFhir(parseFhirText(text), localIsoDate(services.now()));
         const extra = await lensPass(imp.notes);
+        if (!still()) return 'NOTHING_FOUND';
         const all = [...imp.candidates, ...extra];
         if (all.length === 0) return 'NOTHING_FOUND';
         addCandidates(all, kind, label);
@@ -497,6 +504,34 @@ export function PatientProvider({
     [addCandidates, lensPass, services, update],
   );
 
+  // ---- caregiver profiles: one change at a time, always against the latest list ----
+  const mainRef = useRef<VaultPort | null>(null);
+  mainRef.current = mainVault;
+  const profilesRef = useRef<ProfilesIndex | null>(null);
+  profilesRef.current = profiles;
+  const profileOps = useRef<Promise<unknown>>(Promise.resolve());
+  const publishProfiles = (next: ProfilesIndex) => {
+    profilesRef.current = next;
+    setProfiles(next);
+  };
+  /** Applies a change to the profile list after every earlier one; null means no change. */
+  const changeProfiles = (
+    f: (idx: ProfilesIndex) => ProfilesIndex | null | Promise<ProfilesIndex | null>,
+  ): Promise<boolean> => {
+    const run = profileOps.current.then(async () => {
+      const main = mainRef.current;
+      const idx = profilesRef.current;
+      if (!main || !idx) return false;
+      const next = await f(idx);
+      if (!next) return false;
+      await main.set(PROFILES_KEY, next);
+      publishProfiles(next);
+      return true;
+    });
+    profileOps.current = run.catch(() => false);
+    return run;
+  };
+
   const actions: PatientActions = {
     async loadSample(id) {
       const s = samplePatient(id);
@@ -504,7 +539,9 @@ export function PatientProvider({
       // A sample replaces whatever is on the device: synthetic data never mixes with anything else.
       const at = nowIso();
       const imp = mapFhir(parseFhirText(JSON.stringify(s.bundle)), localIsoDate(services.now()));
+      const still = current();
       const zip = await services.zip();
+      if (!still()) return { facts: 0, notes: 0, fromModel: 0 };
       const point = zip.lookup(s.zip);
       setState((prev) => ({
         ...EMPTY_PATIENT,
@@ -546,7 +583,9 @@ export function PatientProvider({
         date: localIsoDate(services.now()),
       };
       const rules = readNote(doc);
+      const still = current();
       const extra = await lensPass([doc]);
+      if (!still()) return 'NOTHING_FOUND';
       const all = [...rules, ...extra];
       if (all.length === 0) return 'NOTHING_FOUND';
       addCandidates(all, 'NOTE', title);
@@ -556,7 +595,9 @@ export function PatientProvider({
       if (isDemo) return 'DEMO_ONLY';
       if ((await services.device.availability()) !== 'available') return 'NOTHING_FOUND';
       try {
+        const still = current();
         const reply = await services.device.readImage(photoPrompt(), image, lensSchema());
+        if (!still()) return 'NOTHING_FOUND';
         const { candidates } = validateLens(reply, { document: 'REPORT_PHOTO', title });
         if (candidates.length === 0) return 'NOTHING_FOUND';
         addCandidates(candidates, 'PHOTO', title);
@@ -584,8 +625,10 @@ export function PatientProvider({
     async setTravel(raw, radiusKm) {
       const zip5 = normalizeZip(raw);
       if (!zip5) return 'ZIP_INVALID';
+      const still = current();
       const point = (await services.zip()).lookup(zip5);
       if (!point) return 'ZIP_UNKNOWN';
+      if (!still()) return null;
       const travel: TravelProfile = { zip: zip5, radiusKm, lat: point.lat, lon: point.lon };
       update((s) => ({ ...s, travel }));
       return null;
@@ -607,6 +650,7 @@ export function PatientProvider({
       abort.current?.abort();
       const ctrl = new AbortController();
       abort.current = ctrl;
+      const still = current();
       setScreening({ running: true, event: null, stats: null });
       try {
         // Demo: answers prepared in advance for the synthetic patient replace model calls, and
@@ -648,8 +692,12 @@ export function PatientProvider({
           },
           signal: ctrl.signal,
           onEvent: (event) => setScreening((r) => ({ ...r, event })),
-          onCheckpoint: (verdicts) => update((s) => ({ ...s, verdicts })),
+          onCheckpoint: (verdicts) => {
+            if (still()) update((s) => ({ ...s, verdicts }));
+          },
         });
+        // The workspace changed while this ran (another profile, sign-out, a wipe): drop it all.
+        if (!still()) return;
         update((s) => ({
           ...s,
           verdicts: out.verdicts,
@@ -673,7 +721,7 @@ export function PatientProvider({
           );
           if (category) {
             void services.pressure.send(category).then((r) => {
-              if (r !== 'FAILED') update((p) => ({ ...p, pressureSentAt: nowIso() }));
+              if (r !== 'FAILED' && still()) update((p) => ({ ...p, pressureSentAt: nowIso() }));
             });
           }
         }
@@ -727,6 +775,7 @@ export function PatientProvider({
     async shareBrief() {
       const brief = actions.buildBrief();
       if (!brief) throw new Error('no-brief');
+      const still = current();
       const ref = await services.relay.share(brief, BRIEF_TTL_DAYS);
       const share: SharedBrief = {
         id: ref.id,
@@ -734,10 +783,11 @@ export function PatientProvider({
         expiresAt: ref.expiresAt,
         createdAt: nowIso(),
       };
-      update((s) => ({ ...s, shares: [share, ...s.shares].slice(0, 10) }));
+      if (still()) update((s) => ({ ...s, shares: [share, ...s.shares].slice(0, 10) }));
       return share;
     },
     async checkAnswers() {
+      const still = current();
       const now = services.now().getTime();
       const active = stateRef.current.shares.filter((s) => Date.parse(s.expiresAt) > now);
       const found: { share: SharedBrief; reply: CareTeamReply }[] = [];
@@ -751,7 +801,7 @@ export function PatientProvider({
           // Offline: try again next time.
         }
       }
-      setAnswers(found);
+      if (still()) setAnswers(found);
       return found.reduce((n, f) => n + f.reply.answers.length, 0);
     },
     applyAnswer: (share, a) => {
@@ -825,63 +875,58 @@ export function PatientProvider({
         return { kind: 'NOT_FOUND' };
       }
     },
-    async addProfile(label) {
-      if (!mainVault || !profiles) return false;
-      const next = addToProfiles(profiles, label, newProfileId(services.random), nowIso());
-      if (!next) return false;
-      // A write still queued for the current workspace carries its own vault, so it lands safely.
-      await mainVault.set(PROFILES_KEY, next);
-      setProfiles(next);
-      return true;
+    addProfile: (label) =>
+      changeProfiles((idx) => addToProfiles(idx, label, newProfileId(services.random), nowIso())),
+    switchProfile: async (id) => {
+      await changeProfiles((idx) => (id === idx.active ? null : switchInProfiles(idx, id)));
     },
-    async switchProfile(id) {
-      if (!mainVault || !profiles || id === profiles.active) return;
-      const next = switchInProfiles(profiles, id);
-      await mainVault.set(PROFILES_KEY, next);
-      setProfiles(next);
+    renameProfile: async (id, label) => {
+      await changeProfiles((idx) => renameInProfiles(idx, id, label));
     },
-    async renameProfile(id, label) {
-      if (!mainVault || !profiles) return;
-      const next = renameInProfiles(profiles, id, label);
-      await mainVault.set(PROFILES_KEY, next);
-      setProfiles(next);
-    },
-    async removeProfile(id) {
-      if (!owner || !mainVault || !profiles) return;
-      // Close it first if it is open, so nothing more is written to it; then erase that person's
-      // vault (key first, then data) and forget the profile.
-      if (profiles.active === id) {
-        saving.current.next = null;
-        setProfiles(switchInProfiles(profiles, null));
-      }
-      await services.openVault(profileOwner(owner, id)).wipe();
-      const next = removeFromProfiles(profiles, id);
-      await mainVault.set(PROFILES_KEY, next);
-      setProfiles(next);
+    removeProfile: async (id) => {
+      if (!owner) return;
+      await changeProfiles(async (idx) => {
+        let cur = idx;
+        // Close it first if it is open, so nothing more is written to it; then erase that
+        // person's vault (key first, then data) and forget the profile.
+        if (cur.active === id) {
+          saving.current.next = null;
+          cur = switchInProfiles(cur, null);
+          publishProfiles(cur);
+        }
+        await services.openVault(profileOwner(owner, id)).wipe();
+        return removeFromProfiles(cur, id);
+      });
     },
     async wipe() {
-      abort.current?.abort();
-      saving.current.next = null;
-      // Detach the open workspace first, so nothing is saved back into a vault being erased.
-      setVault(null);
-      setReady(false);
-      await services.ledger.bind(null);
-      // Panic Wipe erases every workspace on this device: each profile's vault, then the account's.
-      if (owner && profiles) {
-        for (const p of profiles.list) await services.openVault(profileOwner(owner, p.id)).wipe();
-      }
-      if (vault && vault !== mainVault) await vault.wipe();
-      if (mainVault) await mainVault.wipe();
-      setState({ ...EMPTY_PATIENT });
-      setAnswers([]);
-      setDoorChecks([]);
-      setScreening({ running: false, event: null, stats: null });
-      if (owner) {
-        const fresh = services.openVault(owner);
-        await services.ledger.bind(fresh);
-        setMainVault(fresh);
-        setProfiles(EMPTY_PROFILES);
-      }
+      // Runs in the profile queue, so no profile can be added while everything is erased.
+      const run = profileOps.current.then(async () => {
+        abort.current?.abort();
+        workspace.current++;
+        saving.current.next = null;
+        // Detach the open workspace first, so nothing is saved back into a vault being erased.
+        setVault(null);
+        setReady(false);
+        await services.ledger.bind(null);
+        const main = mainRef.current;
+        const list = profilesRef.current?.list ?? [];
+        // Panic Wipe erases every workspace on this device: each profile's vault, then the account's.
+        if (owner) for (const p of list) await services.openVault(profileOwner(owner, p.id)).wipe();
+        if (main) await main.wipe();
+        setState({ ...EMPTY_PATIENT });
+        setAnswers([]);
+        setDoorChecks([]);
+        setScreening({ running: false, event: null, stats: null });
+        if (owner) {
+          const fresh = services.openVault(owner);
+          await services.ledger.bind(fresh);
+          mainRef.current = fresh;
+          setMainVault(fresh);
+          publishProfiles(EMPTY_PROFILES);
+        }
+      });
+      profileOps.current = run.catch(() => undefined);
+      await run;
     },
   };
 
