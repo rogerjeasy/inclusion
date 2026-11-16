@@ -125,5 +125,13 @@ service cloud.firestore {
       allow create: if validReport(request.resource.data);
       allow read: if isStaff();
     }
+
+    // Criteria Pressure Map (ECO-02): public, noise-protected totals. Only the pressureReport
+    // callable writes them, through the Admin SDK; anyone may read one totals document by method.
+    match /pressure/{method} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if false;
+    }
   }
 }
