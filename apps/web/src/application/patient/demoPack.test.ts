@@ -105,5 +105,14 @@ describe('packAvailable', () => {
     expect(packAvailable(p, 5, now)).toBe(false);
     expect(packAvailable(null, 4, now)).toBe(false);
     expect(packAvailable(p, 4, new Date('2026-12-15T00:00:00Z'))).toBe(false);
+    // A pack that answered nothing for this sample is not ready for it.
+    expect(packAvailable(p, 4, now, 'rosa')).toBe(false);
+    const full = parse({
+      v: 1,
+      bundleVersion: 4,
+      builtAt: '2026-11-10T00:00:00Z',
+      samples: { rosa: { signature: 's', verdicts: { q: 'APPLIES' } } },
+    });
+    expect(packAvailable(full, 4, now, 'rosa')).toBe(true);
   });
 });

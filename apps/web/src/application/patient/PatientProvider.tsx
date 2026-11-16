@@ -616,7 +616,12 @@ export function PatientProvider({
         let packMissing = false;
         if (isDemo && bundleVersion !== null) {
           const pack = parseDemoPack(await services.demoPack(bundleVersion).catch(() => null));
-          packMissing = !packAvailable(pack, bundleVersion, services.now());
+          packMissing = !packAvailable(
+            pack,
+            bundleVersion,
+            services.now(),
+            stateRef.current.sampleId,
+          );
           const pv = packVerdicts(
             pack,
             stateRef.current.sampleId,

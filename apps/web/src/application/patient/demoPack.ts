@@ -90,15 +90,19 @@ export function packVerdicts(
   return s.verdicts;
 }
 
-/** Whether a pack exists and is usable for this trial list at all (whatever the facts). */
+/**
+ * Whether a pack with answers for this sample exists for this trial list (whatever the facts). A
+ * pack that answered nothing for the sample counts as not ready.
+ */
 export function packAvailable(
   pack: DemoPack | null,
   bundleVersion: number | null,
   now: Date,
+  sampleId?: string,
 ): boolean {
-  return (
-    pack !== null &&
-    pack.bundleVersion === bundleVersion &&
-    now.getTime() - Date.parse(pack.builtAt) <= DEMO_PACK_MAX_AGE_DAYS * 86_400_000
-  );
+  if (pack === null || pack.bundleVersion !== bundleVersion) return false;
+  if (now.getTime() - Date.parse(pack.builtAt) > DEMO_PACK_MAX_AGE_DAYS * 86_400_000) return false;
+  if (sampleId === undefined) return true;
+  const s = pack.samples[sampleId];
+  return s !== undefined && Object.keys(s.verdicts).length > 0;
 }
