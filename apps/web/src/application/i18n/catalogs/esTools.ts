@@ -2,6 +2,34 @@
 import type { Translation } from '../translate';
 
 export const esTools = {
+  qa: {
+    title: 'Preguntar sobre este ensayo',
+    lede: 'Haga una pregunta sobre este ensayo. La IA de este dispositivo responde solo con la ficha pública del ensayo y muestra las frases que usó. Su pregunta nunca sale de este dispositivo.',
+    label: 'Su pregunta',
+    hint: 'Por ejemplo: ¿cada cuánto son las visitas?',
+    examples: 'Pruebe una de estas:',
+    exampleVisits: '¿Cada cuánto son las visitas?',
+    examplePlacebo: '¿Hay placebo?',
+    exampleBiopsy: '¿Necesito una biopsia nueva?',
+    ask: 'Preguntar',
+    unavailable:
+      'Esto necesita la IA de este dispositivo, y este navegador aún no la tiene. Igualmente puede leer cada regla de esta página.',
+    checkModel: 'Revisar este dispositivo en la página de Privacidad',
+    notFound:
+      'La ficha del ensayo no responde a eso. El equipo del ensayo sí puede: sus datos de contacto están en esta página.',
+    answerLabel: 'Respuesta de la IA de este dispositivo',
+    sources: 'Según estas frases de la ficha:',
+    caution:
+      'Una IA puede equivocarse. Lea las frases que usó y confírmelo con el equipo del ensayo.',
+    kinds: {
+      SUMMARY: 'Resumen',
+      INCLUSION: 'Quién puede participar',
+      EXCLUSION: 'Quién no puede participar',
+      QUESTION: 'Regla',
+      BURDEN: 'Lo que pide el ensayo',
+      SITES: 'Centros',
+    },
+  },
   browse: {
     nav: 'Todos los ensayos',
     eyebrow: 'Todos los ensayos',

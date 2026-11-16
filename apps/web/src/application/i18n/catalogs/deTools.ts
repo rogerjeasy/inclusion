@@ -3,6 +3,34 @@
 import type { Translation } from '../translate';
 
 export const deTools = {
+  qa: {
+    title: 'Eine Frage zu dieser Studie stellen',
+    lede: 'Stellen Sie eine Frage zu dieser Studie. Die KI auf diesem Gerät antwortet nur aus dem öffentlichen Eintrag der Studie und zeigt die Sätze, die sie verwendet hat. Ihre Frage verlässt dieses Gerät nie.',
+    label: 'Ihre Frage',
+    hint: 'Zum Beispiel: Wie oft sind die Besuche?',
+    examples: 'Probieren Sie eine davon:',
+    exampleVisits: 'Wie oft sind die Besuche?',
+    examplePlacebo: 'Gibt es ein Placebo?',
+    exampleBiopsy: 'Brauche ich eine neue Biopsie?',
+    ask: 'Fragen',
+    unavailable:
+      'Dafür braucht es die KI auf diesem Gerät, und dieser Browser hat sie noch nicht. Sie können trotzdem jede Regel auf dieser Seite lesen.',
+    checkModel: 'Dieses Gerät auf der Seite Datenschutz prüfen',
+    notFound:
+      'Der Eintrag der Studie beantwortet das nicht. Das Studienteam kann es: Die Kontaktdaten stehen auf dieser Seite.',
+    answerLabel: 'Antwort der KI auf diesem Gerät',
+    sources: 'Gestützt auf diese Sätze aus dem Eintrag:',
+    caution:
+      'Eine KI kann sich irren. Lesen Sie die verwendeten Sätze und klären Sie es mit dem Studienteam.',
+    kinds: {
+      SUMMARY: 'Zusammenfassung',
+      INCLUSION: 'Wer teilnehmen kann',
+      EXCLUSION: 'Wer nicht teilnehmen kann',
+      QUESTION: 'Regel',
+      BURDEN: 'Was die Studie verlangt',
+      SITES: 'Zentren',
+    },
+  },
   browse: {
     nav: 'Alle Studien',
     eyebrow: 'Alle Studien',

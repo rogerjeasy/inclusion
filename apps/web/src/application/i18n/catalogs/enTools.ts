@@ -2,6 +2,34 @@
 // English source catalog (AGENTS.md §5). Grade 6–8 reading level; never "eligible" (invariant I7).
 
 export const enTools = {
+  qa: {
+    title: 'Ask about this study',
+    lede: 'Ask one question about this study. The AI on this device answers only from the study’s public listing and shows the sentences it used. Your question never leaves this device.',
+    label: 'Your question',
+    hint: 'For example: How often are the visits?',
+    examples: 'Try one of these:',
+    exampleVisits: 'How often are the visits?',
+    examplePlacebo: 'Is there a placebo?',
+    exampleBiopsy: 'Do I need a new biopsy?',
+    ask: 'Ask',
+    unavailable:
+      'This needs the AI on this device, and this browser doesn’t have it yet. You can still read every rule on this page.',
+    checkModel: 'Check this device on the Privacy page',
+    notFound:
+      'The study’s listing doesn’t answer that. The study team can: their contact details are on this page.',
+    answerLabel: 'Answer from the AI on this device',
+    sources: 'Based on these sentences from the listing:',
+    caution:
+      'An AI can make mistakes. Read the sentences it used, and confirm with the study team.',
+    kinds: {
+      SUMMARY: 'Summary',
+      INCLUSION: 'Who can join',
+      EXCLUSION: 'Who cannot join',
+      QUESTION: 'Rule',
+      BURDEN: 'What the study asks',
+      SITES: 'Sites',
+    },
+  },
   browse: {
     nav: 'All trials',
     eyebrow: 'All trials',

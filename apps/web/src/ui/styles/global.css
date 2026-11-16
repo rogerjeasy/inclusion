@@ -2743,3 +2743,11 @@ select.field__input {
   border: 0;
   min-width: 0;
 }
+
+/* Trial Q&A (TRI-10) */
+.qa-answer {
+  padding: var(--space-4);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+}

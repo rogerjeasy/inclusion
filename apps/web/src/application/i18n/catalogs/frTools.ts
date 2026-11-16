@@ -2,6 +2,34 @@
 import type { Translation } from '../translate';
 
 export const frTools = {
+  qa: {
+    title: 'Poser une question sur cet essai',
+    lede: 'Posez une question sur cet essai. L’IA de cet appareil répond uniquement à partir de la fiche publique de l’essai et montre les phrases utilisées. Votre question ne quitte jamais cet appareil.',
+    label: 'Votre question',
+    hint: 'Par exemple : à quelle fréquence sont les visites ?',
+    examples: 'Essayez l’une de celles-ci :',
+    exampleVisits: 'À quelle fréquence sont les visites ?',
+    examplePlacebo: 'Y a-t-il un placebo ?',
+    exampleBiopsy: 'Faut-il une nouvelle biopsie ?',
+    ask: 'Demander',
+    unavailable:
+      'Il faut l’IA sur cet appareil, et ce navigateur ne l’a pas encore. Vous pouvez quand même lire chaque règle de cette page.',
+    checkModel: 'Vérifier cet appareil dans la page Confidentialité',
+    notFound:
+      'La fiche de l’essai ne répond pas à cette question. L’équipe de l’essai le peut : ses coordonnées sont sur cette page.',
+    answerLabel: 'Réponse de l’IA de cet appareil',
+    sources: 'D’après ces phrases de la fiche :',
+    caution:
+      'Une IA peut se tromper. Lisez les phrases utilisées et vérifiez auprès de l’équipe de l’essai.',
+    kinds: {
+      SUMMARY: 'Résumé',
+      INCLUSION: 'Qui peut participer',
+      EXCLUSION: 'Qui ne peut pas participer',
+      QUESTION: 'Règle',
+      BURDEN: 'Ce que l’essai demande',
+      SITES: 'Centres',
+    },
+  },
   browse: {
     nav: 'Tous les essais',
     eyebrow: 'Tous les essais',

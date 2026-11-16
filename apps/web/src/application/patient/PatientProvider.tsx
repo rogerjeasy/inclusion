@@ -65,6 +65,7 @@ import {
   type CareTeamReply,
 } from './brief';
 import { runDoorCheck, type DoorCheckQuery, type DoorCheckSummary } from './doorCheck';
+import { cleanQuestion, qaPrompt, qaSchema, qaSources, validateQa, type QaResult } from './trialQa';
 import type {
   BriefRelayPort,
   DeviceModelPort,
@@ -189,6 +190,8 @@ export interface PatientActions {
   portalReturning(): boolean;
   completePortal(): Promise<ImportSummary | ImportError>;
   sendReport(r: ProblemReport): Promise<void>;
+  /** Trial Q&A (TRI-10), on the device only. */
+  askTrial(nctId: string, question: string): Promise<QaResult | 'UNAVAILABLE' | 'EMPTY'>;
 }
 
 const PatientContext = createContext<PatientContextValue | null>(null);
@@ -696,6 +699,20 @@ export function PatientProvider({
       return importBundleText(text, 'SMART Health IT', 'PORTAL');
     },
     sendReport: (r) => services.reports.send(r),
+    async askTrial(nctId, raw) {
+      const program = programsById.get(nctId);
+      const question = cleanQuestion(raw);
+      if (!program || !question) return 'EMPTY';
+      if ((await services.device.availability()) !== 'available') return 'UNAVAILABLE';
+      const sources = qaSources(program);
+      try {
+        // readText is the device-only port: it can never fall back to the cloud.
+        const reply = await services.device.readText(qaPrompt(sources, question), qaSchema());
+        return validateQa(reply, sources);
+      } catch {
+        return { kind: 'NOT_FOUND' };
+      }
+    },
     async wipe() {
       abort.current?.abort();
       saving.current.next = null;

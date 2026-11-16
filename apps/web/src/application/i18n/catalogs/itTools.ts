@@ -3,6 +3,33 @@
 import type { Translation } from '../translate';
 
 export const itTools = {
+  qa: {
+    title: 'Fare una domanda su questo studio',
+    lede: 'Faccia una domanda su questo studio. L’IA di questo dispositivo risponde solo in base alla scheda pubblica dello studio e mostra le frasi usate. La sua domanda non lascia mai questo dispositivo.',
+    label: 'La sua domanda',
+    hint: 'Per esempio: ogni quanto sono le visite?',
+    examples: 'Provi una di queste:',
+    exampleVisits: 'Ogni quanto sono le visite?',
+    examplePlacebo: 'C’è un placebo?',
+    exampleBiopsy: 'Serve una nuova biopsia?',
+    ask: 'Chiedi',
+    unavailable:
+      'Serve l’IA su questo dispositivo, e questo browser non ce l’ha ancora. Può comunque leggere ogni regola in questa pagina.',
+    checkModel: 'Controlli questo dispositivo nella pagina Privacy',
+    notFound:
+      'La scheda dello studio non risponde a questa domanda. Il team dello studio può farlo: i contatti sono in questa pagina.',
+    answerLabel: 'Risposta dell’IA di questo dispositivo',
+    sources: 'In base a queste frasi della scheda:',
+    caution: 'Un’IA può sbagliare. Legga le frasi usate e verifichi con il team dello studio.',
+    kinds: {
+      SUMMARY: 'Riassunto',
+      INCLUSION: 'Chi può partecipare',
+      EXCLUSION: 'Chi non può partecipare',
+      QUESTION: 'Regola',
+      BURDEN: 'Cosa chiede lo studio',
+      SITES: 'Centri',
+    },
+  },
   browse: {
     nav: 'Tutti gli studi',
     eyebrow: 'Tutti gli studi',

@@ -11,6 +11,7 @@ import {
 import { Alert, Button, ButtonLink, Icon } from '../components';
 import { GroupPill, PageHeader, PhaseText } from '../components/patient/bits';
 import { GlossaryText } from '../components/patient/GlossaryText';
+import { TrialQa } from '../components/patient/TrialQa';
 import { PatientShell } from '../components/patient/PatientShell';
 import { BURDEN_ITEMS, burdenValue } from '../lib/burden';
 import { factLabel, formatFactValue, tDynamic } from '../lib/facts';
@@ -395,6 +396,8 @@ export function TrialPage() {
           })}
         </dl>
       </section>
+
+      <TrialQa nctId={program.nctId} />
 
       {result && (
         <section className="stack stack--sm" aria-labelledby="check-title">
