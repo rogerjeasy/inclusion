@@ -112,10 +112,12 @@ fun SavedCompareScreen(app: InclusionApplication, nav: NavHostController, view: 
     val ctx = LocalContext.current
     val results = view.insights?.results
     val groups = results?.trials?.associate { it.nctId to it.group } ?: emptyMap()
-    var chosen by remember { mutableStateOf(compareCandidates(view.state.saved, results, view.programsById).take(2)) }
+    // The first two candidates until the person picks for themselves.
+    var picked by remember { mutableStateOf<List<String>?>(null) }
     var showAll by rememberSaveable { mutableStateOf(false) }
     val saved = view.state.saved.filter { it in view.programsById }
     val candidates = compareCandidates(view.state.saved, results, view.programsById).take(20)
+    val chosen = picked ?: candidates.take(2)
     val visible = if (showAll || candidates.size <= 6) candidates else (chosen + candidates.filterNot { it in chosen }).take(maxOf(6, chosen.size))
     val travel = view.state.travel
     val columns = compareColumns(chosen, view.programsById, results, travel?.let { GeoPoint(it.lat, it.lon) }, runCatching { LocalDate.parse(view.today) }.getOrDefault(LocalDate.now()))
@@ -146,10 +148,10 @@ fun SavedCompareScreen(app: InclusionApplication, nav: NavHostController, view: 
                         val on = id in chosen
                         val full = !on && chosen.size >= MAX_COMPARE
                         Row(
-                            Modifier.fillMaxWidth().clickable(enabled = !full) { chosen = toggleCompare(chosen, id) }.heightIn(min = Tap),
+                            Modifier.fillMaxWidth().clickable(enabled = !full) { picked = toggleCompare(chosen, id) }.heightIn(min = Tap),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Checkbox(checked = on, onCheckedChange = { chosen = toggleCompare(chosen, id) }, enabled = !full)
+                            Checkbox(checked = on, onCheckedChange = { picked = toggleCompare(chosen, id) }, enabled = !full)
                             Column(Modifier.weight(1f)) {
                                 Text(view.programsById[id]?.title ?: id, style = MaterialTheme.typography.bodyMedium)
                                 Muted(id + (groups[id]?.let { " · " + ctx.key("groups_${it.name}") } ?: ""))
