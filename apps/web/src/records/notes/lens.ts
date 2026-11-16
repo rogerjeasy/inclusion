@@ -95,15 +95,16 @@ export function photoPrompt(): string {
   ].join('\n');
 }
 
-const squash = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
+export const squash = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
-function unfence(text: string): string {
+export function unfence(text: string): string {
   const t = text.trim();
   const m = /^```(?:json)?\s*\n?([\s\S]*?)\n?```$/.exec(t);
   return m ? (m[1] ?? '').trim() : t;
 }
 
-function coerce(id: string, value: unknown): string | number | null {
+/** A model's value for one fact, coerced into the fact's domain and bounds, or null. */
+export function coerce(id: string, value: unknown): string | number | null {
   const d = factDef(id);
   if (!d) return null;
   if (d.kind === 'enum') {
