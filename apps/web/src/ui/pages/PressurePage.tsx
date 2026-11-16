@@ -101,7 +101,7 @@ export function PressurePage({ pressure }: { pressure: PressurePort }) {
           </p>
         </section>
         <div>
-          <Link to={PATHS.home}>← {t('pressure.back')}</Link>
+          <Link to={PATHS.home}>{t('pressure.back')}</Link>
         </div>
       </div>
     </AppShell>

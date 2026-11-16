@@ -397,7 +397,7 @@ export function TrialPage() {
         </dl>
       </section>
 
-      <TrialQa nctId={program.nctId} />
+      <TrialQa key={program.nctId} nctId={program.nctId} />
 
       {result && (
         <section className="stack stack--sm" aria-labelledby="check-title">

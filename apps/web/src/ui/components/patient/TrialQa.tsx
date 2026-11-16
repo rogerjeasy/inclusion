@@ -25,7 +25,7 @@ export function TrialQa({ nctId }: { nctId: string }) {
   const { t } = usePreferences();
   const { actions, device } = usePatient();
   const [question, setQuestion] = useState('');
-  const [result, setResult] = useState<QaResult | 'UNAVAILABLE' | null>(null);
+  const [result, setResult] = useState<QaResult | null>(null);
   const { run, busy } = useAsyncAction();
   const available = device.availability === 'available';
 
@@ -33,7 +33,9 @@ export function TrialQa({ nctId }: { nctId: string }) {
     setResult(null);
     await run(async () => {
       const r = await actions.askTrial(nctId, q);
-      if (r !== 'EMPTY') setResult(r);
+      // The model went away since the page loaded: refresh, so the explanation shows instead.
+      if (r === 'UNAVAILABLE') await actions.refreshModel();
+      else if (r !== 'EMPTY') setResult(r);
     });
   };
   const submit = (e: FormEvent) => {
@@ -48,7 +50,7 @@ export function TrialQa({ nctId }: { nctId: string }) {
         {t('qa.title')}
       </h2>
       <p className="muted">{t('qa.lede')}</p>
-      {!available || result === 'UNAVAILABLE' ? (
+      {!available ? (
         <p className="cluster cluster--sm fine-print">
           <Icon name="device" />
           <span>{t('qa.unavailable')}</span>

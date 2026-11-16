@@ -231,7 +231,7 @@ function Interview() {
       {visited.length > 0 && (
         <div>
           <Button variant="ghost" onClick={() => setVisited((v) => v.slice(0, -1))}>
-            ← {t('interview.back')}
+            {t('interview.back')}
           </Button>
         </div>
       )}
@@ -241,6 +241,7 @@ function Interview() {
 
 export function InterviewPage() {
   const { t } = usePreferences();
+  const { profiles } = usePatient();
   return (
     <PatientShell>
       <PageHeader
@@ -248,7 +249,8 @@ export function InterviewPage() {
         title={t('interview.title')}
         lede={t('interview.lede')}
       />
-      <Interview />
+      {/* A new person starts their own interview: nothing carries over between workspaces. */}
+      <Interview key={profiles.active ?? 'self'} />
     </PatientShell>
   );
 }
