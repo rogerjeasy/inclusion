@@ -3,6 +3,41 @@
 import type { Translation } from '../translate';
 
 export const deTools = {
+  browse: {
+    nav: 'Alle Studien',
+    eyebrow: 'Alle Studien',
+    title: 'Alle Studien durchsuchen',
+    lede: 'Sehen Sie sich alle Studien auf diesem Gerät an, bevor Sie Unterlagen hinzufügen. Ihre Suchen und Filter bleiben auf diesem Gerät.',
+    search: 'Suchen',
+    searchHint: 'Ein Medikament, ein Wort im Titel, eine Stadt oder eine NCT-Nummer',
+    cancer: 'Krebsart',
+    anyCancer: 'Jede Krebsart',
+    phase: 'Phase',
+    anyPhase: 'Jede Phase',
+    distance: 'Entfernung',
+    anywhere: 'Überall',
+    withinKm: 'Im Umkreis von {km} km',
+    noLocation:
+      'Geben Sie Ihre Postleitzahl (ZIP) ein, um nach Entfernung zu filtern und zu sortieren.',
+    setLocation: 'Postleitzahl eingeben',
+    burden: 'Was die Studie verlangt',
+    noPlacebo: 'Kein Placebo (laut Register)',
+    noBiopsy: 'Keine neue Biopsie nötig (laut Register)',
+    sort: 'Reihenfolge',
+    sortUpdated: 'Zuletzt aktualisiert',
+    sortDistance: 'Nächste zuerst',
+    sortPhase: 'Späteste Phase zuerst',
+    count: 'Gefundene Studien: {count}',
+    of: 'Von {total} Studien auf diesem Gerät.',
+    none: 'Keine Studie passt zu diesen Filtern. Entfernen Sie einen davon.',
+    reset: 'Filter löschen',
+    more: '{count} weitere anzeigen',
+    sites: 'Rekrutierende Zentren: {count}',
+    stale: 'Seit über einem Jahr nicht aktualisiert',
+    noTrials:
+      'Die Studienliste ist noch nicht auf diesem Gerät. Prüfen Sie Ihre Verbindung und kommen Sie zurück.',
+    fromHome: 'Alle Studien durchsuchen',
+  },
   compare: {
     nav: 'Gemerkt',
     eyebrow: 'Gemerkte Studien',

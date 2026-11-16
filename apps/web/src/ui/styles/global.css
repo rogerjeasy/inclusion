@@ -2731,3 +2731,15 @@ select.field__input {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
 }
+
+/* Browse (TRI-09) */
+.browse-filters {
+  --grid-min: 12rem;
+  --grid-gap: var(--space-3);
+}
+.browse-burden {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}

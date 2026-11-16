@@ -226,6 +226,18 @@ export function DashboardPage() {
 
       {isDemo && counts.total > 0 && <SamplePicker />}
       <TrialListStatus />
+      {p.programs.length > 0 && (
+        <div className="cluster cluster--sm">
+          <ButtonLink to={PATHS.browse} variant="secondary">
+            <Icon name="search" />
+            {t('browse.fromHome')}
+          </ButtonLink>
+          <ButtonLink to={PATHS.glossary} variant="ghost">
+            <Icon name="book" />
+            {t('glossary.nav')}
+          </ButtonLink>
+        </div>
+      )}
     </PatientShell>
   );
 }

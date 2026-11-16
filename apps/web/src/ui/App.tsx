@@ -25,6 +25,7 @@ import { PhoneSignInPage } from './pages/PhoneSignInPage';
 import { BriefPage } from './pages/BriefPage';
 import { ComparePage } from './pages/ComparePage';
 import { GlossaryPage } from './pages/GlossaryPage';
+import { BrowsePage } from './pages/BrowsePage';
 import { DoorCheckPage } from './pages/DoorCheckPage';
 import { FactsPage } from './pages/FactsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
@@ -102,6 +103,7 @@ export function AppRoutes({
                       <Route path={PATHS.doorCheck} element={<DoorCheckPage />} />
                       <Route path={PATHS.compare} element={<ComparePage />} />
                       <Route path={PATHS.glossary} element={<GlossaryPage />} />
+                      <Route path={PATHS.browse} element={<BrowsePage />} />
                       <Route path={PATHS.careBrief} element={<BriefPage />} />
                       <Route path={PATHS.privacy} element={<PrivacyPage />} />
                     </Route>
