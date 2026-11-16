@@ -15,15 +15,17 @@ cloud call is listed in the Privacy Ledger with the exact de-identified summary 
 
 ## What the web app does (patient side)
 
-| Area       | Features                                                                                                                                                                                                                                           |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Records    | FHIR R4 file import, SMART on FHIR portal connect (sandbox), synthetic sample patients, Pathology Lens (rules + on-device model, verbatim quotes), Report Snap (photo, on-device only), Treatment Line Reconstructor, manual editor for every fact |
-| Your facts | Fact Forge: value, source, quote, date; records that disagree shown side by side; only confirmed facts are used                                                                                                                                    |
-| Screening  | Rules over every trial, then soft questions via Firebase AI Logic (`ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` with consent), fail-closed validator, checkpoints after every batch, narrated progress                                                  |
-| Results    | Possible match / Needs a conversation / Not a match, Evidence Trail per criterion, One Fact Away, Coming-up calendar, near misses, Burden Profile, transparent ranking, empty-result care path                                                     |
-| Door Check | Drug name → class (RxNorm-based table) → which trials a treatment would close or open, with the rule wording                                                                                                                                       |
-| Care team  | Printable Oncologist Brief and questions, encrypted share link (key only in the `#fragment`), clinician viewer with encrypted answers the patient approves one by one, Contact Kit with selective disclosure                                       |
-| Privacy    | Encrypted IndexedDB vault per user or demo (non-extractable AES-GCM key), append-only Privacy Ledger, Privacy Dial, model readiness and download, capability badge, Panic Wipe and auto-expire, Remote Config kill switch                          |
+| Area       | Features                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Records    | FHIR R4 file import, SMART on FHIR portal connect (sandbox), synthetic sample patients, Guided Fact Interview (one question at a time; free text read on the device, quote-checked, confirmed before saving), Pathology Lens (rules + on-device model, verbatim quotes), Report Snap (photo, on-device only), Treatment Line Reconstructor, manual editor for every fact |
+| Your facts | Fact Forge: value, source, quote, date; records that disagree shown side by side; only confirmed facts are used                                                                                                                                                                                                                                                          |
+| Screening  | Rules over every trial, then soft questions via Firebase AI Logic (`ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` with consent), fail-closed validator, checkpoints after every batch, narrated progress                                                                                                                                                                        |
+| Results    | Possible match / Needs a conversation / Not a match, Evidence Trail per criterion, One Fact Away, Coming-up calendar, near misses, Burden Profile, transparent ranking, empty-result care path                                                                                                                                                                           |
+| Trials     | Browse every trial before adding records (cancer type, phase, distance, burden, search; filters in the URL), saved trials, side-by-side compare (burden, distance, rules, open facts), Trial Q&A (one question, answered on the device from the listing's numbered sentences, uncited answers fail closed), plain-language glossary with tappable terms                  |
+| Door Check | Drug name → class (RxNorm-based table) → which trials a treatment would close or open, with the rule wording                                                                                                                                                                                                                                                             |
+| Care team  | Printable Oncologist Brief and questions, encrypted share link (key only in the `#fragment`), clinician viewer with encrypted answers the patient approves one by one, Contact Kit with selective disclosure                                                                                                                                                             |
+| Open data  | Criteria Pressure Map (`/pressure`): opt-in, one category per week randomized on the device (k-ary randomized response, ε = ln 4), server keeps only totals, debiased and suppressed estimates; method in `packages/schema/src/pressure.ts`                                                                                                                              |
+| Privacy    | Encrypted IndexedDB vault per user or demo (non-extractable AES-GCM key), append-only Privacy Ledger, Privacy Dial, model readiness and download, capability badge, Panic Wipe and auto-expire, Remote Config kill switch                                                                                                                                                |
 
 All five languages (English, French, Spanish, German, Italian) are complete. The web catalogs are the
 single source: the Android string resources and the iOS string catalog are generated from them and
@@ -64,17 +66,17 @@ bundle).
 
 ## Layout
 
-| Path                   | What                                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------------------- |
-| `apps/web`             | React + Vite PWA, clinician viewer at `/b`, Firebase JS SDK (hybrid), fhirclient                   |
-| `apps/console`         | Compiler and reviewer console (own Hosting site)                                                   |
-| `apps/android`         | Kotlin + Compose: `:domain` (pure JVM), `:records`, `:infra`, `:app`                               |
-| `apps/ios`             | Swift + SwiftUI: `InclusionDomain`, `InclusionRecords`, `InclusionInfra` packages + `App/`         |
-| `packages/schema`      | JSON Schemas (`facts-onc-1`, `criteria-program-1`, `predicates-1`), lookup tables, code generation |
-| `packages/conformance` | Shared vectors and fixtures that keep the three engines identical                                  |
-| `functions`            | `ingestRegistry`, `validateCompiled`, `buildBundle`, `serveBundle` (TypeScript, no AI)             |
-| `firebase`             | Firestore rules/indexes, Remote Config template, Storage rules, rules tests                        |
-| `eval`                 | Benchmarks, scripts, `RESULTS.md`                                                                  |
+| Path                   | What                                                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| `apps/web`             | React + Vite PWA, clinician viewer at `/b`, Firebase JS SDK (hybrid), fhirclient                         |
+| `apps/console`         | Compiler and reviewer console (own Hosting site)                                                         |
+| `apps/android`         | Kotlin + Compose: `:domain` (pure JVM), `:records`, `:infra`, `:app`                                     |
+| `apps/ios`             | Swift + SwiftUI: `InclusionDomain`, `InclusionRecords`, `InclusionInfra` packages + `App/`               |
+| `packages/schema`      | JSON Schemas (`facts-onc-1`, `criteria-program-1`, `predicates-1`), lookup tables, code generation       |
+| `packages/conformance` | Shared vectors and fixtures that keep the three engines identical                                        |
+| `functions`            | `ingestRegistry`, `validateCompiled`, `buildBundle`, `serveBundle`, `pressureReport` (TypeScript, no AI) |
+| `firebase`             | Firestore rules/indexes, Remote Config template, Storage rules, rules tests                              |
+| `eval`                 | Benchmarks, scripts, `RESULTS.md`                                                                        |
 
 ## Prerequisites
 
