@@ -348,6 +348,8 @@ class PatientController(private val services: PatientServices, private val scope
     fun clearTravel() = update { it.copy(travel = null) }
 
     fun setPrivacy(mode: PrivacyMode) {
+        // The demo never uses the cloud: its questions are answered by the demo pack (cost control).
+        if (_view.value.isDemo && mode == PrivacyMode.CLOUD_BACKUP) return
         if (mode == PrivacyMode.DEVICE_ONLY) {
             // Takes effect immediately, even mid-screening (PRV-01).
             screeningJob?.cancel()
@@ -366,20 +368,32 @@ class PatientController(private val services: PatientServices, private val scope
         _view.update { it.copy(screening = ScreeningRun(running = true)) }
         val bundleVersion = v.bundleVersion
         val gen = generation
+        val demo = v.isDemo
         screeningJob = scope.launch {
             try {
                 val input = screenInput()
+                // Demo: answers prepared in advance replace model calls; leftovers stay on the device.
+                var verdicts = state.verdicts
+                var prepared = 0
+                if (demo && bundleVersion != null) {
+                    val pack = parseDemoPack(runCatching { services.trials.demoPack(bundleVersion) }.getOrNull())
+                    packVerdicts(pack, state.sampleId, input.facts, bundleVersion, services.clock.nowIso())?.let {
+                        prepared = it.size
+                        verdicts = it + verdicts
+                    }
+                }
+                fun mode() = if (demo) PrivacyMode.DEVICE_ONLY else state.privacy
                 val out = runScreening(
                     facts = input.facts,
                     programs = input.trials,
                     profile = input.profile,
-                    verdicts = state.verdicts,
+                    verdicts = verdicts,
                     now = input.now,
-                    mode = state.privacy,
+                    mode = mode(),
                     // The dial is re-read on every call, so switching it off stops the cloud at once.
                     judge = object : JudgePort {
                         override suspend fun judge(summary: DeidentifiedSummary, batch: app.inclusion.domain.engine.JudgeBatch, mode: PrivacyMode) =
-                            services.judge.judge(summary, batch, state.privacy)
+                            services.judge.judge(summary, batch, mode())
                     },
                     config = input.config,
                     onEvent = { e -> _view.update { it.copy(screening = it.screening.copy(event = e)) } },
@@ -392,7 +406,8 @@ class PatientController(private val services: PatientServices, private val scope
                         lastScreening = ScreeningRecord(services.clock.nowIso(), out.stats.trials, out.stats.judgedOnDevice, out.stats.judgedInCloud, out.stats.unknown, bundleVersion),
                     )
                 }
-                _view.update { it.copy(screening = ScreeningRun(false, ScreeningEvent.Done(out.stats), out.stats)) }
+                val stats = if (demo) out.stats.copy(prepared = prepared) else out.stats
+                _view.update { it.copy(screening = ScreeningRun(false, ScreeningEvent.Done(stats), stats)) }
             } finally {
                 _view.update { if (it.screening.running) it.copy(screening = it.screening.copy(running = false)) else it }
             }

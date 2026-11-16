@@ -31,7 +31,10 @@ struct ResultsView: View {
                     Button(t(patient.state.lastScreening == nil ? "results_run" : "results_rerun")) { patient.runScreening() }.buttonStyle(.borderedProminent)
                 }
                 if let s = patient.stats {
-                    if s.rulesOnly { Banner(text: t("results_rulesOnly"), tone: .warning) }
+                    if patient.isDemo {
+                        if (s.prepared ?? 0) > 0 { Banner(text: t("results_demoSummary", ["trials": s.trials, "prepared": s.prepared ?? 0, "onDevice": s.judgedOnDevice]), tone: .success) }
+                        else { Banner(text: t("results_demoNoPack"), tone: .warning) }
+                    } else if s.rulesOnly { Banner(text: t("results_rulesOnly"), tone: .warning) }
                     else { Banner(text: t("results_doneSummary", ["trials": s.trials, "onDevice": s.judgedOnDevice, "inCloud": s.judgedInCloud, "unknown": s.unknown]), tone: .success) }
                 }
                 if let r = patient.state.lastScreening { Muted(t("results_lastRun", ["date": formatDate(r.at)])) }
@@ -373,12 +376,13 @@ struct PrivacyView: View {
         List {
             Section { Header(eyebrow: t("privacy_eyebrow"), title: t("privacy_title"), lede: t("privacy_lede")) }
             Section(t("privacy_dialTitle")) {
+                if patient.isDemo { Muted(t("privacy_demoNote")) }
                 Picker(t("privacy_dialTitle"), selection: Binding(get: { patient.state.privacy }, set: { m in
                     if m == .CLOUD_BACKUP { if patient.state.privacy != m { confirmCloud = true } } else { patient.setPrivacy(m) }
                 })) {
                     Text(t("privacy_dialDevice")).tag(PrivacyMode.DEVICE_ONLY)
                     Text(t("privacy_dialCloud")).tag(PrivacyMode.CLOUD_BACKUP)
-                }.pickerStyle(.inline)
+                }.pickerStyle(.inline).disabled(patient.isDemo)
                 Muted(t(patient.state.privacy == .DEVICE_ONLY ? "privacy_dialDeviceBody" : "privacy_dialCloudBody"))
                 Button(t("privacy_whatLeaves")) { showLeaves.toggle() }
                 if showLeaves { Muted(t("privacy_whatLeavesLede")); Text(patient.summary?.text ?? "").font(.caption.monospaced()) }

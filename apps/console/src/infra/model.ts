@@ -18,7 +18,19 @@ export function modelErrorCode(e: unknown): ModelErrorCode {
   return 'SDK';
 }
 
-export function aiLogicCompiler(app: FirebaseApp, modelName: string): ModelPort {
+/** Token counts of one call, as the API reports them (for cost metering in operator scripts). */
+export interface CallUsage {
+  readonly promptTokenCount?: number;
+  readonly cachedContentTokenCount?: number;
+  readonly candidatesTokenCount?: number;
+  readonly thoughtsTokenCount?: number;
+}
+
+export function aiLogicCompiler(
+  app: FirebaseApp,
+  modelName: string,
+  onUsage?: (usage: CallUsage | undefined) => void,
+): ModelPort {
   ai ??= getAI(app, { backend: new GoogleAIBackend() });
   const model = getGenerativeModel(ai, {
     mode: InferenceMode.ONLY_IN_CLOUD,
@@ -40,6 +52,7 @@ export function aiLogicCompiler(app: FirebaseApp, modelName: string): ModelPort 
             timer = setTimeout(() => reject(new ModelError('TIMEOUT')), COMPILE_TIMEOUT_MS);
           }),
         ]);
+        onUsage?.(res.response.usageMetadata as CallUsage | undefined);
         return res.response.text();
       } catch (e) {
         throw e instanceof ModelError ? e : new ModelError(modelErrorCode(e));

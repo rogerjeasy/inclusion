@@ -266,6 +266,10 @@ export const frPatient = {
     rulesOnly:
       'Cet appareil n’a pas d’IA intégrée, donc seules les règles ont été utilisées. Les essais avec des questions ouvertes apparaissent comme « Pas encore examiné en détail ».',
     lastRun: 'Dernière vérification le {date}.',
+    demoSummary:
+      '{trials} essais vérifiés. {prepared} questions ont reçu une réponse préparée à l’avance pour ce patient fictif et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA.',
+    demoNoPack:
+      'Les réponses préparées pour ce patient fictif ne s’appliquent plus (ses données ont été modifiées, ou la liste des essais est nouvelle) : les questions ouvertes sont vérifiées sur cet appareil seulement.',
     notChecked: 'Pas encore examiné en détail',
     open: '{count} questions ouvertes',
     reasons: 'Pourquoi pas',
@@ -486,6 +490,8 @@ export const frPatient = {
     title: 'Des preuves, pas des promesses',
     lede: 'Voyez chaque requête faite par cette application, choisissez où l’IA tourne, et effacez tout à tout moment.',
     dialTitle: 'Où l’IA tourne',
+    demoNote:
+      'Dans la démo, le secours cloud est désactivé. Les questions des essais pour les patients fictifs ont reçu une réponse à l’avance : la démo n’envoie donc jamais rien à un service d’IA. Votre propre compte peut utiliser le secours.',
     dialDevice: 'Appareil seulement',
     dialDeviceBody: 'Rien sur vous ne quitte cet appareil.',
     dialCloud: 'Appareil d’abord, secours cloud privé',

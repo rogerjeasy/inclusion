@@ -36,6 +36,7 @@ export function fakePatient(overrides: Partial<PatientServices> = {}) {
       return v;
     },
     ledger: createLedger(),
+    demoPack: vi.fn(async () => null),
     judge: { judge },
     device: {
       availability: vi.fn(async () => 'unsupported' as const),

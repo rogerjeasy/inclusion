@@ -72,6 +72,8 @@ export interface PatientState {
   /** Days without use after which the app wipes itself (PRV-10); null = never. */
   readonly autoWipeDays: number | null;
   readonly lastUsedAt?: string;
+  /** The synthetic patient this demo started from (the demo pack applies to it). */
+  readonly sampleId?: string;
 }
 
 export const EMPTY_PATIENT: PatientState = {

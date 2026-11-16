@@ -67,6 +67,17 @@ public final class BundleTrials: TrialsPort, @unchecked Sendable {
         return ready(next, true)
     }
 
+    private let packCache = NSCache<NSNumber, NSString>()
+
+    /// The public demo pack for a bundle version, cached in memory; nil when not published.
+    public func demoPack(_ bundleVersion: Int) async -> InclusionDomain.JSONValue? {
+        if let s = packCache.object(forKey: NSNumber(value: bundleVersion)) { return try? InclusionDomain.JSONValue.parse(s as String) }
+        guard let (code, body) = try? await get(demoPackPath(bundleVersion), .TRIAL_LIST_DOWNLOAD), (200..<300).contains(code),
+              let text = String(data: body, encoding: .utf8) else { return nil }
+        packCache.setObject(text as NSString, forKey: NSNumber(value: bundleVersion))
+        return try? InclusionDomain.JSONValue.parse(text)
+    }
+
     public func programs() async -> [CriteriaProgram] {
         guard let current = installed(), let q = await db.getQuery(named: current.namedQuery),
               let snap = try? await q.getDocuments(source: .cache) else { return [] }

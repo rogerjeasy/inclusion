@@ -296,5 +296,6 @@
     ],
     "metastaticLines": 1
   },
-  "notes": 2
+  "notes": 2,
+  "signature": "age_years=52|||0\nallergies=[]|||1\nbrain_mets_status=\"TREATED_STABLE\"|||0\nconditions=[]|||1\ndiagnosis_date=\"2023-05-02\"|||0\necog=1|2026-10-28||0\ner_status=\"POSITIVE\"|||0\nher2_status=\"POSITIVE\"||IHC 3+|0\nhistology=\"DUCTAL\"|||0\nlast_chemotherapy_date=\"2026-04-10\"|||0\nlast_radiation_date=\"2025-12-12\"|||0\nlast_systemic_therapy_date=\"2026-09-15\"|||0\nlvef_percent=58|2026-06-01||0\nmeasurable_disease=true|||0\nmetastatic_sites=[\"LIVER\",\"BRAIN\"]|||0\npr_status=\"NEGATIVE\"|||0\npregnancy_status=\"NOT_PREGNANT\"|||0\nprimary_cancer=\"BREAST\"|||0\nprior_lines_metastatic=1|||0\nprior_radiation=true|||0\nprior_therapy_classes=[\"CHEMOTHERAPY\",\"TAXANE\",\"ANTI_HER2\",\"ANTI_HER2_ANTIBODY\"]|||0\nsex_at_birth=\"FEMALE\"|||0\nstage=\"IV\"|||0"
 }

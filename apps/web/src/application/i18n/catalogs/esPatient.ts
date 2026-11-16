@@ -260,6 +260,10 @@ export const esPatient = {
     rulesOnly:
       'Este dispositivo no tiene IA propia, así que solo se usaron reglas. Los ensayos con preguntas abiertas aparecen como «Aún no revisado a fondo».',
     lastRun: 'Última revisión: {date}.',
+    demoSummary:
+      'Se revisaron {trials} ensayos. {prepared} preguntas se respondieron de antemano para este paciente ficticio y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA.',
+    demoNoPack:
+      'Las respuestas preparadas para este paciente ficticio ya no se aplican (se editaron sus datos o la lista de ensayos es nueva), así que las preguntas abiertas se revisan solo en este dispositivo.',
     notChecked: 'Aún no revisado a fondo',
     open: '{count} preguntas abiertas',
     reasons: 'Por qué no',
@@ -476,6 +480,8 @@ export const esPatient = {
     title: 'Pruebas, no promesas',
     lede: 'Vea cada solicitud que hizo esta app, elija dónde funciona la IA y bórrelo todo cuando quiera.',
     dialTitle: 'Dónde funciona la IA',
+    demoNote:
+      'En la demo, el respaldo en la nube está desactivado. Las preguntas de los ensayos para los pacientes ficticios se respondieron de antemano, así que la demo nunca envía nada a un servicio de IA. Su propia cuenta puede usar el respaldo.',
     dialDevice: 'Solo el dispositivo',
     dialDeviceBody: 'Nada sobre usted sale de este dispositivo.',
     dialCloud: 'Primero el dispositivo, respaldo privado en la nube',

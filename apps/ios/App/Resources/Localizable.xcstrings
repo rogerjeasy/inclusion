@@ -13336,6 +13336,76 @@
         }
       }
     },
+    "results_demoSummary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked {trials} trials. {prepared} questions were answered in advance for this synthetic patient and {onDevice} on this device. Nothing was sent to an AI service."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{trials} essais vérifiés. {prepared} questions ont reçu une réponse préparée à l’avance pour ce patient fictif et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se revisaron {trials} ensayos. {prepared} preguntas se respondieron de antemano para este paciente ficticio y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{trials} Studien geprüft. {prepared} Fragen wurden für diese erfundene Person vorab beantwortet und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificati {trials} studi. {prepared} domande hanno avuto una risposta preparata in anticipo per questo paziente fittizio e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA."
+          }
+        }
+      }
+    },
+    "results_demoNoPack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The answers prepared for this synthetic patient no longer apply (its facts were edited, or the trial list is new), so open questions are checked on this device only."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réponses préparées pour ce patient fictif ne s’appliquent plus (ses données ont été modifiées, ou la liste des essais est nouvelle) : les questions ouvertes sont vérifiées sur cet appareil seulement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las respuestas preparadas para este paciente ficticio ya no se aplican (se editaron sus datos o la lista de ensayos es nueva), así que las preguntas abiertas se revisan solo en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die vorab vorbereiteten Antworten für diese erfundene Person gelten nicht mehr (ihre Angaben wurden geändert oder die Studienliste ist neu). Offene Fragen werden nur auf diesem Gerät geprüft."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le risposte preparate per questo paziente fittizio non valgono più (i suoi dati sono stati modificati o l’elenco degli studi è nuovo), quindi le domande aperte vengono verificate solo su questo dispositivo."
+          }
+        }
+      }
+    },
     "results_notChecked": {
       "extractionState": "manual",
       "localizations": {
@@ -19912,6 +19982,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dove gira l’IA"
+          }
+        }
+      }
+    },
+    "privacy_demoNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the demo the cloud backup is off. The synthetic patients’ trial questions were answered in advance, so the demo never sends anything to an AI service. Your own account can use the backup."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la démo, le secours cloud est désactivé. Les questions des essais pour les patients fictifs ont reçu une réponse à l’avance : la démo n’envoie donc jamais rien à un service d’IA. Votre propre compte peut utiliser le secours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la demo, el respaldo en la nube está desactivado. Las preguntas de los ensayos para los pacientes ficticios se respondieron de antemano, así que la demo nunca envía nada a un servicio de IA. Su propia cuenta puede usar el respaldo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Demo ist die Cloud-Reserve aus. Die Studienfragen der erfundenen Personen wurden vorab beantwortet, daher sendet die Demo nie etwas an einen KI-Dienst. Ihr eigenes Konto kann die Reserve nutzen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella demo la riserva cloud è disattivata. Le domande degli studi per i pazienti fittizi hanno avuto risposta in anticipo, quindi la demo non invia mai niente a un servizio di IA. Il suo account può usare la riserva."
           }
         }
       }

@@ -6,7 +6,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { factsSignature } from '../application/patient/demoPack';
 import { DRUGS } from './drugs';
+import { confirmAll, engineFacts, forge } from './facts';
 import { mapFhir, parseFhirText } from './fhir';
 import { readNote, type NoteDoc } from './notes/patterns';
 import { SAMPLE_PATIENTS } from './samples';
@@ -64,6 +66,10 @@ function fixtures(): Record<string, string> {
       candidates: imp.candidates,
       timeline: imp.timeline,
       notes: imp.notes.length,
+      // The demo pack's key: the confirmed facts after "Confirm all" (records + intake).
+      signature: factsSignature(
+        engineFacts(confirmAll(forge({}, [...imp.candidates, ...s.intake], NOW), NOW)),
+      ),
     });
   }
   files['notes.json'] = json(NOTES.map((n) => ({ note: n, candidates: readNote(n) })));

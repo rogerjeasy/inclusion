@@ -263,6 +263,10 @@ export const itPatient = {
     rulesOnly:
       'Questo dispositivo non ha IA propria, quindi sono state usate solo le regole. Gli studi con domande aperte appaiono come «Non ancora verificato a fondo».',
     lastRun: 'Ultima verifica: {date}.',
+    demoSummary:
+      'Verificati {trials} studi. {prepared} domande hanno avuto una risposta preparata in anticipo per questo paziente fittizio e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA.',
+    demoNoPack:
+      'Le risposte preparate per questo paziente fittizio non valgono più (i suoi dati sono stati modificati o l’elenco degli studi è nuovo), quindi le domande aperte vengono verificate solo su questo dispositivo.',
     notChecked: 'Non ancora verificato a fondo',
     open: '{count} domande aperte',
     reasons: 'Perché no',
@@ -480,6 +484,8 @@ export const itPatient = {
     title: 'Prove, non promesse',
     lede: 'Veda ogni richiesta fatta da questa app, scelga dove gira l’IA e cancelli tutto in qualsiasi momento.',
     dialTitle: 'Dove gira l’IA',
+    demoNote:
+      'Nella demo la riserva cloud è disattivata. Le domande degli studi per i pazienti fittizi hanno avuto risposta in anticipo, quindi la demo non invia mai niente a un servizio di IA. Il suo account può usare la riserva.',
     dialDevice: 'Solo dispositivo',
     dialDeviceBody: 'Niente su di lei lascia questo dispositivo.',
     dialCloud: 'Prima il dispositivo, riserva cloud privata',

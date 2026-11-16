@@ -11,7 +11,7 @@ import {
   persistentMultipleTabManager,
   type Firestore,
 } from 'firebase/firestore';
-import type { LedgerPort, TrialsPort } from '../../application';
+import { demoPackPath, type LedgerPort, type TrialsPort } from '../../application';
 import { createBundleTrials, INSTALLED_KEY } from './bundleTrials';
 
 let db: Firestore | undefined;
@@ -71,4 +71,37 @@ export function createFirestoreTrials(app: FirebaseApp, ledger?: LedgerPort): Tr
     },
     now: () => new Date(),
   });
+}
+
+/**
+ * The public demo pack for a bundle version (answers prepared in advance for the synthetic demo
+ * patients). The same file for everyone, cached in memory; null when it isn't published.
+ */
+export function createDemoPackFetcher(
+  ledger?: LedgerPort,
+): (bundleVersion: number) => Promise<unknown> {
+  const cache = new Map<number, Promise<unknown>>();
+  return (bundleVersion) => {
+    let p = cache.get(bundleVersion);
+    if (!p) {
+      p = (async () => {
+        try {
+          const res = await fetch(demoPackPath(bundleVersion), { credentials: 'omit' });
+          void ledger?.append({
+            host: location.host,
+            purpose: 'TRIAL_LIST_DOWNLOAD',
+            bytesOut: 0,
+            bytesIn: Number(res.headers.get('content-length') ?? 0) || 0,
+            dataClass: 'PUBLIC',
+            carriesPatientData: false,
+          });
+          return res.ok ? ((await res.json()) as unknown) : null;
+        } catch {
+          return null;
+        }
+      })();
+      cache.set(bundleVersion, p);
+    }
+    return p;
+  };
 }

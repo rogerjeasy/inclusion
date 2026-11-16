@@ -17,6 +17,7 @@ export {
 export {
   planJudging,
   buildJudgePrompt,
+  JUDGE_RESPONSE_SCHEMA,
   validateJudgeReply,
   mergeVerdicts,
   MAX_BATCH_SIZE,

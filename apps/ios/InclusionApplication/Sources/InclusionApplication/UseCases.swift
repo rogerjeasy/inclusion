@@ -130,6 +130,8 @@ public enum PatientJSON {
 public struct ScreeningStats: Sendable, Equatable {
     public let trials, excluded, shortlisted, questions, judgedOnDevice, judgedInCloud, unknown: Int
     public let rulesOnly: Bool
+    /// Demo only: questions answered in advance by the demo pack (no model call at all).
+    public var prepared: Int? = nil
 }
 
 public enum ScreeningEvent: Sendable, Equatable {

@@ -266,6 +266,10 @@ export const dePatient = {
     rulesOnly:
       'Dieses Gerät hat keine KI auf dem Gerät, daher wurden nur Regeln verwendet. Studien mit offenen Fragen erscheinen als „Noch nicht genau geprüft“.',
     lastRun: 'Zuletzt geprüft am {date}.',
+    demoSummary:
+      '{trials} Studien geprüft. {prepared} Fragen wurden für diese erfundene Person vorab beantwortet und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.',
+    demoNoPack:
+      'Die vorab vorbereiteten Antworten für diese erfundene Person gelten nicht mehr (ihre Angaben wurden geändert oder die Studienliste ist neu). Offene Fragen werden nur auf diesem Gerät geprüft.',
     notChecked: 'Noch nicht genau geprüft',
     open: '{count} offene Fragen',
     reasons: 'Warum nicht',
@@ -488,6 +492,8 @@ export const dePatient = {
     title: 'Beweise statt Versprechen',
     lede: 'Sehen Sie jede Anfrage dieser App, wählen Sie, wo die KI läuft, und löschen Sie jederzeit alles.',
     dialTitle: 'Wo die KI läuft',
+    demoNote:
+      'In der Demo ist die Cloud-Reserve aus. Die Studienfragen der erfundenen Personen wurden vorab beantwortet, daher sendet die Demo nie etwas an einen KI-Dienst. Ihr eigenes Konto kann die Reserve nutzen.',
     dialDevice: 'Nur auf dem Gerät',
     dialDeviceBody: 'Nichts über Sie verlässt dieses Gerät.',
     dialCloud: 'Zuerst das Gerät, private Cloud-Reserve',

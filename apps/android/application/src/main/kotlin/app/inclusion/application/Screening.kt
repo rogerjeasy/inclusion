@@ -34,6 +34,8 @@ data class ScreeningStats(
     val unknown: Int,
     /** No judge was available (no on-device model and no cloud backup). */
     val rulesOnly: Boolean,
+    /** Demo only: questions answered in advance by the demo pack (no model call at all). */
+    val prepared: Int? = null,
 )
 
 sealed interface ScreeningEvent {

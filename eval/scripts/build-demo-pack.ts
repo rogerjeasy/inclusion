@@ -1,0 +1,137 @@
+// Demo pack (cost control): answers the trial questions of the three synthetic demo patients ONCE per
+// trial bundle, so no demo ever calls a cloud model. It runs the app's own screening (same engine,
+// same de-identified summary, same prompt, same fail-closed validator) with the cloud judge model,
+// and publishes the verdicts as public data next to the bundle:
+//   /bundles/oncology-us-v{N}.demo.json
+// Every model reply is cached in Firestore (demoPackCache, keyed by model + exact prompt), so a
+// weekly rebuild only pays for questions that are new or changed. Run it after each bundle build:
+//   GOOGLE_APPLICATION_CREDENTIALS=<key.json> [MAX_CALLS=600] pnpm --filter @inclusion/eval exec tsx \
+//     scripts/build-demo-pack.ts [--dry-run]
+// Only synthetic patients and public trial text are involved; nothing about a real person.
+import { createHash } from 'node:crypto';
+import { FieldValue } from 'firebase-admin/firestore';
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
+import type { CriteriaProgram } from '../../apps/web/src/domain';
+import { buildJudgePrompt, JUDGE_RESPONSE_SCHEMA } from '../../apps/web/src/domain';
+import { factsSignature } from '../../apps/web/src/application/patient/demoPack.ts';
+import type { JudgePort, JudgeResult } from '../../apps/web/src/application/patient/ports.ts';
+import { runScreening } from '../../apps/web/src/application/patient/screening.ts';
+import { confirmAll, engineFacts, forge } from '../../apps/web/src/records/facts.ts';
+import { mapFhir, parseFhirText } from '../../apps/web/src/records/fhir.ts';
+import { createZipIndex } from '../../apps/web/src/records/geo/zip.ts';
+import { ZIP_CENTROIDS } from '../../apps/web/src/records/geo/zipCentroids.data.ts';
+import { SAMPLE_PATIENTS } from '../../apps/web/src/records/samples.ts';
+
+import { bundleBucket, clientApp, db, env, Usage } from './lib/operator.ts';
+
+const MODEL = process.env.MODEL ?? env('VITE_AI_JUDGE_CLOUD_MODEL');
+/** Cost cap: at most this many uncached model calls per run; the rest stays unanswered. */
+const MAX_CALLS = Number(process.env.MAX_CALLS ?? 600);
+const DRY_RUN = process.argv.includes('--dry-run');
+/** The production web app (it serves the published manifest the pack must match). */
+const ORIGIN = process.env.ORIGIN ?? 'https://inclusion-2fd28-app.web.app';
+
+const usage = new Usage();
+let hits = 0;
+let misses = 0;
+let capped = 0;
+
+// ---- the published bundle: its version, and its trials as compiled ----
+const manifest = (await (await fetch(`${ORIGIN}/bundles/oncology-us.json`)).json()) as {
+  version: number;
+  trials: number;
+};
+const programs = (await db.collection('trials').where('status', '==', 'PUBLISHED').get()).docs
+  .map((d) => d.data().program as CriteriaProgram)
+  .filter((p) => p && Array.isArray(p.soft));
+console.log(
+  `bundle v${manifest.version}: ${programs.length} published trials (manifest says ${manifest.trials})`,
+);
+
+// ---- the cloud judge, behind an exact-prompt cache ----
+const model = getGenerativeModel(getAI(clientApp, { backend: new GoogleAIBackend() }), {
+  mode: InferenceMode.ONLY_IN_CLOUD,
+  inCloudParams: {
+    model: MODEL,
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseJsonSchema: JUDGE_RESPONSE_SCHEMA as unknown as Record<string, unknown>,
+      temperature: 0,
+    },
+  },
+});
+
+const judge: JudgePort = {
+  async judge(summary, batch): Promise<JudgeResult> {
+    const prompt = buildJudgePrompt(summary, batch);
+    const key = createHash('sha256').update(`${MODEL}\n${prompt}`).digest('hex');
+    const ref = db.collection('demoPackCache').doc(key);
+    const cached = (await ref.get()).data();
+    if (typeof cached?.reply === 'string') {
+      hits++;
+      return { reply: { kind: 'TEXT', text: cached.reply }, source: 'IN_CLOUD' };
+    }
+    misses++;
+    if (DRY_RUN || usage.calls >= MAX_CALLS) {
+      capped++;
+      // Not cacheable: the question stays open in the pack and is retried next run.
+      return { reply: { kind: 'ERROR', error: 'TIMEOUT' }, source: null };
+    }
+    try {
+      const res = await model.generateContent(prompt);
+      usage.add(res.response.usageMetadata);
+      const text = res.response.text();
+      await ref.set({ reply: text, model: MODEL, at: FieldValue.serverTimestamp() });
+      return { reply: { kind: 'TEXT', text }, source: 'IN_CLOUD' };
+    } catch {
+      return { reply: { kind: 'ERROR', error: 'BUSY' }, source: null };
+    }
+  },
+};
+
+// ---- each synthetic patient, exactly as a demo loads it and taps "Confirm all" ----
+const zip = createZipIndex(ZIP_CENTROIDS);
+const now = new Date();
+const today = now.toISOString().slice(0, 10);
+const samples: Record<string, { signature: string; verdicts: Record<string, string> }> = {};
+for (const s of SAMPLE_PATIENTS) {
+  const imp = mapFhir(parseFhirText(JSON.stringify(s.bundle)), today);
+  const at = now.toISOString();
+  const facts = engineFacts(confirmAll(forge({}, [...imp.candidates, ...s.intake], at), at));
+  const point = zip.lookup(s.zip);
+  const out = await runScreening({
+    facts,
+    programs,
+    profile: point ? { lat: point.lat, lon: point.lon, radiusKm: s.radiusKm } : null,
+    verdicts: {},
+    now: today,
+    mode: 'CLOUD_BACKUP',
+    judge,
+    rounds: 4,
+  });
+  samples[s.id] = { signature: factsSignature(facts), verdicts: out.verdicts };
+  const groups = { POSSIBLE_MATCH: 0, NEEDS_CONVERSATION: 0, NOT_A_MATCH: 0 };
+  for (const t of out.results.trials) groups[t.group]++;
+  console.log(
+    `${s.id}: ${Object.keys(out.verdicts).length} answers · ${JSON.stringify(groups)} · ${out.results.excluded.length} out of area`,
+  );
+}
+
+const pack = {
+  v: 1,
+  bundleVersion: manifest.version,
+  builtAt: now.toISOString(),
+  model: MODEL,
+  samples,
+};
+console.log(
+  `cache: ${hits} hits, ${misses} misses${capped ? `, ${capped} left open (${DRY_RUN ? 'dry run' : `MAX_CALLS=${MAX_CALLS}`})` : ''}`,
+);
+console.log(`usage: ${usage}`);
+if (!DRY_RUN) {
+  await bundleBucket()
+    .file(`oncology-us-v${manifest.version}.demo.json`)
+    .save(JSON.stringify(pack), { contentType: 'application/json', resumable: false });
+  console.log(`published ${ORIGIN}/bundles/oncology-us-v${manifest.version}.demo.json`);
+}
+process.exit(0);

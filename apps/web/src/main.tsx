@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createFirestoreRelay } from './infra/brief';
-import { createFirestoreTrials } from './infra/bundle';
+import { createDemoPackFetcher, createFirestoreTrials } from './infra/bundle';
 import { createRemoteConfig } from './infra/config';
 import { createFirebaseAuth, initFirebase } from './infra/firebase';
 import { loadZipLookup } from './infra/geo';
@@ -22,10 +22,13 @@ const { app } = initFirebase();
 const ledger = createLedger();
 const config = createRemoteConfig(app, ledger);
 void config.refresh();
+// Cost control: development and test builds never reach the paid cloud model unless explicitly
+// asked to (VITE_AI_LIVE=true); the on-device model and the demo pack cost nothing.
+const cloudModelAllowed = import.meta.env.PROD || import.meta.env.VITE_AI_LIVE === 'true';
 const models = createAiLogicModels(app, ledger, {
   judgeCloudModel: config.judgeCloudModel,
   judgeTimeoutMs: config.judgeTimeoutMs,
-  cloudBackupEnabled: config.cloudBackupEnabled,
+  cloudBackupEnabled: () => cloudModelAllowed && config.cloudBackupEnabled(),
 });
 
 createRoot(document.getElementById('root')!).render(
@@ -39,6 +42,7 @@ createRoot(document.getElementById('root')!).render(
         trials: createFirestoreTrials(app, ledger),
         patient: {
           openVault: createIndexedDbVault,
+          demoPack: createDemoPackFetcher(ledger),
           ledger,
           judge: models.judge,
           device: models.device,

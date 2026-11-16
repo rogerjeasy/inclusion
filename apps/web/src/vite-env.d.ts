@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MESSAGING_SENDER_ID?: string;
   readonly VITE_FIREBASE_APP_ID?: string;
   readonly VITE_RECAPTCHA_ENTERPRISE_SITE_KEY?: string;
+  /** Development and test builds reach the paid cloud model only when this is "true". */
+  readonly VITE_AI_LIVE?: string;
   readonly VITE_APPCHECK_DEBUG_TOKEN?: string;
 }
 

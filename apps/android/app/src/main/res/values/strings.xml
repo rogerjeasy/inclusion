@@ -382,6 +382,8 @@
     <string name="results_doneSummary">Checked {trials} trials. {onDevice} questions answered on this device, {inCloud} in the private cloud backup. {unknown} stayed unknown.</string>
     <string name="results_rulesOnly">This device has no on-device AI, so only rules were used. Trials with open questions show as “Not yet checked closely”.</string>
     <string name="results_lastRun">Last checked {date}.</string>
+    <string name="results_demoSummary">Checked {trials} trials. {prepared} questions were answered in advance for this synthetic patient and {onDevice} on this device. Nothing was sent to an AI service.</string>
+    <string name="results_demoNoPack">The answers prepared for this synthetic patient no longer apply (its facts were edited, or the trial list is new), so open questions are checked on this device only.</string>
     <string name="results_notChecked">Not yet checked closely</string>
     <string name="results_open">{count} open questions</string>
     <string name="results_reasons">Why not</string>
@@ -570,6 +572,7 @@
     <string name="privacy_title">Proof, not promise</string>
     <string name="privacy_lede">See every request this app has made, choose where the AI runs, and erase everything at any time.</string>
     <string name="privacy_dialTitle">Where the AI runs</string>
+    <string name="privacy_demoNote">In the demo the cloud backup is off. The synthetic patients’ trial questions were answered in advance, so the demo never sends anything to an AI service. Your own account can use the backup.</string>
     <string name="privacy_dialDevice">Device only</string>
     <string name="privacy_dialDeviceBody">Nothing about you leaves this device.</string>
     <string name="privacy_dialCloud">Device first, private cloud backup</string>

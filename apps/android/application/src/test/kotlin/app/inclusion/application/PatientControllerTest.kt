@@ -26,6 +26,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
 import kotlin.test.Test
@@ -119,6 +120,7 @@ class PatientControllerTest {
             trials = object : TrialsPort {
                 override suspend fun sync() = TrialsSync.Ready(InstalledBundle(3, "a".repeat(64), programs.size, "oncology-us", "2026-11-14T00:00:00Z"), true, false)
                 override suspend fun programs() = programs
+                override suspend fun demoPack(bundleVersion: Int) = pack
             },
             judge = judge,
             device = object : DeviceModelPort {
@@ -141,6 +143,49 @@ class PatientControllerTest {
     }
 
     private val demo = SessionUser("demo-1", anonymous = true)
+    private var pack: kotlinx.serialization.json.JsonElement? = null
+
+    @Test
+    fun `a demo with the demo pack screens with zero model calls, and cloud backup stays off`() = runTest(StandardTestDispatcher()) {
+        // The server's pass (build-demo-pack.ts): screen Rosa once with a real judge.
+        val server = controller(this)
+        server.start(); server.bindSession(SessionUser("operator", anonymous = true)); advanceUntilIdle()
+        server.loadSample("rosa"); server.confirmAllFacts(); server.runScreening(); advanceUntilIdle()
+        val callsBefore = judge.modes.size
+        assertTrue(callsBefore > 0)
+        val facts = app.inclusion.records.engineFacts(server.view.value.state.facts)
+        pack = kotlinx.serialization.json.buildJsonObject {
+            put("v", 1); put("bundleVersion", 3); put("builtAt", "2026-11-15T08:00:00Z"); put("model", "m")
+            put("samples", kotlinx.serialization.json.buildJsonObject {
+                put("rosa", kotlinx.serialization.json.buildJsonObject {
+                    put("signature", factsSignature(facts))
+                    put("verdicts", JsonObject(server.view.value.state.verdicts.mapValues { JsonPrimitive(it.value.name) }))
+                })
+            })
+        }
+        // A fresh demo: no model call at all.
+        val c = controller(this)
+        c.start(); c.bindSession(demo); advanceUntilIdle()
+        c.loadSample("rosa"); c.confirmAllFacts()
+        c.setPrivacy(PrivacyMode.CLOUD_BACKUP)
+        assertEquals(PrivacyMode.DEVICE_ONLY, c.view.value.state.privacy)
+        c.runScreening(); advanceUntilIdle()
+        assertEquals(callsBefore, judge.modes.size, "the demo made no model call")
+        assertTrue((c.view.value.screening.stats?.prepared ?: 0) > 0)
+        assertEquals(server.view.value.insights?.results?.trials?.map { it.group }, c.view.value.insights?.results?.trials?.map { it.group })
+    }
+
+    @Test
+    fun `facts signatures match the web's for every sample`() {
+        for (id in app.inclusion.records.Samples.IDS) {
+            val s = Files.data.sample(id)!!
+            val expected = Json.parseToJsonElement(Files.text("records/expected/$id.json")).jsonObject
+            val now = expected.getValue("now").jsonPrimitive.content
+            val imp = app.inclusion.records.mapFhir(app.inclusion.records.resourcesOf(s.bundle), now, Files.data.drugs)
+            val store = app.inclusion.records.confirmAll(app.inclusion.records.forge(emptyMap(), imp.candidates + s.intake, now), now)
+            assertEquals(expected.getValue("signature").jsonPrimitive.content, factsSignature(app.inclusion.records.engineFacts(store)), id)
+        }
+    }
 
     @Test
     fun `a sample patient loads facts to review, then confirmed facts drive screening`() = runTest(StandardTestDispatcher()) {
@@ -215,14 +260,14 @@ class PatientControllerTest {
     @Test
     fun `travel, privacy dial, wipe`() = runTest(StandardTestDispatcher()) {
         val c = controller(this)
-        c.start(); c.bindSession(demo); advanceUntilIdle()
+        c.start(); c.bindSession(SessionUser("acct", anonymous = false)); advanceUntilIdle()
         assertEquals(TravelError.ZIP_INVALID, c.setTravel("12", 100))
         assertEquals(TravelError.ZIP_UNKNOWN, c.setTravel("00000", 100))
         assertNull(c.setTravel("02115", 100))
         c.setPrivacy(PrivacyMode.CLOUD_BACKUP)
         assertNotNull(c.view.value.state.cloudConsentAt)
         c.wipe(); advanceUntilIdle()
-        assertTrue(vaults.getValue("demo-1").wiped)
+        assertTrue(vaults.getValue("acct").wiped)
         assertNull(c.view.value.state.travel)
     }
 

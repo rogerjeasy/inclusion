@@ -19,6 +19,9 @@ export interface ServedObject {
 }
 
 const BUNDLE_PATH = new RegExp(`^/bundles/(${SCOPE}-v[1-9][0-9]{0,6}\\.bundle)$`);
+/** Answers prepared in advance for the synthetic demo patients (public: synthetic data only). */
+const DEMO_PACK_PATH = new RegExp(`^/bundles/(${SCOPE}-v[1-9][0-9]{0,6}\\.demo\\.json)$`);
+export const demoPackFile = (version: number) => `${bundleId(version)}.demo.json`;
 const MANIFEST_PATH = `/bundles/${MANIFEST_FILE}`;
 
 /** Maps a request path to the object to serve, or undefined (404) for anything else. */
@@ -29,6 +32,16 @@ export function resolveServePath(path: string): ServedObject | undefined {
       object: MANIFEST_FILE,
       contentType: 'application/json',
       cacheControl: 'public, max-age=300',
+      gzip: false,
+    };
+  }
+  const demo = path.match(DEMO_PACK_PATH);
+  if (demo?.[1] !== undefined) {
+    // Rebuilt with each bundle under the same version, so it may change: a short cache.
+    return {
+      object: demo[1],
+      contentType: 'application/json',
+      cacheControl: 'public, max-age=3600',
       gzip: false,
     };
   }

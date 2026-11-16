@@ -107,7 +107,10 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
                         }
                     }
                     run.stats?.let { s ->
-                        if (s.rulesOnly) Banner(t(R.string.results_rulesOnly), Tone.WARNING)
+                        if (view.isDemo) {
+                            if ((s.prepared ?: 0) > 0) Banner(t(R.string.results_demoSummary, "trials" to s.trials, "prepared" to s.prepared, "onDevice" to s.judgedOnDevice), Tone.SUCCESS)
+                            else Banner(t(R.string.results_demoNoPack), Tone.WARNING)
+                        } else if (s.rulesOnly) Banner(t(R.string.results_rulesOnly), Tone.WARNING)
                         else Banner(t(R.string.results_doneSummary, "trials" to s.trials, "onDevice" to s.judgedOnDevice, "inCloud" to s.judgedInCloud, "unknown" to s.unknown), Tone.SUCCESS)
                     }
                     view.state.lastScreening?.let { Muted(t(R.string.results_lastRun, "date" to ctx.formatDate(it.at))) }

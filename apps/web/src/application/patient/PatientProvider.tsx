@@ -43,6 +43,7 @@ import {
   type FactSource,
 } from '../../records/facts';
 import { FhirInputError, mapFhir, parseFhirText } from '../../records/fhir';
+import { packVerdicts, parseDemoPack } from './demoPack';
 import { timelineCandidates, type Timeline } from '../../records/lines';
 import {
   lensPrompt,
@@ -94,6 +95,8 @@ import {
 
 export interface PatientServices {
   openVault(owner: string): VaultPort;
+  /** The public demo pack for a bundle version (unvalidated JSON), or null. Never throws. */
+  demoPack(bundleVersion: number): Promise<unknown>;
   ledger: LedgerPort & { bind(vault: VaultPort | null): Promise<void> };
   judge: JudgePort;
   device: DeviceModelPort;
@@ -449,6 +452,7 @@ export function PatientProvider({
         travel: point ? { zip: s.zip, radiusKm: s.radiusKm, lat: point.lat, lon: point.lon } : null,
         changes: [],
         lastUsedAt: at,
+        sampleId: s.id,
       }));
       setScreening({ running: false, event: null, stats: null });
       return {
@@ -516,6 +520,8 @@ export function PatientProvider({
     },
     clearTravel: () => update((s) => ({ ...s, travel: null })),
     setPrivacy: (mode) => {
+      // The demo never uses the cloud: its questions are answered by the demo pack (cost control).
+      if (isDemo && mode === 'CLOUD_BACKUP') return;
       if (mode === 'DEVICE_ONLY') {
         // Takes effect immediately, even mid-screening (PRV-01).
         abort.current?.abort();
@@ -531,16 +537,35 @@ export function PatientProvider({
       abort.current = ctrl;
       setScreening({ running: true, event: null, stats: null });
       try {
+        // Demo: answers prepared in advance for the synthetic patient replace model calls, and
+        // anything left is checked on the device only. Accounts are not restricted.
+        let verdicts = stateRef.current.verdicts;
+        let prepared = 0;
+        if (isDemo && bundleVersion !== null) {
+          const pack = parseDemoPack(await services.demoPack(bundleVersion).catch(() => null));
+          const pv = packVerdicts(
+            pack,
+            stateRef.current.sampleId,
+            facts,
+            bundleVersion,
+            services.now(),
+          );
+          if (pv) {
+            prepared = Object.keys(pv).length;
+            verdicts = { ...pv, ...verdicts };
+          }
+        }
         const out = await runScreening({
           facts,
           programs,
           profile,
-          verdicts: stateRef.current.verdicts,
+          verdicts,
           now: today,
-          mode: stateRef.current.privacy,
+          mode: isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy,
           judge: {
             // The dial is re-read on every call, so switching it off stops the cloud at once.
-            judge: (sum, batch) => services.judge.judge(sum, batch, stateRef.current.privacy),
+            judge: (sum, batch) =>
+              services.judge.judge(sum, batch, isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy),
           },
           signal: ctrl.signal,
           onEvent: (event) => setScreening((r) => ({ ...r, event })),
@@ -558,11 +583,8 @@ export function PatientProvider({
             bundleVersion,
           },
         }));
-        setScreening({
-          running: false,
-          event: { phase: 'DONE', stats: out.stats },
-          stats: out.stats,
-        });
+        const stats = isDemo ? { ...out.stats, prepared } : out.stats;
+        setScreening({ running: false, event: { phase: 'DONE', stats }, stats });
       } catch {
         setScreening((r) => ({ ...r, running: false }));
       }

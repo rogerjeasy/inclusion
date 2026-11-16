@@ -127,5 +127,15 @@ class BundleTrials(
         }
     }
 
+    private val packs = HashMap<Int, JsonElement?>()
+
+    /** The public demo pack for a bundle version, cached in memory; null when not published. */
+    override suspend fun demoPack(bundleVersion: Int): JsonElement? = packs.getOrPut(bundleVersion) {
+        runCatching {
+            val (code, body) = get(app.inclusion.application.demoPackPath(bundleVersion), LedgerPurpose.TRIAL_LIST_DOWNLOAD)
+            if (code in 200..299) Json.parseToJsonElement(String(body)) else null
+        }.getOrNull()
+    }
+
     private companion object { const val KEY = "installed" }
 }

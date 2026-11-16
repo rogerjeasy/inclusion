@@ -255,6 +255,10 @@ export const enPatient = {
     rulesOnly:
       'This device has no on-device AI, so only rules were used. Trials with open questions show as “Not yet checked closely”.',
     lastRun: 'Last checked {date}.',
+    demoSummary:
+      'Checked {trials} trials. {prepared} questions were answered in advance for this synthetic patient and {onDevice} on this device. Nothing was sent to an AI service.',
+    demoNoPack:
+      'The answers prepared for this synthetic patient no longer apply (its facts were edited, or the trial list is new), so open questions are checked on this device only.',
     notChecked: 'Not yet checked closely',
     open: '{count} open questions',
     reasons: 'Why not',
@@ -471,6 +475,8 @@ export const enPatient = {
     title: 'Proof, not promise',
     lede: 'See every request this app has made, choose where the AI runs, and erase everything at any time.',
     dialTitle: 'Where the AI runs',
+    demoNote:
+      'In the demo the cloud backup is off. The synthetic patients’ trial questions were answered in advance, so the demo never sends anything to an AI service. Your own account can use the backup.',
     dialDevice: 'Device only',
     dialDeviceBody: 'Nothing about you leaves this device.',
     dialCloud: 'Device first, private cloud backup',

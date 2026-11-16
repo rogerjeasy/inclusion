@@ -147,6 +147,9 @@ sealed interface TrialsSync {
 interface TrialsPort {
     suspend fun sync(): TrialsSync
     suspend fun programs(): List<CriteriaProgram>
+
+    /** The public demo pack for a bundle version (unvalidated JSON), or null. Never throws. */
+    suspend fun demoPack(bundleVersion: Int): JsonElement?
 }
 
 // ---------- Encrypted brief relay (CARE-02/03) ----------

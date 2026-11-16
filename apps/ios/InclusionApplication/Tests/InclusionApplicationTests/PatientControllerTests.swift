@@ -67,7 +67,11 @@ struct NoModel: DeviceModelPort { func availability() async -> ModelAvailability
 struct NoConfig: ConfigPort { func cloudBackupEnabled() -> Bool { true }; func shortlistSize() -> Int { 30 }; func refresh() async {} }
 struct NoReports: ReportsPort { func send(nctId: String, category: ReportCategory, comment: String?) async throws {} }
 struct FixedClock: Clock { func nowIso() -> String { "2026-11-15T10:00:00Z" }; func today() -> String { "2026-11-15" } }
+final class PackBox: @unchecked Sendable { var pack: JSONValue? }
+
 struct FixtureTrials: TrialsPort {
+    var box = PackBox()
+    func demoPack(_ v: Int) async -> JSONValue? { box.pack }
     func sync() async -> TrialsSync { .ready(InstalledBundle(version: 4, sha256: String(repeating: "a", count: 64), trials: Files.programs.count, namedQuery: "q", builtAt: "2026-11-14T00:00:00Z"), updated: true, stale: false) }
     func programs() async -> [CriteriaProgram] { Files.programs }
 }
@@ -79,12 +83,13 @@ struct PatientControllerTests {
     let box = VaultBox()
     let judge = FakeJudge()
     let relay = FakeRelay()
+    let packs = PackBox()
 
     func controller() -> PatientController {
         let box = self.box
         return PatientController(services: PatientServices(
             openVault: { uid in if let v = box.vaults[uid] { return v }; let v = MemoryVault(); box.vaults[uid] = v; return v },
-            ledger: MemoryLedger(), trials: FixtureTrials(), judge: judge, device: NoModel(), relay: relay, reports: NoReports(),
+            ledger: MemoryLedger(), trials: FixtureTrials(box: packs), judge: judge, device: NoModel(), relay: relay, reports: NoReports(),
             config: NoConfig(), data: TestData(), clock: FixedClock()))
     }
 
@@ -136,15 +141,46 @@ struct PatientControllerTests {
         #expect(PatientJSON.decode(await box.vaults["u1"]!.get(PATIENT_KEY)).facts.count == 2)
     }
 
-    @Test func travelPrivacyWipe() async {
+    @Test func aDemoWithThePackMakesNoModelCall() async throws {
+        let server = await started(SessionUser(uid: "operator", anonymous: true))
+        server.loadSample("rosa"); server.confirmAllFacts(); server.runScreening()
+        for _ in 0..<100 where server.running { await settle() }
+        let callsBefore = judge.calls
+        #expect(callsBefore > 0)
+        packs.pack = .object(["v": 1, "bundleVersion": 4, "builtAt": "2026-11-15T08:00:00Z", "model": "m",
+                              "samples": .object(["rosa": .object(["signature": .string(factsSignature(engineFacts(server.state.facts))),
+                                                                   "verdicts": .object(server.state.verdicts.mapValues { .string($0.rawValue) })])])])
         let c = await started()
+        c.loadSample("rosa"); c.confirmAllFacts()
+        c.setPrivacy(.CLOUD_BACKUP)
+        #expect(c.state.privacy == .DEVICE_ONLY)
+        c.runScreening()
+        for _ in 0..<100 where c.running || c.stats == nil { await settle() }
+        #expect(judge.calls == callsBefore)
+        #expect((c.stats?.prepared ?? 0) > 0)
+        #expect(c.insights?.results.trials.map(\.group) == server.insights?.results.trials.map(\.group))
+    }
+
+    @Test func factsSignaturesMatchTheWeb() throws {
+        for id in SamplePatient.ids {
+            let s = try #require(TestData().sample(id))
+            let expected = try #require(RecordsJSON.parse(Files.text("records/expected/\(id).json")))
+            let now = expected["now"]!.stringValue!
+            let imp = mapFhir(try resourcesOf(s.bundle), now: now, drugs: TestData().drugs)
+            let store = InclusionRecords.confirmAll(forge([:], imp.candidates + s.intake, at: now), at: now)
+            #expect(factsSignature(engineFacts(store)) == expected["signature"]?.stringValue, "\(id)")
+        }
+    }
+
+    @Test func travelPrivacyWipe() async {
+        let c = await started(SessionUser(uid: "acct", anonymous: false))
         #expect(c.setTravel("12", radiusKm: 100) == .ZIP_INVALID)
         #expect(c.setTravel("00000", radiusKm: 100) == .ZIP_UNKNOWN)
         #expect(c.setTravel("02115", radiusKm: 100) == nil)
         c.setPrivacy(.CLOUD_BACKUP)
         #expect(c.state.cloudConsentAt != nil)
         await c.wipe()
-        #expect(await box.vaults["demo"]!.wiped && c.state.travel == nil)
+        #expect(await box.vaults["acct"]!.wiped && c.state.travel == nil)
     }
 
     @Test func briefSharedAndOnlyValidAnswersOffered() async throws {

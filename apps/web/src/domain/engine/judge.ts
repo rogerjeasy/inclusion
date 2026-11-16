@@ -78,6 +78,21 @@ export function planJudging(
   return batches;
 }
 
+/** The judge's structured output (the validator still checks every field, MAT-03). Used by every
+ * judge instance, so device, cloud and the demo pack builder share one contract. */
+export const JUDGE_RESPONSE_SCHEMA = {
+  type: 'array',
+  items: {
+    type: 'object',
+    properties: {
+      id: { type: 'string' },
+      verdict: { type: 'string', enum: ['APPLIES', 'DOES_NOT_APPLY', 'UNKNOWN'] },
+      facts: { type: 'array', items: { type: 'string' } },
+    },
+    required: ['id', 'verdict', 'facts'],
+  },
+} as const;
+
 /** The judge prompt (§6.5). JudgePrompt can only be built from a summary and public questions. */
 export function buildJudgePrompt(summary: DeidentifiedSummary, batch: JudgeBatch): string {
   const labelOf = new Map(summary.lines.map((l) => [l.factId, l.label]));

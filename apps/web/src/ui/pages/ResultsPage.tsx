@@ -10,7 +10,7 @@ import { PATHS, trialPath } from '../routing/paths';
 
 function ScreeningPanel() {
   const { t, language } = usePreferences();
-  const { screening, actions, state, programs, counts } = usePatient();
+  const { screening, actions, state, programs, counts, isDemo } = usePatient();
   const n = (x: number) => formatNumber(language, x);
   const e = screening.event;
   const progress = e?.phase === 'JUDGE' ? Math.round((e.done / Math.max(1, e.total)) * 100) : null;
@@ -64,7 +64,19 @@ function ScreeningPanel() {
             </progress>
           </>
         )}
-        {e?.phase === 'DONE' && (
+        {e?.phase === 'DONE' && isDemo && (e.stats.prepared ?? 0) > 0 && (
+          <p>
+            {t('results.demoSummary', {
+              trials: n(e.stats.trials),
+              prepared: n(e.stats.prepared ?? 0),
+              onDevice: n(e.stats.judgedOnDevice),
+            })}
+          </p>
+        )}
+        {e?.phase === 'DONE' && isDemo && (e.stats.prepared ?? 0) === 0 && (
+          <Alert>{t('results.demoNoPack')}</Alert>
+        )}
+        {e?.phase === 'DONE' && !isDemo && (
           <p>
             {t('results.doneSummary', {
               trials: n(e.stats.trials),

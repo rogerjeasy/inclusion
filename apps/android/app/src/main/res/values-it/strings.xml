@@ -382,6 +382,8 @@
     <string name="results_doneSummary">Verificati {trials} studi. {onDevice} domande risolte su questo dispositivo, {inCloud} nella riserva cloud privata. {unknown} sono rimaste senza risposta.</string>
     <string name="results_rulesOnly">Questo dispositivo non ha IA propria, quindi sono state usate solo le regole. Gli studi con domande aperte appaiono come «Non ancora verificato a fondo».</string>
     <string name="results_lastRun">Ultima verifica: {date}.</string>
+    <string name="results_demoSummary">Verificati {trials} studi. {prepared} domande hanno avuto una risposta preparata in anticipo per questo paziente fittizio e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA.</string>
+    <string name="results_demoNoPack">Le risposte preparate per questo paziente fittizio non valgono più (i suoi dati sono stati modificati o l’elenco degli studi è nuovo), quindi le domande aperte vengono verificate solo su questo dispositivo.</string>
     <string name="results_notChecked">Non ancora verificato a fondo</string>
     <string name="results_open">{count} domande aperte</string>
     <string name="results_reasons">Perché no</string>
@@ -570,6 +572,7 @@
     <string name="privacy_title">Prove, non promesse</string>
     <string name="privacy_lede">Veda ogni richiesta fatta da questa app, scelga dove gira l’IA e cancelli tutto in qualsiasi momento.</string>
     <string name="privacy_dialTitle">Dove gira l’IA</string>
+    <string name="privacy_demoNote">Nella demo la riserva cloud è disattivata. Le domande degli studi per i pazienti fittizi hanno avuto risposta in anticipo, quindi la demo non invia mai niente a un servizio di IA. Il suo account può usare la riserva.</string>
     <string name="privacy_dialDevice">Solo dispositivo</string>
     <string name="privacy_dialDeviceBody">Niente su di lei lascia questo dispositivo.</string>
     <string name="privacy_dialCloud">Prima il dispositivo, riserva cloud privata</string>

@@ -113,6 +113,8 @@ public enum TrialsSync: Sendable, Equatable {
 public protocol TrialsPort: Sendable {
     func sync() async -> TrialsSync
     func programs() async -> [CriteriaProgram]
+    /// The public demo pack for a bundle version (unvalidated JSON), or nil. Never throws.
+    func demoPack(_ bundleVersion: Int) async -> JSONValue?
 }
 
 public struct SealedBriefRef: Sendable { public let id: String, key: String, expiresAt: String

@@ -272,6 +272,8 @@ public final class PatientController {
     public func clearTravel() { update { $0.travel = nil } }
 
     public func setPrivacy(_ mode: PrivacyMode) {
+        // The demo never uses the cloud: its questions are answered by the demo pack (cost control).
+        if isDemo && mode == .CLOUD_BACKUP { return }
         if mode == .DEVICE_ONLY {
             screeningTask?.cancel() // takes effect immediately, even mid-screening
             update { $0.privacy = .DEVICE_ONLY }
@@ -291,11 +293,23 @@ public final class PatientController {
         let version = bundleVersion
         let services = self.services
         let gen = generation
+        let demo = isDemo
         screeningTask = Task {
             defer { running = false }
+            // Demo: answers prepared in advance replace model calls; leftovers stay on the device.
+            var verdicts = state.verdicts
+            var prepared = 0
+            if demo, let version {
+                let pack = parseDemoPack(await services.trials.demoPack(version))
+                if let pv = packVerdicts(pack, sampleId: state.sampleId, facts: input.facts, bundleVersion: version, nowIso: services.clock.nowIso()) {
+                    prepared = pv.count
+                    verdicts = pv.merging(verdicts) { _, mine in mine }
+                }
+            }
+            guard gen == generation else { return }
             guard let out = try? await InclusionApplication.runScreening(
-                facts: input.facts, programs: input.trials, profile: input.profile, verdicts: state.verdicts, now: input.now,
-                mode: { [weak self] in await MainActor.run { self?.state.privacy ?? .DEVICE_ONLY } },
+                facts: input.facts, programs: input.trials, profile: input.profile, verdicts: verdicts, now: input.now,
+                mode: { [weak self] in await MainActor.run { demo ? .DEVICE_ONLY : (self?.state.privacy ?? .DEVICE_ONLY) } },
                 judge: services.judge, shortlistSize: input.shortlistSize,
                 onEvent: { [weak self] e in await MainActor.run { self?.event = e } },
                 onCheckpoint: { [weak self] v in await MainActor.run { if self?.generation == gen { self?.update { $0.verdicts = v } } } }
@@ -306,8 +320,10 @@ public final class PatientController {
                 $0.verdicts = out.verdicts
                 $0.lastScreening = ScreeningRecord(at: at, trials: out.stats.trials, judgedOnDevice: out.stats.judgedOnDevice, judgedInCloud: out.stats.judgedInCloud, unknown: out.stats.unknown, bundleVersion: version)
             }
-            stats = out.stats
-            event = .done(out.stats)
+            var s = out.stats
+            if demo { s.prepared = prepared }
+            stats = s
+            event = .done(s)
             await refreshLedger()
         }
     }

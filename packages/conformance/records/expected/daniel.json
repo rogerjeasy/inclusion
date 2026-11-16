@@ -300,5 +300,6 @@
     ],
     "metastaticLines": 1
   },
-  "notes": 3
+  "notes": 3,
+  "signature": "age_years=63|||0\nalk_status=\"NOT_DETECTED\"|||0\nallergies=[\"CONTRAST_MEDIA\"]|||1\nbrain_mets_status=\"TREATED_STABLE\"|||0\nconditions=[]|||1\ncreatinine_clearance=72|2026-11-03||0\ndiagnosis_date=\"2025-01-20\"|||0\necog=1|2026-11-03||0\negfr_status=\"EXON19_DEL\"|||0\nhistology=\"ADENOCARCINOMA\"|||0\nkras_g12c_status=\"NOT_DETECTED\"|||0\nlast_radiation_date=\"2025-03-01\"|||0\nlast_systemic_therapy_date=\"2026-11-15\"|||0\nmeasurable_disease=true|||0\nmetastatic_sites=[\"BONE\",\"PLEURA\",\"BRAIN\"]|||0\npdl1_tps_percent=5|||0\nplatelets=180|2026-11-03||0\npregnancy_status=\"NOT_APPLICABLE\"|||0\nprimary_cancer=\"NSCLC\"|||0\nprior_lines_metastatic=1|||0\nprior_radiation=true|||0\nprior_therapy_classes=[\"EGFR_TKI\"]|||0\nros1_status=\"NOT_DETECTED\"|||0\nsex_at_birth=\"MALE\"|||0\nstage=\"IV\"|||0"
 }

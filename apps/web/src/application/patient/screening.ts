@@ -28,6 +28,8 @@ export interface ScreeningStats {
   readonly unknown: number;
   /** The judge was not available (no on-device model and no cloud backup). */
   readonly rulesOnly: boolean;
+  /** Demo only: questions answered in advance by the demo pack (no model call at all). */
+  readonly prepared?: number;
 }
 
 export type ScreeningEvent =

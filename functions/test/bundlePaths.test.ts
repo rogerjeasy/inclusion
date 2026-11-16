@@ -2,6 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { bundleFile, nextVersion, resolveServePath, sitesEqual } from '../src/bundle/paths.js';
 
 describe('resolveServePath', () => {
+  it('serves the demo pack of a version, and nothing that only looks like it', () => {
+    expect(resolveServePath('/bundles/oncology-us-v4.demo.json')).toEqual({
+      object: 'oncology-us-v4.demo.json',
+      contentType: 'application/json',
+      cacheControl: 'public, max-age=3600',
+      gzip: false,
+    });
+    expect(resolveServePath('/bundles/oncology-us-v0.demo.json')).toBeUndefined();
+    expect(resolveServePath('/bundles/../oncology-us-v4.demo.json')).toBeUndefined();
+    expect(resolveServePath('/bundles/other-v4.demo.json')).toBeUndefined();
+  });
+
   it('serves the manifest with a short cache', () => {
     expect(resolveServePath('/bundles/oncology-us.json')).toEqual({
       object: 'oncology-us.json',

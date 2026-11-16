@@ -19,7 +19,7 @@ function exportLedger(entries: readonly LedgerEntry[]) {
 
 export function PrivacyPage() {
   const { t, language } = usePreferences();
-  const { state, actions, device, ledger, summary } = usePatient();
+  const { state, actions, device, ledger, summary, isDemo } = usePatient();
   const [confirming, setConfirming] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   const [wiped, setWiped] = useState(false);
@@ -49,7 +49,8 @@ export function PrivacyPage() {
           <Icon name="shield" />
           {t('privacy.dialTitle')}
         </h2>
-        <fieldset className="dial">
+        {isDemo && <p className="muted">{t('privacy.demoNote')}</p>}
+        <fieldset className="dial" disabled={isDemo}>
           <legend className="visually-hidden">{t('privacy.dialTitle')}</legend>
           {(['DEVICE_ONLY', 'CLOUD_BACKUP'] as const).map((m) => (
             <label

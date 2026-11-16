@@ -24,7 +24,12 @@ import type {
   ModelAvailability,
   PrivacyMode,
 } from '../../application';
-import { buildJudgePrompt, type JudgeBatch, type JudgeReply } from '../../domain';
+import {
+  buildJudgePrompt,
+  JUDGE_RESPONSE_SCHEMA,
+  type JudgeBatch,
+  type JudgeReply,
+} from '../../domain';
 import { byteLength } from '../ledger';
 
 export const DEFAULT_JUDGE_CLOUD_MODEL = 'gemini-3.5-flash-lite';
@@ -34,19 +39,8 @@ export const JUDGE_CLOUD_TIMEOUT_MS = 8_000;
 export const DEVICE_TIMEOUT_MS = 60_000;
 const CLOUD_HOST = 'firebasevertexai.googleapis.com';
 
-/** The judge's structured output (the validator still checks every field, MAT-03). */
-export const JUDGE_RESPONSE_SCHEMA = {
-  type: 'array',
-  items: {
-    type: 'object',
-    properties: {
-      id: { type: 'string' },
-      verdict: { type: 'string', enum: ['APPLIES', 'DOES_NOT_APPLY', 'UNKNOWN'] },
-      facts: { type: 'array', items: { type: 'string' } },
-    },
-    required: ['id', 'verdict', 'facts'],
-  },
-} as const;
+/** The judge's structured output (defined with the prompt in the domain). */
+export { JUDGE_RESPONSE_SCHEMA };
 
 // ---------- Chrome's on-device model (PLT-03) ----------
 
