@@ -35,6 +35,9 @@ const usage = new Usage();
 let hits = 0;
 let misses = 0;
 let capped = 0;
+let failed = 0;
+/** The first model error, as status text only (never the prompt), so a broken run says why. */
+let firstError = '';
 
 // ---- the published bundle: its version, and its trials as compiled ----
 const manifest = (await (await fetch(`${ORIGIN}/bundles/oncology-us.json`)).json()) as {
@@ -83,7 +86,12 @@ const judge: JudgePort = {
       const text = res.response.text();
       await ref.set({ reply: text, model: MODEL, at: FieldValue.serverTimestamp() });
       return { reply: { kind: 'TEXT', text }, source: 'IN_CLOUD' };
-    } catch {
+    } catch (e) {
+      failed++;
+      if (!firstError) {
+        const m = /\[(\d{3}) [^\]]*\]\s*([^.]*)/.exec(e instanceof Error ? e.message : '');
+        firstError = m ? `${m[1]} ${m[2]}`.slice(0, 160) : 'unknown error';
+      }
       return { reply: { kind: 'ERROR', error: 'BUSY' }, source: null };
     }
   },
@@ -128,6 +136,13 @@ console.log(
   `cache: ${hits} hits, ${misses} misses${capped ? `, ${capped} left open (${DRY_RUN ? 'dry run' : `MAX_CALLS=${MAX_CALLS}`})` : ''}`,
 );
 console.log(`usage: ${usage}`);
+if (failed > 0) console.log(`model errors: ${failed} (first: ${firstError})`);
+const answered = Object.values(samples).reduce((n, s) => n + Object.keys(s.verdicts).length, 0);
+if (!DRY_RUN && answered === 0) {
+  // An empty pack is worse than none: the app would treat the demo as prepared. Leave it unpublished.
+  console.log('not published: no question was answered');
+  process.exit(1);
+}
 if (!DRY_RUN) {
   await bundleBucket()
     .file(`oncology-us-v${manifest.version}.demo.json`)
