@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import app.inclusion.records.Glossary
 import java.time.Instant
 import java.time.LocalDate
 
@@ -30,6 +31,9 @@ class InclusionApplication : Application() {
     lateinit var patient: PatientController
     lateinit var preferences: Preferences
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** The plain-language glossary's term patterns (shared with web and iOS). */
+    val glossary: Glossary by lazy { Glossary.parse(assets.open("glossary.json").use { String(it.readBytes()) }) }
 
     override fun onCreate() {
         super.onCreate()

@@ -78,6 +78,13 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
                 t(R.string.home_lede),
             )
         }
+        if (view.programs.isNotEmpty()) item {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { nav.navigate(Routes.BROWSE) }) { Text(t(R.string.browse_fromHome)) }
+                TextButton(onClick = { nav.navigate(Routes.SAVED) }) { Text(t(R.string.compare_nav)) }
+                TextButton(onClick = { nav.navigate(Routes.GLOSSARY) }) { Text(t(R.string.glossary_nav)) }
+            }
+        }
         if (s.changes.isNotEmpty()) item {
             SectionCard(t(R.string.home_changesTitle)) {
                 Muted(t(R.string.home_changesBody))

@@ -54,6 +54,9 @@ object Routes {
     const val BRIEF = "brief"
     const val PRIVACY = "privacy"
     const val SETTINGS = "settings"
+    const val SAVED = "saved"
+    const val BROWSE = "browse"
+    const val GLOSSARY = "glossary"
     fun trial(id: String) = "trial/$id"
 }
 
@@ -132,6 +135,9 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
                 composable(Routes.BRIEF) { BriefScreen(app, view) }
                 composable(Routes.PRIVACY) { PrivacyScreen(app, view) }
                 composable(Routes.SETTINGS) { SettingsScreen(app, user) }
+                composable(Routes.SAVED) { SavedCompareScreen(app, nav, view) }
+                composable(Routes.BROWSE) { BrowseScreen(nav, view) }
+                composable(Routes.GLOSSARY) { GlossaryScreen(app) }
             }
         }
     }

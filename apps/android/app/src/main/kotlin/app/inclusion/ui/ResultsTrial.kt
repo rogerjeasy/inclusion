@@ -136,6 +136,12 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
                 for (r in trials.take(60)) item(key = r.nctId) { TrialRow(nav, r, view.programsById[r.nctId], r.nctId in view.state.saved) }
             }
             item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { nav.navigate(Routes.SAVED) }) { Text(t(R.string.compare_open)) }
+                    TextButton(onClick = { nav.navigate(Routes.BROWSE) }) { Text(t(R.string.browse_fromHome)) }
+                }
+            }
+            item {
                 TextButton(onClick = { whyOrder = !whyOrder }) { Text(t(R.string.results_whyOrder)) }
                 if (whyOrder) Muted(t(R.string.results_whyOrderBody))
             }
@@ -198,12 +204,13 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { app.patient.toggleSaved(id) }) { Text(t(if (id in view.state.saved) R.string.results_unsave else R.string.results_save)) }
                     TextButton(onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://clinicaltrials.gov/study/$id"))) }) { Text(t(R.string.common_nctLink, "id" to id)) }
+                    TextButton(onClick = { nav.navigate(Routes.GLOSSARY) }) { Text(t(R.string.glossary_nav)) }
                 }
             }
         }
         item {
             SectionCard(t(R.string.trial_summary)) {
-                Text(p.plainSummary)
+                GlossaryText(app.glossary, p.plainSummary)
                 p.phase.firstOrNull()?.let { Muted(ctx.key("phaseHelp_${it.name}")) }
             }
         }
@@ -224,7 +231,8 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
                                 Text(p.soft.firstOrNull { it.id == c.id }?.plainQuestion ?: c.span.take(160), Modifier.weight(1f))
                             }
                             if (openCriterion == c.id) {
-                                Text("${t(R.string.trial_rule)}: “${c.span}”", fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodySmall)
+                                Text(t(R.string.trial_rule), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                                GlossaryText(app.glossary, "“${c.span}”", MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic))
                                 if (c.source == CriterionSource.SOFT) Muted(t(R.string.trial_softLabel))
                                 Text(t(R.string.trial_factsUsed), fontWeight = FontWeight.SemiBold)
                                 for (f in c.facts) {
