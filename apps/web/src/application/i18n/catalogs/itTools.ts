@@ -3,6 +3,21 @@
 import type { Translation } from '../translate';
 
 export const itTools = {
+  healthRecords: {
+    title: 'Health Connect',
+    body: 'Legga la sua cartella clinica da Health Connect su questo telefono: diagnosi, esami, farmaci e procedure. Viene letta su questo dispositivo e mai caricata.',
+    connect: 'Leggi la mia cartella',
+    unavailable:
+      'Health Connect non è disponibile su questo telefono. Può comunque importare un file o rispondere a domande.',
+    update: 'Health Connect deve essere aggiornato prima che Inclusion possa leggere la cartella.',
+    noMedical: 'Questa versione di Health Connect non può ancora condividere cartelle cliniche.',
+    denied:
+      'Inclusion non può leggere la cartella senza il suo permesso. Può concederlo in Health Connect.',
+    empty: 'Health Connect non contiene dati medici che Inclusion possa leggere.',
+    demoNote: 'Nella demo si leggono solo i dati fittizi di Inclusion, mai i suoi.',
+    loadSample: 'Aggiungi un paziente fittizio a Health Connect (solo versioni di prova)',
+    loaded: 'Aggiunti {count} dati fittizi a Health Connect.',
+  },
   profiles: {
     label: 'Spazio di chi',
     self: 'Lei',

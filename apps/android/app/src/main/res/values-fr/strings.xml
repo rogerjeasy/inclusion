@@ -632,6 +632,17 @@
     <string name="privacy_autoWipe">Tout effacer automatiquement si je n’utilise pas Inclusion pendant</string>
     <string name="privacy_autoWipeNever">Jamais</string>
     <string name="privacy_autoWipeDays">{days} jours</string>
+    <string name="healthRecords_title">Health Connect</string>
+    <string name="healthRecords_body">Lisez votre dossier médical depuis Health Connect sur ce téléphone : diagnostics, résultats d’analyses, médicaments et interventions. Il est lu sur cet appareil et jamais envoyé.</string>
+    <string name="healthRecords_connect">Lire mon dossier</string>
+    <string name="healthRecords_unavailable">Health Connect n’est pas disponible sur ce téléphone. Vous pouvez toujours importer un fichier ou répondre à des questions.</string>
+    <string name="healthRecords_update">Health Connect doit être mis à jour avant qu’Inclusion puisse lire votre dossier.</string>
+    <string name="healthRecords_noMedical">Cette version de Health Connect ne peut pas encore partager de dossier médical.</string>
+    <string name="healthRecords_denied">Inclusion ne peut pas lire votre dossier sans votre autorisation. Vous pouvez l’accorder dans Health Connect.</string>
+    <string name="healthRecords_empty">Health Connect ne contient aucun dossier médical qu’Inclusion puisse lire.</string>
+    <string name="healthRecords_demoNote">Dans la démo, seules les données fictives d’Inclusion sont lues, jamais les vôtres.</string>
+    <string name="healthRecords_loadSample">Ajouter un patient fictif à Health Connect (versions de test uniquement)</string>
+    <string name="healthRecords_loaded">{count} données fictives ajoutées à Health Connect.</string>
     <string name="profiles_label">Espace de qui</string>
     <string name="profiles_self">Vous</string>
     <string name="profiles_manage">Gérer les personnes</string>

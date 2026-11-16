@@ -632,6 +632,17 @@
     <string name="privacy_autoWipe">Cancella automaticamente se non uso Inclusion per</string>
     <string name="privacy_autoWipeNever">Mai</string>
     <string name="privacy_autoWipeDays">{days} giorni</string>
+    <string name="healthRecords_title">Health Connect</string>
+    <string name="healthRecords_body">Legga la sua cartella clinica da Health Connect su questo telefono: diagnosi, esami, farmaci e procedure. Viene letta su questo dispositivo e mai caricata.</string>
+    <string name="healthRecords_connect">Leggi la mia cartella</string>
+    <string name="healthRecords_unavailable">Health Connect non è disponibile su questo telefono. Può comunque importare un file o rispondere a domande.</string>
+    <string name="healthRecords_update">Health Connect deve essere aggiornato prima che Inclusion possa leggere la cartella.</string>
+    <string name="healthRecords_noMedical">Questa versione di Health Connect non può ancora condividere cartelle cliniche.</string>
+    <string name="healthRecords_denied">Inclusion non può leggere la cartella senza il suo permesso. Può concederlo in Health Connect.</string>
+    <string name="healthRecords_empty">Health Connect non contiene dati medici che Inclusion possa leggere.</string>
+    <string name="healthRecords_demoNote">Nella demo si leggono solo i dati fittizi di Inclusion, mai i suoi.</string>
+    <string name="healthRecords_loadSample">Aggiungi un paziente fittizio a Health Connect (solo versioni di prova)</string>
+    <string name="healthRecords_loaded">Aggiunti {count} dati fittizi a Health Connect.</string>
     <string name="profiles_label">Spazio di chi</string>
     <string name="profiles_self">Lei</string>
     <string name="profiles_manage">Gestisci le persone</string>

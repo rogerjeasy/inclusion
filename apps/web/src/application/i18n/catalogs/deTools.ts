@@ -3,6 +3,22 @@
 import type { Translation } from '../translate';
 
 export const deTools = {
+  healthRecords: {
+    title: 'Health Connect',
+    body: 'Lesen Sie Ihre Krankenakte aus Health Connect auf diesem Telefon: Diagnosen, Laborwerte, Medikamente und Eingriffe. Sie wird auf diesem Gerät gelesen und nie hochgeladen.',
+    connect: 'Meine Akte lesen',
+    unavailable:
+      'Health Connect ist auf diesem Telefon nicht verfügbar. Sie können trotzdem eine Datei importieren oder Fragen beantworten.',
+    update: 'Health Connect braucht ein Update, bevor Inclusion Ihre Akte lesen kann.',
+    noMedical: 'Diese Version von Health Connect kann noch keine Krankenakten teilen.',
+    denied:
+      'Inclusion kann Ihre Akte ohne Ihre Erlaubnis nicht lesen. Sie können sie in Health Connect erteilen.',
+    empty: 'In Health Connect gibt es keine medizinischen Daten, die Inclusion lesen kann.',
+    demoNote:
+      'In der Demo werden nur die erfundenen Daten von Inclusion gelesen, nie Ihre eigenen.',
+    loadSample: 'Eine erfundene Person zu Health Connect hinzufügen (nur Testversionen)',
+    loaded: '{count} erfundene Einträge zu Health Connect hinzugefügt.',
+  },
   profiles: {
     label: 'Wessen Bereich',
     self: 'Sie',

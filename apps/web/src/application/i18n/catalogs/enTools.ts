@@ -2,6 +2,21 @@
 // English source catalog (AGENTS.md §5). Grade 6–8 reading level; never "eligible" (invariant I7).
 
 export const enTools = {
+  healthRecords: {
+    title: 'Health Connect',
+    body: 'Read your medical records from Health Connect on this phone: diagnoses, lab results, medicines and procedures. They are read on this device and never uploaded.',
+    connect: 'Read my records',
+    unavailable:
+      'Health Connect isn’t available on this phone. You can still import a file or answer questions.',
+    update: 'Health Connect needs an update before Inclusion can read records.',
+    noMedical: 'This version of Health Connect can’t share medical records yet.',
+    denied:
+      'Inclusion can’t read records without your permission. You can allow it in Health Connect.',
+    empty: 'Health Connect has no medical records Inclusion can read.',
+    demoNote: 'In the demo, only Inclusion’s own synthetic records are read, never yours.',
+    loadSample: 'Add a synthetic patient to Health Connect (test builds only)',
+    loaded: 'Added {count} synthetic records to Health Connect.',
+  },
   profiles: {
     label: 'Whose workspace',
     self: 'You',

@@ -632,6 +632,17 @@
     <string name="privacy_autoWipe">Erase automatically if I don’t use Inclusion for</string>
     <string name="privacy_autoWipeNever">Never</string>
     <string name="privacy_autoWipeDays">{days} days</string>
+    <string name="healthRecords_title">Health Connect</string>
+    <string name="healthRecords_body">Read your medical records from Health Connect on this phone: diagnoses, lab results, medicines and procedures. They are read on this device and never uploaded.</string>
+    <string name="healthRecords_connect">Read my records</string>
+    <string name="healthRecords_unavailable">Health Connect isn’t available on this phone. You can still import a file or answer questions.</string>
+    <string name="healthRecords_update">Health Connect needs an update before Inclusion can read records.</string>
+    <string name="healthRecords_noMedical">This version of Health Connect can’t share medical records yet.</string>
+    <string name="healthRecords_denied">Inclusion can’t read records without your permission. You can allow it in Health Connect.</string>
+    <string name="healthRecords_empty">Health Connect has no medical records Inclusion can read.</string>
+    <string name="healthRecords_demoNote">In the demo, only Inclusion’s own synthetic records are read, never yours.</string>
+    <string name="healthRecords_loadSample">Add a synthetic patient to Health Connect (test builds only)</string>
+    <string name="healthRecords_loaded">Added {count} synthetic records to Health Connect.</string>
     <string name="profiles_label">Whose workspace</string>
     <string name="profiles_self">You</string>
     <string name="profiles_manage">Manage people</string>

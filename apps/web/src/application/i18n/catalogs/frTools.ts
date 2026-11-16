@@ -2,6 +2,21 @@
 import type { Translation } from '../translate';
 
 export const frTools = {
+  healthRecords: {
+    title: 'Health Connect',
+    body: 'Lisez votre dossier médical depuis Health Connect sur ce téléphone : diagnostics, résultats d’analyses, médicaments et interventions. Il est lu sur cet appareil et jamais envoyé.',
+    connect: 'Lire mon dossier',
+    unavailable:
+      'Health Connect n’est pas disponible sur ce téléphone. Vous pouvez toujours importer un fichier ou répondre à des questions.',
+    update: 'Health Connect doit être mis à jour avant qu’Inclusion puisse lire votre dossier.',
+    noMedical: 'Cette version de Health Connect ne peut pas encore partager de dossier médical.',
+    denied:
+      'Inclusion ne peut pas lire votre dossier sans votre autorisation. Vous pouvez l’accorder dans Health Connect.',
+    empty: 'Health Connect ne contient aucun dossier médical qu’Inclusion puisse lire.',
+    demoNote: 'Dans la démo, seules les données fictives d’Inclusion sont lues, jamais les vôtres.',
+    loadSample: 'Ajouter un patient fictif à Health Connect (versions de test uniquement)',
+    loaded: '{count} données fictives ajoutées à Health Connect.',
+  },
   profiles: {
     label: 'Espace de qui',
     self: 'Vous',

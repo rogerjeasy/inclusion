@@ -2,6 +2,22 @@
 import type { Translation } from '../translate';
 
 export const esTools = {
+  healthRecords: {
+    title: 'Health Connect',
+    body: 'Lea su historia clínica desde Health Connect en este teléfono: diagnósticos, análisis, medicamentos y procedimientos. Se lee en este dispositivo y nunca se sube.',
+    connect: 'Leer mi historia clínica',
+    unavailable:
+      'Health Connect no está disponible en este teléfono. Puede importar un archivo o responder preguntas.',
+    update:
+      'Health Connect necesita una actualización antes de que Inclusion pueda leer su historia clínica.',
+    noMedical: 'Esta versión de Health Connect aún no puede compartir historias clínicas.',
+    denied:
+      'Inclusion no puede leer su historia clínica sin su permiso. Puede darlo en Health Connect.',
+    empty: 'Health Connect no tiene registros médicos que Inclusion pueda leer.',
+    demoNote: 'En la demo solo se leen los registros ficticios de Inclusion, nunca los suyos.',
+    loadSample: 'Añadir un paciente ficticio a Health Connect (solo versiones de prueba)',
+    loaded: 'Se añadieron {count} registros ficticios a Health Connect.',
+  },
   profiles: {
     label: 'Espacio de quién',
     self: 'Usted',

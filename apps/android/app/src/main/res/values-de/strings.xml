@@ -632,6 +632,17 @@
     <string name="privacy_autoWipe">Automatisch löschen, wenn ich Inclusion nicht nutze für</string>
     <string name="privacy_autoWipeNever">Nie</string>
     <string name="privacy_autoWipeDays">{days} Tage</string>
+    <string name="healthRecords_title">Health Connect</string>
+    <string name="healthRecords_body">Lesen Sie Ihre Krankenakte aus Health Connect auf diesem Telefon: Diagnosen, Laborwerte, Medikamente und Eingriffe. Sie wird auf diesem Gerät gelesen und nie hochgeladen.</string>
+    <string name="healthRecords_connect">Meine Akte lesen</string>
+    <string name="healthRecords_unavailable">Health Connect ist auf diesem Telefon nicht verfügbar. Sie können trotzdem eine Datei importieren oder Fragen beantworten.</string>
+    <string name="healthRecords_update">Health Connect braucht ein Update, bevor Inclusion Ihre Akte lesen kann.</string>
+    <string name="healthRecords_noMedical">Diese Version von Health Connect kann noch keine Krankenakten teilen.</string>
+    <string name="healthRecords_denied">Inclusion kann Ihre Akte ohne Ihre Erlaubnis nicht lesen. Sie können sie in Health Connect erteilen.</string>
+    <string name="healthRecords_empty">In Health Connect gibt es keine medizinischen Daten, die Inclusion lesen kann.</string>
+    <string name="healthRecords_demoNote">In der Demo werden nur die erfundenen Daten von Inclusion gelesen, nie Ihre eigenen.</string>
+    <string name="healthRecords_loadSample">Eine erfundene Person zu Health Connect hinzufügen (nur Testversionen)</string>
+    <string name="healthRecords_loaded">{count} erfundene Einträge zu Health Connect hinzugefügt.</string>
     <string name="profiles_label">Wessen Bereich</string>
     <string name="profiles_self">Sie</string>
     <string name="profiles_manage">Personen verwalten</string>
