@@ -13,6 +13,7 @@ export const PATHS = {
   trial: '/trials/:nctId',
   doorCheck: '/door-check',
   compare: '/saved',
+  glossary: '/glossary',
   careBrief: '/brief',
   privacy: '/privacy',
   brief: '/b/:id',
@@ -27,6 +28,9 @@ export const SECTIONS = {
   faq: 'faq',
 } as const;
 export type SectionId = (typeof SECTIONS)[keyof typeof SECTIONS];
+
+/** The glossary, scrolled to one term. */
+export const glossaryPath = (term: string): string => `/glossary#term-${term}`;
 
 /** The compare screen with these trials picked. */
 export const comparePath = (ids: readonly string[]): string =>

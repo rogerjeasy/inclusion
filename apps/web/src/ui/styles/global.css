@@ -2667,3 +2667,67 @@ select.field__input {
   font-weight: 700;
   width: 22%;
 }
+
+/* Glossary (UX-03) */
+.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.term:hover {
+  text-decoration-style: solid;
+}
+.term:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.term-pop {
+  z-index: 60;
+  display: grid;
+  gap: var(--space-2);
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  box-shadow: var(--shadow-lg);
+}
+.term-pop__name {
+  font-weight: 700;
+}
+.term-pop__arrow {
+  fill: var(--color-surface);
+}
+.glossary-search {
+  max-width: 32rem;
+}
+.glossary {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.glossary__item {
+  display: grid;
+  gap: var(--space-1);
+  scroll-margin-top: 6rem;
+}
+.glossary__item dd {
+  margin: 0;
+}
+.glossary__item--target {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}

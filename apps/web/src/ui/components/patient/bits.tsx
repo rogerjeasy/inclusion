@@ -1,4 +1,5 @@
 // Small shared pieces of the patient screens.
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   usePatient,
@@ -97,7 +98,7 @@ export function PageHeader({
 }: {
   eyebrow: string;
   title: string;
-  lede?: string;
+  lede?: ReactNode;
 }) {
   return (
     <header className="stack stack--sm">

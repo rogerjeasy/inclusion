@@ -4,6 +4,7 @@ import { usePatient, usePreferences, type TrialResult } from '../../application'
 import { Alert, Button, ButtonLink, Icon } from '../components';
 import { CalendarList, ImpactList, NearMissList } from '../components/patient/insights';
 import { GroupPill, PageHeader, TrialRow } from '../components/patient/bits';
+import { GlossaryText } from '../components/patient/GlossaryText';
 import { PatientShell } from '../components/patient/PatientShell';
 import { formatDate, formatNumber } from '../lib/format';
 import { comparePath, PATHS, trialPath } from '../routing/paths';
@@ -288,7 +289,9 @@ export function ResultsPage() {
                         <ul className="stack stack--sm">
                           {[...reasons, ...softReasons].slice(0, 3).map((s, i) => (
                             <li key={i}>
-                              <blockquote className="rule-quote">{s}</blockquote>
+                              <blockquote className="rule-quote">
+                                <GlossaryText text={s} />
+                              </blockquote>
                             </li>
                           ))}
                         </ul>

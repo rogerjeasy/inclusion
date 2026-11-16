@@ -4,11 +4,13 @@ import type { Translation } from '../translate';
 import { deFacts } from './deFacts';
 import { dePatient } from './dePatient';
 import { deTools } from './deTools';
+import { deGlossary } from './deGlossary';
 
 export const de: Translation = {
   ...deFacts,
   ...dePatient,
   ...deTools,
+  ...deGlossary,
   app: {
     name: 'Inclusion',
     loading: 'Wird geladen…',

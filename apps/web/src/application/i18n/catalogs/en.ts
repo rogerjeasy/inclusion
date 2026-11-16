@@ -5,11 +5,13 @@
 import { enFacts } from './enFacts';
 import { enPatient } from './enPatient';
 import { enTools } from './enTools';
+import { enGlossary } from './enGlossary';
 
 export const en = {
   ...enFacts,
   ...enPatient,
   ...enTools,
+  ...enGlossary,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',

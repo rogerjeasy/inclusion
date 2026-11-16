@@ -4,11 +4,13 @@ import type { Translation } from '../translate';
 import { frFacts } from './frFacts';
 import { frPatient } from './frPatient';
 import { frTools } from './frTools';
+import { frGlossary } from './frGlossary';
 
 export const fr: Translation = {
   ...frFacts,
   ...frPatient,
   ...frTools,
+  ...frGlossary,
   app: {
     name: 'Inclusion',
     loading: 'Chargement…',

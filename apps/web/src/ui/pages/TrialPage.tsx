@@ -10,6 +10,7 @@ import {
 } from '../../application';
 import { Alert, Button, ButtonLink, Icon } from '../components';
 import { GroupPill, PageHeader, PhaseText } from '../components/patient/bits';
+import { GlossaryText } from '../components/patient/GlossaryText';
 import { PatientShell } from '../components/patient/PatientShell';
 import { BURDEN_ITEMS, burdenValue } from '../lib/burden';
 import { factLabel, formatFactValue, tDynamic } from '../lib/facts';
@@ -54,7 +55,9 @@ function Criterion({ c, program }: { c: CriterionResult; program: CriteriaProgra
           <p className="fine-print">
             <strong>{t('trial.rule')}:</strong>
           </p>
-          <blockquote className="rule-quote">{c.span}</blockquote>
+          <blockquote className="rule-quote">
+            <GlossaryText text={c.span} />
+          </blockquote>
           {soft && <p className="fine-print muted">{t('trial.softLabel')}</p>}
           {c.facts.length > 0 && (
             <>
@@ -318,7 +321,11 @@ export function TrialPage() {
         {result && <GroupPill group={result.group} />}
         <span className="nct">{program.nctId}</span>
       </div>
-      <PageHeader eyebrow={t('trial.summary')} title={program.title} lede={program.plainSummary} />
+      <PageHeader
+        eyebrow={t('trial.summary')}
+        title={program.title}
+        lede={<GlossaryText text={program.plainSummary} />}
+      />
       <p className="cluster cluster--sm">
         <Icon name="info" />
         <strong>{t('common.onlyTeam')}</strong>
@@ -339,6 +346,10 @@ export function TrialPage() {
         >
           {t('common.nctLink', { id: program.nctId })}
         </a>
+        <ButtonLink to={PATHS.glossary} variant="ghost">
+          <Icon name="book" />
+          {t('glossary.nav')}
+        </ButtonLink>
       </div>
       {staleMonths > 12 && program.lastUpdated && (
         <Alert>
