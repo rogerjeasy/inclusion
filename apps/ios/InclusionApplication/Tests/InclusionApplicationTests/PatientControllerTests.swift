@@ -85,18 +85,18 @@ struct PatientControllerTests {
     let relay = FakeRelay()
     let packs = PackBox()
 
-    func controller() -> PatientController {
+    func controller(medical: MedicalRecordsPort? = nil) -> PatientController {
         let box = self.box
         return PatientController(services: PatientServices(
             openVault: { uid in if let v = box.vaults[uid] { return v }; let v = MemoryVault(); box.vaults[uid] = v; return v },
             ledger: MemoryLedger(), trials: FixtureTrials(box: packs), judge: judge, device: NoModel(), relay: relay, reports: NoReports(),
-            config: NoConfig(), data: TestData(), clock: FixedClock()))
+            config: NoConfig(), data: TestData(), clock: FixedClock(), medical: medical))
     }
 
     func settle() async { for _ in 0..<50 { await Task.yield() }; try? await Task.sleep(nanoseconds: 50_000_000) }
 
-    func started(_ user: SessionUser = SessionUser(uid: "demo", anonymous: true)) async -> PatientController {
-        let c = controller()
+    func started(_ user: SessionUser = SessionUser(uid: "demo", anonymous: true), medical: MedicalRecordsPort? = nil) async -> PatientController {
+        let c = controller(medical: medical)
         c.start(); c.bindSession(user)
         for _ in 0..<100 where !(c.ready && !c.trialsLoading) { await settle() }
         return c
@@ -127,6 +127,39 @@ struct PatientControllerTests {
         c.loadSample("rosa"); c.confirmAllFacts(); c.runScreening()
         for _ in 0..<100 where c.running { await settle() }
         #expect(judge.calls == 1 && c.stats?.rulesOnly == true)
+    }
+
+    /// Apple Health stand-in: one synthetic patient's resources, and a count of reads.
+    final class FakeHealth: MedicalRecordsPort, @unchecked Sendable {
+        let resources: String
+        var reads = 0
+        init(_ resources: String) { self.resources = resources }
+        func status() -> MedicalRecordsStatus { .available }
+        func requestAccess() async -> Bool { true }
+        func read() async throws -> String { reads += 1; return resources }
+    }
+
+    @Test func healthRecordsBecomeFactsForAccountsButNeverEnterADemo() async throws {
+        let rosa = try #require(TestData().sample("rosa"))
+        guard case .array(let entries)? = rosa.bundle["entry"] else { Issue.record("no entries"); return }
+        let resources = entries.compactMap { e -> String? in
+            guard case .object(let o) = e, let r = o["resource"] else { return nil }
+            return (try? JSONEncoder().encode(r)).flatMap { String(data: $0, encoding: .utf8) }
+        }
+        let text = "[" + resources.joined(separator: ",") + "]"
+
+        let health = FakeHealth(text)
+        let a = await started(SessionUser(uid: "u1", anonymous: false), medical: health)
+        #expect(a.medicalRecordsAvailable)
+        if case .success(let s) = await a.importMedicalRecords(label: "Apple Health") { #expect(s.facts > 10) } else { Issue.record("import failed") }
+
+        let inDemo = FakeHealth(text)
+        let d = await started(medical: inDemo)
+        if case .failure(let e) = await d.importMedicalRecords(label: "Apple Health") { #expect(e == .DEMO_ONLY) } else { Issue.record("expected DEMO_ONLY") }
+        #expect(inDemo.reads == 0, "a demo never reads the phone's records")
+
+        let empty = await started(SessionUser(uid: "u2", anonymous: false), medical: FakeHealth("[]"))
+        if case .failure(let e) = await empty.importMedicalRecords(label: "Apple Health") { #expect(e == .NOTHING_FOUND) } else { Issue.record("expected NOTHING_FOUND") }
     }
 
     @Test func demoCannotImportRealRecordsAndVaultsAreSeparate() async {

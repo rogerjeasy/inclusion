@@ -150,3 +150,19 @@ public struct SystemClock: Clock {
         return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
     }
 }
+
+// MARK: - Health records on the phone (REC-01: Apple Health Records)
+
+public enum MedicalRecordsStatus: Sendable { case available, unavailable }
+
+/**
+ Read-only access to the phone's clinical records (FHIR R4). Records are read on the device and go
+ through the same mapper as any import; nothing is uploaded.
+ */
+public protocol MedicalRecordsPort: Sendable {
+    func status() -> MedicalRecordsStatus
+    /// Shows the system's access sheet. HealthKit never says whether reading was allowed.
+    func requestAccess() async -> Bool
+    /// The resources as a JSON array.
+    func read() async throws -> String
+}

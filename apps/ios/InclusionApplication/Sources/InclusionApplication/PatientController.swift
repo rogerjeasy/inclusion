@@ -23,10 +23,12 @@ public struct PatientServices: Sendable {
     public let config: ConfigPort
     public let data: RecordsData
     public let clock: Clock
+    /// The phone's clinical records (Apple Health), when available.
+    public let medical: MedicalRecordsPort?
     public init(openVault: @escaping @Sendable (String) -> VaultPort, ledger: LedgerPort, trials: TrialsPort, judge: JudgePort, device: DeviceModelPort,
-                relay: BriefRelayPort, reports: ReportsPort, config: ConfigPort, data: RecordsData, clock: Clock) {
+                relay: BriefRelayPort, reports: ReportsPort, config: ConfigPort, data: RecordsData, clock: Clock, medical: MedicalRecordsPort? = nil) {
         self.openVault = openVault; self.ledger = ledger; self.trials = trials; self.judge = judge; self.device = device
-        self.relay = relay; self.reports = reports; self.config = config; self.data = data; self.clock = clock
+        self.relay = relay; self.reports = reports; self.config = config; self.data = data; self.clock = clock; self.medical = medical
     }
 }
 
@@ -213,6 +215,21 @@ public final class PatientController {
         stats = nil; event = nil; doorChecks = []; timeline = imp.timeline
         commit(next)
         return ImportSummary(facts: Set(imp.candidates.map(\.id)).count, notes: imp.notes.count, fromModel: 0)
+    }
+
+    /// Whether the phone offers clinical records at all (the Records screen hides the card if not).
+    public var medicalRecordsAvailable: Bool { services.medical?.status() == .available }
+
+    /**
+     Reads the phone's clinical records (REC-01). Never in a demo: on a real phone they are the
+     person's own records, and a demo holds synthetic data only (AGENTS.md §2.4).
+     */
+    public func importMedicalRecords(label: String) async -> Result<ImportSummary, ImportError> {
+        if isDemo { return .failure(.DEMO_ONLY) }
+        guard let port = services.medical, port.status() == .available else { return .failure(.NOTHING_FOUND) }
+        _ = await port.requestAccess()
+        guard let text = try? await port.read(), text != "[]" else { return .failure(.NOTHING_FOUND) }
+        return await importFhir(text, label: label)
     }
 
     public func importFhir(_ text: String, label: String) async -> Result<ImportSummary, ImportError> {
