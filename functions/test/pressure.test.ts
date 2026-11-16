@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRESSURE_METHOD } from '@inclusion/schema/pressure';
-import { checkReport, totalsUpdate } from '../src/pressure/report';
+import { checkReport, mayReport, senderKey, totalsUpdate } from '../src/pressure/report';
 
 describe('checkReport', () => {
   it('accepts exactly one known category and the current method', () => {
@@ -42,5 +42,23 @@ describe('totalsUpdate', () => {
       counts: { BRAIN_METASTASES: { inc: 1 } },
       updatedOn: '2026-11-16',
     });
+  });
+});
+
+describe('sender limits', () => {
+  it('allows one report per interval', () => {
+    const today = new Date('2026-11-16T12:00:00Z');
+    expect(mayReport(undefined, today)).toBe(true);
+    expect(mayReport('2026-11-16', today)).toBe(false);
+    expect(mayReport('2026-11-10', today)).toBe(false);
+    expect(mayReport('2026-11-09', today)).toBe(true);
+    expect(mayReport('garbage', today)).toBe(true);
+  });
+
+  it('keys senders by a stable hash, never the account ID itself', () => {
+    expect(senderKey('alice')).toMatch(/^[0-9a-f]{64}$/);
+    expect(senderKey('alice')).toBe(senderKey('alice'));
+    expect(senderKey('alice')).not.toBe(senderKey('bob'));
+    expect(senderKey('alice')).not.toContain('alice');
   });
 });

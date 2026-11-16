@@ -48,4 +48,10 @@ describe('pressure totals', () => {
       await assertFails(setDoc(doc(db, 'pressure/other'), { n: 1 }));
     }
   });
+
+  it('keeps the per-sender limit documents private to the server', async () => {
+    const db = env.authenticatedContext('alice').firestore();
+    await assertFails(getDoc(doc(db, 'pressureSenders/abc')));
+    await assertFails(setDoc(doc(db, 'pressureSenders/abc'), { lastOn: '2020-01-01' }));
+  });
 });
