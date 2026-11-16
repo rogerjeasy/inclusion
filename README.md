@@ -33,7 +33,7 @@ checked by `apps/web/src/application/i18n/nativeCatalogs.test.ts`.
 
 ## Android and iOS
 
-Both apps implement the patient workspace natively (Compose / SwiftUI) on the same engine. Android also reads FHIR medical records from Health Connect (read-only, on the device; a demo reads only Inclusion's synthetic source, and debug builds can add a synthetic patient to try it), and has browse, saved and compare, and the glossary (its patterns shared through `packages/conformance/records/glossary.json`). Both are checked
+Both apps implement the patient workspace natively (Compose / SwiftUI) on the same engine. iOS reads Apple Health Records through HealthKit (FHIR R4, clinical notes included; never in a demo). Android also reads FHIR medical records from Health Connect (read-only, on the device; a demo reads only Inclusion's synthetic source, and debug builds can add a synthetic patient to try it), and both have browse, saved and compare, and the glossary (its patterns shared through `packages/conformance/records/glossary.json`). Both are checked
 against the shared conformance vectors: demo and sign-in, sample patients, FHIR file import, pasted
 reports (Pathology Lens), facts with sources and an editor, travel, treatment timeline, screening
 (rules first, then the on-device model; cloud backup only with consent), results with evidence, One
@@ -42,10 +42,10 @@ encrypted share link the web viewer opens), and Privacy (dial, ledger, wipe). Re
 ported and checked against `packages/conformance/records`, generated from the web code by
 `apps/web/src/records/nativeFixtures.test.ts`.
 
-| Platform | On-device model                                                                    | Cloud backup (opt-in)                      | Not yet                                                         |
-| -------- | ---------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------- |
-| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`) | Firebase AI Logic                          | Patient-portal connect                                          |
-| iOS      | Apple Foundation Models (`SystemLanguageModel`)                                    | `FirebaseAI.geminiLanguageModel` (iOS 27+) | HealthKit, Report Snap (text-only on iOS), Google/Apple sign-in |
+| Platform | On-device model                                                                    | Cloud backup (opt-in)                      | Not yet                                              |
+| -------- | ---------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------- |
+| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`) | Firebase AI Logic                          | Patient-portal connect                               |
+| iOS      | Apple Foundation Models (`SystemLanguageModel`)                                    | `FirebaseAI.geminiLanguageModel` (iOS 27+) | Report Snap (text-only on iOS), Google/Apple sign-in |
 
 ## AI cost control
 
