@@ -29,6 +29,13 @@ export function createIndexedDbVault(owner: string, crypto: Crypto = globalThis.
         d.createObjectStore(RECORDS);
         d.createObjectStore(KEYS);
       },
+      // Another instance (a wipe, or a profile being removed) wants to delete this database: close
+      // this connection at once so the delete isn't blocked forever; the next call reopens.
+      blocking(_current, _blocked, event) {
+        (event.target as IDBDatabase).close();
+        dbp = null;
+        keyp = null;
+      },
     }));
 
   const key = (): Promise<CryptoKey> =>

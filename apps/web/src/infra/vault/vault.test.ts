@@ -21,4 +21,19 @@ describe('IndexedDB vault', () => {
     await a.wipe();
     expect(await a.get('k')).toBeUndefined();
   });
+
+  it('a wipe from a second instance is not blocked by an open one', async () => {
+    const open = createIndexedDbVault('test-d');
+    await open.set('k', 1);
+    const other = createIndexedDbVault('test-d');
+    expect(await other.get('k')).toBe(1);
+    // Must resolve: the first instance closes its connection when asked.
+    await Promise.race([
+      other.wipe(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('wipe blocked')), 2000)),
+    ]);
+    expect(await open.get('k')).toBeUndefined();
+    await open.set('k', 2);
+    expect(await open.get('k')).toBe(2);
+  });
 });
