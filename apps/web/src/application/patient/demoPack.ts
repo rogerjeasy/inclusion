@@ -89,3 +89,16 @@ export function packVerdicts(
   if (!s || s.signature !== factsSignature(facts)) return null;
   return s.verdicts;
 }
+
+/** Whether a pack exists and is usable for this trial list at all (whatever the facts). */
+export function packAvailable(
+  pack: DemoPack | null,
+  bundleVersion: number | null,
+  now: Date,
+): boolean {
+  return (
+    pack !== null &&
+    pack.bundleVersion === bundleVersion &&
+    now.getTime() - Date.parse(pack.builtAt) <= DEMO_PACK_MAX_AGE_DAYS * 86_400_000
+  );
+}

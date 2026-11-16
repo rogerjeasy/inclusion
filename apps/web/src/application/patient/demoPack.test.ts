@@ -95,3 +95,15 @@ describe('demo pack', () => {
     expect(out.results).toEqual(built.results);
   });
 });
+
+describe('packAvailable', () => {
+  it('tells a missing or outdated pack from facts that were edited', async () => {
+    const { packAvailable, parseDemoPack: parse } = await import('./demoPack');
+    const p = parse({ v: 1, bundleVersion: 4, builtAt: '2026-11-10T00:00:00Z', samples: {} });
+    const now = new Date('2026-11-15T00:00:00Z');
+    expect(packAvailable(p, 4, now)).toBe(true);
+    expect(packAvailable(p, 5, now)).toBe(false);
+    expect(packAvailable(null, 4, now)).toBe(false);
+    expect(packAvailable(p, 4, new Date('2026-12-15T00:00:00Z'))).toBe(false);
+  });
+});

@@ -268,6 +268,8 @@ export const frPatient = {
     lastRun: 'Dernière vérification le {date}.',
     demoSummary:
       '{trials} essais vérifiés. {prepared} questions ont reçu une réponse préparée à l’avance pour ce patient fictif et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA.',
+    demoPackMissing:
+      'Les réponses préparées pour ce patient fictif ne sont pas encore prêtes pour la nouvelle liste d’essais. Les questions ouvertes sont donc vérifiées sur cet appareil seulement.',
     demoNoPack:
       'Les réponses préparées pour ce patient fictif ne s’appliquent plus (ses données ont été modifiées, ou la liste des essais est nouvelle) : les questions ouvertes sont vérifiées sur cet appareil seulement.',
     notChecked: 'Pas encore examiné en détail',

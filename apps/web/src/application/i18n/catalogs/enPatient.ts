@@ -257,6 +257,8 @@ export const enPatient = {
     lastRun: 'Last checked {date}.',
     demoSummary:
       'Checked {trials} trials. {prepared} questions were answered in advance for this synthetic patient and {onDevice} on this device. Nothing was sent to an AI service.',
+    demoPackMissing:
+      'The answers prepared for this synthetic patient aren’t ready for the newest trial list yet, so open questions are checked on this device only.',
     demoNoPack:
       'The answers prepared for this synthetic patient no longer apply (its facts were edited, or the trial list is new), so open questions are checked on this device only.',
     notChecked: 'Not yet checked closely',

@@ -43,7 +43,7 @@ import {
   type FactSource,
 } from '../../records/facts';
 import { FhirInputError, mapFhir, parseFhirText } from '../../records/fhir';
-import { packVerdicts, parseDemoPack } from './demoPack';
+import { packAvailable, packVerdicts, parseDemoPack } from './demoPack';
 import { timelineCandidates, type Timeline } from '../../records/lines';
 import {
   lensPrompt,
@@ -613,8 +613,10 @@ export function PatientProvider({
         // anything left is checked on the device only. Accounts are not restricted.
         let verdicts = stateRef.current.verdicts;
         let prepared = 0;
+        let packMissing = false;
         if (isDemo && bundleVersion !== null) {
           const pack = parseDemoPack(await services.demoPack(bundleVersion).catch(() => null));
+          packMissing = !packAvailable(pack, bundleVersion, services.now());
           const pv = packVerdicts(
             pack,
             stateRef.current.sampleId,
@@ -655,7 +657,7 @@ export function PatientProvider({
             bundleVersion,
           },
         }));
-        const stats = isDemo ? { ...out.stats, prepared } : out.stats;
+        const stats = isDemo ? { ...out.stats, prepared, packMissing } : out.stats;
         setScreening({ running: false, event: { phase: 'DONE', stats }, stats });
         // Criteria Pressure Map: one randomized category, only with opt-in, never from a demo.
         const s = stateRef.current;

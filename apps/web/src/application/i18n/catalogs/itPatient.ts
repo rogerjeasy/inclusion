@@ -265,6 +265,8 @@ export const itPatient = {
     lastRun: 'Ultima verifica: {date}.',
     demoSummary:
       'Verificati {trials} studi. {prepared} domande hanno avuto una risposta preparata in anticipo per questo paziente fittizio e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA.',
+    demoPackMissing:
+      'Le risposte preparate per questo paziente fittizio non sono ancora pronte per il nuovo elenco di studi, quindi le domande aperte vengono verificate solo su questo dispositivo.',
     demoNoPack:
       'Le risposte preparate per questo paziente fittizio non valgono più (i suoi dati sono stati modificati o l’elenco degli studi è nuovo), quindi le domande aperte vengono verificate solo su questo dispositivo.',
     notChecked: 'Non ancora verificato a fondo',

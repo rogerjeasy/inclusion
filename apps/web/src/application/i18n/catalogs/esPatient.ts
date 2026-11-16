@@ -262,6 +262,8 @@ export const esPatient = {
     lastRun: 'Última revisión: {date}.',
     demoSummary:
       'Se revisaron {trials} ensayos. {prepared} preguntas se respondieron de antemano para este paciente ficticio y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA.',
+    demoPackMissing:
+      'Las respuestas preparadas para este paciente ficticio aún no están listas para la nueva lista de ensayos, así que las preguntas abiertas se revisan solo en este dispositivo.',
     demoNoPack:
       'Las respuestas preparadas para este paciente ficticio ya no se aplican (se editaron sus datos o la lista de ensayos es nueva), así que las preguntas abiertas se revisan solo en este dispositivo.',
     notChecked: 'Aún no revisado a fondo',

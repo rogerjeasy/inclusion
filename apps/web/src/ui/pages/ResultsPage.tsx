@@ -75,7 +75,7 @@ function ScreeningPanel() {
           </p>
         )}
         {e?.phase === 'DONE' && isDemo && (e.stats.prepared ?? 0) === 0 && (
-          <Alert>{t('results.demoNoPack')}</Alert>
+          <Alert>{t(e.stats.packMissing ? 'results.demoPackMissing' : 'results.demoNoPack')}</Alert>
         )}
         {e?.phase === 'DONE' && !isDemo && (
           <p>

@@ -268,6 +268,8 @@ export const dePatient = {
     lastRun: 'Zuletzt geprüft am {date}.',
     demoSummary:
       '{trials} Studien geprüft. {prepared} Fragen wurden für diese erfundene Person vorab beantwortet und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.',
+    demoPackMissing:
+      'Die vorbereiteten Antworten für diese erfundene Person sind für die neue Studienliste noch nicht fertig. Offene Fragen werden daher nur auf diesem Gerät geprüft.',
     demoNoPack:
       'Die vorab vorbereiteten Antworten für diese erfundene Person gelten nicht mehr (ihre Angaben wurden geändert oder die Studienliste ist neu). Offene Fragen werden nur auf diesem Gerät geprüft.',
     notChecked: 'Noch nicht genau geprüft',

@@ -30,6 +30,8 @@ export interface ScreeningStats {
   readonly rulesOnly: boolean;
   /** Demo only: questions answered in advance by the demo pack (no model call at all). */
   readonly prepared?: number;
+  /** Demo only: no pack is published for this trial list yet (as opposed to edited facts). */
+  readonly packMissing?: boolean;
 }
 
 export type ScreeningEvent =
