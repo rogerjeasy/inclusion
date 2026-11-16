@@ -134,7 +134,7 @@ struct TrialView: View {
                     Link(t("common_nctLink", ["id": id]), destination: URL(string: "https://clinicaltrials.gov/study/\(id)")!)
                 }
                 Section(t("trial_summary")) {
-                    Text(p.plainSummary)
+                    GlossaryText(text: p.plainSummary)
                     if let ph = p.phase.first { Muted(key("phaseHelp_\(ph.rawValue)")) }
                 }
                 if let r {

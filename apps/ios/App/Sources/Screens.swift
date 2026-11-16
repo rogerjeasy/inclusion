@@ -183,6 +183,13 @@ struct HomeView: View {
                         }
                     }
                 }
+                if !patient.programs.isEmpty {
+                    HStack {
+                        NavigationLink(t("browse_fromHome")) { BrowseView() }.buttonStyle(.bordered)
+                        NavigationLink(t("compare_nav")) { SavedCompareView() }.buttonStyle(.bordered)
+                        NavigationLink(t("glossary_nav")) { GlossaryView() }.buttonStyle(.bordered)
+                    }
+                }
                 HStack {
                     NavigationLink(t("appNav_records")) { RecordsView() }.buttonStyle(.bordered)
                     NavigationLink(t("appNav_brief")) { BriefView() }.buttonStyle(.bordered)
