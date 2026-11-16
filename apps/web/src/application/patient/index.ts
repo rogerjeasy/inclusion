@@ -2,6 +2,7 @@ export * from './ports';
 export * from './state';
 export * from './brief';
 export * from './doorCheck';
+export * from './compare';
 export * from './screening';
 export * from './demoPack';
 export {
