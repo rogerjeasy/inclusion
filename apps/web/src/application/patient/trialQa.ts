@@ -111,6 +111,13 @@ export function qaPrompt(sources: readonly QaSource[], question: string): string
   ].join('\n');
 }
 
+/** Wording that tells the reader they can or can't join: only the study team decides (I7). */
+const VERDICT: readonly RegExp[] = [
+  /\b(?:you|you're|you are)\b[^.!?]{0,40}\b(?:eligible|ineligible|qualif(?:y|ies|ied)|accepted|a (?:good )?(?:fit|match|candidate))\b/i,
+  /\b(?:you|you're|you are)\b[^.!?]{0,20}\b(?:can|could|should|will|may)\s+(?:not\s+)?(?:join|enrol+|take part|participate|sign up)\b/i,
+  /\b(?:may|might|would) be eligible\b/i,
+];
+
 function unfence(text: string): string {
   const t = text.trim();
   const m = /^```(?:json)?\s*\n?([\s\S]*?)\n?```$/.exec(t);
@@ -132,10 +139,15 @@ export function validateQa(reply: string, sources: readonly QaSource[]): QaResul
   const answer = r.answer.replace(/\s+/g, ' ').trim();
   if (answer.length === 0 || answer.length > QA_MAX_ANSWER) return { kind: 'NOT_FOUND' };
   // The answer must not claim a verdict about the reader (invariant I7).
-  if (/\b(?:you are|you're) (?:eligible|ineligible|qualified)\b/i.test(answer))
-    return { kind: 'NOT_FOUND' };
+  if (VERDICT.some((re) => re.test(answer))) return { kind: 'NOT_FOUND' };
+  if (r.cites.some((c) => typeof c !== 'string')) return { kind: 'NOT_FOUND' };
   const byId = new Map(sources.map((s) => [s.id, s]));
-  const ids = [...new Set(r.cites.filter((c): c is string => typeof c === 'string'))];
-  if (ids.length === 0 || ids.some((id) => !byId.has(id.trim()))) return { kind: 'NOT_FOUND' };
-  return { kind: 'ANSWER', answer, cites: ids.map((id) => byId.get(id.trim()) as QaSource) };
+  const ids = [...new Set((r.cites as string[]).map((c) => c.trim()))];
+  if (ids.length === 0 || ids.some((id) => !byId.has(id))) return { kind: 'NOT_FOUND' };
+  const cites = ids.map((id) => byId.get(id) as QaSource);
+  // Every number in the answer must come from the cited sentences (no invented doses or dates).
+  const cited = cites.map((c) => c.text).join(' ');
+  const numbers = answer.match(/\d+(?:[.,]\d+)?/g) ?? [];
+  if (numbers.some((n) => !cited.includes(n))) return { kind: 'NOT_FOUND' };
+  return { kind: 'ANSWER', answer, cites };
 }

@@ -70,3 +70,23 @@ describe('validateQa', () => {
     expect(ok({ found: true, answer: 'You are eligible.', cites: ['S4'] }).kind).toBe('NOT_FOUND');
   });
 });
+
+describe('validateQa guards', () => {
+  const ok = (o: object) => validateQa(JSON.stringify(o), sources);
+  it('never lets the answer tell the reader whether they can join', () => {
+    for (const answer of [
+      'You can join this trial.',
+      'You qualify for it.',
+      'You may be eligible.',
+      'You are a good fit.',
+      'You should sign up.',
+    ])
+      expect(ok({ found: true, answer, cites: ['S1'] }).kind).toBe('NOT_FOUND');
+  });
+
+  it('rejects numbers that are not in the cited sentences, and non-string citations', () => {
+    expect(ok({ found: true, answer: 'It pays $5000.', cites: ['S1'] }).kind).toBe('NOT_FOUND');
+    expect(ok({ found: true, answer: 'Yes.', cites: ['S6', 7] }).kind).toBe('NOT_FOUND');
+    expect(ok({ found: true, answer: 'It runs at 1 site.', cites: ['S7'] }).kind).toBe('ANSWER');
+  });
+});
