@@ -29,6 +29,8 @@ dependencies {
     implementation(libs.androidx.credentials.play)
     implementation(libs.googleid)
     implementation(libs.tink.android)
+    implementation(libs.health.connect)
+    implementation("androidx.activity:activity:${libs.versions.activityCompose.get()}")
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.play.services)
     testImplementation(libs.kotlin.test)

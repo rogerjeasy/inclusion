@@ -8,7 +8,10 @@ import app.inclusion.application.BindableLedger
 import app.inclusion.application.BriefRelayPort
 import app.inclusion.application.ConfigPort
 import app.inclusion.application.DeviceModelPort
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.health.connect.client.PermissionController
 import app.inclusion.application.JudgePort
+import app.inclusion.application.MedicalRecordsPort
 import app.inclusion.application.ReportsPort
 import app.inclusion.application.TrialsPort
 import app.inclusion.application.VaultPort
@@ -27,13 +30,21 @@ class Infra(
     val relay: BriefRelayPort,
     val reports: ReportsPort,
     val config: ConfigPort,
+    val medical: MedicalRecordsPort,
+    /** Health Connect's permission request, for the screen that asks. */
+    val medicalPermissionContract: ActivityResultContract<Set<String>, Set<String>>,
 )
 
 /**
  * [installAppCheck] runs right after Firebase starts and before any Firestore or AI Logic call
  * (debug provider in debug builds, Play Integrity in release).
  */
-fun createInfra(context: Context, publicAppUrl: String, installAppCheck: () -> Unit): Infra {
+fun createInfra(
+    context: Context,
+    publicAppUrl: String,
+    installAppCheck: () -> Unit,
+    allowSyntheticHealthWrite: Boolean = false,
+): Infra {
     val app = FirebaseApp.initializeApp(context) ?: error("google-services.json is missing")
     installAppCheck()
     val db = FirebaseFirestore.getInstance(app).apply {
@@ -54,5 +65,7 @@ fun createInfra(context: Context, publicAppUrl: String, installAppCheck: () -> U
         relay = FirestoreRelay(db, ledger),
         reports = FirestoreReports(db, ledger),
         config = config,
+        medical = HealthConnectRecords(context, allowSyntheticHealthWrite),
+        medicalPermissionContract = PermissionController.createRequestPermissionResultContract(),
     )
 }
