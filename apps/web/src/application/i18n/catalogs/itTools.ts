@@ -3,6 +3,16 @@
 import type { Translation } from '../translate';
 
 export const itTools = {
+  appleHealth: {
+    title: 'Cartelle cliniche di Apple Salute',
+    body: 'Legga le cartelle cliniche che i suoi ospedali condividono con Apple Salute: diagnosi, esami, farmaci, procedure e note cliniche. Vengono lette su questo dispositivo e mai caricate.',
+    connect: 'Leggi le mie cartelle cliniche',
+    unavailable:
+      'Le cartelle cliniche non sono disponibili su questo dispositivo. Può comunque importare un file o rispondere a domande.',
+    empty:
+      'Inclusion non ha trovato cartelle cliniche leggibili. Controlli che l’accesso sia consentito in Impostazioni > Salute > Accesso ai dati e dispositivi.',
+    demo: 'La demo usa solo pazienti fittizi. Acceda per leggere le sue cartelle cliniche.',
+  },
   healthRecords: {
     title: 'Health Connect',
     body: 'Legga la sua cartella clinica da Health Connect su questo telefono: diagnosi, esami, farmaci e procedure. Viene letta su questo dispositivo e mai caricata.',

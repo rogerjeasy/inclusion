@@ -2,6 +2,16 @@
 import type { Translation } from '../translate';
 
 export const esTools = {
+  appleHealth: {
+    title: 'Registros médicos de Apple Salud',
+    body: 'Lea los registros médicos que sus hospitales comparten con Apple Salud: diagnósticos, análisis, medicamentos, procedimientos y notas clínicas. Se leen en este dispositivo y nunca se suben.',
+    connect: 'Leer mis registros médicos',
+    unavailable:
+      'Los registros médicos no están disponibles en este dispositivo. Puede importar un archivo o responder preguntas.',
+    empty:
+      'Inclusion no encontró registros médicos que pueda leer. Compruebe que el acceso está permitido en Ajustes > Salud > Acceso a datos y dispositivos.',
+    demo: 'La demo solo usa pacientes ficticios. Inicie sesión para leer sus propios registros médicos.',
+  },
   healthRecords: {
     title: 'Health Connect',
     body: 'Lea su historia clínica desde Health Connect en este teléfono: diagnósticos, análisis, medicamentos y procedimientos. Se lee en este dispositivo y nunca se sube.',

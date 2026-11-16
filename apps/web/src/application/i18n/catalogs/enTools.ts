@@ -2,6 +2,16 @@
 // English source catalog (AGENTS.md §5). Grade 6–8 reading level; never "eligible" (invariant I7).
 
 export const enTools = {
+  appleHealth: {
+    title: 'Apple Health records',
+    body: 'Read the health records your hospitals share with Apple Health: diagnoses, lab results, medicines, procedures and clinical notes. They are read on this device and never uploaded.',
+    connect: 'Read my health records',
+    unavailable:
+      'Health records aren’t available on this device. You can still import a file or answer questions.',
+    empty:
+      'Inclusion found no health records it can read. Check that access is allowed in Settings > Health > Data Access & Devices.',
+    demo: 'The demo uses synthetic patients only. Sign in to read your own health records.',
+  },
   healthRecords: {
     title: 'Health Connect',
     body: 'Read your medical records from Health Connect on this phone: diagnoses, lab results, medicines and procedures. They are read on this device and never uploaded.',

@@ -22086,6 +22086,216 @@
         }
       }
     },
+    "appleHealth_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health records"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossiers médicaux d’Apple Santé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registros médicos de Apple Salud"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesundheitsakten in Apple Health"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartelle cliniche di Apple Salute"
+          }
+        }
+      }
+    },
+    "appleHealth_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the health records your hospitals share with Apple Health: diagnoses, lab results, medicines, procedures and clinical notes. They are read on this device and never uploaded."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisez les dossiers médicaux que vos hôpitaux partagent avec Apple Santé : diagnostics, analyses, médicaments, interventions et notes cliniques. Ils sont lus sur cet appareil et jamais envoyés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lea los registros médicos que sus hospitales comparten con Apple Salud: diagnósticos, análisis, medicamentos, procedimientos y notas clínicas. Se leen en este dispositivo y nunca se suben."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesen Sie die Gesundheitsakten, die Ihre Kliniken mit Apple Health teilen: Diagnosen, Laborwerte, Medikamente, Eingriffe und klinische Notizen. Sie werden auf diesem Gerät gelesen und nie hochgeladen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legga le cartelle cliniche che i suoi ospedali condividono con Apple Salute: diagnosi, esami, farmaci, procedure e note cliniche. Vengono lette su questo dispositivo e mai caricate."
+          }
+        }
+      }
+    },
+    "appleHealth_connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read my health records"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire mes dossiers médicaux"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer mis registros médicos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Gesundheitsakten lesen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi le mie cartelle cliniche"
+          }
+        }
+      }
+    },
+    "appleHealth_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health records aren’t available on this device. You can still import a file or answer questions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les dossiers médicaux ne sont pas disponibles sur cet appareil. Vous pouvez toujours importer un fichier ou répondre à des questions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los registros médicos no están disponibles en este dispositivo. Puede importar un archivo o responder preguntas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesundheitsakten sind auf diesem Gerät nicht verfügbar. Sie können trotzdem eine Datei importieren oder Fragen beantworten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cartelle cliniche non sono disponibili su questo dispositivo. Può comunque importare un file o rispondere a domande."
+          }
+        }
+      }
+    },
+    "appleHealth_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion found no health records it can read. Check that access is allowed in Settings > Health > Data Access & Devices."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion n’a trouvé aucun dossier médical lisible. Vérifiez que l’accès est autorisé dans Réglages > Santé > Accès aux données et appareils."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion no encontró registros médicos que pueda leer. Compruebe que el acceso está permitido en Ajustes > Salud > Acceso a datos y dispositivos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion hat keine lesbaren Gesundheitsakten gefunden. Prüfen Sie, ob der Zugriff unter Einstellungen > Health > Datenzugriff & Geräte erlaubt ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion non ha trovato cartelle cliniche leggibili. Controlli che l’accesso sia consentito in Impostazioni > Salute > Accesso ai dati e dispositivi."
+          }
+        }
+      }
+    },
+    "appleHealth_demo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The demo uses synthetic patients only. Sign in to read your own health records."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La démo utilise uniquement des patients fictifs. Connectez-vous pour lire vos propres dossiers médicaux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo solo usa pacientes ficticios. Inicie sesión para leer sus propios registros médicos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Demo verwendet nur erfundene Personen. Melden Sie sich an, um Ihre eigenen Gesundheitsakten zu lesen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo usa solo pazienti fittizi. Acceda per leggere le sue cartelle cliniche."
+          }
+        }
+      }
+    },
     "healthRecords_title": {
       "extractionState": "manual",
       "localizations": {

@@ -2,6 +2,16 @@
 import type { Translation } from '../translate';
 
 export const frTools = {
+  appleHealth: {
+    title: 'Dossiers médicaux d’Apple Santé',
+    body: 'Lisez les dossiers médicaux que vos hôpitaux partagent avec Apple Santé : diagnostics, analyses, médicaments, interventions et notes cliniques. Ils sont lus sur cet appareil et jamais envoyés.',
+    connect: 'Lire mes dossiers médicaux',
+    unavailable:
+      'Les dossiers médicaux ne sont pas disponibles sur cet appareil. Vous pouvez toujours importer un fichier ou répondre à des questions.',
+    empty:
+      'Inclusion n’a trouvé aucun dossier médical lisible. Vérifiez que l’accès est autorisé dans Réglages > Santé > Accès aux données et appareils.',
+    demo: 'La démo utilise uniquement des patients fictifs. Connectez-vous pour lire vos propres dossiers médicaux.',
+  },
   healthRecords: {
     title: 'Health Connect',
     body: 'Lisez votre dossier médical depuis Health Connect sur ce téléphone : diagnostics, résultats d’analyses, médicaments et interventions. Il est lu sur cet appareil et jamais envoyé.',

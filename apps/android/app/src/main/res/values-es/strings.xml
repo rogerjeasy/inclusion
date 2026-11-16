@@ -632,6 +632,12 @@
     <string name="privacy_autoWipe">Borrar automáticamente si no uso Inclusion durante</string>
     <string name="privacy_autoWipeNever">Nunca</string>
     <string name="privacy_autoWipeDays">{days} días</string>
+    <string name="appleHealth_title">Registros médicos de Apple Salud</string>
+    <string name="appleHealth_body">Lea los registros médicos que sus hospitales comparten con Apple Salud: diagnósticos, análisis, medicamentos, procedimientos y notas clínicas. Se leen en este dispositivo y nunca se suben.</string>
+    <string name="appleHealth_connect">Leer mis registros médicos</string>
+    <string name="appleHealth_unavailable">Los registros médicos no están disponibles en este dispositivo. Puede importar un archivo o responder preguntas.</string>
+    <string name="appleHealth_empty">Inclusion no encontró registros médicos que pueda leer. Compruebe que el acceso está permitido en Ajustes &gt; Salud &gt; Acceso a datos y dispositivos.</string>
+    <string name="appleHealth_demo">La demo solo usa pacientes ficticios. Inicie sesión para leer sus propios registros médicos.</string>
     <string name="healthRecords_title">Health Connect</string>
     <string name="healthRecords_body">Lea su historia clínica desde Health Connect en este teléfono: diagnósticos, análisis, medicamentos y procedimientos. Se lee en este dispositivo y nunca se sube.</string>
     <string name="healthRecords_connect">Leer mi historia clínica</string>

@@ -3,6 +3,16 @@
 import type { Translation } from '../translate';
 
 export const deTools = {
+  appleHealth: {
+    title: 'Gesundheitsakten in Apple Health',
+    body: 'Lesen Sie die Gesundheitsakten, die Ihre Kliniken mit Apple Health teilen: Diagnosen, Laborwerte, Medikamente, Eingriffe und klinische Notizen. Sie werden auf diesem Gerät gelesen und nie hochgeladen.',
+    connect: 'Meine Gesundheitsakten lesen',
+    unavailable:
+      'Gesundheitsakten sind auf diesem Gerät nicht verfügbar. Sie können trotzdem eine Datei importieren oder Fragen beantworten.',
+    empty:
+      'Inclusion hat keine lesbaren Gesundheitsakten gefunden. Prüfen Sie, ob der Zugriff unter Einstellungen > Health > Datenzugriff & Geräte erlaubt ist.',
+    demo: 'Die Demo verwendet nur erfundene Personen. Melden Sie sich an, um Ihre eigenen Gesundheitsakten zu lesen.',
+  },
   healthRecords: {
     title: 'Health Connect',
     body: 'Lesen Sie Ihre Krankenakte aus Health Connect auf diesem Telefon: Diagnosen, Laborwerte, Medikamente und Eingriffe. Sie wird auf diesem Gerät gelesen und nie hochgeladen.',

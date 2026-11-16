@@ -632,6 +632,12 @@
     <string name="privacy_autoWipe">Cancella automaticamente se non uso Inclusion per</string>
     <string name="privacy_autoWipeNever">Mai</string>
     <string name="privacy_autoWipeDays">{days} giorni</string>
+    <string name="appleHealth_title">Cartelle cliniche di Apple Salute</string>
+    <string name="appleHealth_body">Legga le cartelle cliniche che i suoi ospedali condividono con Apple Salute: diagnosi, esami, farmaci, procedure e note cliniche. Vengono lette su questo dispositivo e mai caricate.</string>
+    <string name="appleHealth_connect">Leggi le mie cartelle cliniche</string>
+    <string name="appleHealth_unavailable">Le cartelle cliniche non sono disponibili su questo dispositivo. Può comunque importare un file o rispondere a domande.</string>
+    <string name="appleHealth_empty">Inclusion non ha trovato cartelle cliniche leggibili. Controlli che l’accesso sia consentito in Impostazioni &gt; Salute &gt; Accesso ai dati e dispositivi.</string>
+    <string name="appleHealth_demo">La demo usa solo pazienti fittizi. Acceda per leggere le sue cartelle cliniche.</string>
     <string name="healthRecords_title">Health Connect</string>
     <string name="healthRecords_body">Legga la sua cartella clinica da Health Connect su questo telefono: diagnosi, esami, farmaci e procedure. Viene letta su questo dispositivo e mai caricata.</string>
     <string name="healthRecords_connect">Leggi la mia cartella</string>

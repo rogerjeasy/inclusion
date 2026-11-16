@@ -632,6 +632,12 @@
     <string name="privacy_autoWipe">Erase automatically if I don’t use Inclusion for</string>
     <string name="privacy_autoWipeNever">Never</string>
     <string name="privacy_autoWipeDays">{days} days</string>
+    <string name="appleHealth_title">Apple Health records</string>
+    <string name="appleHealth_body">Read the health records your hospitals share with Apple Health: diagnoses, lab results, medicines, procedures and clinical notes. They are read on this device and never uploaded.</string>
+    <string name="appleHealth_connect">Read my health records</string>
+    <string name="appleHealth_unavailable">Health records aren’t available on this device. You can still import a file or answer questions.</string>
+    <string name="appleHealth_empty">Inclusion found no health records it can read. Check that access is allowed in Settings &gt; Health &gt; Data Access &amp; Devices.</string>
+    <string name="appleHealth_demo">The demo uses synthetic patients only. Sign in to read your own health records.</string>
     <string name="healthRecords_title">Health Connect</string>
     <string name="healthRecords_body">Read your medical records from Health Connect on this phone: diagnoses, lab results, medicines and procedures. They are read on this device and never uploaded.</string>
     <string name="healthRecords_connect">Read my records</string>

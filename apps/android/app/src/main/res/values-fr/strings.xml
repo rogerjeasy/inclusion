@@ -632,6 +632,12 @@
     <string name="privacy_autoWipe">Tout effacer automatiquement si je n’utilise pas Inclusion pendant</string>
     <string name="privacy_autoWipeNever">Jamais</string>
     <string name="privacy_autoWipeDays">{days} jours</string>
+    <string name="appleHealth_title">Dossiers médicaux d’Apple Santé</string>
+    <string name="appleHealth_body">Lisez les dossiers médicaux que vos hôpitaux partagent avec Apple Santé : diagnostics, analyses, médicaments, interventions et notes cliniques. Ils sont lus sur cet appareil et jamais envoyés.</string>
+    <string name="appleHealth_connect">Lire mes dossiers médicaux</string>
+    <string name="appleHealth_unavailable">Les dossiers médicaux ne sont pas disponibles sur cet appareil. Vous pouvez toujours importer un fichier ou répondre à des questions.</string>
+    <string name="appleHealth_empty">Inclusion n’a trouvé aucun dossier médical lisible. Vérifiez que l’accès est autorisé dans Réglages &gt; Santé &gt; Accès aux données et appareils.</string>
+    <string name="appleHealth_demo">La démo utilise uniquement des patients fictifs. Connectez-vous pour lire vos propres dossiers médicaux.</string>
     <string name="healthRecords_title">Health Connect</string>
     <string name="healthRecords_body">Lisez votre dossier médical depuis Health Connect sur ce téléphone : diagnostics, résultats d’analyses, médicaments et interventions. Il est lu sur cet appareil et jamais envoyé.</string>
     <string name="healthRecords_connect">Lire mon dossier</string>
