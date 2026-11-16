@@ -77,6 +77,8 @@ class PatientServices(
     val config: ConfigPort,
     val data: RecordsData,
     val clock: Clock,
+    /** The phone's medical records (Health Connect), when the platform has them. */
+    val medical: MedicalRecordsPort? = null,
 )
 
 /** The ledger lives in the vault of whoever is signed in. */
@@ -249,6 +251,9 @@ class PatientController(private val services: PatientServices, private val scope
         }
     }
 
+    /** A synthetic sample patient's FHIR bundle (debug Health Connect loader). */
+    fun sampleBundle(id: String): kotlinx.serialization.json.JsonObject? = services.data.sample(id)?.bundle
+
     suspend fun loadSample(id: String): ImportSummary {
         val s = services.data.sample(id) ?: return ImportSummary(0, 0, 0)
         val at = services.clock.nowIso()
@@ -274,6 +279,25 @@ class PatientController(private val services: PatientServices, private val scope
 
     suspend fun importFhir(text: String, label: String, kind: SourceKind = SourceKind.FILE): Either<ImportSummary, ImportError> {
         if (_view.value.isDemo) return Either.Err(ImportError.DEMO_ONLY)
+        return importText(text, label, kind)
+    }
+
+    /**
+     * Reads the phone's medical records (REC-02). A demo reads only Inclusion's synthetic source,
+     * so no real record ever enters a demo (AGENTS.md §2.4).
+     */
+    suspend fun importMedicalRecords(label: String): Either<ImportSummary, ImportError> {
+        val port = services.medical ?: return Either.Err(ImportError.NOTHING_FOUND)
+        val text = try {
+            port.read(syntheticOnly = _view.value.isDemo)
+        } catch (_: Exception) {
+            return Either.Err(ImportError.NOTHING_FOUND)
+        }
+        if (text == "[]") return Either.Err(ImportError.NOTHING_FOUND)
+        return importText(text, label, SourceKind.PORTAL)
+    }
+
+    private suspend fun importText(text: String, label: String, kind: SourceKind): Either<ImportSummary, ImportError> {
         val gen = generation
         return try {
             val imp = mapFhir(parseFhirText(text), services.clock.today(), services.data.drugs)

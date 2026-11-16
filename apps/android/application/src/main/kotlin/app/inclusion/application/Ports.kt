@@ -185,3 +185,27 @@ interface Clock {
     fun nowIso(): String
     fun today(): String
 }
+
+// ---------- Medical records on the phone (REC-02: Health Connect) ----------
+
+enum class MedicalRecordsStatus { AVAILABLE, NEEDS_UPDATE, UNAVAILABLE, NO_MEDICAL_RECORDS }
+
+/**
+ * Read-only access to the phone's medical records (FHIR R4). Records are read on the device and go
+ * through the same mapper as any import; nothing is uploaded.
+ */
+interface MedicalRecordsPort {
+    fun status(): MedicalRecordsStatus
+    /** The read permissions Inclusion asks for. */
+    val readPermissions: Set<String>
+    suspend fun grantedPermissions(): Set<String>
+    /**
+     * The resources as a JSON array. [syntheticOnly] reads only Inclusion's own synthetic data
+     * source (the demo may never read real records).
+     */
+    suspend fun read(syntheticOnly: Boolean): String
+    /** Debug builds only: the permission needed to add synthetic records, else null. */
+    val syntheticWritePermission: String?
+    /** Debug builds only: writes a synthetic patient's supported resources; returns how many. */
+    suspend fun loadSynthetic(resources: List<String>): Int
+}

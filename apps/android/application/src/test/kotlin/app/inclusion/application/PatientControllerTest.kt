@@ -113,7 +113,7 @@ class PatientControllerTest {
         override fun today() = "2026-11-15"
     }
 
-    private fun controller(scope: TestScope, programs: List<CriteriaProgram> = Files.programs): PatientController {
+    private fun controller(scope: TestScope, programs: List<CriteriaProgram> = Files.programs, medical: MedicalRecordsPort? = null): PatientController {
         val services = PatientServices(
             openVault = { uid -> vaults.getOrPut(uid) { MemoryVault() } },
             ledger = MemoryLedger(),
@@ -138,11 +138,48 @@ class PatientControllerTest {
             },
             data = Files.data,
             clock = clock,
+            medical = medical,
         )
         return PatientController(services, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.test.StandardTestDispatcher(scope.testScheduler) + kotlinx.coroutines.SupervisorJob()))
     }
 
     private val demo = SessionUser("demo-1", anonymous = true)
+
+    /** Health Connect stand-in: records which sources were read. */
+    private class FakeMedical(private val resources: String) : MedicalRecordsPort {
+        val reads = ArrayList<Boolean>()
+        override fun status() = MedicalRecordsStatus.AVAILABLE
+        override val readPermissions = setOf("read")
+        override suspend fun grantedPermissions() = readPermissions
+        override suspend fun read(syntheticOnly: Boolean): String { reads += syntheticOnly; return resources }
+        override val syntheticWritePermission: String? = null
+        override suspend fun loadSynthetic(resources: List<String>) = 0
+    }
+
+    private val rosaResources: String by lazy {
+        Files.data.sample("rosa")!!.bundle["entry"]!!.jsonArray.map { it.jsonObject["resource"]!! }.let { JsonArray(it).toString() }
+    }
+
+    @Test
+    fun `Health Connect records become facts to confirm, and a demo reads only the synthetic source`() = runTest(StandardTestDispatcher()) {
+        val account = FakeMedical(rosaResources)
+        val c = controller(this, medical = account)
+        c.start(); c.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        val r = c.importMedicalRecords("Health Connect")
+        assertTrue(r is Either.Ok && r.value.facts > 10, "records were mapped to facts")
+        assertEquals(listOf(false), account.reads, "an account reads every source")
+        assertTrue(c.view.value.state.facts.values.all { it.status == FactStatus.EXTRACTED || it.method.name == "PATIENT" })
+
+        val inDemo = FakeMedical(rosaResources)
+        val d = controller(this, medical = inDemo)
+        d.start(); d.bindSession(demo); advanceUntilIdle()
+        d.importMedicalRecords("Health Connect")
+        assertEquals(listOf(true), inDemo.reads, "a demo reads only Inclusion's synthetic source")
+
+        val empty = controller(this, medical = FakeMedical("[]"))
+        empty.start(); empty.bindSession(SessionUser("u2", anonymous = false)); advanceUntilIdle()
+        assertTrue(empty.importMedicalRecords("Health Connect") is Either.Err)
+    }
     private var pack: kotlinx.serialization.json.JsonElement? = null
 
     @Test
