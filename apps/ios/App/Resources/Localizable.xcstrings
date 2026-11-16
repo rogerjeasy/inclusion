@@ -23066,6 +23066,3331 @@
         }
       }
     },
+    "glossary_nav": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glossary"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glossaire"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glosario"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glossar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glossario"
+          }
+        }
+      }
+    },
+    "glossary_eyebrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plain words"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des mots simples"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palabras sencillas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfache Worte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole semplici"
+          }
+        }
+      }
+    },
+    "glossary_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glossary"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glossaire"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glosario"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glossar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glossario"
+          }
+        }
+      }
+    },
+    "glossary_lede": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short explanations of words that trial listings use. Tap an underlined word anywhere in the app to see its meaning."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De courtes explications des mots utilisés dans les annonces d’essais. Touchez un mot souligné, n’importe où dans l’application, pour voir sa signification."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explicaciones breves de las palabras que usan los anuncios de ensayos. Toque una palabra subrayada en cualquier parte de la aplicación para ver su significado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurze Erklärungen zu Wörtern, die in Studienanzeigen vorkommen. Tippen Sie irgendwo in der App auf ein unterstrichenes Wort, um seine Bedeutung zu sehen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brevi spiegazioni delle parole usate negli annunci degli studi. Tocchi una parola sottolineata in qualsiasi punto dell’app per vederne il significato."
+          }
+        }
+      }
+    },
+    "glossary_search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a word"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher un mot"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar una palabra"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wort suchen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca una parola"
+          }
+        }
+      }
+    },
+    "glossary_searchHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example: ECOG, washout, HER2"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par exemple : ECOG, wash-out, HER2"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo: ECOG, lavado, HER2"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Beispiel: ECOG, Auswaschphase, HER2"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per esempio: ECOG, washout, HER2"
+          }
+        }
+      }
+    },
+    "glossary_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No word matches “{query}”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun mot ne correspond à « {query} »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna palabra coincide con «{query}»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Wort passt zu „{query}“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna parola corrisponde a «{query}»."
+          }
+        }
+      }
+    },
+    "glossary_count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Words found: {count}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mots trouvés : {count}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palabras encontradas: {count}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefundene Wörter: {count}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole trovate: {count}"
+          }
+        }
+      }
+    },
+    "glossary_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What “{term}” means"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que signifie « {term} »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué significa «{term}»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was „{term}“ bedeutet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa significa «{term}»"
+          }
+        }
+      }
+    },
+    "glossary_more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See all words"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir tous les mots"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver todas las palabras"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Begriffe ansehen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi tutti i termini"
+          }
+        }
+      }
+    },
+    "glossary_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These explanations are general. Your care team can tell you what they mean for you."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces explications sont générales. Votre équipe soignante peut vous dire ce qu’elles signifient pour vous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas explicaciones son generales. Su equipo de atención puede decirle qué significan en su caso."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Erklärungen sind allgemein gehalten. Ihr Behandlungsteam kann Ihnen sagen, was sie für Sie bedeuten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queste spiegazioni sono generali. Il Suo team di cura può dirLe cosa significano nel Suo caso."
+          }
+        }
+      }
+    },
+    "glossary_terms_ecog_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ECOG performance status"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indice de performance ECOG"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado funcional ECOG"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ECOG-Leistungsstatus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performance status ECOG"
+          }
+        }
+      }
+    },
+    "glossary_terms_ecog_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A score from 0 to 5 for how much your illness affects daily life. 0 means fully active; higher numbers mean you need more rest or help. Many trials ask for 0 or 1."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un score de 0 à 5 qui indique à quel point la maladie limite votre vie de tous les jours. 0 signifie une activité normale ; plus le chiffre est élevé, plus il faut de repos ou d’aide. Beaucoup d’essais demandent 0 ou 1."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una puntuación de 0 a 5 que indica cuánto afecta la enfermedad a su vida diaria. 0 significa plena actividad; los números más altos indican que se necesita más descanso o ayuda. Muchos ensayos piden 0 o 1."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Wert von 0 bis 5, der zeigt, wie stark die Erkrankung Ihren Alltag beeinflusst. 0 bedeutet volle Aktivität; höhere Zahlen bedeuten, dass mehr Ruhe oder Hilfe nötig ist. Viele Studien verlangen 0 oder 1."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un punteggio da 0 a 5 che indica quanto la malattia incide sulla vita di tutti i giorni. 0 significa piena attività; i numeri più alti indicano che servono più riposo o aiuto. Molti studi richiedono 0 o 1."
+          }
+        }
+      }
+    },
+    "glossary_terms_karnofsky_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karnofsky score (KPS)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indice de Karnofsky (KPS)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Índice de Karnofsky (KPS)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karnofsky-Index (KPS)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indice di Karnofsky (KPS)"
+          }
+        }
+      }
+    },
+    "glossary_terms_karnofsky_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another way to score how well you manage daily activities, from 100 (no symptoms) down. Many trials ask for 70 or more."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre façon de noter votre autonomie dans les activités quotidiennes, de 100 (aucun symptôme) vers le bas. Beaucoup d’essais demandent 70 ou plus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra forma de puntuar qué tan bien se desenvuelve en las actividades diarias, desde 100 (sin síntomas) hacia abajo. Muchos ensayos piden 70 o más."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine weitere Möglichkeit, zu bewerten, wie gut Sie Ihre alltäglichen Aktivitäten bewältigen, von 100 (keine Beschwerden) abwärts. Viele Studien verlangen 70 oder mehr."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un altro modo di valutare quanto Lei se la cava nelle attività quotidiane, da 100 (nessun sintomo) verso il basso. Molti studi richiedono 70 o più."
+          }
+        }
+      }
+    },
+    "glossary_terms_recist_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECIST"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECIST"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECIST"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECIST"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECIST"
+          }
+        }
+      }
+    },
+    "glossary_terms_recist_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared rules doctors use to measure tumors on scans and decide if they shrank, grew or stayed the same."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des règles communes que les médecins utilisent pour mesurer les tumeurs sur les images et décider si elles ont diminué, grossi ou sont restées stables."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reglas comunes que usan los médicos para medir los tumores en las imágenes y decidir si han disminuido, crecido o se han mantenido igual."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeinsame Regeln, mit denen Ärztinnen und Ärzte Tumoren auf Bildern ausmessen und beurteilen, ob sie kleiner oder größer geworden oder gleich geblieben sind."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regole condivise che i medici usano per misurare i tumori nelle immagini e stabilire se sono diminuiti, cresciuti o rimasti uguali."
+          }
+        }
+      }
+    },
+    "glossary_terms_measurable_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurable disease"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maladie mesurable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enfermedad medible"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messbare Erkrankung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malattia misurabile"
+          }
+        }
+      }
+    },
+    "glossary_terms_measurable_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancer that can be measured on a scan, usually a tumor at least 1 cm across. Trials use it to see if a treatment works."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cancer que l’on peut mesurer sur une image, en général une tumeur d’au moins 1 cm. Les essais s’en servent pour voir si un traitement agit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cáncer que se puede medir en una imagen, normalmente un tumor de al menos 1 cm. Los ensayos lo usan para ver si un tratamiento funciona."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Krebs, der sich auf einem Bild ausmessen lässt, meist ein Tumor von mindestens 1 cm. Studien nutzen dies, um zu sehen, ob eine Behandlung wirkt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tumore che si può misurare in un’immagine, di solito una massa di almeno 1 cm. Gli studi la usano per vedere se una terapia funziona."
+          }
+        }
+      }
+    },
+    "glossary_terms_ihc_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IHC (immunohistochemistry)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IHC (immunohistochimie)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IHC (inmunohistoquímica)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IHC (Immunhistochemie)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IHC (immunoistochimica)"
+          }
+        }
+      }
+    },
+    "glossary_terms_ihc_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lab test that stains a tissue sample to see which proteins the cancer cells make. HER2 results are often written as IHC 0, 1+, 2+ or 3+."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un examen de laboratoire qui colore un échantillon de tissu pour voir quelles protéines fabriquent les cellules cancéreuses. Les résultats HER2 s’écrivent souvent IHC 0, 1+, 2+ ou 3+."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una prueba de laboratorio que tiñe una muestra de tejido para ver qué proteínas producen las células cancerosas. Los resultados de HER2 suelen escribirse como IHC 0, 1+, 2+ o 3+."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Labortest, bei dem eine Gewebeprobe angefärbt wird, um zu sehen, welche Eiweiße die Krebszellen bilden. HER2-Ergebnisse werden oft als IHC 0, 1+, 2+ oder 3+ angegeben."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un esame di laboratorio che colora un campione di tessuto per vedere quali proteine producono le cellule tumorali. I risultati di HER2 sono spesso scritti come IHC 0, 1+, 2+ o 3+."
+          }
+        }
+      }
+    },
+    "glossary_terms_ish_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISH or FISH"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISH ou FISH (hybridation in situ)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISH o FISH (hibridación in situ)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISH oder FISH (In-situ-Hybridisierung)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISH o FISH (ibridazione in situ)"
+          }
+        }
+      }
+    },
+    "glossary_terms_ish_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lab test that counts copies of a gene, such as HER2, in cancer cells. It is often done when IHC gives an unclear result (2+)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un examen de laboratoire qui compte les copies d’un gène, comme HER2, dans les cellules cancéreuses. On le fait souvent quand l’IHC donne un résultat peu clair (2+)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una prueba de laboratorio que cuenta las copias de un gen, como HER2, en las células cancerosas. A menudo se hace cuando la IHC da un resultado poco claro (2+)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Labortest, der die Kopien eines Gens, etwa HER2, in Krebszellen zählt. Er wird oft gemacht, wenn die IHC ein unklares Ergebnis liefert (2+)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un esame di laboratorio che conta le copie di un gene, come HER2, nelle cellule tumorali. Si fa spesso quando l’IHC dà un risultato poco chiaro (2+)."
+          }
+        }
+      }
+    },
+    "glossary_terms_her2_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2"
+          }
+        }
+      }
+    },
+    "glossary_terms_her2_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A protein on some cancer cells that can help them grow. Cancers are often called HER2-positive or HER2-negative, and some medicines target it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une protéine présente sur certaines cellules cancéreuses, qui peut les aider à se multiplier. On parle souvent de cancer HER2-positif ou HER2-négatif, et certains médicaments la ciblent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una proteína que hay en algunas células cancerosas y que puede ayudarlas a crecer. A los cánceres se les suele llamar HER2 positivos o HER2 negativos, y algunos medicamentos actúan sobre ella."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Eiweiß auf manchen Krebszellen, das ihr Wachstum fördern kann. Krebserkrankungen werden oft als HER2-positiv oder HER2-negativ bezeichnet, und manche Medikamente zielen darauf ab."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una proteina presente su alcune cellule tumorali che può aiutarle a crescere. I tumori sono spesso definiti HER2-positivi o HER2-negativi, e alcuni farmaci la prendono di mira."
+          }
+        }
+      }
+    },
+    "glossary_terms_her2Low_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2-low"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2-low (HER2 faible)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2-low (HER2 bajo)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2-low (niedriges HER2)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HER2-low (HER2 basso)"
+          }
+        }
+      }
+    },
+    "glossary_terms_her2Low_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancer with a small amount of HER2: IHC 1+, or IHC 2+ with a negative ISH test. It was often reported as HER2-negative before, but some newer medicines work for it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cancer avec une petite quantité de HER2 : IHC 1+, ou IHC 2+ avec un test ISH négatif. Il était souvent rapporté comme HER2-négatif autrefois, mais certains médicaments plus récents agissent sur lui."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cáncer con una pequeña cantidad de HER2: IHC 1+, o IHC 2+ con una prueba ISH negativa. Antes se solía informar como HER2 negativo, pero algunos medicamentos más nuevos funcionan en estos casos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Krebs mit wenig HER2: IHC 1+ oder IHC 2+ mit negativem ISH-Test. Früher wurde er oft als HER2-negativ eingestuft, doch manche neueren Medikamente wirken bei ihm."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tumore con una piccola quantità di HER2: IHC 1+, oppure IHC 2+ con un test ISH negativo. In passato veniva spesso riportato come HER2-negativo, ma alcuni farmaci più recenti funzionano in questi casi."
+          }
+        }
+      }
+    },
+    "glossary_terms_hormoneReceptor_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hormone receptor (ER, PR)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récepteurs hormonaux (RE, RP)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receptores hormonales (RE, RP)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hormonrezeptor (ER, PR)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recettori ormonali (ER, PR)"
+          }
+        }
+      }
+    },
+    "glossary_terms_hormoneReceptor_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteins that let estrogen (ER) or progesterone (PR) feed some breast cancers. “HR-positive” means the cancer has them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des protéines qui permettent aux œstrogènes (RE) ou à la progestérone (RP) de nourrir certains cancers du sein. « RH-positif » signifie que le cancer en possède."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteínas que permiten que los estrógenos (RE) o la progesterona (RP) alimenten algunos cánceres de mama. «RH positivo» significa que el cáncer los tiene."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eiweiße, über die Östrogen (ER) oder Progesteron (PR) manche Brustkrebsarten nähren können. „HR-positiv“ bedeutet, dass der Krebs sie besitzt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteine che permettono a estrogeni (ER) o progesterone (PR) di nutrire alcuni tumori del seno. «HR-positivo» significa che il tumore li ha."
+          }
+        }
+      }
+    },
+    "glossary_terms_tripleNegative_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triple-negative"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triple négatif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triple negativo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triple-negativ"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triplo negativo"
+          }
+        }
+      }
+    },
+    "glossary_terms_tripleNegative_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breast cancer that has no estrogen receptors, no progesterone receptors and little or no HER2."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cancer du sein sans récepteurs aux œstrogènes, sans récepteurs à la progestérone et avec peu ou pas de HER2."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cáncer de mama sin receptores de estrógeno, sin receptores de progesterona y con poco HER2 o nada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Brustkrebs ohne Östrogenrezeptoren, ohne Progesteronrezeptoren und mit wenig oder gar keinem HER2."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tumore del seno senza recettori per gli estrogeni, senza recettori per il progesterone e con poco o nessun HER2."
+          }
+        }
+      }
+    },
+    "glossary_terms_pdl1_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PD-L1"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PD-L1"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PD-L1"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PD-L1"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PD-L1"
+          }
+        }
+      }
+    },
+    "glossary_terms_pdl1_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A protein that can help cancer hide from the immune system. A PD-L1 test score can help show if immunotherapy may help."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une protéine qui peut aider le cancer à se cacher du système immunitaire. Le score d’un test PD-L1 peut aider à savoir si l’immunothérapie risque d’être utile."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una proteína que puede ayudar al cáncer a esconderse del sistema inmunitario. La puntuación de una prueba de PD-L1 puede ayudar a saber si la inmunoterapia podría servir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Eiweiß, das dem Krebs helfen kann, sich vor dem Immunsystem zu verstecken. Der Wert eines PD-L1-Tests kann zeigen, ob eine Immuntherapie helfen könnte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una proteina che può aiutare il tumore a nascondersi dal sistema immunitario. Il punteggio di un test PD-L1 può aiutare a capire se l’immunoterapia potrebbe essere utile."
+          }
+        }
+      }
+    },
+    "glossary_terms_checkpoint_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immunotherapy (checkpoint inhibitor)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immunothérapie (inhibiteur de point de contrôle)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inmunoterapia (inhibidor de puntos de control)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immuntherapie (Checkpoint-Inhibitor)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immunoterapia (inibitore dei checkpoint)"
+          }
+        }
+      }
+    },
+    "glossary_terms_checkpoint_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medicines that help your immune system find and attack cancer, such as PD-1 or PD-L1 blockers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des médicaments qui aident votre système immunitaire à repérer et à attaquer le cancer, comme les anti-PD-1 ou anti-PD-L1."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medicamentos que ayudan a su sistema inmunitario a encontrar y atacar el cáncer, como los bloqueadores de PD-1 o PD-L1."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medikamente, die Ihrem Immunsystem helfen, Krebs zu erkennen und anzugreifen, zum Beispiel PD-1- oder PD-L1-Hemmer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farmaci che aiutano il Suo sistema immunitario a riconoscere e attaccare il tumore, come i bloccanti di PD-1 o PD-L1."
+          }
+        }
+      }
+    },
+    "glossary_terms_egfr_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EGFR"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EGFR"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EGFR"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EGFR"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EGFR"
+          }
+        }
+      }
+    },
+    "glossary_terms_egfr_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A gene that can change (mutate) in some lung cancers. Some pills target cancers with an EGFR mutation."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gène qui peut changer (muter) dans certains cancers du poumon. Certains comprimés ciblent les cancers porteurs d’une mutation d’EGFR."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gen que puede cambiar (mutar) en algunos cánceres de pulmón. Algunas pastillas actúan sobre los cánceres con una mutación de EGFR."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Gen, das sich bei manchen Lungenkrebsarten verändern (mutieren) kann. Manche Tabletten richten sich gegen Krebs mit einer EGFR-Mutation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gene che può cambiare (mutare) in alcuni tumori del polmone. Alcune compresse agiscono sui tumori con una mutazione di EGFR."
+          }
+        }
+      }
+    },
+    "glossary_terms_alk_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALK"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALK"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALK"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALK"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALK"
+          }
+        }
+      }
+    },
+    "glossary_terms_alk_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A gene that can join with another gene in some lung cancers. Some pills target ALK-positive cancers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gène qui peut se fusionner avec un autre gène dans certains cancers du poumon. Certains comprimés ciblent les cancers ALK-positifs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gen que en algunos cánceres de pulmón puede unirse a otro gen. Algunas pastillas actúan sobre los cánceres ALK positivos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Gen, das sich bei manchen Lungenkrebsarten mit einem anderen Gen verbinden kann. Manche Tabletten richten sich gegen ALK-positiven Krebs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gene che in alcuni tumori del polmone può unirsi a un altro gene. Alcune compresse agiscono sui tumori ALK-positivi."
+          }
+        }
+      }
+    },
+    "glossary_terms_kras_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KRAS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KRAS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KRAS"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KRAS"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KRAS"
+          }
+        }
+      }
+    },
+    "glossary_terms_kras_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A gene that often changes in lung, colon and other cancers. Some newer medicines target one change, called G12C."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gène qui change souvent dans les cancers du poumon, du côlon et d’autres. Certains médicaments plus récents ciblent une altération précise, appelée G12C."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gen que cambia a menudo en los cánceres de pulmón, de colon y otros. Algunos medicamentos más nuevos actúan sobre un cambio concreto, llamado G12C."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Gen, das sich bei Lungen-, Darm- und anderen Krebsarten oft verändert. Manche neueren Medikamente zielen auf eine bestimmte Veränderung ab, die G12C heißt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gene che spesso cambia nei tumori del polmone, del colon e di altri organi. Alcuni farmaci più recenti agiscono su una modifica precisa, chiamata G12C."
+          }
+        }
+      }
+    },
+    "glossary_terms_brca_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRCA1 and BRCA2"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRCA1 et BRCA2"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRCA1 y BRCA2"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRCA1 und BRCA2"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRCA1 e BRCA2"
+          }
+        }
+      }
+    },
+    "glossary_terms_brca_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genes that help repair damaged DNA. An inherited change in one of them raises cancer risk and can matter for some treatments."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des gènes qui aident à réparer l’ADN abîmé. Une altération héritée de l’un d’eux augmente le risque de cancer et peut compter pour certains traitements."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genes que ayudan a reparar el ADN dañado. Un cambio heredado en uno de ellos aumenta el riesgo de cáncer y puede ser importante para algunos tratamientos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gene, die helfen, beschädigte DNA zu reparieren. Eine vererbte Veränderung in einem dieser Gene erhöht das Krebsrisiko und kann für manche Behandlungen wichtig sein."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geni che aiutano a riparare il DNA danneggiato. Una modifica ereditata in uno di essi aumenta il rischio di tumore e può essere importante per alcune terapie."
+          }
+        }
+      }
+    },
+    "glossary_terms_mutation_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mutation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mutation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mutación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mutation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mutazione"
+          }
+        }
+      }
+    },
+    "glossary_terms_mutation_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A change in a gene. Some changes in cancer cells can be targeted by specific medicines."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un changement dans un gène. Certains changements dans les cellules cancéreuses peuvent être ciblés par des médicaments précis."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cambio en un gen. Algunos cambios en las células cancerosas pueden ser el objetivo de medicamentos específicos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Veränderung in einem Gen. Manche Veränderungen in Krebszellen können gezielt mit bestimmten Medikamenten behandelt werden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cambiamento in un gene. Alcuni cambiamenti nelle cellule tumorali possono essere colpiti da farmaci specifici."
+          }
+        }
+      }
+    },
+    "glossary_terms_ctdna_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liquid biopsy (ctDNA)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biopsie liquide (ADN tumoral circulant, ctDNA)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biopsia líquida (ADN tumoral circulante, ctDNA)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liquid Biopsy (ctDNA, zirkulierende Tumor-DNA)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biopsia liquida (DNA tumorale circolante, ctDNA)"
+          }
+        }
+      }
+    },
+    "glossary_terms_ctdna_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A blood test that looks for small pieces of tumor DNA in the blood, instead of taking tissue."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une prise de sang qui recherche de petits fragments d’ADN de la tumeur dans le sang, au lieu de prélever du tissu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un análisis de sangre que busca pequeños fragmentos de ADN del tumor en la sangre, en lugar de tomar tejido."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Bluttest, der im Blut nach kleinen Stücken Tumor-DNA sucht, statt Gewebe zu entnehmen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un esame del sangue che cerca nel sangue piccoli frammenti di DNA del tumore, invece di prelevare tessuto."
+          }
+        }
+      }
+    },
+    "glossary_terms_metastatic_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metastatic"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métastatique"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metastásico"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metastasiert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metastatico"
+          }
+        }
+      }
+    },
+    "glossary_terms_metastatic_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancer that has spread from where it started to other parts of the body."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cancer qui s’est étendu de l’endroit où il a commencé vers d’autres parties du corps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cáncer que se ha extendido desde el lugar donde empezó a otras partes del cuerpo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Krebs, der sich von der Stelle, an der er entstanden ist, auf andere Teile des Körpers ausgebreitet hat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tumore che si è diffuso dal punto in cui è iniziato ad altre parti del corpo."
+          }
+        }
+      }
+    },
+    "glossary_terms_brainMets_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brain metastases"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métastases cérébrales"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metástasis cerebrales"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hirnmetastasen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metastasi cerebrali"
+          }
+        }
+      }
+    },
+    "glossary_terms_brainMets_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancer that has spread to the brain. Trials often ask if they are present, treated and stable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cancer qui s’est étendu au cerveau. Les essais demandent souvent si elles sont présentes, traitées et stables."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cáncer que se ha extendido al cerebro. Los ensayos suelen preguntar si están presentes, si han sido tratadas y si están estables."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Krebs, der sich im Gehirn ausgebreitet hat. Studien fragen oft, ob sie vorhanden, behandelt und stabil sind."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tumore che si è diffuso al cervello. Gli studi chiedono spesso se sono presenti, trattate e stabili."
+          }
+        }
+      }
+    },
+    "glossary_terms_lineOfTherapy_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line of therapy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligne de traitement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea de tratamiento"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Therapielinie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linea di terapia"
+          }
+        }
+      }
+    },
+    "glossary_terms_lineOfTherapy_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each separate treatment plan you have had for the cancer, counted in order. A new line usually starts when a treatment is changed because the cancer grew."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque plan de traitement distinct que vous avez eu contre le cancer, compté dans l’ordre. Une nouvelle ligne commence en général quand on change de traitement parce que le cancer a progressé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada plan de tratamiento distinto que ha recibido contra el cáncer, contado en orden. Una nueva línea suele empezar cuando se cambia el tratamiento porque el cáncer ha crecido."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder einzelne Behandlungsplan, den Sie gegen den Krebs hatten, der Reihe nach gezählt. Eine neue Linie beginnt meist, wenn die Behandlung gewechselt wird, weil der Krebs gewachsen ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni piano di cura distinto che Lei ha avuto per il tumore, contato in ordine. Una nuova linea inizia di solito quando la terapia viene cambiata perché il tumore è cresciuto."
+          }
+        }
+      }
+    },
+    "glossary_terms_adc_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antibody–drug conjugate (ADC)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anticorps conjugué à un médicament (ADC)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anticuerpo conjugado con un fármaco (ADC)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antikörper-Wirkstoff-Konjugat (ADC)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anticorpo coniugato a un farmaco (ADC)"
+          }
+        }
+      }
+    },
+    "glossary_terms_adc_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A medicine that joins an antibody to a strong cancer drug, to carry the drug to cancer cells."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un médicament qui relie un anticorps à un puissant médicament contre le cancer, pour amener ce dernier jusqu’aux cellules cancéreuses."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un medicamento que une un anticuerpo a un fármaco potente contra el cáncer, para llevar ese fármaco hasta las células cancerosas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Medikament, das einen Antikörper mit einem starken Krebswirkstoff verbindet, um den Wirkstoff zu den Krebszellen zu bringen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un farmaco che unisce un anticorpo a un potente farmaco antitumorale, per portare quest’ultimo fino alle cellule tumorali."
+          }
+        }
+      }
+    },
+    "glossary_terms_tki_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyrosine kinase inhibitor (TKI)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhibiteur de tyrosine kinase (TKI)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhibidor de la tirosina cinasa (TKI)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyrosinkinase-Hemmer (TKI)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inibitore della tirosin-chinasi (TKI)"
+          }
+        }
+      }
+    },
+    "glossary_terms_tki_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A type of targeted pill that blocks signals cancer cells use to grow, for example for EGFR or ALK."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un type de comprimé ciblé qui bloque les signaux dont les cellules cancéreuses ont besoin pour se multiplier, par exemple pour EGFR ou ALK."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo de pastilla dirigida que bloquea las señales que las células cancerosas usan para crecer, por ejemplo para EGFR o ALK."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Art gezielte Tablette, die Signale blockiert, die Krebszellen zum Wachsen brauchen, zum Beispiel bei EGFR oder ALK."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo di compressa mirata che blocca i segnali usati dalle cellule tumorali per crescere, per esempio per EGFR o ALK."
+          }
+        }
+      }
+    },
+    "glossary_terms_cdk46_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CDK4/6 inhibitor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhibiteur de CDK4/6"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhibidor de CDK4/6"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CDK4/6-Hemmer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inibitore di CDK4/6"
+          }
+        }
+      }
+    },
+    "glossary_terms_cdk46_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A type of pill often given with hormone therapy for hormone receptor-positive breast cancer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un type de comprimé souvent donné avec une hormonothérapie dans le cancer du sein à récepteurs hormonaux positifs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo de pastilla que suele darse junto con la terapia hormonal en el cáncer de mama con receptores hormonales positivos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Art Tablette, die bei hormonrezeptor-positivem Brustkrebs oft zusammen mit einer Hormontherapie gegeben wird."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo di compressa spesso somministrata insieme alla terapia ormonale nel tumore del seno con recettori ormonali positivi."
+          }
+        }
+      }
+    },
+    "glossary_terms_endocrine_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hormone (endocrine) therapy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hormonothérapie (traitement endocrinien)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terapia hormonal (endocrina)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hormontherapie (endokrine Therapie)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terapia ormonale (endocrina)"
+          }
+        }
+      }
+    },
+    "glossary_terms_endocrine_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medicines that lower or block hormones that feed some cancers, such as aromatase inhibitors or tamoxifen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des médicaments qui diminuent ou bloquent les hormones qui nourrissent certains cancers, comme les inhibiteurs de l’aromatase ou le tamoxifène."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medicamentos que reducen o bloquean las hormonas que alimentan algunos cánceres, como los inhibidores de la aromatasa o el tamoxifeno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medikamente, die Hormone senken oder blockieren, die manche Krebsarten nähren, zum Beispiel Aromatasehemmer oder Tamoxifen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farmaci che riducono o bloccano gli ormoni che nutrono alcuni tumori, come gli inibitori dell’aromatasi o il tamoxifene."
+          }
+        }
+      }
+    },
+    "glossary_terms_adjuvant_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjuvant"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjuvant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adyuvante"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjuvant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adiuvante"
+          }
+        }
+      }
+    },
+    "glossary_terms_adjuvant_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treatment given after surgery to lower the chance that the cancer comes back."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un traitement donné après la chirurgie pour diminuer le risque que le cancer revienne."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tratamiento que se da después de la cirugía para disminuir la probabilidad de que el cáncer vuelva."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Behandlung nach der Operation, die die Wahrscheinlichkeit senken soll, dass der Krebs zurückkommt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una terapia somministrata dopo l’intervento chirurgico per ridurre la probabilità che il tumore ritorni."
+          }
+        }
+      }
+    },
+    "glossary_terms_neoadjuvant_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neoadjuvant"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Néoadjuvant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neoadyuvante"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neoadjuvant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neoadiuvante"
+          }
+        }
+      }
+    },
+    "glossary_terms_neoadjuvant_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treatment given before surgery, often to shrink the tumor first."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un traitement donné avant la chirurgie, souvent pour réduire d’abord la taille de la tumeur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tratamiento que se da antes de la cirugía, a menudo para reducir primero el tamaño del tumor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Behandlung vor der Operation, oft um den Tumor zunächst zu verkleinern."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una terapia somministrata prima dell’intervento chirurgico, spesso per ridurre prima le dimensioni del tumore."
+          }
+        }
+      }
+    },
+    "glossary_terms_washout_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Washout period"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Période de wash-out (fenêtre thérapeutique)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo de lavado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswaschphase (Washout)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo di washout"
+          }
+        }
+      }
+    },
+    "glossary_terms_washout_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A set time without certain treatments before a trial starts, so earlier medicines don’t affect the results."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un temps fixé sans certains traitements avant le début d’un essai, pour que les médicaments précédents n’influencent pas les résultats."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tiempo establecido sin ciertos tratamientos antes de que empiece un ensayo, para que los medicamentos anteriores no afecten a los resultados."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine festgelegte Zeit ohne bestimmte Behandlungen vor dem Start einer Studie, damit frühere Medikamente die Ergebnisse nicht beeinflussen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tempo stabilito senza certe terapie prima dell’inizio di uno studio, perché i farmaci precedenti non influenzino i risultati."
+          }
+        }
+      }
+    },
+    "glossary_terms_histology_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histologically confirmed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmé histologiquement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmado histológicamente"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histologisch gesichert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confermato istologicamente"
+          }
+        }
+      }
+    },
+    "glossary_terms_histology_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmed by looking at a tissue sample under a microscope."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmé en examinant un échantillon de tissu au microscope."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmado al observar una muestra de tejido con el microscopio."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigt durch die Untersuchung einer Gewebeprobe unter dem Mikroskop."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confermato osservando un campione di tessuto al microscopio."
+          }
+        }
+      }
+    },
+    "glossary_terms_biopsy_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biopsy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biopsie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biopsia"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biopsie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biopsia"
+          }
+        }
+      }
+    },
+    "glossary_terms_biopsy_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taking a small piece of tissue to test it in a lab. Some trials ask for a new biopsy before you start."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le prélèvement d’un petit morceau de tissu pour l’analyser en laboratoire. Certains essais demandent une nouvelle biopsie avant le début."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extraer un pequeño trozo de tejido para analizarlo en un laboratorio. Algunos ensayos piden una nueva biopsia antes de empezar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Entnahme eines kleinen Gewebestücks, um es im Labor zu untersuchen. Manche Studien verlangen vor dem Start eine neue Biopsie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il prelievo di un piccolo frammento di tessuto da analizzare in laboratorio. Alcuni studi richiedono una nuova biopsia prima dell’inizio."
+          }
+        }
+      }
+    },
+    "glossary_terms_lvef_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LVEF (ejection fraction)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FEVG (fraction d’éjection ventriculaire gauche, LVEF)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LVEF (fracción de eyección del ventrículo izquierdo)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LVEF (linksventrikuläre Ejektionsfraktion)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LVEF (frazione di eiezione ventricolare sinistra)"
+          }
+        }
+      }
+    },
+    "glossary_terms_lvef_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much blood your heart pumps out with each beat, shown as a percent. It is measured with a heart scan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La quantité de sang que votre cœur envoie à chaque battement, exprimée en pourcentage. Elle se mesure par une imagerie du cœur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cantidad de sangre que su corazón bombea en cada latido, expresada en porcentaje. Se mide con una prueba de imagen del corazón."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viel Blut Ihr Herz bei jedem Schlag auswirft, angegeben in Prozent. Sie wird mit einer Herzuntersuchung gemessen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La quantità di sangue che il Suo cuore pompa a ogni battito, espressa in percentuale. Si misura con un esame di imaging del cuore."
+          }
+        }
+      }
+    },
+    "glossary_terms_qtc_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QTc"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QTc"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QTc"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QTc"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QTc"
+          }
+        }
+      }
+    },
+    "glossary_terms_qtc_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A timing measure on a heart tracing (ECG). Some medicines can lengthen it, so trials set a limit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une mesure de durée sur un tracé du cœur (ECG). Certains médicaments peuvent l’allonger, donc les essais fixent une limite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una medida de tiempo en un registro del corazón (ECG). Algunos medicamentos pueden alargarla, por eso los ensayos fijan un límite."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Zeitwert in der Herzkurve (EKG). Manche Medikamente können ihn verlängern, deshalb legen Studien eine Grenze fest."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una misura di tempo su un tracciato del cuore (ECG). Alcuni farmaci possono allungarla, perciò gli studi fissano un limite."
+          }
+        }
+      }
+    },
+    "glossary_terms_anc_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutrophils (ANC)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutrophiles (ANC)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutrófilos (ANC)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutrophile (ANC)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutrofili (ANC)"
+          }
+        }
+      }
+    },
+    "glossary_terms_anc_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White blood cells that fight infection. Trials check the count to make sure treatment is safe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des globules blancs qui combattent les infections. Les essais vérifient leur nombre pour s’assurer que le traitement est sûr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glóbulos blancos que combaten las infecciones. Los ensayos comprueban su cantidad para asegurarse de que el tratamiento es seguro."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiße Blutkörperchen, die Infektionen bekämpfen. Studien prüfen ihre Anzahl, um sicherzugehen, dass die Behandlung sicher ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globuli bianchi che combattono le infezioni. Gli studi controllano il loro numero per assicurarsi che la terapia sia sicura."
+          }
+        }
+      }
+    },
+    "glossary_terms_platelets_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platelets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaquettes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaquetas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blutplättchen (Thrombozyten)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piastrine"
+          }
+        }
+      }
+    },
+    "glossary_terms_platelets_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blood cells that help blood clot. Trials check the count before treatment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des cellules du sang qui aident le sang à coaguler. Les essais vérifient leur nombre avant le traitement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Células de la sangre que ayudan a que la sangre se coagule. Los ensayos comprueban su cantidad antes del tratamiento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blutzellen, die bei der Blutgerinnung helfen. Studien prüfen ihre Anzahl vor der Behandlung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellule del sangue che aiutano il sangue a coagulare. Gli studi controllano il loro numero prima della terapia."
+          }
+        }
+      }
+    },
+    "glossary_terms_hemoglobin_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemoglobin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hémoglobine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemoglobina"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hämoglobin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emoglobina"
+          }
+        }
+      }
+    },
+    "glossary_terms_hemoglobin_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The protein in red blood cells that carries oxygen. A low level is called anemia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La protéine des globules rouges qui transporte l’oxygène. Un taux bas s’appelle l’anémie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La proteína de los glóbulos rojos que transporta el oxígeno. Un nivel bajo se llama anemia."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Eiweiß in den roten Blutkörperchen, das Sauerstoff transportiert. Ein niedriger Wert heißt Blutarmut (Anämie)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La proteina dei globuli rossi che trasporta l’ossigeno. Un livello basso si chiama anemia."
+          }
+        }
+      }
+    },
+    "glossary_terms_kidney_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kidney tests (creatinine, eGFR)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tests rénaux (créatinine, eGFR)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pruebas renales (creatinina, eGFR)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nierenwerte (Kreatinin, eGFR)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esami renali (creatinina, eGFR)"
+          }
+        }
+      }
+    },
+    "glossary_terms_kidney_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blood tests that show how well your kidneys filter waste. Trials check them before treatment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des analyses de sang qui montrent comment vos reins filtrent les déchets. Les essais les vérifient avant le traitement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Análisis de sangre que muestran qué tan bien filtran sus riñones los desechos. Los ensayos las comprueban antes del tratamiento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluttests, die zeigen, wie gut Ihre Nieren Abfallstoffe filtern. Studien prüfen sie vor der Behandlung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esami del sangue che mostrano quanto bene i reni filtrano le scorie. Gli studi li controllano prima della terapia."
+          }
+        }
+      }
+    },
+    "glossary_terms_liver_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liver tests (AST, ALT)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tests hépatiques (AST, ALT)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pruebas hepáticas (AST, ALT)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leberwerte (AST, ALT)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esami epatici (AST, ALT)"
+          }
+        }
+      }
+    },
+    "glossary_terms_liver_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blood tests that show how well your liver is working. Trials often set an upper limit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des analyses de sang qui montrent comment fonctionne votre foie. Les essais fixent souvent une limite supérieure."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Análisis de sangre que muestran cómo está funcionando su hígado. Los ensayos suelen fijar un límite superior."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluttests, die zeigen, wie gut Ihre Leber arbeitet. Studien legen oft eine Obergrenze fest."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esami del sangue che mostrano come sta funzionando il fegato. Gli studi fissano spesso un limite massimo."
+          }
+        }
+      }
+    },
+    "glossary_terms_bilirubin_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilirubin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilirubine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilirrubina"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilirubin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilirubina"
+          }
+        }
+      }
+    },
+    "glossary_terms_bilirubin_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A substance the liver clears from the blood. A high level can mean the liver is under strain."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une substance que le foie élimine du sang. Un taux élevé peut signifier que le foie est sous tension."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sustancia que el hígado elimina de la sangre. Un nivel alto puede significar que el hígado está sobrecargado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Stoff, den die Leber aus dem Blut entfernt. Ein hoher Wert kann bedeuten, dass die Leber belastet ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sostanza che il fegato elimina dal sangue. Un livello alto può significare che il fegato è sotto sforzo."
+          }
+        }
+      }
+    },
+    "glossary_terms_uln_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ULN (upper limit of normal)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ULN (limite supérieure de la normale, LSN)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ULN (límite superior de la normalidad, LSN)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ULN (obere Normgrenze)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ULN (limite superiore della norma)"
+          }
+        }
+      }
+    },
+    "glossary_terms_uln_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The highest value of a lab test that is still normal at your lab. “2 × ULN” means up to twice that value."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La valeur la plus haute d’un examen de laboratoire qui reste normale dans votre laboratoire. « 2 × ULN » signifie jusqu’à deux fois cette valeur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El valor más alto de una prueba de laboratorio que todavía es normal en su laboratorio. «2 × ULN» significa hasta el doble de ese valor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der höchste Wert eines Labortests, der in Ihrem Labor noch normal ist. „2 × ULN“ bedeutet bis zum Doppelten dieses Werts."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il valore più alto di un esame di laboratorio che è ancora normale nel Suo laboratorio. «2 × ULN» significa fino al doppio di quel valore."
+          }
+        }
+      }
+    },
+    "glossary_terms_randomized_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Randomized"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Randomisé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aleatorizado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Randomisiert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Randomizzato"
+          }
+        }
+      }
+    },
+    "glossary_terms_randomized_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People are put into groups by chance, like a coin toss, so the groups can be compared fairly."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les personnes sont réparties en groupes par tirage au sort, comme à pile ou face, afin de pouvoir comparer les groupes de façon équitable."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las personas se reparten en grupos al azar, como al lanzar una moneda, para poder comparar los grupos de forma justa."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Teilnehmenden werden per Zufall in Gruppen eingeteilt, wie bei einem Münzwurf, damit sich die Gruppen fair vergleichen lassen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le persone vengono assegnate ai gruppi per caso, come lanciando una moneta, così i gruppi si possono confrontare in modo equo."
+          }
+        }
+      }
+    },
+    "glossary_terms_placebo_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placebo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placebo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placebo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placebo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placebo"
+          }
+        }
+      }
+    },
+    "glossary_terms_placebo_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something that looks like the study medicine but has no medicine in it. In cancer trials it is usually given alongside standard care, not instead of it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un produit qui ressemble au médicament étudié mais qui ne contient aucun médicament. Dans les essais sur le cancer, il est en général donné en plus du traitement habituel, et non à sa place."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo que se parece al medicamento del estudio pero no contiene ningún medicamento. En los ensayos de cáncer suele darse junto con el tratamiento habitual, no en lugar de él."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas, das wie das Studienmedikament aussieht, aber keinen Wirkstoff enthält. In Krebsstudien wird es meist zusätzlich zur Standardbehandlung gegeben, nicht stattdessen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qualcosa che sembra il farmaco dello studio ma non contiene alcun farmaco. Negli studi sul cancro di solito viene dato insieme alla terapia standard, non al suo posto."
+          }
+        }
+      }
+    },
+    "glossary_terms_consent_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informed consent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consentement éclairé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consentimiento informado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einwilligung nach Aufklärung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenso informato"
+          }
+        }
+      }
+    },
+    "glossary_terms_consent_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The process where the study team explains the trial and you decide, in writing, whether to join. You can leave at any time."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le moment où l’équipe de l’étude vous explique l’essai et où vous décidez, par écrit, d’y participer ou non. Vous pouvez vous retirer à tout moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proceso en el que el equipo del estudio le explica el ensayo y usted decide, por escrito, si participa. Puede dejarlo en cualquier momento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Vorgang, bei dem das Studienteam die Studie erklärt und Sie schriftlich entscheiden, ob Sie mitmachen. Sie können jederzeit aussteigen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il processo in cui il team dello studio Le spiega lo studio e Lei decide, per iscritto, se partecipare. Può ritirarsi in qualsiasi momento."
+          }
+        }
+      }
+    },
     "app_name": {
       "extractionState": "manual",
       "localizations": {
