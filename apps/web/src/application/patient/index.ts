@@ -3,6 +3,7 @@ export * from './state';
 export * from './brief';
 export * from './doorCheck';
 export * from './compare';
+export * from './trialQa';
 export * from './screening';
 export * from './demoPack';
 export {
