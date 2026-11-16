@@ -3,10 +3,12 @@
 import type { Translation } from '../translate';
 import { esFacts } from './esFacts';
 import { esPatient } from './esPatient';
+import { esTools } from './esTools';
 
 export const es: Translation = {
   ...esFacts,
   ...esPatient,
+  ...esTools,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',

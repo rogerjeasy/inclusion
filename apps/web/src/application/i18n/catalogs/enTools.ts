@@ -1,0 +1,38 @@
+// English copy for the planning tools: saved trials and Compare (UX-07, MAT-12). Part of the
+// English source catalog (AGENTS.md §5). Grade 6–8 reading level; never "eligible" (invariant I7).
+
+export const enTools = {
+  compare: {
+    nav: 'Saved',
+    eyebrow: 'Saved trials',
+    title: 'Saved and side by side',
+    lede: 'Keep the trials you want to talk about, and put two or three next to each other. Everything stays on this device.',
+    open: 'Compare trials',
+    savedTitle: 'Saved trials',
+    savedEmpty: 'No saved trials yet. Open a trial and tap “Save trial” to keep it here.',
+    remove: 'Remove {id} from saved',
+    pickTitle: 'Choose trials to compare',
+    pickHelp: 'Pick up to {max} trials. Saved trials come first, then your results in order.',
+    pickFull: 'You picked {max}. Remove one to add another.',
+    pickEmpty: 'Check trials or save a few first. Then you can compare them here.',
+    tableTitle: 'Side by side',
+    needTwo: 'Pick at least 2 trials to see them side by side.',
+    caption: 'Comparing {count} trials',
+    feature: 'What to compare',
+    rowStatus: 'Your result',
+    rowPhase: 'Phase',
+    rowDistance: 'Nearest recruiting site',
+    rowSites: 'Recruiting sites',
+    rowRules: 'Rules we checked',
+    rules: '{pass} fit · {open} open · {fail} don’t fit',
+    rowOpen: 'Facts that would settle open rules',
+    openNone: 'None',
+    rowUpdated: 'Listing last updated',
+    stale: 'Over a year ago. Call before you travel.',
+    notScreened: 'Not checked yet',
+    notStated: 'Not stated',
+    details: 'Open the trial',
+    showMore: 'Show {count} more',
+    showLess: 'Show fewer',
+  },
+};

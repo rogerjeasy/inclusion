@@ -64,9 +64,7 @@ function crit(id: string, outcome: 'PASS' | 'FAIL' | 'OPEN', unknownFacts: strin
   };
 }
 
-const programs = new Map(
-  ['NCT1', 'NCT2', 'NCT3', 'NCT4'].map((id) => [id, program(id)] as const),
-);
+const programs = new Map(['NCT1', 'NCT2', 'NCT3', 'NCT4'].map((id) => [id, program(id)] as const));
 const results: ScreeningResults = {
   trials: [result('NCT1'), result('NCT2', { group: 'POSSIBLE_MATCH' })],
   ranking: ['NCT2', 'NCT1'],

@@ -6,7 +6,7 @@ import { CalendarList, ImpactList, NearMissList } from '../components/patient/in
 import { GroupPill, PageHeader, TrialRow } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { formatDate, formatNumber } from '../lib/format';
-import { PATHS, trialPath } from '../routing/paths';
+import { comparePath, PATHS, trialPath } from '../routing/paths';
 
 function ScreeningPanel() {
   const { t, language } = usePreferences();
@@ -207,6 +207,18 @@ export function ResultsPage() {
 
           <GroupSection group="POSSIBLE_MATCH" results={possible} />
           <GroupSection group="NEEDS_CONVERSATION" results={needs} />
+
+          {possible.length + needs.length >= 2 && (
+            <div>
+              <ButtonLink
+                to={comparePath([...possible, ...needs].slice(0, 3).map((r) => r.nctId))}
+                variant="secondary"
+              >
+                <Icon name="columns" />
+                {t('compare.open')}
+              </ButtonLink>
+            </div>
+          )}
 
           <div className="stack stack--sm">
             <Button variant="ghost" aria-expanded={showWhy} onClick={() => setShowWhy((s) => !s)}>

@@ -12,6 +12,7 @@ export const PATHS = {
   results: '/results',
   trial: '/trials/:nctId',
   doorCheck: '/door-check',
+  compare: '/saved',
   careBrief: '/brief',
   privacy: '/privacy',
   brief: '/b/:id',
@@ -26,6 +27,10 @@ export const SECTIONS = {
   faq: 'faq',
 } as const;
 export type SectionId = (typeof SECTIONS)[keyof typeof SECTIONS];
+
+/** The compare screen with these trials picked. */
+export const comparePath = (ids: readonly string[]): string =>
+  ids.length > 0 ? `/saved?ids=${ids.map(encodeURIComponent).join(',')}` : '/saved';
 
 /** The trial detail route for one NCT ID. */
 export const trialPath = (nctId: string): string => `/trials/${encodeURIComponent(nctId)}`;

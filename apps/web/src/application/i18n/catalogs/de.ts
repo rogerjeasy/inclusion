@@ -3,10 +3,12 @@
 import type { Translation } from '../translate';
 import { deFacts } from './deFacts';
 import { dePatient } from './dePatient';
+import { deTools } from './deTools';
 
 export const de: Translation = {
   ...deFacts,
   ...dePatient,
+  ...deTools,
   app: {
     name: 'Inclusion',
     loading: 'Wird geladen…',

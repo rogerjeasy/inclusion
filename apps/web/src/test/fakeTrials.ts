@@ -1,6 +1,6 @@
 // A TrialsPort for UI tests: a ready bundle by default, or any sync result.
 import { vi } from 'vitest';
-import type { TrialsPort, TrialsSync } from '../application';
+import type { CriteriaProgram, TrialsPort, TrialsSync } from '../application';
 
 export const READY = {
   status: 'ready',
@@ -15,10 +15,10 @@ export const READY = {
   stale: false,
 } as const satisfies TrialsSync;
 
-export function fakeTrials(result: TrialsSync = READY) {
+export function fakeTrials(result: TrialsSync = READY, programs: readonly CriteriaProgram[] = []) {
   const port = {
     sync: vi.fn(() => Promise.resolve(result)),
-    programs: vi.fn(() => Promise.resolve([])),
+    programs: vi.fn(() => Promise.resolve([...programs])),
   } satisfies TrialsPort;
   return { port };
 }

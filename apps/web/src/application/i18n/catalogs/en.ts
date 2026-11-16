@@ -4,10 +4,12 @@
 
 import { enFacts } from './enFacts';
 import { enPatient } from './enPatient';
+import { enTools } from './enTools';
 
 export const en = {
   ...enFacts,
   ...enPatient,
+  ...enTools,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',

@@ -7,6 +7,7 @@ const ITEMS: readonly { to: string; label: MessageKey; icon: IconName }[] = [
   { to: PATHS.dashboard, label: 'appNav.home', icon: 'sparkles' },
   { to: PATHS.facts, label: 'appNav.facts', icon: 'checklist' },
   { to: PATHS.results, label: 'appNav.results', icon: 'flask' },
+  { to: PATHS.compare, label: 'compare.nav', icon: 'bookmark' },
   { to: PATHS.doorCheck, label: 'appNav.doorCheck', icon: 'door' },
   { to: PATHS.careBrief, label: 'appNav.brief', icon: 'stethoscope' },
   { to: PATHS.privacy, label: 'appNav.privacy', icon: 'shield' },
