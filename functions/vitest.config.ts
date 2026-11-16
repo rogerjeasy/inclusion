@@ -11,7 +11,7 @@ export default defineConfig({
       { find: /^@inclusion\/trials$/, replacement: pkg('trials/src/index.ts') },
       { find: /^@inclusion\/trials\/gates$/, replacement: pkg('trials/src/gates.ts') },
       { find: /^@inclusion\/schema$/, replacement: pkg('schema/src/index.ts') },
-      { find: /^@inclusion\/schema\/(catalog|validate)$/, replacement: pkg('schema/src/$1.ts') },
+      { find: /^@inclusion\/schema\/(catalog|validate|pressure)$/, replacement: pkg('schema/src/$1.ts') },
       { find: /^@inclusion\/schema\/((?:generated|schemas)\/.*)$/, replacement: pkg('schema/$1') },
     ],
   },
