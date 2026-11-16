@@ -73,6 +73,18 @@ import {
 } from './brief';
 import { runDoorCheck, type DoorCheckQuery, type DoorCheckSummary } from './doorCheck';
 import { pressureDue, pressureReport } from './pressure';
+import {
+  addProfile as addToProfiles,
+  EMPTY_PROFILES,
+  newProfileId,
+  parseProfiles,
+  profileOwner,
+  PROFILES_KEY,
+  removeProfile as removeFromProfiles,
+  renameProfile as renameInProfiles,
+  switchProfile as switchInProfiles,
+  type ProfilesIndex,
+} from './profiles';
 import { cleanQuestion, qaPrompt, qaSchema, qaSources, validateQa, type QaResult } from './trialQa';
 import type {
   BriefRelayPort,
@@ -160,6 +172,8 @@ export interface PatientContextValue {
   };
   readonly ledger: readonly LedgerEntry[];
   readonly answers: readonly { readonly share: SharedBrief; readonly reply: CareTeamReply }[];
+  /** Caregiver profiles on this device (REC-14). */
+  readonly profiles: ProfilesIndex;
   readonly actions: PatientActions;
 }
 
@@ -210,6 +224,13 @@ export interface PatientActions {
     id: string,
     text: string,
   ): Promise<InterviewReading | 'UNAVAILABLE' | 'NOT_FOUND'>;
+  /** Caregiver profiles (REC-14). Adding one opens it. Returns false when it can't be added. */
+  addProfile(label: string): Promise<boolean>;
+  /** null opens the account holder's own workspace. */
+  switchProfile(id: string | null): Promise<void>;
+  renameProfile(id: string, label: string): Promise<void>;
+  /** Erases that profile's vault, then removes it from the list. */
+  removeProfile(id: string): Promise<void>;
   /** Criteria Pressure Map opt-in (ECO-02). */
   setPressureOptIn(on: boolean): void;
   /** Trial Q&A (TRI-10), on the device only. */
@@ -241,6 +262,9 @@ export function PatientProvider({
   const isDemo = session.status === 'demo';
 
   const [vault, setVault] = useState<VaultPort | null>(null);
+  // The account's own vault: the privacy ledger, the profile list and the account holder's facts.
+  const [mainVault, setMainVault] = useState<VaultPort | null>(null);
+  const [profiles, setProfiles] = useState<ProfilesIndex | null>(null);
   const [state, setState] = useState<PatientState>(EMPTY_PATIENT);
   const [ready, setReady] = useState(false);
   const [screening, setScreening] = useState<ScreeningRun>({
@@ -262,18 +286,39 @@ export function PatientProvider({
   const nowIso = () => services.now().toISOString();
   const today = localIsoDate(services.now());
 
-  // ---- open the vault of whoever is signed in ----
+  // ---- open the vault of whoever is signed in: ledger and caregiver profiles (REC-14) ----
   useEffect(() => {
     if (!owner) return;
     let live = true;
-    const v = services.openVault(owner);
+    const main = services.openVault(owner);
+    (async () => {
+      const idx = parseProfiles(await main.get(PROFILES_KEY).catch(() => undefined));
+      await services.ledger.bind(main);
+      if (!live) return;
+      setMainVault(main);
+      setProfiles(idx);
+    })();
+    return () => {
+      live = false;
+      void services.ledger.bind(null);
+      setMainVault(null);
+      setProfiles(null);
+    };
+  }, [owner, services]);
+
+  // ---- open the workspace in use: the account holder's own, or one profile's own vault ----
+  const activeProfile = profiles?.active ?? null;
+  useEffect(() => {
+    if (!owner || !mainVault) return;
+    let live = true;
+    const v =
+      activeProfile === null ? mainVault : services.openVault(profileOwner(owner, activeProfile));
     (async () => {
       let loaded = parsePatient(await v.get(PATIENT_KEY).catch(() => undefined));
       if (shouldAutoWipe(loaded, services.now())) {
         await v.wipe();
         loaded = EMPTY_PATIENT;
       }
-      await services.ledger.bind(v);
       if (!live) return;
       setVault(v);
       setState({ ...loaded, lastUsedAt: services.now().toISOString() });
@@ -282,12 +327,14 @@ export function PatientProvider({
     return () => {
       live = false;
       abort.current?.abort();
-      void services.ledger.bind(null);
       setVault(null);
       setReady(false);
       setState(EMPTY_PATIENT);
+      setAnswers([]);
+      setDoorChecks([]);
+      setScreening({ running: false, event: null, stats: null });
     };
-  }, [owner, services]);
+  }, [owner, mainVault, activeProfile, services]);
 
   // ---- persist every change at once (a reload right after a tap must not lose it) ----
   // Writes are serialized and newest-wins. Each queued write carries the vault it belongs to, and a
@@ -771,11 +818,53 @@ export function PatientProvider({
         return { kind: 'NOT_FOUND' };
       }
     },
+    async addProfile(label) {
+      if (!mainVault || !profiles) return false;
+      const next = addToProfiles(profiles, label, newProfileId(services.random), nowIso());
+      if (!next) return false;
+      // A write still queued for the current workspace carries its own vault, so it lands safely.
+      await mainVault.set(PROFILES_KEY, next);
+      setProfiles(next);
+      return true;
+    },
+    async switchProfile(id) {
+      if (!mainVault || !profiles || id === profiles.active) return;
+      const next = switchInProfiles(profiles, id);
+      await mainVault.set(PROFILES_KEY, next);
+      setProfiles(next);
+    },
+    async renameProfile(id, label) {
+      if (!mainVault || !profiles) return;
+      const next = renameInProfiles(profiles, id, label);
+      await mainVault.set(PROFILES_KEY, next);
+      setProfiles(next);
+    },
+    async removeProfile(id) {
+      if (!owner || !mainVault || !profiles) return;
+      // Close it first if it is open, so nothing more is written to it; then erase that person's
+      // vault (key first, then data) and forget the profile.
+      if (profiles.active === id) {
+        saving.current.next = null;
+        setProfiles(switchInProfiles(profiles, null));
+      }
+      await services.openVault(profileOwner(owner, id)).wipe();
+      const next = removeFromProfiles(profiles, id);
+      await mainVault.set(PROFILES_KEY, next);
+      setProfiles(next);
+    },
     async wipe() {
       abort.current?.abort();
       saving.current.next = null;
+      // Detach the open workspace first, so nothing is saved back into a vault being erased.
+      setVault(null);
+      setReady(false);
       await services.ledger.bind(null);
-      if (vault) await vault.wipe();
+      // Panic Wipe erases every workspace on this device: each profile's vault, then the account's.
+      if (owner && profiles) {
+        for (const p of profiles.list) await services.openVault(profileOwner(owner, p.id)).wipe();
+      }
+      if (vault && vault !== mainVault) await vault.wipe();
+      if (mainVault) await mainVault.wipe();
       setState({ ...EMPTY_PATIENT });
       setAnswers([]);
       setDoorChecks([]);
@@ -783,7 +872,8 @@ export function PatientProvider({
       if (owner) {
         const fresh = services.openVault(owner);
         await services.ledger.bind(fresh);
-        setVault(fresh);
+        setMainVault(fresh);
+        setProfiles(EMPTY_PROFILES);
       }
     },
   };
@@ -802,6 +892,7 @@ export function PatientProvider({
     device: { availability, progress },
     ledger,
     answers,
+    profiles: profiles ?? EMPTY_PROFILES,
     actions,
   };
   return <PatientContext.Provider value={value}>{children}</PatientContext.Provider>;

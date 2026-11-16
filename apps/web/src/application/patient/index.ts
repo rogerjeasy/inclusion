@@ -5,6 +5,7 @@ export * from './doorCheck';
 export * from './compare';
 export * from './trialQa';
 export * from './pressure';
+export * from './profiles';
 export * from './screening';
 export * from './demoPack';
 export {
