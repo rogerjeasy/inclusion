@@ -9,6 +9,7 @@ import { createLedger } from './infra/ledger';
 import { createAiLogicModels } from './infra/model';
 import { createSmartPortal } from './infra/portal';
 import { createFirestoreReports } from './infra/reports';
+import { createPressure, secureRandom } from './infra/pressure';
 import { createIndexedDbVault } from './infra/vault';
 import { createBrowserPreferences } from './infra/preferences';
 import { createPwaUpdates } from './infra/pwa';
@@ -49,6 +50,8 @@ createRoot(document.getElementById('root')!).render(
           relay: createFirestoreRelay(app, ledger),
           portal: createSmartPortal(ledger),
           reports: createFirestoreReports(app, ledger),
+          pressure: createPressure(app, ledger),
+          random: secureRandom,
           zip: loadZipLookup,
           now: () => new Date(),
         },

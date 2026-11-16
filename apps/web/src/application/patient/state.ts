@@ -72,6 +72,10 @@ export interface PatientState {
   /** Days without use after which the app wipes itself (PRV-10); null = never. */
   readonly autoWipeDays: number | null;
   readonly lastUsedAt?: string;
+  /** Criteria Pressure Map opt-in (ECO-02); off unless the person turns it on. */
+  readonly pressureOptIn?: boolean;
+  /** When this device last sent a Pressure Map report (at most once a week). */
+  readonly pressureSentAt?: string | undefined;
   /** The synthetic patient this demo started from (the demo pack applies to it). */
   readonly sampleId?: string;
 }

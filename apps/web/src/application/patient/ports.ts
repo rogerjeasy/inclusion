@@ -28,6 +28,8 @@ export type LedgerPurpose =
   | 'BRIEF_DELETE'
   | 'RECORDS_PORTAL'
   | 'PROBLEM_REPORT'
+  | 'PRESSURE_REPORT'
+  | 'PRESSURE_MAP'
   | 'REMOTE_CONFIG'
   | 'SIGN_IN'
   | 'APP_CHECK';
@@ -149,4 +151,15 @@ export interface ProblemReport {
 
 export interface ReportsPort {
   send(report: ProblemReport): Promise<void>;
+}
+
+// ---------- Criteria Pressure Map (ECO-02) ----------
+
+export type PressureSendResult = 'SENT' | 'TOO_SOON' | 'FAILED';
+
+export interface PressurePort {
+  /** Sends ONE category that was already randomized on the device. */
+  send(randomizedCategory: string): Promise<PressureSendResult>;
+  /** The public totals (raw counts per category), or null when unavailable. */
+  totals(): Promise<Readonly<Record<string, number>> | null>;
 }

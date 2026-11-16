@@ -71,6 +71,11 @@ export function fakePatient(overrides: Partial<PatientServices> = {}) {
       complete: vi.fn(async () => '[]'),
     },
     reports: { send: vi.fn(async () => undefined) },
+    pressure: {
+      send: vi.fn(async () => 'SENT' as const),
+      totals: vi.fn(async () => ({})),
+    },
+    random: () => 0,
     zip: async () => createZipIndex(ZIPS),
     now: () => new Date('2026-11-15T10:00:00Z'),
     ...overrides,

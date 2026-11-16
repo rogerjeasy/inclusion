@@ -72,6 +72,7 @@ import {
   type CareTeamReply,
 } from './brief';
 import { runDoorCheck, type DoorCheckQuery, type DoorCheckSummary } from './doorCheck';
+import { pressureDue, pressureReport } from './pressure';
 import { cleanQuestion, qaPrompt, qaSchema, qaSources, validateQa, type QaResult } from './trialQa';
 import type {
   BriefRelayPort,
@@ -81,6 +82,7 @@ import type {
   LedgerPort,
   ModelAvailability,
   PortalPort,
+  PressurePort,
   PrivacyMode,
   ReportsPort,
   ProblemReport,
@@ -111,6 +113,10 @@ export interface PatientServices {
   relay: BriefRelayPort;
   portal: PortalPort;
   reports: ReportsPort;
+  /** Criteria Pressure Map (ECO-02). */
+  pressure: PressurePort;
+  /** Uniform in [0, 1), from a cryptographic source (randomized response). */
+  random(): number;
   zip(): Promise<ZipLookupPort>;
   now(): Date;
 }
@@ -204,6 +210,8 @@ export interface PatientActions {
     id: string,
     text: string,
   ): Promise<InterviewReading | 'UNAVAILABLE' | 'NOT_FOUND'>;
+  /** Criteria Pressure Map opt-in (ECO-02). */
+  setPressureOptIn(on: boolean): void;
   /** Trial Q&A (TRI-10), on the device only. */
   askTrial(nctId: string, question: string): Promise<QaResult | 'UNAVAILABLE' | 'EMPTY'>;
 }
@@ -602,6 +610,19 @@ export function PatientProvider({
         }));
         const stats = isDemo ? { ...out.stats, prepared } : out.stats;
         setScreening({ running: false, event: { phase: 'DONE', stats }, stats });
+        // Criteria Pressure Map: one randomized category, only with opt-in, never from a demo.
+        const s = stateRef.current;
+        if (pressureDue(s.pressureOptIn === true, s.pressureSentAt, isDemo, services.now())) {
+          const category = pressureReport(
+            screen({ ...screenInput, verdicts: out.verdicts }),
+            services.random,
+          );
+          if (category) {
+            void services.pressure.send(category).then((r) => {
+              if (r !== 'FAILED') update((p) => ({ ...p, pressureSentAt: nowIso() }));
+            });
+          }
+        }
       } catch {
         setScreening((r) => ({ ...r, running: false }));
       }
@@ -734,6 +755,8 @@ export function PatientProvider({
         return 'NOT_FOUND';
       }
     },
+    setPressureOptIn: (on) =>
+      update((s) => ({ ...s, pressureOptIn: on, ...(on ? {} : { pressureSentAt: undefined }) })),
     async askTrial(nctId, raw) {
       const program = programsById.get(nctId);
       const question = cleanQuestion(raw);
