@@ -331,7 +331,8 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?) -> Infra
     let reports = FirestoreReports(db: db, ledger: ledger)
     return Infra(auth: FirebaseAuthAdapter()) { data in
         PatientServices(openVault: { KeychainVault(owner: $0) }, ledger: ledger, trials: trials, judge: models.judge, device: models.device,
-                        relay: relay, reports: reports, config: config, data: data, clock: SystemClock())
+                        relay: relay, reports: reports, config: config, data: data, clock: SystemClock(),
+                        medical: makeMedicalRecords())
     }
 }
 

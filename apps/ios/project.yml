@@ -37,5 +37,9 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: Inclusion
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        # Apple Health Records (REC-01): read-only clinical records, read on the device.
+        CODE_SIGN_ENTITLEMENTS: App/Inclusion.entitlements
+        INFOPLIST_KEY_NSHealthShareUsageDescription: Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded.
+        INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription: Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded.
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: NO

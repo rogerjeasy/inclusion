@@ -202,6 +202,7 @@ struct RecordsView: View {
     @State private var report = ""
     @State private var reportTitle = ""
     @State private var importing = false
+    @State private var healthEmpty = false
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -213,6 +214,20 @@ struct RecordsView: View {
                 case nil: EmptyView()
                 }
                 Card(title: t("records_samplesTitle")) { SamplePicker() }
+                if patient.medicalRecordsAvailable {
+                    Card(title: t("appleHealth_title")) {
+                        Muted(t("appleHealth_body"))
+                        if patient.isDemo { Muted(t("appleHealth_demo")) } else {
+                            Button(t("appleHealth_connect")) {
+                                Task {
+                                    let r = await patient.importMedicalRecords(label: t("appleHealth_title"))
+                                    if case .failure(.NOTHING_FOUND) = r { healthEmpty = true; result = nil } else { healthEmpty = false; result = r }
+                                }
+                            }.buttonStyle(.borderedProminent)
+                            if healthEmpty { Banner(text: t("appleHealth_empty")) }
+                        }
+                    }
+                }
                 if patient.isDemo { Banner(text: t("records_demoOnly")) } else {
                     Card(title: t("records_fileTitle")) {
                         Muted(t("records_fileBody"))
