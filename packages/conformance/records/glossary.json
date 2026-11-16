@@ -1,0 +1,804 @@
+{
+  "terms": [
+    {
+      "id": "ecog",
+      "patterns": [
+        {
+          "source": "\\bECOG\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bperformance status\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "karnofsky",
+      "patterns": [
+        {
+          "source": "\\bKarnofsky\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bKPS\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "recist",
+      "patterns": [
+        {
+          "source": "\\bRECIST\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "measurable",
+      "patterns": [
+        {
+          "source": "\\bmeasurable disease\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bmeasurable lesions?\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "ihc",
+      "patterns": [
+        {
+          "source": "\\bIHC\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bimmunohistochemistry\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "ish",
+      "patterns": [
+        {
+          "source": "\\bF?ISH\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bin situ hybridi[sz]ation\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "her2",
+      "patterns": [
+        {
+          "source": "\\bHER-?2\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bERBB2\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "her2Low",
+      "patterns": [
+        {
+          "source": "\\bHER-?2[- ]low\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "hormoneReceptor",
+      "patterns": [
+        {
+          "source": "\\bhormone[- ]receptor\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\b(?:estrogen|oestrogen|progesterone) receptor\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bHR[+-](?=\\s|,|\\)|\\/|$)",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bHR-(?:positive|negative)\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "tripleNegative",
+      "patterns": [
+        {
+          "source": "\\btriple[- ]negative\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bTNBC\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "pdl1",
+      "patterns": [
+        {
+          "source": "\\bPD-?L1\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "checkpoint",
+      "patterns": [
+        {
+          "source": "\\b(?:immune )?checkpoint inhibitors?\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bPD-?1\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bimmunotherap(?:y|ies)\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "egfr",
+      "patterns": [
+        {
+          "source": "\\bEGFR\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "alk",
+      "patterns": [
+        {
+          "source": "\\bALK\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "kras",
+      "patterns": [
+        {
+          "source": "\\bKRAS\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "brca",
+      "patterns": [
+        {
+          "source": "\\bBRCA[12]?\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "mutation",
+      "patterns": [
+        {
+          "source": "\\bmutations?\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bmutated\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bmutant\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "ctdna",
+      "patterns": [
+        {
+          "source": "\\bctDNA\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bliquid biops(?:y|ies)\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bcirculating tumou?r DNA\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "metastatic",
+      "patterns": [
+        {
+          "source": "\\bmetasta(?:tic|sis|ses|sized|sised)\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "brainMets",
+      "patterns": [
+        {
+          "source": "\\b(?:brain|CNS) metasta(?:sis|ses)\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bCNS\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "lineOfTherapy",
+      "patterns": [
+        {
+          "source": "\\blines? of (?:prior )?(?:systemic )?(?:therapy|treatment)\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bprior lines?\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "adc",
+      "patterns": [
+        {
+          "source": "\\bantibody[- ]drug conjugates?\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bADCs?\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "tki",
+      "patterns": [
+        {
+          "source": "\\btyrosine kinase inhibitors?\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bTKIs?\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "cdk46",
+      "patterns": [
+        {
+          "source": "\\bCDK ?4\\/6(?: inhibitors?)?\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "endocrine",
+      "patterns": [
+        {
+          "source": "\\bendocrine therap(?:y|ies)\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bhormon(?:e|al) therap(?:y|ies)\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\baromatase inhibitors?\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "adjuvant",
+      "patterns": [
+        {
+          "source": "\\badjuvant\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "neoadjuvant",
+      "patterns": [
+        {
+          "source": "\\bneo-?adjuvant\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "washout",
+      "patterns": [
+        {
+          "source": "\\bwashout\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bwash-out\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "histology",
+      "patterns": [
+        {
+          "source": "\\b(?:histo|cyto)logic(?:al)?ly\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bhistology\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "biopsy",
+      "patterns": [
+        {
+          "source": "\\bbiops(?:y|ies)\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "lvef",
+      "patterns": [
+        {
+          "source": "\\bLVEF\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\b(?:left ventricular )?ejection fraction\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "qtc",
+      "patterns": [
+        {
+          "source": "\\bQTc[FB]?\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bQT interval\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "anc",
+      "patterns": [
+        {
+          "source": "\\bANC\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\babsolute neutrophil count\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bneutrophils?\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "platelets",
+      "patterns": [
+        {
+          "source": "\\bplatelets?(?: count)?\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "hemoglobin",
+      "patterns": [
+        {
+          "source": "\\bha?emoglobin\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bHgb\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bHb\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "kidney",
+      "patterns": [
+        {
+          "source": "\\bcreatinine(?: clearance)?\\b",
+          "ignoreCase": true
+        },
+        {
+          "source": "\\bCrCl\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\beGFR\\b",
+          "ignoreCase": false
+        }
+      ]
+    },
+    {
+      "id": "liver",
+      "patterns": [
+        {
+          "source": "\\bAST\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bALT\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\b(?:transaminases?|aminotransferase)\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "bilirubin",
+      "patterns": [
+        {
+          "source": "\\bbilirubin\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "uln",
+      "patterns": [
+        {
+          "source": "\\bULN\\b",
+          "ignoreCase": false
+        },
+        {
+          "source": "\\bupper limit of normal\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "randomized",
+      "patterns": [
+        {
+          "source": "\\brandomi[sz](?:ed|ation)\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "placebo",
+      "patterns": [
+        {
+          "source": "\\bplacebo\\b",
+          "ignoreCase": true
+        }
+      ]
+    },
+    {
+      "id": "consent",
+      "patterns": [
+        {
+          "source": "\\binformed consent\\b",
+          "ignoreCase": true
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "text": "ECOG performance status 0-1 and measurable disease per RECIST 1.1.",
+      "segments": [
+        {
+          "text": "ECOG",
+          "term": "ecog"
+        },
+        {
+          "text": " performance status 0-1 and "
+        },
+        {
+          "text": "measurable disease",
+          "term": "measurable"
+        },
+        {
+          "text": " per "
+        },
+        {
+          "text": "RECIST",
+          "term": "recist"
+        },
+        {
+          "text": " 1.1."
+        }
+      ]
+    },
+    {
+      "text": "HER2-low (IHC 1+, or IHC 2+ with negative ISH) metastatic breast cancer",
+      "segments": [
+        {
+          "text": "HER2-low",
+          "term": "her2Low"
+        },
+        {
+          "text": " ("
+        },
+        {
+          "text": "IHC",
+          "term": "ihc"
+        },
+        {
+          "text": " 1+, or IHC 2+ with negative "
+        },
+        {
+          "text": "ISH",
+          "term": "ish"
+        },
+        {
+          "text": ") "
+        },
+        {
+          "text": "metastatic",
+          "term": "metastatic"
+        },
+        {
+          "text": " breast cancer"
+        }
+      ]
+    },
+    {
+      "text": "No prior antibody-drug conjugate; no ADC within 28 days (washout).",
+      "segments": [
+        {
+          "text": "No prior "
+        },
+        {
+          "text": "antibody-drug conjugate",
+          "term": "adc"
+        },
+        {
+          "text": "; no ADC within 28 days ("
+        },
+        {
+          "text": "washout",
+          "term": "washout"
+        },
+        {
+          "text": ")."
+        }
+      ]
+    },
+    {
+      "text": "EGFR exon 19 deletion or L858R; eGFR ≥ 30 mL/min; AST and ALT ≤ 2.5 × ULN",
+      "segments": [
+        {
+          "text": "EGFR",
+          "term": "egfr"
+        },
+        {
+          "text": " exon 19 deletion or L858R; "
+        },
+        {
+          "text": "eGFR",
+          "term": "kidney"
+        },
+        {
+          "text": " ≥ 30 mL/min; "
+        },
+        {
+          "text": "AST",
+          "term": "liver"
+        },
+        {
+          "text": " and ALT ≤ 2.5 × "
+        },
+        {
+          "text": "ULN",
+          "term": "uln"
+        }
+      ]
+    },
+    {
+      "text": "Known active brain metastases or CNS disease; prior PD-1 or PD-L1 immunotherapy",
+      "segments": [
+        {
+          "text": "Known active "
+        },
+        {
+          "text": "brain metastases",
+          "term": "brainMets"
+        },
+        {
+          "text": " or CNS disease; prior "
+        },
+        {
+          "text": "PD-1",
+          "term": "checkpoint"
+        },
+        {
+          "text": " or "
+        },
+        {
+          "text": "PD-L1",
+          "term": "pdl1"
+        },
+        {
+          "text": " immunotherapy"
+        }
+      ]
+    },
+    {
+      "text": "HR+/HER2- disease after a CDK4/6 inhibitor and endocrine therapy",
+      "segments": [
+        {
+          "text": "HR+",
+          "term": "hormoneReceptor"
+        },
+        {
+          "text": "/"
+        },
+        {
+          "text": "HER2",
+          "term": "her2"
+        },
+        {
+          "text": "- disease after a "
+        },
+        {
+          "text": "CDK4/6 inhibitor",
+          "term": "cdk46"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "text": "endocrine therapy",
+          "term": "endocrine"
+        }
+      ]
+    },
+    {
+      "text": "Randomized, placebo-controlled; neoadjuvant or adjuvant chemotherapy allowed",
+      "segments": [
+        {
+          "text": "Randomized",
+          "term": "randomized"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "text": "placebo",
+          "term": "placebo"
+        },
+        {
+          "text": "-controlled; "
+        },
+        {
+          "text": "neoadjuvant",
+          "term": "neoadjuvant"
+        },
+        {
+          "text": " or "
+        },
+        {
+          "text": "adjuvant",
+          "term": "adjuvant"
+        },
+        {
+          "text": " chemotherapy allowed"
+        }
+      ]
+    },
+    {
+      "text": "Histologically confirmed NSCLC with KRAS G12C mutation on ctDNA or tissue biopsy",
+      "segments": [
+        {
+          "text": "Histologically",
+          "term": "histology"
+        },
+        {
+          "text": " confirmed NSCLC with "
+        },
+        {
+          "text": "KRAS",
+          "term": "kras"
+        },
+        {
+          "text": " G12C "
+        },
+        {
+          "text": "mutation",
+          "term": "mutation"
+        },
+        {
+          "text": " on "
+        },
+        {
+          "text": "ctDNA",
+          "term": "ctdna"
+        },
+        {
+          "text": " or tissue "
+        },
+        {
+          "text": "biopsy",
+          "term": "biopsy"
+        }
+      ]
+    },
+    {
+      "text": "ANC ≥ 1.5 × 10^9/L, platelets ≥ 100 × 10^9/L, hemoglobin ≥ 9 g/dL; QTcF ≤ 470 ms; LVEF ≥ 50%",
+      "segments": [
+        {
+          "text": "ANC",
+          "term": "anc"
+        },
+        {
+          "text": " ≥ 1.5 × 10^9/L, "
+        },
+        {
+          "text": "platelets",
+          "term": "platelets"
+        },
+        {
+          "text": " ≥ 100 × 10^9/L, "
+        },
+        {
+          "text": "hemoglobin",
+          "term": "hemoglobin"
+        },
+        {
+          "text": " ≥ 9 g/dL; "
+        },
+        {
+          "text": "QTcF",
+          "term": "qtc"
+        },
+        {
+          "text": " ≤ 470 ms; "
+        },
+        {
+          "text": "LVEF",
+          "term": "lvef"
+        },
+        {
+          "text": " ≥ 50%"
+        }
+      ]
+    }
+  ]
+}

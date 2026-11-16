@@ -55,7 +55,7 @@ export type GlossaryTerm = (typeof GLOSSARY_TERMS)[number];
  * English patterns per term. Case matters where an abbreviation collides with a word or another
  * term (EGFR the gene vs eGFR the kidney test, ALT the liver enzyme vs "alternative").
  */
-const PATTERNS: Readonly<Record<GlossaryTerm, readonly RegExp[]>> = {
+export const GLOSSARY_PATTERNS: Readonly<Record<GlossaryTerm, readonly RegExp[]>> = {
   ecog: [/\bECOG\b/, /\bperformance status\b/i],
   karnofsky: [/\bKarnofsky\b/i, /\bKPS\b/],
   recist: [/\bRECIST\b/],
@@ -133,7 +133,7 @@ const MAX_TEXT = 20_000;
 function hits(text: string): Hit[] {
   const out: Hit[] = [];
   for (const term of GLOSSARY_TERMS) {
-    for (const re of PATTERNS[term]) {
+    for (const re of GLOSSARY_PATTERNS[term]) {
       const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
       for (const m of text.matchAll(g)) {
         if (m[0].length === 0 || m.index === undefined) continue;
