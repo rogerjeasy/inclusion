@@ -21981,6 +21981,2631 @@
         }
       }
     },
+    "interview_eyebrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guided questions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions guidées"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntas guiadas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geführte Fragen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domande guidate"
+          }
+        }
+      }
+    },
+    "interview_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell us about your cancer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlez-nous de votre cancer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuéntenos sobre su cáncer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erzählen Sie uns von Ihrer Krebserkrankung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci parli del suo tumore"
+          }
+        }
+      }
+    },
+    "interview_lede": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No records? Answer short questions instead. Pick an answer, or type it in your own words. Skip anything you don’t know: it becomes a question for your care team."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de dossier ? Répondez plutôt à de courtes questions. Choisissez une réponse ou écrivez-la avec vos propres mots. Passez ce que vous ne savez pas : cela deviendra une question pour votre équipe soignante."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No tiene registros? Responda unas preguntas cortas. Elija una respuesta o escríbala con sus propias palabras. Deje de lado lo que no sepa: se convertirá en una pregunta para su equipo médico."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Unterlagen? Beantworten Sie stattdessen kurze Fragen. Wählen Sie eine Antwort aus oder schreiben Sie sie mit Ihren eigenen Worten. Überspringen Sie, was Sie nicht wissen: Es wird zu einer Frage an Ihr Behandlungsteam."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ha documenti? Risponda invece a brevi domande. Scelga una risposta o la scriva con parole sue. Salti ciò che non sa: diventerà una domanda per il suo team di cura."
+          }
+        }
+      }
+    },
+    "interview_cardTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No records? Answer questions instead"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de dossier ? Répondez à des questions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No tiene registros? Responda preguntas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Unterlagen? Beantworten Sie Fragen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ha documenti? Risponda alle domande"
+          }
+        }
+      }
+    },
+    "interview_cardBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About 15 short questions, one at a time. Everything stays on this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ 15 courtes questions, une à la fois. Tout reste sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unas 15 preguntas cortas, una a la vez. Todo se queda en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa 15 kurze Fragen, eine nach der anderen. Alles bleibt auf diesem Gerät."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circa 15 brevi domande, una alla volta. Tutto resta su questo dispositivo."
+          }
+        }
+      }
+    },
+    "interview_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the questions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer les questions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar las preguntas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit den Fragen beginnen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia le domande"
+          }
+        }
+      }
+    },
+    "interview_progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question {n} of {total}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question {n} sur {total}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta {n} de {total}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frage {n} von {total}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domanda {n} di {total}"
+          }
+        }
+      }
+    },
+    "interview_known": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already confirmed: {value}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez déjà confirmé : {value}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya confirmó: {value}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie haben bereits bestätigt: {value}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha già confermato: {value}"
+          }
+        }
+      }
+    },
+    "interview_keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it and go on"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder et continuer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar y seguir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beibehalten und weiter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantieni e continua"
+          }
+        }
+      }
+    },
+    "interview_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save and go on"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer et continuer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar y seguir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern und weiter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva e continua"
+          }
+        }
+      }
+    },
+    "interview_skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don’t know"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne sais pas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lo sé"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich weiß es nicht"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non lo so"
+          }
+        }
+      }
+    },
+    "interview_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous question"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question précédente"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta anterior"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorherige Frage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domanda precedente"
+          }
+        }
+      }
+    },
+    "interview_ownWords": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or answer in your own words"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou répondez avec vos propres mots"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O responda con sus propias palabras"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oder antworten Sie mit Ihren eigenen Worten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oppure risponda con parole sue"
+          }
+        }
+      }
+    },
+    "interview_ownWordsHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example: “My report says HER2 1+.” The AI on this device reads it. Your words never leave this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par exemple : « Mon compte rendu indique HER2 1+. » L’IA de cet appareil le lit. Vos mots ne quittent jamais cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo: «Mi informe dice HER2 1+». La IA de este dispositivo lo lee. Sus palabras nunca salen de este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Beispiel: „Mein Befund sagt HER2 1+.“ Die KI auf diesem Gerät liest es. Ihre Worte verlassen dieses Gerät nie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per esempio: «Il mio referto dice HER2 1+». L’IA su questo dispositivo lo legge. Le sue parole non lasciano mai questo dispositivo."
+          }
+        }
+      }
+    },
+    "interview_read": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read my answer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire ma réponse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer mi respuesta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Antwort lesen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi la mia risposta"
+          }
+        }
+      }
+    },
+    "interview_understood": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We understood: {value}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous avons compris : {value}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entendimos: {value}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir haben verstanden: {value}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbiamo capito: {value}"
+          }
+        }
+      }
+    },
+    "interview_basedOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From your words: “{quote}”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’après vos mots : « {quote} »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De sus palabras: «{quote}»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Ihren Worten: „{quote}“"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalle sue parole: «{quote}»"
+          }
+        }
+      }
+    },
+    "interview_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, that’s right"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, c’est exact"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, es correcto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, das stimmt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, è corretto"
+          }
+        }
+      }
+    },
+    "interview_notRight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, I’ll pick it"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non, je vais choisir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, la elegiré yo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein, ich wähle selbst"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, scelgo io"
+          }
+        }
+      }
+    },
+    "interview_notUnderstood": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t find a clear answer in your words. Pick an answer above, or choose “I don’t know”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous n’avons pas trouvé de réponse claire dans vos mots. Choisissez une réponse ci-dessus, ou « Je ne sais pas »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encontramos una respuesta clara en sus palabras. Elija una respuesta arriba o toque «No lo sé»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Ihren Worten haben wir keine klare Antwort gefunden. Wählen Sie oben eine Antwort aus oder „Ich weiß es nicht“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nelle sue parole non abbiamo trovato una risposta chiara. Scelga una risposta qui sopra, oppure «Non lo so»."
+          }
+        }
+      }
+    },
+    "interview_noModel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typing an answer needs the AI on this device. You can still pick an answer above."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour écrire une réponse, il faut l’IA de cet appareil. Vous pouvez quand même choisir une réponse ci-dessus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para escribir una respuesta se necesita la IA de este dispositivo. Aun así, puede elegir una respuesta arriba."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Eintippen einer Antwort wird die KI auf diesem Gerät gebraucht. Sie können trotzdem oben eine Antwort auswählen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per scrivere una risposta serve l’IA su questo dispositivo. Può comunque scegliere una risposta qui sopra."
+          }
+        }
+      }
+    },
+    "interview_demoHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo: answer for the synthetic patient, not about yourself."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démo : répondez pour le patient fictif, pas pour vous-même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo: responda por el paciente ficticio, no por usted."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo: Antworten Sie für die erfundene Person, nicht für sich selbst."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo: risponda per il paziente fittizio, non per sé."
+          }
+        }
+      }
+    },
+    "interview_doneTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That’s every question. Thank you."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voilà toutes les questions. Merci."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esas son todas las preguntas. Gracias."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das waren alle Fragen. Vielen Dank."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queste sono tutte le domande. Grazie."
+          }
+        }
+      }
+    },
+    "interview_doneBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your answers are saved on this device as confirmed facts. You can change any of them in Your facts. Questions you skipped become questions for your care team."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos réponses sont enregistrées sur cet appareil comme des données confirmées. Vous pouvez en modifier chacune dans Vos données. Les questions passées deviennent des questions pour votre équipe soignante."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus respuestas se guardan en este dispositivo como datos confirmados. Puede cambiar cualquiera de ellas en Sus datos. Las preguntas que omitió se convierten en preguntas para su equipo médico."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Antworten werden auf diesem Gerät als bestätigte Angaben gespeichert. Sie können jede davon unter Ihre Angaben ändern. Übersprungene Fragen werden zu Fragen an Ihr Behandlungsteam."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sue risposte sono salvate su questo dispositivo come dati confermati. Può cambiarle in I suoi dati. Le domande che ha saltato diventano domande per il suo team di cura."
+          }
+        }
+      }
+    },
+    "interview_answered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answered now: {count}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponses données maintenant : {count}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondidas ahora: {count}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt beantwortet: {count}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risposte date ora: {count}"
+          }
+        }
+      }
+    },
+    "interview_toFacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review your facts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoir vos données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar sus datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Angaben ansehen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rivedi i suoi dati"
+          }
+        }
+      }
+    },
+    "interview_toResults": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check trials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier les essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studien prüfen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla gli studi"
+          }
+        }
+      }
+    },
+    "interview_restart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go through the questions again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre les questions depuis le début"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repasar las preguntas otra vez"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Fragen noch einmal durchgehen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripassa di nuovo le domande"
+          }
+        }
+      }
+    },
+    "interview_q_primary_cancer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What kind of cancer do you have?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel type de cancer avez-vous ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué tipo de cáncer tiene?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Krebsart haben Sie?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che tipo di tumore ha?"
+          }
+        }
+      }
+    },
+    "interview_q_age_years": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How old are you?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel âge avez-vous ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuántos años tiene?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie alt sind Sie?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanti anni ha?"
+          }
+        }
+      }
+    },
+    "interview_q_sex_at_birth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What sex were you assigned at birth?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel sexe vous a été attribué à la naissance ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué sexo le asignaron al nacer?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welches Geschlecht wurde Ihnen bei der Geburt zugewiesen?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quale sesso le è stato assegnato alla nascita?"
+          }
+        }
+      }
+    },
+    "interview_q_pregnancy_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are you pregnant?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Êtes-vous enceinte ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Está embarazada?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sind Sie schwanger?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È in gravidanza?"
+          }
+        }
+      }
+    },
+    "interview_q_stage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What stage is the cancer?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À quel stade est le cancer ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿En qué estadio está el cáncer?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In welchem Stadium ist der Krebs?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In quale stadio è il tumore?"
+          }
+        }
+      }
+    },
+    "interview_q_histology": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What type of cancer cells does your report name?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel type de cellules cancéreuses votre compte rendu indique-t-il ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué tipo de células cancerosas indica su informe?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Art von Krebszellen nennt Ihr Befund?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che tipo di cellule tumorali indica il suo referto?"
+          }
+        }
+      }
+    },
+    "interview_q_brain_mets_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has the cancer spread to the brain?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cancer s’est-il propagé au cerveau ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿El cáncer se ha extendido al cerebro?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat sich der Krebs im Gehirn ausgebreitet?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tumore si è diffuso al cervello?"
+          }
+        }
+      }
+    },
+    "interview_q_measurable_disease": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can the cancer be measured on scans?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cancer peut-il être mesuré sur les examens d’imagerie ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Se puede medir el cáncer en las pruebas de imagen?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lässt sich der Krebs auf Bildern messen?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tumore si può misurare con gli esami di imaging?"
+          }
+        }
+      }
+    },
+    "interview_q_er_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is the cancer estrogen receptor (ER) positive?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cancer est-il positif aux récepteurs des œstrogènes (RE) ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿El cáncer es positivo para receptores de estrógeno (RE)?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist der Krebs Östrogenrezeptor-positiv (ER)?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tumore è positivo ai recettori degli estrogeni (ER)?"
+          }
+        }
+      }
+    },
+    "interview_q_pr_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is the cancer progesterone receptor (PR) positive?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cancer est-il positif aux récepteurs de la progestérone (RP) ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿El cáncer es positivo para receptores de progesterona (RP)?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist der Krebs Progesteronrezeptor-positiv (PR)?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tumore è positivo ai recettori del progesterone (PR)?"
+          }
+        }
+      }
+    },
+    "interview_q_her2_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is the HER2 result?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel est le résultat de HER2 ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuál es el resultado de HER2?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie lautet das HER2-Ergebnis?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qual è il risultato di HER2?"
+          }
+        }
+      }
+    },
+    "interview_q_germline_brca": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do you have an inherited BRCA change?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avez-vous une mutation BRCA héréditaire ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tiene un cambio heredado en BRCA?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haben Sie eine vererbte BRCA-Veränderung?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha un’alterazione BRCA ereditaria?"
+          }
+        }
+      }
+    },
+    "interview_q_egfr_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Does the cancer have an EGFR mutation?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cancer a-t-il une mutation de EGFR ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿El cáncer tiene una mutación de EGFR?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat der Krebs eine EGFR-Mutation?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tumore ha una mutazione di EGFR?"
+          }
+        }
+      }
+    },
+    "interview_q_alk_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Does the cancer have an ALK change?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cancer a-t-il une altération de ALK ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿El cáncer tiene un cambio en ALK?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat der Krebs eine ALK-Veränderung?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tumore ha un’alterazione di ALK?"
+          }
+        }
+      }
+    },
+    "interview_q_pdl1_tps_percent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is the PD-L1 score (TPS), in percent?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel est votre score PD-L1 (TPS), en pourcentage ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuál es su puntuación de PD-L1 (TPS), en porcentaje?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie hoch ist Ihr PD-L1-Wert (TPS) in Prozent?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qual è il suo punteggio PD-L1 (TPS), in percentuale?"
+          }
+        }
+      }
+    },
+    "interview_q_prior_lines_metastatic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many treatment plans have you had since the cancer spread?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien de plans de traitement avez-vous eus depuis que le cancer s’est propagé ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuántos planes de tratamiento ha tenido desde que el cáncer se extendió?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viele Behandlungspläne hatten Sie, seit sich der Krebs ausgebreitet hat?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanti piani di cura ha fatto da quando il tumore si è diffuso?"
+          }
+        }
+      }
+    },
+    "interview_q_prior_therapy_classes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which kinds of cancer treatment have you had?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quels types de traitement contre le cancer avez-vous reçus ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué tipos de tratamiento contra el cáncer ha recibido?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Arten von Krebsbehandlung hatten Sie?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quali tipi di cura per il tumore ha fatto?"
+          }
+        }
+      }
+    },
+    "interview_q_last_systemic_therapy_date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When did you last get cancer medicine?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand avez-vous reçu votre dernier médicament contre le cancer ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuándo recibió por última vez un medicamento contra el cáncer?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wann haben Sie zuletzt ein Krebsmedikament bekommen?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando ha ricevuto l’ultima volta un farmaco per il tumore?"
+          }
+        }
+      }
+    },
+    "interview_q_ecog": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which sentence fits your daily life best?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle phrase décrit le mieux votre vie de tous les jours ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué frase describe mejor su vida diaria?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcher Satz passt am besten zu Ihrem Alltag?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quale frase descrive meglio la sua vita di tutti i giorni?"
+          }
+        }
+      }
+    },
+    "interview_q_conditions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do you have any of these other health conditions?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avez-vous l’un de ces autres problèmes de santé ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tiene alguna de estas otras enfermedades?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haben Sie eine dieser anderen Erkrankungen?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha una di queste altre condizioni di salute?"
+          }
+        }
+      }
+    },
+    "interview_q_allergies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are you allergic to any of these?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Êtes-vous allergique à l’un de ces produits ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tiene alergia a alguna de estas cosas?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sind Sie gegen eines dieser Dinge allergisch?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È allergico/a a una di queste cose?"
+          }
+        }
+      }
+    },
+    "interview_help_primary_cancer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion covers breast cancer and non-small cell lung cancer for now."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour l’instant, Inclusion couvre le cancer du sein et le cancer du poumon non à petites cellules."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ahora, Inclusion cubre el cáncer de mama y el cáncer de pulmón de células no pequeñas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion deckt im Moment Brustkrebs und nicht-kleinzelligen Lungenkrebs ab."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ora Inclusion copre il tumore al seno e il tumore del polmone non a piccole cellule."
+          }
+        }
+      }
+    },
+    "interview_help_age_years": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trials list an age range."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les essais indiquent une tranche d’âge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ensayos indican un rango de edad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studien geben eine Altersspanne an."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli studi indicano una fascia di età."
+          }
+        }
+      }
+    },
+    "interview_help_sex_at_birth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some trials enroll only one sex."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains essais n’acceptent qu’un seul sexe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos ensayos aceptan solo un sexo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manche Studien nehmen nur ein Geschlecht auf."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni studi accolgono un solo sesso."
+          }
+        }
+      }
+    },
+    "interview_help_pregnancy_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most cancer trials can’t include pregnant people."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plupart des essais sur le cancer ne peuvent pas inclure les femmes enceintes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayoría de los ensayos de cáncer no pueden incluir a personas embarazadas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die meisten Krebsstudien können keine schwangeren Personen aufnehmen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La maggior parte degli studi sul tumore non può includere persone in gravidanza."
+          }
+        }
+      }
+    },
+    "interview_help_stage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your doctor’s notes or pathology report usually give the stage, for example “stage IV”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notes de votre médecin ou votre compte rendu d’anatomopathologie donnent en général le stade, par exemple « stade IV »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notas de su médico o su informe de patología suelen indicar el estadio, por ejemplo «estadio IV»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Notizen Ihrer Ärztin oder Ihres Arztes oder Ihr Pathologiebefund nennen meist das Stadium, zum Beispiel „Stadium IV“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le note del suo medico o il suo referto di anatomia patologica di solito indicano lo stadio, per esempio «stadio IV»."
+          }
+        }
+      }
+    },
+    "interview_help_histology": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look for words like “ductal”, “lobular” or “adenocarcinoma” on your pathology report."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cherchez des mots comme « canalaire », « lobulaire » ou « adénocarcinome » dans votre compte rendu d’anatomopathologie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busque palabras como «ductal», «lobulillar» o «adenocarcinoma» en su informe de patología."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchen Sie in Ihrem Pathologiebefund nach Wörtern wie „duktal“, „lobulär“ oder „Adenokarzinom“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerchi parole come «duttale», «lobulare» o «adenocarcinoma» nel suo referto di anatomia patologica."
+          }
+        }
+      }
+    },
+    "interview_help_brain_mets_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trials often ask whether brain spread was treated and is stable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les essais demandent souvent si l’atteinte du cerveau a été traitée et si elle est stable."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ensayos suelen preguntar si la extensión al cerebro se trató y está estable."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studien fragen oft, ob die Ausbreitung im Gehirn behandelt wurde und stabil ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli studi chiedono spesso se la diffusione al cervello è stata trattata ed è stabile."
+          }
+        }
+      }
+    },
+    "interview_help_measurable_disease": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your oncologist can tell you if a tumor can be measured on scans."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre oncologue peut vous dire si une tumeur peut être mesurée sur les examens d’imagerie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su oncólogo puede decirle si un tumor se puede medir en las pruebas de imagen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Onkologin oder Ihr Onkologe kann Ihnen sagen, ob sich ein Tumor auf Bildern messen lässt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo oncologo può dirle se un tumore si può misurare con gli esami di imaging."
+          }
+        }
+      }
+    },
+    "interview_help_er_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pathology report gives ER as a percent or as positive or negative."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte rendu d’anatomopathologie donne les RE en pourcentage, ou comme positifs ou négatifs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su informe de patología da los RE como porcentaje o como positivo o negativo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Pathologiebefund gibt ER als Prozentwert oder als positiv oder negativ an."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo referto di anatomia patologica riporta ER come percentuale o come positivo o negativo."
+          }
+        }
+      }
+    },
+    "interview_help_pr_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pathology report gives PR as a percent or as positive or negative."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte rendu d’anatomopathologie donne les RP en pourcentage, ou comme positifs ou négatifs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su informe de patología da los RP como porcentaje o como positivo o negativo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Pathologiebefund gibt PR als Prozentwert oder als positiv oder negativ an."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo referto di anatomia patologica riporta PR come percentuale o come positivo o negativo."
+          }
+        }
+      }
+    },
+    "interview_help_her2_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pathology report gives HER2 as IHC 0, 1+, 2+ or 3+, and sometimes an ISH result."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte rendu d’anatomopathologie donne HER2 sous la forme IHC 0, 1+, 2+ ou 3+, et parfois un résultat ISH."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su informe de patología da HER2 como IHC 0, 1+, 2+ o 3+, y a veces un resultado de ISH."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Pathologiebefund gibt HER2 als IHC 0, 1+, 2+ oder 3+ an, manchmal mit einem ISH-Ergebnis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo referto di anatomia patologica riporta HER2 come IHC 0, 1+, 2+ o 3+, e a volte un risultato ISH."
+          }
+        }
+      }
+    },
+    "interview_help_germline_brca": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This comes from a blood or saliva test for inherited genes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce résultat vient d’une prise de sang ou d’un test de salive sur les gènes héréditaires."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto viene de un análisis de sangre o de saliva para genes heredados."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das kommt von einem Bluttest oder Speicheltest auf vererbte Gene."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viene da un esame del sangue o della saliva per i geni ereditari."
+          }
+        }
+      }
+    },
+    "interview_help_egfr_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This comes from a test of the tumor or a blood test (biomarker or genomic testing)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce résultat vient d’un test de la tumeur ou d’une prise de sang (test de biomarqueurs ou test génomique)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto viene de un análisis del tumor o de sangre (pruebas de biomarcadores o genómicas)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das kommt von einem Test des Tumors oder einem Bluttest (Biomarker- oder Gentest)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viene da un esame del tumore o del sangue (test dei biomarcatori o genomico)."
+          }
+        }
+      }
+    },
+    "interview_help_alk_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This comes from a test of the tumor (biomarker or genomic testing)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce résultat vient d’un test de la tumeur (test de biomarqueurs ou test génomique)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto viene de un análisis del tumor (pruebas de biomarcadores o genómicas)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das kommt von einem Test des Tumors (Biomarker- oder Gentest)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viene da un esame del tumore (test dei biomarcatori o genomico)."
+          }
+        }
+      }
+    },
+    "interview_help_pdl1_tps_percent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pathology report may give PD-L1 as a percent, called TPS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte rendu d’anatomopathologie peut donner PD-L1 en pourcentage, appelé TPS."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su informe de patología puede dar PD-L1 como un porcentaje, llamado TPS."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Pathologiebefund kann PD-L1 als Prozentwert angeben, den sogenannten TPS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo referto di anatomia patologica può riportare PD-L1 come percentuale, chiamata TPS."
+          }
+        }
+      }
+    },
+    "interview_help_prior_lines_metastatic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count each different treatment plan since the cancer spread. If you aren’t sure, choose “I don’t know”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptez chaque plan de traitement différent depuis que le cancer s’est propagé. Si vous n’êtes pas sûr, choisissez « Je ne sais pas »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuente cada plan de tratamiento distinto desde que el cáncer se extendió. Si no está seguro, elija «No lo sé»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählen Sie jeden verschiedenen Behandlungsplan, seit sich der Krebs ausgebreitet hat. Wenn Sie nicht sicher sind, wählen Sie „Ich weiß es nicht“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conti ogni piano di cura diverso da quando il tumore si è diffuso. Se non è sicuro, scelga «Non lo so»."
+          }
+        }
+      }
+    },
+    "interview_help_prior_therapy_classes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick every kind you have had, then say if the list is complete."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez tous les types que vous avez reçus, puis dites si la liste est complète."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elija todos los tipos que ha recibido y luego diga si la lista está completa."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie alle Arten aus, die Sie hatten, und sagen Sie dann, ob die Liste vollständig ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scelga tutti i tipi che ha fatto, poi indichi se l’elenco è completo."
+          }
+        }
+      }
+    },
+    "interview_help_last_systemic_therapy_date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The day of your last chemotherapy, pill or infusion for cancer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jour de votre dernière chimiothérapie, de votre dernier comprimé ou de votre dernière perfusion contre le cancer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El día de su última quimioterapia, pastilla o infusión contra el cáncer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Tag Ihrer letzten Chemotherapie, Tablette oder Infusion gegen den Krebs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il giorno dell’ultima chemioterapia, pastiglia o infusione per il tumore."
+          }
+        }
+      }
+    },
+    "interview_help_ecog": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doctors call this the ECOG score. It helps trials know how active you are."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les médecins appellent cela le score ECOG. Il aide les essais à savoir à quel point vous êtes actif."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los médicos lo llaman puntuación ECOG. Ayuda a los ensayos a saber qué tan activo está usted."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ärztinnen und Ärzte nennen das den ECOG-Wert. Er hilft Studien einzuschätzen, wie aktiv Sie sind."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I medici la chiamano punteggio ECOG. Aiuta gli studi a capire quanto lei è attivo."
+          }
+        }
+      }
+    },
+    "interview_help_conditions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick any that apply, then say if the list is complete."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez tout ce qui vous concerne, puis dites si la liste est complète."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elija todo lo que le corresponda y luego diga si la lista está completa."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie alles aus, was zutrifft, und sagen Sie dann, ob die Liste vollständig ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scelga tutto ciò che la riguarda, poi indichi se l’elenco è completo."
+          }
+        }
+      }
+    },
+    "interview_help_allergies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick any that apply, then say if the list is complete."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez tout ce qui vous concerne, puis dites si la liste est complète."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elija todo lo que le corresponda y luego diga si la lista está completa."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie alles aus, was zutrifft, und sagen Sie dann, ob die Liste vollständig ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scelga tutto ciò che la riguarda, poi indichi se l’elenco è completo."
+          }
+        }
+      }
+    },
+    "interview_ecog0": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can do everything I did before the cancer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je peux faire tout ce que je faisais avant le cancer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedo hacer todo lo que hacía antes del cáncer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich kann alles tun, was ich vor dem Krebs getan habe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posso fare tutto ciò che facevo prima del tumore."
+          }
+        }
+      }
+    },
+    "interview_ecog1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can do light work, like housework or office work, but not hard physical activity."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je peux faire un travail léger, comme le ménage ou un travail de bureau, mais pas d’effort physique intense."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedo hacer trabajo ligero, como tareas del hogar o de oficina, pero no actividad física intensa."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich kann leichte Arbeit machen, etwa Haushalt oder Büroarbeit, aber keine schwere körperliche Arbeit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posso fare lavori leggeri, come le faccende di casa o un lavoro d’ufficio, ma non attività fisiche pesanti."
+          }
+        }
+      }
+    },
+    "interview_ecog2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can take care of myself and am up more than half the day, but I can’t work."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je peux m’occuper de moi et je suis debout plus de la moitié de la journée, mais je ne peux pas travailler."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedo cuidar de mí mismo y estoy levantado más de la mitad del día, pero no puedo trabajar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich kann mich selbst versorgen und bin mehr als den halben Tag auf den Beinen, aber ich kann nicht arbeiten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi so prendere cura di me e sto in piedi più di metà giornata, ma non posso lavorare."
+          }
+        }
+      }
+    },
+    "interview_ecog3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can do only some self-care, and I’m in bed or a chair more than half the day."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne peux m’occuper de moi qu’en partie, et je suis au lit ou dans un fauteuil plus de la moitié de la journée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo puedo hacer una parte de mi cuidado personal, y estoy en la cama o en una silla más de la mitad del día."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich kann mich nur teilweise selbst versorgen und liege oder sitze mehr als den halben Tag."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesco a fare solo una parte della cura di me, e sto a letto o su una sedia più di metà giornata."
+          }
+        }
+      }
+    },
+    "interview_ecog4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can’t take care of myself, and I’m in bed or a chair all day."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne peux pas m’occuper de moi, et je suis au lit ou dans un fauteuil toute la journée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedo cuidar de mí mismo, y estoy en la cama o en una silla todo el día."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich kann mich nicht selbst versorgen und liege oder sitze den ganzen Tag."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non riesco a prendermi cura di me, e sto a letto o su una sedia tutto il giorno."
+          }
+        }
+      }
+    },
     "qa_title": {
       "extractionState": "manual",
       "localizations": {
