@@ -30,6 +30,10 @@ class InclusionApplication : Application() {
     lateinit var auth: AuthPort
     lateinit var patient: PatientController
     lateinit var preferences: Preferences
+    /** Health Connect's permission request, used by the Records screen. */
+    /** The phone's medical records (Health Connect). */
+    var medicalRecords: app.inclusion.application.MedicalRecordsPort? = null
+    lateinit var medicalPermissionContract: androidx.activity.result.contract.ActivityResultContract<Set<String>, Set<String>>
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** The plain-language glossary's term patterns (shared with web and iOS). */
@@ -38,7 +42,9 @@ class InclusionApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         preferences = Preferences(this)
-        val infra = createInfra(this, BuildConfig.PUBLIC_APP_URL, AppCheckSetup::install)
+        val infra = createInfra(this, BuildConfig.PUBLIC_APP_URL, AppCheckSetup::install, allowSyntheticHealthWrite = BuildConfig.DEBUG)
+        medicalPermissionContract = infra.medicalPermissionContract
+        medicalRecords = infra.medical
         auth = infra.auth
         patient = PatientController(
             PatientServices(
@@ -50,6 +56,7 @@ class InclusionApplication : Application() {
                 relay = infra.relay,
                 reports = infra.reports,
                 config = infra.config,
+                medical = infra.medical,
                 data = AssetRecords(this),
                 clock = object : Clock {
                     override fun nowIso() = Instant.now().toString()

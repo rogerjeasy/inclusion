@@ -199,6 +199,7 @@ fun RecordsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
         item { PageHeader(t(R.string.records_eyebrow), t(R.string.records_title), t(R.string.records_lede)) }
         item { ImportResult(result, nav) }
         item { SectionCard(t(R.string.records_samplesTitle)) { SamplePicker(app, nav) } }
+        item { HealthRecordsCard(app, view) { result = it } }
         if (view.isDemo) item { Banner(t(R.string.records_demoOnly)) } else {
             item {
                 SectionCard(t(R.string.records_fileTitle)) {
