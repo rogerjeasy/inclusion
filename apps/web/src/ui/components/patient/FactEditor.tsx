@@ -11,9 +11,20 @@ export interface FactEditorProps {
   today: string;
   onSave: (input: FactInput) => void;
   onCancel: () => void;
+  /** Button labels; default Save and Cancel. */
+  saveLabel?: string;
+  cancelLabel?: string;
 }
 
-export function FactEditor({ id, initial, today, onSave, onCancel }: FactEditorProps) {
+export function FactEditor({
+  id,
+  initial,
+  today,
+  onSave,
+  onCancel,
+  saveLabel,
+  cancelLabel,
+}: FactEditorProps) {
   const { t } = usePreferences();
   const def = factDef(id);
   const uid = useId();
@@ -202,9 +213,9 @@ export function FactEditor({ id, initial, today, onSave, onCancel }: FactEditorP
         </p>
       )}
       <div className="cluster cluster--sm">
-        <Button type="submit">{t('common.save')}</Button>
+        <Button type="submit">{saveLabel ?? t('common.save')}</Button>
         <Button variant="ghost" onClick={onCancel}>
-          {t('common.cancel')}
+          {cancelLabel ?? t('common.cancel')}
         </Button>
       </div>
     </form>

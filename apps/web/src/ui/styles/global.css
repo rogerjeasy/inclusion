@@ -2617,7 +2617,7 @@ select.field__input {
   --grid-min: 16rem;
   --grid-gap: var(--space-3);
 }
-.compare-option {
+.option-card {
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
@@ -2629,18 +2629,18 @@ select.field__input {
   background: var(--color-surface);
   cursor: pointer;
 }
-.compare-option input {
+.option-card input {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
   margin-top: 0.2rem;
   accent-color: var(--color-primary);
 }
-.compare-option--on {
+.option-card--on {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
 }
-.compare-option:has(input:disabled) {
+.option-card:has(input:disabled) {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -2750,4 +2750,16 @@ select.field__input {
   border-left: 4px solid var(--color-primary);
   border-radius: var(--radius-sm);
   background: var(--color-primary-soft);
+}
+
+/* Guided Fact Interview (REC-12) */
+.option-list {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.own-words {
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--color-border);
 }

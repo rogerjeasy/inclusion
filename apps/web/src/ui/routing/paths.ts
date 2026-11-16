@@ -15,6 +15,7 @@ export const PATHS = {
   compare: '/saved',
   glossary: '/glossary',
   browse: '/browse',
+  interview: '/interview',
   careBrief: '/brief',
   privacy: '/privacy',
   brief: '/b/:id',

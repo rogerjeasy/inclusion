@@ -239,7 +239,7 @@ export function ComparePage() {
                 const g = groups.get(id);
                 return (
                   <li key={id}>
-                    <label className={`compare-option${on ? ' compare-option--on' : ''}`}>
+                    <label className={`option-card${on ? ' option-card--on' : ''}`}>
                       <input
                         type="checkbox"
                         checked={on}

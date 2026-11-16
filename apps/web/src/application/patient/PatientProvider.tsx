@@ -53,6 +53,13 @@ import {
   validateLens,
 } from '../../records/notes/lens';
 import { readNote } from '../../records/notes/patterns';
+import {
+  interviewPrompt,
+  interviewSchema,
+  MAX_ANSWER_CHARS,
+  validateInterview,
+  type InterviewReading,
+} from '../../records/interview';
 import { samplePatient, type SampleId } from '../../records/samples';
 import { normalizeZip } from '../../records/geo';
 import { isActive, useSession } from '../session';
@@ -190,6 +197,13 @@ export interface PatientActions {
   portalReturning(): boolean;
   completePortal(): Promise<ImportSummary | ImportError>;
   sendReport(r: ProblemReport): Promise<void>;
+  /** Guided Fact Interview (REC-12): saves one confirmed answer. */
+  answerInterview(id: string, input: FactInput, quote?: string): void;
+  /** Reads a free-text answer on the device; nothing is saved until the person confirms. */
+  readInterviewAnswer(
+    id: string,
+    text: string,
+  ): Promise<InterviewReading | 'UNAVAILABLE' | 'NOT_FOUND'>;
   /** Trial Q&A (TRI-10), on the device only. */
   askTrial(nctId: string, question: string): Promise<QaResult | 'UNAVAILABLE' | 'EMPTY'>;
 }
@@ -699,6 +713,27 @@ export function PatientProvider({
       return importBundleText(text, 'SMART Health IT', 'PORTAL');
     },
     sendReport: (r) => services.reports.send(r),
+    answerInterview: (id, input, quote) =>
+      update((s) => ({
+        ...s,
+        facts: setFact(s.facts, id, input, 'PATIENT', nowIso(), {
+          document: 'INTAKE',
+          date: localIsoDate(services.now()),
+          ...(quote !== undefined && quote.trim() !== '' && { quote: quote.trim().slice(0, 300) }),
+        }),
+      })),
+    async readInterviewAnswer(id, raw) {
+      const text = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_ANSWER_CHARS);
+      if (text.length === 0) return 'NOT_FOUND';
+      if ((await services.device.availability()) !== 'available') return 'UNAVAILABLE';
+      try {
+        // Device-only port: the person's own words never reach the cloud.
+        const reply = await services.device.readText(interviewPrompt(id, text), interviewSchema());
+        return validateInterview(id, reply, text) ?? 'NOT_FOUND';
+      } catch {
+        return 'NOT_FOUND';
+      }
+    },
     async askTrial(nctId, raw) {
       const program = programsById.get(nctId);
       const question = cleanQuestion(raw);

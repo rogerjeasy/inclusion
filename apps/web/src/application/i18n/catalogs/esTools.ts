@@ -2,6 +2,106 @@
 import type { Translation } from '../translate';
 
 export const esTools = {
+  interview: {
+    eyebrow: 'Preguntas guiadas',
+    title: 'Cuéntenos sobre su cáncer',
+    lede: '¿No tiene registros? Responda unas preguntas cortas. Elija una respuesta o escríbala con sus propias palabras. Deje de lado lo que no sepa: se convertirá en una pregunta para su equipo médico.',
+    cardTitle: '¿No tiene registros? Responda preguntas',
+    cardBody: 'Unas 15 preguntas cortas, una a la vez. Todo se queda en este dispositivo.',
+    start: 'Empezar las preguntas',
+    progress: 'Pregunta {n} de {total}',
+    known: 'Ya confirmó: {value}',
+    keep: 'Conservar y seguir',
+    save: 'Guardar y seguir',
+    skip: 'No lo sé',
+    back: 'Pregunta anterior',
+    ownWords: 'O responda con sus propias palabras',
+    ownWordsHint:
+      'Por ejemplo: «Mi informe dice HER2 1+». La IA de este dispositivo lo lee. Sus palabras nunca salen de este dispositivo.',
+    read: 'Leer mi respuesta',
+    understood: 'Entendimos: {value}',
+    basedOn: 'De sus palabras: «{quote}»',
+    confirm: 'Sí, es correcto',
+    notRight: 'No, la elegiré yo',
+    notUnderstood:
+      'No encontramos una respuesta clara en sus palabras. Elija una respuesta arriba o toque «No lo sé».',
+    noModel:
+      'Para escribir una respuesta se necesita la IA de este dispositivo. Aun así, puede elegir una respuesta arriba.',
+    demoHint: 'Demo: responda por el paciente ficticio, no por usted.',
+    doneTitle: 'Esas son todas las preguntas. Gracias.',
+    doneBody:
+      'Sus respuestas se guardan en este dispositivo como datos confirmados. Puede cambiar cualquiera de ellas en Sus datos. Las preguntas que omitió se convierten en preguntas para su equipo médico.',
+    answered: 'Respondidas ahora: {count}',
+    toFacts: 'Revisar sus datos',
+    toResults: 'Revisar ensayos',
+    restart: 'Repasar las preguntas otra vez',
+    q: {
+      primary_cancer: '¿Qué tipo de cáncer tiene?',
+      age_years: '¿Cuántos años tiene?',
+      sex_at_birth: '¿Qué sexo le asignaron al nacer?',
+      pregnancy_status: '¿Está embarazada?',
+      stage: '¿En qué estadio está el cáncer?',
+      histology: '¿Qué tipo de células cancerosas indica su informe?',
+      brain_mets_status: '¿El cáncer se ha extendido al cerebro?',
+      measurable_disease: '¿Se puede medir el cáncer en las pruebas de imagen?',
+      er_status: '¿El cáncer es positivo para receptores de estrógeno (RE)?',
+      pr_status: '¿El cáncer es positivo para receptores de progesterona (RP)?',
+      her2_status: '¿Cuál es el resultado de HER2?',
+      germline_brca: '¿Tiene un cambio heredado en BRCA?',
+      egfr_status: '¿El cáncer tiene una mutación de EGFR?',
+      alk_status: '¿El cáncer tiene un cambio en ALK?',
+      pdl1_tps_percent: '¿Cuál es su puntuación de PD-L1 (TPS), en porcentaje?',
+      prior_lines_metastatic:
+        '¿Cuántos planes de tratamiento ha tenido desde que el cáncer se extendió?',
+      prior_therapy_classes: '¿Qué tipos de tratamiento contra el cáncer ha recibido?',
+      last_systemic_therapy_date: '¿Cuándo recibió por última vez un medicamento contra el cáncer?',
+      ecog: '¿Qué frase describe mejor su vida diaria?',
+      conditions: '¿Tiene alguna de estas otras enfermedades?',
+      allergies: '¿Tiene alergia a alguna de estas cosas?',
+    },
+    help: {
+      primary_cancer:
+        'Por ahora, Inclusion cubre el cáncer de mama y el cáncer de pulmón de células no pequeñas.',
+      age_years: 'Los ensayos indican un rango de edad.',
+      sex_at_birth: 'Algunos ensayos aceptan solo un sexo.',
+      pregnancy_status:
+        'La mayoría de los ensayos de cáncer no pueden incluir a personas embarazadas.',
+      stage:
+        'Las notas de su médico o su informe de patología suelen indicar el estadio, por ejemplo «estadio IV».',
+      histology:
+        'Busque palabras como «ductal», «lobulillar» o «adenocarcinoma» en su informe de patología.',
+      brain_mets_status:
+        'Los ensayos suelen preguntar si la extensión al cerebro se trató y está estable.',
+      measurable_disease:
+        'Su oncólogo puede decirle si un tumor se puede medir en las pruebas de imagen.',
+      er_status: 'Su informe de patología da los RE como porcentaje o como positivo o negativo.',
+      pr_status: 'Su informe de patología da los RP como porcentaje o como positivo o negativo.',
+      her2_status:
+        'Su informe de patología da HER2 como IHC 0, 1+, 2+ o 3+, y a veces un resultado de ISH.',
+      germline_brca: 'Esto viene de un análisis de sangre o de saliva para genes heredados.',
+      egfr_status:
+        'Esto viene de un análisis del tumor o de sangre (pruebas de biomarcadores o genómicas).',
+      alk_status: 'Esto viene de un análisis del tumor (pruebas de biomarcadores o genómicas).',
+      pdl1_tps_percent: 'Su informe de patología puede dar PD-L1 como un porcentaje, llamado TPS.',
+      prior_lines_metastatic:
+        'Cuente cada plan de tratamiento distinto desde que el cáncer se extendió. Si no está seguro, elija «No lo sé».',
+      prior_therapy_classes:
+        'Elija todos los tipos que ha recibido y luego diga si la lista está completa.',
+      last_systemic_therapy_date:
+        'El día de su última quimioterapia, pastilla o infusión contra el cáncer.',
+      ecog: 'Los médicos lo llaman puntuación ECOG. Ayuda a los ensayos a saber qué tan activo está usted.',
+      conditions: 'Elija todo lo que le corresponda y luego diga si la lista está completa.',
+      allergies: 'Elija todo lo que le corresponda y luego diga si la lista está completa.',
+    },
+    ecog0: 'Puedo hacer todo lo que hacía antes del cáncer.',
+    ecog1:
+      'Puedo hacer trabajo ligero, como tareas del hogar o de oficina, pero no actividad física intensa.',
+    ecog2:
+      'Puedo cuidar de mí mismo y estoy levantado más de la mitad del día, pero no puedo trabajar.',
+    ecog3:
+      'Solo puedo hacer una parte de mi cuidado personal, y estoy en la cama o en una silla más de la mitad del día.',
+    ecog4: 'No puedo cuidar de mí mismo, y estoy en la cama o en una silla todo el día.',
+  },
   qa: {
     title: 'Preguntar sobre este ensayo',
     lede: 'Haga una pregunta sobre este ensayo. La IA de este dispositivo responde solo con la ficha pública del ensayo y muestra las frases que usó. Su pregunta nunca sale de este dispositivo.',

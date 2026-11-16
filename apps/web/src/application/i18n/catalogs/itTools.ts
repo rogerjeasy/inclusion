@@ -3,6 +3,106 @@
 import type { Translation } from '../translate';
 
 export const itTools = {
+  interview: {
+    eyebrow: 'Domande guidate',
+    title: 'Ci parli del suo tumore',
+    lede: 'Non ha documenti? Risponda invece a brevi domande. Scelga una risposta o la scriva con parole sue. Salti ciò che non sa: diventerà una domanda per il suo team di cura.',
+    cardTitle: 'Non ha documenti? Risponda alle domande',
+    cardBody: 'Circa 15 brevi domande, una alla volta. Tutto resta su questo dispositivo.',
+    start: 'Inizia le domande',
+    progress: 'Domanda {n} di {total}',
+    known: 'Ha già confermato: {value}',
+    keep: 'Mantieni e continua',
+    save: 'Salva e continua',
+    skip: 'Non lo so',
+    back: 'Domanda precedente',
+    ownWords: 'Oppure risponda con parole sue',
+    ownWordsHint:
+      'Per esempio: «Il mio referto dice HER2 1+». L’IA su questo dispositivo lo legge. Le sue parole non lasciano mai questo dispositivo.',
+    read: 'Leggi la mia risposta',
+    understood: 'Abbiamo capito: {value}',
+    basedOn: 'Dalle sue parole: «{quote}»',
+    confirm: 'Sì, è corretto',
+    notRight: 'No, scelgo io',
+    notUnderstood:
+      'Nelle sue parole non abbiamo trovato una risposta chiara. Scelga una risposta qui sopra, oppure «Non lo so».',
+    noModel:
+      'Per scrivere una risposta serve l’IA su questo dispositivo. Può comunque scegliere una risposta qui sopra.',
+    demoHint: 'Demo: risponda per il paziente fittizio, non per sé.',
+    doneTitle: 'Queste sono tutte le domande. Grazie.',
+    doneBody:
+      'Le sue risposte sono salvate su questo dispositivo come dati confermati. Può cambiarle in I suoi dati. Le domande che ha saltato diventano domande per il suo team di cura.',
+    answered: 'Risposte date ora: {count}',
+    toFacts: 'Rivedi i suoi dati',
+    toResults: 'Controlla gli studi',
+    restart: 'Ripassa di nuovo le domande',
+    q: {
+      primary_cancer: 'Che tipo di tumore ha?',
+      age_years: 'Quanti anni ha?',
+      sex_at_birth: 'Quale sesso le è stato assegnato alla nascita?',
+      pregnancy_status: 'È in gravidanza?',
+      stage: 'In quale stadio è il tumore?',
+      histology: 'Che tipo di cellule tumorali indica il suo referto?',
+      brain_mets_status: 'Il tumore si è diffuso al cervello?',
+      measurable_disease: 'Il tumore si può misurare con gli esami di imaging?',
+      er_status: 'Il tumore è positivo ai recettori degli estrogeni (ER)?',
+      pr_status: 'Il tumore è positivo ai recettori del progesterone (PR)?',
+      her2_status: 'Qual è il risultato di HER2?',
+      germline_brca: 'Ha un’alterazione BRCA ereditaria?',
+      egfr_status: 'Il tumore ha una mutazione di EGFR?',
+      alk_status: 'Il tumore ha un’alterazione di ALK?',
+      pdl1_tps_percent: 'Qual è il suo punteggio PD-L1 (TPS), in percentuale?',
+      prior_lines_metastatic: 'Quanti piani di cura ha fatto da quando il tumore si è diffuso?',
+      prior_therapy_classes: 'Quali tipi di cura per il tumore ha fatto?',
+      last_systemic_therapy_date: 'Quando ha ricevuto l’ultima volta un farmaco per il tumore?',
+      ecog: 'Quale frase descrive meglio la sua vita di tutti i giorni?',
+      conditions: 'Ha una di queste altre condizioni di salute?',
+      allergies: 'È allergico/a a una di queste cose?',
+    },
+    help: {
+      primary_cancer:
+        'Per ora Inclusion copre il tumore al seno e il tumore del polmone non a piccole cellule.',
+      age_years: 'Gli studi indicano una fascia di età.',
+      sex_at_birth: 'Alcuni studi accolgono un solo sesso.',
+      pregnancy_status:
+        'La maggior parte degli studi sul tumore non può includere persone in gravidanza.',
+      stage:
+        'Le note del suo medico o il suo referto di anatomia patologica di solito indicano lo stadio, per esempio «stadio IV».',
+      histology:
+        'Cerchi parole come «duttale», «lobulare» o «adenocarcinoma» nel suo referto di anatomia patologica.',
+      brain_mets_status:
+        'Gli studi chiedono spesso se la diffusione al cervello è stata trattata ed è stabile.',
+      measurable_disease:
+        'Il suo oncologo può dirle se un tumore si può misurare con gli esami di imaging.',
+      er_status:
+        'Il suo referto di anatomia patologica riporta ER come percentuale o come positivo o negativo.',
+      pr_status:
+        'Il suo referto di anatomia patologica riporta PR come percentuale o come positivo o negativo.',
+      her2_status:
+        'Il suo referto di anatomia patologica riporta HER2 come IHC 0, 1+, 2+ o 3+, e a volte un risultato ISH.',
+      germline_brca: 'Viene da un esame del sangue o della saliva per i geni ereditari.',
+      egfr_status: 'Viene da un esame del tumore o del sangue (test dei biomarcatori o genomico).',
+      alk_status: 'Viene da un esame del tumore (test dei biomarcatori o genomico).',
+      pdl1_tps_percent:
+        'Il suo referto di anatomia patologica può riportare PD-L1 come percentuale, chiamata TPS.',
+      prior_lines_metastatic:
+        'Conti ogni piano di cura diverso da quando il tumore si è diffuso. Se non è sicuro, scelga «Non lo so».',
+      prior_therapy_classes:
+        'Scelga tutti i tipi che ha fatto, poi indichi se l’elenco è completo.',
+      last_systemic_therapy_date:
+        'Il giorno dell’ultima chemioterapia, pastiglia o infusione per il tumore.',
+      ecog: 'I medici la chiamano punteggio ECOG. Aiuta gli studi a capire quanto lei è attivo.',
+      conditions: 'Scelga tutto ciò che la riguarda, poi indichi se l’elenco è completo.',
+      allergies: 'Scelga tutto ciò che la riguarda, poi indichi se l’elenco è completo.',
+    },
+    ecog0: 'Posso fare tutto ciò che facevo prima del tumore.',
+    ecog1:
+      'Posso fare lavori leggeri, come le faccende di casa o un lavoro d’ufficio, ma non attività fisiche pesanti.',
+    ecog2: 'Mi so prendere cura di me e sto in piedi più di metà giornata, ma non posso lavorare.',
+    ecog3:
+      'Riesco a fare solo una parte della cura di me, e sto a letto o su una sedia più di metà giornata.',
+    ecog4: 'Non riesco a prendermi cura di me, e sto a letto o su una sedia tutto il giorno.',
+  },
   qa: {
     title: 'Fare una domanda su questo studio',
     lede: 'Faccia una domanda su questo studio. L’IA di questo dispositivo risponde solo in base alla scheda pubblica dello studio e mostra le frasi usate. La sua domanda non lascia mai questo dispositivo.',

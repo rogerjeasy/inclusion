@@ -99,6 +99,19 @@ export function RecordsPage() {
       {isDemo && <Alert>{t('records.demoOnly')}</Alert>}
 
       <div className="grid records-grid">
+        <section className="card stack stack--sm" aria-labelledby="interview-title">
+          <h2 id="interview-title" className="title-lg cluster cluster--sm">
+            <Icon name="interview" />
+            {t('interview.cardTitle')}
+          </h2>
+          <p className="muted">{t('interview.cardBody')}</p>
+          <div>
+            <ButtonLink to={PATHS.interview} variant="secondary">
+              {t('interview.start')}
+            </ButtonLink>
+          </div>
+        </section>
+
         <section className="card stack stack--sm" aria-labelledby="portal-title">
           <h2 id="portal-title" className="title-lg cluster cluster--sm">
             <Icon name="link" />

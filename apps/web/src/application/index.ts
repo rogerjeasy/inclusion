@@ -21,3 +21,9 @@ export type { Timeline, Regimen, Setting } from '../records/lines';
 export { mergeWithNext, splitCourse, setSetting, countLines } from '../records/lines';
 export { searchDrugs, findDrug, type DrugEntry } from '../records/drugs';
 export { SAMPLE_PATIENTS, type SampleId } from '../records/samples';
+export {
+  acceptsFreeText,
+  interviewPlan,
+  type InterviewReading,
+  type PlannedStep,
+} from '../records/interview';
