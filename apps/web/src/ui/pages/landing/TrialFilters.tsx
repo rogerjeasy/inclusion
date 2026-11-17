@@ -1,11 +1,16 @@
-import { CONDITIONS, useT, type Condition } from '../../../application';
+import { CONDITIONS, useT, type Condition, type ShowcaseTrial } from '../../../application';
 import { TabsList, TabsTrigger } from '../../components/ui/tabs';
 
 export type TrialFilter = 'all' | Condition;
-export const TRIAL_FILTERS: readonly TrialFilter[] = ['all', ...CONDITIONS];
 
-/** Cancer-type tabs above the sample trials. */
-export function TrialFilters() {
+/** "All", then each cancer type that has a trial to show (an empty tab would be a dead end). */
+export const trialFilters = (trials: readonly ShowcaseTrial[]): readonly TrialFilter[] => [
+  'all',
+  ...CONDITIONS.filter((c) => trials.some((t) => t.condition === c)),
+];
+
+/** Cancer-type tabs above the trials. */
+export function TrialFilters({ filters }: { filters: readonly TrialFilter[] }) {
   const t = useT();
   return (
     <div className="scroll-x flex pb-1">
@@ -13,7 +18,7 @@ export function TrialFilters() {
         aria-label={t('landing.trials.filterLabel')}
         className="mx-auto h-auto gap-1 rounded-pill border border-border bg-surface p-1 shadow-sm"
       >
-        {TRIAL_FILTERS.map((filter) => (
+        {filters.map((filter) => (
           <TabsTrigger
             key={filter}
             value={filter}
