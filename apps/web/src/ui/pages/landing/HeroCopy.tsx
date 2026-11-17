@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useT, type MessageKey } from '../../../application';
 import { ButtonLink, DemoButton, Icon } from '../../components';
 import { PATHS } from '../../routing/paths';
@@ -11,30 +12,26 @@ const TRUST: readonly MessageKey[] = [
 export function HeroCopy() {
   const t = useT();
   return (
-    <div className="page flex flex-col items-start gap-6">
-      <p className="hero-pill">
-        <span className="hero-pill__tag">{t('landing.pill')}</span>
-        <span className="hidden sm:inline">{t('landing.pillNote')}</span>
-      </p>
+    <div className="hero__copy">
+      <Link to={PATHS.security} className="hero-pill">
+        <span className="hero-pill__tag">{t('site.heroBadge')}</span>
+        <span>{t('site.heroBadgeNote')}</span>
+        <Icon name="chevron-right" />
+      </Link>
       <h1 id="hero-title" className="hero-title">
-        <span className="block">{t('landing.titleCloud')}</span>{' '}
-        <span className="block">
-          <span className="highlight">{t('landing.titleDevice')}</span>
-        </span>
+        <span className="block">{t('site.heroTitleA')}</span>{' '}
+        <span className="hero-title__shine block">{t('site.heroTitleB')}</span>
       </h1>
-      <p className="lede max-w-xl">{t('landing.lede')}</p>
-      <div className="cluster gap-3">
+      <p className="hero__lede">{t('site.heroLede')}</p>
+      <div className="hero__ctas">
         <DemoButton size="lg" />
-        <ButtonLink to={PATHS.createAccount} variant="secondary" size="lg">
+        <ButtonLink to={PATHS.createAccount} variant="glass" size="lg">
           {t('auth.createLink')}
         </ButtonLink>
       </div>
-      <ul
-        className="flex list-none flex-wrap gap-x-5 gap-y-2"
-        aria-label={t('landing.pointsLabel')}
-      >
+      <ul className="hero__trust" aria-label={t('landing.pointsLabel')}>
         {TRUST.map((key) => (
-          <li key={key} className="fine-print">
+          <li key={key}>
             <Icon name="circle-check" />
             {t(key)}
           </li>
