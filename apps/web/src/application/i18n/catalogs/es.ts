@@ -5,12 +5,14 @@ import { esFacts } from './esFacts';
 import { esPatient } from './esPatient';
 import { esTools } from './esTools';
 import { esGlossary } from './esGlossary';
+import { esSite } from './esSite';
 
 export const es: Translation = {
   ...esFacts,
   ...esPatient,
   ...esTools,
   ...esGlossary,
+  ...esSite,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',
