@@ -5,12 +5,14 @@ import { deFacts } from './deFacts';
 import { dePatient } from './dePatient';
 import { deTools } from './deTools';
 import { deGlossary } from './deGlossary';
+import { deSite } from './deSite';
 
 export const de: Translation = {
   ...deFacts,
   ...dePatient,
   ...deTools,
   ...deGlossary,
+  ...deSite,
   app: {
     name: 'Inclusion',
     loading: 'Wird geladen…',
