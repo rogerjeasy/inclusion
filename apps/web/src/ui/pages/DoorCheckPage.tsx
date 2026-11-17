@@ -8,12 +8,12 @@ import {
   type DoorCheckItem,
   type DoorCheckSummary,
 } from '../../application';
-import { Alert, Button, Icon, TextField } from '../components';
+import { Alert, Button, EmptyState, Icon, TextField } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { enumLabel } from '../lib/facts';
 import { formatNumber } from '../lib/format';
-import { trialPath } from '../routing/paths';
+import { PATHS, trialPath } from '../routing/paths';
 
 function Items({ items }: { items: readonly DoorCheckItem[] }) {
   const { t } = usePreferences();
@@ -77,61 +77,82 @@ export function DoorCheckPage() {
   return (
     <PatientShell>
       <PageHeader eyebrow={t('door.eyebrow')} title={t('door.title')} lede={t('door.lede')} />
-      <form className="card stack stack--sm" onSubmit={submit}>
-        <TextField
-          label={t('door.drug')}
-          placeholder={t('door.drugHint')}
-          list={listId}
-          value={drug}
-          onChange={(e) => {
-            setDrug(e.target.value);
-            if (e.target.value) setCls('');
-          }}
-          autoComplete="off"
+      {!insights && !loadingTrials ? (
+        <EmptyState
+          icon="door"
+          title={t('empty.doorTitle')}
+          body={t('empty.doorBody')}
+          actions={
+            counts.confirmed === 0
+              ? [
+                  counts.total > 0
+                    ? { to: PATHS.facts, icon: 'checklist', label: t('empty.reviewFacts') }
+                    : { to: PATHS.records, icon: 'file', label: t('facts.addRecords') },
+                ]
+              : [{ to: PATHS.results, icon: 'flask', label: t('empty.checkTrials') }]
+          }
         />
-        <datalist id={listId}>
-          {suggestions
-            .flatMap((d) => [d.name, ...d.aliases.slice(0, 1)])
-            .map((name) => (
-              <option key={name} value={name} />
-            ))}
-        </datalist>
-        <div className="field">
-          <label className="field__label" htmlFor="door-class">
-            {t('door.orClass')}
-          </label>
-          <select
-            id="door-class"
-            className="field__input"
-            value={cls}
+      ) : (
+        <form className="card stack stack--sm" onSubmit={submit}>
+          <TextField
+            label={t('door.drug')}
+            placeholder={t('door.drugHint')}
+            list={listId}
+            value={drug}
             onChange={(e) => {
-              setCls(e.target.value);
-              if (e.target.value) setDrug('');
+              setDrug(e.target.value);
+              if (e.target.value) setCls('');
             }}
-          >
-            <option value="">{t('facts.choose')}</option>
-            {classes.map((c) => (
-              <option key={c} value={c}>
-                {enumLabel(t, c)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <label className="check">
-          <input type="checkbox" checked={newLine} onChange={(e) => setNewLine(e.target.checked)} />
-          <span>{t('door.newLine')}</span>
-        </label>
-        <div>
-          <Button
-            type="submit"
-            disabled={(!drug.trim() && !cls) || loadingTrials}
-            busy={loadingTrials}
-          >
-            <Icon name="door" />
-            {t('door.check')}
-          </Button>
-        </div>
-      </form>
+            autoComplete="off"
+          />
+          <datalist id={listId}>
+            {suggestions
+              .flatMap((d) => [d.name, ...d.aliases.slice(0, 1)])
+              .map((name) => (
+                <option key={name} value={name} />
+              ))}
+          </datalist>
+          <div className="field">
+            <label className="field__label" htmlFor="door-class">
+              {t('door.orClass')}
+            </label>
+            <select
+              id="door-class"
+              className="field__input"
+              value={cls}
+              onChange={(e) => {
+                setCls(e.target.value);
+                if (e.target.value) setDrug('');
+              }}
+            >
+              <option value="">{t('facts.choose')}</option>
+              {classes.map((c) => (
+                <option key={c} value={c}>
+                  {enumLabel(t, c)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={newLine}
+              onChange={(e) => setNewLine(e.target.checked)}
+            />
+            <span>{t('door.newLine')}</span>
+          </label>
+          <div>
+            <Button
+              type="submit"
+              disabled={(!drug.trim() && !cls) || loadingTrials}
+              busy={loadingTrials}
+            >
+              <Icon name="door" />
+              {t('door.check')}
+            </Button>
+          </div>
+        </form>
+      )}
       {error && <Alert tone="error">{error}</Alert>}
       {result && (
         <section className="stack stack--md" aria-labelledby="door-result" aria-live="polite">
