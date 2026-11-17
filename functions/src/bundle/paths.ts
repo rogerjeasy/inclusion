@@ -23,6 +23,9 @@ const BUNDLE_PATH = new RegExp(`^/bundles/(${SCOPE}-v[1-9][0-9]{0,6}\\.bundle)$`
 const DEMO_PACK_PATH = new RegExp(`^/bundles/(${SCOPE}-v[1-9][0-9]{0,6}\\.demo\\.json)$`);
 export const demoPackFile = (version: number) => `${bundleId(version)}.demo.json`;
 const MANIFEST_PATH = `/bundles/${MANIFEST_FILE}`;
+/** The public site's showcase: real trials checked for a synthetic patient (public data only). */
+export const SHOWCASE_FILE = `${SCOPE}.showcase.json`;
+const SHOWCASE_PATH = `/bundles/${SHOWCASE_FILE}`;
 
 /** Maps a request path to the object to serve, or undefined (404) for anything else. */
 export function resolveServePath(path: string): ServedObject | undefined {
@@ -32,6 +35,15 @@ export function resolveServePath(path: string): ServedObject | undefined {
       object: MANIFEST_FILE,
       contentType: 'application/json',
       cacheControl: 'public, max-age=300',
+      gzip: false,
+    };
+  }
+  if (path === SHOWCASE_PATH) {
+    // Rebuilt after each bundle; the public site may show it an hour late.
+    return {
+      object: SHOWCASE_FILE,
+      contentType: 'application/json',
+      cacheControl: 'public, max-age=3600',
       gzip: false,
     };
   }
