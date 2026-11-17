@@ -5,12 +5,14 @@ import { frFacts } from './frFacts';
 import { frPatient } from './frPatient';
 import { frTools } from './frTools';
 import { frGlossary } from './frGlossary';
+import { frSite } from './frSite';
 
 export const fr: Translation = {
   ...frFacts,
   ...frPatient,
   ...frTools,
   ...frGlossary,
+  ...frSite,
   app: {
     name: 'Inclusion',
     loading: 'Chargement…',
