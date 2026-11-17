@@ -8,10 +8,11 @@ import {
   validateEmail,
   type Message,
 } from '../../application';
-import { Alert, AuthLayout, Button, Icon, PageStatus, TextField } from '../components';
+import { Alert, Button, Icon, PageStatus, TextField } from '../components';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import { useGoToDashboard } from '../hooks/useGoToDashboard';
 import { PATHS } from '../routing/paths';
+import { AuthLayout } from './auth/AuthLayout';
 
 /**
  * Where an emailed sign-in link lands.
@@ -57,24 +58,27 @@ export function FinishEmailLinkPage() {
   const askToReplace = isLink && hasSession && !confirmed;
   const needsEmail = mayProceed && !remembered;
 
+  const signingIn = mayProceed && remembered && !error;
+
   return (
     <AuthLayout labelledBy="link-title">
-      <header className="stack stack--sm">
-        <span className="icon-tile">
-          <Icon name="link" className="icon--lg" />
+      <header className="authx__head">
+        <span className={signingIn ? 'envelope envelope--busy' : 'envelope'} aria-hidden="true">
+          <Icon name={isLink ? 'mail' : 'alert'} />
         </span>
-        <h1 id="link-title" className="title-xl">
+        <span className="authx__eyebrow">{t('signin.linkEyebrow')}</span>
+        <h1 id="link-title" className="authx__title">
           {t('emailLink.title')}
         </h1>
       </header>
       {!isLink && <Alert tone="error">{t('emailLink.invalid')}</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
       {askToReplace && (
-        <div className="stack">
+        <div className="authx__confirm">
           <p>
             {session.status === 'demo' ? t('emailLink.activeDemo') : t('emailLink.activeAccount')}
           </p>
-          <div className="cluster">
+          <div className="authx__confirm-actions">
             <Button onClick={() => setConfirmed(true)}>{t('emailLink.continue')}</Button>
             <Button
               variant="secondary"
@@ -85,26 +89,37 @@ export function FinishEmailLinkPage() {
           </div>
         </div>
       )}
-      {mayProceed && remembered && !error && <p className="muted">{t('emailLink.signingIn')}</p>}
+      {signingIn && (
+        <p className="authx__status" role="status">
+          <span className="authx__spinner" aria-hidden="true" />
+          {t('emailLink.signingIn')}
+        </p>
+      )}
       {needsEmail && (
-        <form className="stack" onSubmit={submit} noValidate>
-          <p className="muted">{t('emailLink.otherDevice')}</p>
+        <form className="authx__form" onSubmit={submit} noValidate>
+          <p className="authx__note authx__note--warn">
+            <Icon name="shield" />
+            {t('emailLink.otherDevice')}
+          </p>
           <TextField
             label={t('auth.email')}
             type="email"
+            icon="mail"
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             error={fieldError && t(fieldError)}
           />
-          <Button type="submit" block busy={busy}>
+          <Button type="submit" block size="lg" busy={busy}>
             {t('emailLink.submit')}
+            <Icon name="arrow-right" className="icon--end" />
           </Button>
         </form>
       )}
-      <p className="muted">
-        <Link to={PATHS.signIn}>{t('emailLink.back')}</Link>
-      </p>
+      <Link to={PATHS.signIn} className="authx__crumb authx__crumb--end">
+        <Icon name="arrow-left" />
+        {t('emailLink.back')}
+      </Link>
     </AuthLayout>
   );
 }
