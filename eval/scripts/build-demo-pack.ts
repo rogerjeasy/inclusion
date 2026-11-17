@@ -4,7 +4,8 @@
 // and publishes the verdicts as public data next to the bundle:
 //   /bundles/oncology-us-v{N}.demo.json
 // Every model reply is cached in Firestore (demoPackCache, keyed by model + exact prompt), so a
-// weekly rebuild only pays for questions that are new or changed. Run it after each bundle build:
+// weekly rebuild only pays for questions that are new or changed. After publishing, it rebuilds the
+// public site's showcase so it uses the new answers. Run it after each bundle build:
 //   GOOGLE_APPLICATION_CREDENTIALS=<key.json> [MAX_CALLS=600] pnpm --filter @inclusion/eval exec tsx \
 //     scripts/build-demo-pack.ts [--dry-run]
 // Only synthetic patients and public trial text are involved; nothing about a real person.
@@ -21,6 +22,7 @@ import { mapFhir, parseFhirText } from '../../apps/web/src/records/fhir.ts';
 import { createZipIndex } from '../../apps/web/src/records/geo/zip.ts';
 import { ZIP_CENTROIDS } from '../../apps/web/src/records/geo/zipCentroids.data.ts';
 import { SAMPLE_PATIENTS } from '../../apps/web/src/records/samples.ts';
+import { publishShowcase } from '../../functions/src/bundle/showcase.ts';
 
 import { bundleBucket, clientApp, db, env, Usage } from './lib/operator.ts';
 
@@ -43,6 +45,8 @@ let firstError = '';
 const manifest = (await (await fetch(`${ORIGIN}/bundles/oncology-us.json`)).json()) as {
   version: number;
   trials: number;
+  gzipBytes: number;
+  builtAt: string;
 };
 const programs = (await db.collection('trials').where('status', '==', 'PUBLISHED').get()).docs
   .map((d) => d.data().program as CriteriaProgram)
@@ -148,5 +152,7 @@ if (!DRY_RUN) {
     .file(`oncology-us-v${manifest.version}.demo.json`)
     .save(JSON.stringify(pack), { contentType: 'application/json', resumable: false });
   console.log(`published ${ORIGIN}/bundles/oncology-us-v${manifest.version}.demo.json`);
+  // The showcase reads the pack it just published, so possible matches reach the public site.
+  console.log(`showcase: ${await publishShowcase(bundleBucket(), manifest, programs, now)}`);
 }
 process.exit(0);
