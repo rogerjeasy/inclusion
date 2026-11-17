@@ -6,12 +6,14 @@ import { enFacts } from './enFacts';
 import { enPatient } from './enPatient';
 import { enTools } from './enTools';
 import { enGlossary } from './enGlossary';
+import { enSite } from './enSite';
 
 export const en = {
   ...enFacts,
   ...enPatient,
   ...enTools,
   ...enGlossary,
+  ...enSite,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',
