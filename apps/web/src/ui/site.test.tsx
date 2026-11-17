@@ -111,6 +111,33 @@ describe('public site', () => {
     expect(screen.getByText(/No question matches “zebra”/)).toBeInTheDocument();
   });
 
+  it('shows real trials checked for the synthetic patient, with a tab only for each cancer present', async () => {
+    renderAt('/explore');
+    expect(
+      await screen.findByText(
+        /^Checked for Rosa, a synthetic patient, against 485 recruiting trials on /,
+      ),
+    ).toBeInTheDocument();
+    const tabs = screen.getByRole('tablist', { name: 'Filter by cancer type' });
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['All', 'Breast', 'Lung']);
+    expect(screen.getByRole('heading', { name: 'Test trial for triple-negative breast cancer' }));
+    expect(
+      screen.getByRole('link', { name: 'NCT00000001 on ClinicalTrials.gov (opens in a new tab)' }),
+    ).toHaveAttribute('href', 'https://clinicaltrials.gov/study/NCT00000001');
+    expect(screen.getByText('2 open questions')).toBeInTheDocument();
+    expect(screen.queryByText(/SAMPLE-/)).not.toBeInTheDocument();
+  });
+
+  it('puts the synthetic patient’s real counts in the hero’s workspace window', async () => {
+    renderAt('/');
+    expect(await screen.findByText('Rosa’s workspace')).toBeInTheDocument();
+    expect(screen.getByText('485')).toBeInTheDocument();
+  });
+
   it('ends every public page at the doorway', async () => {
     renderAt('/features');
     expect(
