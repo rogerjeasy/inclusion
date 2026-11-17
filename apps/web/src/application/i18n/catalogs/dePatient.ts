@@ -567,4 +567,32 @@ export const dePatient = {
     autoWipeNever: 'Nie',
     autoWipeDays: '{days} Tage',
   },
+  empty: {
+    factsTitle: 'Noch keine Angaben',
+    factsBody:
+      'Fügen Sie Ihre Gesundheitsunterlagen hinzu oder beantworten Sie ein paar kurze Fragen. Inclusion liest sie auf diesem Gerät und listet hier jede Angabe zum Prüfen auf.',
+    timelineTitle: 'Noch keine Behandlungen',
+    timelineBody:
+      'Ihre Behandlungslinien erscheinen hier, sobald Ihre Unterlagen die Krebsmedikamente nennen, die Sie bekommen haben. Sie können die Zahl der Linien auch auf der Seite Ihre Angaben eintragen.',
+    resultsTitle: 'Fügen Sie Ihre Angaben hinzu, um Studien zu prüfen',
+    resultsBody:
+      'Inclusion prüft Studien nur mit Angaben, die Sie bestätigt haben. Beginnen Sie mit Ihren Unterlagen oder ein paar kurzen Fragen.',
+    resultsReviewTitle: 'Bestätigen Sie Ihre Angaben, um Studien zu prüfen',
+    resultsReviewBody:
+      'Ihre Angaben sind bereit zur Durchsicht. Inclusion prüft Studien nur mit Angaben, die Sie bestätigt haben.',
+    reviewFacts: 'Angaben durchsehen',
+    savedTitle: 'Noch keine gemerkten Studien',
+    savedBody:
+      'Öffnen Sie eine Studie und tippen Sie auf „Studie merken“, um sie für Ihr nächstes Gespräch mit Ihrem Behandlungsteam hier zu behalten.',
+    seeResults: 'Ihre Ergebnisse ansehen',
+    pickBody:
+      'Prüfen Sie zuerst Studien oder speichern Sie einige. Dann können Sie sie hier nebeneinander vergleichen.',
+    briefTitle: 'Ihr Kurzbericht beginnt mit Ihren Angaben',
+    briefBody:
+      'Sobald Sie Ihre Angaben bestätigen und Studien prüfen, schreibt Inclusion einen einseitigen Kurzbericht mit den Fragen für Ihr Behandlungsteam.',
+    doorTitle: 'Prüfen Sie zuerst Studien',
+    doorBody:
+      'Door Check zeigt, welche Studien eine neue Behandlung öffnen oder schließen könnte. Bestätigen Sie Ihre Angaben, prüfen Sie Studien und kommen Sie dann zurück.',
+    checkTrials: 'Studien prüfen',
+  },
 } satisfies Translation;
