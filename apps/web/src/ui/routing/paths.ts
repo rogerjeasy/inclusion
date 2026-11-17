@@ -1,6 +1,13 @@
 /** Every app route, defined once. */
 export const PATHS = {
   home: '/',
+  // Public pages, open to everyone (signed in or not).
+  howItWorks: '/how-it-works',
+  explore: '/explore',
+  features: '/features',
+  security: '/security',
+  faq: '/faq',
+  audience: '/who-its-for',
   signIn: '/sign-in',
   phoneSignIn: '/sign-in/phone',
   finishEmailLink: '/finish-sign-in',
@@ -22,16 +29,6 @@ export const PATHS = {
   privacy: '/privacy',
   brief: '/b/:id',
 } as const;
-
-/** Home-page sections, linked from the header and footer (e.g. /#how-it-works). */
-export const SECTIONS = {
-  howItWorks: 'how-it-works',
-  trials: 'trials',
-  features: 'features',
-  privacy: 'privacy',
-  faq: 'faq',
-} as const;
-export type SectionId = (typeof SECTIONS)[keyof typeof SECTIONS];
 
 /** The glossary, scrolled to one term. */
 export const glossaryPath = (term: string): string => `/glossary#term-${term}`;
