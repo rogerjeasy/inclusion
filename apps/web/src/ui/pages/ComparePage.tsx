@@ -12,13 +12,13 @@ import {
   usePreferences,
   type CompareColumn,
 } from '../../application';
-import { Alert, Button, Icon } from '../components';
+import { Alert, Button, EmptyState, Icon } from '../components';
 import { GroupPill, PageHeader, PhaseText } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { BURDEN_ITEMS, burdenValue } from '../lib/burden';
 import { factLabel } from '../lib/facts';
 import { formatDate, formatNumber } from '../lib/format';
-import { trialPath } from '../routing/paths';
+import { PATHS, trialPath } from '../routing/paths';
 
 /** Candidates shown before "Show more". */
 const PREVIEW = 6;
@@ -35,7 +35,16 @@ function SavedList() {
         {t('compare.savedTitle')}
       </h2>
       {saved.length === 0 ? (
-        <p className="muted">{t('compare.savedEmpty')}</p>
+        <EmptyState
+          bare
+          icon="bookmark"
+          title={t('empty.savedTitle')}
+          body={t('empty.savedBody')}
+          actions={[
+            { to: PATHS.results, icon: 'flask', label: t('empty.seeResults') },
+            { to: PATHS.browse, icon: 'search', label: t('browse.nav') },
+          ]}
+        />
       ) : (
         <ul className="stack stack--sm">
           {saved.map((id) => {
@@ -228,7 +237,12 @@ export function ComparePage() {
           {t('compare.pickTitle')}
         </h2>
         {candidates.length === 0 ? (
-          <p className="muted">{t('compare.pickEmpty')}</p>
+          <EmptyState
+            bare
+            icon="flask"
+            body={t('empty.pickBody')}
+            actions={[{ to: PATHS.results, icon: 'flask', label: t('empty.checkTrials') }]}
+          />
         ) : (
           <fieldset className="stack stack--sm compare-pick">
             <legend className="muted">{t('compare.pickHelp', { max })}</legend>
