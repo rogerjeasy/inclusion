@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
   hasErrors,
+  MIN_PASSWORD_LENGTH,
   useAuthActions,
   useT,
   validateCredentials,
@@ -13,42 +14,42 @@ import {
 } from '../../application';
 import {
   Alert,
-  AuthLayout,
   Button,
   ButtonLink,
+  DemoButton,
   Icon,
   ProviderButtons,
   TextField,
 } from '../components';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import { useGoToDashboard } from '../hooks/useGoToDashboard';
+import { passwordStrength, STRENGTH_LABEL } from '../lib/password';
+import { cn } from '../lib/utils';
 import { PATHS } from '../routing/paths';
+import { AuthLayout } from './auth/AuthLayout';
 
 type Mode = 'sign-in' | 'create';
 
 const COPY: Record<
   Mode,
   {
+    eyebrow: MessageKey;
     title: MessageKey;
+    lede: MessageKey;
     submit: MessageKey;
-    switchText: MessageKey;
-    switchLink: MessageKey;
-    switchTo: string;
   }
 > = {
   'sign-in': {
+    eyebrow: 'signin.welcomeBack',
     title: 'auth.signInTitle',
+    lede: 'signin.signInLede',
     submit: 'auth.signInSubmit',
-    switchText: 'auth.newHere',
-    switchLink: 'auth.createLink',
-    switchTo: PATHS.createAccount,
   },
   create: {
+    eyebrow: 'signin.createEyebrow',
     title: 'auth.createTitle',
+    lede: 'signin.createLede',
     submit: 'auth.createSubmit',
-    switchText: 'auth.haveAccount',
-    switchLink: 'auth.signInLink',
-    switchTo: PATHS.signIn,
   },
 };
 
@@ -99,17 +100,28 @@ export function AuthPage({ mode }: { mode: Mode }) {
       { key: 'auth.linkSent', params: { email: email.trim() } },
     );
 
+  const strength = passwordStrength(password, MIN_PASSWORD_LENGTH);
+
   return (
     <AuthLayout labelledBy="auth-title">
-      <header className="stack stack--sm">
-        <span className="eyebrow">{t('app.name')}</span>
-        <h1 id="auth-title" className="title-xl">
+      <nav className="authx__switch" aria-label={t('signin.tabsLabel')}>
+        <NavLink to={PATHS.signIn} end className="authx__switch-link">
+          {t('auth.signInLink')}
+        </NavLink>
+        <NavLink to={PATHS.createAccount} className="authx__switch-link">
+          {t('auth.createLink')}
+        </NavLink>
+      </nav>
+      <header className="authx__head">
+        <span className="authx__eyebrow">{t(copy.eyebrow)}</span>
+        <h1 id="auth-title" className="authx__title">
           {t(copy.title)}
         </h1>
+        <p className="authx__lede">{t(copy.lede)}</p>
       </header>
       {error && <Alert tone="error">{error}</Alert>}
       {notice && <Alert>{t(notice)}</Alert>}
-      <div className="stack stack--sm">
+      <div className="authx__providers">
         <ProviderButtons busy={busy} onSelect={withProvider} />
         <ButtonLink to={PATHS.phoneSignIn} variant="secondary" block>
           <Icon name="device" />
@@ -117,10 +129,11 @@ export function AuthPage({ mode }: { mode: Mode }) {
         </ButtonLink>
       </div>
       <div className="divider">{t('auth.orEmail')}</div>
-      <form className="stack" onSubmit={submit} noValidate>
+      <form className="authx__form" onSubmit={submit} noValidate>
         <TextField
           label={t('auth.email')}
           type="email"
+          icon="mail"
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -129,30 +142,65 @@ export function AuthPage({ mode }: { mode: Mode }) {
         <TextField
           label={t('auth.password')}
           type="password"
+          icon="key"
+          revealable
           autoComplete={mode === 'create' ? 'new-password' : 'current-password'}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={show(fieldErrors.password)}
+          hint={
+            mode === 'create' && password.length > 0 ? (
+              <div className="strength" aria-live="polite">
+                <span
+                  className={cn('strength__bars', `strength__bars--${strength}`)}
+                  aria-hidden="true"
+                >
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className="strength__label">
+                  {t('signin.strength', { level: t(STRENGTH_LABEL[strength]) })}
+                </span>
+              </div>
+            ) : undefined
+          }
         />
-        <Button type="submit" block busy={busy}>
+        {mode === 'sign-in' && (
+          <button
+            type="button"
+            className="authx__text-btn authx__forgot"
+            onClick={resetPassword}
+            disabled={busy}
+          >
+            {t('auth.forgotPassword')}
+          </button>
+        )}
+        <Button type="submit" block size="lg" busy={busy}>
           {t(copy.submit)}
           <Icon name="arrow-right" className="icon--end" />
         </Button>
       </form>
-      <div className="cluster cluster--between">
-        <Button variant="ghost" onClick={sendSignInLink} disabled={busy}>
-          <Icon name="mail" />
-          {t('auth.emailLink')}
-        </Button>
-        {mode === 'sign-in' && (
-          <Button variant="ghost" onClick={resetPassword} disabled={busy}>
-            {t('auth.forgotPassword')}
-          </Button>
-        )}
+      <button
+        type="button"
+        className="authx__text-btn authx__magic"
+        onClick={sendSignInLink}
+        disabled={busy}
+      >
+        <Icon name="mail" />
+        {t('auth.emailLink')}
+      </button>
+      <div className="authx__demo">
+        <span className="authx__demo-icon">
+          <Icon name="sparkles" />
+        </span>
+        <span className="authx__demo-text">
+          <strong>{t('signin.demoTitle')}</strong>
+          <span>{t('signin.demoBody')}</span>
+        </span>
+        <DemoButton label="footer2.tryDemo" variant="secondary" />
       </div>
-      <p className="muted">
-        {t(copy.switchText)} <Link to={copy.switchTo}>{t(copy.switchLink)}</Link>
-      </p>
     </AuthLayout>
   );
 }
