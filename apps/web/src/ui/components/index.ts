@@ -1,4 +1,5 @@
 export { Alert } from './Alert';
+export { EmptyState, type EmptyStateAction } from './EmptyState';
 export { AppShell } from './AppShell';
 export { Button, ButtonLink, buttonClass, type ButtonVariant } from './Button';
 export { PageStatus } from './PageStatus';
