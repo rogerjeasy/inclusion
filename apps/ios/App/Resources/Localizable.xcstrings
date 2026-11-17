@@ -22086,6 +22086,636 @@
         }
       }
     },
+    "empty_factsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No facts yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune donnée pour l’instant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Angaben"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessun dato"
+          }
+        }
+      }
+    },
+    "empty_factsBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your health records or answer a few short questions. Inclusion reads them on this device and lists each fact here for you to check."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez vos dossiers médicaux ou répondez à quelques questions courtes. Inclusion les lit sur cet appareil et liste ici chaque donnée à vérifier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añada sus historias clínicas o responda unas preguntas breves. Inclusion las lee en este dispositivo y muestra aquí cada dato para que lo revise."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügen Sie Ihre Gesundheitsunterlagen hinzu oder beantworten Sie ein paar kurze Fragen. Inclusion liest sie auf diesem Gerät und listet hier jede Angabe zum Prüfen auf."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiunga la sua documentazione sanitaria o risponda a qualche breve domanda. Inclusion la legge su questo dispositivo ed elenca qui ogni dato da controllare."
+          }
+        }
+      }
+    },
+    "empty_timelineTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No treatments to show yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun traitement à afficher pour l’instant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay tratamientos para mostrar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Behandlungen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessuna terapia da mostrare"
+          }
+        }
+      }
+    },
+    "empty_timelineBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your treatment lines appear here once your records list the cancer medicines you’ve had. You can also enter the number of lines on Your facts page."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos lignes de traitement apparaissent ici dès que vos dossiers indiquent les médicaments contre le cancer que vous avez reçus. Vous pouvez aussi saisir le nombre de lignes sur la page Vos données."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus líneas de tratamiento aparecen aquí cuando sus historias clínicas indican los medicamentos contra el cáncer que ha recibido. También puede indicar el número de líneas en la página Sus datos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Behandlungslinien erscheinen hier, sobald Ihre Unterlagen die Krebsmedikamente nennen, die Sie bekommen haben. Sie können die Zahl der Linien auch auf der Seite Ihre Angaben eintragen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sue linee di terapia compaiono qui quando la sua documentazione indica i farmaci contro il cancro che ha ricevuto. Può anche inserire il numero di linee nella pagina I suoi dati."
+          }
+        }
+      }
+    },
+    "empty_resultsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your facts to check trials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez vos données pour vérifier les essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añada sus datos para revisar ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügen Sie Ihre Angaben hinzu, um Studien zu prüfen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiunga i suoi dati per verificare gli studi"
+          }
+        }
+      }
+    },
+    "empty_resultsBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion checks trials only against facts you’ve confirmed. Start with your records or a few short questions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion vérifie les essais uniquement avec les données que vous avez confirmées. Commencez par vos dossiers ou quelques questions courtes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion revisa los ensayos solo con los datos que usted ha confirmado. Empiece con sus historias clínicas o unas preguntas breves."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion prüft Studien nur mit Angaben, die Sie bestätigt haben. Beginnen Sie mit Ihren Unterlagen oder ein paar kurzen Fragen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion verifica gli studi solo con i dati che lei ha confermato. Inizi dalla sua documentazione o da qualche breve domanda."
+          }
+        }
+      }
+    },
+    "empty_resultsReviewTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm your facts to check trials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmez vos données pour vérifier les essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirme sus datos para revisar ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigen Sie Ihre Angaben, um Studien zu prüfen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confermi i suoi dati per verificare gli studi"
+          }
+        }
+      }
+    },
+    "empty_resultsReviewBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your facts are ready to review. Inclusion checks trials only against facts you’ve confirmed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données sont prêtes à être vérifiées. Inclusion vérifie les essais uniquement avec les données que vous avez confirmées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus datos están listos para revisar. Inclusion revisa los ensayos solo con los datos que usted ha confirmado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Angaben sind bereit zur Durchsicht. Inclusion prüft Studien nur mit Angaben, die Sie bestätigt haben."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I suoi dati sono pronti da rivedere. Inclusion verifica gli studi solo con i dati che lei ha confermato."
+          }
+        }
+      }
+    },
+    "empty_reviewFacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review your facts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier vos données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar sus datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angaben durchsehen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rivedi i suoi dati"
+          }
+        }
+      }
+    },
+    "empty_savedTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saved trials yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun essai enregistré pour l’instant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay ensayos guardados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine gemerkten Studien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessuno studio salvato"
+          }
+        }
+      }
+    },
+    "empty_savedBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open a trial and tap “Save trial” to keep it here for your next talk with your care team."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez un essai et touchez « Enregistrer l’essai » pour le garder ici en vue de votre prochain échange avec votre équipe soignante."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra un ensayo y toque «Guardar ensayo» para tenerlo aquí en su próxima conversación con su equipo médico."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen Sie eine Studie und tippen Sie auf „Studie merken“, um sie für Ihr nächstes Gespräch mit Ihrem Behandlungsteam hier zu behalten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apra uno studio e tocchi «Salva lo studio» per tenerlo qui per il prossimo colloquio con la sua équipe di cura."
+          }
+        }
+      }
+    },
+    "empty_seeResults": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your results"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir vos résultats"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver sus resultados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Ergebnisse ansehen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi i suoi risultati"
+          }
+        }
+      }
+    },
+    "empty_pickBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check trials or save a few first. Then you can put them side by side here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez des essais ou enregistrez-en quelques-uns d’abord. Vous pourrez ensuite les comparer ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revise ensayos o guarde algunos primero. Después podrá compararlos aquí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen Sie zuerst Studien oder speichern Sie einige. Dann können Sie sie hier nebeneinander vergleichen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima verifichi gli studi o ne salvi alcuni. Poi potrà confrontarli qui."
+          }
+        }
+      }
+    },
+    "empty_briefTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your brief starts with your facts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre résumé commence par vos données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su resumen empieza con sus datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Kurzbericht beginnt mit Ihren Angaben"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo riepilogo parte dai suoi dati"
+          }
+        }
+      }
+    },
+    "empty_briefBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once you confirm your facts and check trials, Inclusion writes a one-page brief with the questions for your care team."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dès que vous confirmez vos données et vérifiez les essais, Inclusion rédige un résumé d’une page avec les questions pour votre équipe soignante."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando confirme sus datos y revise los ensayos, Inclusion escribe un resumen de una página con las preguntas para su equipo médico."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobald Sie Ihre Angaben bestätigen und Studien prüfen, schreibt Inclusion einen einseitigen Kurzbericht mit den Fragen für Ihr Behandlungsteam."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando conferma i suoi dati e verifica gli studi, Inclusion scrive un riepilogo di una pagina con le domande per la sua équipe di cura."
+          }
+        }
+      }
+    },
+    "empty_doorTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check trials first"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez d’abord les essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revise primero los ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen Sie zuerst Studien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima verifichi gli studi"
+          }
+        }
+      }
+    },
+    "empty_doorBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door Check shows which trials a new treatment could open or close. Confirm your facts and check trials, then come back."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door Check montre quels essais un nouveau traitement pourrait ouvrir ou fermer. Confirmez vos données et vérifiez les essais, puis revenez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door Check muestra qué ensayos podría abrir o cerrar un tratamiento nuevo. Confirme sus datos y revise los ensayos; después vuelva aquí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door Check zeigt, welche Studien eine neue Behandlung öffnen oder schließen könnte. Bestätigen Sie Ihre Angaben, prüfen Sie Studien und kommen Sie dann zurück."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door Check mostra quali studi una nuova terapia potrebbe aprire o chiudere. Confermi i suoi dati, verifichi gli studi e poi torni qui."
+          }
+        }
+      }
+    },
+    "empty_checkTrials": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check trials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier les essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studien prüfen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica gli studi"
+          }
+        }
+      }
+    },
     "appleHealth_title": {
       "extractionState": "manual",
       "localizations": {
@@ -34272,31 +34902,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rosa’s workspace"
+            "value": "{name}’s workspace"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’espace de Rosa"
+            "value": "L’espace de {name}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El espacio de Rosa"
+            "value": "El espacio de {name}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rosas Bereich"
+            "value": "Bereich von {name}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo spazio di Rosa"
+            "value": "Lo spazio di {name}"
           }
         }
       }
@@ -34437,111 +35067,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dati"
-          }
-        }
-      }
-    },
-    "site_window_trialA": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antibody-drug conjugate, HER2-low"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anticorps conjugué, HER2 faible"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anticuerpo conjugado, HER2 bajo"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antikörper-Wirkstoff-Konjugat, HER2-niedrig"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anticorpo coniugato, HER2-low"
-          }
-        }
-      }
-    },
-    "site_window_trialB": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Immunotherapy before surgery"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Immunothérapie avant la chirurgie"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inmunoterapia antes de la cirugía"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Immuntherapie vor der Operation"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Immunoterapia prima dell’intervento"
-          }
-        }
-      }
-    },
-    "site_window_trialC": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "mRNA vaccine with checkpoint therapy"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaccin à ARNm avec immunothérapie"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vacuna de ARNm con inmunoterapia"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "mRNA-Impfstoff mit Immuntherapie"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vaccino a mRNA con immunoterapia"
           }
         }
       }
@@ -34867,31 +35392,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Browse made-up trials to see how a result reads: what fits, what’s unknown."
+            "value": "See real trials checked for a synthetic patient: what fits, what’s unknown."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parcourez des essais inventés pour voir comment se lit un résultat : ce qui correspond, ce qui reste inconnu."
+            "value": "Voyez de vrais essais vérifiés pour un patient fictif : ce qui correspond, ce qui reste inconnu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mire ensayos inventados para ver cómo se lee un resultado: qué encaja y qué no se sabe."
+            "value": "Vea ensayos reales revisados para un paciente ficticio: qué encaja y qué no se sabe."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sehen Sie sich erfundene Studien an, um zu verstehen, wie ein Ergebnis zu lesen ist: was passt und was unbekannt ist."
+            "value": "Sehen Sie echte Studien, geprüft für eine erfundene Person: was passt und was unbekannt ist."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guardi studi inventati per capire come si legge un risultato: cosa corrisponde e cosa non è noto."
+            "value": "Guardi studi reali verificati per un paziente fittizio: cosa corrisponde e cosa resta sconosciuto."
           }
         }
       }
@@ -35252,31 +35777,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A made-up patient and made-up trials. Never a yes: only what fits, and what is still unknown."
+            "value": "A synthetic patient checked against real recruiting trials. Never a yes: only what fits, and what is still unknown."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un patient inventé et des essais inventés. Jamais un oui : seulement ce qui correspond et ce qui reste inconnu."
+            "value": "Un patient fictif comparé à de vrais essais qui recrutent. Jamais un oui : seulement ce qui correspond et ce qui reste inconnu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un paciente inventado y ensayos inventados. Nunca un sí: solo lo que encaja y lo que aún no se sabe."
+            "value": "Un paciente ficticio comparado con ensayos reales que reclutan. Nunca un sí: solo lo que encaja y lo que aún no se sabe."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine erfundene Person und erfundene Studien. Nie ein Ja: nur, was passt, und was noch unbekannt ist."
+            "value": "Eine erfundene Person, geprüft mit echten rekrutierenden Studien. Nie ein Ja: nur, was passt, und was noch unbekannt ist."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un paziente inventato e studi inventati. Mai un sì: solo ciò che corrisponde e ciò che non è ancora noto."
+            "value": "Un paziente fittizio confrontato con studi reali che reclutano. Mai un sì: solo ciò che corrisponde e ciò che non è ancora noto."
           }
         }
       }
@@ -45536,41 +46061,6 @@
         }
       }
     },
-    "landing_preview_result": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Possible match"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Correspondance possible"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posible coincidencia"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mögliche Übereinstimmung"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Possibile corrispondenza"
-          }
-        }
-      }
-    },
     "landing_preview_resultNote": {
       "extractionState": "manual",
       "localizations": {
@@ -45851,6 +46341,41 @@
         }
       }
     },
+    "landing_stats_trials": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "recruiting cancer trials, checked on your device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "essais sur le cancer qui recrutent, vérifiés sur votre appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ensayos de cáncer que reclutan, revisados en su dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rekrutierende Krebsstudien, auf Ihrem Gerät geprüft"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "studi sul cancro che reclutano, verificati sul suo dispositivo"
+          }
+        }
+      }
+    },
     "landing_stats_languages": {
       "extractionState": "manual",
       "localizations": {
@@ -45917,41 +46442,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "piattaforme: web, Android e iOS"
-          }
-        }
-      }
-    },
-    "landing_stats_demo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tap to try it with a synthetic patient"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "toucher pour essayer avec un patient fictif"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "toque para probarlo con un paciente ficticio"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tippen, um es mit einer erfundenen Person zu testen"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tocchi per provarlo con un paziente fittizio"
           }
         }
       }
@@ -46277,31 +46767,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sample trials"
+            "value": "Real trials"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exemples d’essais"
+            "value": "Essais réels"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ensayos de ejemplo"
+            "value": "Ensayos reales"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beispielstudien"
+            "value": "Echte Studien"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Studi di esempio"
+            "value": "Studi reali"
           }
         }
       }
@@ -46347,66 +46837,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "These trials and this patient are made up. They show how Inclusion reports a result: never a yes, only what fits and what is still unknown."
+            "value": "Real recruiting trials from ClinicalTrials.gov, checked by Inclusion’s own engine for a synthetic patient. Never a yes: only what fits and what is still unknown."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ces essais et ce patient sont inventés. Ils montrent comment Inclusion présente un résultat : jamais un oui, seulement ce qui correspond et ce qui reste inconnu."
+            "value": "De vrais essais qui recrutent, issus de ClinicalTrials.gov, vérifiés par le moteur d’Inclusion pour un patient fictif. Jamais un oui : seulement ce qui correspond et ce qui reste inconnu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estos ensayos y este paciente son inventados. Muestran cómo Inclusion presenta un resultado: nunca un sí, solo lo que encaja y lo que aún no se sabe."
+            "value": "Ensayos reales que reclutan, de ClinicalTrials.gov, revisados por el motor de Inclusion para un paciente ficticio. Nunca un sí: solo lo que encaja y lo que aún no se sabe."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Studien und diese Person sind erfunden. Sie zeigen, wie Inclusion ein Ergebnis meldet: nie ein Ja, nur was passt und was noch unbekannt ist."
+            "value": "Echte rekrutierende Studien von ClinicalTrials.gov, von Inclusion selbst für eine erfundene Person geprüft. Nie ein Ja: nur, was passt, und was noch unbekannt ist."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questi studi e questo paziente sono inventati. Mostrano come Inclusion presenta un risultato: mai un sì, solo ciò che corrisponde e ciò che è ancora sconosciuto."
-          }
-        }
-      }
-    },
-    "landing_trials_sample": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sample data"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Données d’exemple"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datos de ejemplo"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beispieldaten"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dati di esempio"
+            "value": "Studi reali che reclutano, da ClinicalTrials.gov, verificati dal motore di Inclusion per un paziente fittizio. Mai un sì: solo ciò che corrisponde e ciò che è ancora sconosciuto."
           }
         }
       }
@@ -46551,181 +47006,6 @@
         }
       }
     },
-    "landing_trials_colorectal": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colorectal"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Côlon et rectum"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colorrectal"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Darm"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colon-retto"
-          }
-        }
-      }
-    },
-    "landing_trials_melanoma": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melanoma"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mélanome"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melanoma"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melanom"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melanoma"
-          }
-        }
-      }
-    },
-    "landing_trials_phase": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phase {phase}"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phase {phase}"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fase {phase}"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phase {phase}"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fase {phase}"
-          }
-        }
-      }
-    },
-    "landing_trials_visitsOne": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} visit a month"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} visite par mois"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} visita al mes"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} Besuch pro Monat"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} visita al mese"
-          }
-        }
-      }
-    },
-    "landing_trials_visitsOther": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} visits a month"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} visites par mois"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} visitas al mes"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} Besuche pro Monat"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} visite al mese"
-          }
-        }
-      }
-    },
     "landing_trials_statusPossible": {
       "extractionState": "manual",
       "localizations": {
@@ -46757,76 +47037,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Possibile corrispondenza"
-          }
-        }
-      }
-    },
-    "landing_trials_statusUnknownOne": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} fact away"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À {count} donnée près"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A {count} dato de distancia"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} Angabe entfernt"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A {count} dato di distanza"
-          }
-        }
-      }
-    },
-    "landing_trials_statusUnknownOther": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} facts away"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À {count} données près"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A {count} datos de distancia"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{count} Angaben entfernt"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A {count} dati di distanza"
           }
         }
       }
@@ -46872,31 +47082,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loading sample trials…"
+            "value": "Loading trials…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chargement des exemples d’essais…"
+            "value": "Chargement des essais…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cargando ensayos de ejemplo…"
+            "value": "Cargando ensayos…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beispielstudien werden geladen…"
+            "value": "Studien werden geladen…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caricamento degli studi di esempio…"
+            "value": "Caricamento degli studi…"
           }
         }
       }
@@ -46907,31 +47117,101 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sample trials aren’t available right now."
+            "value": "The trials can’t be shown right now. Please try again later."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les exemples d’essais ne sont pas disponibles pour l’instant."
+            "value": "Les essais ne peuvent pas être affichés pour l’instant. Réessayez plus tard."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los ensayos de ejemplo no están disponibles ahora."
+            "value": "Los ensayos no se pueden mostrar ahora. Inténtelo más tarde."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beispielstudien sind gerade nicht verfügbar."
+            "value": "Die Studien können gerade nicht angezeigt werden. Bitte versuchen Sie es später erneut."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gli studi di esempio non sono disponibili al momento."
+            "value": "Gli studi non si possono mostrare ora. Riprovi più tardi."
+          }
+        }
+      }
+    },
+    "landing_trials_checkedFor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked for {name}, a synthetic patient, against {count} recruiting trials on {date}."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifié pour {name}, un patient fictif, parmi {count} essais qui recrutent, le {date}."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisado para {name}, un paciente ficticio, entre {count} ensayos que reclutan, el {date}."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für {name}, eine erfundene Person, mit {count} rekrutierenden Studien geprüft, am {date}."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificato per {name}, un paziente fittizio, su {count} studi che reclutano, il {date}."
+          }
+        }
+      }
+    },
+    "landing_trials_registry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{id} on ClinicalTrials.gov (opens in a new tab)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{id} sur ClinicalTrials.gov (s’ouvre dans un nouvel onglet)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{id} en ClinicalTrials.gov (se abre en una pestaña nueva)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{id} auf ClinicalTrials.gov (öffnet in einem neuen Tab)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{id} su ClinicalTrials.gov (si apre in una nuova scheda)"
           }
         }
       }
@@ -47111,41 +47391,6 @@
         }
       }
     },
-    "landing_features_evidenceQuote": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Biopsy shows HER2 IHC 1+…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La biopsie montre HER2 IHC 1+…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La biopsia muestra HER2 IHC 1+…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Biopsie zeigt HER2 IHC 1+…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La biopsia mostra HER2 IHC 1+…"
-          }
-        }
-      }
-    },
     "landing_features_factTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -47212,41 +47457,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Veda quale dato mancante chiarirebbe più studi."
-          }
-        }
-      }
-    },
-    "landing_features_factItem": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Number of earlier treatments"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre de traitements antérieurs"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Número de tratamientos anteriores"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zahl der bisherigen Behandlungen"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Numero di cure precedenti"
           }
         }
       }
