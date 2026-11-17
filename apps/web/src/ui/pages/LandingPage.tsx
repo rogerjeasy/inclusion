@@ -1,29 +1,27 @@
 import { AppShell } from '../components';
-import { useScrollToHash } from '../hooks/useScrollToHash';
 import { AudienceSection } from './landing/AudienceSection';
 import { FaqSection } from './landing/FaqSection';
 import { FeaturesSection } from './landing/FeaturesSection';
-import { FinalCtaSection } from './landing/FinalCtaSection';
 import { HeroSection } from './landing/HeroSection';
-import { HowItWorksSection } from './landing/HowItWorksSection';
 import { PrivacySection } from './landing/PrivacySection';
-import { StatsStrip } from './landing/StatsStrip';
-import { TrialsSection } from './landing/TrialsSection';
+import { ProofBar } from './landing/ProofBar';
+import { StepsShowcase } from './landing/StepsShowcase';
+import { TrustMarquee } from './landing/TrustMarquee';
+import { WhySection } from './landing/WhySection';
 
-/** The home page: composed from one component per section, top to bottom. */
+/** The home page: the front door. Each section tells one part of the story and links onward. */
 export function LandingPage() {
-  useScrollToHash();
   return (
-    <AppShell variant="site" bleed>
+    <AppShell variant="site" bleed overlay>
       <HeroSection />
-      <StatsStrip />
-      <HowItWorksSection />
-      <TrialsSection />
-      <FeaturesSection />
-      <PrivacySection />
-      <AudienceSection />
-      <FaqSection />
-      <FinalCtaSection />
+      <ProofBar />
+      <TrustMarquee />
+      <WhySection />
+      <StepsShowcase teaser />
+      <FeaturesSection teaser />
+      <PrivacySection teaser />
+      <AudienceSection teaser />
+      <FaqSection teaser />
     </AppShell>
   );
 }
