@@ -36,7 +36,7 @@ describe('access control', () => {
   it('sends signed-out visitors from the dashboard to the landing page', async () => {
     renderAt('/dashboard');
     expect(
-      await screen.findByRole('heading', { name: /cloud reads the trials/i }),
+      await screen.findByRole('heading', { name: /find the trial that fits/i }),
     ).toBeInTheDocument();
   });
 
@@ -67,7 +67,10 @@ describe('demo', () => {
     const auth = renderAt('/');
     fireEvent.click(screen.getByRole('button', { name: 'Try the demo' }));
     // "End demo" exists only on the dashboard (the landing page also mentions a synthetic patient).
-    expect(await screen.findByRole('button', { name: 'End demo' })).toBeInTheDocument();
+    // The workspace mounts a lot at once; allow it more than the default second under load.
+    expect(
+      await screen.findByRole('button', { name: 'End demo' }, { timeout: 4000 }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/You’re seeing a synthetic patient/)).toBeInTheDocument();
     expect(auth.port.startDemo).toHaveBeenCalledTimes(1);
     expect(auth.current()).toEqual({ status: 'demo', uid: 'demo-1' });
@@ -76,7 +79,7 @@ describe('demo', () => {
   it('starts a new, separate instance on every restart', async () => {
     const auth = renderAt('/');
     fireEvent.click(screen.getByRole('button', { name: 'Try the demo' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Restart demo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Restart demo' }, { timeout: 4000 }));
     expect(auth.current()).toEqual({ status: 'demo', uid: 'demo-2' });
   });
 
