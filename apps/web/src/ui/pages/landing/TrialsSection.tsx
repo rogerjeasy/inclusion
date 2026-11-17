@@ -3,7 +3,6 @@ import { useShowcase, useT } from '../../../application';
 import { SectionHeading } from '../../components';
 import { Badge } from '../../components/ui/badge';
 import { Tabs, TabsContent } from '../../components/ui/tabs';
-import { SECTIONS } from '../../routing/paths';
 import { Section } from './Section';
 import { TrialCard } from './TrialCard';
 import { TRIAL_FILTERS, TrialFilters, type TrialFilter } from './TrialFilters';
@@ -14,7 +13,7 @@ export function TrialsSection() {
   const [filter, setFilter] = useState<TrialFilter>('all');
 
   return (
-    <Section id={SECTIONS.trials} labelledBy="trials-title" className="section--tint">
+    <Section labelledBy="trials-title" className="section--tint">
       <SectionHeading
         id="trials-title"
         eyebrow={t('landing.trials.eyebrow')}
