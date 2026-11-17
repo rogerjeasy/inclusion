@@ -8,7 +8,7 @@ import {
   type MessageKey,
   type SampleId,
 } from '../../application';
-import { Alert, Button, ButtonLink, Icon, TrialListStatus } from '../components';
+import { Alert, Button, EmptyState, Icon, TrialListStatus } from '../components';
 import { CalendarList, ImpactList } from '../components/patient/insights';
 import { PatientShell } from '../components/patient/PatientShell';
 import { groupCounts, journeySteps } from '../lib/dashboard';
@@ -149,28 +149,15 @@ export function DashboardPage() {
       )}
       {counts.total === 0 && !isDemo && (
         <div className="dash-row">
-          <section
-            className="card widget widget--start stack stack--sm"
-            aria-labelledby="start-title"
-          >
-            <span className="icon-tile icon-tile--dawn">
-              <Icon name="file" className="icon--lg" />
-            </span>
-            <h2 id="start-title" className="title-lg">
-              {t('home.startTitle')}
-            </h2>
-            <p className="muted">{t('home.startBody')}</p>
-            <div className="cluster">
-              <ButtonLink to={PATHS.records} variant="primary">
-                <Icon name="file" />
-                {t('home.startButton')}
-              </ButtonLink>
-              <ButtonLink to={PATHS.interview} variant="secondary">
-                <Icon name="interview" />
-                {t('shell.interview')}
-              </ButtonLink>
-            </div>
-          </section>
+          <EmptyState
+            icon="file"
+            title={t('home.startTitle')}
+            body={t('home.startBody')}
+            actions={[
+              { to: PATHS.records, icon: 'file', label: t('home.startButton') },
+              { to: PATHS.interview, icon: 'interview', label: t('shell.interview') },
+            ]}
+          />
           <ShortcutsCard />
         </div>
       )}
