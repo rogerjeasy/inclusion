@@ -1,12 +1,11 @@
-import { usePreferences, type SampleTrial } from '../../../application';
+import { usePreferences, type ShowcaseTrial } from '../../../application';
 import { Icon } from '../../components';
-import { formatDate, pluralOf } from '../../lib/format';
+import { formatDate, formatNumber } from '../../lib/format';
 import { cn } from '../../lib/utils';
 
 /** How a trial relates to the patient, in words and an icon (never colour alone). */
-export function MatchStatusPill({ trial }: { trial: SampleTrial }) {
+export function MatchStatusPill({ trial }: { trial: ShowcaseTrial }) {
   const { t, language } = usePreferences();
-  const facts = trial.factsAway ?? 1;
   const view = {
     possible: {
       icon: 'circle-check',
@@ -16,12 +15,7 @@ export function MatchStatusPill({ trial }: { trial: SampleTrial }) {
     unknown: {
       icon: 'circle-dashed',
       tone: 'match-pill--unknown',
-      text: t(
-        pluralOf(language, facts) === 'one'
-          ? 'landing.trials.statusUnknownOne'
-          : 'landing.trials.statusUnknownOther',
-        { count: facts },
-      ),
+      text: t('results.open', { count: formatNumber(language, trial.openQuestions ?? 1) }),
     },
     later: {
       icon: 'calendar',
