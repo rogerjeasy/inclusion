@@ -58,7 +58,7 @@ function BriefVisual() {
   const showcase = useShowcase();
   const open =
     showcase.status === 'ready'
-      ? showcase.data.screening.criteria.filter((c) => c.result === 'unknown')
+      ? (showcase.data.screening?.criteria.filter((c) => c.result === 'unknown') ?? [])
       : [];
   return (
     <div className="sv sv--brief">
