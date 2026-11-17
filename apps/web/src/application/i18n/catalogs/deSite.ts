@@ -28,14 +28,11 @@ export const deSite = {
     window: {
       label: 'Eine Vorschau auf den Inclusion-Bereich, mit einer erfundenen Person',
       address: 'Inclusion · Bereich',
-      greeting: 'Rosas Bereich',
+      greeting: 'Bereich von {name}',
       synthetic: 'Erfundene Person',
       possible: 'Möglich',
       needs: 'Gespräch nötig',
       facts: 'Angaben',
-      trialA: 'Antikörper-Wirkstoff-Konjugat, HER2-niedrig',
-      trialB: 'Immuntherapie vor der Operation',
-      trialC: 'mRNA-Impfstoff mit Immuntherapie',
       onDevice: 'Auf diesem Gerät geprüft',
     },
     tour: {
@@ -50,7 +47,7 @@ export const deSite = {
         'Belege für jede Antwort, ein Kalender für das Kommende, ein Kurzbericht für Ihre Onkologin oder Ihren Onkologen und mehr.',
       exploreTitle: 'Beispielergebnisse',
       exploreBody:
-        'Sehen Sie sich erfundene Studien an, um zu verstehen, wie ein Ergebnis zu lesen ist: was passt und was unbekannt ist.',
+        'Sehen Sie echte Studien, geprüft für eine erfundene Person: was passt und was unbekannt ist.',
       securityTitle: 'Datenschutz und Sicherheit',
       securityBody:
         'Zuerst auf Ihrem Gerät verschlüsselt. Unsere Server können Ihre Gesundheitsdaten nicht lesen.',
@@ -69,7 +66,7 @@ export const deSite = {
       explore: {
         eyebrow: 'Beispielergebnisse',
         title: 'So sieht ein Ergebnis aus',
-        lede: 'Eine erfundene Person und erfundene Studien. Nie ein Ja: nur, was passt, und was noch unbekannt ist.',
+        lede: 'Eine erfundene Person, geprüft mit echten rekrutierenden Studien. Nie ein Ja: nur, was passt, und was noch unbekannt ist.',
       },
       security: {
         eyebrow: 'Datenschutz und Sicherheit',
