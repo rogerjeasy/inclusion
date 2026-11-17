@@ -8,7 +8,7 @@ import {
   type ForgedFact,
   type TravelError,
 } from '../../application';
-import { Alert, Button, ButtonLink, Icon, TextField } from '../components';
+import { Alert, Button, EmptyState, Icon, TextField } from '../components';
 import { FactEditor } from '../components/patient/FactEditor';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
@@ -251,12 +251,15 @@ export function FactsPage() {
       <PageHeader eyebrow={t('facts.eyebrow')} title={t('facts.title')} lede={t('facts.lede')} />
       {loadedSample && sampleName && <Alert>{t('home.loaded', { name: sampleName })}</Alert>}
       {counts.total === 0 ? (
-        <div className="card stack stack--sm">
-          <p>{t('facts.empty')}</p>
-          <div>
-            <ButtonLink to={PATHS.records}>{t('facts.addRecords')}</ButtonLink>
-          </div>
-        </div>
+        <EmptyState
+          icon="checklist"
+          title={t('empty.factsTitle')}
+          body={t('empty.factsBody')}
+          actions={[
+            { to: PATHS.records, icon: 'file', label: t('facts.addRecords') },
+            { to: PATHS.interview, icon: 'interview', label: t('shell.interview') },
+          ]}
+        />
       ) : (
         <div className="cluster cluster--between facts-toolbar">
           <p className="muted">
