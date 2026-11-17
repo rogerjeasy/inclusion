@@ -566,4 +566,32 @@ export const frPatient = {
     autoWipeNever: 'Jamais',
     autoWipeDays: '{days} jours',
   },
+  empty: {
+    factsTitle: 'Aucune donnée pour l’instant',
+    factsBody:
+      'Ajoutez vos dossiers médicaux ou répondez à quelques questions courtes. Inclusion les lit sur cet appareil et liste ici chaque donnée à vérifier.',
+    timelineTitle: 'Aucun traitement à afficher pour l’instant',
+    timelineBody:
+      'Vos lignes de traitement apparaissent ici dès que vos dossiers indiquent les médicaments contre le cancer que vous avez reçus. Vous pouvez aussi saisir le nombre de lignes sur la page Vos données.',
+    resultsTitle: 'Ajoutez vos données pour vérifier les essais',
+    resultsBody:
+      'Inclusion vérifie les essais uniquement avec les données que vous avez confirmées. Commencez par vos dossiers ou quelques questions courtes.',
+    resultsReviewTitle: 'Confirmez vos données pour vérifier les essais',
+    resultsReviewBody:
+      'Vos données sont prêtes à être vérifiées. Inclusion vérifie les essais uniquement avec les données que vous avez confirmées.',
+    reviewFacts: 'Vérifier vos données',
+    savedTitle: 'Aucun essai enregistré pour l’instant',
+    savedBody:
+      'Ouvrez un essai et touchez « Enregistrer l’essai » pour le garder ici en vue de votre prochain échange avec votre équipe soignante.',
+    seeResults: 'Voir vos résultats',
+    pickBody:
+      'Vérifiez des essais ou enregistrez-en quelques-uns d’abord. Vous pourrez ensuite les comparer ici.',
+    briefTitle: 'Votre résumé commence par vos données',
+    briefBody:
+      'Dès que vous confirmez vos données et vérifiez les essais, Inclusion rédige un résumé d’une page avec les questions pour votre équipe soignante.',
+    doorTitle: 'Vérifiez d’abord les essais',
+    doorBody:
+      'Door Check montre quels essais un nouveau traitement pourrait ouvrir ou fermer. Confirmez vos données et vérifiez les essais, puis revenez.',
+    checkTrials: 'Vérifier les essais',
+  },
 } satisfies Translation;
