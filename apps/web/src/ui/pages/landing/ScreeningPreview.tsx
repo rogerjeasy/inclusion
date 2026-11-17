@@ -2,8 +2,8 @@ import { useShowcase, useT } from '../../../application';
 import { Icon } from '../../components';
 
 /**
- * What the phone screen shows: a synthetic patient checked against one trial, criterion by
- * criterion, ending in "Possible match" (never "eligible", invariant I7). Sample data.
+ * What the phone screen shows: the showcase's synthetic patient checked against one real trial,
+ * criterion by criterion, ending in the group the engine gave it (never "eligible", invariant I7).
  */
 export function ScreeningPreview() {
   const t = useT();
@@ -44,9 +44,11 @@ export function ScreeningPreview() {
       </ul>
 
       <div className="preview-result mt-auto">
-        <Icon name="sparkles" />
+        <Icon name={screening?.group === 'POSSIBLE_MATCH' ? 'sparkles' : 'circle-dashed'} />
         <div className="flex flex-col">
-          <span className="font-display text-sm font-bold">{t('landing.preview.result')}</span>
+          <span className="font-display text-sm font-bold">
+            {screening ? t(`groups.${screening.group}`) : t('landing.preview.checking')}
+          </span>
           <span>{t('landing.preview.resultNote')}</span>
         </div>
       </div>
