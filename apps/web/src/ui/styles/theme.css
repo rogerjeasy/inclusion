@@ -15,6 +15,7 @@
   /* Breakpoints: mobile first from 320px. */
   --breakpoint-sm: 40rem;
   --breakpoint-md: 64rem;
+  --breakpoint-lg: 80rem;
 
   /* Brand constants (brand/README.md): the same in both themes. */
   --color-night: #0b2b25;
@@ -62,6 +63,19 @@
   --color-mint-glow: light-dark(rgb(143 217 192 / 0.35), rgb(143 217 192 / 0.12));
   --color-shadow: light-dark(rgb(20 33 29 / 0.1), rgb(0 0 0 / 0.45));
   --color-band-line: rgb(255 255 255 / 0.1);
+  --color-band-glass: rgb(255 255 255 / 0.06);
+  --color-abyss: #061a16;
+
+  /* Workspace (signed-in) surfaces and data-visualisation marks. Charts never rely on colour
+     alone: every mark sits next to an icon and words. */
+  --color-sidebar: light-dark(#fbf8f2, #0c1815);
+  --color-sidebar-active: light-dark(#e3eee8, #173a32);
+  --color-topbar: light-dark(rgb(246 242 234 / 0.82), rgb(10 20 18 / 0.8));
+  --color-track: light-dark(#ebe4d7, #1c2c28);
+  --color-mark-possible: light-dark(#1f7a62, #8fd9c0);
+  --color-mark-needs: light-dark(#d9822b, #f4b06c);
+  --color-mark-not: light-dark(#9aa49f, #6b7d76);
+  --color-success-bg: light-dark(#e1f1ea, #12302a);
 
   /* Type: self-hosted (no font requests leave the device). */
   --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -100,6 +114,10 @@
   --shadow: 0 1px 2px var(--color-shadow), 0 12px 32px -16px var(--color-shadow);
   --shadow-lg: 0 2px 4px var(--color-shadow), 0 32px 64px -24px var(--color-shadow);
   --shadow-glow: 0 24px 60px -20px var(--color-glow);
+  --shadow-xl: 0 4px 8px var(--color-shadow), 0 48px 96px -32px var(--color-shadow);
+  --sidebar-w: 17rem;
+  --sidebar-rail: 4.75rem;
+  --topbar-h: 4rem;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
