@@ -28,14 +28,11 @@ export const esSite = {
     window: {
       label: 'Una vista previa del espacio de Inclusion, con un paciente ficticio',
       address: 'Inclusion · Espacio',
-      greeting: 'El espacio de Rosa',
+      greeting: 'El espacio de {name}',
       synthetic: 'Paciente ficticio',
       possible: 'Posible',
       needs: 'Hay que hablarlo',
       facts: 'Datos',
-      trialA: 'Anticuerpo conjugado, HER2 bajo',
-      trialB: 'Inmunoterapia antes de la cirugía',
-      trialC: 'Vacuna de ARNm con inmunoterapia',
       onDevice: 'Comprobado en este dispositivo',
     },
     tour: {
@@ -49,7 +46,7 @@ export const esSite = {
         'Pruebas de cada respuesta, un calendario de lo que viene, un resumen para su oncólogo y más.',
       exploreTitle: 'Resultados de ejemplo',
       exploreBody:
-        'Mire ensayos inventados para ver cómo se lee un resultado: qué encaja y qué no se sabe.',
+        'Vea ensayos reales revisados para un paciente ficticio: qué encaja y qué no se sabe.',
       securityTitle: 'Privacidad y seguridad',
       securityBody:
         'Todo se cifra primero en su dispositivo. Nuestros servidores no pueden leer sus datos de salud.',
@@ -68,7 +65,7 @@ export const esSite = {
       explore: {
         eyebrow: 'Resultados de ejemplo',
         title: 'Vea cómo es un resultado',
-        lede: 'Un paciente inventado y ensayos inventados. Nunca un sí: solo lo que encaja y lo que aún no se sabe.',
+        lede: 'Un paciente ficticio comparado con ensayos reales que reclutan. Nunca un sí: solo lo que encaja y lo que aún no se sabe.',
       },
       security: {
         eyebrow: 'Privacidad y seguridad',
