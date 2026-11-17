@@ -1,44 +1,46 @@
 // Small illustrations for the feature tiles. Decorative; the tile's text carries the meaning.
 import { usePreferences, useShowcase, type Showcase } from '../../../application';
 import { Icon } from '../../components';
-import { formatDate, pluralOf } from '../../lib/format';
+import { factLabel } from '../../lib/facts';
+import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 
 const readyData = (state: ReturnType<typeof useShowcase>): Showcase | null =>
   state.status === 'ready' ? state.data : null;
 
 export function EvidenceVisual() {
-  const { t } = usePreferences();
-  const criterion = readyData(useShowcase())?.screening.criteria[1];
+  const evidence = readyData(useShowcase())?.evidence;
+  if (!evidence) return null;
   return (
     <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
       <p className="evidence-quote">
         <Icon name="quote" className="text-accent-text" />
-        <mark>{t('landing.features.evidenceQuote')}</mark>
+        <mark>{evidence.quote}</mark>
       </p>
       <Icon name="arrow-right" className="hidden shrink-0 text-muted sm:block" />
-      {criterion && (
-        <span className="match-pill match-pill--possible">
-          <Icon name="circle-check" />
-          {criterion.text}
-        </span>
-      )}
+      <span className="match-pill match-pill--possible">
+        <Icon name="circle-check" />
+        {evidence.criterion}
+      </span>
     </div>
   );
 }
 
 export function FactVisual() {
   const { t, language } = usePreferences();
-  const trials = readyData(useShowcase())?.trials ?? [];
-  const count = trials.filter((trial) => trial.status === 'unknown').length;
-  const settles = t(
-    pluralOf(language, count) === 'one'
-      ? 'landing.features.factCountOne'
-      : 'landing.features.factCountOther',
-    { count },
-  );
+  const top = readyData(useShowcase())?.topFact;
+  if (!top) return null;
+  const settles =
+    top.settles > 0
+      ? t(
+          pluralOf(language, top.settles) === 'one'
+            ? 'landing.features.factCountOne'
+            : 'landing.features.factCountOther',
+          { count: formatNumber(language, top.settles) },
+        )
+      : t('brief.questionOpenIn', { count: formatNumber(language, top.openIn ?? 0) });
   return (
     <div className="flex w-full flex-col gap-2">
-      <span className="text-sm font-bold">{t('landing.features.factItem')}</span>
+      <span className="text-sm font-bold">{factLabel(t, top.fact)}</span>
       <span className="fact-bar" />
       <span className="text-xs text-muted">{settles}</span>
     </div>
