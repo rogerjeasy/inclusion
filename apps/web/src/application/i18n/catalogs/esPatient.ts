@@ -556,4 +556,31 @@ export const esPatient = {
     autoWipeNever: 'Nunca',
     autoWipeDays: '{days} días',
   },
+  empty: {
+    factsTitle: 'Todavía no hay datos',
+    factsBody:
+      'Añada sus historias clínicas o responda unas preguntas breves. Inclusion las lee en este dispositivo y muestra aquí cada dato para que lo revise.',
+    timelineTitle: 'Todavía no hay tratamientos para mostrar',
+    timelineBody:
+      'Sus líneas de tratamiento aparecen aquí cuando sus historias clínicas indican los medicamentos contra el cáncer que ha recibido. También puede indicar el número de líneas en la página Sus datos.',
+    resultsTitle: 'Añada sus datos para revisar ensayos',
+    resultsBody:
+      'Inclusion revisa los ensayos solo con los datos que usted ha confirmado. Empiece con sus historias clínicas o unas preguntas breves.',
+    resultsReviewTitle: 'Confirme sus datos para revisar ensayos',
+    resultsReviewBody:
+      'Sus datos están listos para revisar. Inclusion revisa los ensayos solo con los datos que usted ha confirmado.',
+    reviewFacts: 'Revisar sus datos',
+    savedTitle: 'Todavía no hay ensayos guardados',
+    savedBody:
+      'Abra un ensayo y toque «Guardar ensayo» para tenerlo aquí en su próxima conversación con su equipo médico.',
+    seeResults: 'Ver sus resultados',
+    pickBody: 'Revise ensayos o guarde algunos primero. Después podrá compararlos aquí.',
+    briefTitle: 'Su resumen empieza con sus datos',
+    briefBody:
+      'Cuando confirme sus datos y revise los ensayos, Inclusion escribe un resumen de una página con las preguntas para su equipo médico.',
+    doorTitle: 'Revise primero los ensayos',
+    doorBody:
+      'Door Check muestra qué ensayos podría abrir o cerrar un tratamiento nuevo. Confirme sus datos y revise los ensayos; después vuelva aquí.',
+    checkTrials: 'Revisar ensayos',
+  },
 } satisfies Translation;
