@@ -17,6 +17,7 @@ import {
   type TrialsPort,
 } from '../application';
 import { PageStatus, UpdateBanner } from './components';
+import { WorkspaceLayout } from './components/workspace/WorkspaceLayout';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { FinishEmailLinkPage } from './pages/FinishEmailLinkPage';
@@ -36,6 +37,12 @@ import { RecordsPage } from './pages/RecordsPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { TimelinePage } from './pages/TimelinePage';
 import { TrialPage } from './pages/TrialPage';
+import { AudiencePage } from './pages/site/AudiencePage';
+import { ExplorePage } from './pages/site/ExplorePage';
+import { FaqPage } from './pages/site/FaqPage';
+import { FeaturesPage } from './pages/site/FeaturesPage';
+import { HowItWorksPage } from './pages/site/HowItWorksPage';
+import { SecurityPage } from './pages/site/SecurityPage';
 import { GuestOnly, RequireSession } from './routing/guards';
 import { PATHS } from './routing/paths';
 import '@fontsource-variable/bricolage-grotesque';
@@ -87,6 +94,13 @@ export function AppRoutes({
                   </Route>
                   {/* Outside GuestOnly: opening a sign-in link replaces whatever session is open. */}
                   <Route path={PATHS.finishEmailLink} element={<FinishEmailLinkPage />} />
+                  {/* The public site's pages: open to everyone, signed in or not. */}
+                  <Route path={PATHS.howItWorks} element={<HowItWorksPage />} />
+                  <Route path={PATHS.features} element={<FeaturesPage />} />
+                  <Route path={PATHS.explore} element={<ExplorePage />} />
+                  <Route path={PATHS.security} element={<SecurityPage />} />
+                  <Route path={PATHS.faq} element={<FaqPage />} />
+                  <Route path={PATHS.audience} element={<AudiencePage />} />
                   {/* Public, no account needed: the open Criteria Pressure Map (ECO-02). */}
                   <Route
                     path={PATHS.pressure}
@@ -97,7 +111,7 @@ export function AppRoutes({
                       element={
                         <TrialsProvider trials={trials}>
                           <PatientProvider services={patient}>
-                            <Outlet />
+                            <WorkspaceLayout />
                           </PatientProvider>
                         </TrialsProvider>
                       }
