@@ -549,4 +549,31 @@ export const enPatient = {
     autoWipeNever: 'Never',
     autoWipeDays: '{days} days',
   },
+  empty: {
+    factsTitle: 'No facts yet',
+    factsBody:
+      'Add your health records or answer a few short questions. Inclusion reads them on this device and lists each fact here for you to check.',
+    timelineTitle: 'No treatments to show yet',
+    timelineBody:
+      'Your treatment lines appear here once your records list the cancer medicines you’ve had. You can also enter the number of lines on Your facts page.',
+    resultsTitle: 'Add your facts to check trials',
+    resultsBody:
+      'Inclusion checks trials only against facts you’ve confirmed. Start with your records or a few short questions.',
+    resultsReviewTitle: 'Confirm your facts to check trials',
+    resultsReviewBody:
+      'Your facts are ready to review. Inclusion checks trials only against facts you’ve confirmed.',
+    reviewFacts: 'Review your facts',
+    savedTitle: 'No saved trials yet',
+    savedBody:
+      'Open a trial and tap “Save trial” to keep it here for your next talk with your care team.',
+    seeResults: 'See your results',
+    pickBody: 'Check trials or save a few first. Then you can put them side by side here.',
+    briefTitle: 'Your brief starts with your facts',
+    briefBody:
+      'Once you confirm your facts and check trials, Inclusion writes a one-page brief with the questions for your care team.',
+    doorTitle: 'Check trials first',
+    doorBody:
+      'Door Check shows which trials a new treatment could open or close. Confirm your facts and check trials, then come back.',
+    checkTrials: 'Check trials',
+  },
 };
