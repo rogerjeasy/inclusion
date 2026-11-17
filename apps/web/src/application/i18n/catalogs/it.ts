@@ -5,12 +5,14 @@ import { itFacts } from './itFacts';
 import { itPatient } from './itPatient';
 import { itTools } from './itTools';
 import { itGlossary } from './itGlossary';
+import { itSite } from './itSite';
 
 export const it: Translation = {
   ...itFacts,
   ...itPatient,
   ...itTools,
   ...itGlossary,
+  ...itSite,
   app: {
     name: 'Inclusion',
     loading: 'Caricamento…',
