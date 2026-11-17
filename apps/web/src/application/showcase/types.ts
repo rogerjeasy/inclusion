@@ -1,65 +1,110 @@
 /**
- * Public content for the home page: sample trials, a sample on-device screening and the privacy
- * ledger preview. Today it comes from sample data (src/infra/showcase); later the same port is
- * backed by the API. Nothing here is about a real person.
+ * Public content for the public site: real recruiting trials from the published trial list,
+ * screened on the operator's machine for one synthetic patient with the app's own engine, plus
+ * the real sizes of what a check moves. Built by eval/scripts/build-showcase.ts and served at
+ * /bundles/oncology-us.showcase.json. Nothing here is about a real person.
  */
+import type { Group, Phase } from '../../domain';
 
-export const CONDITIONS = ['lung', 'breast', 'colorectal', 'melanoma'] as const;
+/** Cancer types the trial list covers, from each trial's scope tags. */
+export const CONDITIONS = ['breast', 'lung'] as const;
 export type Condition = (typeof CONDITIONS)[number];
 
-/** How a trial relates to the sample patient. Never "eligible" (invariant I7). */
+export const SHOWCASE_VERSION = 1;
+/** Where the hosted showcase is served (next to the trial bundle). */
+export const SHOWCASE_PATH = '/bundles/oncology-us.showcase.json';
+
+/** How a trial relates to the synthetic patient. Never "eligible" (invariant I7). */
 export type MatchStatus = 'possible' | 'unknown' | 'later';
 
-export interface SampleTrial {
-  id: string;
-  title: string;
-  condition: Condition;
-  phase: 1 | 2 | 3;
-  city: string;
-  /** Visits a month the study asks for (Burden Profile). */
-  visitsPerMonth: number;
-  status: MatchStatus;
-  /** For "unknown": how many facts would settle it. */
-  factsAway?: number;
+export interface ShowcaseTrial {
+  /** NCT ID from ClinicalTrials.gov. */
+  readonly id: string;
+  /** The registry title. */
+  readonly title: string;
+  readonly condition: Condition;
+  readonly phase: readonly Phase[];
+  /** Nearest site, as "City, ST" (null when the trial lists no site). */
+  readonly city: string | null;
+  /** Distance from the synthetic patient's home to the nearest site. */
+  readonly distanceKm: number | null;
+  readonly status: MatchStatus;
+  /** For "unknown": key and other criteria still open. */
+  readonly openQuestions?: number;
   /** For "later": the date from which the patient may qualify (ISO 8601). */
-  opensOn?: string;
+  readonly opensOn?: string;
 }
 
 export type ShowcaseCriterion = 'met' | 'unknown';
 
 export interface SampleCriterion {
-  id: string;
-  text: string;
-  result: ShowcaseCriterion;
+  readonly id: string;
+  /** The trial's own words (registry text). */
+  readonly text: string;
+  readonly result: ShowcaseCriterion;
 }
 
 export type LedgerKind = 'bundle' | 'screening' | 'brief';
 
 export interface ShowcaseLedgerEntry {
-  id: string;
-  kind: LedgerKind;
+  readonly id: string;
+  readonly kind: LedgerKind;
   /** Bytes that left the device. */
-  bytesSent: number;
+  readonly bytesSent: number;
   /** Bytes that arrived (public trial data only). */
-  bytesReceived: number;
-  at: string;
+  readonly bytesReceived: number;
+  readonly at: string;
 }
 
-export type StatId = 'healthData' | 'languages' | 'platforms' | 'demo';
+export type StatId = 'healthData' | 'trials' | 'languages' | 'platforms';
 
 export interface Stat {
-  id: StatId;
-  value: number;
+  readonly id: StatId;
+  readonly value: number;
 }
 
 export interface Showcase {
-  stats: readonly Stat[];
-  trials: readonly SampleTrial[];
-  screening: { trialTitle: string; criteria: readonly SampleCriterion[] };
-  ledger: readonly ShowcaseLedgerEntry[];
+  readonly v: typeof SHOWCASE_VERSION;
+  readonly builtAt: string;
+  /** The published trial list the showcase was screened against. */
+  readonly bundle: { readonly version: number; readonly trials: number; readonly builtAt: string };
+  /** The synthetic patient (first name only, always shown as synthetic). */
+  readonly patient: {
+    readonly id: string;
+    readonly name: string;
+    readonly facts: number;
+    readonly groups: Readonly<Record<Group, number>>;
+  };
+  readonly stats: readonly Stat[];
+  readonly trials: readonly ShowcaseTrial[];
+  /** One trial checked criterion by criterion. */
+  readonly screening: {
+    readonly nctId: string;
+    readonly trialTitle: string;
+    readonly group: Group;
+    readonly criteria: readonly SampleCriterion[];
+  } | null;
+  /** A sentence from the synthetic patient's record, and the met rule (its text) that read it. */
+  readonly evidence: {
+    readonly quote: string;
+    readonly fact: string;
+    readonly criterion: string;
+  } | null;
+  /**
+   * The care team's first question, as in the brief: the unknown fact that would settle the most
+   * trials, or (when none settles one) the fact open in the most trials (`openIn`).
+   */
+  readonly topFact: {
+    readonly fact: string;
+    readonly settles: number;
+    readonly openIn?: number;
+  } | null;
+  readonly ledger: readonly ShowcaseLedgerEntry[];
+  /** Trials in the whole list per phase, in PHASE_ORDER. */
+  readonly phases: readonly number[];
 }
 
-/** Where home-page content comes from. Implemented in src/infra (sample data now, API later). */
+/** Where public-site content comes from. Implemented in src/infra (the hosted showcase). */
 export interface ShowcasePort {
   load(): Promise<Showcase>;
 }
