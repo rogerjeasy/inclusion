@@ -9,7 +9,8 @@ import {
   type Setting,
   type Timeline,
 } from '../../application';
-import { Alert, Button, Icon } from '../components';
+import { Button, EmptyState, Icon } from '../components';
+import { PATHS } from '../routing/paths';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { enumLabel } from '../lib/facts';
@@ -37,7 +38,15 @@ export function TimelinePage() {
         lede={t('timeline.lede')}
       />
       {!draft || draft.regimens.length === 0 ? (
-        <Alert>{t('timeline.empty')}</Alert>
+        <EmptyState
+          icon="route"
+          title={t('empty.timelineTitle')}
+          body={t('empty.timelineBody')}
+          actions={[
+            { to: PATHS.records, icon: 'file', label: t('facts.addRecords') },
+            { to: PATHS.facts, icon: 'checklist', label: t('appNav.facts') },
+          ]}
+        />
       ) : (
         <>
           <ol className="timeline">
