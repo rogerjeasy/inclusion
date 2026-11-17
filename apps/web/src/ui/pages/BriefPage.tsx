@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { usePatient, usePreferences, type SharedBrief } from '../../application';
-import { Alert, Button, Icon } from '../components';
+import { Alert, Button, EmptyState, Icon } from '../components';
 import { BriefDocument } from '../components/patient/BriefDocument';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { factLabel, formatFactValue } from '../lib/facts';
 import { formatDate, formatNumber } from '../lib/format';
+import { PATHS } from '../routing/paths';
 
 const linkOf = (s: SharedBrief) => `${location.origin}/b/${s.id}#${s.key}`;
 
 export function BriefPage() {
   const { t, language } = usePreferences();
-  const { actions, state, answers, now } = usePatient();
+  const { actions, state, answers, now, counts } = usePatient();
   const brief = useMemo(() => actions.buildBrief(), [actions]);
   const [busy, setBusy] = useState<'share' | 'answers' | null>(null);
   const [error, setError] = useState(false);
@@ -101,28 +102,47 @@ export function BriefPage() {
         </section>
       )}
 
-      <section className="stack stack--sm no-print" aria-labelledby="q-title">
-        <h2 id="q-title" className="title-lg">
-          {t('brief.questions')}
-        </h2>
-        <p className="muted">{t('brief.questionsLede')}</p>
-        {brief && brief.questions.length > 0 ? (
-          <ol className="numbered">
-            {brief.questions.map((q) => (
-              <li key={q.fact}>
-                {t('brief.question', { fact: factLabel(t, q.fact) })}{' '}
-                <span className="muted">
-                  {q.settles > 0
-                    ? t('brief.questionSettles', { count: formatNumber(language, q.settles) })
-                    : t('brief.questionOpenIn', { count: formatNumber(language, q.openIn ?? 0) })}
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="muted">{t('brief.noQuestions')}</p>
-        )}
-      </section>
+      {brief === null && (
+        <EmptyState
+          icon="stethoscope"
+          title={t('empty.briefTitle')}
+          body={t('empty.briefBody')}
+          actions={
+            counts.confirmed === 0
+              ? [
+                  counts.total > 0
+                    ? { to: PATHS.facts, icon: 'checklist', label: t('empty.reviewFacts') }
+                    : { to: PATHS.records, icon: 'file', label: t('facts.addRecords') },
+                ]
+              : [{ to: PATHS.results, icon: 'flask', label: t('empty.checkTrials') }]
+          }
+        />
+      )}
+
+      {brief !== null && (
+        <section className="stack stack--sm no-print" aria-labelledby="q-title">
+          <h2 id="q-title" className="title-lg">
+            {t('brief.questions')}
+          </h2>
+          <p className="muted">{t('brief.questionsLede')}</p>
+          {brief && brief.questions.length > 0 ? (
+            <ol className="numbered">
+              {brief.questions.map((q) => (
+                <li key={q.fact}>
+                  {t('brief.question', { fact: factLabel(t, q.fact) })}{' '}
+                  <span className="muted">
+                    {q.settles > 0
+                      ? t('brief.questionSettles', { count: formatNumber(language, q.settles) })
+                      : t('brief.questionOpenIn', { count: formatNumber(language, q.openIn ?? 0) })}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="muted">{t('brief.noQuestions')}</p>
+          )}
+        </section>
+      )}
 
       {brief ? (
         <>
@@ -212,9 +232,7 @@ export function BriefPage() {
             )}
           </section>
         </>
-      ) : (
-        <Alert>{t('brief.noBrief')}</Alert>
-      )}
+      ) : null}
     </PatientShell>
   );
 }
