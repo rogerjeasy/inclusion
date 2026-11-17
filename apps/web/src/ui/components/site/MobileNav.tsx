@@ -1,4 +1,6 @@
+import { NavLink } from 'react-router-dom';
 import { useT } from '../../../application';
+import { PATHS } from '../../routing/paths';
 import { Brand } from '../Brand';
 import { Icon } from '../Icon';
 import {
@@ -25,7 +27,7 @@ export function MobileNav() {
       <SheetContent
         side="right"
         closeLabel={t('nav.closeMenu')}
-        className="w-[min(22rem,88vw)] gap-6 p-6 pt-[max(1.5rem,env(safe-area-inset-top))]"
+        className="mobile-nav w-[min(22rem,88vw)] gap-6 p-6 pt-[max(1.5rem,env(safe-area-inset-top))]"
       >
         <SheetTitle asChild>
           <div>
@@ -33,10 +35,21 @@ export function MobileNav() {
           </div>
         </SheetTitle>
         <SheetDescription className="sr-only">{t('nav.menuTitle')}</SheetDescription>
-        <nav aria-label={t('nav.label')}>
+        <nav aria-label={t('nav.label')} className="mobile-nav__body">
+          <ul className="flex list-none flex-col gap-1">
+            <li>
+              <SheetClose asChild>
+                <NavLink to={PATHS.home} end className="nav-link nav-link--block">
+                  <Icon name="home" />
+                  <span>{t('site.home')}</span>
+                </NavLink>
+              </SheetClose>
+            </li>
+          </ul>
           <NavLinks
             className="flex-col gap-1"
             linkClassName="nav-link--block"
+            withIcons
             wrap={(link) => <SheetClose asChild>{link}</SheetClose>}
           />
         </nav>
