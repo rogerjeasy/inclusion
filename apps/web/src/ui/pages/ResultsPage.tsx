@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePatient, usePreferences, type TrialResult } from '../../application';
-import { Alert, Button, ButtonLink, Icon } from '../components';
+import { Alert, Button, ButtonLink, EmptyState, Icon } from '../components';
 import { CalendarList, ImpactList, NearMissList } from '../components/patient/insights';
 import { GroupPill, PageHeader, TrialRow } from '../components/patient/bits';
 import { GlossaryText } from '../components/patient/GlossaryText';
@@ -43,9 +43,28 @@ function ScreeningPanel() {
         )}
       </div>
       {programs.length === 0 && <p className="muted">{t('results.noTrials')}</p>}
-      {programs.length > 0 && counts.confirmed === 0 && (
-        <p className="muted">{t('results.noFacts')}</p>
-      )}
+      {programs.length > 0 &&
+        counts.confirmed === 0 &&
+        (counts.total > 0 ? (
+          <EmptyState
+            bare
+            icon="checklist"
+            title={t('empty.resultsReviewTitle')}
+            body={t('empty.resultsReviewBody')}
+            actions={[{ to: PATHS.facts, icon: 'checklist', label: t('empty.reviewFacts') }]}
+          />
+        ) : (
+          <EmptyState
+            bare
+            icon="flask"
+            title={t('empty.resultsTitle')}
+            body={t('empty.resultsBody')}
+            actions={[
+              { to: PATHS.records, icon: 'file', label: t('facts.addRecords') },
+              { to: PATHS.interview, icon: 'interview', label: t('shell.interview') },
+            ]}
+          />
+        ))}
       <div aria-live="polite" className="stack stack--sm">
         {e?.phase === 'RULES' && (
           <p>
