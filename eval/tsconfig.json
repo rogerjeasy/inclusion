@@ -1,5 +1,12 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"], "noEmit": true, "allowImportingTsExtensions": true },
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    // Scripts reuse functions/src (e.g. the showcase publisher), which resolves workspace packages
+    // by alias, as in functions/tsconfig.json.
+    "paths": { "@inclusion/trials": ["../packages/trials/src/index.ts"] }
+  },
   "include": ["scripts"]
 }
