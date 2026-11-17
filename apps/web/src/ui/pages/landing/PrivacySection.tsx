@@ -1,6 +1,10 @@
 import { useT, type MessageKey } from '../../../application';
 import { Icon, SectionHeading, type IconName } from '../../components';
-import { SECTIONS } from '../../routing/paths';
+import { useInView } from '../../hooks/useInView';
+import { cn } from '../../lib/utils';
+import { PATHS } from '../../routing/paths';
+import { DataFlow } from './DataFlow';
+import { MoreLink } from './MoreLink';
 import { PrivacyLedger } from './PrivacyLedger';
 
 const POINTS: readonly { icon: IconName; title: MessageKey; body: MessageKey }[] = [
@@ -9,13 +13,23 @@ const POINTS: readonly { icon: IconName; title: MessageKey; body: MessageKey }[]
   { icon: 'checklist', title: 'landing.demoTitle', body: 'landing.demoBody' },
 ];
 
-export function PrivacySection() {
+/**
+ * The promise as a number and a picture: a zero that rolls into place, and the two lanes between
+ * device and cloud. The full page adds the live privacy ledger.
+ */
+export function PrivacySection({ teaser = false }: { teaser?: boolean }) {
   const t = useT();
+  const { ref, seen } = useInView<HTMLParagraphElement>(0.5);
   return (
-    <section id={SECTIONS.privacy} aria-labelledby="privacy-title" className="section">
-      <div className="container">
-        <div className="band grid gap-10 md:grid-cols-2 md:items-center">
-          <div className="flex flex-col gap-8">
+    <section aria-labelledby="privacy-title" className="vault3">
+      <div className="vault3__sky" aria-hidden="true">
+        <span className="hero__orb hero__orb--a" />
+        <span className="hero__orb hero__orb--c" />
+        <span className="hero__grid-lines" />
+      </div>
+      <div className="container vault3__inner">
+        <div className="vault3__grid">
+          <div className="vault3__copy">
             <SectionHeading
               id="privacy-title"
               align="start"
@@ -24,22 +38,41 @@ export function PrivacySection() {
               title={t('landing.privacy.title')}
               lede={t('landing.privacy.body')}
             />
-            <ul className="flex list-none flex-col gap-5">
-              {POINTS.map((p) => (
-                <li key={p.title} className="point">
-                  <span className="icon-tile icon-tile--dawn">
-                    <Icon name={p.icon} className="icon--lg" />
-                  </span>
-                  <div className="point__text flex flex-col gap-1">
-                    <h3 className="text-lg text-band-text">{t(p.title)}</h3>
-                    <p className="text-band-muted">{t(p.body)}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <p ref={ref} className={cn('odo', seen && 'odo--go')}>
+              <span className="odo__reel" aria-hidden="true">
+                <span>9</span>
+                <span>7</span>
+                <span>4</span>
+                <span>2</span>
+                <span>1</span>
+                <span>0</span>
+              </span>
+              <span className="visually-hidden">{t('home2.privacyZero')}</span>
+              <span className="odo__label">{t('home2.privacyZeroLabel')}</span>
+            </p>
           </div>
-          <PrivacyLedger />
+          <DataFlow />
         </div>
+        <ul className="vault3__points">
+          {POINTS.map((p) => (
+            <li key={p.title} className="vault3__point reveal">
+              <span className="vault3__point-icon">
+                <Icon name={p.icon} />
+              </span>
+              <h3 className="vault3__point-title">{t(p.title)}</h3>
+              <p className="vault3__point-body">{t(p.body)}</p>
+            </li>
+          ))}
+        </ul>
+        {teaser ? (
+          <MoreLink
+            to={PATHS.security}
+            label={t('site.learnMore')}
+            className="more-link--band self-center"
+          />
+        ) : (
+          <PrivacyLedger />
+        )}
       </div>
     </section>
   );
