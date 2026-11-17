@@ -5,9 +5,9 @@ import { formatNumber } from '../../lib/format';
 
 const ICON: Record<StatId, IconName> = {
   healthData: 'shield',
+  trials: 'flask',
   languages: 'languages',
   platforms: 'device',
-  demo: 'sparkles',
 };
 
 function Stat({ id, value }: { id: StatId; value: number }) {
@@ -24,7 +24,7 @@ function Stat({ id, value }: { id: StatId; value: number }) {
   );
 }
 
-/** Four honest numbers on a glass card that rises over the hero's horizon. */
+/** Four real numbers (the trial count comes from the published list) over the hero's horizon. */
 export function ProofBar() {
   const { t } = usePreferences();
   const showcase = useShowcase();
