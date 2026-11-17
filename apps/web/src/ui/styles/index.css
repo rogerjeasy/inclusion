@@ -4,3 +4,8 @@
 @import 'tw-animate-css';
 @import './theme.css';
 @import './global.css' layer(components);
+@import './site.css' layer(components);
+@import './workspace.css' layer(components);
+@import './home.css' layer(components);
+@import './home3.css' layer(components);
+@import './auth.css' layer(components);
