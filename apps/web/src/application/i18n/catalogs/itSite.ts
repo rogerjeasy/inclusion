@@ -28,14 +28,11 @@ export const itSite = {
     window: {
       label: 'Un’anteprima dello spazio Inclusion, con un paziente fittizio',
       address: 'Inclusion · Spazio',
-      greeting: 'Lo spazio di Rosa',
+      greeting: 'Lo spazio di {name}',
       synthetic: 'Paziente fittizio',
       possible: 'Possibile',
       needs: 'Da discutere',
       facts: 'Dati',
-      trialA: 'Anticorpo coniugato, HER2-low',
-      trialB: 'Immunoterapia prima dell’intervento',
-      trialC: 'Vaccino a mRNA con immunoterapia',
       onDevice: 'Verificato su questo dispositivo',
     },
     tour: {
@@ -49,7 +46,7 @@ export const itSite = {
         'Le prove di ogni risposta, un calendario di ciò che arriva, un riepilogo per il suo oncologo e altro.',
       exploreTitle: 'Risultati di esempio',
       exploreBody:
-        'Guardi studi inventati per capire come si legge un risultato: cosa corrisponde e cosa non è noto.',
+        'Guardi studi reali verificati per un paziente fittizio: cosa corrisponde e cosa resta sconosciuto.',
       securityTitle: 'Privacy e sicurezza',
       securityBody:
         'Tutto viene prima cifrato sul suo dispositivo. I nostri server non possono leggere i suoi dati sanitari.',
@@ -68,7 +65,7 @@ export const itSite = {
       explore: {
         eyebrow: 'Risultati di esempio',
         title: 'Veda com’è fatto un risultato',
-        lede: 'Un paziente inventato e studi inventati. Mai un sì: solo ciò che corrisponde e ciò che non è ancora noto.',
+        lede: 'Un paziente fittizio confrontato con studi reali che reclutano. Mai un sì: solo ciò che corrisponde e ciò che non è ancora noto.',
       },
       security: {
         eyebrow: 'Privacy e sicurezza',
