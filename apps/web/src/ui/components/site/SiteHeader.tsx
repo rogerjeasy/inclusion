@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { useT } from '../../../application';
+import { useScrolled } from '../../hooks/useScrolled';
+import { cn } from '../../lib/utils';
 import { Brand } from '../Brand';
 import { HeaderPreferences } from '../preferences/HeaderPreferences';
 import { HeaderActions } from './HeaderActions';
@@ -7,24 +9,33 @@ import { MobileNav } from './MobileNav';
 import { NavLinks } from './NavLinks';
 
 /**
- * Sticky, frosted header. `site`: the public header with section links, sign-in and demo.
- * `app`: brand plus the page's own actions (e.g. sign out on the dashboard).
+ * Sticky, frosted header that tightens once the page scrolls. `site`: the public header with page
+ * links, sign-in and demo. `app`: brand plus the page's own actions.
  */
 export function SiteHeader({
   variant,
   actions,
+  overlay = false,
 }: {
   variant: 'site' | 'app';
   actions?: ReactNode | undefined;
+  overlay?: boolean;
 }) {
   const t = useT();
+  const scrolled = useScrolled();
   return (
-    <header className="app-header">
+    <header
+      className={cn(
+        'app-header',
+        scrolled && 'app-header--scrolled',
+        overlay && !scrolled && 'app-header--clear',
+      )}
+    >
       <div className="container app-header__inner">
         <Brand />
         {variant === 'site' && (
-          <nav aria-label={t('nav.label')} className="hidden md:block">
-            <NavLinks className="gap-1" />
+          <nav aria-label={t('nav.label')} className="site-nav hidden md:block">
+            <NavLinks className="site-nav__list" />
           </nav>
         )}
         <div className="flex items-center gap-1 sm:gap-2">
