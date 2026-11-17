@@ -1,6 +1,12 @@
-import { usePreferences } from '../../../application';
+import {
+  usePreferences,
+  useShowcase,
+  type MatchStatus,
+  type MessageKey,
+} from '../../../application';
 import { Icon, type IconName } from '../../components';
 import { formatNumber } from '../../lib/format';
+import { barHeights } from '../../lib/showcase';
 
 const SIDE: readonly IconName[] = [
   'dashboard',
@@ -11,21 +17,30 @@ const SIDE: readonly IconName[] = [
   'shield',
 ];
 
-/** Bar heights (out of 40) of the small chart: trials checked over the last weeks. Illustrative. */
-const BARS = [14, 22, 18, 28, 24, 33, 30, 38];
+const PILL: Record<MatchStatus, { icon: IconName; label: MessageKey }> = {
+  possible: { icon: 'circle-check', label: 'groups.POSSIBLE_MATCH' },
+  unknown: { icon: 'circle-dashed', label: 'groups.NEEDS_CONVERSATION' },
+  later: { icon: 'calendar', label: 'landing.features.calendarOpens' },
+};
 
 /**
- * A desktop window showing the workspace with a synthetic patient. Decorative: the hero's picture
+ * A desktop window showing the workspace with the showcase's synthetic patient: their real result
+ * counts, their top trials, and the trial list by phase. Decorative: the hero's picture
  * (role="img") carries the description, so everything in here is hidden from assistive tech.
  */
 export function ProductWindow() {
   const { t, language } = usePreferences();
+  const showcase = useShowcase();
+  const data = showcase.status === 'ready' ? showcase.data : null;
   const n = (x: number) => formatNumber(language, x);
-  const rows = [
-    { title: t('site.window.trialA'), pill: t('groups.POSSIBLE_MATCH'), tone: 'possible' },
-    { title: t('site.window.trialB'), pill: t('groups.NEEDS_CONVERSATION'), tone: 'unknown' },
-    { title: t('site.window.trialC'), pill: t('groups.POSSIBLE_MATCH'), tone: 'possible' },
-  ] as const;
+  const bars = barHeights(data?.phases ?? []);
+  const kpis = data
+    ? [
+        { value: data.patient.groups.POSSIBLE_MATCH, label: t('site.window.possible') },
+        { value: data.patient.groups.NEEDS_CONVERSATION, label: t('site.window.needs') },
+        { value: data.patient.facts, label: t('site.window.facts') },
+      ]
+    : [];
   return (
     <div className="pw">
       <div className="pw__bar">
@@ -50,34 +65,36 @@ export function ProductWindow() {
         </div>
         <div className="pw__main">
           <div className="pw__head">
-            <span className="pw__greeting">{t('site.window.greeting')}</span>
+            <span className="pw__greeting">
+              {data ? t('site.window.greeting', { name: data.patient.name }) : t('app.name')}
+            </span>
             <span className="pw__chip">{t('site.window.synthetic')}</span>
           </div>
           <div className="pw__kpis">
-            <span className="pw__kpi">
-              <span className="pw__kpi-value">{n(3)}</span>
-              <span>{t('site.window.possible')}</span>
-            </span>
-            <span className="pw__kpi">
-              <span className="pw__kpi-value">{n(5)}</span>
-              <span>{t('site.window.needs')}</span>
-            </span>
-            <span className="pw__kpi">
-              <span className="pw__kpi-value">{n(24)}</span>
-              <span>{t('site.window.facts')}</span>
-            </span>
-          </div>
-          <svg className="pw__chart" viewBox="0 0 160 44" preserveAspectRatio="none">
-            {BARS.map((h, i) => (
-              <rect key={i} x={i * 20 + 3} y={42 - h} width="14" height={h} rx="3" />
+            {kpis.map((k) => (
+              <span key={k.label} className="pw__kpi">
+                <span className="pw__kpi-value">{n(k.value)}</span>
+                <span>{k.label}</span>
+              </span>
             ))}
-          </svg>
+          </div>
+          {bars.length > 0 && (
+            <svg
+              className="pw__chart"
+              viewBox={`0 0 ${bars.length * 20} 44`}
+              preserveAspectRatio="none"
+            >
+              {bars.map((h, i) => (
+                <rect key={i} x={i * 20 + 3} y={42 - h} width="14" height={h} rx="3" />
+              ))}
+            </svg>
+          )}
           <ul className="pw__rows">
-            {rows.map((r) => (
-              <li key={r.title} className="pw__row">
-                <span className={`pw__pill pw__pill--${r.tone}`}>
-                  <Icon name={r.tone === 'possible' ? 'circle-check' : 'circle-dashed'} />
-                  {r.pill}
+            {(data?.trials ?? []).slice(0, 3).map((r) => (
+              <li key={r.id} className="pw__row">
+                <span className={`pw__pill pw__pill--${r.status}`}>
+                  <Icon name={PILL[r.status].icon} />
+                  {t(PILL[r.status].label)}
                 </span>
                 <span className="pw__row-title">{r.title}</span>
               </li>

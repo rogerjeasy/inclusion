@@ -594,6 +594,12 @@
   flex: 1 1 8rem;
   min-width: 0;
   font-weight: 650;
+  /* Registry titles run long: two lines, then an ellipsis. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 .pw__pill {
   display: inline-flex;
@@ -614,6 +620,10 @@
 .pw__pill--unknown {
   background: var(--color-warm-bg);
   color: var(--color-accent-text);
+}
+.pw__pill--later {
+  background: var(--color-surface-2);
+  color: var(--color-text);
 }
 .pw__foot {
   display: inline-flex;
