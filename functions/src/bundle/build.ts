@@ -1,6 +1,7 @@
 // buildBundle (architecture §7.1): refresh published trials' sites from the registry, drop
 // withdrawn trials, build one Firestore bundle for the scope, upload it gzip-encoded with its
-// SHA-256, point the manifest at it, and ping the FCM topic with the version only.
+// SHA-256, point the manifest at it, rebuild the public site's showcase from the same trials, and
+// ping the FCM topic with the version only.
 import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { gzip as gzipCb } from 'node:zlib';
@@ -8,6 +9,7 @@ import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { Messaging } from 'firebase-admin/messaging';
 import { validateCriteriaProgram } from '@inclusion/schema/validate';
 import type { Site } from '@inclusion/trials';
+import type { CriteriaProgram } from '../../../apps/web/src/domain';
 import {
   BUNDLE_TOPIC,
   bundleFile,
@@ -19,12 +21,15 @@ import {
   sitesEqual,
   type BundleManifest,
 } from './paths.js';
+import { publishShowcase, type ShowcaseOutcome } from './showcase.js';
 
 const gzip = promisify(gzipCb);
 
 /** The few Storage calls buildBundle needs (firebase-admin's Bucket satisfies it). */
 export interface BundleBucket {
   file(name: string): {
+    exists(): Promise<[boolean]>;
+    download(): Promise<[Buffer]>;
     save(
       data: Buffer | string,
       options: { contentType: string; metadata?: Record<string, unknown>; resumable?: boolean },
@@ -41,6 +46,8 @@ export interface BuildReport {
   readonly bytes: number;
   readonly gzipBytes: number;
   readonly sha256: string;
+  /** The public site's showcase: rebuilt, skipped (nothing to show) or failed (the bundle stands). */
+  readonly showcase: ShowcaseOutcome | 'FAILED';
 }
 
 const PUBLISHED = 'PUBLISHED';
@@ -152,7 +159,17 @@ export async function buildBundleOnce(
     invalid,
   });
 
-  // 5. Content-free ping: the version number only, to everyone subscribed to the scope.
+  // 5. The public site's showcase, from the trials just published. Best effort: the bundle is
+  //    already live, so a failure here is reported, never thrown.
+  let showcase: BuildReport['showcase'];
+  try {
+    const programs = included.docs.map((d) => d.get('program') as CriteriaProgram);
+    showcase = await publishShowcase(bucket, manifest, programs, now);
+  } catch {
+    showcase = 'FAILED';
+  }
+
+  // 6. Content-free ping: the version number only, to everyone subscribed to the scope.
   if (messaging !== undefined) {
     await messaging
       .send({ topic: BUNDLE_TOPIC, data: { v: String(version) } })
@@ -168,5 +185,6 @@ export async function buildBundleOnce(
     bytes: raw.length,
     gzipBytes: zipped.length,
     sha256,
+    showcase,
   };
 }

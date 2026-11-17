@@ -34,6 +34,8 @@ class MemoryBucket implements BundleBucket {
   >();
   file(name: string) {
     return {
+      exists: async (): Promise<[boolean]> => [this.files.has(name)],
+      download: async (): Promise<[Buffer]> => [this.files.get(name)?.data ?? Buffer.alloc(0)],
       save: async (
         data: Buffer | string,
         o: { contentType: string; metadata?: Record<string, unknown> },
@@ -111,6 +113,8 @@ describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
     const bucket = new MemoryBucket();
     const r = await buildBundleOnce(db, bucket, undefined, new Date('2026-11-16T08:00:00Z'));
     expect(r).toMatchObject({ version: 5, trials: 2, sitesRefreshed: 1, withdrawn: 1, invalid: 1 });
+    // The bundle never waits on the showcase, but the showcase must not crash on a real build.
+    expect(r.showcase).not.toBe('FAILED');
     expect((await db.doc('trials/NCT99100005').get()).get('status')).toBe('INVALID');
 
     expect((await db.doc('trials/NCT99100002').get()).get('program.sites')).toHaveLength(2);
