@@ -27,14 +27,11 @@ export const enSite = {
     window: {
       label: 'A preview of the Inclusion workspace, with a synthetic patient',
       address: 'Inclusion · Workspace',
-      greeting: 'Rosa’s workspace',
+      greeting: '{name}’s workspace',
       synthetic: 'Synthetic patient',
       possible: 'Possible',
       needs: 'To discuss',
       facts: 'Facts',
-      trialA: 'Antibody-drug conjugate, HER2-low',
-      trialB: 'Immunotherapy before surgery',
-      trialC: 'mRNA vaccine with checkpoint therapy',
       onDevice: 'Checked on this device',
     },
     tour: {
@@ -46,7 +43,7 @@ export const enSite = {
       featuresTitle: 'Features',
       featuresBody: 'Evidence trails, a coming-up calendar, a brief for your oncologist and more.',
       exploreTitle: 'Sample results',
-      exploreBody: 'Browse made-up trials to see how a result reads: what fits, what’s unknown.',
+      exploreBody: 'See real trials checked for a synthetic patient: what fits, what’s unknown.',
       securityTitle: 'Privacy & security',
       securityBody: 'Encrypted on your device first. Our servers can’t read your health data.',
     },
@@ -64,7 +61,7 @@ export const enSite = {
       explore: {
         eyebrow: 'Sample results',
         title: 'See what a result looks like',
-        lede: 'A made-up patient and made-up trials. Never a yes: only what fits, and what is still unknown.',
+        lede: 'A synthetic patient checked against real recruiting trials. Never a yes: only what fits, and what is still unknown.',
       },
       security: {
         eyebrow: 'Privacy & security',
