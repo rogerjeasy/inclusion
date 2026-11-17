@@ -559,4 +559,31 @@ export const itPatient = {
     autoWipeNever: 'Mai',
     autoWipeDays: '{days} giorni',
   },
+  empty: {
+    factsTitle: 'Ancora nessun dato',
+    factsBody:
+      'Aggiunga la sua documentazione sanitaria o risponda a qualche breve domanda. Inclusion la legge su questo dispositivo ed elenca qui ogni dato da controllare.',
+    timelineTitle: 'Ancora nessuna terapia da mostrare',
+    timelineBody:
+      'Le sue linee di terapia compaiono qui quando la sua documentazione indica i farmaci contro il cancro che ha ricevuto. Può anche inserire il numero di linee nella pagina I suoi dati.',
+    resultsTitle: 'Aggiunga i suoi dati per verificare gli studi',
+    resultsBody:
+      'Inclusion verifica gli studi solo con i dati che lei ha confermato. Inizi dalla sua documentazione o da qualche breve domanda.',
+    resultsReviewTitle: 'Confermi i suoi dati per verificare gli studi',
+    resultsReviewBody:
+      'I suoi dati sono pronti da rivedere. Inclusion verifica gli studi solo con i dati che lei ha confermato.',
+    reviewFacts: 'Rivedi i suoi dati',
+    savedTitle: 'Ancora nessuno studio salvato',
+    savedBody:
+      'Apra uno studio e tocchi «Salva lo studio» per tenerlo qui per il prossimo colloquio con la sua équipe di cura.',
+    seeResults: 'Vedi i suoi risultati',
+    pickBody: 'Prima verifichi gli studi o ne salvi alcuni. Poi potrà confrontarli qui.',
+    briefTitle: 'Il suo riepilogo parte dai suoi dati',
+    briefBody:
+      'Quando conferma i suoi dati e verifica gli studi, Inclusion scrive un riepilogo di una pagina con le domande per la sua équipe di cura.',
+    doorTitle: 'Prima verifichi gli studi',
+    doorBody:
+      'Door Check mostra quali studi una nuova terapia potrebbe aprire o chiudere. Confermi i suoi dati, verifichi gli studi e poi torni qui.',
+    checkTrials: 'Verifica gli studi',
+  },
 } satisfies Translation;
