@@ -347,12 +347,25 @@ resource "google_firebase_app_check_service_config" "ai_logic" {
 # ---- Remote Config (source of truth: ../remoteconfig.template.json) ----
 # Terraform owns the whole template. Nothing writes Remote Config at runtime: the active bundle is
 # announced by the manifest file buildBundle writes next to it (/bundles/oncology-us.json).
+# The template is in the Remote Config REST format, so the same file stays valid for the CLI.
+# Conditions (staged rollouts, OPS-05) are evaluated in order; conditional values name them.
 locals {
-  rc_params = jsondecode(file("${path.module}/../remoteconfig.template.json")).parameters
+  rc_template   = jsondecode(file("${path.module}/../remoteconfig.template.json"))
+  rc_params     = local.rc_template.parameters
+  rc_conditions = try(local.rc_template.conditions, [])
 }
 
 resource "google_firebase_remote_config_remote_config" "this" {
   project = var.project_id
+
+  dynamic "conditions" {
+    for_each = local.rc_conditions
+    content {
+      name       = conditions.value.name
+      expression = conditions.value.expression
+      tag_color  = try(conditions.value.tagColor, null)
+    }
+  }
 
   dynamic "parameters" {
     for_each = local.rc_params
@@ -362,6 +375,13 @@ resource "google_firebase_remote_config_remote_config" "this" {
       value_type     = try(parameters.value.valueType, "STRING")
       default_value {
         value = parameters.value.defaultValue.value
+      }
+      dynamic "conditional_values" {
+        for_each = try(parameters.value.conditionalValues, {})
+        content {
+          condition_name = conditional_values.key
+          value          = conditional_values.value.value
+        }
       }
     }
   }
