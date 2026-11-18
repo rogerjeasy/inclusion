@@ -9,7 +9,14 @@ google_oauth_client_secret = ""
 apple_services_id          = ""
 apple_client_secret        = ""
 
-# Android signing-certificate fingerprints (Google sign-in). Debug key:
+# Android signing-certificate fingerprints (Google sign-in and Play Integrity App Check), lowercase
+# hex without colons. Debug key:
 #   keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+# Upload key (asks for the keystore password):
+#   keytool -list -v -keystore ~/.android/inclusion-upload.jks -alias upload
+# Play app-signing key: Play Console > Test and release > App integrity > App signing.
 android_sha1_hashes   = []
 android_sha256_hashes = []
+
+# Apple Developer Team ID (Membership details), for App Attest. Empty = App Attest off.
+apple_team_id = ""

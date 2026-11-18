@@ -138,7 +138,9 @@ resource "google_firebase_apple_app" "ios" {
   project      = var.project_id
   display_name = "Inclusion iOS"
   bundle_id    = "app.inclusion"
-  depends_on   = [google_project_service.apis]
+  # App Attest (appcheck.tf) needs the team; null leaves the app as it is until it is known.
+  team_id    = var.apple_team_id == "" ? null : var.apple_team_id
+  depends_on = [google_project_service.apis]
 }
 
 # ---- Admin SDK service account: roles needed to deploy rules/indexes ----

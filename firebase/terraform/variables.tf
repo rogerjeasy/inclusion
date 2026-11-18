@@ -71,9 +71,19 @@ variable "android_sha1_hashes" {
 }
 
 variable "android_sha256_hashes" {
-  description = "SHA-256 fingerprints of the Android signing certificates (lowercase hex, no colons)."
+  description = "SHA-256 fingerprints of the Android signing certificates (lowercase hex, no colons): the debug key, the upload key and the Play app-signing key. Google sign-in and Play Integrity App Check (appcheck.tf) accept only apps signed with one of these."
   type        = list(string)
   default     = []
+}
+
+variable "apple_team_id" {
+  description = "Apple Developer Team ID (10 characters, from Membership details in the Apple Developer account). Set on the Firebase Apple app and enables App Attest App Check (appcheck.tf). Empty keeps App Attest off; iOS debug builds use the debug token."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.apple_team_id == "" || can(regex("^[A-Z0-9]{10}$", var.apple_team_id))
+    error_message = "apple_team_id is 10 upper-case letters and digits, or empty."
+  }
 }
 
 variable "sms_allowed_regions" {
