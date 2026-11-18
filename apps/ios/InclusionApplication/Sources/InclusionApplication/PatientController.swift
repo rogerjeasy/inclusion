@@ -556,10 +556,10 @@ public final class PatientController {
             guard gen == generation else { return }
             guard let out = try? await InclusionApplication.runScreening(
                 facts: input.facts, programs: input.trials, profile: input.profile, verdicts: verdicts, now: input.now,
-                mode: { [weak self] in await MainActor.run { demo ? .DEVICE_ONLY : (self?.state.privacy ?? .DEVICE_ONLY) } },
+                mode: { await MainActor.run { demo ? .DEVICE_ONLY : self.state.privacy } },
                 judge: services.judge, shortlistSize: input.shortlistSize, batchSize: batchSize,
-                onEvent: { [weak self] e in await MainActor.run { self?.event = e } },
-                onCheckpoint: { [weak self] v in await MainActor.run { if self?.generation == gen { self?.update { $0.verdicts = v } } } },
+                onEvent: { e in await MainActor.run { self.event = e } },
+                onCheckpoint: { v in await MainActor.run { if self.generation == gen { self.update { $0.verdicts = v } } } },
                 onJudged: { r, v in tally.add(r, v) }
             ) else { return }
             guard gen == generation, !Task.isCancelled else { return }
