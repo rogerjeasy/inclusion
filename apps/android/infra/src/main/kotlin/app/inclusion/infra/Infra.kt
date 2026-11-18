@@ -16,13 +16,16 @@ import app.inclusion.application.PressurePort
 import app.inclusion.application.PushPort
 import app.inclusion.application.ReportsPort
 import app.inclusion.application.TelemetryPort
+import app.inclusion.application.TextRecognitionPort
 import app.inclusion.application.TrialsPort
 import app.inclusion.application.VaultPort
 import app.inclusion.infra.device.OnDeviceModel
+import app.inclusion.infra.device.PageReader
 import app.inclusion.infra.egress.BundlePing
 import app.inclusion.infra.egress.DEFAULT_JUDGE_CLOUD_MODEL
 import app.inclusion.infra.egress.Egress
 import com.google.firebase.FirebaseApp
+import java.security.SecureRandom
 
 class Infra(
     val auth: AuthPort,
@@ -38,6 +41,10 @@ class Infra(
     val telemetry: TelemetryPort,
     val pressure: PressurePort,
     val push: PushPort,
+    /** On-device text recognition for Report Snap (no network). */
+    val ocr: TextRecognitionPort,
+    /** Uniform in [0, 1) from the platform CSPRNG (randomized response, profile ids). */
+    val random: () -> Double,
     /** Health Connect's permission request, for the screen that asks. */
     val medicalPermissionContract: ActivityResultContract<Set<String>, Set<String>>,
 ) {
@@ -68,6 +75,7 @@ fun createInfra(
     installAppCheck()
     val ledger = VaultLedger()
     val egress = Egress(context, app, ledger, publicAppUrl)
+    val secure = SecureRandom()
     val config = RemoteConfigAdapter(egress.remote)
     val models = ModelRouter(egress.judge, OnDeviceModel(app, ledger, DEFAULT_JUDGE_CLOUD_MODEL), config)
     val webClientId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
@@ -86,6 +94,8 @@ fun createInfra(
         telemetry = FunctionsTelemetry(egress.callables),
         pressure = FunctionsPressure(egress.callables, egress.store),
         push = TopicPush(egress.topics),
+        ocr = PageReader(),
+        random = { secure.nextDouble() },
         medicalPermissionContract = PermissionController.createRequestPermissionResultContract(),
     )
 }
