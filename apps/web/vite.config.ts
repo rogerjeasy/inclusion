@@ -1,9 +1,33 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { assertReleaseKeys } from './src/infra/bundle/signingKeys.ts';
+
+const SIGNING_KEYS = fileURLToPath(
+  new URL('../../packages/conformance/signing/keys.json', import.meta.url),
+);
+
+/**
+ * Fail closed (TRI-11, contract C1): a production build must embed at least one well-formed
+ * bundle signing key, so a build that would accept an unsigned trial list can never ship.
+ */
+function requireSigningKeys(): Plugin {
+  return {
+    name: 'inclusion:require-signing-keys',
+    apply: (_config, env) => env.command === 'build' && env.mode === 'production',
+    buildStart() {
+      try {
+        assertReleaseKeys(JSON.parse(readFileSync(SIGNING_KEYS, 'utf8')));
+      } catch (e) {
+        this.error(`Bundle signing keys: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    },
+  };
+}
 
 export default defineConfig({
   resolve: {
@@ -14,6 +38,7 @@ export default defineConfig({
     proxy: { '/bundles': { target: 'https://inclusion-2fd28-app.web.app', changeOrigin: true } },
   },
   plugins: [
+    requireSigningKeys(),
     react(),
     tailwindcss(),
     VitePWA({

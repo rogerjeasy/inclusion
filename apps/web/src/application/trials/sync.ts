@@ -64,6 +64,7 @@ export function manifestMessage(m: BundleManifest): string {
     m.path,
     m.sha256,
     String(m.bytes),
+    String(m.trials),
     m.schemaVersion,
     m.namedQuery,
     m.builtAt,

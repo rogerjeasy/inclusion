@@ -3,27 +3,9 @@
 // refuses a manifest, and therefore a bundle, whose signature does not verify. The bundle bytes are
 // then checked against the (now authenticated) manifest's length and SHA-256 as before.
 import { manifestMessage, type BundleManifest } from '../../application';
+import type { SigningKey } from './signingKeys';
 
-export interface SigningKey {
-  readonly keyId: string;
-  readonly alg: 'ECDSA_P256_SHA256';
-  /** SubjectPublicKeyInfo, DER, base64. */
-  readonly spki: string;
-}
-
-/** Narrows a keys file ({ keys: [...] }); anything malformed is left out. */
-export function parseKeys(json: unknown): SigningKey[] {
-  const keys = (json as { keys?: unknown } | null)?.keys;
-  if (!Array.isArray(keys)) return [];
-  return keys.filter(
-    (k): k is SigningKey =>
-      typeof k === 'object' &&
-      k !== null &&
-      typeof (k as SigningKey).keyId === 'string' &&
-      (k as SigningKey).alg === 'ECDSA_P256_SHA256' &&
-      typeof (k as SigningKey).spki === 'string',
-  );
-}
+export { parseKeys, SigningKeysError, type SigningKey } from './signingKeys';
 
 function fromBase64(b64: string): Uint8Array<ArrayBuffer> {
   const bin = atob(b64);
@@ -100,14 +82,18 @@ export async function verifyManifestSignature(
 }
 
 /**
- * The release policy (contract C1): with at least one production key, only a manifest signed by
- * one of them is accepted. With none (a development build before the KMS key exists), the
- * manifest is accepted unsigned and the bundle's SHA-256 check is the only integrity check.
+ * The release policy (contract C1, fail closed): only a manifest signed by one of `keys` is
+ * accepted. `allowUnsigned` (development and tests only, never a release build: vite.config.ts
+ * refuses to build without a key) accepts any manifest while no key exists, leaving the bundle's
+ * SHA-256 check as the only integrity check.
  */
 export function createManifestVerifier(
   keys: readonly SigningKey[],
-  subtle?: SubtleCrypto,
+  options: { readonly allowUnsigned?: boolean; readonly subtle?: SubtleCrypto } = {},
 ): (manifest: BundleManifest) => Promise<boolean> {
-  if (keys.length === 0) return async () => true;
-  return async (m) => (await verifyManifestSignature(m, keys, subtle)) === 'VALID';
+  if (keys.length === 0) {
+    const allow = options.allowUnsigned === true;
+    return async () => allow;
+  }
+  return async (m) => (await verifyManifestSignature(m, keys, options.subtle)) === 'VALID';
 }

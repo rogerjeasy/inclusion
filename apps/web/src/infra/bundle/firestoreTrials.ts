@@ -48,8 +48,11 @@ export function createFirestoreTrials(app: FirebaseApp, ledger?: LedgerPort): Tr
       return res;
     },
     sha256Hex,
-    // Production keys only: the conformance test key is never trusted in a build.
-    verifyManifest: createManifestVerifier(parseKeys(productionKeys)),
+    // Production keys only (the conformance test key is never trusted). Without a key, only the
+    // dev server accepts an unsigned manifest; a release build without a key fails to build.
+    verifyManifest: createManifestVerifier(parseKeys(productionKeys), {
+      allowUnsigned: import.meta.env.DEV,
+    }),
     load: async (bytes) => {
       await loadBundle(store, bytes);
     },

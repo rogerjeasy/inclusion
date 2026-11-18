@@ -5,13 +5,8 @@ import testKeys from '@inclusion/conformance/signing/test-keys.json';
 import vectors from '@inclusion/conformance/signing/vectors.json';
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../application';
-import {
-  createManifestVerifier,
-  derToP1363,
-  parseKeys,
-  verifyManifestSignature,
-  type SigningKey,
-} from './signature';
+import { createManifestVerifier, derToP1363, verifyManifestSignature } from './signature';
+import { assertReleaseKeys, parseKeys, SigningKeysError, type SigningKey } from './signingKeys';
 
 const KEYS = parseKeys(testKeys);
 
@@ -39,12 +34,14 @@ describe('verification policy', () => {
     expect(parseKeys(productionKeys).some((k) => k.keyId.startsWith('test-'))).toBe(false);
   });
 
-  it('accepts an unsigned manifest only while no production key exists (development)', async () => {
+  it('fails closed without a key unless the development flag is set', async () => {
     expect(valid).toBeDefined();
     if (!valid) return;
     const { keyId: _k, signature: _s, ...unsigned } = valid;
-    expect(await createManifestVerifier([])(unsigned)).toBe(true);
-    expect(await createManifestVerifier(KEYS)(unsigned)).toBe(false);
+    expect(await createManifestVerifier([])(valid)).toBe(false);
+    expect(await createManifestVerifier([])(unsigned)).toBe(false);
+    expect(await createManifestVerifier([], { allowUnsigned: true })(unsigned)).toBe(true);
+    expect(await createManifestVerifier(KEYS, { allowUnsigned: true })(unsigned)).toBe(false);
   });
 
   it('rejects a good signature checked against a different key with the same ID', async () => {
@@ -62,11 +59,24 @@ describe('verification policy', () => {
     expect(await verifyManifestSignature(valid, [other])).toBe('INVALID');
   });
 
-  it('drops malformed keys from a keys file', () => {
-    expect(
-      parseKeys({ keys: [{ keyId: 'x' }, null, { keyId: 'y', alg: 'RSA', spki: 'a' }] }),
-    ).toEqual([]);
-    expect(parseKeys(null)).toEqual([]);
+  it('treats a malformed keys file or key entry as an error, never dropping it', () => {
+    const spki = KEYS[0]?.spki ?? '';
+    expect(() => parseKeys(null)).toThrow(SigningKeysError);
+    expect(() => parseKeys({ keys: [{ keyId: 'x' }] })).toThrow(SigningKeysError);
+    expect(() => parseKeys({ keys: [{ keyId: 'y', alg: 'RSA', spki }] })).toThrow(SigningKeysError);
+    expect(() =>
+      parseKeys({ keys: [{ keyId: 'z', alg: 'ECDSA_P256_SHA256', spki: '!' }] }),
+    ).toThrow(SigningKeysError);
+    const k = { keyId: 'kms-p256-v1', alg: 'ECDSA_P256_SHA256', spki };
+    expect(() => parseKeys({ keys: [k, k] })).toThrow(SigningKeysError);
+    expect(parseKeys({ keys: [k] })).toEqual([k]);
+  });
+
+  it('a release build needs at least one production key and no test key', () => {
+    expect(() => assertReleaseKeys({ keys: [] })).toThrow(/empty/);
+    expect(() => assertReleaseKeys(testKeys)).toThrow(/test key/);
+    const k = { keyId: 'kms-p256-v1', alg: 'ECDSA_P256_SHA256', spki: KEYS[0]?.spki ?? '' };
+    expect(assertReleaseKeys({ keys: [k] })).toEqual([k]);
   });
 });
 
