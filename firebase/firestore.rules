@@ -138,5 +138,20 @@ service cloud.firestore {
       allow list: if false;
       allow write: if false;
     }
+
+    // Content-free routing telemetry (PRV-13): aggregate daily counters written only by the
+    // routingTelemetry callable. Staff read them in the console; no one else.
+    match /telemetry/{day} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+    // Anonymous impact counters (ECO-04), written only by the impactCount callable. The running
+    // totals are public (the public site shows them); the daily counts are for staff.
+    match /impact/{doc} {
+      allow get: if doc == 'totals' || isStaff();
+      allow list: if isStaff();
+      allow write: if false;
+    }
+    // counterSenders (per-account daily call counts) has no rule: closed to every client.
   }
 }
