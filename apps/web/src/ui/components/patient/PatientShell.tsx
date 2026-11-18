@@ -4,6 +4,7 @@ import { PATHS } from '../../routing/paths';
 import { ButtonLink } from '../Button';
 import { DemoButton } from '../DemoButton';
 import { Icon } from '../Icon';
+import { LockScreen } from './AppLock';
 import { ReminderWatcher } from './Reminders';
 
 /**
@@ -40,8 +41,10 @@ export function PatientShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      <ReminderWatcher />
-      {patient.ready ? (
+      {!patient.lock.locked && <ReminderWatcher />}
+      {patient.lock.locked ? (
+        <LockScreen />
+      ) : patient.ready ? (
         children
       ) : (
         <p className="muted" role="status">

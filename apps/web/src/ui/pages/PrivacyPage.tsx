@@ -10,6 +10,7 @@ import { Alert, Button, Icon } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { AirplaneChallenge } from '../components/patient/AirplaneChallenge';
+import { LockSettings } from '../components/patient/AppLock';
 import { CountsOptIn } from '../components/patient/CountsOptIn';
 import { PressureOptIn } from '../components/patient/PressureOptIn';
 import { ReportCard } from '../components/patient/ReportCard';
@@ -244,6 +245,8 @@ export function PrivacyPage() {
       <CountsOptIn />
 
       <AirplaneChallenge id="air-title" />
+
+      <LockSettings />
 
       <section className="card stack stack--sm danger-zone" aria-labelledby="wipe-title">
         <h2 id="wipe-title" className="title-lg cluster cluster--sm">

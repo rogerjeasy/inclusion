@@ -130,4 +130,24 @@ export const enFeatures = {
     proofNetwork: '{count} other network requests tried (none could leave)',
     proofSource: 'Counted from the privacy ledger below, which lists every request this app makes.',
   },
+  lock: {
+    title: 'Lock with your fingerprint, face or PIN',
+    lede: 'When the lock is on, your workspace opens only after this device checks it is you. It locks again after 5 minutes away.',
+    on: 'The lock is on.',
+    off: 'The lock is off.',
+    turnOn: 'Turn on the lock',
+    turnOff: 'Turn off the lock',
+    lockNow: 'Lock now',
+    passkeyName: 'Inclusion lock on this device',
+    failed: 'That didn’t work. Try again.',
+    unsupported:
+      'This browser can’t use a fingerprint, face or PIN to lock Inclusion. Your facts are still encrypted with a key this browser can’t export. To keep others out, lock your device, or use a browser that supports passkeys.',
+    noAuthenticator:
+      'This device has no fingerprint, face or screen-lock PIN that the browser can use. Your facts are still encrypted with a key this browser can’t export. Set up a screen lock on this device to use this.',
+    encrypted:
+      'Everything Inclusion keeps here is encrypted on this device. The lock adds a check that it is you before anything is shown. No account or server is involved.',
+    lockedTitle: 'Inclusion is locked',
+    lockedBody: 'Use your fingerprint, face or device PIN to open your workspace.',
+    unlock: 'Unlock',
+  },
 };
