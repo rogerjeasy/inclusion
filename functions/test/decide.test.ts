@@ -81,10 +81,11 @@ describe('decide', () => {
     expect(d.doubleCompile?.agreement).toBe(1);
   });
 
-  it('marks a passing candidate for audit when it falls in the sample', async () => {
+  it('publishes a candidate in the audit sample as NEEDS_REVIEW, so the apps say so', async () => {
     const { c, r } = await candidate();
     const d = await decide(c, r, settings(1));
     expect(d).toMatchObject({ kind: 'PUBLISH', audit: true });
+    if (d.kind === 'PUBLISH') expect(d.trial.review).toEqual({ status: 'NEEDS_REVIEW' });
   });
 
   it('G4: sends a candidate whose passes disagree to review, with what each pass found', async () => {

@@ -80,13 +80,16 @@ export async function decide(
     return { kind: 'REVIEW', failures: gates.failures, program: gates.program, ...g4 };
   }
   const rate = auditSampleRate(dc !== undefined, settings.reviewSampleRate);
+  const audit = await inReviewSample(candidate.nctId, candidate.sourceHash, rate);
   return {
     kind: 'PUBLISH',
+    // OPS-01: the review status ships in the bundle. A trial in the audit sample is live but a
+    // reviewer has yet to check it, and the apps say so; it becomes REVIEWED once accepted.
     trial: publishable(gates.program, registry.study, {
-      status: 'AUTO_ACCEPTED',
+      status: audit ? 'NEEDS_REVIEW' : 'AUTO_ACCEPTED',
       ...(dc === undefined ? {} : { doubleCompileAgreement: dc.agreement }),
     }),
-    audit: await inReviewSample(candidate.nctId, candidate.sourceHash, rate),
+    audit,
     ...g4,
   };
 }
