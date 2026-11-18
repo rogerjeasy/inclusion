@@ -1,11 +1,16 @@
 /// Protected health information. Never leaves the device except as `Sealed` or `DeidentifiedSummary`.
+/// It deliberately does not conform to `EgressPayload`, so the egress module cannot accept it.
 public struct Phi<T: Sendable>: Sendable { public let value: T; public init(_ value: T) { self.value = value } }
 
+/// What the egress module (PRV-05) is allowed to send: public data, ciphertext, the de-identified
+/// summary (with consent) and content-free counters. Nothing else can cross the network.
+public protocol EgressPayload: Sendable {}
+
 /// Public data (trial text, bundle bytes).
-public struct Public<T: Sendable>: Sendable { public let value: T; public init(_ value: T) { self.value = value } }
+public struct Public<T: Sendable>: EgressPayload { public let value: T; public init(_ value: T) { self.value = value } }
 
 /// Ciphertext produced by the Vault / brief builder.
-public struct Sealed: Sendable { public let bytes: [UInt8]; public init(_ bytes: [UInt8]) { self.bytes = bytes } }
+public struct Sealed: EgressPayload { public let bytes: [UInt8]; public init(_ bytes: [UInt8]) { self.bytes = bytes } }
 
 /// One line of the de-identified summary: `F{n} {name}={value}`.
 public struct SummaryLine: Sendable, Equatable {
@@ -19,7 +24,7 @@ public struct SummaryLine: Sendable, Equatable {
 
 /// Output of the Deidentifier (`summarize` in Engine/Summary.swift, its only constructor outside
 /// this module); the only patient-derived data a JudgeModel may see (with consent).
-public struct DeidentifiedSummary: Sendable, Equatable {
+public struct DeidentifiedSummary: EgressPayload, Equatable {
     public let text: String
     public let lines: [SummaryLine]
 
