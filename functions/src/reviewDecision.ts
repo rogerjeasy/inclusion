@@ -10,6 +10,7 @@ import {
   type ReviewInput,
   type ReviewItem,
 } from './review/decide.js';
+import { PROBLEM_REPORTS } from './reports/decide.js';
 import { readRegistry, REVIEW_QUEUE, TRIALS } from './validate/firestore.js';
 
 const ACTIONS: readonly ReviewAction[] = ['ACCEPT', 'EDIT', 'REJECT'];
@@ -115,6 +116,26 @@ export const reviewDecision = onCall({ enforceAppCheck: true, memory: '512MiB' }
       break;
   }
   await batch.commit();
+
+  // OPS-02: a decision on the trial closes the problem reports that sent it to review.
+  if (outcome.kind === 'PUBLISH' || outcome.kind === 'REJECTED' || outcome.kind === 'STALE') {
+    const reports = await database
+      .collection(PROBLEM_REPORTS)
+      .where('nctId', '==', input.nctId)
+      .where('status', '==', 'IN_REVIEW')
+      .get();
+    if (!reports.empty) {
+      const close = database.batch();
+      for (const r of reports.docs) {
+        close.update(r.ref, {
+          status: 'RESOLVED',
+          resolvedByReview: outcome.kind,
+          resolvedAt: FieldValue.serverTimestamp(),
+        });
+      }
+      await close.commit();
+    }
+  }
   logger.info('review_decision', {
     nctId: input.nctId,
     action: input.action,
