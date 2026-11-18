@@ -586,6 +586,10 @@ public final class PatientController {
         if state.screeningPending { update { $0.screeningPending = false } }
     }
 
+    /// The system is ending background time: stop here; the checkpoint is saved and the screening
+    /// stays pending, so it resumes later.
+    public func pauseScreening() { screeningTask?.cancel() }
+
     /// Resumable screening (MAT-13): a screening interrupted by the app going away, a quota or a
     /// switch of the Privacy Dial continues where its last checkpoint left off. Cached verdicts are
     /// kept, so only the questions not answered yet go to the model.

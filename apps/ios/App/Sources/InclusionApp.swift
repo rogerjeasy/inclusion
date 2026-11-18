@@ -1,15 +1,17 @@
 // Composition root: wires domain, records, application and infra (the only place that knows every
-// layer). Views get the PatientController and the AuthPort, never an SDK.
+// layer). Views get the AppModel and the PatientController, never an SDK.
+import BackgroundTasks
 import InclusionApplication
 import InclusionDomain
 import InclusionInfra
 import InclusionRecords
 import SwiftUI
+import UserNotifications
 
 /// Shared records data from the bundle (packages/conformance/records, copied as a folder).
 struct BundleRecords: RecordsData {
     private static func text(_ name: String) -> String {
-        let url = Bundle.main.url(forResource: "records", withExtension: nil)!.appendingPathComponent(name)
+        guard let url = Bundle.main.url(forResource: "records", withExtension: nil)?.appendingPathComponent(name) else { return "" }
         return (try? String(contentsOf: url, encoding: .utf8)) ?? ""
     }
     let drugs = DrugTable.parse(text("drugs.json"))
@@ -19,15 +21,37 @@ struct BundleRecords: RecordsData {
 
 @MainActor @Observable
 final class AppModel {
+    /// One per process: the app delegate's background work and the scene share it.
+    static let shared = AppModel()
+
     let auth: AuthPort
     let patient: PatientController
+    let push: MessagingPush
+    private let lockPort: DeviceLockPort
+    private let connectivity: ConnectivityPort
+    private let preferences: PreferencesPort
     var user: SessionUser?
+    /// PRV-09: covering the app until Face ID (or the passcode) unlocks it.
+    var locked = false
+    /// PRV-04: whether any network path is usable (airplane mode turns it off).
+    var online = true
+    private(set) var lockPolicy: LockPolicy
+    private var backgroundedAt: Date?
     private var listener: AnyObject?
 
-    init() {
+    private init() {
         let token = ProcessInfo.processInfo.environment["FIRAAppCheckDebugToken"] ?? Bundle.main.object(forInfoDictionaryKey: "APPCHECK_DEBUG_TOKEN") as? String
-        let infra = createInfra(publicAppURL: URL(string: "https://inclusion-2fd28-app.web.app")!, appCheckDebugToken: token)
+        let copy = NotificationCopy(quiet: t("ios_notify_quiet"), reminder: t("ios_notify_reminder"))
+        let infra = createInfra(publicAppURL: URL(string: "https://inclusion-2fd28-app.web.app")!, appCheckDebugToken: token, copy: copy,
+                                signingKeys: Bundle.main.url(forResource: "keys", withExtension: "json"))
         auth = infra.auth
+        push = infra.push
+        lockPort = infra.lock
+        connectivity = infra.connectivity
+        preferences = infra.preferences
+        let policy = LockPolicy(enabled: infra.preferences.bool("pref.lock") ?? false, timeout: Int(infra.preferences.string("pref.lockTimeout") ?? "") ?? 60)
+        lockPolicy = policy
+        locked = policy.enabled
         patient = PatientController(services: infra.services(BundleRecords()))
         user = auth.current()
         patient.start()
@@ -36,21 +60,148 @@ final class AppModel {
             Task { @MainActor in self?.user = u; self?.patient.bindSession(u) }
         }
         auth.setLanguage(Locale.current.language.languageCode?.identifier ?? "en")
+        let updates = connectivity.updates()
+        Task { [weak self] in for await up in updates { self?.online = up } }
+    }
+
+    // MARK: Minimum version (OPS-05)
+
+    var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0" }
+    var updateRequired: Bool { isUpdateRequired(current: appVersion, minimum: patient.settings.minAppVersionIos) }
+
+    // MARK: Lock (PRV-09)
+
+    var lockKind: LockKind { lockPort.kind() }
+
+    func setLock(_ on: Bool) async {
+        // Turning the lock on proves the person can unlock first, so they can't lock themselves out.
+        if on, await !lockPort.authenticate(t("ios_lock_reason")) { return }
+        lockPolicy.enabled = on
+        preferences.set("pref.lock", on)
+    }
+
+    func setLockTimeout(_ seconds: Int) {
+        lockPolicy = LockPolicy(enabled: lockPolicy.enabled, timeout: seconds)
+        preferences.set("pref.lockTimeout", String(seconds))
+    }
+
+    func unlock() async {
+        if await lockPort.authenticate(t("ios_lock_reason")) { locked = false }
+    }
+
+    // MARK: Lifecycle
+
+    func phase(_ p: ScenePhase) {
+        switch p {
+        case .background:
+            backgroundedAt = Date()
+            patient.inForeground = false
+            Background.schedule(resume: patient.state.screeningPending)
+        case .active:
+            patient.inForeground = true
+            if lockPolicy.shouldLock(backgroundedAt: backgroundedAt, now: Date()) && backgroundedAt != nil { locked = true }
+            backgroundedAt = nil
+            // MAT-13: a screening interrupted in the background picks up where it stopped.
+            patient.resumeIfInterrupted()
+            Task { await patient.refreshModel(); await patient.refreshSettings() }
+        default: break
+        }
+    }
+}
+
+/// UIKit entry points: APNs for the trial-list topic, silent pushes and background tasks (TRI-06,
+/// MAT-13), and how a notification shows while the app is open.
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        Background.register()
+        application.registerForRemoteNotifications()
+        return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Task { @MainActor in await AppModel.shared.push.didRegister(apnsToken: deviceToken) }
+    }
+
+    /// The topic ping carries no content: it only says a new trial list exists.
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
+        let patient = await MainActor.run { AppModel.shared.patient }
+        return await patient.backgroundRefresh() ? .newData : .noData
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .list]
+    }
+}
+
+/// Background work: a periodic trial-list check and resuming an interrupted screening.
+enum Background {
+    static let refresh = "app.inclusion.refresh"
+    static let resume = "app.inclusion.resume"
+
+    /// BGTask is not Sendable; it is only touched again to say the work is done.
+    private final class Handle: @unchecked Sendable { let task: BGTask; init(_ t: BGTask) { task = t } }
+
+    static func register() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: refresh, using: nil) { task in
+            let handle = Handle(task)
+            let work = Task { @MainActor in
+                _ = await AppModel.shared.patient.backgroundRefresh()
+                schedule(resume: false)
+                handle.task.setTaskCompleted(success: !Task.isCancelled)
+            }
+            task.expirationHandler = { work.cancel() }
+        }
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: resume, using: nil) { task in
+            let handle = Handle(task)
+            let work = Task { @MainActor in
+                let patient = AppModel.shared.patient
+                patient.resumeIfInterrupted()
+                while patient.running && !Task.isCancelled { try? await Task.sleep(nanoseconds: 500_000_000) }
+                if Task.isCancelled { patient.pauseScreening() }
+                handle.task.setTaskCompleted(success: !Task.isCancelled)
+            }
+            task.expirationHandler = { work.cancel() }
+        }
+    }
+
+    static func schedule(resume pending: Bool) {
+        let r = BGAppRefreshTaskRequest(identifier: refresh)
+        r.earliestBeginDate = Date(timeIntervalSinceNow: 6 * 3600)
+        try? BGTaskScheduler.shared.submit(r)
+        if pending {
+            let p = BGProcessingTaskRequest(identifier: resume)
+            p.requiresNetworkConnectivity = false
+            p.requiresExternalPower = false
+            try? BGTaskScheduler.shared.submit(p)
+        }
     }
 }
 
 @main
 struct InclusionApp: App {
-    @State private var model = AppModel()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @State private var model = AppModel.shared
     @AppStorage("theme") private var theme = "system"
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(model)
-                .environment(model.patient)
-                .tint(Brand.primary)
-                .preferredColorScheme(theme == "light" ? .light : theme == "dark" ? .dark : nil)
+            let night = theme == "night"
+            Group {
+                if model.updateRequired { UpdateRequiredView() } else { RootView() }
+            }
+            .environment(model)
+            .environment(model.patient)
+            .environment(\.lowStimulation, night)
+            .tint(night ? Brand.nightTint : Brand.primary)
+            .preferredColorScheme(theme == "light" ? .light : theme == "dark" || night ? .dark : nil)
+            .transaction { if night { $0.disablesAnimations = true } }
+            .overlay { if night { NightFilter() } }
+            .overlay { if model.locked { LockView().environment(model) } }
+            // In the app switcher, a locked app shows nothing of the person's data.
+            .overlay { if model.lockPolicy.enabled && scenePhase != .active { PrivacyCover() } }
+            .onChange(of: scenePhase) { _, p in model.phase(p) }
         }
     }
 }
