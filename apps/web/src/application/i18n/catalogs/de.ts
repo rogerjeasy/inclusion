@@ -7,6 +7,7 @@ import { deTools } from './deTools';
 import { deGlossary } from './deGlossary';
 import { deSite } from './deSite';
 import { deAndroid } from './deAndroid';
+import { deIos } from './deIos';
 
 export const de: Translation = {
   ...deFacts,
@@ -15,6 +16,7 @@ export const de: Translation = {
   ...deGlossary,
   ...deSite,
   ...deAndroid,
+  ...deIos,
   app: {
     name: 'Inclusion',
     loading: 'Wird geladen…',
