@@ -6,6 +6,7 @@ import { esPatient } from './esPatient';
 import { esTools } from './esTools';
 import { esGlossary } from './esGlossary';
 import { esSite } from './esSite';
+import { esAndroid } from './esAndroid';
 
 export const es: Translation = {
   ...esFacts,
@@ -13,6 +14,7 @@ export const es: Translation = {
   ...esTools,
   ...esGlossary,
   ...esSite,
+  ...esAndroid,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',

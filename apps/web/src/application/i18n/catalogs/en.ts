@@ -7,6 +7,7 @@ import { enPatient } from './enPatient';
 import { enTools } from './enTools';
 import { enGlossary } from './enGlossary';
 import { enSite } from './enSite';
+import { enAndroid } from './enAndroid';
 
 export const en = {
   ...enFacts,
@@ -14,6 +15,7 @@ export const en = {
   ...enTools,
   ...enGlossary,
   ...enSite,
+  ...enAndroid,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',
