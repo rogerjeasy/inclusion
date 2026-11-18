@@ -23,8 +23,10 @@ let package = Package(
                 .product(name: "FirebaseRemoteConfig", package: "firebase-ios-sdk"),
                 .product(name: "FirebaseFirestore", package: "firebase-ios-sdk"),
                 .product(name: "FirebaseAppCheck", package: "firebase-ios-sdk"),
+                .product(name: "FirebaseFunctions", package: "firebase-ios-sdk"),
+                .product(name: "FirebaseMessaging", package: "firebase-ios-sdk"),
             ]
         ),
-        .testTarget(name: "InclusionInfraTests", dependencies: ["InclusionInfra"]),
+        .testTarget(name: "InclusionInfraTests", dependencies: ["InclusionInfra", "InclusionApplication", "InclusionDomain"]),
     ]
 )
