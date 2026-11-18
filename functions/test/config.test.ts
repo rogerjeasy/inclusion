@@ -40,6 +40,56 @@ describe('parseServerConfig', () => {
   });
 });
 
+describe('remoteconfig.template.json (contract C4)', () => {
+  const t = template as {
+    conditions?: { name: string; expression: string }[];
+    parameters: Record<
+      string,
+      {
+        defaultValue: { value: string };
+        valueType?: string;
+        conditionalValues?: Record<string, { value: string }>;
+      }
+    >;
+  };
+  it.each([
+    ['cloud_backup_enabled', 'BOOLEAN', 'true'],
+    ['feature_report_snap', 'BOOLEAN', 'true'],
+    ['feature_lens_model', 'BOOLEAN', 'true'],
+    ['feature_interview_model', 'BOOLEAN', 'true'],
+    ['feature_trial_qa', 'BOOLEAN', 'true'],
+    ['feature_share_link', 'BOOLEAN', 'true'],
+    ['feature_pressure_map', 'BOOLEAN', 'true'],
+    ['feature_impact_counters', 'BOOLEAN', 'true'],
+    ['telemetry_enabled_default', 'BOOLEAN', 'false'],
+    ['shortlist_size', 'NUMBER', '30'],
+    ['judge_batch_size', 'NUMBER', '5'],
+    ['judge_timeout_ms', 'NUMBER', '8000'],
+    ['judge_prompt_version', 'STRING', 'judge-1'],
+    ['min_app_version_web', 'STRING', '0.0.0'],
+    ['min_app_version_android', 'STRING', '0.0.0'],
+    ['min_app_version_ios', 'STRING', '0.0.0'],
+    ['double_compile_enabled', 'BOOLEAN', 'true'],
+    ['drift_monitor_enabled', 'BOOLEAN', 'false'],
+  ])('%s is a %s defaulting to %s', (key, type, value) => {
+    expect(t.parameters[key]?.valueType ?? 'STRING').toBe(type);
+    expect(t.parameters[key]?.defaultValue.value).toBe(value);
+  });
+
+  it('stages judge_prompt_version through a percent condition that exists', () => {
+    const canary = t.conditions?.find((c) => c.name === 'judge_prompt_canary');
+    expect(canary?.expression).toMatch(/^percent\b/);
+    expect(Object.keys(t.parameters.judge_prompt_version?.conditionalValues ?? {})).toEqual([
+      'judge_prompt_canary',
+    ]);
+    // Every conditional value names a declared condition (the publish fails otherwise).
+    const declared = new Set((t.conditions ?? []).map((c) => c.name));
+    for (const p of Object.values(t.parameters)) {
+      for (const name of Object.keys(p.conditionalValues ?? {})) expect(declared).toContain(name);
+    }
+  });
+});
+
 describe('configLoader', () => {
   it('caches the template and falls back to the defaults when Remote Config fails', async () => {
     let calls = 0;

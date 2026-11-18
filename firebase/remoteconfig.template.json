@@ -1,4 +1,11 @@
 {
+  "conditions": [
+    {
+      "name": "judge_prompt_canary",
+      "expression": "percent <= 10",
+      "tagColor": "BLUE"
+    }
+  ],
   "parameters": {
     "bundle_max_age_days": {
       "defaultValue": {
@@ -9,22 +16,29 @@
     "facts_schema_version": {
       "defaultValue": {
         "value": "facts-onc-1"
-      }
+      },
+      "valueType": "STRING"
     },
     "min_app_version_web": {
       "defaultValue": {
         "value": "0.0.0"
-      }
+      },
+      "description": "Below this version the web app asks to reload.",
+      "valueType": "STRING"
     },
     "min_app_version_android": {
       "defaultValue": {
         "value": "0.0.0"
-      }
+      },
+      "description": "Below this version Android shows \"Please update\".",
+      "valueType": "STRING"
     },
     "min_app_version_ios": {
       "defaultValue": {
         "value": "0.0.0"
-      }
+      },
+      "description": "Below this version iOS shows \"Please update\".",
+      "valueType": "STRING"
     },
     "cloud_backup_enabled": {
       "defaultValue": {
@@ -59,37 +73,125 @@
       "defaultValue": {
         "value": "0.9"
       },
-      "valueType": "NUMBER"
+      "valueType": "NUMBER",
+      "description": "TRI-02 gate G4: below this hard-rule agreement of the two compile passes, a trial goes to review."
     },
     "review_sample_rate": {
       "defaultValue": {
         "value": "0.10"
       },
-      "valueType": "NUMBER"
+      "valueType": "NUMBER",
+      "description": "Human audit sample of trials that passed every gate including G4."
     },
     "shortlist_size": {
       "defaultValue": {
         "value": "30"
       },
-      "valueType": "NUMBER"
+      "valueType": "NUMBER",
+      "description": "Trials sent to the soft-question judge per round."
     },
     "judge_batch_size": {
       "defaultValue": {
         "value": "5"
       },
-      "valueType": "NUMBER"
+      "valueType": "NUMBER",
+      "description": "Questions per judge call."
     },
     "judge_timeout_ms": {
       "defaultValue": {
         "value": "8000"
       },
-      "valueType": "NUMBER"
+      "valueType": "NUMBER",
+      "description": "Judge call timeout; a timeout becomes Unknown."
     },
     "telemetry_enabled_default": {
       "defaultValue": {
         "value": "false"
       },
-      "valueType": "BOOLEAN"
+      "valueType": "BOOLEAN",
+      "description": "PRV-13 default for \"Share anonymous usage counts\" (the person can always change it)."
+    },
+    "feature_report_snap": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "REC-08 Report Snap on/off (off: \"This is turned off for now\")."
+    },
+    "feature_lens_model": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "REC-07 Pathology Lens model step; the rules still run when off."
+    },
+    "feature_interview_model": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "REC-12 model parsing of interview answers; the form still works when off."
+    },
+    "feature_trial_qa": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "TRI-10 Trial Q&A on/off."
+    },
+    "feature_share_link": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "CARE-02/03 encrypted share link and round-trip brief on/off."
+    },
+    "feature_pressure_map": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "ECO-02 Criteria Pressure Map on/off."
+    },
+    "feature_impact_counters": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "ECO-04 opt-in impact counters on/off."
+    },
+    "judge_prompt_version": {
+      "defaultValue": {
+        "value": "judge-1"
+      },
+      "valueType": "STRING",
+      "description": "Judge prompt variant id. Staged rollout: set the judge_prompt_canary value to the next variant (it reaches about 10% of app instances), then promote it to the default.",
+      "conditionalValues": {
+        "judge_prompt_canary": {
+          "value": "judge-1"
+        }
+      }
+    },
+    "double_compile_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "TRI-02 gate G4: the console compiles every trial twice (prompt A and B). Off halves compile calls; those trials skip G4 and keep a 25% audit sample."
+    },
+    "drift_monitor_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN",
+      "description": "OPS-07 compiler drift monitor: nightly sample of published trials queued for recompilation. Off by default: it spends AI calls."
+    },
+    "drift_sample_size": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "valueType": "NUMBER",
+      "description": "OPS-07: trials sampled per night (hard cap 20 in code)."
     }
   }
 }
