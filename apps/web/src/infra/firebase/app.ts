@@ -1,6 +1,12 @@
 // Firebase bootstrap. Infrastructure layer: the only place that initializes Firebase SDKs.
-import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
+import {
+  initializeAppCheck,
+  onTokenChanged,
+  ReCaptchaEnterpriseProvider,
+  type AppCheck,
+} from 'firebase/app-check';
 import { initializeApp, type FirebaseApp } from 'firebase/app';
+import type { LedgerPort } from '../../application';
 import {
   appCheckDebugToken,
   readFirebaseConfig,
@@ -45,9 +51,8 @@ function viteEnv(): EnvLike {
 /**
  * Initializes Firebase and App Check exactly once. App Check must be up before any call to
  * Firestore, Functions or AI Logic, because enforcement protects all three (architecture §7.3).
- *
- * TODO(ledger, G3): App Check token refreshes are SDK-made network calls; record them in the
- * privacy ledger at this call site once the ledger exists.
+ * Its token refreshes are network calls the SDK makes on its own: `recordAppCheckRefreshes`
+ * puts each one in the privacy ledger.
  */
 export function initFirebase(env: EnvLike = viteEnv()): FirebaseHandles {
   if (handles) return handles;
@@ -64,4 +69,33 @@ export function initFirebase(env: EnvLike = viteEnv()): FirebaseHandles {
 
   handles = { app, appCheck };
   return handles;
+}
+
+/** App Check's token exchange host (reCAPTCHA Enterprise attestation, no app data). */
+export const APP_CHECK_HOST = 'content-firebaseappcheck.googleapis.com';
+
+/**
+ * Records every App Check token the SDK obtains (the first one and each automatic refresh) in the
+ * privacy ledger (G3). The exchange carries a device attestation, never anything about the
+ * patient. Returns unsubscribe.
+ */
+export function recordAppCheckRefreshes(appCheck: AppCheck, ledger: LedgerPort): () => void {
+  let last: string | null = null;
+  return onTokenChanged(
+    appCheck,
+    (result) => {
+      // The SDK may replay the current token to a new listener: count each token once.
+      if (result.token === last) return;
+      last = result.token;
+      void ledger.append({
+        host: APP_CHECK_HOST,
+        purpose: 'APP_CHECK',
+        bytesOut: 0,
+        bytesIn: 0,
+        dataClass: 'NONE',
+        carriesPatientData: false,
+      });
+    },
+    () => undefined,
+  );
 }

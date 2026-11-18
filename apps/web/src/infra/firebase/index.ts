@@ -1,2 +1,2 @@
-export { initFirebase, type FirebaseHandles } from './app';
+export { initFirebase, recordAppCheckRefreshes, type FirebaseHandles } from './app';
 export { createFirebaseAuth } from './auth';
