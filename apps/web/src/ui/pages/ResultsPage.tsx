@@ -12,7 +12,8 @@ import { comparePath, PATHS, trialPath } from '../routing/paths';
 
 function ScreeningPanel() {
   const { t, language } = usePreferences();
-  const { screening, actions, state, programs, counts, isDemo } = usePatient();
+  const { screening, actions, state, programs, counts, isDemo, insights } = usePatient();
+  const rechecked = insights?.rechecked;
   const n = (x: number) => formatNumber(language, x);
   const e = screening.event;
   const progress = e?.phase === 'JUDGE' ? Math.round((e.done / Math.max(1, e.total)) * 100) : null;
@@ -109,6 +110,11 @@ function ScreeningPanel() {
         )}
         {e?.phase === 'DONE' && e.stats.rulesOnly && <Alert>{t('results.rulesOnly')}</Alert>}
       </div>
+      {rechecked && !rechecked.full && !screening.running && (
+        <p className="fine-print muted" aria-live="polite">
+          {t('recheck.partial', { count: n(rechecked.count), total: n(rechecked.total) })}
+        </p>
+      )}
       {state.lastScreening && !screening.running && (
         <p className="fine-print muted">
           {t('results.lastRun', {
