@@ -12,5 +12,11 @@ export {
   planSync,
   type SyncPlan,
 } from './sync';
-export { TrialsProvider, useTrials, useTrialPrograms, type TrialsState } from './TrialsProvider';
+export {
+  RESYNC_INTERVAL_MS,
+  TrialsProvider,
+  useTrials,
+  useTrialPrograms,
+  type TrialsState,
+} from './TrialsProvider';
 export * from './browse';
