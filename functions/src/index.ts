@@ -5,6 +5,7 @@ export { ingestRegistry, runIngestNow } from './ingestRegistry.js';
 export { revalidateCandidates, validateCompiled } from './validateCompiled.js';
 export { buildBundle, buildBundleNow } from './buildBundle.js';
 export { reviewDecision } from './reviewDecision.js';
+export { problemReportDecision } from './problemReports.js';
 export { serveBundle } from './serveBundle.js';
 export { pressureReport } from './pressureReport.js';
 export { impactCount, routingTelemetry } from './counters.js';
