@@ -82,16 +82,18 @@ service cloud.firestore {
         && validLease(resource.data, request.resource.data);
     }
 
-    // One compile pass of one trial, written by the console; validateCompiled runs the gates.
+    // One compiled trial, written by the console; validateCompiled runs the gates. Pass "A" is a
+    // single compile; pass "AB" also carries pass B (the reworded prompt) for gate G4.
     function validCandidate(id, d) {
       let fields = ['nctId', 'sourceHash', 'compilerVersion', 'model', 'pass', 'program', 'issues',
                     'createdBy', 'createdAt'];
-      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+      return d.keys().hasOnly(fields.concat(['programB'])) && d.keys().hasAll(fields)
         && d.nctId == id
         && d.sourceHash is string && d.sourceHash.size() <= 80
         && d.compilerVersion is string && d.compilerVersion.size() <= 32
         && d.model is string && d.model.size() <= 64
-        && d.pass == 'A'
+        && ((d.pass == 'A' && !('programB' in d))
+            || (d.pass == 'AB' && d.programB is map && d.programB.nctId == id))
         && d.program is map && d.program.nctId == id
         && d.issues is list && d.issues.size() <= 500
         && d.createdBy == request.auth.uid

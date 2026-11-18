@@ -169,4 +169,16 @@ describe('candidates (console compile output)', () => {
     await assertSucceeds(write(admin(), candidate()));
     await assertFails(deleteDoc(doc(admin(), 'candidates/NCT99100001')));
   });
+
+  it('accepts a double-compiled candidate only with pass B of the same trial (gate G4)', async () => {
+    const passB = { nctId: 'NCT99100001', hard: [] };
+    await assertSucceeds(write(admin(), candidate({ pass: 'AB', programB: passB })));
+    await assertFails(write(admin(), candidate({ pass: 'AB' })));
+    await assertFails(write(admin(), candidate({ pass: 'AB', programB: 'not a program' })));
+    await assertFails(
+      write(admin(), candidate({ pass: 'AB', programB: { nctId: 'NCT99100009', hard: [] } })),
+    );
+    await assertFails(write(admin(), candidate({ pass: 'A', programB: passB })));
+    await assertFails(write(admin(), candidate({ pass: 'B' })));
+  });
 });
