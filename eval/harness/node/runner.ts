@@ -45,6 +45,8 @@ export interface RunOptions {
   readonly now: () => Date;
   readonly log: (line: string) => void;
   readonly makeCloud: () => Promise<ModelBackend>;
+  /** Formats each written file (the CLI uses the repository's Prettier config). */
+  readonly format?: (text: string, path: string) => Promise<string>;
 }
 
 export interface RunOutcome {
@@ -84,8 +86,6 @@ export const SIZES: BenchmarkSizes = {
 };
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
-const writeJson = (path: string, v: unknown) =>
-  writeFileSync(path, `${JSON.stringify(v, null, 2)}\n`);
 
 /** The latest result file per backend (`YYYY-MM-DD-<backend>.json`, newest date wins). */
 export function latestResults(dir: string): RunResult[] {
@@ -222,9 +222,15 @@ export async function runEval(o: RunOptions): Promise<RunOutcome> {
   // ---- write ----
   mkdirSync(o.resultsDir, { recursive: true });
   const written: string[] = [];
-  const file = join(o.resultsDir, `${result.finishedAt.slice(0, 10)}-${result.backend}.json`);
-  writeJson(file, result);
-  written.push(file);
+  const put = async (path: string, text: string) => {
+    writeFileSync(path, o.format ? await o.format(text, path) : text);
+    written.push(path);
+  };
+  const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`;
+  await put(
+    join(o.resultsDir, `${result.finishedAt.slice(0, 10)}-${result.backend}.json`),
+    json(result),
+  );
 
   const cardPath = join(o.resultsDir, 'report-card.json');
   const before = existsSync(cardPath) ? (readJson(cardPath) as ReportCard) : null;
@@ -247,8 +253,7 @@ export async function runEval(o: RunOptions): Promise<RunOutcome> {
     result.finishedAt,
     fallback,
   );
-  writeJson(cardPath, card);
-  written.push(cardPath);
+  await put(cardPath, json(card));
   o.log(
     cardBlocker === null
       ? `report card: ${result.backend} row updated`
@@ -256,11 +261,10 @@ export async function runEval(o: RunOptions): Promise<RunOutcome> {
   );
 
   const md = existsSync(o.resultsMd) ? readFileSync(o.resultsMd, 'utf8') : '# Evaluation results\n';
-  writeFileSync(
+  await put(
     o.resultsMd,
     spliceSection(md, renderSection(SIZES, card, latestResults(o.resultsDir))),
   );
-  written.push(o.resultsMd);
   for (const w of written) o.log(`wrote ${w}`);
   return { result, card, cardBlocker, written };
 }

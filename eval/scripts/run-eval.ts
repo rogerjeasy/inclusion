@@ -24,6 +24,7 @@
 // Writes results/<date>-<backend>.json, results/report-card.json (contract C6) and the generated
 // section of RESULTS.md.
 import { join } from 'node:path';
+import * as prettier from 'prettier';
 import { DEFAULT_CLOUD_MODELS, cloudBackend } from '../harness/node/cloud.ts';
 import {
   ALL_BENCHMARKS,
@@ -76,6 +77,9 @@ const outcome = await runEval({
   resultsMd: join(here, '..', 'RESULTS.md'),
   now: () => new Date(),
   log: (line) => console.log(line),
+  // Written files follow the repository's Prettier config, so `pnpm format:check` stays clean.
+  format: async (text, path) =>
+    prettier.format(text, { ...(await prettier.resolveConfig(path)), filepath: path }),
   makeCloud: () =>
     cloudBackend(models, {
       add(u) {
