@@ -39,15 +39,25 @@ const NEG = /^(?:negative|neg|not detected|absent|no\b|not amplified|wild[- ]typ
 const POS = /^(?:positive|pos|detected|present|amplified|mutated|mutation detected)/i;
 
 // HER2 by ASCO/CAP: IHC 0 negative, 1+ low, 2+ needs ISH (negative ⇒ low, positive ⇒ positive),
-// 3+ positive. A bare 2+ without ISH stays unknown.
+// 3+ positive. A bare 2+ without ISH stays unknown. An IHC score is a single digit with a "+", or
+// a digit right after "IHC"/"score"; never a FISH ratio or copy number ("ratio 1.3", "3.1 signals").
+const NOT_IHC = /\b(?:ratio|copy|copies|CEP17|signals?|average)\b/i;
+/** A sentence gap that may cross the dot of a decimal number ("ratio 1.3") but not a full stop. */
+const GAP = String.raw`(?:[^.\n]|\.(?=\d))`;
 const her2: Rule = (text) => {
   const out: Hit[] = [];
-  const ihc =
-    /\bHER-?2(?:\/neu)?\b[^.\n]{0,40}?\b(?:IHC|immunohistochemistry)?[^.\n]{0,15}?(?:score\s*)?\b([0-3])\s*\+?(?=[\s,;.)]|$)/i;
-  const ish =
-    /\b(?:ISH|FISH|SISH|in situ hybridi[sz]ation)\b[^.\n]{0,40}?\b(negative|not amplified|non-?amplified|positive|amplified)\b/i;
-  for (const m of matches(ihc, text)) {
-    const score = Number(m[1]);
+  const ihcPlus = /\bHER-?2(?:\/neu)?\b([^.\n]{0,40}?)\b([0-3])\s*\+/i;
+  const ihcWord =
+    /\bHER-?2(?:\/neu)?\b([^.\n]{0,55}?)\b(?:IHC|immunohistochemistry)\b\)?(?:\s+score)?\s*[:=]?\s*([0-3])(?![\d+]|\.\d)/i;
+  const ish = new RegExp(
+    String.raw`\b(?:ISH|FISH|SISH|in situ hybridi[sz]ation)\b${GAP}{0,100}?\b(negative|not amplified|non-?amplified|positive|amplified)\b`,
+    'i',
+  );
+  const scores = [...matches(ihcPlus, text), ...matches(ihcWord, text)]
+    .filter((m) => !NOT_IHC.test(m[1] ?? ''))
+    .sort((a, b) => a.index - b.index);
+  for (const m of scores) {
+    const score = Number(m[2]);
     if (score === 0)
       out.push({ id: 'her2_status', value: 'NEGATIVE', quote: quoteOf(m), qualifier: 'IHC 0' });
     if (score === 1)
@@ -71,53 +81,97 @@ const her2: Rule = (text) => {
   return out;
 };
 
-const percentOrWord = String.raw`(?:(\d{1,3})\s*%|(positive|negative|pos|neg)\b)`;
+/** A receptor result: an optional comparator and a percent, or a word. */
+const receptorValue = String.raw`(?:(<=|>=|<|>|≤|≥)?\s*(\d{1,3})\s*%|(positive|negative|pos|neg)\b)`;
 
-// ER: <1% negative, 1–10% "ER-low positive" (ASCO/CAP 2020), >10% positive.
-const er: Rule = (text) => {
-  const re = new RegExp(
-    String.raw`\b(?:estrogen receptor|oestrogen receptor|ER)\b(?:\s*\(ER\))?[^.\n%]{0,30}?` +
-      percentOrWord,
-    'i',
-  );
-  const out: Hit[] = [];
+/**
+ * "ER" and "PR" are also the emergency room and a partial response. After the bare abbreviation
+ * only receptor words may stand before the result ("ER 85%", "PR: negative", "ER (SP1) 90%");
+ * "PR, with a 40% decrease" or "the ER with dyspnea; SpO2 88%" are not receptor results.
+ */
+const RECEPTOR_GAP =
+  /^(?:[\s:=(),/-]|\b(?:status|expression|staining|nuclear|IHC|by|is|was|score|clone|SP1|1D5|6F11|EP1|PgR636|16)\b)*$/i;
+
+interface Receptor {
+  readonly comparator: string | undefined;
+  readonly pct: number | null;
+  readonly word: string | undefined;
+}
+
+function receptorMatches(names: string, abbreviations: RegExp, text: string) {
+  const re = new RegExp(String.raw`\b(${names})\b([^.\n%<>≤≥]{0,30}?)` + receptorValue, 'i');
+  const out: { m: RegExpExecArray; r: Receptor }[] = [];
   for (const m of matches(re, text)) {
-    const pct = m[1] !== undefined ? Number(m[1]) : null;
-    const word = m[2];
+    const name = m[1] ?? '';
+    if (abbreviations.test(name) && !RECEPTOR_GAP.test(m[2] ?? '')) continue;
+    out.push({
+      m,
+      r: {
+        comparator: m[3],
+        pct: m[4] !== undefined ? Number(m[4]) : null,
+        word: m[5],
+      },
+    });
+  }
+  return out;
+}
+
+const below = (c: string | undefined) => c === '<' || c === '<=' || c === '≤';
+const above = (c: string | undefined) => c === '>' || c === '>=' || c === '≥';
+
+// ER: <1% negative, 1–10% "ER-low positive" (ASCO/CAP 2020), >10% positive. A bound that
+// straddles a cut-off ("<5%", ">=10%") says nothing.
+const er: Rule = (text) => {
+  const out: Hit[] = [];
+  const low =
+    /\b(?:ER|estrogen receptor|oestrogen receptor)[- ]low(?:\s+positive)?\b(?:\s*\(\s*\d{1,2}\s*%\s*\))?/i;
+  const l = low.exec(text);
+  if (l) out.push({ id: 'er_status', value: 'LOW', quote: quoteOf(l) });
+  for (const { m, r } of receptorMatches(
+    'estrogen receptor|oestrogen receptor|ER',
+    /^ER$/i,
+    text,
+  )) {
+    if (l && m.index >= l.index && m.index < l.index + l[0].length) continue;
     let value: string | null = null;
-    if (pct !== null && pct <= 100) value = pct < 1 ? 'NEGATIVE' : pct <= 10 ? 'LOW' : 'POSITIVE';
-    else if (word) value = /^pos/i.test(word) ? 'POSITIVE' : 'NEGATIVE';
+    if (r.pct !== null && r.pct <= 100) {
+      if (below(r.comparator)) value = r.pct <= 1 ? 'NEGATIVE' : null;
+      // ">10%" is positive; ">=10%" or ">5%" straddles the 10% cut-off.
+      else if (above(r.comparator))
+        value = r.pct > 10 || (r.pct === 10 && r.comparator === '>') ? 'POSITIVE' : null;
+      else value = r.pct < 1 ? 'NEGATIVE' : r.pct <= 10 ? 'LOW' : 'POSITIVE';
+    } else if (r.word) value = /^pos/i.test(r.word) ? 'POSITIVE' : 'NEGATIVE';
     if (value) out.push({ id: 'er_status', value, quote: quoteOf(m) });
   }
   return out;
 };
 
+// PR: <1% negative, 1% or more positive.
 const pr: Rule = (text) => {
-  const re = new RegExp(
-    String.raw`\b(?:progesterone receptor|PR|PgR)\b(?:\s*\((?:PR|PgR)\))?[^.\n%]{0,30}?` +
-      percentOrWord,
-    'i',
-  );
   const out: Hit[] = [];
-  for (const m of matches(re, text)) {
-    const pct = m[1] !== undefined ? Number(m[1]) : null;
-    const word = m[2];
+  for (const { m, r } of receptorMatches('progesterone receptor|PR|PgR', /^(?:PR|PgR)$/i, text)) {
     let value: string | null = null;
-    if (pct !== null && pct <= 100) value = pct < 1 ? 'NEGATIVE' : 'POSITIVE';
-    else if (word) value = /^pos/i.test(word) ? 'POSITIVE' : 'NEGATIVE';
+    if (r.pct !== null && r.pct <= 100) {
+      if (below(r.comparator)) value = r.pct <= 1 ? 'NEGATIVE' : null;
+      else if (above(r.comparator)) value = r.pct >= 1 ? 'POSITIVE' : null;
+      else value = r.pct < 1 ? 'NEGATIVE' : 'POSITIVE';
+    } else if (r.word) value = /^pos/i.test(r.word) ? 'POSITIVE' : 'NEGATIVE';
     if (value) out.push({ id: 'pr_status', value, quote: quoteOf(m) });
   }
   return out;
 };
 
+// PD-L1 TPS as a number. "<1%" is recorded as 0; any other bound ("TPS >=50%", "<50%") is not an
+// exact value, so it says nothing.
 const pdl1: Rule = (text) => {
   const re =
-    /\bPD-?L1\b[^.\n]{0,40}?\b(?:TPS|tumou?r proportion score)\b[^.\n\d<]{0,15}(<\s*1|\d{1,3})\s*%/i;
+    /\bPD-?L1\b[^.\n]{0,40}?\b(?:TPS|tumou?r proportion score)\b[^.\n\d<>≤≥]{0,15}(<=|>=|<|>|≤|≥)?\s*(\d{1,3})\s*%/i;
   const out: Hit[] = [];
   for (const m of matches(re, text)) {
-    const raw = (m[1] ?? '').replace(/\s/g, '');
-    const value = raw.startsWith('<') ? 0 : Number(raw);
-    if (Number.isInteger(value) && value >= 0 && value <= 100)
+    const comparator = m[1];
+    const n = Number(m[2]);
+    const value = comparator === undefined ? n : comparator === '<' && n === 1 ? 0 : null;
+    if (value !== null && Number.isInteger(value) && value >= 0 && value <= 100)
       out.push({ id: 'pdl1_tps_percent', value, quote: quoteOf(m) });
   }
   return out;
