@@ -1,6 +1,13 @@
 # Inclusion
 
+[![CI: conformance on web, Android and iOS](https://github.com/rogerjeasy/inclusion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogerjeasy/inclusion/actions/workflows/ci.yml)
+
 Private clinical-trial screening that runs on the patient's device. Apache-2.0.
+
+**Conformance (OPS-04):** the 20 shared engine vectors in `packages/conformance/vectors` run on
+every push against all three engines: web (`apps/web/src/domain/engine/conformance.test.ts`),
+Android (`:domain:test`) and iOS (`swift test` in `InclusionDomain`). The badge is green only when
+every platform gives the same answers.
 
 ## Try it
 
