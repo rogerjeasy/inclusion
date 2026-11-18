@@ -7,6 +7,7 @@ import { esTools } from './esTools';
 import { esGlossary } from './esGlossary';
 import { esSite } from './esSite';
 import { esAndroid } from './esAndroid';
+import { esIos } from './esIos';
 
 export const es: Translation = {
   ...esFacts,
@@ -15,6 +16,7 @@ export const es: Translation = {
   ...esGlossary,
   ...esSite,
   ...esAndroid,
+  ...esIos,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',
