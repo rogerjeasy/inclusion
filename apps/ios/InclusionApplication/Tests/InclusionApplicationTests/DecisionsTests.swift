@@ -207,11 +207,15 @@ func copy(_ p: CriteriaProgram, nctId: String? = nil, diff: ProgramDiff? = nil, 
 
 @Suite struct PrivacyToolsTests {
     @Test func theLockAsksAgainAfterTheTimeout() {
-        let now = Date(timeIntervalSince1970: 1_000)
+        let s: UInt64 = 1_000_000_000
+        let now = 5_000 * s
         #expect(!LockPolicy(enabled: false).shouldLock(backgroundedAt: nil, now: now))
         #expect(LockPolicy(enabled: true).shouldLock(backgroundedAt: nil, now: now))
-        #expect(!LockPolicy(enabled: true, timeout: 60).shouldLock(backgroundedAt: now.addingTimeInterval(-30), now: now))
-        #expect(LockPolicy(enabled: true, timeout: 0).shouldLock(backgroundedAt: now.addingTimeInterval(-1), now: now))
+        #expect(!LockPolicy(enabled: true, timeout: 60).shouldLock(backgroundedAt: now - 30 * s, now: now))
+        #expect(LockPolicy(enabled: true, timeout: 60).shouldLock(backgroundedAt: now - 60 * s, now: now))
+        #expect(LockPolicy(enabled: true, timeout: 0).shouldLock(backgroundedAt: now - 1, now: now))
+        // A clock that went backwards locks; it can never unlock early.
+        #expect(LockPolicy(enabled: true, timeout: 900).shouldLock(backgroundedAt: now + s, now: now))
         #expect(LockPolicy(enabled: true, timeout: 42).timeout == 60)
     }
 

@@ -13,11 +13,14 @@ public struct LockPolicy: Sendable, Equatable {
     public static let timeouts = [0, 60, 300, 900]
     public init(enabled: Bool = false, timeout: Int = 60) { self.enabled = enabled; self.timeout = LockPolicy.timeouts.contains(timeout) ? timeout : 60 }
 
-    /// Whether coming back to the app needs Face ID (or the passcode) again.
-    public func shouldLock(backgroundedAt: Date?, now: Date) -> Bool {
+    /// Whether coming back to the app needs Face ID (or the passcode) again. Times are a monotonic
+    /// clock in nanoseconds that keeps counting while the device sleeps (CLOCK_MONOTONIC_RAW), never
+    /// the wall clock: changing the time in Settings can't skip the lock. A clock that went
+    /// backwards (or no record of leaving) locks.
+    public func shouldLock(backgroundedAt: UInt64?, now: UInt64) -> Bool {
         guard enabled else { return false }
-        guard let at = backgroundedAt else { return true }
-        return now.timeIntervalSince(at) >= Double(timeout)
+        guard let at = backgroundedAt, now >= at else { return true }
+        return now - at >= UInt64(timeout) * 1_000_000_000
     }
 }
 

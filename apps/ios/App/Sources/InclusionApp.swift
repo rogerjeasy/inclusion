@@ -36,7 +36,8 @@ final class AppModel {
     /// PRV-04: whether any network path is usable (airplane mode turns it off).
     var online = true
     private(set) var lockPolicy: LockPolicy
-    private var backgroundedAt: Date?
+    /// When the app left the screen, on a monotonic clock (see LockPolicy), never the wall clock.
+    private var backgroundedAt: UInt64?
     private var listener: AnyObject?
 
     private init() {
@@ -94,12 +95,12 @@ final class AppModel {
     func phase(_ p: ScenePhase) {
         switch p {
         case .background:
-            backgroundedAt = Date()
+            backgroundedAt = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
             patient.inForeground = false
             Background.schedule(resume: patient.state.screeningPending)
         case .active:
             patient.inForeground = true
-            if lockPolicy.shouldLock(backgroundedAt: backgroundedAt, now: Date()) && backgroundedAt != nil { locked = true }
+            if backgroundedAt != nil, lockPolicy.shouldLock(backgroundedAt: backgroundedAt, now: clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) { locked = true }
             backgroundedAt = nil
             // MAT-13: a screening interrupted in the background picks up where it stopped.
             patient.resumeIfInterrupted()
@@ -199,8 +200,8 @@ struct InclusionApp: App {
             .transaction { if night { $0.disablesAnimations = true } }
             .overlay { if night { NightFilter() } }
             .overlay { if model.locked { LockView().environment(model) } }
-            // In the app switcher, a locked app shows nothing of the person's data.
-            .overlay { if model.lockPolicy.enabled && scenePhase != .active { PrivacyCover() } }
+            // In the app switcher snapshot, an app with the lock on shows nothing of the person's data.
+            .overlay { if (model.lockPolicy.enabled || model.locked) && scenePhase != .active { PrivacyCover() } }
             .onChange(of: scenePhase) { _, p in model.phase(p) }
         }
     }
