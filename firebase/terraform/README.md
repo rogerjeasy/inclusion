@@ -28,7 +28,24 @@ Firestore security rules (from `../firestore.rules`), Hosting sites, reCAPTCHA E
 Admin SDK service account, the `briefs.expireAt` TTL, the App Check debug token, the state bucket, Firebase AI Logic
 (Gemini Developer API config + its key, telemetry off), App Check enforcement on AI Logic (`firebaseml.googleapis.com`),
 the Gemini tooling key, Remote Config (published from `../remoteconfig.template.json`), the trial pipeline's
-functions APIs, image cleanup and bundle bucket (`functions.tf`), and keyless GitHub deploys (`cicd.tf`).
+functions APIs, image cleanup and bundle bucket (`functions.tf`), keyless GitHub deploys (`cicd.tf`), and the
+bundle manifest signing key with buildBundle's own identity (`signing.tf`).
+
+## Signed trial bundle (TRI-11)
+
+`signing.tf` creates the Cloud KMS key `inclusion/bundle-manifest` (ECDSA P-256, SHA-256) and the
+`bundle-builder` service account that `buildBundle` runs as; it is the only member of
+`roles/cloudkms.signer` on the key. Order matters: apply `signing.tf` before deploying functions
+(the deploy needs the account, and `buildBundle` refuses to publish an unsigned manifest). Then put
+the public key in the apps:
+
+```sh
+pnpm --filter @inclusion/functions exec tsx scripts/export-signing-key.ts --write   # updates keys.json
+```
+
+or, with gcloud only, `gcloud kms keys versions get-public-key 1 --location us-central1 --keyring inclusion
+--key bundle-manifest --output-file -` and paste the PEM body (no BEGIN/END lines, no newlines) as `spki` with
+`keyId` `kms-p256-v1` and `alg` `ECDSA_P256_SHA256` in `packages/conformance/signing/keys.json`.
 
 Pre-existing resources were adopted with one-time `import` blocks, removed after the import (they live in state now).
 

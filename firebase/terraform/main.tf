@@ -29,6 +29,8 @@ locals {
     "iam.googleapis.com",
     "iamcredentials.googleapis.com",
     "sts.googleapis.com",
+    # The bundle manifest signing key (signing.tf, TRI-11).
+    "cloudkms.googleapis.com",
   ]
   billing_managed = var.billing_account_id != ""
 }
