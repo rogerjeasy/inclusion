@@ -1,10 +1,17 @@
 import { useState } from 'react';
-import { usePatient, usePreferences, type LedgerEntry, type PrivacyMode } from '../../application';
+import {
+  REPORT_CARD,
+  usePatient,
+  usePreferences,
+  type LedgerEntry,
+  type PrivacyMode,
+} from '../../application';
 import { Alert, Button, Icon } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { CountsOptIn } from '../components/patient/CountsOptIn';
 import { PressureOptIn } from '../components/patient/PressureOptIn';
+import { ReportCard } from '../components/patient/ReportCard';
 import { formatBytes, formatDate, formatNumber } from '../lib/format';
 
 const WIPE_DAYS = [null, 7, 30, 90] as const;
@@ -158,6 +165,8 @@ export function PrivacyPage() {
         </div>
         {a !== 'available' && <p className="fine-print muted">{t('privacy.modelRequirements')}</p>}
       </section>
+
+      <ReportCard card={REPORT_CARD} />
 
       <section className="stack stack--sm" aria-labelledby="ledger-title">
         <h2 id="ledger-title" className="title-lg cluster cluster--sm">
