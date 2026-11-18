@@ -181,6 +181,36 @@ function ReviewDetailView({
             )}
           </div>
 
+          {detail.doubleCompile !== undefined && (
+            <div className="stack tight">
+              <h3>{copy.review.doubleCompile}</h3>
+              <p>
+                {copy.review.agreement(
+                  detail.doubleCompile.agreement,
+                  detail.doubleCompile.threshold,
+                )}
+              </p>
+              {detail.doubleCompile.onlyA.length > 0 && (
+                <p>
+                  {copy.review.onlyA}{' '}
+                  <span className="mono">{detail.doubleCompile.onlyA.join(', ')}</span>
+                </p>
+              )}
+              {detail.doubleCompile.onlyB.length > 0 && (
+                <>
+                  <p>{copy.review.onlyB}</p>
+                  <ul className="findings">
+                    {detail.doubleCompile.onlyB.map((l, i) => (
+                      <li key={`${l}-${i}`} className="mono">
+                        {l}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+
           <div className="stack tight">
             <h3>{copy.review.summary}</h3>
             <p>{detail.program.plainSummary || copy.review.none}</p>
@@ -192,6 +222,9 @@ function ReviewDetailView({
             <ul className="criteria">
               {detail.program.hard.map((h) => (
                 <li key={h.id}>
+                  {detail.doubleCompile?.onlyA.includes(h.id) && (
+                    <span className="flag">{copy.review.onlyMarker}</span>
+                  )}
                   <span className="mono">
                     {copy.review.rule(
                       h.id,

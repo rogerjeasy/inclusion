@@ -212,6 +212,15 @@ p {
   color: var(--muted);
   font-style: italic;
 }
+/* A text label, never colour alone: "only one pass found this". */
+.flag {
+  align-self: flex-start;
+  font-size: 0.875rem;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  border-radius: var(--radius);
+  padding: 0 var(--space-1);
+}
 .scroll-x {
   overflow-x: auto;
   max-width: 100%;

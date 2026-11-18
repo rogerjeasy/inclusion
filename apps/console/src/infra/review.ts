@@ -14,6 +14,7 @@ import {
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { registryText, type CriteriaProgram1, type RegistryStudy } from '@inclusion/trials';
 import type {
+  DoubleCompileFinding,
   GateFinding,
   ReviewDecision,
   ReviewDetail,
@@ -41,6 +42,22 @@ function findings(v: unknown): GateFinding[] {
           : [],
       )
     : [];
+}
+
+const strings = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 200) : [];
+
+/** Gate G4's stored finding, or undefined for a single-pass compile. */
+export function doubleCompileOf(v: unknown): DoubleCompileFinding | undefined {
+  if (typeof v !== 'object' || v === null) return undefined;
+  const d = v as Record<string, unknown>;
+  if (typeof d.agreement !== 'number' || typeof d.threshold !== 'number') return undefined;
+  return {
+    agreement: d.agreement,
+    threshold: d.threshold,
+    onlyA: strings(d.onlyA),
+    onlyB: strings(d.onlyB),
+  };
 }
 
 export function firestoreReview(db: Firestore, app: FirebaseApp): ReviewPort {
@@ -81,12 +98,14 @@ export function firestoreReview(db: Firestore, app: FirebaseApp): ReviewPort {
       const d = item.data();
       if (d === undefined || d.status !== 'OPEN') return undefined;
       const study = reg.data()?.study as RegistryStudy | undefined;
+      const doubleCompile = doubleCompileOf(d.doubleCompile);
       return {
         nctId,
         reason: d.reason === 'AUDIT_SAMPLE' ? 'AUDIT_SAMPLE' : 'GATES',
         failures: findings(d.failures),
         program: d.program as CriteriaProgram1,
         registryText: study === undefined ? '' : registryText(study),
+        ...(doubleCompile === undefined ? {} : { doubleCompile }),
       };
     },
 

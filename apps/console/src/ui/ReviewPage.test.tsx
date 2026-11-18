@@ -45,6 +45,19 @@ describe('review queue', () => {
     expect(screen.getByText(/Minimum age: 18 Years/)).toBeInTheDocument();
   });
 
+  it('shows how far the two compile passes agreed and the rules only one found (G4)', async () => {
+    renderAs({ admin: false, reviewer: true });
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Review' }))[0] as HTMLElement);
+    expect(
+      await screen.findByText(
+        'The two compile passes agree on 50% of the rules (publishing needs 90%).',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('INCLUSION age_years gte 18')).toBeInTheDocument();
+    // The rule pass B did not produce is labelled in the list, not only coloured.
+    expect(screen.getAllByText('only one pass found this')).toHaveLength(1);
+  });
+
   it('asks to confirm warnings before publishing, then publishes', async () => {
     const review = renderAs({ admin: false, reviewer: true });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Review' }))[0] as HTMLElement);

@@ -15,6 +15,16 @@ export interface ReviewSummary {
   readonly createdAt: number;
 }
 
+/** Gate G4: how far the two compile passes agreed, and the hard rules only one of them found. */
+export interface DoubleCompileFinding {
+  readonly agreement: number;
+  readonly threshold: number;
+  /** IDs of rules in the program under review that pass B did not produce. */
+  readonly onlyA: readonly string[];
+  /** Rules pass B produced that the program under review lacks (labels). */
+  readonly onlyB: readonly string[];
+}
+
 export interface ReviewDetail {
   readonly nctId: string;
   readonly reason: 'GATES' | 'AUDIT_SAMPLE';
@@ -22,6 +32,7 @@ export interface ReviewDetail {
   readonly program: CriteriaProgram1;
   /** The text every span must be copied from. */
   readonly registryText: string;
+  readonly doubleCompile?: DoubleCompileFinding;
 }
 
 export interface ReviewDecision {

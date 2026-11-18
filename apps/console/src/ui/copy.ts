@@ -25,6 +25,12 @@ export const copy = {
     questions: 'Questions for the on-device judge',
     burden: 'Burden profile',
     registry: 'Registry text (every span must be copied from here)',
+    doubleCompile: 'Double compilation (gate G4)',
+    agreement: (agreement: number, threshold: number) =>
+      `The two compile passes agree on ${Math.round(agreement * 100)}% of the rules (publishing needs ${Math.round(threshold * 100)}%).`,
+    onlyA: 'Rules only this compile found (check each against the registry):',
+    onlyB: 'Rules only the second reading found (missing here?):',
+    onlyMarker: 'only one pass found this',
     none: 'None.',
     rule: (id: string, kind: string, fact: string, op: string, value: string, key: boolean) =>
       `${id} · ${kind} · ${fact} ${op} ${value}${key ? '' : ' · not key'}`,

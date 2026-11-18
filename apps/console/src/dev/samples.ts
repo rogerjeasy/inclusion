@@ -60,8 +60,15 @@ export const SAMPLE_DETAIL: ReviewDetail = {
   failures: [
     { gate: 'G2', code: 'AGE_MIN_MISMATCH' },
     { gate: 'G3', code: 'SPAN_NOT_VERBATIM', detail: 'h3' },
+    { gate: 'G4', code: 'LOW_AGREEMENT', detail: '0.50' },
   ],
   program: PROGRAM,
+  doubleCompile: {
+    agreement: 0.5,
+    threshold: 0.9,
+    onlyA: ['h1'],
+    onlyB: ['INCLUSION age_years gte 18'],
+  },
   registryText:
     'ELIGIBILITY CRITERIA\nInclusion Criteria:\n\n* Age >= 18 years\n* HER2-low (IHC 1+ or IHC 2+/ISH-negative)\n\nExclusion Criteria:\n\n* Active or untreated brain metastases\n\nAGE AND SEX\nMinimum age: 18 Years\nMaximum age: none stated\nSex: ALL\n\nSTUDY DESIGN\nPhase: PHASE3\nAllocation: RANDOMIZED',
 };
