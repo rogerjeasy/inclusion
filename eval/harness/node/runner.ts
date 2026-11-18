@@ -124,7 +124,15 @@ export async function runEval(o: RunOptions): Promise<RunOutcome> {
       e3: E3_BENCHMARK,
       e4: E4_BENCHMARK,
     });
-  if (o.backend === 'cloud') backend = await o.makeCloud();
+  // A dry run never calls the model, so it needs no Firebase app or credentials either.
+  if (o.backend === 'cloud')
+    backend = o.dryRun
+      ? {
+          id: 'cloud-judge',
+          model: 'dry run',
+          call: async () => ({ reply: { kind: 'ERROR', error: 'DRY_RUN' }, source: null }),
+        }
+      : await o.makeCloud();
   if (o.backend === 'device') {
     if (!o.importFile) throw new Error('--backend device needs --import <device-run.json>');
     const run = parseDeviceRun(readJson(o.importFile));
@@ -190,7 +198,7 @@ export async function runEval(o: RunOptions): Promise<RunOutcome> {
   if (result.e4) {
     const m = result.e4.metrics;
     o.log(
-      `E4 ${E4_BENCHMARK.id}: ${m.pairs} trials judged · groups ${pct(m.groupAgreement)} · unsafe ${m.unsafe} · lost ${m.lost} · exact order ${m.exactOrder}/${m.measured} · NDCG@10 ${m.meanNdcg10 ?? '-'}`,
+      `E4 ${E4_BENCHMARK.id}: ${m.pairs} patient-trial pairs · groups ${pct(m.groupAgreement)} · unsafe ${m.unsafe} · lost ${m.lost} · exact order ${m.exactOrder}/${m.measured} · NDCG@10 ${m.meanNdcg10 ?? '-'}`,
     );
   }
   for (const [reader, r] of Object.entries(result.e2?.readers ?? {})) {

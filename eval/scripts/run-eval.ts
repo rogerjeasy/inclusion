@@ -95,7 +95,7 @@ if (usage.calls > 0)
   console.log(
     `usage: ${usage.calls} calls · input ${usage.input} tokens · output ${usage.output} · thinking ${usage.thinking}`,
   );
-if (outcome.result.e3 && !outcome.result.e3.metrics.complete)
+if (!flag('--dry-run') && outcome.result.e3 && !outcome.result.e3.metrics.complete)
   console.log(
     'E3 incomplete: raise MAX_CALLS or check the device file; the report card was not updated.',
   );

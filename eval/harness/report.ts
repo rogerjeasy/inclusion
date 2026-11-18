@@ -359,7 +359,7 @@ export function renderSection(
       ? table(
           [
             'Backend',
-            'Trials judged',
+            'Patient-trial pairs',
             'Group agreement',
             'Unsafe',
             'Lost',
