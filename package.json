@@ -20,7 +20,7 @@
     "emulators": "firebase emulators:start",
     "release:android": "bash scripts/release-android.sh",
     "test:rules": "firebase emulators:exec --project demo-inclusion --only firestore \"pnpm --filter @inclusion/firebase-rules-tests test:emulator\"",
-    "test:bundle": "firebase emulators:exec --project demo-inclusion --only firestore \"pnpm --filter @inclusion/functions exec vitest run test/buildBundle.emulator.test.ts\""
+    "test:bundle": "firebase emulators:exec --project demo-inclusion --only firestore \"pnpm --filter @inclusion/functions exec vitest run emulator\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

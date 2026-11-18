@@ -10,3 +10,4 @@ export { serveBundle } from './serveBundle.js';
 export { pressureReport } from './pressureReport.js';
 export { impactCount, routingTelemetry } from './counters.js';
 export { openCriteria } from './openCriteria.js';
+export { checkDrift, driftSample, driftSampleNow } from './driftMonitor.js';
