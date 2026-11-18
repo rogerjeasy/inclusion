@@ -221,3 +221,24 @@ export interface NotifierPort {
   /** Shows one notification with the given (quiet) text. False when not allowed. */
   show(title: string, body: string): boolean;
 }
+
+// ---------- App lock (PRV-09): the device's own fingerprint, face or PIN (WebAuthn) ----------
+
+export type LockSupport = 'available' | 'no-platform-authenticator' | 'unsupported';
+
+/** A passkey on this device, created only to lock this workspace. Not a sign-in. */
+export interface LockCredential {
+  readonly credentialId: string;
+  /** SubjectPublicKeyInfo (base64url) and COSE algorithm, to check each unlock on the device. */
+  readonly publicKey: string;
+  readonly alg: -7 | -257;
+  readonly createdAt: string;
+}
+
+export interface LockPort {
+  support(): Promise<LockSupport>;
+  /** Creates a platform passkey that requires user verification; null if cancelled. */
+  enroll(label: string): Promise<LockCredential | null>;
+  /** Asks for the fingerprint, face or PIN, and checks the signed answer on the device. */
+  verify(credential: LockCredential): Promise<boolean>;
+}

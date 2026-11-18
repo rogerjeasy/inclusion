@@ -15,6 +15,7 @@ export {
   PatientProvider,
   usePatient,
   localIsoDate,
+  LOCK_AFTER_MS,
   type PatientServices,
   type PatientContextValue,
   type PatientActions,

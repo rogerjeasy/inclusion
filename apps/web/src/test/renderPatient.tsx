@@ -28,6 +28,8 @@ export interface RenderPatientOptions {
   readonly account?: boolean;
   /** No session at all (public pages). */
   readonly guest?: boolean;
+  /** Other records already in the user's vault (e.g. the app lock). */
+  readonly seed?: Readonly<Record<string, unknown>>;
   /** Remote Config overrides (kill switches, sizes, minimum version). */
   readonly config?: FakeConfigOptions;
 }
@@ -36,6 +38,8 @@ export async function renderPatient(path: string, options: RenderPatientOptions 
   const uid = options.uid ?? 'demo-1';
   const patient = fakePatient(options.patient);
   await patient.port.openVault(uid).set(PATIENT_KEY, { ...EMPTY_PATIENT, ...options.state });
+  for (const [k, v] of Object.entries(options.seed ?? {}))
+    await patient.port.openVault(uid).set(k, v);
   const config = fakeConfig(options.config);
   const trials = fakeTrials(undefined, options.programs ?? FAKE_PROGRAMS);
   const auth = fakeAuth(

@@ -106,6 +106,9 @@ import type {
   CountsPort,
   DeviceModelPort,
   ImpactEvent,
+  LockCredential,
+  LockPort,
+  LockSupport,
   NotificationState,
   NotifierPort,
   RoutingEvent,
@@ -153,6 +156,8 @@ export interface PatientServices {
   connectivity: ConnectivityPort;
   /** Eligibility Calendar reminders as browser notifications (MAT-07). */
   notifier: NotifierPort;
+  /** App lock with the device's fingerprint, face or PIN (PRV-09). */
+  lock: LockPort;
   /** Uniform in [0, 1), from a cryptographic source (randomized response). */
   random(): number;
   zip(): Promise<ZipLookupPort>;
@@ -206,6 +211,8 @@ export interface PatientContextValue {
   readonly counting: { readonly telemetry: boolean; readonly impact: boolean };
   /** Whether this browser may show reminder notifications (MAT-07). */
   readonly notifications: NotificationState;
+  /** App lock (PRV-09): whether it is on, and whether the workspace is locked right now. */
+  readonly lock: { readonly enabled: boolean; readonly locked: boolean };
   readonly actions: PatientActions;
 }
 
@@ -285,6 +292,15 @@ export interface PatientActions {
   /** Whether the browser says it is online, and a subscription to changes. */
   online(): boolean;
   onConnectivityChange(listener: () => void): () => void;
+  /** PRV-09: whether this device has a fingerprint, face or PIN the app can use. */
+  lockSupport(): Promise<LockSupport>;
+  /** Turns the lock on (creates a passkey for this workspace). False if cancelled. */
+  enableLock(label: string): Promise<boolean>;
+  /** Turns it off, after one more check that it is really the owner. */
+  disableLock(): Promise<boolean>;
+  /** Unlocks with the fingerprint, face or PIN. */
+  unlock(): Promise<boolean>;
+  lockNow(): void;
   /** Asks the browser for notifications (after a tap). */
   requestNotifications(): Promise<NotificationState>;
   /**
@@ -305,6 +321,22 @@ export function localIsoDate(d: Date): string {
 }
 
 const BRIEF_TTL_DAYS = 7;
+
+/** The app lock's passkey, kept in the account's own vault (PRV-09). */
+const LOCK_KEY = 'lock';
+/** Back in view after this long in the background: locked again. */
+export const LOCK_AFTER_MS = 5 * 60_000;
+
+function parseLock(raw: unknown): LockCredential | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const c = raw as Partial<LockCredential>;
+  return typeof c.credentialId === 'string' &&
+    typeof c.publicKey === 'string' &&
+    (c.alg === -7 || c.alg === -257) &&
+    typeof c.createdAt === 'string'
+    ? { credentialId: c.credentialId, publicKey: c.publicKey, alg: c.alg, createdAt: c.createdAt }
+    : null;
+}
 
 /** Whether a model reply parses as JSON (a content-free "malformed" check for the counts). */
 const isJson = (text: string): boolean => {
@@ -355,6 +387,8 @@ export function PatientProvider({
   const [notifications, setNotifications] = useState<NotificationState>(() =>
     services.notifier.permission(),
   );
+  const [lockCred, setLockCred] = useState<LockCredential | null>(null);
+  const [locked, setLocked] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -379,7 +413,11 @@ export function PatientProvider({
     const main = services.openVault(owner);
     (async () => {
       const idx = parseProfiles(await main.get(PROFILES_KEY).catch(() => undefined));
+      const cred = parseLock(await main.get(LOCK_KEY).catch(() => undefined));
       if (!live) return;
+      // The lock is per account, kept with its ledger: locked from the moment the vault opens.
+      setLockCred(cred);
+      setLocked(cred !== null);
       await services.ledger.bind(main);
       if (!live) return;
       setMainVault(main);
@@ -390,6 +428,8 @@ export function PatientProvider({
       void services.ledger.bind(null);
       setMainVault(null);
       setProfiles(null);
+      setLockCred(null);
+      setLocked(false);
     };
   }, [owner, services]);
 
@@ -448,6 +488,19 @@ export function PatientProvider({
       q.running = false;
     })();
   }, [state, vault, ready]);
+
+  // ---- app lock (PRV-09): locks again after a while in the background ----
+  useEffect(() => {
+    if (!lockCred) return;
+    let hiddenAt: number | null = null;
+    const onVisibility = () => {
+      const now = services.now().getTime();
+      if (document.visibilityState === 'hidden') hiddenAt = now;
+      else if (hiddenAt !== null && now - hiddenAt >= LOCK_AFTER_MS) setLocked(true);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [lockCred, services]);
 
   // ---- ledger ----
   useEffect(() => {
@@ -1097,6 +1150,38 @@ export function PatientProvider({
       if (!on) impactBuf.current = [];
       update((s) => ({ ...s, impactOptIn: on }));
     },
+    lockSupport: () => services.lock.support(),
+    async enableLock(label) {
+      const main = mainRef.current;
+      if (!main) return false;
+      const cred = await services.lock.enroll(label);
+      if (!cred) return false;
+      await main.set(LOCK_KEY, cred);
+      setLockCred(cred);
+      setLocked(false);
+      return true;
+    },
+    async disableLock() {
+      const main = mainRef.current;
+      if (!main || !lockCred) return false;
+      if (!(await services.lock.verify(lockCred))) return false;
+      await main.delete(LOCK_KEY);
+      setLockCred(null);
+      setLocked(false);
+      return true;
+    },
+    async unlock() {
+      if (!lockCred) {
+        setLocked(false);
+        return true;
+      }
+      const ok = await services.lock.verify(lockCred);
+      if (ok) setLocked(false);
+      return ok;
+    },
+    lockNow: () => {
+      if (lockCred) setLocked(true);
+    },
     async airplaneChallenge() {
       // Offline means both: the browser says so, or a content-free probe gets no answer.
       const c = services.connectivity;
@@ -1172,6 +1257,8 @@ export function PatientProvider({
         // Panic Wipe erases every workspace on this device: each profile's vault, then the account's.
         if (owner) for (const p of list) await services.openVault(profileOwner(owner, p.id)).wipe();
         if (main) await main.wipe();
+        setLockCred(null);
+        setLocked(false);
         setState({ ...EMPTY_PATIENT });
         setAnswers([]);
         setDoorChecks([]);
@@ -1205,6 +1292,7 @@ export function PatientProvider({
     answers,
     profiles: profiles ?? EMPTY_PROFILES,
     notifications,
+    lock: { enabled: lockCred !== null, locked: locked && lockCred !== null },
     counting: {
       telemetry: state.telemetryOptIn ?? settings.telemetryEnabledDefault,
       impact: !isDemo && state.impactOptIn === true && settings.features.impact_counters,

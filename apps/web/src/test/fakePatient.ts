@@ -79,6 +79,16 @@ export function fakePatient(overrides: Partial<PatientServices> = {}) {
       routing: vi.fn(async () => 'SENT' as const),
       impact: vi.fn(async () => 'SENT' as const),
     },
+    lock: {
+      support: vi.fn(async () => 'available' as const),
+      enroll: vi.fn(async () => ({
+        credentialId: 'cred-1',
+        publicKey: 'pk',
+        alg: -7 as const,
+        createdAt: '2026-11-15T10:00:00.000Z',
+      })),
+      verify: vi.fn(async () => true),
+    },
     notifier: {
       permission: vi.fn(() => 'default' as const),
       request: vi.fn(async () => 'granted' as const),
