@@ -16,6 +16,7 @@ import { TrialQa } from '../components/patient/TrialQa';
 import { PatientShell } from '../components/patient/PatientShell';
 import { factLabel, formatFactValue, tDynamic } from '../lib/facts';
 import { useScrollToHash } from '../hooks/useScrollToHash';
+import { telHref } from '../lib/format';
 import { formatDate } from '../lib/format';
 import { PATHS } from '../routing/paths';
 
@@ -187,15 +188,41 @@ function ContactKit({
         </a>
         {email && <span className="muted nct">{email}</span>}
         {phone && (
-          <a
-            className="btn btn--secondary"
-            href={`tel:${phone.replace(/[^\d+]/g, '')}`}
-            onClick={counted}
-          >
+          <a className="btn btn--secondary" href={telHref(phone)} onClick={counted}>
             {t('trial.contactPhone', { phone })}
           </a>
         )}
       </div>
+    </section>
+  );
+}
+
+/**
+ * The private note on a trial (UX-07). Mounted only once the workspace has loaded, so it starts
+ * from the saved note; it never overwrites a saved note with the empty box of a loading page.
+ */
+function TrialNote({ nctId }: { nctId: string }) {
+  const { t } = usePreferences();
+  const { state, actions } = usePatient();
+  const [note, setNote] = useState(state.trialNotes[nctId] ?? '');
+  return (
+    <section className="card stack stack--sm" aria-labelledby="notes-title">
+      <h2 id="notes-title" className="title-lg">
+        {t('trial.notes')}
+      </h2>
+      <label className="fine-print muted" htmlFor="trial-note">
+        {t('trial.notesHint')}
+      </label>
+      <textarea
+        id="trial-note"
+        className="field__input field__textarea"
+        rows={4}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        onBlur={() => {
+          if (note !== (state.trialNotes[nctId] ?? '')) actions.setTrialNote(nctId, note);
+        }}
+      />
     </section>
   );
 }
@@ -277,7 +304,6 @@ export function TrialPage() {
   const { programsById, insights, state, actions, now } = usePatient();
   const program = programsById.get(nctId);
   const result = insights?.results.trials.find((r) => r.nctId === nctId);
-  const [note, setNote] = useState(state.trialNotes[nctId] ?? '');
   useScrollToHash();
 
   const sites = useMemo(
@@ -400,22 +426,7 @@ export function TrialPage() {
 
       <ContactKit program={program} site={nearest} />
 
-      <section className="card stack stack--sm" aria-labelledby="notes-title">
-        <h2 id="notes-title" className="title-lg">
-          {t('trial.notes')}
-        </h2>
-        <label className="fine-print muted" htmlFor="trial-note">
-          {t('trial.notesHint')}
-        </label>
-        <textarea
-          id="trial-note"
-          className="field__input field__textarea"
-          rows={4}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          onBlur={() => actions.setTrialNote(nctId, note)}
-        />
-      </section>
+      <TrialNote key={nctId} nctId={nctId} />
 
       <ReportProblem nctId={nctId} />
     </PatientShell>
