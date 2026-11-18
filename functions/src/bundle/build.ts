@@ -1,15 +1,24 @@
-// buildBundle (architecture §7.1): refresh published trials' sites from the registry, drop
-// withdrawn trials, build one Firestore bundle for the scope, upload it gzip-encoded with its
-// SHA-256, point the manifest at it, rebuild the public site's showcase from the same trials, and
-// ping the FCM topic with the version only.
+// buildBundle (architecture §7.1): refresh published trials' sites and registry dates, drop
+// withdrawn trials, compute each trial's amendment (TRI-06) and family (TRI-08), build one
+// Firestore bundle for the scope, upload it gzip-encoded with its SHA-256, sign the manifest
+// (TRI-11) and point it at the bundle, then publish the showcase and the OpenCriteria dataset
+// (ECO-01) from the same trials, and ping the FCM topic with the version only. No AI (ADR-01).
 import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { gzip as gzipCb } from 'node:zlib';
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { Messaging } from 'firebase-admin/messaging';
 import { validateCriteriaProgram } from '@inclusion/schema/validate';
-import type { Site } from '@inclusion/trials';
+import {
+  canonicalJson,
+  type CriteriaProgram1,
+  type RegistryIntervention,
+  type Site,
+} from '@inclusion/trials';
 import type { CriteriaProgram } from '../../../apps/web/src/domain';
+import { publishOpenCriteria } from '../open/publish.js';
+import { amendment, PUBLISHED_PROGRAMS, readSnapshot, snapshotOf } from './amend.js';
+import { groupFamilies } from './families.js';
 import {
   BUNDLE_TOPIC,
   bundleFile,
@@ -50,6 +59,15 @@ export interface BuildReport {
   readonly version: number;
   readonly trials: number;
   readonly sitesRefreshed: number;
+  /** TRI-07: programs whose registry "last updated" date moved since the last build. */
+  readonly datesRefreshed: number;
+  /** TRI-06: trials whose rules or recruiting sites changed since the version last shipped. */
+  readonly amended: number;
+  /** TRI-08: families of two or more near-duplicate trials, and how many trials they hold. */
+  readonly families: number;
+  readonly familyMembers: number;
+  /** ECO-01: the open dataset, published or failed (the bundle stands either way). */
+  readonly openCriteria: 'PUBLISHED' | 'FAILED';
   readonly withdrawn: number;
   readonly invalid: number;
   readonly bytes: number;
@@ -65,6 +83,8 @@ export interface BuildReport {
 const APP_KEYS = (publishedKeys as { keys: PublishedKey[] }).keys;
 
 const PUBLISHED = 'PUBLISHED';
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const same = (a: unknown, b: unknown) => canonicalJson(a ?? null) === canonicalJson(b ?? null);
 
 async function lastVersions(db: Firestore): Promise<number[]> {
   const snap = await db.collection('bundles').where('scope', '==', SCOPE).select('version').get();
@@ -81,18 +101,34 @@ export async function buildBundleOnce(
   appKeys: readonly PublishedKey[] = APP_KEYS,
 ): Promise<BuildReport> {
   const trials = db.collection('trials');
+  const snapshots = db.collection(PUBLISHED_PROGRAMS);
+  const version = nextVersion(await lastVersions(db));
 
-  // 1. Refresh sites and drop trials that left the scope (G13: no recompilation needed).
+  // 1. Refresh sites and registry dates, and drop trials that left the scope (G13: no
+  //    recompilation needed for either).
   const published = await trials.where('status', '==', PUBLISHED).get();
-  const regRefs = published.docs.map((d) => db.collection('registry').doc(d.id));
-  const registry =
-    regRefs.length === 0
-      ? []
-      : await db.getAll(...regRefs, { fieldMask: ['scopeStatus', 'study.sites'] });
+  const ids = published.docs.map((d) => d.id);
+  const [registry, previous] =
+    ids.length === 0
+      ? [[], []]
+      : await Promise.all([
+          db.getAll(...ids.map((i) => db.collection('registry').doc(i)), {
+            fieldMask: ['scopeStatus', 'study.sites', 'study.lastUpdated', 'study.interventions'],
+          }),
+          db.getAll(...ids.map((i) => snapshots.doc(i))),
+        ]);
   const regById = new Map(registry.map((r) => [r.id, r]));
+  const prevById = new Map(previous.map((p) => [p.id, p]));
   let sitesRefreshed = 0;
+  let datesRefreshed = 0;
   let withdrawn = 0;
   let invalid = 0;
+  const shipping: {
+    ref: FirebaseFirestore.DocumentReference;
+    program: CriteriaProgram1;
+    interventions: readonly RegistryIntervention[];
+    update: Record<string, unknown>;
+  }[] = [];
   const writer = db.bulkWriter();
   for (const t of published.docs) {
     const reg = regById.get(t.id);
@@ -108,19 +144,56 @@ export async function buildBundleOnce(
       writer.update(t.ref, { status: 'INVALID', invalidAt: FieldValue.serverTimestamp() });
       continue;
     }
+    const stored = t.get('program') as CriteriaProgram1;
+    const update: Record<string, unknown> = {};
     const sites = (reg.get('study.sites') ?? []) as Site[];
-    if (!sitesEqual(sites, (t.get('program.sites') ?? []) as Site[])) {
+    if (!sitesEqual(sites, stored.sites ?? [])) {
       sitesRefreshed++;
-      writer.update(t.ref, {
-        'program.sites': sites,
-        sitesRefreshedAt: FieldValue.serverTimestamp(),
-      });
+      update['program.sites'] = sites;
+      update.sitesRefreshedAt = FieldValue.serverTimestamp();
     }
+    // TRI-07: the listing's "last updated" date moves with site and status edits too, which do not
+    // trigger a recompile; the apps warn on stale listings from it.
+    const lastUpdated = reg.get('study.lastUpdated');
+    const freshDate =
+      typeof lastUpdated === 'string' && DATE.test(lastUpdated) ? lastUpdated : undefined;
+    if (freshDate !== undefined && freshDate !== stored.lastUpdated) {
+      datesRefreshed++;
+      update['program.lastUpdated'] = freshDate;
+    }
+    shipping.push({
+      ref: t.ref,
+      program: { ...stored, sites, ...(freshDate === undefined ? {} : { lastUpdated: freshDate }) },
+      interventions: (reg.get('study.interventions') ?? []) as RegistryIntervention[],
+      update,
+    });
+  }
+
+  // 2. Amendment Watch (TRI-06) and trial families (TRI-08), deterministic, written onto the
+  //    programs so the bundle carries them.
+  const families = groupFamilies(
+    shipping.map((s) => ({
+      nctId: s.program.nctId,
+      scope: s.program.scope,
+      phase: s.program.phase,
+      interventions: s.interventions,
+    })),
+  );
+  let amended = 0;
+  for (const s of shipping) {
+    const prev = readSnapshot(prevById.get(s.ref.id)?.data());
+    const a = amendment(prev, s.program);
+    if (a.amended) amended++;
+    if (!same(s.program.diff, a.diff)) s.update['program.diff'] = a.diff ?? FieldValue.delete();
+    const family = families.get(s.ref.id);
+    if (!same(s.program.family, family)) {
+      s.update['program.family'] = family ?? FieldValue.delete();
+    }
+    if (Object.keys(s.update).length > 0) writer.update(s.ref, s.update);
   }
   await writer.close();
 
-  // 2. The next version and its in-bundle manifest document.
-  const version = nextVersion(await lastVersions(db));
+  // 3. The in-bundle manifest document.
   const id = bundleId(version);
   const included = await trials.where('status', '==', PUBLISHED).get();
   const manifestRef = db.collection('bundles').doc(id);
@@ -188,27 +261,47 @@ export async function buildBundleOnce(
     ...(manifest.keyId === undefined ? {} : { keyId: manifest.keyId }),
   });
 
-  // 5. The public site's showcase, from the trials just published. Best effort: the bundle is
-  //    already live, so a failure here is reported, never thrown.
+  // 5. Remember what shipped, exactly as shipped, for the next build's amendments.
+  const programs = included.docs.map((d) => d.get('program') as CriteriaProgram1);
+  const snapshotWriter = db.bulkWriter();
+  for (const p of programs) snapshotWriter.set(snapshots.doc(p.nctId), snapshotOf(p, version));
+  await snapshotWriter.close();
+
+  // 6. The public site's showcase and the OpenCriteria dataset, from the trials just published.
+  //    Best effort: the bundle is already live, so a failure here is reported, never thrown.
   let showcase: BuildReport['showcase'];
   try {
-    const programs = included.docs.map((d) => d.get('program') as CriteriaProgram);
-    showcase = await publishShowcase(bucket, manifest, programs, now);
+    showcase = await publishShowcase(bucket, manifest, programs as CriteriaProgram[], now);
   } catch {
     showcase = 'FAILED';
   }
+  let openCriteria: BuildReport['openCriteria'];
+  try {
+    await publishOpenCriteria(bucket, version, SCOPE, programs, now);
+    openCriteria = 'PUBLISHED';
+  } catch {
+    openCriteria = 'FAILED';
+  }
 
-  // 6. Content-free ping: the version number only, to everyone subscribed to the scope.
+  // 7. Content-free ping: the version number only, to everyone subscribed to the scope. Devices
+  //    re-screen locally against the new bundle (Amendment Watch); the server never learns who
+  //    matched what.
   if (messaging !== undefined) {
     await messaging
       .send({ topic: BUNDLE_TOPIC, data: { v: String(version) } })
       .catch(() => undefined);
   }
 
+  const familyIds = new Set([...families.values()].map((f) => f.id));
   return {
     version,
     trials: included.size,
     sitesRefreshed,
+    datesRefreshed,
+    amended,
+    families: familyIds.size,
+    familyMembers: families.size,
+    openCriteria,
     withdrawn,
     invalid,
     bytes: raw.length,

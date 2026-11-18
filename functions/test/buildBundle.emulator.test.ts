@@ -87,13 +87,21 @@ describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
       status: 'WITHDRAWN',
       program: {},
     });
+    // The same drug class for the same cancer in the same phase: one family (TRI-08).
+    const adc = [
+      { name: 'Trastuzumab deruxtecan', type: 'DRUG' },
+      { name: 'Placebo', type: 'DRUG' },
+    ];
     batch.set(db.doc('registry/NCT99100001'), {
       scopeStatus: 'IN_SCOPE',
-      study: { sites: [site('Columbus')] },
+      study: { sites: [site('Columbus')], lastUpdated: '2026-11-12', interventions: adc },
     });
     batch.set(db.doc('registry/NCT99100002'), {
       scopeStatus: 'IN_SCOPE',
-      study: { sites: [site('Boston', 'COMPLETED'), site('Cambridge')] },
+      study: {
+        sites: [site('Boston', 'COMPLETED'), site('Cambridge')],
+        interventions: [{ name: 'Datopotamab deruxtecan', type: 'DRUG' }],
+      },
     });
     batch.set(db.doc('registry/NCT99100003'), { scopeStatus: 'WITHDRAWN', study: { sites: [] } });
     // Published but not a valid program (as if written around the gates): never shipped.
@@ -114,12 +122,39 @@ describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
   it('refreshes sites, drops withdrawn trials and publishes the next version', async () => {
     const bucket = new MemoryBucket();
     const r = await buildBundleOnce(db, bucket, undefined, new Date('2026-11-16T08:00:00Z'));
-    expect(r).toMatchObject({ version: 5, trials: 2, sitesRefreshed: 1, withdrawn: 1, invalid: 1 });
+    expect(r).toMatchObject({
+      version: 5,
+      trials: 2,
+      sitesRefreshed: 1,
+      datesRefreshed: 1,
+      withdrawn: 1,
+      invalid: 1,
+      amended: 0,
+      families: 1,
+      familyMembers: 2,
+      openCriteria: 'PUBLISHED',
+    });
     // The bundle never waits on the showcase, but the showcase must not crash on a real build.
     expect(r.showcase).not.toBe('FAILED');
     expect((await db.doc('trials/NCT99100005').get()).get('status')).toBe('INVALID');
 
     expect((await db.doc('trials/NCT99100002').get()).get('program.sites')).toHaveLength(2);
+    // TRI-07: the registry's "last updated" date reaches the program without a recompile.
+    expect((await db.doc('trials/NCT99100001').get()).get('program.lastUpdated')).toBe(
+      '2026-11-12',
+    );
+    const family = (await db.doc('trials/NCT99100001').get()).get('program.family');
+    expect(family).toMatchObject({
+      label: 'Antibody–drug conjugate, topoisomerase type (like T-DXd)',
+      size: 2,
+    });
+    expect((await db.doc('trials/NCT99100002').get()).get('program.family')).toEqual(family);
+    // What shipped is remembered for the next build's amendments.
+    expect((await db.doc('publishedPrograms/NCT99100001').get()).get('shippedIn')).toBe(5);
+    // ECO-01: the open dataset and its pointer, next to the bundle.
+    const latest = JSON.parse(bucket.files.get('open/latest.json')?.data.toString() ?? '{}');
+    expect(latest).toMatchObject({ version: 5, path: '/open/opencriteria-v5.json', count: 2 });
+    expect(bucket.files.has('open/opencriteria-v5.json')).toBe(true);
     expect((await db.doc('trials/NCT99100003').get()).get('status')).toBe('WITHDRAWN');
     expect((await db.doc('bundles/oncology-us-v5').get()).data()).toMatchObject({
       status: 'PUBLISHED',
@@ -188,5 +223,51 @@ describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
       buildBundleOnce(db, bucket, undefined, new Date(), kms.signer, [appsTrust]),
     ).rejects.toThrow('KMS_INTEGRITY');
     expect(bucket.files.has('oncology-us.json')).toBe(false);
+  });
+
+  it('ships a rule-by-rule amendment, then keeps it until the trial changes again (TRI-06)', async () => {
+    const before = (await db.doc('trials/NCT99100001').get()).get('program') as {
+      hard: { id: string; span: string; value?: unknown }[];
+    };
+    const [first, ...rest] = before.hard;
+    if (first === undefined) throw new Error('fixture has no hard rule');
+    const lastShipped = (await db.doc('publishedPrograms/NCT99100001').get()).get('shippedIn');
+    await db.doc('trials/NCT99100001').update({
+      'program.hard': [{ ...first, value: 99 }, ...rest],
+    });
+    await db.doc('registry/NCT99100001').update({
+      'study.sites': [site('Columbus'), site('Dayton')],
+      'study.lastUpdated': '2026-12-09',
+    });
+
+    const bucket = new MemoryBucket();
+    const r = await buildBundleOnce(db, bucket, undefined, new Date('2026-12-10T08:00:00Z'));
+    expect(r.amended).toBe(1);
+    const diff = (await db.doc('trials/NCT99100001').get()).get('program.diff');
+    expect(diff).toEqual({
+      fromVersion: lastShipped,
+      changed: [first.id],
+      changes: [
+        {
+          criterionId: first.id,
+          kind: 'CHANGED',
+          rule: 'HARD',
+          before: first.span,
+          after: first.span,
+        },
+      ],
+      sitesChanged: 1,
+      changedOn: '2026-12-09',
+    });
+    // The bundle itself carries the diff.
+    const raw = gunzipSync(
+      bucket.files.get(`oncology-us-v${r.version}.bundle`)?.data ?? Buffer.alloc(0),
+    );
+    expect(raw.toString('utf8')).toContain('"sitesChanged"');
+
+    const again = await buildBundleOnce(db, new MemoryBucket(), undefined, new Date());
+    expect(again.amended).toBe(0);
+    expect((await db.doc('trials/NCT99100001').get()).get('program.diff')).toEqual(diff);
+    expect((await db.doc('trials/NCT99100002').get()).get('program.diff')).toBeUndefined();
   });
 });
