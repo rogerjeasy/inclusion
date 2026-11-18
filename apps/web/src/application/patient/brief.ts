@@ -3,6 +3,7 @@
 // printed, and (encrypted, CARE-02) shared with the care team.
 import {
   factDef,
+  haversineKm,
   type CalendarEntry,
   type CriteriaProgram,
   type FactImpact,
@@ -38,10 +39,22 @@ export interface BriefTrial {
   };
   /** Registry wording of the criteria still open. */
   readonly open: readonly string[];
+  /** How many rules are met and how many are still open (criteria status). */
+  readonly criteria?: { readonly met: number; readonly open: number; readonly total: number };
+  /** Up to three recruiting sites, nearest first when a location is known. */
+  readonly nearby?: readonly {
+    readonly facility: string;
+    readonly city: string;
+    readonly state?: string;
+    readonly phone?: string;
+    readonly km: number | null;
+  }[];
 }
 
 export interface BriefQuestion {
   readonly fact: string;
+  /** The records disagree about this fact (REC-10): which value is right now? */
+  readonly disputed?: boolean;
   /** Trials this fact would settle (One Fact Away), or 0 for a fact that is open in `openIn` trials. */
   readonly settles: number;
   /** Trials that still need a conversation where this fact is unknown. */
@@ -58,8 +71,12 @@ export function careTeamQuestions(
   impacts: readonly FactImpact[],
   known: ReadonlySet<string>,
   max = 10,
+  disputed: readonly string[] = [],
 ): BriefQuestion[] {
   const out: BriefQuestion[] = impacts.map((i) => ({ fact: i.fact, settles: i.settles }));
+  // Records that disagree come next (REC-10): the care team says which value is right.
+  for (const fact of disputed)
+    if (!out.some((q) => q.fact === fact)) out.push({ fact, settles: 0, disputed: true });
   const seen = new Set(out.map((q) => q.fact));
   const counts = new Map<string, number>();
   for (const t of results.trials) {
@@ -79,6 +96,18 @@ export function careTeamQuestions(
   return [...out, ...rest].slice(0, max);
 }
 
+/** One fact the records disagree about, with every value and its date (REC-10). */
+export interface BriefDispute {
+  readonly fact: string;
+  /** The value in use now (confirmed), if the patient chose one. */
+  readonly current?: BriefFact['value'];
+  readonly values: readonly {
+    readonly value: BriefFact['value'];
+    readonly date?: string;
+    readonly source: DocumentKind;
+  }[];
+}
+
 export interface Brief {
   readonly v: typeof BRIEF_VERSION;
   readonly createdAt: string;
@@ -88,6 +117,8 @@ export interface Brief {
   readonly calendar: readonly { readonly nctId: string; readonly date: string }[];
   readonly doorChecks: readonly DoorCheckSummary[];
   readonly bundleVersion: number | null;
+  /** Facts whose records disagree (REC-10). Optional: older briefs have none. */
+  readonly disputes?: readonly BriefDispute[];
 }
 
 export interface BriefInput {
@@ -101,10 +132,34 @@ export interface BriefInput {
   readonly bundleVersion: number | null;
   /** Trials to include: Possible match and Needs a conversation, at most this many. */
   readonly maxTrials?: number;
+  /** The patient's location (from their ZIP code), for the nearby sites. */
+  readonly near?: { readonly lat: number; readonly lon: number } | null;
+}
+
+/** Facts the records disagree about, open or already chosen (REC-10). */
+export function briefDisputes(facts: FactStore): BriefDispute[] {
+  return Object.values(facts)
+    .filter((f) => (f.conflicts?.length ?? 0) > 0 || (f.disputed?.length ?? 0) > 0)
+    .sort((a, b) => (factDef(a.id)?.n ?? 0) - (factDef(b.id)?.n ?? 0))
+    .map((f) => {
+      const all = [f, ...(f.conflicts ?? []), ...(f.disputed ?? [])];
+      return {
+        fact: f.id,
+        ...(f.status === 'CONFIRMED' && { current: f.value }),
+        values: all.slice(0, 4).map((c) => ({
+          value: c.value,
+          source: c.source.document,
+          ...((c.observedAt ?? c.source.date) !== undefined && {
+            date: (c.observedAt ?? c.source.date) as string,
+          }),
+        })),
+      };
+    });
 }
 
 export function buildBrief(input: BriefInput): Brief {
   const byId = new Map(input.programs.map((p) => [p.nctId, p]));
+  const disputes = briefDisputes(input.facts);
   const facts: BriefFact[] = Object.values(input.facts)
     .filter((f) => f.status === 'CONFIRMED')
     .sort((a, b) => (factDef(a.id)?.n ?? 0) - (factDef(b.id)?.n ?? 0))
@@ -144,6 +199,26 @@ export function buildBrief(input: BriefInput): Brief {
             .filter((c) => openIds.has(c.id))
             .slice(0, 6)
             .map((c) => c.span),
+          criteria: {
+            met: t.criteria.filter((c) => c.outcome === 'PASS').length,
+            open: t.criteria.filter((c) => c.outcome === 'OPEN').length,
+            total: t.criteria.length,
+          },
+          nearby: p.sites
+            .filter((s) => s.status === 'RECRUITING')
+            .map((s) => ({
+              s,
+              km: input.near ? haversineKm(input.near.lat, input.near.lon, s.lat, s.lon) : null,
+            }))
+            .sort((a, b) => (a.km ?? 0) - (b.km ?? 0))
+            .slice(0, 3)
+            .map(({ s, km }) => ({
+              facility: s.facility,
+              city: s.city,
+              ...(s.state !== undefined && { state: s.state }),
+              ...(s.contact?.phone !== undefined && { phone: s.contact.phone }),
+              km: km === null ? null : Math.round(km),
+            })),
         },
       ];
     });
@@ -160,10 +235,13 @@ export function buildBrief(input: BriefInput): Brief {
           .filter((f) => f.status === 'CONFIRMED')
           .map((f) => f.id),
       ),
+      10,
+      disputes.map((d) => d.fact),
     ),
     calendar: input.calendar.slice(0, 10).map((c) => ({ nctId: c.nctId, date: c.date })),
     doorChecks: input.doorChecks.slice(0, 3),
     bundleVersion: input.bundleVersion,
+    ...(disputes.length > 0 && { disputes }),
   };
 }
 
@@ -187,6 +265,7 @@ export function parseBrief(raw: unknown): Brief | null {
     calendar: Array.isArray(b.calendar) ? b.calendar : [],
     doorChecks: Array.isArray(b.doorChecks) ? b.doorChecks : [],
     bundleVersion: typeof b.bundleVersion === 'number' ? b.bundleVersion : null,
+    ...(Array.isArray(b.disputes) && { disputes: b.disputes }),
   };
 }
 

@@ -1012,6 +1012,7 @@ export function PatientProvider({
             doorChecks,
             createdAt: nowIso(),
             bundleVersion,
+            near: state.travel ? { lat: state.travel.lat, lon: state.travel.lon } : null,
           })
         : null,
     async shareBrief() {

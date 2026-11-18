@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFeature, usePatient, usePreferences, type SharedBrief } from '../../application';
 import { Alert, Button, EmptyState, Icon } from '../components';
-import { BriefDocument } from '../components/patient/BriefDocument';
+import { BriefDocument, questionNote } from '../components/patient/BriefDocument';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { TurnedOff } from '../components/TurnedOff';
@@ -135,9 +135,7 @@ export function BriefPage() {
                 <li key={q.fact}>
                   {t('brief.question', { fact: factLabel(t, q.fact) })}{' '}
                   <span className="muted">
-                    {q.settles > 0
-                      ? t('brief.questionSettles', { count: formatNumber(language, q.settles) })
-                      : t('brief.questionOpenIn', { count: formatNumber(language, q.openIn ?? 0) })}
+                    {questionNote(t, (x) => formatNumber(language, x), q)}
                   </span>
                 </li>
               ))}

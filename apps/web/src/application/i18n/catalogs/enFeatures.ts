@@ -150,4 +150,13 @@ export const enFeatures = {
     lockedBody: 'Use your fingerprint, face or device PIN to open your workspace.',
     unlock: 'Unlock',
   },
+  briefPlus: {
+    suggested: 'Most recent: suggested',
+    useSuggested: 'Use the most recent',
+    questionDisputed: '(your records disagree: which is right now?)',
+    disputesTitle: 'Records that disagree',
+    disputeCurrent: 'in use now: {value}',
+    criteria: '{met} of {total} rules met, {open} still open',
+    nearby: 'Recruiting sites nearby:',
+  },
 };

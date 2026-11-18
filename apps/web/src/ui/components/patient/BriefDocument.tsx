@@ -1,9 +1,22 @@
 // The Oncologist Brief (CARE-01) as a printable page. Used on the patient's Brief screen and, after
 // decryption, in the clinician's viewer.
-import { usePreferences, type Brief } from '../../../application';
+import {
+  usePreferences,
+  type Brief,
+  type BriefQuestion,
+  type Translate,
+} from '../../../application';
 import { factLabel, formatFactValue, tDynamic } from '../../lib/facts';
 import { formatDate, formatNumber } from '../../lib/format';
 import { enumLabel } from '../../lib/facts';
+
+/** Why a question is on the list: the trials it would settle, or that the records disagree. */
+export function questionNote(t: Translate, n: (x: number) => string, q: BriefQuestion): string {
+  if (q.disputed) return t('briefPlus.questionDisputed');
+  return q.settles > 0
+    ? t('brief.questionSettles', { count: n(q.settles) })
+    : t('brief.questionOpenIn', { count: n(q.openIn ?? 0) });
+}
 
 export function BriefDocument({ brief }: { brief: Brief }) {
   const { t, language } = usePreferences();
@@ -47,14 +60,40 @@ export function BriefDocument({ brief }: { brief: Brief }) {
             {brief.questions.map((q) => (
               <li key={q.fact}>
                 {t('brief.question', { fact: factLabel(t, q.fact) })}{' '}
-                <span className="muted">
-                  {q.settles > 0
-                    ? t('brief.questionSettles', { count: n(q.settles) })
-                    : t('brief.questionOpenIn', { count: n(q.openIn ?? 0) })}
-                </span>
+                <span className="muted">{questionNote(t, n, q)}</span>
               </li>
             ))}
           </ol>
+        </section>
+      )}
+      {(brief.disputes?.length ?? 0) > 0 && (
+        <section className="stack stack--sm">
+          <h3 className="title-md">{t('briefPlus.disputesTitle')}</h3>
+          <ul className="stack stack--sm">
+            {brief.disputes?.map((d) => (
+              <li key={d.fact} className="brief-trial">
+                <p>
+                  <strong>{factLabel(t, d.fact)}</strong>
+                  {d.current !== undefined &&
+                    ` · ${t('briefPlus.disputeCurrent', {
+                      value: formatFactValue(t, language, d.fact, { value: d.current }),
+                    })}`}
+                </p>
+                <ul className="fine-print bullets">
+                  {d.values.map((v, i) => (
+                    <li key={i}>
+                      {formatFactValue(t, language, d.fact, { value: v.value })} (
+                      {tDynamic(t, `documents.${v.source}`, v.source)}
+                      {v.date
+                        ? `, ${formatDate(language, v.date, { day: 'numeric', month: 'short', year: 'numeric' })}`
+                        : ''}
+                      )
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {brief.trials.length > 0 && (
@@ -70,12 +109,36 @@ export function BriefDocument({ brief }: { brief: Brief }) {
                     ` · ${t('common.km', { km: n(Math.round(tr.distanceKm)) })}`}
                 </p>
                 <p>{tr.title}</p>
-                {tr.site && (
+                {tr.criteria && (
+                  <p className="fine-print">
+                    {t('briefPlus.criteria', {
+                      met: n(tr.criteria.met),
+                      total: n(tr.criteria.total),
+                      open: n(tr.criteria.open),
+                    })}
+                  </p>
+                )}
+                {tr.site && !tr.nearby && (
                   <p className="fine-print muted">
                     {tr.site.facility}, {tr.site.city}
                     {tr.site.state ? `, ${tr.site.state}` : ''}
                     {tr.site.phone ? ` · ${tr.site.phone}` : ''}
                   </p>
+                )}
+                {tr.nearby && tr.nearby.length > 0 && (
+                  <>
+                    <p className="fine-print">{t('briefPlus.nearby')}</p>
+                    <ul className="fine-print bullets">
+                      {tr.nearby.map((s, i) => (
+                        <li key={i}>
+                          {s.facility}, {s.city}
+                          {s.state ? `, ${s.state}` : ''}
+                          {s.km !== null ? ` · ${t('common.km', { km: n(s.km) })}` : ''}
+                          {s.phone ? ` · ${s.phone}` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
                 )}
                 {tr.open.length > 0 && (
                   <>
