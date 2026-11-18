@@ -1,7 +1,7 @@
 // The trial bundle manager (mirror apps/web/src/infra/bundle): fetch the public manifest, download
-// a newer bundle, verify its length and SHA-256, load it into Firestore's local cache, and read the
-// programs back offline. Patients never query Firestore for trials (ADR-03). Every download goes
-// through the egress module.
+// a newer bundle, verify the manifest's signature (TRI-11) and the bundle's length and SHA-256, load
+// it into Firestore's local cache, and read the programs back offline. Patients never query
+// Firestore for trials (ADR-03). Every download goes through the egress module.
 package app.inclusion.infra
 
 import android.content.Context
@@ -52,6 +52,7 @@ class BundleTrials(
     context: Context,
     private val http: PublicHttp,
     private val cache: BundleCache,
+    private val verifier: ManifestVerifier,
 ) : TrialsPort {
     // The installed bundle's version and hash are public (identical for everyone in scope).
     private val prefs = context.getSharedPreferences("inclusion_trials", Context.MODE_PRIVATE)
@@ -68,7 +69,10 @@ class BundleTrials(
             val res = http.get(PublicPath.of(MANIFEST_PATH), LedgerPurpose.TRIAL_LIST_CHECK)
             if (res.status == 404) return fallback(TrialsUnavailable.NOT_PUBLISHED)
             if (res.status !in 200..299) return fallback(TrialsUnavailable.OFFLINE)
-            parseManifest(Json.parseToJsonElement(String(res.body))) ?: return fallback(TrialsUnavailable.INVALID)
+            val json = Json.parseToJsonElement(String(res.body)) as? JsonObject ?: return fallback(TrialsUnavailable.INVALID)
+            // Authenticate the manifest before trusting anything in it (its hash included).
+            if (verifier.check(json) is ManifestCheck.Invalid) return fallback(TrialsUnavailable.INVALID)
+            parseManifest(json) ?: return fallback(TrialsUnavailable.INVALID)
         } catch (_: IOException) {
             return fallback(TrialsUnavailable.OFFLINE)
         } catch (_: Exception) {

@@ -46,6 +46,15 @@ class Infra(
 }
 
 /**
+ * The trusted manifest keys, copied from packages/conformance/signing/keys.json at build time. Only
+ * debug builds may run without one (release builds don't build without a key).
+ */
+private fun manifestVerifier(context: Context) = ManifestVerifier(
+    keys = runCatching { parseTrustedKeys(context.assets.open("signing/keys.json").use { String(it.readBytes()) }) },
+    allowUnsigned = BuildConfig.ALLOW_UNSIGNED_BUNDLE,
+)
+
+/**
  * [installAppCheck] runs right after Firebase starts and before any Firestore or AI Logic call
  * (debug provider in debug builds, Play Integrity in release).
  */
@@ -67,7 +76,7 @@ fun createInfra(
         auth = FirebaseAuthAdapter(context, webClientId),
         ledger = ledger,
         openVault = { owner -> KeystoreVault(context, owner) },
-        trials = BundleTrials(context, egress.http, egress.bundles),
+        trials = BundleTrials(context, egress.http, egress.bundles, manifestVerifier(context)),
         judge = models.judge,
         device = models.device,
         relay = FirestoreRelay(egress.store),
