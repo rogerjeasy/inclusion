@@ -176,6 +176,7 @@ export function CompilerPage({ deps }: { deps: CompilerPageDeps }) {
               settings.version,
               settings.rpm,
               settings.concurrency,
+              settings.doubleCompile,
             )}
           </p>
         )}
@@ -204,7 +205,7 @@ export function CompilerPage({ deps }: { deps: CompilerPageDeps }) {
                 <li key={`${o.nctId}-${i}`} data-kind={o.kind}>
                   <span className="mono">{o.nctId}</span>{' '}
                   {o.kind === 'COMPILED'
-                    ? copy.compiler.outcome.COMPILED(o.hard, o.soft, o.issues)
+                    ? copy.compiler.outcome.COMPILED(o.hard, o.soft, o.issues, o.agreement)
                     : o.kind === 'FAILED'
                       ? copy.compiler.outcome.FAILED(o.code)
                       : copy.compiler.outcome.SKIPPED}

@@ -108,6 +108,7 @@ export const SAMPLE_SETTINGS: CompilerSettings = {
   version: '2026.11.1',
   rpm: 10,
   concurrency: 5,
+  doubleCompile: true,
 };
 
 export function sampleCompiler(over: Partial<CompilerPageDeps> = {}): CompilerPageDeps {
@@ -124,7 +125,14 @@ export function sampleCompiler(over: Partial<CompilerPageDeps> = {}): CompilerPa
     revalidate: async () => ({ PUBLISH: 7, REVIEW: 2, STALE: 1 }),
     buildBundle: async () => ({ version: 3, trials: 7, gzipBytes: 204_800 }),
     compile: async (_s, _signal, onOutcome: (o: Outcome) => void) => {
-      onOutcome({ kind: 'COMPILED', nctId: 'NCT99100001', hard: 5, soft: 2, issues: 1 });
+      onOutcome({
+        kind: 'COMPILED',
+        nctId: 'NCT99100001',
+        hard: 5,
+        soft: 2,
+        issues: 1,
+        agreement: 0.8,
+      });
       onOutcome({ kind: 'FAILED', nctId: 'NCT99100002', code: 'TIMEOUT' });
       onOutcome({ kind: 'SKIPPED', nctId: 'NCT99100003' });
     },

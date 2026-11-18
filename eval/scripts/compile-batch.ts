@@ -1,11 +1,13 @@
 // Headless operator run of the console's compile loop (architecture §7.1, ADR-01). It reuses the
-// console worker unchanged (`compileOne`): one ONLY_IN_CLOUD pass per trial through Firebase AI
-// Logic, deterministic assembly, then a write to `candidates/{nctId}`. The `validateCompiled`
-// trigger runs the gates and publishes or queues for review, exactly as for a console run.
-// The model only ever sees public registry text.
+// console worker unchanged (`compileOne`): two ONLY_IN_CLOUD passes per trial through Firebase AI
+// Logic (prompt A, then the reworded prompt B for gate G4), deterministic assembly, then a write to
+// `candidates/{nctId}`. The `validateCompiled` trigger runs the gates and publishes or queues for
+// review, exactly as for a console run. The model only ever sees public registry text.
 //
-//   GOOGLE_APPLICATION_CREDENTIALS=<key.json> [MAX_TOKENS=2000000] pnpm --filter @inclusion/eval exec tsx \
-//     scripts/compile-batch.ts [maxTrials] [concurrency]
+//   GOOGLE_APPLICATION_CREDENTIALS=<key.json> [MAX_TOKENS=2000000] [DOUBLE_COMPILE=false] \
+//     pnpm --filter @inclusion/eval exec tsx scripts/compile-batch.ts [maxTrials] [concurrency]
+// DOUBLE_COMPILE=false compiles once per trial (half the calls): G4 is skipped and those trials
+// keep the 25% human audit sample.
 // Every call's token usage is metered; the run stops at MAX_TOKENS (cost cap) and prints the
 // totals, including the share of input served from Gemini's prompt cache and thinking tokens.
 //
@@ -29,6 +31,8 @@ const MODEL = process.env.MODEL ?? 'gemini-4-argon';
 const RPM = Number(process.env.RPM ?? 10);
 /** Cost cap: the run stops once this many tokens (input + output + thinking) were used. */
 const MAX_TOKENS = Number(process.env.MAX_TOKENS ?? 2_000_000);
+/** Gate G4: compile every trial twice (prompt A and prompt B). Doubles the calls. */
+const DOUBLE_COMPILE = process.env.DOUBLE_COMPILE !== 'false';
 const OPERATOR = 'operator-script';
 const usage = new Usage();
 
@@ -124,6 +128,7 @@ const settings = {
   version: DEFAULT_COMPILER_VERSION,
   rpm: RPM,
   concurrency: CONCURRENCY,
+  doubleCompile: DOUBLE_COMPILE,
 };
 const counts = { COMPILED: 0, SKIPPED: 0, FAILED: 0 };
 let quotaStreak = 0;
@@ -149,7 +154,7 @@ const worker = async () => {
       o.kind === 'FAILED'
         ? o.code
         : o.kind === 'COMPILED'
-          ? `hard=${o.hard} soft=${o.soft} issues=${o.issues}`
+          ? `hard=${o.hard} soft=${o.soft} issues=${o.issues}${o.agreement === undefined ? '' : ` agreement=${o.agreement}`}`
           : '',
     );
   }

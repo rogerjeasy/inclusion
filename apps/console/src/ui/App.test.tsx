@@ -40,6 +40,7 @@ function compilerDeps(over: Partial<CompilerPageDeps> = {}): CompilerPageDeps {
       version: '2026.11.1',
       rpm: 10,
       concurrency: 5,
+      doubleCompile: true,
     }),
     runIngest: async () => ({ enqueued: 4 }),
     revalidate: async () => ({ PUBLISH: 7, REVIEW: 2, STALE: 1 }),

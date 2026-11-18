@@ -81,8 +81,10 @@ export const copy = {
   },
   compiler: {
     heading: 'Compiler',
-    settings: (model: string, version: string, rpm: number, concurrency: number) =>
-      `Model ${model} · prompt ${version} · ${rpm} requests per minute · ${concurrency} at a time`,
+    settings: (model: string, version: string, rpm: number, concurrency: number, double: boolean) =>
+      `Model ${model} · prompt ${version} · ${rpm} requests per minute · ${concurrency} at a time · ${
+        double ? 'each trial compiled twice (gate G4)' : 'one pass per trial (G4 off, 25% audit)'
+      }`,
     start: 'Start compiling',
     stop: 'Stop',
     stopping: 'Stopping after the current trials…',
@@ -94,8 +96,12 @@ export const copy = {
       `${compiled} compiled · ${skipped} skipped · ${failed} failed`,
     logHeading: 'Recent trials',
     outcome: {
-      COMPILED: (hard: number, soft: number, issues: number) =>
-        `${hard} rules, ${soft} questions${issues > 0 ? `, ${issues} dropped (goes to review)` : ''}`,
+      COMPILED: (hard: number, soft: number, issues: number, agreement?: number) =>
+        `${hard} rules, ${soft} questions${issues > 0 ? `, ${issues} dropped (goes to review)` : ''}${
+          agreement === undefined
+            ? ''
+            : ` · passes agree on ${Math.round(agreement * 100)}% of rules`
+        }`,
       SKIPPED: 'Skipped: no longer in scope',
       FAILED: (code: string) => `Failed (${code}); it will be retried later`,
     },
