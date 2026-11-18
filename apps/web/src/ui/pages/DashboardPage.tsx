@@ -9,6 +9,7 @@ import {
   type SampleId,
 } from '../../application';
 import { Alert, Button, EmptyState, Icon, TrialListStatus } from '../components';
+import { ChangeSummary } from '../components/patient/Amendment';
 import { CalendarList, ImpactList } from '../components/patient/insights';
 import { PatientShell } from '../components/patient/PatientShell';
 import { groupCounts, journeySteps } from '../lib/dashboard';
@@ -112,17 +113,18 @@ export function DashboardPage() {
         <section className="card card--accent stack stack--sm" aria-labelledby="changes-title">
           <h2 id="changes-title" className="title-lg cluster cluster--sm">
             <Icon name="door" />
-            {t('home.changesTitle')}
+            {state.changes.some((c) => (c.direction ?? 'OPENED') === 'OPENED')
+              ? t('home.changesTitle')
+              : t('amend.updatesTitle')}
           </h2>
-          <p>{t('home.changesBody')}</p>
+          <p>{t('amend.updatesBody')}</p>
           <ul className="stack stack--sm">
             {state.changes.slice(0, 5).map((c) => (
-              <li key={`${c.nctId}-${c.bundleVersion}`}>
-                <Link to={trialPath(c.nctId)}>{p.programsById.get(c.nctId)?.title ?? c.nctId}</Link>{' '}
-                <span className="muted">
-                  ({c.from === 'NEW' ? t('home.changeNew') : t(`groups.${c.from}`)} →{' '}
-                  {t(`groups.${c.to}`)})
-                </span>
+              <li key={`${c.nctId}-${c.bundleVersion}`} className="stack stack--sm">
+                <Link to={`${trialPath(c.nctId)}${c.amended ? '#amendment' : ''}`}>
+                  {p.programsById.get(c.nctId)?.title ?? c.nctId}
+                </Link>
+                <ChangeSummary change={c} />
               </li>
             ))}
           </ul>

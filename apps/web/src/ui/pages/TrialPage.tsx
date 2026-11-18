@@ -9,6 +9,7 @@ import {
   type ProblemReport,
 } from '../../application';
 import { Alert, Button, ButtonLink, Icon } from '../components';
+import { AmendmentSection } from '../components/patient/Amendment';
 import { GroupPill, PageHeader, PhaseText } from '../components/patient/bits';
 import { GlossaryText } from '../components/patient/GlossaryText';
 import { TrialQa } from '../components/patient/TrialQa';
@@ -365,6 +366,8 @@ export function TrialPage() {
           })}
         </Alert>
       )}
+
+      <AmendmentSection program={program} change={state.changes.find((c) => c.nctId === nctId)} />
 
       <section className="card stack stack--sm" aria-labelledby="phase-title">
         <h2 id="phase-title" className="title-lg">

@@ -25,4 +25,29 @@ export const enFeatures = {
     never:
       'Never sent: your facts, your questions, which trials you looked at, or the time of day. Each send is listed in the ledger below.',
   },
+  amend: {
+    title: 'What changed in this study',
+    updatesTitle: 'Updates to your trials',
+    updatesBody: 'After the latest trial list, these studies changed for you:',
+    changedOn: 'Changed its criteria on {date}.',
+    changed: 'Changed its criteria.',
+    sitesOne: '{count} study site changed.',
+    sitesOther: '{count} study sites changed.',
+    groupChanged: 'Your group: {from} → {to}.',
+    groupSame: 'Your group did not change.',
+    sectionChangedOn: 'This study changed its criteria on {date}.',
+    sectionChanged: 'This study changed its criteria in the latest trial list.',
+    kinds: {
+      ADDED: 'New rule',
+      REMOVED: 'Rule removed',
+      CHANGED: 'Rule changed',
+    },
+    before: 'Before',
+    after: 'Now',
+    noWording: 'The registry wording for this change is not available.',
+    source:
+      'From the public registry. Inclusion checked your facts again on this device; only the study team can confirm.',
+    chip: 'Changed {date}',
+    see: 'See what changed',
+  },
 };

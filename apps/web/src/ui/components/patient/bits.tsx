@@ -8,7 +8,7 @@ import {
   type Group,
   type TrialResult,
 } from '../../../application';
-import { formatNumber } from '../../lib/format';
+import { formatDate, formatNumber } from '../../lib/format';
 import { tDynamic } from '../../lib/facts';
 import { trialPath } from '../../routing/paths';
 import { Icon, type IconName } from '../Icon';
@@ -83,6 +83,17 @@ export function TrialRow({ result, program }: { result: TrialResult; program: Cr
             <span className="chip">
               <Icon name="check" />
               {t('results.saved')}
+            </span>
+          )}
+          {program.diff?.changedOn && (
+            <span className="chip">
+              <Icon name="door" />
+              {t('amend.chip', {
+                date: formatDate(language, program.diff.changedOn, {
+                  day: 'numeric',
+                  month: 'short',
+                }),
+              })}
             </span>
           )}
         </div>
