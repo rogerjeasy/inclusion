@@ -11,6 +11,7 @@ import { factHelp, factLabel } from '../../lib/facts';
 import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 import { trialPath } from '../../routing/paths';
 import { Icon } from '../Icon';
+import { ReminderToggle } from './Reminders';
 
 export function ImpactList({ impacts }: { impacts: readonly FactImpact[] }) {
   const { t, language } = usePreferences();
@@ -78,6 +79,9 @@ export function CalendarList({ entries }: { entries: readonly CalendarEntry[] })
                 .map((h) => h.span)
                 .join(' · ')}
             </p>
+            <div>
+              <ReminderToggle nctId={c.nctId} date={c.date} />
+            </div>
           </div>
         </li>
       ))}

@@ -93,4 +93,23 @@ export const enFeatures = {
       'rules-only': 'Rules only (no AI)',
     },
   },
+  reminder: {
+    remind: 'Remind me on this date',
+    on: 'Reminder on',
+    ics: 'Add my reminders to my calendar',
+    icsHint:
+      'The calendar file only says "{title}" on each date: no study name and no medical detail.',
+    notifyAsk: 'Also notify me in this browser',
+    notifyOn: 'Notifications are on in this browser. They only say "{title}".',
+    notifyDenied:
+      'This browser blocks notifications from Inclusion. Reminders still show here when you open the app.',
+    notifyUnsupported:
+      'This browser can’t show notifications. Reminders still show here when you open the app.',
+    inApp: 'On the web, reminders show when you open Inclusion.',
+    notifyTitle: 'Inclusion has an update',
+    notifyBody: 'Open Inclusion to see it.',
+    arrivedTitle: 'A study you’re interested in may be possible now',
+    arrivedBody: 'This is the earliest possible date, per your records. Only the study team can confirm.',
+    dismiss: 'Remove reminder',
+  },
 };

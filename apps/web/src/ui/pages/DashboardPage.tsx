@@ -10,6 +10,7 @@ import {
 } from '../../application';
 import { Alert, Button, EmptyState, Icon, TrialListStatus } from '../components';
 import { ChangeSummary } from '../components/patient/Amendment';
+import { ArrivedReminders } from '../components/patient/Reminders';
 import { CalendarList, ImpactList } from '../components/patient/insights';
 import { PatientShell } from '../components/patient/PatientShell';
 import { groupCounts, journeySteps } from '../lib/dashboard';
@@ -135,6 +136,8 @@ export function DashboardPage() {
           </div>
         </section>
       )}
+
+      <ArrivedReminders />
 
       {answers > 0 && (
         <Alert>

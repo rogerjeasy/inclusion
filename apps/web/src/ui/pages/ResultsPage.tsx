@@ -5,6 +5,7 @@ import { Alert, Button, ButtonLink, EmptyState, Icon } from '../components';
 import { CalendarList, ImpactList, NearMissList } from '../components/patient/insights';
 import { GroupPill, PageHeader, TrialRow } from '../components/patient/bits';
 import { FamilyRow } from '../components/patient/FamilyRow';
+import { ReminderOptions } from '../components/patient/Reminders';
 import { GlossaryText } from '../components/patient/GlossaryText';
 import { PatientShell } from '../components/patient/PatientShell';
 import { useScrollToHash } from '../hooks/useScrollToHash';
@@ -288,6 +289,7 @@ export function ResultsPage() {
               </h2>
               <p className="muted">{t('calendar.lede')}</p>
               <CalendarList entries={insights.calendar} />
+              <ReminderOptions />
             </section>
           )}
 

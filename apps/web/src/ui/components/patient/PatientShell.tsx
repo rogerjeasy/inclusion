@@ -4,6 +4,7 @@ import { PATHS } from '../../routing/paths';
 import { ButtonLink } from '../Button';
 import { DemoButton } from '../DemoButton';
 import { Icon } from '../Icon';
+import { ReminderWatcher } from './Reminders';
 
 /**
  * The top of every signed-in screen, inside the workspace frame (WorkspaceLayout): whose
@@ -39,6 +40,7 @@ export function PatientShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
+      <ReminderWatcher />
       {patient.ready ? (
         children
       ) : (
