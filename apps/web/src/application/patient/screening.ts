@@ -59,6 +59,8 @@ export interface ScreeningInput {
   /** Shortlist rounds (a newly settled trial can move another one into the shortlist). */
   readonly rounds?: number;
   readonly batchSize?: number;
+  /** Remote Config `shortlist_size`. */
+  readonly shortlistSize?: number;
 }
 
 export interface ScreeningOutput {
@@ -73,6 +75,7 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     trials: input.programs,
     profile: input.profile,
     now: input.now,
+    ...(input.shortlistSize !== undefined && { config: { shortlistSize: input.shortlistSize } }),
   };
   let verdicts = input.verdicts;
   let results = screen({ ...base, verdicts });

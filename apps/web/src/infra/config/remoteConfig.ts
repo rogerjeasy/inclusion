@@ -1,60 +1,64 @@
-// Remote Config controls (OPS-05, architecture §15): kill switches and model settings, with
-// bundled defaults so the app works offline and before the first fetch. The fetch is public (the
-// same template for everyone) and recorded in the privacy ledger.
+// Remote Config controls (OPS-05, architecture §15): every key of the template, with bundled
+// defaults so the app works offline and before the first fetch. The fetch is public (the same
+// template for everyone) and recorded in the privacy ledger.
 import type { FirebaseApp } from 'firebase/app';
 import {
   fetchAndActivate,
-  getBoolean,
-  getNumber,
   getRemoteConfig,
-  getString,
+  getValue,
   type RemoteConfig,
 } from 'firebase/remote-config';
-import type { LedgerPort } from '../../application';
+import {
+  configDefaults,
+  DEFAULT_SETTINGS,
+  readSettings,
+  type ConfigPort,
+  type LedgerPort,
+  type RemoteSettings,
+} from '../../application';
 
-export const CONFIG_DEFAULTS = {
-  cloud_backup_enabled: true,
-  judge_cloud_model: 'gemini-3.5-flash-lite',
-  judge_timeout_ms: 8000,
-  judge_batch_size: 5,
-  shortlist_size: 30,
-} as const;
+/** At most one template fetch an hour per browser (the SDK enforces it too). */
+const FETCH_INTERVAL_MS = 3_600_000;
 
-export interface AppConfig {
-  cloudBackupEnabled(): boolean;
-  judgeCloudModel(): string;
-  judgeTimeoutMs(): number;
-  /** Fetches the latest template at most once an hour; never throws. */
-  refresh(): Promise<void>;
-}
-
-export function createRemoteConfig(app: FirebaseApp, ledger: LedgerPort): AppConfig {
-  let rc: RemoteConfig | null = null;
+export function createRemoteConfig(
+  app: FirebaseApp,
+  ledger: LedgerPort,
+  appVersion: string,
+): ConfigPort {
+  let rc: RemoteConfig | null | undefined;
+  let current: RemoteSettings = DEFAULT_SETTINGS;
+  const listeners = new Set<() => void>();
   const get = (): RemoteConfig | null => {
-    if (rc) return rc;
+    if (rc !== undefined) return rc;
     try {
       rc = getRemoteConfig(app);
-      rc.settings.minimumFetchIntervalMillis = 3_600_000;
-      rc.defaultConfig = { ...CONFIG_DEFAULTS };
+      rc.settings.minimumFetchIntervalMillis = FETCH_INTERVAL_MS;
+      rc.defaultConfig = configDefaults();
     } catch {
       rc = null; // unsupported environment (no IndexedDB): defaults apply
     }
     return rc;
   };
+  const read = (): RemoteSettings => {
+    const r = get();
+    if (!r) return DEFAULT_SETTINGS;
+    return readSettings((key) => {
+      try {
+        const v = getValue(r, key);
+        return v.getSource() === 'static' ? undefined : v.asString();
+      } catch {
+        return undefined;
+      }
+    });
+  };
+  current = read();
+
   return {
-    cloudBackupEnabled: () => {
-      const r = get();
-      return r ? getBoolean(r, 'cloud_backup_enabled') : CONFIG_DEFAULTS.cloud_backup_enabled;
-    },
-    judgeCloudModel: () => {
-      const r = get();
-      const v = r ? getString(r, 'judge_cloud_model') : '';
-      return /^[a-z0-9.-]{3,64}$/.test(v) ? v : CONFIG_DEFAULTS.judge_cloud_model;
-    },
-    judgeTimeoutMs: () => {
-      const r = get();
-      const v = r ? getNumber(r, 'judge_timeout_ms') : 0;
-      return v >= 1000 && v <= 60_000 ? v : CONFIG_DEFAULTS.judge_timeout_ms;
+    appVersion,
+    settings: () => current,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
     async refresh() {
       const r = get();
@@ -72,6 +76,9 @@ export function createRemoteConfig(app: FirebaseApp, ledger: LedgerPort): AppCon
       } catch {
         // Offline or blocked: the last activated values (or the defaults) stay in force.
       }
+      // Values activated by an earlier session's fetch count too, so always re-read.
+      current = read();
+      listeners.forEach((l) => l());
     },
   };
 }

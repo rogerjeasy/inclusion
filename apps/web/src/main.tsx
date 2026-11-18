@@ -21,15 +21,16 @@ import { App } from './ui/App';
 const { app } = initFirebase();
 // The privacy ledger is created first, so every adapter below records its requests in it.
 const ledger = createLedger();
-const config = createRemoteConfig(app, ledger);
+const config = createRemoteConfig(app, ledger, __APP_VERSION__);
 void config.refresh();
 // Cost control: development and test builds never reach the paid cloud model unless explicitly
 // asked to (VITE_AI_LIVE=true); the on-device model and the demo pack cost nothing.
 const cloudModelAllowed = import.meta.env.PROD || import.meta.env.VITE_AI_LIVE === 'true';
 const models = createAiLogicModels(app, ledger, {
-  judgeCloudModel: config.judgeCloudModel,
-  judgeTimeoutMs: config.judgeTimeoutMs,
-  cloudBackupEnabled: () => cloudModelAllowed && config.cloudBackupEnabled(),
+  judgeCloudModel: () => config.settings().judgeCloudModel,
+  judgeTimeoutMs: () => config.settings().judgeTimeoutMs,
+  judgePromptVersion: () => config.settings().judgePromptVersion,
+  cloudBackupEnabled: () => cloudModelAllowed && config.settings().cloudBackupEnabled,
 });
 
 createRoot(document.getElementById('root')!).render(
@@ -38,9 +39,10 @@ createRoot(document.getElementById('root')!).render(
       services={{
         auth: createFirebaseAuth(app),
         updates: createPwaUpdates(),
+        config,
         preferences: createBrowserPreferences(),
         showcase: createHostedShowcase(ledger),
-        trials: createFirestoreTrials(app, ledger),
+        trials: createFirestoreTrials(app, ledger, () => config.settings().bundleMaxAgeDays),
         patient: {
           openVault: createIndexedDbVault,
           demoPack: createDemoPackFetcher(ledger),

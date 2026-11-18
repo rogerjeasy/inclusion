@@ -1,1 +1,1 @@
-export { createRemoteConfig, CONFIG_DEFAULTS, type AppConfig } from './remoteConfig';
+export { createRemoteConfig } from './remoteConfig';

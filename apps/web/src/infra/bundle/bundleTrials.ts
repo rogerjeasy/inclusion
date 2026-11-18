@@ -32,6 +32,8 @@ export interface BundleIO {
   getInstalled(): string | null;
   setInstalled(value: string): void;
   now(): Date;
+  /** Remote Config `bundle_max_age_days`; the built-in default when absent. */
+  maxAgeDays?(): number;
 }
 
 export const INSTALLED_KEY = 'inclusion.trialBundle';
@@ -61,7 +63,7 @@ export function createBundleTrials(io: BundleIO): TrialsPort {
     status: 'ready',
     bundle,
     updated,
-    stale: isStale(bundle.builtAt, io.now()),
+    stale: isStale(bundle.builtAt, io.now(), io.maxAgeDays?.()),
   });
 
   return {

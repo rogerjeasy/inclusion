@@ -30,7 +30,11 @@ async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export function createFirestoreTrials(app: FirebaseApp, ledger?: LedgerPort): TrialsPort {
+export function createFirestoreTrials(
+  app: FirebaseApp,
+  ledger?: LedgerPort,
+  maxAgeDays?: () => number,
+): TrialsPort {
   const store = firestore(app);
   return createBundleTrials({
     // Egress call site (architecture §6.3): both downloads are Public and identical for everyone.
@@ -77,6 +81,7 @@ export function createFirestoreTrials(app: FirebaseApp, ledger?: LedgerPort): Tr
       }
     },
     now: () => new Date(),
+    ...(maxAgeDays && { maxAgeDays }),
   });
 }
 

@@ -17,6 +17,7 @@ import {
 import type { FirebaseApp } from 'firebase/app';
 import type {
   DeviceModelPort,
+  JudgePromptVersion,
   InferenceSource,
   JudgePort,
   JudgeResult,
@@ -41,6 +42,14 @@ const CLOUD_HOST = 'firebasevertexai.googleapis.com';
 
 /** The judge's structured output (defined with the prompt in the domain). */
 export { JUDGE_RESPONSE_SCHEMA };
+
+/**
+ * Judge prompt variants (Remote Config `judge_prompt_version`, staged by a percent condition).
+ * Every variant is built only from the de-identified summary and public questions.
+ */
+export const JUDGE_PROMPTS: Readonly<Record<JudgePromptVersion, typeof buildJudgePrompt>> = {
+  'judge-1': buildJudgePrompt,
+};
 
 // ---------- Chrome's on-device model (PLT-03) ----------
 
@@ -127,6 +136,7 @@ export function createAiLogicModels(
   options: {
     judgeCloudModel?: () => string;
     judgeTimeoutMs?: () => number;
+    judgePromptVersion?: () => JudgePromptVersion;
     cloudBackupEnabled?: () => boolean;
   } = {},
 ): AiLogicModels {
@@ -201,7 +211,8 @@ export function createAiLogicModels(
       if (mode === 'DEVICE_ONLY' && device !== 'available') {
         return { reply: { kind: 'ERROR', error: 'SDK' }, source: null };
       }
-      const prompt = buildJudgePrompt(summary, batch);
+      const variant = options.judgePromptVersion?.() ?? 'judge-1';
+      const prompt = (JUDGE_PROMPTS[variant] ?? buildJudgePrompt)(summary, batch);
       const expectCloud = device !== 'available';
       try {
         const res = await withTimeout(

@@ -62,6 +62,7 @@ import {
 } from '../../records/interview';
 import { samplePatient, type SampleId } from '../../records/samples';
 import { normalizeZip } from '../../records/geo';
+import { useSettings } from '../config';
 import { isActive, useSession } from '../session';
 import { useTrialPrograms, useTrials } from '../trials';
 import {
@@ -258,6 +259,10 @@ export function PatientProvider({
 }) {
   const session = useSession();
   const trials = useTrials();
+  // Remote Config (OPS-05): sizes and kill switches, re-read on every render.
+  const settings = useSettings();
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const owner = isActive(session) ? session.uid : null;
   const isDemo = session.status === 'demo';
 
@@ -402,9 +407,17 @@ export function PatientProvider({
         : null,
     [state.travel],
   );
+  const shortlistSize = settings.shortlistSize;
   const screenInput: ScreenInput = useMemo(
-    () => ({ facts, trials: programs, profile, verdicts: state.verdicts, now: today }),
-    [facts, programs, profile, state.verdicts, today],
+    () => ({
+      facts,
+      trials: programs,
+      profile,
+      verdicts: state.verdicts,
+      now: today,
+      config: { shortlistSize },
+    }),
+    [facts, programs, profile, state.verdicts, today, shortlistSize],
   );
   const insights: PatientInsights | null = useMemo(() => {
     if (programs.length === 0 || Object.keys(facts).length === 0) return null;
@@ -466,6 +479,8 @@ export function PatientProvider({
         ref?: string;
       }[],
     ): Promise<Candidate[]> => {
+      // Kill switch: the rules' findings stand without the model step (REC-07).
+      if (!settingsRef.current.features.lens_model) return [];
       if ((await services.device.availability()) !== 'available') return [];
       const out: Candidate[] = [];
       for (const n of notes.slice(0, 12)) {
@@ -684,6 +699,8 @@ export function PatientProvider({
           profile,
           verdicts,
           now: today,
+          shortlistSize: settingsRef.current.shortlistSize,
+          batchSize: settingsRef.current.judgeBatchSize,
           mode: isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy,
           judge: {
             // The dial is re-read on every call, so switching it off stops the cloud at once.
@@ -714,7 +731,10 @@ export function PatientProvider({
         setScreening({ running: false, event: { phase: 'DONE', stats }, stats });
         // Criteria Pressure Map: one randomized category, only with opt-in, never from a demo.
         const s = stateRef.current;
-        if (pressureDue(s.pressureOptIn === true, s.pressureSentAt, isDemo, services.now())) {
+        if (
+          settingsRef.current.features.pressure_map &&
+          pressureDue(s.pressureOptIn === true, s.pressureSentAt, isDemo, services.now())
+        ) {
           const report = pressureReport(
             screen({ ...screenInput, verdicts: out.verdicts }),
             services.random,
@@ -776,6 +796,7 @@ export function PatientProvider({
           })
         : null,
     async shareBrief() {
+      if (!settingsRef.current.features.share_link) throw new Error('turned-off');
       const brief = actions.buildBrief();
       if (!brief) throw new Error('no-brief');
       const still = current();
@@ -853,6 +874,8 @@ export function PatientProvider({
     async readInterviewAnswer(id, raw) {
       const text = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_ANSWER_CHARS);
       if (text.length === 0) return 'NOT_FOUND';
+      // Kill switch: the structured form still works without the model (REC-12).
+      if (!settingsRef.current.features.interview_model) return 'UNAVAILABLE';
       if ((await services.device.availability()) !== 'available') return 'UNAVAILABLE';
       try {
         // Device-only port: the person's own words never reach the cloud.
@@ -868,6 +891,7 @@ export function PatientProvider({
       const program = programsById.get(nctId);
       const question = cleanQuestion(raw);
       if (!program || !question) return 'EMPTY';
+      if (!settingsRef.current.features.trial_qa) return 'UNAVAILABLE';
       if ((await services.device.availability()) !== 'available') return 'UNAVAILABLE';
       const sources = qaSources(program);
       try {
