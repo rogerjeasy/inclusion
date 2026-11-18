@@ -90,6 +90,7 @@ import {
 } from './profiles';
 import { cleanQuestion, qaPrompt, qaSchema, qaSources, validateQa, type QaResult } from './trialQa';
 import { dueReminders, markNotified, toggleReminder as toggleInList } from './reminders';
+import { airplaneProof, type AirplaneOutcome } from './airplane';
 import {
   batchImpact,
   batchRouting,
@@ -276,6 +277,14 @@ export interface PatientActions {
   toggleReminder(nctId: string, date: string): void;
   /** Removes a reminder (after its day, or when no longer wanted). */
   dismissReminder(nctId: string): void;
+  /**
+   * Airplane Challenge (PRV-04): checks that the device is really offline, runs the screening,
+   * and returns what the ledger recorded meanwhile.
+   */
+  airplaneChallenge(): Promise<AirplaneOutcome>;
+  /** Whether the browser says it is online, and a subscription to changes. */
+  online(): boolean;
+  onConnectivityChange(listener: () => void): () => void;
   /** Asks the browser for notifications (after a tap). */
   requestNotifications(): Promise<NotificationState>;
   /**
@@ -1088,6 +1097,20 @@ export function PatientProvider({
       if (!on) impactBuf.current = [];
       update((s) => ({ ...s, impactOptIn: on }));
     },
+    async airplaneChallenge() {
+      // Offline means both: the browser says so, or a content-free probe gets no answer.
+      const c = services.connectivity;
+      if (c.online() && (await c.probe())) return { kind: 'ONLINE' };
+      if (programs.length === 0) return { kind: 'NO_TRIALS' };
+      if (Object.keys(facts).length === 0) return { kind: 'NO_FACTS' };
+      const before = await services.ledger.list();
+      await actions.runScreening();
+      const after = await services.ledger.list();
+      update((s) => ({ ...s, airplaneOffered: true }));
+      return { kind: 'DONE', proof: airplaneProof(before, after, programs.length) };
+    },
+    online: () => services.connectivity.online(),
+    onConnectivityChange: (listener) => services.connectivity.subscribe(listener),
     toggleReminder: (nctId, date) =>
       update((s) => ({ ...s, reminders: toggleInList(s.reminders ?? [], nctId, date, nowIso()) })),
     dismissReminder: (nctId) =>

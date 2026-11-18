@@ -10,6 +10,7 @@ export * from './screening';
 export * from './demoPack';
 export * from './telemetry';
 export * from './reminders';
+export * from './airplane';
 export {
   PatientProvider,
   usePatient,
