@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import type { ConsoleAuth, StaffSession } from '../infra/auth';
 import { App } from '../ui/App';
 import '../ui/styles.css';
-import { sampleCompiler, sampleReview } from './samples';
+import { sampleCompiler, sampleExtras, sampleReview } from './samples';
 
 const as = new URLSearchParams(location.search).get('as') === 'reviewer' ? 'reviewer' : 'admin';
 const session: StaffSession = {
@@ -32,6 +32,8 @@ const root = document.getElementById('root');
 if (root === null) throw new Error('missing #root');
 createRoot(root).render(
   <StrictMode>
-    <App deps={{ auth, compiler: () => sampleCompiler(), review: () => review }} />
+    <App
+      deps={{ auth, compiler: () => sampleCompiler(), review: () => review, ...sampleExtras() }}
+    />
   </StrictMode>,
 );

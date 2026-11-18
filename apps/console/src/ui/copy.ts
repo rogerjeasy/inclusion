@@ -8,13 +8,17 @@ export const copy = {
   noAccess: (email: string | null) =>
     `${email ?? 'This account'} has no staff access. An admin can grant it with: node functions/scripts/staff.mjs grant admin ${email ?? '<email>'}`,
   signInFailed: 'Sign-in did not finish. Try again.',
-  tabs: { compiler: 'Compiler', review: 'Review' },
+  tabs: { compiler: 'Compiler', review: 'Review', drift: 'Drift', usage: 'Usage' },
   review: {
     heading: 'Review queue',
     empty: 'Nothing is waiting for review.',
     failed: 'Could not load the review queue. Refresh to try again.',
     refresh: 'Refresh',
-    reason: { GATES: 'Failed a gate', AUDIT_SAMPLE: 'Random audit (already published)' },
+    reason: {
+      GATES: 'Failed a gate',
+      AUDIT_SAMPLE: 'Random audit (already published)',
+      PROBLEM_REPORT: 'Reported from the apps (already published)',
+    },
     open: 'Review',
     back: 'Back to the queue',
     gone: 'This trial is no longer waiting for review.',
@@ -56,6 +60,109 @@ export const copy = {
     error: 'The decision did not go through. Check your connection and try again.',
     warnings: 'Warnings',
     problems: 'Problems',
+  },
+  reports: {
+    heading: 'Reports from the apps',
+    help: 'Someone flagged a wrong rule or a stale site. Reports carry a trial ID, a category and an optional comment, never patient data.',
+    empty: 'No reports are waiting.',
+    failed: 'Could not load the reports. Refresh to try again.',
+    open: 'Open',
+    category: { RULE: 'A rule looks wrong', SITE: 'A site looks wrong', OTHER: 'Something else' },
+    inReview: 'trial in review',
+    inReviewHelp:
+      'This trial is in the review queue because of a report. Deciding on the trial there closes this report.',
+    filed: (ms: number) =>
+      ms > 0
+        ? `Filed ${new Date(ms).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}`
+        : 'Filing date unknown',
+    detailHeading: 'Problem report',
+    noComment: 'No comment.',
+    trialHeading: 'The trial as patients have it now',
+    notPublished: 'This trial is not in the current bundle, so there is nothing to review.',
+    gone: 'This report is no longer open.',
+    review: 'Review this trial',
+    resolve: 'Mark resolved',
+    dismiss: 'Dismiss',
+    outcome: {
+      REVIEW:
+        'The trial is in the review queue now, and the apps show it as being checked. Decide on it in the queue above.',
+      RESOLVE: 'Marked resolved.',
+      DISMISS: 'Dismissed.',
+    },
+  },
+  usage: {
+    heading: 'Model routing (last 30 days)',
+    help: 'Content-free counts the apps send only when the person allows it: which route each AI call took, how long it took, and why it fell back. No prompts, facts or trial IDs.',
+    failed: 'Could not load the counts. Refresh to try again.',
+    empty: 'No routing counts yet.',
+    range: (first: string, last: string, events: number) =>
+      `${events.toLocaleString('en')} calls from ${first} to ${last}`,
+    columns: {
+      where: 'Platform · feature',
+      calls: 'Calls',
+      device: 'On device',
+      cloud: 'In cloud',
+      rules: 'Rules only',
+      fallbacks: 'Fallbacks',
+      latency: 'Latency < 250 ms · < 1 s · < 4 s · < 8 s · ≥ 8 s',
+    },
+    none: 'none',
+    availabilityHeading: 'On-device model availability',
+    availabilityColumns: {
+      platform: 'Platform',
+      available: 'Ready',
+      downloadable: 'Can download',
+      downloading: 'Downloading',
+      unavailable: 'Not supported',
+      unknown: 'Unknown',
+    },
+    impactHeading: 'Impact counters',
+    impactHelp:
+      'Opt-in counts, shown publicly. Demo sessions (synthetic patients) are counted apart and are not in the public totals.',
+    impactFailed: 'Could not load the impact counters.',
+    events: {
+      screening_run: 'Screenings run',
+      brief_shared: 'Briefs shared',
+      contact_tap: '"Contact this study" taps',
+    },
+    people: 'People',
+    demo: 'Demo sessions',
+    updatedOn: (day: string) => `Updated ${day}`,
+    dailyHeading: 'By day',
+    day: 'Day',
+    refresh: 'Refresh',
+  },
+  drift: {
+    heading: 'Compiler drift',
+    help: 'Each night a few published trials are compiled again with the same prompt and model, and the rules are compared with the published ones. A change on an unchanged registry record means the model behaves differently.',
+    off: 'The drift monitor is off (Remote Config drift_monitor_enabled). It spends AI calls, so it stays off until someone turns it on.',
+    on: 'The drift monitor is on.',
+    probes: (n: number) =>
+      n === 0
+        ? 'No trials are waiting to be compiled again today.'
+        : `${n} trials are waiting to be compiled again today.`,
+    sample: "Pick today's sample",
+    sampling: 'Picking…',
+    sampled: (n: number) => `${n} trials picked for today.`,
+    run: (n: number) => `Compile them again (${n} AI calls)`,
+    running: 'Compiling again. Keep this tab open.',
+    finished: (done: number, skipped: number, failed: number) =>
+      `${done} compiled again · ${skipped} skipped (record changed) · ${failed} failed`,
+    failed: 'That did not finish. Check your connection and the function logs, then try again.',
+    reportsHeading: 'Recent nights',
+    noReports: 'No drift checks yet.',
+    report: (sampled: number, checked: number, drifted: number) =>
+      `${checked} of ${sampled} checked · ${drifted} changed`,
+    mean: (a: number) => `rules agree ${Math.round(a * 100)}% on average`,
+    stale: (n: number) => `${n} skipped because the record changed`,
+    item: (nctId: string, agreement: number | undefined, changes: number) =>
+      `${nctId} · ${agreement === undefined ? 'not compared' : `${Math.round(agreement * 100)}% of rules agree`} · ${changes} changes`,
+    staleItem: (nctId: string) => `${nctId} · record changed, not compared`,
+    change: (id: string, kind: string, rule: string | undefined) =>
+      `${id} · ${kind}${rule === undefined ? '' : ` · ${rule}`}`,
+    changedFlag: 'changed',
+    before: 'Published:',
+    after: 'Recompiled:',
   },
   stats: {
     heading: 'Pipeline',

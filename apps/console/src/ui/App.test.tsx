@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest';
 import type { ConsoleAuth, StaffSession } from '../infra/auth';
 import type { Outcome } from '../compile/worker';
-import { sampleReview } from '../dev/samples';
+import { sampleExtras, sampleReview } from '../dev/samples';
 import { App } from './App';
 import type { CompilerPageDeps } from './CompilerPage';
 
@@ -54,7 +54,14 @@ describe('App', () => {
   it('asks a signed-out visitor to sign in', async () => {
     const { auth } = fakeAuth({ state: 'signedOut' });
     render(
-      <App deps={{ auth, review: () => sampleReview().port, compiler: () => compilerDeps() }} />,
+      <App
+        deps={{
+          auth,
+          review: () => sampleReview().port,
+          ...sampleExtras(),
+          compiler: () => compilerDeps(),
+        }}
+      />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
     expect(auth.signIn).toHaveBeenCalled();
@@ -63,7 +70,7 @@ describe('App', () => {
   it('shows no pipeline data to an account without the admin claim', () => {
     const { auth } = fakeAuth(staff(false));
     const compiler = vi.fn(() => compilerDeps());
-    render(<App deps={{ auth, review: () => sampleReview().port, compiler }} />);
+    render(<App deps={{ auth, review: () => sampleReview().port, ...sampleExtras(), compiler }} />);
     expect(screen.getByRole('alert')).toHaveTextContent('has no staff access');
     expect(compiler).not.toHaveBeenCalled();
   });
@@ -71,7 +78,14 @@ describe('App', () => {
   it('shows pipeline counts and the compiler settings to an admin', async () => {
     const { auth } = fakeAuth(staff(true));
     render(
-      <App deps={{ auth, review: () => sampleReview().port, compiler: () => compilerDeps() }} />,
+      <App
+        deps={{
+          auth,
+          review: () => sampleReview().port,
+          ...sampleExtras(),
+          compiler: () => compilerDeps(),
+        }}
+      />,
     );
     expect(await screen.findByText('1,142', { selector: 'dd' })).toBeInTheDocument();
     expect(screen.getByText(/Last ingestion: 1142 trials in scope/)).toBeInTheDocument();
@@ -89,6 +103,7 @@ describe('App', () => {
         deps={{
           auth,
           review: () => sampleReview().port,
+          ...sampleExtras(),
           compiler: () => compilerDeps({ compile }),
         }}
       />,
@@ -115,6 +130,7 @@ describe('App', () => {
         deps={{
           auth,
           review: () => sampleReview().port,
+          ...sampleExtras(),
           compiler: () => compilerDeps({ compile }),
         }}
       />,
@@ -127,7 +143,14 @@ describe('App', () => {
   it('runs ingestion and reports how many trials were queued', async () => {
     const { auth } = fakeAuth(staff(true));
     render(
-      <App deps={{ auth, review: () => sampleReview().port, compiler: () => compilerDeps() }} />,
+      <App
+        deps={{
+          auth,
+          review: () => sampleReview().port,
+          ...sampleExtras(),
+          compiler: () => compilerDeps(),
+        }}
+      />,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Run ingestion now' }));
     expect(await screen.findByText('Ingestion finished: 4 trials queued.')).toBeInTheDocument();
@@ -136,7 +159,14 @@ describe('App', () => {
   it('re-runs the gates and builds the bundle on request', async () => {
     const { auth } = fakeAuth(staff(true));
     render(
-      <App deps={{ auth, review: () => sampleReview().port, compiler: () => compilerDeps() }} />,
+      <App
+        deps={{
+          auth,
+          review: () => sampleReview().port,
+          ...sampleExtras(),
+          compiler: () => compilerDeps(),
+        }}
+      />,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Re-run the gates' }));
     expect(

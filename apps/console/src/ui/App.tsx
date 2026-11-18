@@ -1,22 +1,31 @@
 import { useEffect, useState } from 'react';
 import type { ConsoleAuth, StaffSession } from '../infra/auth';
-import type { ReviewPort } from '../review/types';
+import type { ReportsPort, ReviewPort } from '../review/types';
 import { CompilerPage, type CompilerPageDeps } from './CompilerPage';
 import { copy } from './copy';
+import { DriftPage, type DriftPageDeps } from './DriftPage';
 import { ReviewPage } from './ReviewPage';
+import { UsagePage, type UsagePort } from './UsagePage';
 
 export interface AppDeps {
   readonly auth: ConsoleAuth;
   readonly compiler: (uid: string) => CompilerPageDeps;
   readonly review: () => ReviewPort;
+  readonly reports: () => ReportsPort;
+  readonly usage: () => UsagePort;
+  /** `admin` adds the controls that spend AI calls. */
+  readonly drift: (uid: string, admin: boolean) => DriftPageDeps;
 }
 
-type Tab = 'compiler' | 'review';
+type Tab = 'compiler' | 'review' | 'drift' | 'usage';
+const ADMIN_TABS: readonly Tab[] = ['compiler', 'review', 'drift', 'usage'];
+// Reviewers read the queue, the drift reports and the counters; only admins compile.
+const REVIEWER_TABS: readonly Tab[] = ['review', 'drift', 'usage'];
 
 export function App({ deps }: { deps: AppDeps }) {
   const [session, setSession] = useState<StaffSession>({ state: 'loading' });
   const [error, setError] = useState(false);
-  const [tab, setTab] = useState<Tab>('compiler');
+  const [tab, setTab] = useState<Tab | undefined>();
   useEffect(() => deps.auth.watch(setSession), [deps.auth]);
 
   const signIn = () => {
@@ -26,8 +35,8 @@ export function App({ deps }: { deps: AppDeps }) {
 
   const staff = session.state === 'signedIn' ? session.staff : undefined;
   const isStaff = staff !== undefined && (staff.admin || staff.reviewer);
-  // Reviewers see only the review queue; admins see both.
-  const shown: Tab = staff?.admin ? tab : 'review';
+  const tabs = staff?.admin ? ADMIN_TABS : REVIEWER_TABS;
+  const shown: Tab = tab !== undefined && tabs.includes(tab) ? tab : (tabs[0] ?? 'review');
 
   return (
     <div className="page">
@@ -39,9 +48,9 @@ export function App({ deps }: { deps: AppDeps }) {
           </button>
         )}
       </header>
-      {staff?.admin && (
+      {isStaff && (
         <nav className="cluster tabs" aria-label="Console sections">
-          {(['compiler', 'review'] as const).map((t) => (
+          {tabs.map((t) => (
             <button
               key={t}
               className="btn quiet"
@@ -76,7 +85,11 @@ export function App({ deps }: { deps: AppDeps }) {
           </p>
         )}
         {staff?.admin && shown === 'compiler' && <CompilerPage deps={deps.compiler(staff.uid)} />}
-        {isStaff && shown === 'review' && <ReviewPage review={deps.review()} />}
+        {isStaff && shown === 'review' && (
+          <ReviewPage review={deps.review()} reports={deps.reports()} />
+        )}
+        {isStaff && shown === 'drift' && <DriftPage deps={deps.drift(staff.uid, staff.admin)} />}
+        {isStaff && shown === 'usage' && <UsagePage usage={deps.usage()} />}
       </main>
     </div>
   );

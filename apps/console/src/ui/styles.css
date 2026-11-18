@@ -84,6 +84,29 @@ p {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   margin: 0;
 }
+/* Side by side on wide screens (a report next to its trial), stacked on phones. */
+.grid.wide {
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+}
+.table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.25rem var(--space-1);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.table th {
+  color: var(--muted);
+  font-weight: 600;
+}
 .card {
   background: var(--surface);
   border: 1px solid var(--line);

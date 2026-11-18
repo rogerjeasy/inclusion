@@ -1,8 +1,22 @@
 // Synthetic console data (NCT99… IDs, not real studies) for UI tests and the dev preview page.
 // No Firebase and no test framework here, so both can import it.
 import type { CompilerPageDeps } from '../ui/CompilerPage';
+import type { DriftOutcome } from '../compile/drift';
 import type { CompilerSettings, Outcome } from '../compile/worker';
-import type { ReviewDecision, ReviewDetail, ReviewPort, ReviewResult } from '../review/types';
+import { driftReportFrom, type DriftReport } from '../drift/report';
+import type {
+  ProblemReportSummary,
+  ReportAction,
+  ReportsPort,
+  ReviewDecision,
+  ReviewDetail,
+  ReviewPort,
+  ReviewResult,
+} from '../review/types';
+import type { AppDeps } from '../ui/App';
+import type { DriftPageDeps } from '../ui/DriftPage';
+import type { UsagePort } from '../ui/UsagePage';
+import { summarizeImpact, summarizeTelemetry } from '../usage/summary';
 import type { CriteriaProgram1 } from '@inclusion/trials';
 
 const PROGRAM = {
@@ -145,4 +159,150 @@ export function sampleCompiler(over: Partial<CompilerPageDeps> = {}): CompilerPa
     },
     ...over,
   };
+}
+
+// ---------- problem reports (OPS-02) ----------
+
+export const SAMPLE_REPORTS: readonly ProblemReportSummary[] = [
+  {
+    id: 'r1',
+    nctId: 'NCT99100001',
+    category: 'RULE',
+    comment: 'The listing says adults 18 and over, the rule says 21.',
+    createdAt: Date.UTC(2026, 10, 17, 9, 30),
+    status: 'OPEN',
+  },
+  {
+    id: 'r2',
+    nctId: 'NCT99100009',
+    category: 'SITE',
+    createdAt: Date.UTC(2026, 10, 16, 15, 0),
+    status: 'OPEN',
+  },
+];
+
+/** An in-memory report list: r1's trial is published, r2's is not. */
+export function sampleReports() {
+  const decisions: { id: string; action: ReportAction; note?: string }[] = [];
+  const port: ReportsPort = {
+    listOpen: async () => SAMPLE_REPORTS,
+    get: async (id) => {
+      const r = SAMPLE_REPORTS.find((x) => x.id === id);
+      if (r === undefined) return undefined;
+      return {
+        ...r,
+        ...(r.id === 'r1' ? { program: PROGRAM } : {}),
+        registryText: SAMPLE_DETAIL.registryText,
+      };
+    },
+    decide: async (d) => {
+      decisions.push(d);
+    },
+  };
+  return { port, decisions };
+}
+
+// ---------- usage (PRV-13, ECO-04) ----------
+
+export const SAMPLE_TELEMETRY = [
+  {
+    day: '2026-11-17',
+    n: 12,
+    web: {
+      judge: {
+        ON_DEVICE: { none: { lt1000: 7, lt4000: 2 } },
+        RULES_ONLY: { timeout: { ge8000: 1 }, unavailable: { lt250: 2 } },
+      },
+      availability: { available: 9, unavailable: 3 },
+    },
+  },
+  {
+    day: '2026-11-18',
+    n: 3,
+    android: {
+      snap: { ON_DEVICE: { none: { lt4000: 2 }, busy: { lt8000: 1 } } },
+      availability: { downloadable: 3 },
+    },
+  },
+];
+
+export function sampleUsage(): UsagePort {
+  return {
+    telemetry: async () => summarizeTelemetry(SAMPLE_TELEMETRY),
+    impact: async () =>
+      summarizeImpact(
+        {
+          screening_run: 41,
+          brief_shared: 6,
+          contact_tap: 3,
+          demo: { screening_run: 120 },
+          updatedOn: '2026-11-18',
+        },
+        [{ day: '2026-11-18', screening_run: 5, brief_shared: 1 }],
+      ),
+  };
+}
+
+// ---------- drift (OPS-07) ----------
+
+export const SAMPLE_DRIFT: readonly DriftReport[] = [
+  driftReportFrom({
+    day: '2026-11-18',
+    sampled: 3,
+    checked: 2,
+    drifted: 1,
+    stale: 1,
+    agreementSum: 1.5,
+    items: {
+      NCT99100001: {
+        nctId: 'NCT99100001',
+        agreement: 0.5,
+        drifted: true,
+        changeCount: 1,
+        changes: [
+          {
+            criterionId: 'h1',
+            kind: 'CHANGED',
+            rule: 'HARD',
+            before: 'Age >= 18 years',
+            after: 'Age >= 18 years',
+          },
+        ],
+      },
+      NCT99100002: {
+        nctId: 'NCT99100002',
+        agreement: 1,
+        drifted: false,
+        changeCount: 0,
+        changes: [],
+      },
+      NCT99100003: { nctId: 'NCT99100003', stale: true },
+    },
+  }),
+].filter((r): r is DriftReport => r !== undefined);
+
+export function sampleDrift(admin: boolean, enabled = true, waiting = 2): DriftPageDeps {
+  return {
+    enabled: async () => enabled,
+    reports: async () => SAMPLE_DRIFT,
+    waiting: async () => waiting,
+    ...(admin
+      ? {
+          admin: {
+            sample: async () => ({ sampled: 3 }),
+            recompile: async (_signal: AbortSignal, onOutcome: (o: DriftOutcome) => void) => {
+              onOutcome({ kind: 'RECOMPILED', nctId: 'NCT99100001' });
+              onOutcome({ kind: 'SKIPPED', nctId: 'NCT99100002' });
+            },
+          },
+        }
+      : {}),
+  };
+}
+
+/** The console's other ports, with synthetic data (for tests and the dev preview). */
+export function sampleExtras(): Pick<AppDeps, 'reports' | 'usage' | 'drift'> {
+  const reports = sampleReports().port;
+  const usage = sampleUsage();
+  return { reports: () => reports, usage: () => usage, drift: (_uid, admin) => sampleDrift(admin) };
 }
