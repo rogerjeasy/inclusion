@@ -29,7 +29,8 @@ export function requireDate(now: string): CivilDate {
   return d;
 }
 
-function validProfile(p: LocationProfile | null): LocationProfile | null {
+/** Checks a location profile, as `screen` does (an invalid one is an input error). */
+export function validProfile(p: LocationProfile | null): LocationProfile | null {
   if (p === null) return null;
   const ok =
     Number.isFinite(p.lat) &&

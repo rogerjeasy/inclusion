@@ -17,6 +17,7 @@ import {
   nearMisses,
   oneFactAway,
   screen,
+  screenIncremental,
   summarize,
   type CalendarEntry,
   type CriteriaProgram,
@@ -26,6 +27,7 @@ import {
   type Group,
   type LocationProfile,
   type NearMiss,
+  type ScreenCache,
   type ScreenInput,
   type ScreeningResults,
 } from '../../domain';
@@ -168,6 +170,8 @@ export interface ScreeningRun {
 
 export interface PatientInsights {
   readonly results: ScreeningResults;
+  /** MAT-11: how many trials the last change re-checked (all of them on a full screening). */
+  readonly rechecked: { readonly count: number; readonly total: number; readonly full: boolean };
   readonly impacts: readonly FactImpact[];
   readonly calendar: readonly CalendarEntry[];
   readonly nearMisses: readonly NearMiss[];
@@ -380,6 +384,7 @@ export function PatientProvider({
     return () => {
       live = false;
       workspace.current++;
+      screenCache.current = null;
       abort.current?.abort();
       setVault(null);
       setReady(false);
@@ -505,17 +510,26 @@ export function PatientProvider({
     }),
     [facts, programs, profile, state.verdicts, today, shortlistSize],
   );
+  // Incremental re-screening (MAT-11): an edit re-checks only the trials it can affect.
+  const screenCache = useRef<ScreenCache | null>(null);
   const insights: PatientInsights | null = useMemo(() => {
-    if (programs.length === 0 || Object.keys(facts).length === 0) return null;
+    if (programs.length === 0 || Object.keys(facts).length === 0) {
+      screenCache.current = null;
+      return null;
+    }
     try {
-      const results = screen(screenInput);
+      const inc = screenIncremental(screenCache.current, screenInput);
+      screenCache.current = inc.cache;
+      const results = inc.results;
       return {
         results,
+        rechecked: { count: inc.rescreened.length, total: programs.length, full: inc.full },
         impacts: oneFactAway(screenInput, results),
         calendar: eligibilityCalendar(screenInput, results),
         nearMisses: nearMisses(screenInput, results),
       };
     } catch {
+      screenCache.current = null;
       return null;
     }
   }, [screenInput, programs.length, facts]);

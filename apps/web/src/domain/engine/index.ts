@@ -8,6 +8,13 @@ export { haversineKm } from './geo';
 export { phaseRank } from './rank';
 export { screen, screenTrial, EngineInputError } from './screen';
 export {
+  changedFacts,
+  dependencyIndex,
+  screenIncremental,
+  type IncrementalScreen,
+  type ScreenCache,
+} from './incremental';
+export {
   summarize,
   estimateTokens,
   formatNumber,

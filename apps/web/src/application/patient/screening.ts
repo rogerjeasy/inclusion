@@ -6,7 +6,7 @@
 import {
   mergeVerdicts,
   planJudging,
-  screen,
+  screenIncremental,
   summarize,
   validateJudgeReply,
   type CriteriaProgram,
@@ -78,7 +78,9 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     ...(input.shortlistSize !== undefined && { config: { shortlistSize: input.shortlistSize } }),
   };
   let verdicts = input.verdicts;
-  let results = screen({ ...base, verdicts });
+  // MAT-11: after each round only the trials whose questions got a verdict are checked again.
+  let inc = screenIncremental(null, { ...base, verdicts });
+  let results = inc.results;
   input.onEvent?.({
     phase: 'RULES',
     trials: input.programs.length,
@@ -126,7 +128,8 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
       await input.onCheckpoint?.(verdicts);
       input.onEvent?.({ phase: 'JUDGE', done, total, source });
     }
-    results = screen({ ...base, verdicts });
+    inc = screenIncremental(inc.cache, { ...base, verdicts });
+    results = inc.results;
     if (input.signal?.aborted) break;
   }
 
