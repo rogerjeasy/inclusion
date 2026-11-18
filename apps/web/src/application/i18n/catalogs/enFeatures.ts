@@ -50,4 +50,12 @@ export const enFeatures = {
     chip: 'Changed {date}',
     see: 'See what changed',
   },
+  family: {
+    title: '{label}: {count} similar studies',
+    defaultLabel: 'A family of studies',
+    lede: 'These studies test the same kind of treatment for the same cancer. Each one has its own rules and sites.',
+    chip: 'Similar studies',
+    show: 'Show all {count}',
+    hide: 'Hide them',
+  },
 };

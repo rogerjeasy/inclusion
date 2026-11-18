@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { usePatient, usePreferences, type TrialResult } from '../../application';
+import { groupFamilies, usePatient, usePreferences, type TrialResult } from '../../application';
 import { Alert, Button, ButtonLink, EmptyState, Icon } from '../components';
 import { CalendarList, ImpactList, NearMissList } from '../components/patient/insights';
 import { GroupPill, PageHeader, TrialRow } from '../components/patient/bits';
+import { FamilyRow } from '../components/patient/FamilyRow';
 import { GlossaryText } from '../components/patient/GlossaryText';
 import { PatientShell } from '../components/patient/PatientShell';
 import { formatDate, formatNumber } from '../lib/format';
@@ -144,9 +145,22 @@ function GroupSection({
         <p className="muted">{t(`groupHelp.${group}`)}</p>
       </div>
       <ul className="stack stack--sm">
-        {results.map((r) => {
-          const p = programsById.get(r.nctId);
-          return p ? <TrialRow key={r.nctId} result={r} program={p} /> : null;
+        {groupFamilies(results, (r) => programsById.get(r.nctId)?.family).map((row) => {
+          const rowOf = (r: TrialResult) => {
+            const p = programsById.get(r.nctId);
+            return p ? <TrialRow key={r.nctId} result={r} program={p} /> : null;
+          };
+          if (row.kind === 'single') return rowOf(row.item);
+          return (
+            <FamilyRow
+              key={row.family.id}
+              family={row.family}
+              count={row.items.length}
+              badge={<GroupPill group={group} />}
+            >
+              {row.items.map(rowOf)}
+            </FamilyRow>
+          );
         })}
       </ul>
     </section>

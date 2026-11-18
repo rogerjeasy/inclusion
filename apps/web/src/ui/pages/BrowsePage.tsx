@@ -7,6 +7,7 @@ import {
   BROWSE_PHASES,
   browseParams,
   browseTrials,
+  groupFamilies,
   parseBrowse,
   usePatient,
   usePreferences,
@@ -15,6 +16,7 @@ import {
 } from '../../application';
 import { Alert, Button, Icon, SelectField } from '../components';
 import { Distance, GroupPill, PageHeader, PhaseText } from '../components/patient/bits';
+import { FamilyRow } from '../components/patient/FamilyRow';
 import { PatientShell } from '../components/patient/PatientShell';
 import { burdenValue } from '../lib/burden';
 import { tDynamic } from '../lib/facts';
@@ -212,9 +214,22 @@ export function BrowsePage() {
             <Alert>{t('browse.none')}</Alert>
           ) : (
             <ul className="stack stack--sm">
-              {items.slice(0, shown).map((item) => (
-                <BrowseRow key={item.program.nctId} item={item} />
-              ))}
+              {groupFamilies(items.slice(0, shown), (i) => i.program.family).map((row) =>
+                row.kind === 'single' ? (
+                  <BrowseRow key={row.item.program.nctId} item={row.item} />
+                ) : (
+                  <FamilyRow
+                    key={row.family.id}
+                    family={row.family}
+                    count={row.items.length}
+                    level={2}
+                  >
+                    {row.items.map((item) => (
+                      <BrowseRow key={item.program.nctId} item={item} />
+                    ))}
+                  </FamilyRow>
+                ),
+              )}
             </ul>
           )}
           {items.length > shown && (
