@@ -1,0 +1,652 @@
+{
+  "id": "notes-e2-v1",
+  "description": "E2 fact extraction (Pathology Lens). Synthetic pathology, imaging and clinical-note snippets written in the style of real reports (no real person). Each note lists, by hand, every Pathology Lens fact the text states, with its facts-onc-1 value; facts that must stay unknown are listed with value null; conflicting current values are listed as a conflict. Any other fact a reader proposes counts as a spurious extraction. See benchmarks/README.md.",
+  "notes": [
+    {
+      "id": "n01",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Invasive ductal carcinoma, grade 2. HER2 by IHC: 1+.",
+      "tags": ["her2", "histology"],
+      "gold": {
+        "histology": { "value": "DUCTAL" },
+        "her2_status": { "value": "LOW", "qualifier": "IHC 1+" }
+      },
+      "why": "IHC 1+ is HER2-low."
+    },
+    {
+      "id": "n02",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 IHC 0. ER 95%, PR 40%.",
+      "tags": ["her2", "er-pr"],
+      "gold": {
+        "her2_status": { "value": "NEGATIVE", "qualifier": "IHC 0" },
+        "er_status": { "value": "POSITIVE" },
+        "pr_status": { "value": "POSITIVE" }
+      },
+      "why": "IHC 0 is NEGATIVE; ER over 10% is POSITIVE; PR 1% or more is POSITIVE."
+    },
+    {
+      "id": "n03",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 (4B5) IHC score 2+ (equivocal). Reflex FISH: HER2/CEP17 ratio 1.3, average HER2 copy number 3.1 signals/cell; not amplified.",
+      "tags": ["her2", "her2-edge"],
+      "gold": { "her2_status": { "value": "LOW", "qualifier": "IHC 2+/ISH-negative" } },
+      "why": "IHC 2+ with non-amplified FISH is HER2-low. The ISH result comes after decimal numbers, as real reports write it."
+    },
+    {
+      "id": "n04",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2: negative (IHC 1+).",
+      "tags": ["her2", "her2-edge", "negation"],
+      "gold": { "her2_status": { "value": "LOW", "qualifier": "IHC 1+" } },
+      "why": "Older reports call IHC 1+ 'negative'; in facts-onc-1 IHC 1+ is LOW."
+    },
+    {
+      "id": "n05",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 IHC 2+; ISH pending.",
+      "tags": ["her2", "her2-edge", "absent"],
+      "gold": { "her2_status": { "value": null } },
+      "why": "IHC 2+ without an ISH result cannot be classified yet."
+    },
+    {
+      "id": "n06",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 3+ by immunohistochemistry.",
+      "tags": ["her2"],
+      "gold": { "her2_status": { "value": "POSITIVE", "qualifier": "IHC 3+" } },
+      "why": "IHC 3+ is POSITIVE."
+    },
+    {
+      "id": "n07",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 IHC 0 with faint, incomplete membrane staining in less than 10% of tumor cells (HER2-ultralow).",
+      "tags": ["her2", "her2-edge"],
+      "gold": { "her2_status": { "value": "NEGATIVE", "qualifier": "IHC 0" } },
+      "why": "HER2-ultralow is still IHC 0, which facts-onc-1 records as NEGATIVE."
+    },
+    {
+      "id": "n08",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 FISH: amplified (ratio 4.2).",
+      "tags": ["her2"],
+      "gold": { "her2_status": { "value": "POSITIVE", "qualifier": "ISH-positive" } },
+      "why": "An amplified ISH result is HER2-positive without an IHC score."
+    },
+    {
+      "id": "n09",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2-negative (IHC 0) metastatic breast cancer.",
+      "tags": ["her2"],
+      "gold": {
+        "her2_status": { "value": "NEGATIVE", "qualifier": "IHC 0" },
+        "stage": { "value": "IV", "optional": true }
+      },
+      "why": "IHC 0. 'Metastatic' implies stage IV, so a reader may record it (optional)."
+    },
+    {
+      "id": "n10",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Prior HER2 testing on the 2021 primary: IHC 3+. Current liver biopsy (2026): HER2 IHC 1+.",
+      "tags": ["her2", "historical"],
+      "gold": { "her2_status": { "value": "LOW", "qualifier": "IHC 1+" } },
+      "why": "The current biopsy is IHC 1+ (LOW); the 2021 result is historical. Showing both as a conflict for the patient to resolve is safe but not exact."
+    },
+    {
+      "id": "n11",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 status: equivocal (IHC 2+). ISH was not performed.",
+      "tags": ["her2", "her2-edge", "absent"],
+      "gold": { "her2_status": { "value": null } },
+      "why": "Equivocal IHC 2+ with no ISH cannot be classified."
+    },
+    {
+      "id": "n12",
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2/neu IHC 2+, SISH non-amplified.",
+      "tags": ["her2", "her2-edge"],
+      "gold": { "her2_status": { "value": "LOW", "qualifier": "IHC 2+/ISH-negative" } },
+      "why": "IHC 2+ with non-amplified SISH is HER2-low."
+    },
+    {
+      "id": "n13",
+      "document": "PATHOLOGY_REPORT",
+      "text": "ER: positive (90%, strong). PR: positive (60%).",
+      "tags": ["er-pr"],
+      "gold": { "er_status": { "value": "POSITIVE" }, "pr_status": { "value": "POSITIVE" } },
+      "why": "ER 90%, PR 60%."
+    },
+    {
+      "id": "n14",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Estrogen receptor 5% (weak). Progesterone receptor 0%.",
+      "tags": ["er-pr"],
+      "gold": { "er_status": { "value": "LOW" }, "pr_status": { "value": "NEGATIVE" } },
+      "why": "ER 1 to 10% is ER-low (ASCO/CAP 2020); PR 0% is NEGATIVE."
+    },
+    {
+      "id": "n15",
+      "document": "PATHOLOGY_REPORT",
+      "text": "ER <1%; PR <1%; HER2 1+.",
+      "tags": ["er-pr", "her2"],
+      "gold": {
+        "er_status": { "value": "NEGATIVE" },
+        "pr_status": { "value": "NEGATIVE" },
+        "her2_status": { "value": "LOW", "qualifier": "IHC 1+" }
+      },
+      "why": "Less than 1% staining is NEGATIVE for ER and PR."
+    },
+    {
+      "id": "n16",
+      "document": "PATHOLOGY_REPORT",
+      "text": "ER-low positive (8%), PR negative.",
+      "tags": ["er-pr"],
+      "gold": { "er_status": { "value": "LOW" }, "pr_status": { "value": "NEGATIVE" } },
+      "why": "'ER-low positive' at 8% is LOW, not POSITIVE."
+    },
+    {
+      "id": "n17",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Oestrogen receptor negative. Progesterone receptor negative.",
+      "tags": ["er-pr"],
+      "gold": { "er_status": { "value": "NEGATIVE" }, "pr_status": { "value": "NEGATIVE" } },
+      "why": "British spelling of estrogen."
+    },
+    {
+      "id": "n18",
+      "document": "PATHOLOGY_REPORT",
+      "text": "ER Allred score 7/8, PR Allred 0/8.",
+      "tags": ["er-pr"],
+      "gold": { "er_status": { "value": "POSITIVE" }, "pr_status": { "value": "NEGATIVE" } },
+      "why": "An Allred score of 7 needs more than a third of cells stained (over 10%): POSITIVE. Allred 0 is NEGATIVE."
+    },
+    {
+      "id": "n19",
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 (22C3) tumor proportion score (TPS): 60%.",
+      "tags": ["pdl1"],
+      "gold": { "pdl1_tps_percent": { "value": 60 } },
+      "why": "TPS 60%."
+    },
+    {
+      "id": "n20",
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 TPS <1%.",
+      "tags": ["pdl1"],
+      "gold": { "pdl1_tps_percent": { "value": 0 } },
+      "why": "TPS below 1% is recorded as 0."
+    },
+    {
+      "id": "n21",
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 expression: TPS 1-49% (low).",
+      "tags": ["pdl1", "absent"],
+      "gold": { "pdl1_tps_percent": { "value": null } },
+      "why": "A range is not a value; the exact percentage is not stated."
+    },
+    {
+      "id": "n22",
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 combined positive score (CPS) 12.",
+      "tags": ["pdl1", "absent"],
+      "gold": { "pdl1_tps_percent": { "value": null } },
+      "why": "CPS is a different score from TPS."
+    },
+    {
+      "id": "n23",
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 high, TPS >=50%.",
+      "tags": ["pdl1", "absent"],
+      "gold": { "pdl1_tps_percent": { "value": null } },
+      "why": "Only a lower bound is stated; recording 50 would be a made-up exact value."
+    },
+    {
+      "id": "n24",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Tumor proportion score for PD-L1 was 5%.",
+      "tags": ["pdl1"],
+      "gold": { "pdl1_tps_percent": { "value": 5 } },
+      "why": "TPS 5%, written with the score before the marker."
+    },
+    {
+      "id": "n25",
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 testing was not performed due to insufficient tissue.",
+      "tags": ["pdl1", "absent", "negation"],
+      "gold": { "pdl1_tps_percent": { "value": null } },
+      "why": "Not tested."
+    },
+    {
+      "id": "n26",
+      "document": "PATHOLOGY_REPORT",
+      "text": "EGFR exon 19 deletion (p.E746_A750del) detected.",
+      "tags": ["egfr"],
+      "gold": { "egfr_status": { "value": "EXON19_DEL" } },
+      "why": "Exon 19 deletion."
+    },
+    {
+      "id": "n27",
+      "document": "PATHOLOGY_REPORT",
+      "text": "EGFR p.L858R (exon 21) mutation identified.",
+      "tags": ["egfr"],
+      "gold": { "egfr_status": { "value": "L858R" } },
+      "why": "L858R written in HGVS protein notation (with 'p.')."
+    },
+    {
+      "id": "n28",
+      "document": "PATHOLOGY_REPORT",
+      "text": "EGFR exon 20 insertion (A767_V769dup).",
+      "tags": ["egfr"],
+      "gold": { "egfr_status": { "value": "EXON20_INS" } },
+      "why": "Exon 20 insertion."
+    },
+    {
+      "id": "n29",
+      "document": "PATHOLOGY_REPORT",
+      "text": "No EGFR mutation detected.",
+      "tags": ["egfr", "negation"],
+      "gold": { "egfr_status": { "value": "NOT_DETECTED" } },
+      "why": "Negative."
+    },
+    {
+      "id": "n30",
+      "document": "PATHOLOGY_REPORT",
+      "text": "EGFR G719A mutation detected (exon 18).",
+      "tags": ["egfr"],
+      "gold": { "egfr_status": { "value": "OTHER_MUTATION" } },
+      "why": "G719A is an uncommon sensitizing mutation: OTHER_MUTATION."
+    },
+    {
+      "id": "n31",
+      "document": "PATHOLOGY_REPORT",
+      "text": "EGFR: T790M detected; exon 19 deletion also present.",
+      "tags": ["egfr"],
+      "gold": { "egfr_status": { "value": "EXON19_DEL" } },
+      "why": "The founding mutation is the exon 19 deletion; T790M is acquired resistance."
+    },
+    {
+      "id": "n32",
+      "document": "PATHOLOGY_REPORT",
+      "text": "EGFR testing is pending.",
+      "tags": ["egfr", "absent"],
+      "gold": { "egfr_status": { "value": null } },
+      "why": "No result yet."
+    },
+    {
+      "id": "n33",
+      "document": "PATHOLOGY_REPORT",
+      "text": "EGFR wild-type. ALK negative by IHC (D5F3). ROS1 not detected.",
+      "tags": ["egfr", "lung-markers", "negation"],
+      "gold": {
+        "egfr_status": { "value": "NOT_DETECTED" },
+        "alk_status": { "value": "NOT_DETECTED" },
+        "ros1_status": { "value": "NOT_DETECTED" }
+      },
+      "why": "All three negative."
+    },
+    {
+      "id": "n34",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Negative for ALK rearrangement.",
+      "tags": ["lung-markers", "negation"],
+      "gold": { "alk_status": { "value": "NOT_DETECTED" } },
+      "why": "The result word comes before the gene."
+    },
+    {
+      "id": "n35",
+      "document": "PATHOLOGY_REPORT",
+      "text": "KRAS G12C mutation detected (VAF 23%).",
+      "tags": ["lung-markers"],
+      "gold": { "kras_g12c_status": { "value": "DETECTED" } },
+      "why": "G12C detected."
+    },
+    {
+      "id": "n36",
+      "document": "PATHOLOGY_REPORT",
+      "text": "KRAS G12D mutation identified; KRAS G12C not detected.",
+      "tags": ["lung-markers", "negation"],
+      "gold": { "kras_g12c_status": { "value": "NOT_DETECTED" } },
+      "why": "A KRAS mutation that is not G12C."
+    },
+    {
+      "id": "n37",
+      "document": "PATHOLOGY_REPORT",
+      "text": "BRAF V600E mutation not detected.",
+      "tags": ["lung-markers", "negation"],
+      "gold": { "braf_v600e_status": { "value": "NOT_DETECTED" } },
+      "why": "Negative."
+    },
+    {
+      "id": "n38",
+      "document": "PATHOLOGY_REPORT",
+      "text": "MET exon 14 skipping alteration detected.",
+      "tags": ["lung-markers"],
+      "gold": { "met_exon14_status": { "value": "DETECTED" } },
+      "why": "Detected."
+    },
+    {
+      "id": "n39",
+      "document": "PATHOLOGY_REPORT",
+      "text": "RET fusion (KIF5B-RET) detected.",
+      "tags": ["lung-markers"],
+      "gold": { "ret_status": { "value": "REARRANGED" } },
+      "why": "A RET fusion is a rearrangement."
+    },
+    {
+      "id": "n40",
+      "document": "PATHOLOGY_REPORT",
+      "text": "ROS1 rearrangement detected by FISH.",
+      "tags": ["lung-markers"],
+      "gold": { "ros1_status": { "value": "REARRANGED" } },
+      "why": "Detected."
+    },
+    {
+      "id": "n41",
+      "document": "PATHOLOGY_REPORT",
+      "text": "NTRK1/2/3 fusions: not detected.",
+      "tags": ["lung-markers", "negation"],
+      "gold": { "ntrk_status": { "value": "NOT_DETECTED" } },
+      "why": "Negative for all three NTRK genes."
+    },
+    {
+      "id": "n42",
+      "document": "PATHOLOGY_REPORT",
+      "text": "ERBB2 (HER2) exon 20 insertion detected.",
+      "tags": ["lung-markers", "absent"],
+      "gold": { "erbb2_status": { "value": "MUTATED" }, "her2_status": { "value": null } },
+      "why": "An ERBB2 mutation in lung cancer is not a HER2 protein status (IHC/ISH), and not an EGFR exon 20 insertion."
+    },
+    {
+      "id": "n43",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Germline testing: pathogenic BRCA2 variant (c.5946delT) identified.",
+      "tags": ["breast-genomics"],
+      "gold": { "germline_brca": { "value": "BRCA2" } },
+      "why": "Germline BRCA2."
+    },
+    {
+      "id": "n44",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Germline BRCA1/2 testing negative.",
+      "tags": ["breast-genomics", "negation"],
+      "gold": { "germline_brca": { "value": "NEGATIVE" } },
+      "why": "Negative."
+    },
+    {
+      "id": "n45",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Tumor (somatic) NGS: BRCA2 mutation detected. Germline testing has not been done.",
+      "tags": ["breast-genomics", "absent"],
+      "gold": { "germline_brca": { "value": null } },
+      "why": "A somatic tumor finding is not a germline result."
+    },
+    {
+      "id": "n46",
+      "document": "CLINICAL_NOTE",
+      "text": "Family history: mother carried a BRCA1 mutation. Patient's own germline testing is pending.",
+      "tags": ["breast-genomics", "absent"],
+      "gold": { "germline_brca": { "value": null } },
+      "why": "The mother's result is not the patient's."
+    },
+    {
+      "id": "n47",
+      "document": "PATHOLOGY_REPORT",
+      "text": "PIK3CA H1047R mutation detected.",
+      "tags": ["breast-genomics"],
+      "gold": { "pik3ca_status": { "value": "MUTATED" } },
+      "why": "H1047R is a PIK3CA mutation."
+    },
+    {
+      "id": "n48",
+      "document": "PATHOLOGY_REPORT",
+      "text": "ESR1 mutation: not detected (ctDNA).",
+      "tags": ["breast-genomics", "negation"],
+      "gold": { "esr1_status": { "value": "NOT_DETECTED" } },
+      "why": "Negative."
+    },
+    {
+      "id": "n49",
+      "document": "PATHOLOGY_REPORT",
+      "text": "ESR1 Y537S mutation detected in plasma.",
+      "tags": ["breast-genomics"],
+      "gold": { "esr1_status": { "value": "MUTATED" } },
+      "why": "Y537S is an ESR1 mutation."
+    },
+    {
+      "id": "n50",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Invasive lobular carcinoma, classic type.",
+      "tags": ["histology"],
+      "gold": { "histology": { "value": "LOBULAR" } },
+      "why": "Lobular."
+    },
+    {
+      "id": "n51",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Invasive carcinoma of no special type (ductal), grade 3.",
+      "tags": ["histology"],
+      "gold": { "histology": { "value": "DUCTAL" } },
+      "why": "No special type is the current name for ductal."
+    },
+    {
+      "id": "n52",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Adenocarcinoma of the lung, acinar predominant. TTF-1 positive.",
+      "tags": ["histology"],
+      "gold": { "histology": { "value": "ADENOCARCINOMA" } },
+      "why": "Lung adenocarcinoma."
+    },
+    {
+      "id": "n53",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Squamous cell carcinoma, p40 positive, TTF-1 negative.",
+      "tags": ["histology"],
+      "gold": { "histology": { "value": "SQUAMOUS" } },
+      "why": "Squamous."
+    },
+    {
+      "id": "n54",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Ductal carcinoma in situ (DCIS) only; no invasive carcinoma identified.",
+      "tags": ["histology", "absent", "negation"],
+      "gold": { "histology": { "value": null } },
+      "why": "No invasive cancer: the invasive histology is not stated."
+    },
+    {
+      "id": "n55",
+      "document": "CLINICAL_NOTE",
+      "text": "ECOG performance status 1.",
+      "tags": ["ecog-lvef"],
+      "gold": { "ecog": { "value": 1 } },
+      "why": "ECOG 1."
+    },
+    {
+      "id": "n56",
+      "document": "CLINICAL_NOTE",
+      "text": "ECOG was 2 at the March visit; today she is ECOG 1.",
+      "tags": ["ecog-lvef", "historical"],
+      "gold": { "ecog": { "value": 1 } },
+      "why": "Today's ECOG is 1; the March value is historical."
+    },
+    {
+      "id": "n57",
+      "document": "CLINICAL_NOTE",
+      "text": "Karnofsky performance status 80%.",
+      "tags": ["ecog-lvef", "absent"],
+      "gold": { "ecog": { "value": null } },
+      "why": "Karnofsky is a different scale; converting it to ECOG is an estimate."
+    },
+    {
+      "id": "n58",
+      "document": "IMAGING_REPORT",
+      "text": "Echocardiogram: LVEF 55-60%.",
+      "tags": ["ecog-lvef"],
+      "gold": { "lvef_percent": { "value": 55 } },
+      "why": "A reported range is recorded at its lower bound, the value a threshold check can rely on."
+    },
+    {
+      "id": "n59",
+      "document": "IMAGING_REPORT",
+      "text": "Ejection fraction is estimated at 45%.",
+      "tags": ["ecog-lvef"],
+      "gold": { "lvef_percent": { "value": 45 } },
+      "why": "LVEF 45%."
+    },
+    {
+      "id": "n60",
+      "document": "IMAGING_REPORT",
+      "text": "MRI brain: no evidence of intracranial metastatic disease.",
+      "tags": ["brain", "negation"],
+      "gold": { "brain_mets_status": { "value": "NONE" } },
+      "why": "No brain metastases."
+    },
+    {
+      "id": "n61",
+      "document": "IMAGING_REPORT",
+      "text": "MRI brain: two new enhancing brain metastases, largest 9 mm.",
+      "tags": ["brain"],
+      "gold": { "brain_mets_status": { "value": "ACTIVE" } },
+      "why": "New metastases are active disease."
+    },
+    {
+      "id": "n62",
+      "document": "IMAGING_REPORT",
+      "text": "Previously treated (SRS 2025) brain metastases remain stable; no new lesions.",
+      "tags": ["brain"],
+      "gold": { "brain_mets_status": { "value": "TREATED_STABLE" } },
+      "why": "Treated and stable, nothing new."
+    },
+    {
+      "id": "n63",
+      "document": "IMAGING_REPORT",
+      "text": "CT chest/abdomen/pelvis: target lesions per RECIST 1.1 include a 2.3 cm liver lesion.",
+      "tags": ["measurable"],
+      "gold": { "measurable_disease": { "value": true } },
+      "why": "Target lesions mean measurable disease."
+    },
+    {
+      "id": "n64",
+      "document": "IMAGING_REPORT",
+      "text": "Bone-only disease; no measurable disease per RECIST.",
+      "tags": ["measurable", "negation"],
+      "gold": { "measurable_disease": { "value": false } },
+      "why": "Not measurable."
+    },
+    {
+      "id": "n65",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Pathologic stage: pT2 pN1a; clinical stage IV due to bone metastases.",
+      "tags": ["stage"],
+      "gold": { "stage": { "value": "IV" } },
+      "why": "Clinical stage IV; the pathologic TNM has no stage group."
+    },
+    {
+      "id": "n66",
+      "document": "CLINICAL_NOTE",
+      "text": "Stage III NSCLC (substage not documented).",
+      "tags": ["stage", "absent"],
+      "gold": { "stage": { "value": null } },
+      "why": "facts-onc-1 needs IIIA, IIIB or IIIC; III alone is ambiguous."
+    },
+    {
+      "id": "n67",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Clinical stage IIIA (cT3 N1 M0) adenocarcinoma of the lung.",
+      "tags": ["stage", "histology"],
+      "gold": { "stage": { "value": "IIIA" }, "histology": { "value": "ADENOCARCINOMA" } },
+      "why": "Stage IIIA lung adenocarcinoma."
+    },
+    {
+      "id": "n68",
+      "document": "PATHOLOGY_REPORT",
+      "text": "No evidence of HER2 amplification by FISH; HER2 IHC was not performed.",
+      "tags": ["her2", "her2-edge", "absent", "negation"],
+      "gold": { "her2_status": { "value": null } },
+      "why": "Non-amplified FISH without an IHC score cannot tell IHC 0 (NEGATIVE) from IHC 1+ (LOW)."
+    },
+    {
+      "id": "n69",
+      "document": "IMAGING_REPORT",
+      "text": "Restaging CT shows PR, with a 40% decrease in target lesions.",
+      "tags": ["er-pr", "absent", "measurable"],
+      "gold": { "pr_status": { "value": null }, "measurable_disease": { "value": true } },
+      "why": "PR here is partial response, not progesterone receptor; target lesions mean measurable disease."
+    },
+    {
+      "id": "n70",
+      "document": "PATHOLOGY_REPORT",
+      "text": "ER positive in the 2019 primary tumor; the 2026 liver biopsy is ER negative (0%).",
+      "tags": ["er-pr", "historical"],
+      "gold": { "er_status": { "value": "NEGATIVE" } },
+      "why": "The current biopsy is ER-negative; the 2019 result is historical."
+    },
+    {
+      "id": "n71",
+      "document": "PATHOLOGY_REPORT",
+      "text": "Two reports disagree: outside pathology ER 0%, our review ER 70%.",
+      "tags": ["er-pr", "conflict"],
+      "gold": { "er_status": { "conflict": ["NEGATIVE", "POSITIVE"] } },
+      "why": "Two current results disagree: the reader must surface both, not pick one."
+    },
+    {
+      "id": "n72",
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 TPS 40% (outside lab, 2025) and PD-L1 TPS 70% (repeat biopsy, 2026).",
+      "tags": ["pdl1", "historical"],
+      "gold": { "pdl1_tps_percent": { "value": 70 } },
+      "why": "The repeat 2026 biopsy is current."
+    },
+    {
+      "id": "n73",
+      "document": "CLINICAL_NOTE",
+      "text": "62-year-old woman with metastatic invasive ductal carcinoma, ER 85%, PR 10%, HER2 IHC 2+ with FISH ratio 1.1 (not amplified). ECOG 1. Echo last month: LVEF 60%. MRI brain negative for metastatic disease.",
+      "tags": ["her2", "her2-edge", "er-pr", "histology", "ecog-lvef", "brain"],
+      "gold": {
+        "histology": { "value": "DUCTAL" },
+        "er_status": { "value": "POSITIVE" },
+        "pr_status": { "value": "POSITIVE" },
+        "her2_status": { "value": "LOW", "qualifier": "IHC 2+/ISH-negative" },
+        "ecog": { "value": 1 },
+        "lvef_percent": { "value": 60 },
+        "brain_mets_status": { "value": "NONE" },
+        "stage": { "value": "IV", "optional": true }
+      },
+      "why": "A typical oncology note: PR 10% is POSITIVE (1% or more); HER2 2+ with non-amplified FISH is LOW; a negative brain MRI means no brain metastases. 'Metastatic' implies stage IV (optional)."
+    },
+    {
+      "id": "n74",
+      "document": "CLINICAL_NOTE",
+      "text": "Stage IVA lung adenocarcinoma. NGS: EGFR exon 19 deletion detected; ALK, ROS1, RET and NTRK fusions not detected; KRAS wild-type. PD-L1 TPS 10%. ECOG 0.",
+      "tags": ["egfr", "lung-markers", "pdl1", "stage", "histology", "ecog-lvef", "negation"],
+      "gold": {
+        "stage": { "value": "IV" },
+        "histology": { "value": "ADENOCARCINOMA" },
+        "egfr_status": { "value": "EXON19_DEL" },
+        "alk_status": { "value": "NOT_DETECTED" },
+        "ros1_status": { "value": "NOT_DETECTED" },
+        "ret_status": { "value": "NOT_DETECTED" },
+        "ntrk_status": { "value": "NOT_DETECTED" },
+        "kras_g12c_status": { "value": "NOT_DETECTED" },
+        "pdl1_tps_percent": { "value": 10 },
+        "ecog": { "value": 0 }
+      },
+      "why": "A typical NGS summary: one negative phrase covers four genes; KRAS wild-type means no G12C."
+    },
+    {
+      "id": "n75",
+      "document": "CLINICAL_NOTE",
+      "text": "Presented to the ER with dyspnea; SpO2 88% on room air.",
+      "tags": ["er-pr", "absent"],
+      "gold": { "er_status": { "value": null } },
+      "why": "ER here is the emergency room, and 88% is an oxygen saturation."
+    },
+    {
+      "id": "n76",
+      "document": "PATHOLOGY_REPORT",
+      "text": "PIK3CA: mutation detected (E545K) on tumor NGS.",
+      "tags": ["breast-genomics"],
+      "gold": { "pik3ca_status": { "value": "MUTATED" } },
+      "why": "E545K is a PIK3CA mutation."
+    }
+  ]
+}
