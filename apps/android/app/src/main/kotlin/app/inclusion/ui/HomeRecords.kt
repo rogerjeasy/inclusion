@@ -48,6 +48,15 @@ private val SAMPLES = listOf(
     Triple("mei", R.string.home_sampleMei, R.string.home_sampleMeiBody),
 )
 
+/** REC-12: the way in for people without electronic records. */
+@Composable
+fun InterviewCard(nav: NavHostController) {
+    SectionCard(t(R.string.interview_cardTitle)) {
+        Muted(t(R.string.interview_cardBody))
+        Button(onClick = { nav.navigate(Routes.INTERVIEW) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.interview_start)) }
+    }
+}
+
 @Composable
 fun SamplePicker(app: InclusionApplication, nav: NavHostController) {
     val scope = rememberCoroutineScope()
@@ -71,6 +80,7 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
     val sampleName = s.sources.firstOrNull { it.kind == SourceKind.SAMPLE }?.label
     Screen {
         if (view.isDemo) item { SyntheticBanner() }
+        view.activeProfile?.let { p -> item { Banner(t(R.string.profiles_active, "name" to p.label)) } }
         item {
             PageHeader(
                 t(R.string.home_eyebrow),
@@ -94,6 +104,16 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
                 TextButton(onClick = { app.patient.dismissChanges() }) { Text(t(R.string.home_dismiss)) }
             }
         }
+        amendedTrials(view).takeIf { it.isNotEmpty() }?.let { amended ->
+            item {
+                SectionCard(t(R.string.android_watch_homeTitle)) {
+                    Muted(t(R.string.android_watch_homeBody))
+                    for (id in amended.take(6)) TextButton(onClick = { nav.navigate(Routes.trial(id)) }, modifier = Modifier.heightIn(min = Tap)) {
+                        Text(view.programsById[id]?.title?.let { "$it ($id)" } ?: id)
+                    }
+                }
+            }
+        }
         if (view.answers.isNotEmpty()) item {
             SectionCard(t(R.string.home_answersTitle)) {
                 Muted(t(R.string.home_answersBody))
@@ -102,11 +122,14 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
         }
         if (s.facts.isEmpty()) {
             if (view.isDemo) item { SectionCard(t(R.string.home_pickSample)) { Muted(t(R.string.home_pickSampleBody)); SamplePicker(app, nav) } }
-            else item {
-                SectionCard(t(R.string.home_startTitle)) {
-                    Muted(t(R.string.home_startBody))
-                    Button(onClick = { nav.navigate(Routes.RECORDS) }) { Text(t(R.string.home_startButton)) }
+            else {
+                item {
+                    SectionCard(t(R.string.home_startTitle)) {
+                        Muted(t(R.string.home_startBody))
+                        Button(onClick = { nav.navigate(Routes.RECORDS) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.home_startButton)) }
+                    }
                 }
+                item { InterviewCard(nav) }
             }
         } else {
             item {
@@ -187,13 +210,6 @@ fun RecordsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
             result = app.patient.importFhir(text, name)
         }
     }
-    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-        uri ?: return@rememberLauncherForActivityResult
-        scope.launch {
-            val bmp = withContext(Dispatchers.IO) { ctx.contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream) }
-            result = if (bmp == null) Either.Err(ImportError.NOT_JSON) else app.patient.readPhoto(bmp, ctx.getString(R.string.documents_REPORT_PHOTO))
-        }
-    }
     Screen {
         if (view.isDemo) item { SyntheticBanner() }
         item { PageHeader(t(R.string.records_eyebrow), t(R.string.records_title), t(R.string.records_lede)) }
@@ -218,14 +234,9 @@ fun RecordsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
                     }, enabled = report.isNotBlank()) { Text(t(R.string.records_reportButton)) }
                 }
             }
-            item {
-                SectionCard(t(R.string.records_photoTitle)) {
-                    Muted(t(R.string.records_photoBody))
-                    if (view.modelAvailability != ModelAvailability.AVAILABLE) Banner(t(R.string.records_photoNeedsModel))
-                    else Button(onClick = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(t(R.string.records_photoButton)) }
-                }
-            }
+            item { ReportSnapCard(app, nav, view) }
         }
+        item { InterviewCard(nav) }
         item {
             SectionCard(t(R.string.records_timelineTitle)) {
                 Muted(t(R.string.records_timelineBody))
