@@ -8,5 +8,5 @@
     // by alias, as in functions/tsconfig.json.
     "paths": { "@inclusion/trials": ["../packages/trials/src/index.ts"] }
   },
-  "include": ["scripts"]
+  "include": ["scripts", "harness"]
 }
