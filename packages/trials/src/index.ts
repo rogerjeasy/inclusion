@@ -4,6 +4,7 @@ export * from './ctgov.ts';
 export * from './registry.ts';
 export * from './text.ts';
 export * from './hash.ts';
+export * from './rules.ts';
 export * from './compile/output.ts';
 export * from './compile/prompt.ts';
 export * from './compile/assemble.ts';
