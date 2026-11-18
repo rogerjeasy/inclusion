@@ -45,9 +45,12 @@ public protocol VaultPort: Sendable {
 
 public enum DataClass: String, Sendable { case PUBLIC, DEIDENTIFIED, ENCRYPTED, NONE }
 
-public enum LedgerPurpose: String, Sendable {
+public enum LedgerPurpose: String, Sendable, CaseIterable {
     case TRIAL_LIST_CHECK, TRIAL_LIST_DOWNLOAD, MODEL_ON_DEVICE, MODEL_CLOUD_BACKUP, MODEL_DOWNLOAD
     case BRIEF_UPLOAD, BRIEF_ANSWERS, BRIEF_DELETE, RECORDS_PORTAL, PROBLEM_REPORT, REMOTE_CONFIG, SIGN_IN, APP_CHECK
+    case PRESSURE_REPORT, PRESSURE_MAP
+    /// Content-free counters (PRV-13, ECO-04) and the trial-list alert topic (TRI-06).
+    case ROUTING_TELEMETRY, IMPACT_COUNT, PUSH_REGISTRATION
 }
 
 public struct NewLedgerEntry: Sendable {
@@ -73,25 +76,50 @@ public protocol LedgerPort: Sendable {
 
 // MARK: Models (ADR-06)
 
-public enum ModelAvailability: String, Sendable { case available, downloadable, downloading, unavailable, unsupported }
+/// Model Readiness (PRV-07), in the plain terms the person can act on: Apple Intelligence needs a
+/// supported device, has to be turned on in Settings, then downloads its model by itself.
+public enum ModelAvailability: String, Sendable, CaseIterable {
+    case available
+    case downloading
+    /// Apple Intelligence is off in Settings.
+    case notEnabled
+    /// This device can't run Apple Intelligence.
+    case notEligible
+    case unavailable
+}
+
 public enum InferenceSource: String, Sendable { case ON_DEVICE, IN_CLOUD }
 /// Privacy Dial: the patient's setting is the judge's inference mode.
 public enum PrivacyMode: String, Sendable { case DEVICE_ONLY, CLOUD_BACKUP }
 
+/// Why a call didn't take the preferred route (content-free routing telemetry, PRV-13).
+public enum RouteFallback: String, Sendable, CaseIterable { case none, timeout, busy, quota, malformed, unavailable, disabled, error }
+
 public struct JudgeResult: Sendable {
     public let reply: JudgeReply
     public let source: InferenceSource?
-    public init(reply: JudgeReply, source: InferenceSource?) { self.reply = reply; self.source = source }
+    public var fallback: RouteFallback
+    public var latencyMs: Int
+    public init(reply: JudgeReply, source: InferenceSource?, fallback: RouteFallback = .none, latencyMs: Int = 0) {
+        self.reply = reply; self.source = source; self.fallback = fallback; self.latencyMs = latencyMs
+    }
 }
 
 public protocol JudgePort: Sendable {
     func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode) async -> JudgeResult
 }
 
-/// Always on-device, whatever the Privacy Dial says (Pathology Lens). Text only on iOS.
+/// What a device-only model call is for; each has its own structured (@Generable) reading.
+public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa }
+
+/// Always on-device, whatever the Privacy Dial says (Pathology Lens, interview, Trial Q&A). It can
+/// never fall back to the cloud. Text only on iOS.
 public protocol DeviceModelPort: Sendable {
     func availability() async -> ModelAvailability
-    func readText(_ prompt: String) async throws -> String
+    /// Loads the model ahead of use (Foundation Models' prewarm), so the first answer comes sooner.
+    func prewarm() async
+    /// One guided-generation call; the reading comes back as JSON for the caller to validate.
+    func generate(_ task: DeviceTask, _ prompt: String) async throws -> JSONValue
 }
 
 // MARK: Trials, relay, config, reports
@@ -125,16 +153,104 @@ public protocol BriefRelayPort: Sendable {
     func answers(id: String, key: String) async throws -> [JSONValue]
 }
 
+/// Remote Config (OPS-05): the values in force, already checked against their ranges.
 public protocol ConfigPort: Sendable {
-    func cloudBackupEnabled() -> Bool
-    func shortlistSize() -> Int
+    func settings() -> RemoteSettings
+    /// Fetches the latest template (at most hourly); never throws, the last values stay in force.
     func refresh() async
+}
+
+public extension ConfigPort {
+    func cloudBackupEnabled() -> Bool { settings().cloudBackupEnabled }
+    func shortlistSize() -> Int { settings().shortlistSize }
 }
 
 public enum ReportCategory: String, Sendable { case RULE, SITE, OTHER }
 
 public protocol ReportsPort: Sendable {
     func send(nctId: String, category: ReportCategory, comment: String?) async throws
+}
+
+// MARK: Telemetry, pressure, notifications (PRV-13, ECO-04, ECO-02, MAT-07, TRI-06)
+
+/// Content-free counters. Each send is one call through the egress module and one ledger entry.
+public protocol TelemetryPort: Sendable {
+    func routing(_ event: RoutingEvent) async
+    func impact(_ event: ImpactEvent) async
+}
+
+public enum PressureSendResult: String, Sendable { case SENT, TOO_SOON, FAILED }
+
+/// The Criteria Pressure Map: one category the device already randomized, and the public totals.
+public protocol PressurePort: Sendable {
+    func send(_ category: PressureCategory) async -> PressureSendResult
+    func totals() async -> [String: Int]?
+}
+
+public enum NotificationAuth: String, Sendable { case allowed, provisional, denied, notAsked }
+
+/// A reminder on this device. Its text never names a trial or a condition (PRV-11).
+public struct LocalReminder: Sendable, Equatable {
+    public let id: String
+    /// Local calendar date and hour it fires.
+    public let date: String
+    public let hour: Int
+    public let body: String
+    public init(id: String, date: String, hour: Int, body: String) { self.id = id; self.date = date; self.hour = hour; self.body = body }
+}
+
+public protocol NotificationsPort: Sendable {
+    func authorization() async -> NotificationAuth
+    /// Provisional: delivered quietly to Notification Center, without asking.
+    func requestAuthorization(provisional: Bool) async -> NotificationAuth
+    func schedule(_ reminder: LocalReminder) async -> Bool
+    func cancel(_ ids: [String]) async
+    /// Panic Wipe: pending and delivered notifications.
+    func removeAll() async
+    /// Amendment Watch: the quiet copy only, never a trial or a group.
+    func postQuietUpdate(_ body: String) async
+}
+
+/// The Cloud Messaging topic every device shares (`bundle-oncology-us`): data-only, no content.
+public protocol PushPort: Sendable {
+    func setSubscribed(_ on: Bool) async
+}
+
+/// Device preferences (not health data): stay on the device, never in the vault.
+public protocol PreferencesPort: Sendable {
+    func bool(_ key: String) -> Bool?
+    func set(_ key: String, _ value: Bool?)
+    func string(_ key: String) -> String?
+    func set(_ key: String, _ value: String?)
+}
+
+public enum PreferenceKey {
+    public static let telemetry = "pref.telemetry"
+    public static let impact = "pref.impact"
+    public static let amendmentWatch = "pref.amendmentWatch"
+    public static let lastQuietNotice = "pref.lastQuietNotice"
+}
+
+/// The words a notification may use, from the catalog; the controller never writes copy itself.
+public struct NotificationCopy: Sendable {
+    public let quiet: String
+    public let reminder: String
+    public init(quiet: String, reminder: String) { self.quiet = quiet; self.reminder = reminder }
+}
+
+// MARK: Device lock and connectivity (PRV-09, PRV-04)
+
+public enum LockKind: String, Sendable { case faceID, touchID, opticID, passcode, none }
+
+public protocol DeviceLockPort: Sendable {
+    /// What unlocking uses on this device; `.none` when no passcode is set.
+    func kind() -> LockKind
+    func authenticate(_ reason: String) async -> Bool
+}
+
+public protocol ConnectivityPort: Sendable {
+    /// `true` while any network path is usable, `false` in airplane mode or with no signal.
+    func updates() -> AsyncStream<Bool>
 }
 
 public protocol Clock: Sendable {

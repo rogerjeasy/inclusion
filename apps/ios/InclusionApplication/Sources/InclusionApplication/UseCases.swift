@@ -31,6 +31,16 @@ public struct PatientState: Sendable, Equatable {
     public var autoWipeDays: Int?
     public var lastUsedAt: String?
     public var sampleId: String?
+    /// Criteria Pressure Map (ECO-02): opt-in, last report, and the permanent randomized answers.
+    public var pressureOptIn = false
+    public var pressureSentAt: String?
+    public var pressureMemo: [String: String] = [:]
+    /// Eligibility Calendar reminders (MAT-07): NCT ID to the date it may be possible from.
+    public var reminders: [String: String] = [:]
+    /// A screening was started and has not finished (MAT-13): it resumes on its own.
+    public var screeningPending = false
+    /// Groups before the latest bundle (TRI-06), to say whether an amended trial's group changed.
+    public var previousGroups: [String: MatchGroup]?
     public init() {}
 }
 
@@ -85,6 +95,12 @@ public enum PatientJSON {
         if s.airplaneOffered { o["airplaneOffered"] = true }
         if let v = s.lastUsedAt { o["lastUsedAt"] = .string(v) }
         if let v = s.sampleId { o["sampleId"] = .string(v) }
+        if s.pressureOptIn { o["pressureOptIn"] = true }
+        if let v = s.pressureSentAt { o["pressureSentAt"] = .string(v) }
+        if !s.pressureMemo.isEmpty { o["pressureMemo"] = .object(s.pressureMemo.mapValues { .string($0) }) }
+        if !s.reminders.isEmpty { o["reminders"] = .object(s.reminders.mapValues { .string($0) }) }
+        if s.screeningPending { o["screeningPending"] = true }
+        if let g = s.previousGroups { o["previousGroups"] = .object(g.mapValues { .string($0.rawValue) }) }
         return .object(o)
     }
 
@@ -121,6 +137,12 @@ public enum PatientJSON {
         s.autoWipeDays = int(o["autoWipeDays"])
         s.lastUsedAt = o["lastUsedAt"]?.stringValue
         s.sampleId = o["sampleId"]?.stringValue
+        s.pressureOptIn = o["pressureOptIn"] == true
+        s.pressureSentAt = o["pressureSentAt"]?.stringValue
+        s.pressureMemo = (o["pressureMemo"]?.objectValue ?? [:]).compactMapValues { $0.stringValue.flatMap { PressureCategory(rawValue: $0)?.rawValue } }
+        s.reminders = (o["reminders"]?.objectValue ?? [:]).compactMapValues(\.stringValue)
+        s.screeningPending = o["screeningPending"] == true
+        s.previousGroups = o["previousGroups"]?.objectValue?.compactMapValues { $0.stringValue.flatMap(MatchGroup.init(rawValue:)) }
         return s
     }
 }
@@ -146,9 +168,10 @@ public struct ScreeningOutput: Sendable { public let results: ScreeningResults; 
 /// de-identified summary only; every reply passes the fail-closed validator; checkpoint each batch.
 public func runScreening(
     facts: Facts, programs: [CriteriaProgram], profile: LocationProfile?, verdicts start: Verdicts, now: String,
-    mode: @escaping @Sendable () async -> PrivacyMode, judge: JudgePort, shortlistSize: Int? = nil, rounds: Int = 2,
+    mode: @escaping @Sendable () async -> PrivacyMode, judge: JudgePort, shortlistSize: Int? = nil, batchSize: Int? = nil, rounds: Int = 2,
     onEvent: @escaping @Sendable (ScreeningEvent) async -> Void = { _ in },
-    onCheckpoint: @escaping @Sendable (Verdicts) async -> Void = { _ in }
+    onCheckpoint: @escaping @Sendable (Verdicts) async -> Void = { _ in },
+    onJudged: @escaping @Sendable (JudgeResult, [ValidatedVerdict]) async -> Void = { _, _ in }
 ) async throws -> ScreeningOutput {
     func run(_ v: Verdicts) throws -> ScreeningResults {
         try screen(ScreenInput(facts: facts, trials: programs, profile: profile, verdicts: v, now: now, shortlistSize: shortlistSize))
@@ -160,7 +183,7 @@ public func runScreening(
     var questions = 0, onDevice = 0, inCloud = 0, unknown = 0
     var rulesOnly = false
     for _ in 0..<rounds where !rulesOnly && !Task.isCancelled {
-        let batches = planJudging(results, programs, verdicts)
+        let batches = planJudging(results, programs, verdicts, batchSize: batchSize)
         if batches.isEmpty { break }
         let total = batches.reduce(0) { $0 + $1.questions.count }
         var done = 0
@@ -169,6 +192,7 @@ public func runScreening(
             let r = await judge.judge(summary, batch, await mode())
             if case .error(.sdk) = r.reply, r.source == nil, done == 0, questions == 0 { rulesOnly = true; break }
             let validated = validateJudgeReply(r.reply, batch, summary)
+            await onJudged(r, validated)
             verdicts = mergeVerdicts(verdicts, validated)
             questions += batch.questions.count
             done += batch.questions.count
@@ -219,10 +243,19 @@ public func runDoorCheck(_ input: ScreenInput, _ q: DoorCheckQuery, drugs: DrugT
 
 // MARK: - Brief and answers (same JSON as the web viewer reads)
 
-public struct BriefQuestion: Sendable, Equatable { public let fact: String; public let settles: Int; public let openIn: Int? }
+public struct BriefQuestion: Sendable, Equatable {
+    public let fact: String; public let settles: Int; public let openIn: Int?
+    /// REC-10: the records disagree on this fact; the question asks which value is right.
+    public var conflict = false
+    public init(fact: String, settles: Int, openIn: Int?, conflict: Bool = false) { self.fact = fact; self.settles = settles; self.openIn = openIn; self.conflict = conflict }
+}
 
-public func careTeamQuestions(_ results: ScreeningResults, _ impacts: [FactImpact], known: Set<String>, max: Int = 10) -> [BriefQuestion] {
-    var out = impacts.map { BriefQuestion(fact: $0.fact, settles: $0.settles, openIn: nil) }
+/// The ranked questions (CARE-04). Facts the records disagree on come first (REC-10): until the
+/// person or their care team chooses, those facts are unknown to every trial.
+public func careTeamQuestions(_ results: ScreeningResults, _ impacts: [FactImpact], known: Set<String>, conflicts: [String] = [], max: Int = 10) -> [BriefQuestion] {
+    let disputed = conflicts.filter { !known.contains($0) }
+    var out = disputed.map { f in BriefQuestion(fact: f, settles: impacts.first { $0.fact == f }?.settles ?? 0, openIn: nil, conflict: true) }
+    out += impacts.filter { !disputed.contains($0.fact) }.map { BriefQuestion(fact: $0.fact, settles: $0.settles, openIn: nil) }
     let seen = Set(out.map(\.fact))
     var order: [String] = [], counts: [String: Int] = [:]
     for t in results.trials where t.group == .needsConversation {
@@ -265,9 +298,11 @@ public func buildBrief(facts: FactStore, results: ScreeningResults, programs: [C
         }
         return .object(o)
     }
-    let questions: [JSONValue] = careTeamQuestions(results, impacts, known: Set(confirmed.map(\.id))).map { q in
+    let conflicts = facts.values.filter { !$0.conflicts.isEmpty }.map(\.id).sorted { (FactCatalog.def($0)?.n ?? 0) < (FactCatalog.def($1)?.n ?? 0) }
+    let questions: [JSONValue] = careTeamQuestions(results, impacts, known: Set(confirmed.map(\.id)), conflicts: conflicts).map { q in
         var o: [String: JSONValue] = ["fact": .string(q.fact), "settles": .number(Double(q.settles))]
         if let n = q.openIn { o["openIn"] = .number(Double(n)) }
+        if q.conflict { o["conflict"] = true }
         return .object(o)
     }
     func items(_ xs: [DoorCheckItem]) -> JSONValue { .array(xs.map { .object(["nctId": .string($0.nctId), "title": .string($0.title), "spans": .array($0.spans.map { .string($0) })]) }) }
@@ -314,7 +349,11 @@ public let EXPECTED_SCHEMA = "facts-onc-1"
 public let MANIFEST_PATH = "/bundles/oncology-us.json"
 
 public struct BundleManifest: Sendable, Equatable {
+    public let scope = "oncology-us"
     public let version: Int, path: String, sha256: String, bytes: Int, trials: Int, schemaVersion: String, namedQuery: String, builtAt: String
+    /// TRI-11: which key signed it, and the base64 DER signature over `manifestMessage`.
+    public var keyId: String? = nil
+    public var signature: String? = nil
 }
 
 public func parseManifest(_ m: JSONValue) -> BundleManifest? {
@@ -325,7 +364,8 @@ public func parseManifest(_ m: JSONValue) -> BundleManifest? {
           let schema = m["schemaVersion"]?.stringValue,
           let named = m["namedQuery"]?.stringValue, (try? #/^[a-z0-9-]{1,64}$/#.wholeMatch(in: named)) != nil,
           let built = m["builtAt"]?.stringValue, iso(built) != nil else { return nil }
-    return BundleManifest(version: v, path: path, sha256: sha, bytes: bytes, trials: trials, schemaVersion: schema, namedQuery: named, builtAt: built)
+    return BundleManifest(version: v, path: path, sha256: sha, bytes: bytes, trials: trials, schemaVersion: schema, namedQuery: named, builtAt: built,
+                          keyId: m["keyId"]?.stringValue, signature: m["signature"]?.stringValue)
 }
 
 public enum SyncPlan: Sendable { case keep, download, rejectSchema }

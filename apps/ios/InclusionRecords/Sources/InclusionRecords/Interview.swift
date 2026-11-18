@@ -104,6 +104,7 @@ public func interviewPrompt(_ id: String, _ answer: String) -> String {
 public struct InterviewReading: Sendable, Equatable {
     public let value: JSONValue
     public let quote: String
+    public init(value: JSONValue, quote: String) { self.value = value; self.quote = quote }
 }
 
 private let NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]

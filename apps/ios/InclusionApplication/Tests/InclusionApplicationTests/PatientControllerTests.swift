@@ -48,8 +48,9 @@ final class FakeJudge: JudgePort, @unchecked Sendable {
     var available = true
     var calls = 0
     var modes: [PrivacyMode] = []
+    var batchSizes: [Int] = []
     func judge(_ s: DeidentifiedSummary, _ b: JudgeBatch, _ m: PrivacyMode) async -> JudgeResult {
-        calls += 1; modes.append(m)
+        calls += 1; modes.append(m); batchSizes.append(b.questions.count)
         if !available { return JudgeResult(reply: .error(.sdk), source: nil) }
         let arr = b.questions.map { "{\"id\":\"\($0.label)\",\"verdict\":\"UNKNOWN\",\"facts\":[]}" }.joined(separator: ",")
         return JudgeResult(reply: .text("[\(arr)]"), source: .ON_DEVICE)
@@ -63,20 +64,85 @@ final class FakeRelay: BriefRelayPort, @unchecked Sendable {
     func answers(id: String, key: String) async throws -> [JSONValue] { replies }
 }
 
-struct NoModel: DeviceModelPort { func availability() async -> ModelAvailability { .unavailable }; func readText(_ p: String) async throws -> String { throw ImportError.NOTHING_FOUND } }
-struct NoConfig: ConfigPort { func cloudBackupEnabled() -> Bool { true }; func shortlistSize() -> Int { 30 }; func refresh() async {} }
+struct NoModel: DeviceModelPort {
+    func availability() async -> ModelAvailability { .unavailable }
+    func prewarm() async {}
+    func generate(_ t: DeviceTask, _ p: String) async throws -> JSONValue { throw ImportError.NOTHING_FOUND }
+}
+/// An on-device model stand-in: answers each task with a fixed reading and counts the calls.
+final class FakeDevice: DeviceModelPort, @unchecked Sendable {
+    var readings: [DeviceTask: JSONValue] = [:]
+    var calls: [DeviceTask] = []
+    var prewarms = 0
+    func availability() async -> ModelAvailability { .available }
+    func prewarm() async { prewarms += 1 }
+    func generate(_ t: DeviceTask, _ p: String) async throws -> JSONValue {
+        calls.append(t)
+        guard let r = readings[t] else { throw ImportError.NOTHING_FOUND }
+        return r
+    }
+}
+final class FakeConfig: ConfigPort, @unchecked Sendable {
+    var value = RemoteSettings.defaults
+    func settings() -> RemoteSettings { value }
+    func refresh() async {}
+}
+typealias NoConfig = FakeConfig
+final class MemoryPrefs: PreferencesPort, @unchecked Sendable {
+    var map: [String: Any] = [:]
+    func bool(_ k: String) -> Bool? { map[k] as? Bool }
+    func set(_ k: String, _ v: Bool?) { map[k] = v }
+    func string(_ k: String) -> String? { map[k] as? String }
+    func set(_ k: String, _ v: String?) { map[k] = v }
+}
+final class FakeTelemetry: TelemetryPort, @unchecked Sendable {
+    var routing: [RoutingEvent] = []
+    var impacts: [ImpactEvent] = []
+    func routing(_ e: RoutingEvent) async { routing.append(e) }
+    func impact(_ e: ImpactEvent) async { impacts.append(e) }
+}
+final class FakeNotifications: NotificationsPort, @unchecked Sendable {
+    var auth = NotificationAuth.allowed
+    var scheduled: [LocalReminder] = []
+    var cancelled: [String] = []
+    var quiet: [String] = []
+    var removedAll = false
+    func authorization() async -> NotificationAuth { auth }
+    func requestAuthorization(provisional: Bool) async -> NotificationAuth { auth }
+    func schedule(_ r: LocalReminder) async -> Bool { scheduled.append(r); return true }
+    func cancel(_ ids: [String]) async { cancelled += ids }
+    func removeAll() async { removedAll = true }
+    func postQuietUpdate(_ body: String) async { quiet.append(body) }
+}
+final class FakePush: PushPort, @unchecked Sendable { var states: [Bool] = []; func setSubscribed(_ on: Bool) async { states.append(on) } }
+final class FakePressure: PressurePort, @unchecked Sendable {
+    var sent: [PressureCategory] = []
+    var counts: [String: Int]? = [:]
+    func send(_ c: PressureCategory) async -> PressureSendResult { sent.append(c); return .SENT }
+    func totals() async -> [String: Int]? { counts }
+}
 struct NoReports: ReportsPort { func send(nctId: String, category: ReportCategory, comment: String?) async throws {} }
 struct FixedClock: Clock { func nowIso() -> String { "2026-11-15T10:00:00Z" }; func today() -> String { "2026-11-15" } }
 final class PackBox: @unchecked Sendable { var pack: JSONValue? }
 
-struct FixtureTrials: TrialsPort {
-    var box = PackBox()
-    func demoPack(_ v: Int) async -> JSONValue? { box.pack }
-    func sync() async -> TrialsSync { .ready(InstalledBundle(version: 4, sha256: String(repeating: "a", count: 64), trials: Files.programs.count, namedQuery: "q", builtAt: "2026-11-14T00:00:00Z"), updated: true, stale: false) }
-    func programs() async -> [CriteriaProgram] { Files.programs }
+final class BundleBox: @unchecked Sendable {
+    var version = 4
+    var programs = Files.programs
+    var updated = true
 }
 
-final class VaultBox: @unchecked Sendable { var vaults: [String: MemoryVault] = [:] }
+struct FixtureTrials: TrialsPort {
+    var box = PackBox()
+    var bundle = BundleBox()
+    func demoPack(_ v: Int) async -> JSONValue? { box.pack }
+    func sync() async -> TrialsSync { .ready(InstalledBundle(version: bundle.version, sha256: String(repeating: "a", count: 64), trials: bundle.programs.count, namedQuery: "q", builtAt: "2026-11-14T00:00:00Z"), updated: bundle.updated, stale: false) }
+    func programs() async -> [CriteriaProgram] { bundle.programs }
+}
+
+final class VaultBox: @unchecked Sendable {
+    var vaults: [String: MemoryVault] = [:]
+    func vaultFor(_ uid: String) -> MemoryVault { if let v = vaults[uid] { return v }; let v = MemoryVault(); vaults[uid] = v; return v }
+}
 
 @MainActor
 struct PatientControllerTests {
@@ -84,19 +150,28 @@ struct PatientControllerTests {
     let judge = FakeJudge()
     let relay = FakeRelay()
     let packs = PackBox()
+    let bundle = BundleBox()
+    let config = FakeConfig()
+    let prefs = MemoryPrefs()
+    let telemetry = FakeTelemetry()
+    let notifications = FakeNotifications()
+    let push = FakePush()
+    let pressure = FakePressure()
 
-    func controller(medical: MedicalRecordsPort? = nil) -> PatientController {
+    func controller(medical: MedicalRecordsPort? = nil, device: DeviceModelPort = NoModel()) -> PatientController {
         let box = self.box
         return PatientController(services: PatientServices(
-            openVault: { uid in if let v = box.vaults[uid] { return v }; let v = MemoryVault(); box.vaults[uid] = v; return v },
-            ledger: MemoryLedger(), trials: FixtureTrials(box: packs), judge: judge, device: NoModel(), relay: relay, reports: NoReports(),
-            config: NoConfig(), data: TestData(), clock: FixedClock(), medical: medical))
+            openVault: { uid in box.vaultFor(uid) },
+            ledger: MemoryLedger(), trials: FixtureTrials(box: packs, bundle: bundle), judge: judge, device: device, relay: relay, reports: NoReports(),
+            config: config, data: TestData(), clock: FixedClock(), medical: medical, telemetry: telemetry, pressure: pressure,
+            notifications: notifications, push: push, preferences: prefs, copy: NotificationCopy(quiet: "Inclusion has an update", reminder: "soon"),
+            random: { 0.5 }))
     }
 
     func settle() async { for _ in 0..<50 { await Task.yield() }; try? await Task.sleep(nanoseconds: 50_000_000) }
 
-    func started(_ user: SessionUser = SessionUser(uid: "demo", anonymous: true), medical: MedicalRecordsPort? = nil) async -> PatientController {
-        let c = controller(medical: medical)
+    func started(_ user: SessionUser = SessionUser(uid: "demo", anonymous: true), medical: MedicalRecordsPort? = nil, device: DeviceModelPort = NoModel()) async -> PatientController {
+        let c = controller(medical: medical, device: device)
         c.start(); c.bindSession(user)
         for _ in 0..<100 where !(c.ready && !c.trialsLoading) { await settle() }
         return c

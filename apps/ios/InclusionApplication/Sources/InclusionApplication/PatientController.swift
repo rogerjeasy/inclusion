@@ -1,6 +1,7 @@
 // The patient workspace (mirror apps/web/src/application/patient/PatientProvider.tsx and the Android
-// PatientController): opens the vault of whoever is signed in, keeps the state, derives results and
-// simulators, and runs every patient action. Each change is saved at once, to the vault it belongs to.
+// PatientController): opens the vault of whoever is signed in (and of the person they care for),
+// keeps the state, derives results and simulators, and runs every patient action. Each change is
+// saved at once, to the vault it belongs to.
 import Foundation
 import InclusionDomain
 import InclusionRecords
@@ -25,16 +26,42 @@ public struct PatientServices: Sendable {
     public let clock: Clock
     /// The phone's clinical records (Apple Health), when available.
     public let medical: MedicalRecordsPort?
+    public let telemetry: TelemetryPort?
+    public let pressure: PressurePort?
+    public let notifications: NotificationsPort?
+    public let push: PushPort?
+    public let preferences: PreferencesPort?
+    public let copy: NotificationCopy
+    /// Uniform [0, 1) from a CSPRNG (randomized response, profile ids).
+    public let random: @Sendable () -> Double
+
     public init(openVault: @escaping @Sendable (String) -> VaultPort, ledger: LedgerPort, trials: TrialsPort, judge: JudgePort, device: DeviceModelPort,
-                relay: BriefRelayPort, reports: ReportsPort, config: ConfigPort, data: RecordsData, clock: Clock, medical: MedicalRecordsPort? = nil) {
+                relay: BriefRelayPort, reports: ReportsPort, config: ConfigPort, data: RecordsData, clock: Clock, medical: MedicalRecordsPort? = nil,
+                telemetry: TelemetryPort? = nil, pressure: PressurePort? = nil, notifications: NotificationsPort? = nil, push: PushPort? = nil,
+                preferences: PreferencesPort? = nil, copy: NotificationCopy = NotificationCopy(quiet: "Inclusion has an update", reminder: "Inclusion has an update"),
+                random: @escaping @Sendable () -> Double = { Double.random(in: 0..<1) }) {
         self.openVault = openVault; self.ledger = ledger; self.trials = trials; self.judge = judge; self.device = device
         self.relay = relay; self.reports = reports; self.config = config; self.data = data; self.clock = clock; self.medical = medical
+        self.telemetry = telemetry; self.pressure = pressure; self.notifications = notifications; self.push = push
+        self.preferences = preferences; self.copy = copy; self.random = random
     }
 }
 
-public enum ImportError: String, Error, Sendable { case NOT_JSON, NOT_FHIR, EMPTY, DEMO_ONLY, NOTHING_FOUND }
+public enum ImportError: String, Error, Sendable { case NOT_JSON, NOT_FHIR, EMPTY, DEMO_ONLY, NOTHING_FOUND, NOT_EXPORT, TOO_LARGE }
 public enum TravelError: String, Error, Sendable { case ZIP_INVALID, ZIP_UNKNOWN }
 public struct ImportSummary: Sendable, Equatable { public let facts: Int, notes: Int, fromModel: Int }
+
+/// Why a device-only model feature can't answer right now; the UI says it plainly.
+public enum DeviceAnswer<T: Sendable & Equatable>: Sendable, Equatable {
+    case ok(T)
+    case notUnderstood
+    /// The on-device model isn't ready (see Model Readiness).
+    case unavailable
+    /// Turned off for now by Remote Config.
+    case off
+}
+
+public enum ReminderResult: Sendable, Equatable { case set(String), denied, tooLate, failed }
 
 public struct PatientInsights: Sendable {
     public let results: ScreeningResults
@@ -62,18 +89,27 @@ public final class PatientController {
     public private(set) var event: ScreeningEvent?
     public private(set) var stats: ScreeningStats?
     public private(set) var modelAvailability: ModelAvailability?
+    public private(set) var modelWarm = false
     public private(set) var ledger: [LedgerEntry] = []
     public private(set) var answers: [AnswerSet] = []
     public private(set) var doorChecks: [DoorCheckSummary] = []
     public private(set) var timeline: Timeline?
+    public private(set) var settings = RemoteSettings.defaults
+    public private(set) var profiles = ProfilesIndex.empty
+    /// The trials whose group changed with the latest bundle and matter to this person (TRI-06).
+    public private(set) var alerts: [GroupShift] = []
+    /// Set by the app: a quiet notification is posted only while the app is not on screen.
+    public var inForeground = true
 
     private let services: PatientServices
     private var vault: VaultPort?
+    private var mainVault: VaultPort?
     private var owner: String?
     private var screeningTask: Task<Void, Never>?
     private var saving: Task<Void, Never>?
-    /// Bumped on every session change and wipe. Async work captures it and drops its result if the
-    /// session changed meanwhile, so one user's data can never land in another's state or vault.
+    private let screener = IncrementalScreener()
+    /// Bumped on every session change, profile switch and wipe. Async work captures it and drops its
+    /// result if the workspace changed meanwhile, so one person's data never lands in another's.
     private var generation = 0
 
     public init(services: PatientServices) { self.services = services }
@@ -81,48 +117,138 @@ public final class PatientController {
     public var counts: FactCounts { countFacts(state.facts) }
     public var today: String { services.clock.today() }
     public var bundleVersion: Int? { if case .ready(let b, _, _)? = trialsSync { return b.version }; return nil }
+    public var activeProfile: Profile? { profiles.active.flatMap { id in profiles.list.first { $0.id == id } } }
 
-    // MARK: Session
+    // MARK: Session and profiles (REC-14)
 
     public func bindSession(_ user: SessionUser?) {
         guard user?.uid != owner else { return }
         owner = user?.uid
         generation += 1
         screeningTask?.cancel()
-        vault = nil
+        vault = nil; mainVault = nil
         ready = false
-        state = PatientState(); answers = []; doorChecks = []; timeline = nil; stats = nil; event = nil
-        recompute()
+        profiles = .empty
+        resetWorkspace()
         guard let user else { Task { await services.ledger.bind(nil) }; return }
-        let v = services.openVault(user.uid)
+        let main = services.openVault(user.uid)
         let gen = generation
         Task {
-            var loaded = PatientJSON.decode(await v.get(PATIENT_KEY))
-            if shouldAutoWipe(loaded, nowIso: services.clock.nowIso()) { await v.wipe(); loaded = PatientState() }
-            await services.ledger.bind(v)
+            await services.ledger.bind(main)
+            let idx = parseProfiles(await main.get(PROFILES_KEY))
             guard owner == user.uid, gen == generation else { return }
-            vault = v
+            mainVault = main
+            profiles = idx
             isDemo = user.anonymous
-            loaded.lastUsedAt = services.clock.nowIso()
-            ready = true
-            commit(loaded)
+            await openWorkspace(gen)
             await refreshLedger()
         }
     }
 
+    private func resetWorkspace() {
+        state = PatientState(); answers = []; doorChecks = []; timeline = nil; stats = nil; event = nil; alerts = []
+        screener.reset()
+        recompute()
+    }
+
+    /// Opens the vault of the active profile (or the account holder's own) and loads its state.
+    private func openWorkspace(_ gen: Int) async {
+        guard let uid = owner, let main = mainVault else { return }
+        let v = profiles.active == nil ? main : services.openVault(profileOwner(uid, profiles.active))
+        var loaded = PatientJSON.decode(await v.get(PATIENT_KEY))
+        if shouldAutoWipe(loaded, nowIso: services.clock.nowIso()) { await v.wipe(); loaded = PatientState() }
+        guard gen == generation else { return }
+        vault = v
+        loaded.lastUsedAt = services.clock.nowIso()
+        ready = true
+        commit(loaded)
+        resumeIfInterrupted()
+    }
+
+    private func saveProfiles() async { await mainVault?.set(PROFILES_KEY, encodeProfiles(profiles)) }
+
+    private func switchTo(_ next: ProfilesIndex) async {
+        screeningTask?.cancel()
+        await saving?.value
+        generation += 1
+        let gen = generation
+        vault = nil
+        profiles = next
+        resetWorkspace()
+        await saveProfiles()
+        await openWorkspace(gen)
+    }
+
+    /// Adds a person and opens their (empty) workspace. False when the list is full or the name empty.
+    @discardableResult
+    public func addProfile(_ label: String) async -> Bool {
+        guard let next = InclusionApplication.addProfile(profiles, label, id: newProfileId(services.random), at: services.clock.nowIso()) else { return false }
+        await switchTo(next)
+        return true
+    }
+
+    /// nil opens the account holder's own workspace.
+    public func switchProfile(_ id: String?) async {
+        let next = InclusionApplication.switchProfile(profiles, id)
+        guard next.active != profiles.active else { return }
+        await switchTo(next)
+    }
+
+    public func renameProfile(_ id: String, _ label: String) async {
+        profiles = InclusionApplication.renameProfile(profiles, id, label)
+        await saveProfiles()
+    }
+
+    /// Erases that person's vault (its key first), then removes them from the list.
+    public func removeProfile(_ id: String) async {
+        guard let uid = owner, profiles.list.contains(where: { $0.id == id }) else { return }
+        let wasActive = profiles.active == id
+        if wasActive { await switchTo(InclusionApplication.switchProfile(profiles, nil)) }
+        await services.openVault(profileOwner(uid, id)).wipe()
+        profiles = InclusionApplication.removeProfile(profiles, id)
+        await saveProfiles()
+    }
+
     public func start() {
-        Task { await services.config.refresh() }
+        Task { await refreshSettings() }
         Task { await refreshModel() }
-        Task {
-            let sync = await services.trials.sync()
-            var p: [CriteriaProgram] = []
-            if case .ready = sync { p = await services.trials.programs() }
-            trialsSync = sync
-            trialsLoading = false
-            programs = p
-            programsById = Dictionary(p.map { ($0.nctId, $0) }, uniquingKeysWith: { a, _ in a })
-            recompute()
+        Task { await loadTrials() }
+        if let push = services.push, amendmentWatch { Task { await push.setSubscribed(true) } }
+    }
+
+    /// Fetches Remote Config (at most hourly) and applies it: kill switches act at once.
+    public func refreshSettings() async {
+        await services.config.refresh()
+        settings = services.config.settings()
+    }
+
+    /// Checks for a new trial list; returns whether a new one was installed.
+    @discardableResult
+    public func loadTrials() async -> Bool {
+        let sync = await services.trials.sync()
+        var p: [CriteriaProgram] = programs
+        var updated = false
+        if case .ready(_, let u, _) = sync {
+            updated = u
+            if u || programs.isEmpty { p = await services.trials.programs() }
         }
+        trialsSync = sync
+        trialsLoading = false
+        programs = p
+        programsById = Dictionary(p.map { ($0.nctId, $0) }, uniquingKeysWith: { a, _ in a })
+        recompute()
+        resumeIfInterrupted()
+        await refreshLedger()
+        return updated
+    }
+
+    /// Amendment Watch in the background (TRI-06): a topic ping or a background refresh syncs the
+    /// trial list, re-screens on the device (rules and saved answers, no model) and, only if a saved
+    /// or possible trial changed group, posts the quiet notification.
+    @discardableResult
+    public func backgroundRefresh() async -> Bool {
+        let updated = await loadTrials()
+        return updated && !alerts.isEmpty
     }
 
     // MARK: State
@@ -151,7 +277,7 @@ public final class PatientController {
     private var profile: LocationProfile? { state.travel.map { LocationProfile(lat: $0.lat, lon: $0.lon, radiusKm: Double($0.radiusKm)) } }
 
     private func screenInput() -> ScreenInput {
-        ScreenInput(facts: engineFacts(state.facts), trials: programs, profile: profile, verdicts: state.verdicts, now: today, shortlistSize: services.config.shortlistSize())
+        ScreenInput(facts: engineFacts(state.facts), trials: programs, profile: profile, verdicts: state.verdicts, now: today, shortlistSize: settings.shortlistSize)
     }
 
     private func recompute() {
@@ -159,7 +285,8 @@ public final class PatientController {
         summary = try? summarize(facts, today)
         guard !programs.isEmpty, !facts.isEmpty else { insights = nil; return }
         let input = screenInput()
-        if let r = try? screen(input) {
+        // Incremental (MAT-11): only trials whose inputs changed are evaluated again.
+        if let r = try? screener.screen(input) {
             insights = PatientInsights(results: r, impacts: (try? oneFactAway(input, r)) ?? [], calendar: (try? eligibilityCalendar(input, r)) ?? [], nearMisses: (try? nearMisses(input, r)) ?? [])
         } else { insights = nil }
         watch()
@@ -169,14 +296,43 @@ public final class PatientController {
         guard ready, let version = bundleVersion, let insights else { return }
         if state.lastBundleVersion == version, state.lastGroups != nil { return }
         let groups = Dictionary(insights.results.trials.map { ($0.nctId, $0.group) }, uniquingKeysWith: { a, _ in a })
-        let changes = state.lastBundleVersion != nil && state.lastBundleVersion != version ? watchChanges(state.lastGroups, groups, version: version, at: services.clock.nowIso()) : []
+        let newBundle = state.lastBundleVersion != nil && state.lastBundleVersion != version
+        let changes = newBundle ? watchChanges(state.lastGroups, groups, version: version, at: services.clock.nowIso()) : []
+        if newBundle {
+            alerts = watchAlerts(previous: state.lastGroups, next: groups, saved: state.saved)
+            state.previousGroups = state.lastGroups
+            if !alerts.isEmpty { notifyQuietly() }
+        }
         state.lastGroups = groups
         state.lastBundleVersion = version
         state.changes = Array((changes + state.changes).prefix(50))
         save()
     }
 
+    private func notifyQuietly() {
+        guard !inForeground, amendmentWatch, let n = services.notifications else { return }
+        let prefs = services.preferences
+        guard quietNoticeDue(lastAt: prefs?.string(PreferenceKey.lastQuietNotice), now: Date()) else { return }
+        prefs?.set(PreferenceKey.lastQuietNotice, services.clock.nowIso())
+        let body = services.copy.quiet
+        Task { await n.postQuietUpdate(body) }
+    }
+
     private func refreshLedger() async { ledger = await services.ledger.list() }
+
+    // MARK: Device model (Lens, interview, Q&A: always on this device)
+
+    private func deviceCall(_ task: DeviceTask, _ prompt: String, feature: TelemetryFeature) async -> JSONValue? {
+        let started = Date()
+        var reply: JSONValue?
+        var fallback = RouteFallback.none
+        do { reply = try await services.device.generate(task, prompt) } catch {
+            fallback = "\(error)".localizedCaseInsensitiveContains("rate") ? .busy : .error
+        }
+        sendRouting(RoutingEvent(feature: feature, route: reply == nil ? .RULES_ONLY : .ON_DEVICE, availability: telemetryAvailability(modelAvailability),
+                                 latencyMs: Int(Date().timeIntervalSince(started) * 1000), fallback: fallback))
+        return reply
+    }
 
     // MARK: Records
 
@@ -189,10 +345,11 @@ public final class PatientController {
     }
 
     private func lensPass(_ notes: [NoteDoc]) async -> [Candidate] {
-        guard await services.device.availability() == .available else { return [] }
+        // The model step can be switched off remotely; the rules still read every note.
+        guard settings.featureLensModel, await services.device.availability() == .available else { return [] }
         var out: [Candidate] = []
         for n in notes.prefix(12) {
-            if let reply = try? await services.device.readText(lensPrompt(n.text)) { out += newOnly(readNote(n), validateLens(reply, n)) }
+            if let reply = await deviceCall(.lens, lensPrompt(n.text), feature: .lens) { out += newOnly(readNote(n), validateLens(reply, n)) }
         }
         await refreshLedger()
         return out
@@ -234,19 +391,29 @@ public final class PatientController {
 
     public func importFhir(_ text: String, label: String) async -> Result<ImportSummary, ImportError> {
         if isDemo { return .failure(.DEMO_ONLY) }
-        let gen = generation
-        do {
-            let imp = mapFhir(try parseFhirText(text), now: today, drugs: services.data.drugs)
-            let extra = await lensPass(imp.notes)
-            guard gen == generation else { return .failure(.NOTHING_FOUND) }
-            let all = imp.candidates + extra
-            if all.isEmpty { return .failure(.NOTHING_FOUND) }
-            add(all, .FILE, label)
-            timeline = imp.timeline
-            return .success(ImportSummary(facts: Set(all.map(\.id)).count, notes: imp.notes.count, fromModel: extra.count))
-        } catch {
+        do { return await importResources(try parseFhirText(text), label: label) } catch {
             return .failure(ImportError(rawValue: "\(error)") ?? .NOT_FHIR)
         }
+    }
+
+    /// An Apple Health export (REC-04), already read on the device.
+    public func importHealthExport(_ read: () throws(HealthExportError) -> [JSONValue], label: String) async -> Result<ImportSummary, ImportError> {
+        if isDemo { return .failure(.DEMO_ONLY) }
+        do { return await importResources(try read(), label: label) } catch {
+            switch error { case .NOT_EXPORT: return .failure(.NOT_EXPORT); case .TOO_LARGE: return .failure(.TOO_LARGE); case .NO_CLINICAL_RECORDS: return .failure(.NOTHING_FOUND) }
+        }
+    }
+
+    private func importResources(_ resources: [JSONValue], label: String) async -> Result<ImportSummary, ImportError> {
+        let gen = generation
+        let imp = mapFhir(resources, now: today, drugs: services.data.drugs)
+        let extra = await lensPass(imp.notes)
+        guard gen == generation else { return .failure(.NOTHING_FOUND) }
+        let all = imp.candidates + extra
+        if all.isEmpty { return .failure(.NOTHING_FOUND) }
+        add(all, .FILE, label)
+        timeline = imp.timeline
+        return .success(ImportSummary(facts: Set(all.map(\.id)).count, notes: imp.notes.count, fromModel: extra.count))
     }
 
     public func readReport(_ text: String, title: String) async -> Result<ImportSummary, ImportError> {
@@ -279,6 +446,37 @@ public final class PatientController {
         }
     }
 
+    // MARK: Guided Fact Interview (REC-12)
+
+    /// Saves one answer the person confirmed, as their own fact.
+    public func answerInterview(_ id: String, _ input: FactInput, quote: String? = nil) {
+        let q = quote.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300)) }.flatMap { $0.isEmpty ? nil : $0 }
+        let source = FactSource(document: .INTAKE, date: today, quote: q)
+        update { $0.facts = setFact($0.facts, id, input, by: .PATIENT, at: services.clock.nowIso(), source: source) }
+    }
+
+    /// Reads a free-text answer on the device; nothing is saved until the person confirms.
+    public func readInterviewAnswer(_ id: String, _ raw: String) async -> DeviceAnswer<InterviewReading> {
+        guard let text = cleanAnswer(raw), acceptsFreeText(id) else { return .notUnderstood }
+        guard settings.featureInterviewModel else { return .off }
+        guard await services.device.availability() == .available else { return .unavailable }
+        guard let reply = await deviceCall(.interview, interviewPrompt(id, text), feature: .interview) else { return .notUnderstood }
+        return validateInterview(id, reply, text).map(DeviceAnswer.ok) ?? .notUnderstood
+    }
+
+    // MARK: Trial Q&A (TRI-10)
+
+    public func askTrial(_ nctId: String, _ raw: String) async -> DeviceAnswer<QaResult> {
+        guard let p = programsById[nctId], let question = cleanQuestion(raw) else { return .notUnderstood }
+        guard settings.featureTrialQa else { return .off }
+        guard await services.device.availability() == .available else { return .unavailable }
+        let sources = qaSources(p)
+        guard let reply = await deviceCall(.qa, qaPrompt(sources, question), feature: .qa) else { return .ok(.notFound) }
+        return .ok(validateQa(reply, sources))
+    }
+
+    // MARK: Travel and privacy
+
     public func setTravel(_ raw: String, radiusKm: Int) -> TravelError? {
         guard let z = normalizeZip(raw) else { return .ZIP_INVALID }
         guard let p = services.data.zip.lookup(z) else { return .ZIP_UNKNOWN }
@@ -292,12 +490,39 @@ public final class PatientController {
         // The demo never uses the cloud: its questions are answered by the demo pack (cost control).
         if isDemo && mode == .CLOUD_BACKUP { return }
         if mode == .DEVICE_ONLY {
-            screeningTask?.cancel() // takes effect immediately, even mid-screening
+            // Takes effect immediately, even mid-screening: the running batch is dropped and the
+            // screening carries on from its last checkpoint on this device only.
+            let running = screeningTask
+            running?.cancel()
             update { $0.privacy = .DEVICE_ONLY }
+            if running != nil { Task { await running?.value; resumeIfInterrupted() } }
         } else {
             let at = services.clock.nowIso()
             update { $0.privacy = .CLOUD_BACKUP; $0.cloudConsentAt = at }
         }
+    }
+
+    // MARK: Telemetry and impact (PRV-13, ECO-04)
+
+    /// "Share anonymous usage counts": the person's choice, else the Remote Config default.
+    public var telemetryOn: Bool { services.preferences?.bool(PreferenceKey.telemetry) ?? settings.telemetryEnabledDefault }
+    /// "Count my screenings toward public totals": opt-in only, never in a demo.
+    public var impactOn: Bool { !isDemo && settings.featureImpactCounters && services.preferences?.bool(PreferenceKey.impact) == true }
+
+    public func setTelemetry(_ on: Bool) { services.preferences?.set(PreferenceKey.telemetry, on); bump() }
+    public func setImpact(_ on: Bool) { services.preferences?.set(PreferenceKey.impact, on); bump() }
+
+    /// Preferences live outside the observed state: re-publish after a change.
+    private func bump() { settings = settings }
+
+    private func sendRouting(_ e: RoutingEvent) {
+        guard telemetryOn, let t = services.telemetry else { return }
+        Task { await t.routing(e); await refreshLedger() }
+    }
+
+    public func countImpact(_ e: ImpactEvent) {
+        guard impactOn, let t = services.telemetry else { return }
+        Task { await t.impact(e); await refreshLedger() }
     }
 
     // MARK: Screening
@@ -306,13 +531,18 @@ public final class PatientController {
         guard !running, !programs.isEmpty else { return }
         screeningTask?.cancel()
         running = true; event = nil; stats = nil
+        update { $0.screeningPending = true }
         let input = screenInput()
         let version = bundleVersion
         let services = self.services
         let gen = generation
         let demo = isDemo
+        let batchSize = settings.judgeBatchSize
+        let availability = modelAvailability
+        let tally = TallyBox()
         screeningTask = Task {
             defer { running = false }
+            if availability == .available { await services.device.prewarm(); modelWarm = true }
             // Demo: answers prepared in advance replace model calls; leftovers stay on the device.
             var verdicts = state.verdicts
             var prepared = 0
@@ -327,25 +557,71 @@ public final class PatientController {
             guard let out = try? await InclusionApplication.runScreening(
                 facts: input.facts, programs: input.trials, profile: input.profile, verdicts: verdicts, now: input.now,
                 mode: { [weak self] in await MainActor.run { demo ? .DEVICE_ONLY : (self?.state.privacy ?? .DEVICE_ONLY) } },
-                judge: services.judge, shortlistSize: input.shortlistSize,
+                judge: services.judge, shortlistSize: input.shortlistSize, batchSize: batchSize,
                 onEvent: { [weak self] e in await MainActor.run { self?.event = e } },
-                onCheckpoint: { [weak self] v in await MainActor.run { if self?.generation == gen { self?.update { $0.verdicts = v } } } }
+                onCheckpoint: { [weak self] v in await MainActor.run { if self?.generation == gen { self?.update { $0.verdicts = v } } } },
+                onJudged: { r, v in tally.add(r, v) }
             ) else { return }
             guard gen == generation, !Task.isCancelled else { return }
             let at = services.clock.nowIso()
             update {
                 $0.verdicts = out.verdicts
+                $0.screeningPending = false
                 $0.lastScreening = ScreeningRecord(at: at, trials: out.stats.trials, judgedOnDevice: out.stats.judgedOnDevice, judgedInCloud: out.stats.judgedInCloud, unknown: out.stats.unknown, bundleVersion: version)
             }
             var s = out.stats
             if demo { s.prepared = prepared }
             stats = s
             event = .done(s)
+            if let e = tally.value.event(availability, rulesOnly: s.rulesOnly) { sendRouting(e) }
+            countImpact(.screening_run)
+            reportPressure(out.results)
             await refreshLedger()
         }
     }
 
-    public func cancelScreening() { screeningTask?.cancel() }
+    /// Stops the screening the person started; it does not resume on its own.
+    public func cancelScreening() {
+        screeningTask?.cancel()
+        if state.screeningPending { update { $0.screeningPending = false } }
+    }
+
+    /// Resumable screening (MAT-13): a screening interrupted by the app going away, a quota or a
+    /// switch of the Privacy Dial continues where its last checkpoint left off. Cached verdicts are
+    /// kept, so only the questions not answered yet go to the model.
+    public func resumeIfInterrupted() {
+        guard ready, !running, state.screeningPending, !programs.isEmpty, counts.confirmed > 0 else { return }
+        runScreening()
+    }
+
+    /// The app is going to the background: whatever the current batch reached is saved already.
+    public var screeningInterruptible: Bool { running }
+
+    // MARK: Criteria Pressure Map (ECO-02)
+
+    public var pressureOn: Bool { state.pressureOptIn && !isDemo && settings.featurePressureMap }
+
+    public func setPressureOptIn(_ on: Bool) { update { $0.pressureOptIn = on; if !on { $0.pressureSentAt = nil } } }
+
+    private func reportPressure(_ results: ScreeningResults) {
+        guard pressureOn, let port = services.pressure,
+              pressureDue(optedIn: state.pressureOptIn, lastSentAt: state.pressureSentAt, isDemo: isDemo, now: Date()),
+              let r = pressureReport(results, services.random, memo: state.pressureMemo) else { return }
+        update { $0.pressureMemo = r.memo }
+        let gen = generation
+        Task {
+            let sent = await port.send(r.send)
+            if sent != .FAILED, gen == generation { update { $0.pressureSentAt = services.clock.nowIso() } }
+            await refreshLedger()
+        }
+    }
+
+    public func pressureMap() async -> PressureMap? {
+        guard settings.featurePressureMap, let port = services.pressure else { return nil }
+        let totals = await port.totals()
+        await refreshLedger()
+        return totals.map { estimatePressure($0) }
+    }
 
     // MARK: Door Check, trials, brief
 
@@ -373,13 +649,23 @@ public final class PatientController {
                           doorChecks: doorChecks, createdAt: services.clock.nowIso(), bundleVersion: bundleVersion)
     }
 
+    /// The Oncologist Brief for the PDF (CARE-01).
+    public func briefDocument() -> BriefDocument? {
+        guard let insights else { return nil }
+        return InclusionApplication.briefDocument(facts: state.facts, results: insights.results, programs: programsById, impacts: insights.impacts,
+                                                  calendar: insights.calendar, doorChecks: doorChecks, createdAt: services.clock.nowIso(),
+                                                  bundleVersion: bundleVersion, today: today)
+    }
+
     public func shareBrief() async throws -> SharedBrief {
+        guard settings.featureShareLink else { throw ImportError.NOTHING_FOUND }
         guard let brief = buildBriefJSON() else { throw ImportError.NOTHING_FOUND }
         let gen = generation
         let ref = try await services.relay.share(brief, ttlDays: BRIEF_TTL_DAYS)
         guard gen == generation else { throw CancellationError() }
         let share = SharedBrief(id: ref.id, key: ref.key, createdAt: services.clock.nowIso(), expiresAt: ref.expiresAt)
         update { $0.shares = Array(([share] + $0.shares).prefix(10)) }
+        countImpact(.brief_shared)
         await refreshLedger()
         return share
     }
@@ -410,30 +696,85 @@ public final class PatientController {
         update { s in s.shares = s.shares.map { var x = $0; if x.id == share.id { x.reviewedAt = at }; return x } }
     }
 
+    // MARK: Reminders and Amendment Watch (MAT-07, PRV-11, TRI-06)
+
+    /// A local reminder the day before a trial may be possible. Its text names no trial.
+    public func setReminder(_ nctId: String, date: String) async -> ReminderResult {
+        guard let n = services.notifications else { return .failed }
+        guard let r = reminder(nctId: nctId, date: date, today: today, body: services.copy.reminder) else { return .tooLate }
+        let auth = await n.requestAuthorization(provisional: false)
+        guard auth == .allowed || auth == .provisional else { return .denied }
+        guard await n.schedule(r) else { return .failed }
+        update { $0.reminders[nctId] = date }
+        return .set(r.date)
+    }
+
+    public func cancelReminder(_ nctId: String) async {
+        await services.notifications?.cancel([reminderId(nctId)])
+        update { $0.reminders[nctId] = nil }
+    }
+
+    /// On by default (C2); a device preference, not health data.
+    public var amendmentWatch: Bool { services.preferences?.bool(PreferenceKey.amendmentWatch) ?? true }
+
+    public func setAmendmentWatch(_ on: Bool) async {
+        services.preferences?.set(PreferenceKey.amendmentWatch, on)
+        bump()
+        await services.push?.setSubscribed(on)
+        if on { _ = await services.notifications?.requestAuthorization(provisional: true) }
+        await refreshLedger()
+    }
+
     // MARK: Model and privacy
 
     public func refreshModel() async { modelAvailability = await services.device.availability() }
+
+    /// Model Readiness (PRV-07): loads the model now, so the first screening starts faster.
+    public func prewarmModel() async {
+        await refreshModel()
+        guard modelAvailability == .available else { return }
+        await services.device.prewarm()
+        modelWarm = true
+    }
+
     public func setAutoWipe(_ days: Int?) { update { $0.autoWipeDays = days } }
     public func markAirplaneOffered() { update { $0.airplaneOffered = true } }
-    public func dismissChanges() { update { $0.changes = [] } }
+    public func dismissChanges() { update { $0.changes = []; $0.previousGroups = nil }; alerts = [] }
 
-    /// Panic Wipe: the vault's key first, then its records; then a fresh vault for the same owner.
+    /// Panic Wipe: every workspace on this device (each profile's key first, then its records), the
+    /// ledger, and every pending reminder; then a fresh vault for the same owner.
     public func wipe() async {
-        // Detach first, before any suspension: no save can reach the old vault from here on.
+        // Detach first, before any suspension: no save can reach the old vaults from here on.
         screeningTask?.cancel()
         generation += 1
-        let old = vault
-        vault = nil
-        state = PatientState(); answers = []; doorChecks = []; timeline = nil; stats = nil; event = nil; ledger = []
-        recompute()
+        let old = vault, main = mainVault, people = profiles.list
+        vault = nil; mainVault = nil
+        profiles = .empty
+        resetWorkspace()
+        ledger = []
         await saving?.value // a save already running finishes before the wipe
         await services.ledger.bind(nil)
+        if let uid = owner { for p in people { await services.openVault(profileOwner(uid, p.id)).wipe() } }
         await old?.wipe()
+        await main?.wipe()
+        await services.notifications?.removeAll()
         if let uid = owner {
             let fresh = services.openVault(uid)
             await services.ledger.bind(fresh)
+            mainVault = fresh
             vault = fresh
         }
     }
+}
 
+/// Collects judge calls from the orchestrator's callbacks (they arrive one at a time).
+private final class TallyBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var tally = RouteTally()
+    func add(_ r: JudgeResult, _ v: [ValidatedVerdict]) {
+        lock.lock(); defer { lock.unlock() }
+        tally.add(r, questions: v.count)
+        if !v.isEmpty && v.allSatisfy({ $0.reason == .malformed || $0.reason == .schemaMismatch }) { tally.malformed() }
+    }
+    var value: RouteTally { lock.lock(); defer { lock.unlock() }; return tally }
 }
