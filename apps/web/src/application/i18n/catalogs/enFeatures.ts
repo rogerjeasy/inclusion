@@ -109,7 +109,8 @@ export const enFeatures = {
     notifyTitle: 'Inclusion has an update',
     notifyBody: 'Open Inclusion to see it.',
     arrivedTitle: 'A study you’re interested in may be possible now',
-    arrivedBody: 'This is the earliest possible date, per your records. Only the study team can confirm.',
+    arrivedBody:
+      'This is the earliest possible date, per your records. Only the study team can confirm.',
     dismiss: 'Remove reminder',
   },
   airplane: {
@@ -121,7 +122,8 @@ export const enFeatures = {
     stillOnline:
       'You’re still online. Turn on airplane mode (or turn off Wi-Fi), then try again. The challenge starts by itself once you’re offline.',
     noFacts: 'Add and confirm some facts first, so there is something to check.',
-    noTrials: 'The trial list isn’t on this device yet. Connect once to download it, then try again.',
+    noTrials:
+      'The trial list isn’t on this device yet. Connect once to download it, then try again.',
     needs: 'You need confirmed facts and the trial list on this device first.',
     running: 'Offline. Checking {trials} trials on this device…',
     doneTitle: 'Done with no internet: {trials} trials checked on this device.',
@@ -158,5 +160,7 @@ export const enFeatures = {
     disputeCurrent: 'in use now: {value}',
     criteria: '{met} of {total} rules met, {open} still open',
     nearby: 'Recruiting sites nearby:',
+    nothingToSend:
+      'Nothing to send yet: answer at least one question with a value that fits, or write a note.',
   },
 };
