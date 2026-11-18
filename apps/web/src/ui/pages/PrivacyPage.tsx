@@ -9,9 +9,11 @@ import {
 import { Alert, Button, Icon } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
+import { AirplaneChallenge } from '../components/patient/AirplaneChallenge';
 import { CountsOptIn } from '../components/patient/CountsOptIn';
 import { PressureOptIn } from '../components/patient/PressureOptIn';
 import { ReportCard } from '../components/patient/ReportCard';
+import { useScrollToHash } from '../hooks/useScrollToHash';
 import { formatBytes, formatDate, formatNumber } from '../lib/format';
 
 const WIPE_DAYS = [null, 7, 30, 90] as const;
@@ -32,6 +34,7 @@ export function PrivacyPage() {
   const [confirming, setConfirming] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   const [wiped, setWiped] = useState(false);
+  useScrollToHash();
   const n = (x: number) => formatNumber(language, x);
 
   const choose = (mode: PrivacyMode) => {
@@ -240,13 +243,7 @@ export function PrivacyPage() {
       <PressureOptIn />
       <CountsOptIn />
 
-      <section className="band stack stack--sm" aria-labelledby="air-title">
-        <h2 id="air-title" className="title-lg cluster cluster--sm">
-          <Icon name="plane" />
-          {t('privacy.airplaneTitle')}
-        </h2>
-        <p>{t('privacy.airplaneBody')}</p>
-      </section>
+      <AirplaneChallenge id="air-title" />
 
       <section className="card stack stack--sm danger-zone" aria-labelledby="wipe-title">
         <h2 id="wipe-title" className="title-lg cluster cluster--sm">

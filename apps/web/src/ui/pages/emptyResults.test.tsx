@@ -47,7 +47,10 @@ describe('Empty-result care path', () => {
     await renderPatient('/results', {
       programs: [washout],
       state: {
-        facts: store(fact('primary_cancer', 'BREAST'), fact('last_systemic_therapy_date', '2026-11-05')),
+        facts: store(
+          fact('primary_cancer', 'BREAST'),
+          fact('last_systemic_therapy_date', '2026-11-05'),
+        ),
       },
     });
     const link = await screen.findByRole('link', { name: 'Check the trials that may open soon.' });

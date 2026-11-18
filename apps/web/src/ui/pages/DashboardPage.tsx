@@ -8,7 +8,7 @@ import {
   type MessageKey,
   type SampleId,
 } from '../../application';
-import { Alert, Button, EmptyState, Icon, TrialListStatus } from '../components';
+import { Alert, Button, ButtonLink, EmptyState, Icon, TrialListStatus } from '../components';
 import { ChangeSummary } from '../components/patient/Amendment';
 import { ArrivedReminders } from '../components/patient/Reminders';
 import { CalendarList, ImpactList } from '../components/patient/insights';
@@ -269,8 +269,11 @@ export function DashboardPage() {
             {t('home.airplaneTitle')}
           </h2>
           <p>{t('home.airplaneBody')}</p>
-          <div>
-            <Button variant="accent" onClick={p.actions.markAirplaneOffered}>
+          <div className="cluster cluster--sm">
+            <ButtonLink to={`${PATHS.privacy}#air-title`} variant="accent">
+              {t('airplane.start')}
+            </ButtonLink>
+            <Button variant="ghost" onClick={p.actions.markAirplaneOffered}>
               {t('home.airplaneDone')}
             </Button>
           </div>

@@ -112,4 +112,22 @@ export const enFeatures = {
     arrivedBody: 'This is the earliest possible date, per your records. Only the study team can confirm.',
     dismiss: 'Remove reminder',
   },
+  airplane: {
+    online: 'This device is online right now.',
+    offline: 'This device is offline.',
+    start: 'Start the challenge',
+    retry: 'Try again',
+    again: 'Run it again',
+    stillOnline:
+      'You’re still online. Turn on airplane mode (or turn off Wi-Fi), then try again. The challenge starts by itself once you’re offline.',
+    noFacts: 'Add and confirm some facts first, so there is something to check.',
+    noTrials: 'The trial list isn’t on this device yet. Connect once to download it, then try again.',
+    needs: 'You need confirmed facts and the trial list on this device first.',
+    running: 'Offline. Checking {trials} trials on this device…',
+    doneTitle: 'Done with no internet: {trials} trials checked on this device.',
+    proofDevice: '{count} AI checks on this device',
+    proofPatient: '{count} requests carrying your data',
+    proofNetwork: '{count} other network requests tried (none could leave)',
+    proofSource: 'Counted from the privacy ledger below, which lists every request this app makes.',
+  },
 };
