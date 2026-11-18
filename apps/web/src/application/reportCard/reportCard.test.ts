@@ -44,6 +44,34 @@ describe('Model Report Card (OPS-03)', () => {
     expect(c?.rows.some((r) => 'agreement' in r)).toBe(false);
   });
 
+  it('reads the harness’s not-measured rows, whose numbers are null', () => {
+    const c = parseReportCard({
+      benchmark: 'judge-e3-v1',
+      benchmarkSize: 141,
+      rows: [
+        {
+          backend: 'gemini-nano-web',
+          model: 'Gemini Nano',
+          status: 'not-measured',
+          agreement: null,
+          unsafeErrorRate: null,
+          unknownRate: null,
+          n: 0,
+          measuredAt: null,
+          note: 'Not measured yet.',
+        },
+      ],
+    });
+    expect(c?.rows).toEqual([
+      {
+        backend: 'gemini-nano-web',
+        model: 'Gemini Nano',
+        status: 'not-measured',
+        note: 'Not measured yet.',
+      },
+    ]);
+  });
+
   it('rejects a file that is not a report card', () => {
     expect(parseReportCard(null)).toBeNull();
     expect(parseReportCard({ rows: [] })).toBeNull();
