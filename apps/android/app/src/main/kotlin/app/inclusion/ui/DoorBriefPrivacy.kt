@@ -151,6 +151,8 @@ private fun briefHtml(ctx: Context, view: PatientView): String {
 
 private fun print(ctx: Context, html: String) {
     val web = WebView(ctx)
+    // The brief is built on the device and printed locally: the print view never loads anything.
+    web.settings.blockNetworkLoads = true
     web.webViewClient = object : WebViewClient() {
         override fun onPageFinished(view: WebView, url: String?) {
             ctx.getSystemService(PrintManager::class.java).print("Inclusion brief", view.createPrintDocumentAdapter("Inclusion brief"), PrintAttributes.Builder().build())

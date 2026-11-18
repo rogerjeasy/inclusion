@@ -75,6 +75,11 @@ enum class DataClass { PUBLIC, DEIDENTIFIED, ENCRYPTED, NONE }
 enum class LedgerPurpose {
     TRIAL_LIST_CHECK, TRIAL_LIST_DOWNLOAD, MODEL_ON_DEVICE, MODEL_CLOUD_BACKUP, MODEL_DOWNLOAD,
     BRIEF_UPLOAD, BRIEF_ANSWERS, BRIEF_DELETE, RECORDS_PORTAL, PROBLEM_REPORT, REMOTE_CONFIG, SIGN_IN, APP_CHECK,
+    PRESSURE_REPORT, PRESSURE_MAP,
+    /** Amendment Watch: subscribing to the one topic every device shares (TRI-06). */
+    PUSH_TOPIC,
+    /** Content-free routing counts (PRV-13) and public impact counters (ECO-04). */
+    ROUTING_TELEMETRY, IMPACT_COUNT,
 }
 
 data class LedgerEntry(
@@ -114,11 +119,20 @@ enum class InferenceSource { ON_DEVICE, IN_CLOUD }
 /** Privacy Dial (PRV-01): the patient's setting is the judge's inference mode. */
 enum class PrivacyMode { DEVICE_ONLY, CLOUD_BACKUP }
 
-data class JudgeResult(val reply: JudgeReply, val source: InferenceSource?)
+/**
+ * Why a model call did not answer (PLT-02). BUSY is retried with backoff; QUOTA, BATTERY and
+ * BACKGROUND pause the screening cleanly so it resumes later; the rest fail closed to Unknown.
+ */
+enum class ModelFault { TIMEOUT, BUSY, QUOTA, BATTERY, BACKGROUND, UNAVAILABLE, ERROR }
+
+data class JudgeResult(val reply: JudgeReply, val source: InferenceSource?, val fault: ModelFault? = null)
 
 /** The judge's prompt can only be built from a DeidentifiedSummary and public questions. */
 interface JudgePort {
     suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult
+
+    /** Loads the on-device model before a screening, so the first question isn't slow (PLT-02). */
+    suspend fun warmUp() {}
 }
 
 /** Always ONLY_ON_DEVICE, whatever the Privacy Dial says (Pathology Lens, Report Snap). */
@@ -127,10 +141,13 @@ interface DeviceModelPort {
     suspend fun download(onProgress: (Long) -> Unit): ModelAvailability
 
     /** Reads private text on the device. Throws when no on-device model is available. */
-    suspend fun readText(prompt: String): String
+    suspend fun readText(prompt: Phi<String>): String
 
-    /** Reads a photo of a report on the device (Report Snap). [image] is an android.graphics.Bitmap. */
-    suspend fun readImage(prompt: String, image: Any): String
+    /**
+     * Reads a photo of a report on the device (Report Snap). [image] wraps an
+     * android.graphics.Bitmap; the prompt itself is public.
+     */
+    suspend fun readImage(prompt: String, image: Phi<Any>): String
 }
 
 // ---------- Trial bundle ----------
@@ -158,7 +175,7 @@ data class SealedBriefRef(val id: String, val key: String, val expiresAt: String
 
 interface BriefRelayPort {
     /** Encrypts on the device and uploads ciphertext only. */
-    suspend fun share(brief: JsonElement, ttlDays: Int): SealedBriefRef
+    suspend fun share(brief: Phi<JsonElement>, ttlDays: Int): SealedBriefRef
 
     /** Decrypts every answer the care team sent for this brief (unvalidated JSON). */
     suspend fun answers(id: String, key: String): List<JsonElement>
@@ -170,6 +187,9 @@ interface ConfigPort {
     fun cloudBackupEnabled(): Boolean
     fun shortlistSize(): Int
     suspend fun refresh()
+
+    /** Every key at once (C4), already bounded. */
+    fun current(): AppConfig = AppConfig(cloudBackupEnabled = cloudBackupEnabled(), shortlistSize = shortlistSize()).bounded()
 }
 
 // ---------- Problem reports (OPS-02) ----------

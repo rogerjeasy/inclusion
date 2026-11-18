@@ -99,7 +99,7 @@ class FakeJudge(var available: Boolean = true) : JudgePort {
 class FakeRelay : BriefRelayPort {
     val shared = ArrayList<JsonElement>()
     var replies: List<JsonElement> = emptyList()
-    override suspend fun share(brief: JsonElement, ttlDays: Int): SealedBriefRef { shared += brief; return SealedBriefRef("id${shared.size}", "key", "2026-11-22T00:00:00Z") }
+    override suspend fun share(brief: Phi<JsonElement>, ttlDays: Int): SealedBriefRef { shared += brief.readOnDevice { it }; return SealedBriefRef("id${shared.size}", "key", "2026-11-22T00:00:00Z") }
     override suspend fun answers(id: String, key: String) = replies
 }
 
@@ -126,8 +126,8 @@ class PatientControllerTest {
             device = object : DeviceModelPort {
                 override suspend fun availability() = ModelAvailability.UNAVAILABLE
                 override suspend fun download(onProgress: (Long) -> Unit) = ModelAvailability.UNAVAILABLE
-                override suspend fun readText(prompt: String) = error("no model")
-                override suspend fun readImage(prompt: String, image: Any) = error("no model")
+                override suspend fun readText(prompt: Phi<String>) = error("no model")
+                override suspend fun readImage(prompt: String, image: Phi<Any>) = error("no model")
             },
             relay = relay,
             reports = object : ReportsPort { override suspend fun send(nctId: String, category: ReportCategory, comment: String?) {} },

@@ -245,7 +245,7 @@ class PatientController(private val services: PatientServices, private val scope
         if (services.device.availability() != ModelAvailability.AVAILABLE) return emptyList()
         return notes.take(12).flatMap { n ->
             runCatching {
-                val reply = services.device.readText(lensPrompt(n.text))
+                val reply = services.device.readText(phi(lensPrompt(n.text)))
                 newOnly(readNote(n), validateLens(reply, n.document, n.title, n.date, n.ref, n.text).candidates)
             }.getOrDefault(emptyList())
         }
@@ -332,7 +332,7 @@ class PatientController(private val services: PatientServices, private val scope
         if (services.device.availability() != ModelAvailability.AVAILABLE) return Either.Err(ImportError.NOTHING_FOUND)
         val gen = generation
         return runCatching {
-            val reply = services.device.readImage(photoPrompt(), image)
+            val reply = services.device.readImage(photoPrompt(), phi(image))
             if (gen != generation) return Either.Err(ImportError.NOTHING_FOUND)
             val found = validateLens(reply, DocumentKind.REPORT_PHOTO, title).candidates
             if (found.isEmpty()) Either.Err(ImportError.NOTHING_FOUND) else {
@@ -485,7 +485,7 @@ class PatientController(private val services: PatientServices, private val scope
     suspend fun shareBrief(): SharedBrief {
         val brief = buildBrief() ?: error("no-brief")
         val gen = generation
-        val ref = services.relay.share(brief, BRIEF_TTL_DAYS)
+        val ref = services.relay.share(phi(brief), BRIEF_TTL_DAYS)
         check(gen == generation) { "session changed" }
         val share = SharedBrief(ref.id, ref.key, services.clock.nowIso(), ref.expiresAt)
         update { it.copy(shares = (listOf(share) + it.shares).take(10)) }
