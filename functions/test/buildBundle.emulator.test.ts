@@ -7,6 +7,8 @@ import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildBundleOnce, type BundleBucket } from '../src/bundle/build.js';
+import { verifyManifest } from '../src/bundle/sign.js';
+import { localSigner } from './localSigner.js';
 
 const enabled = process.env.FIRESTORE_EMULATOR_HOST !== undefined;
 const site = (city: string, status = 'RECRUITING') => ({
@@ -103,7 +105,7 @@ describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
     batch.set(db.doc('registry/NCT99100005'), { scopeStatus: 'IN_SCOPE', study: { sites: [] } });
     batch.set(db.doc('bundles/oncology-us-v4'), { scope: 'oncology-us', version: 4 });
     await batch.commit();
-  });
+  }, 30_000); // the first emulator write can take a while
 
   afterAll(async () => {
     await Promise.all(getApps().map((a) => deleteApp(a)));
@@ -156,5 +158,35 @@ describe.runIf(enabled)('buildBundleOnce (emulator)', () => {
       trials: 2,
       namedQuery: 'oncology-us-trials',
     });
+  });
+
+  it('signs the manifest the apps verify (TRI-11)', async () => {
+    const bucket = new MemoryBucket();
+    const key = localSigner('kms-p256-v1');
+    const r = await buildBundleOnce(
+      db,
+      bucket,
+      undefined,
+      new Date('2026-11-17T08:00:00Z'),
+      key.signer,
+      [key.published],
+    );
+    expect(r.signature).toBe('VERIFIED');
+    const manifest = JSON.parse(bucket.files.get('oncology-us.json')?.data.toString() ?? '{}');
+    expect(manifest.keyId).toBe('kms-p256-v1');
+    expect(verifyManifest(manifest, manifest.signature, key.spki)).toBe(true);
+    expect((await db.doc(`bundles/oncology-us-v${r.version}`).get()).get('keyId')).toBe(
+      'kms-p256-v1',
+    );
+  });
+
+  it('never repoints the manifest when the signature does not match the key the apps trust', async () => {
+    const bucket = new MemoryBucket();
+    const kms = localSigner('kms-p256-v1');
+    const appsTrust = localSigner('kms-p256-v1').published;
+    await expect(
+      buildBundleOnce(db, bucket, undefined, new Date(), kms.signer, [appsTrust]),
+    ).rejects.toThrow('KMS_INTEGRITY');
+    expect(bucket.files.has('oncology-us.json')).toBe(false);
   });
 });

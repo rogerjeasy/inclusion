@@ -1,7 +1,9 @@
 import { createHash, generateKeyPairSync, sign as nodeSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { localSigner } from './localSigner.js';
 import {
+  checkSignature,
   crc32c,
   keyEntryFromPem,
   keyIdOf,
@@ -13,7 +15,6 @@ import {
   SigningError,
   verifyManifest,
   type FetchLike,
-  type ManifestSigner,
   type PublishedKey,
   type SignedFields,
 } from '../src/bundle/sign.js';
@@ -35,17 +36,6 @@ const vectors = read('vectors.json') as {
 function accepts(m: SignedFields & { keyId?: string; signature?: string }, keys: PublishedKey[]) {
   const key = keys.find((k) => k.keyId === m.keyId);
   return key !== undefined && m.signature !== undefined && verifyManifest(m, m.signature, key.spki);
-}
-
-/** A local P-256 key standing in for Cloud KMS through the same port. */
-function localSigner(keyId = 'test-local-1') {
-  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
-  const signer: ManifestSigner = {
-    keyId,
-    sign: async (message) => nodeSign('sha256', message, { key: privateKey, dsaEncoding: 'der' }),
-  };
-  const spki = publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
-  return { signer, spki, pem: publicKey.export({ format: 'pem', type: 'spki' }).toString() };
 }
 
 const MANIFEST = {
@@ -185,6 +175,17 @@ describe('kmsSigner', () => {
     await expect(signer({ verifiedDigestCrc32c: false }).sign(msg)).rejects.toEqual(
       new SigningError('KMS_INTEGRITY'),
     );
+  });
+});
+
+describe('checkSignature', () => {
+  it('verifies against the keys the apps embed, and tells a missing key from a bad signature', async () => {
+    const a = localSigner('kms-p256-v1');
+    const b = localSigner('kms-p256-v1');
+    const signed = await signManifest(MANIFEST, a.signer);
+    expect(checkSignature(signed, [a.published])).toBe('VERIFIED');
+    expect(checkSignature(signed, [])).toBe('KEY_NOT_IN_APPS');
+    expect(checkSignature(signed, [b.published])).toBe('MISMATCH');
   });
 });
 

@@ -6,5 +6,11 @@
 import { setGlobalOptions } from 'firebase-functions/v2';
 
 export const RUNTIME_SERVICE_ACCOUNT = 'functions-runtime@inclusion-2fd28.iam.gserviceaccount.com';
+/**
+ * buildBundle's own identity: the only account allowed to sign with the bundle-manifest KMS key
+ * (firebase/terraform/signing.tf). No other function runs as it.
+ */
+export const BUNDLE_BUILDER_SERVICE_ACCOUNT =
+  'bundle-builder@inclusion-2fd28.iam.gserviceaccount.com';
 
 setGlobalOptions({ serviceAccount: RUNTIME_SERVICE_ACCOUNT, region: 'us-central1' });

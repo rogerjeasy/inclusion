@@ -22,6 +22,15 @@ import {
   type BundleManifest,
 } from './paths.js';
 import { publishShowcase, type ShowcaseOutcome } from './showcase.js';
+import publishedKeys from '../../../packages/conformance/signing/keys.json' with { type: 'json' };
+import {
+  checkSignature,
+  signManifest,
+  SigningError,
+  type ManifestSigner,
+  type PublishedKey,
+  type SignatureCheck,
+} from './sign.js';
 
 const gzip = promisify(gzipCb);
 
@@ -48,7 +57,12 @@ export interface BuildReport {
   readonly sha256: string;
   /** The public site's showcase: rebuilt, skipped (nothing to show) or failed (the bundle stands). */
   readonly showcase: ShowcaseOutcome | 'FAILED';
+  /** TRI-11: the manifest's signature against the keys the apps embed, or UNSIGNED (tests only). */
+  readonly signature: Exclude<SignatureCheck, 'MISMATCH'> | 'UNSIGNED';
 }
+
+/** The keys the apps embed (packages/conformance/signing/keys.json), bundled at build time. */
+const APP_KEYS = (publishedKeys as { keys: PublishedKey[] }).keys;
 
 const PUBLISHED = 'PUBLISHED';
 
@@ -62,6 +76,9 @@ export async function buildBundleOnce(
   bucket: BundleBucket,
   messaging: Messaging | undefined,
   now: Date,
+  /** Cloud KMS in production (always passed by the function). Undefined only in tests. */
+  signer?: ManifestSigner,
+  appKeys: readonly PublishedKey[] = APP_KEYS,
 ): Promise<BuildReport> {
   const trials = db.collection('trials');
 
@@ -132,7 +149,7 @@ export async function buildBundleOnce(
     metadata: { contentEncoding: 'gzip', cacheControl: 'public, max-age=31536000, immutable' },
     resumable: false,
   });
-  const manifest: BundleManifest = {
+  const unsigned: BundleManifest = {
     scope: SCOPE,
     version,
     path: `/bundles/${bundleFile(version)}`,
@@ -144,6 +161,17 @@ export async function buildBundleOnce(
     namedQuery: NAMED_QUERY,
     builtAt: now.toISOString(),
   };
+  // TRI-11: sign before repointing. A signing failure throws, and the previous manifest (and
+  // bundle) stays live: an unsigned manifest is never published by the deployed function.
+  let manifest: BundleManifest = unsigned;
+  let signature: BuildReport['signature'] = 'UNSIGNED';
+  if (signer !== undefined) {
+    const signed = await signManifest(unsigned, signer);
+    const check = checkSignature(signed, appKeys);
+    if (check === 'MISMATCH') throw new SigningError('KMS_INTEGRITY');
+    manifest = signed;
+    signature = check;
+  }
   await bucket.file(MANIFEST_FILE).save(JSON.stringify(manifest), {
     contentType: 'application/json',
     metadata: { cacheControl: 'public, max-age=300' },
@@ -157,6 +185,7 @@ export async function buildBundleOnce(
     sitesRefreshed,
     withdrawn,
     invalid,
+    ...(manifest.keyId === undefined ? {} : { keyId: manifest.keyId }),
   });
 
   // 5. The public site's showcase, from the trials just published. Best effort: the bundle is
@@ -186,5 +215,6 @@ export async function buildBundleOnce(
     gzipBytes: zipped.length,
     sha256,
     showcase,
+    signature,
   };
 }

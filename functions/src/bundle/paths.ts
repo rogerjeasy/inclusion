@@ -81,6 +81,9 @@ export interface BundleManifest {
   readonly schemaVersion: string;
   readonly namedQuery: string;
   readonly builtAt: string;
+  /** TRI-11: the signing key (`kms-p256-v{N}`) and the base64 DER signature of the manifest message. */
+  readonly keyId?: string;
+  readonly signature?: string;
 }
 
 export function nextVersion(versions: readonly number[]): number {

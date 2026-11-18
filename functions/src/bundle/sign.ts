@@ -165,6 +165,22 @@ export function kmsSigner(deps: {
 
 // ---------- keys.json ----------
 
+/**
+ * How a signed manifest stands against the public keys the apps embed (keys.json): VERIFIED, or
+ * KEY_NOT_IN_APPS when the key is not exported yet (apps with keys reject it; dev builds fall back).
+ * A signature that does not verify against a published key is never published (MISMATCH).
+ */
+export type SignatureCheck = 'VERIFIED' | 'KEY_NOT_IN_APPS' | 'MISMATCH';
+
+export function checkSignature(
+  m: SignedFields & { keyId: string; signature: string },
+  published: readonly PublishedKey[],
+): SignatureCheck {
+  const key = published.find((k) => k.keyId === m.keyId);
+  if (key === undefined) return 'KEY_NOT_IN_APPS';
+  return verifyManifest(m, m.signature, key.spki) ? 'VERIFIED' : 'MISMATCH';
+}
+
 export interface PublishedKey {
   readonly keyId: string;
   readonly alg: typeof SIGNING_ALG;
