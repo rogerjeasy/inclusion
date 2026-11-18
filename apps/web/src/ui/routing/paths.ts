@@ -28,6 +28,9 @@ export const PATHS = {
   careBrief: '/brief',
   privacy: '/privacy',
   brief: '/b/:id',
+  // Browse without records, no session needed (TRI-09).
+  exploreTrials: '/explore/trials',
+  exploreTrial: '/explore/trials/:nctId',
 } as const;
 
 /** The glossary, scrolled to one term. */
@@ -36,6 +39,10 @@ export const glossaryPath = (term: string): string => `/glossary#term-${term}`;
 /** The compare screen with these trials picked. */
 export const comparePath = (ids: readonly string[]): string =>
   ids.length > 0 ? `/saved?ids=${ids.map(encodeURIComponent).join(',')}` : '/saved';
+
+/** The public (no session) page of one trial. */
+export const publicTrialPath = (nctId: string): string =>
+  `/explore/trials/${encodeURIComponent(nctId)}`;
 
 /** The trial detail route for one NCT ID. */
 export const trialPath = (nctId: string): string => `/trials/${encodeURIComponent(nctId)}`;

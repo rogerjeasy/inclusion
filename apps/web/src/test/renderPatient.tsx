@@ -26,6 +26,8 @@ export interface RenderPatientOptions {
   readonly uid?: string;
   /** Sign in with an account instead of the demo. */
   readonly account?: boolean;
+  /** No session at all (public pages). */
+  readonly guest?: boolean;
   /** Remote Config overrides (kill switches, sizes, minimum version). */
   readonly config?: FakeConfigOptions;
 }
@@ -37,16 +39,18 @@ export async function renderPatient(path: string, options: RenderPatientOptions 
   const config = fakeConfig(options.config);
   const trials = fakeTrials(undefined, options.programs ?? FAKE_PROGRAMS);
   const auth = fakeAuth(
-    options.account
-      ? {
-          status: 'account',
-          uid,
-          email: 'test@example.com',
-          displayName: null,
-          emailVerified: true,
-          providers: ['password'],
-        }
-      : { status: 'demo', uid },
+    options.guest
+      ? { status: 'signed-out' }
+      : options.account
+        ? {
+            status: 'account',
+            uid,
+            email: 'test@example.com',
+            displayName: null,
+            emailVerified: true,
+            providers: ['password'],
+          }
+        : { status: 'demo', uid },
   );
   render(
     <MemoryRouter initialEntries={[path]}>

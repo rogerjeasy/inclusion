@@ -1,6 +1,8 @@
 // Browse without records (TRI-09): every compiled trial, filtered on the device. The filters live
-// in the URL so the back button and a reload keep them; nothing is stored or sent.
-import { useMemo, useState } from 'react';
+// in the URL so the back button and a reload keep them; nothing is stored or sent. The same view
+// runs inside the workspace (with the person's groups and distance) and on a public page that
+// needs no session at all.
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   BROWSE_CANCERS,
@@ -11,27 +13,55 @@ import {
   parseBrowse,
   usePatient,
   usePreferences,
+  localIsoDate,
+  isActive,
+  useSession,
+  useTrialPrograms,
   type BrowseFilters,
   type BrowseItem,
+  type CriteriaProgram,
+  type Group,
+  type Point,
 } from '../../application';
-import { Alert, Button, Icon, SelectField } from '../components';
+import { Alert, AppShell, Button, ButtonLink, Icon, SelectField } from '../components';
+import { DemoButton } from '../components/DemoButton';
 import { Distance, GroupPill, PageHeader, PhaseText } from '../components/patient/bits';
 import { FamilyRow } from '../components/patient/FamilyRow';
 import { PatientShell } from '../components/patient/PatientShell';
 import { burdenValue } from '../lib/burden';
 import { tDynamic } from '../lib/facts';
 import { formatNumber } from '../lib/format';
-import { PATHS, trialPath } from '../routing/paths';
+import { PATHS, publicTrialPath, trialPath } from '../routing/paths';
 
 const PAGE = 20;
 const DISTANCES = [50, 100, 250, 500, 1000] as const;
 const STALE_MS = 365 * 86_400_000;
 
+/** What the list needs from where it is shown: the workspace, or the public page. */
+interface BrowseSource {
+  readonly programs: readonly CriteriaProgram[];
+  /** The person's location (from their ZIP code), or null. */
+  readonly near: Point | null;
+  readonly now: string;
+  /** The person's group for a trial, after screening (workspace only). */
+  readonly groupOf: (nctId: string) => Group | undefined;
+  readonly trialHref: (nctId: string) => string;
+  /** Where to add a ZIP code (workspace), or null on the public page. */
+  readonly locationHref: string | null;
+}
+
+const BrowseContext = createContext<BrowseSource | null>(null);
+const useBrowse = (): BrowseSource => {
+  const v = useContext(BrowseContext);
+  if (!v) throw new Error('BrowseView needs a BrowseSource.');
+  return v;
+};
+
 function BrowseRow({ item }: { item: BrowseItem }) {
   const { t, language } = usePreferences();
-  const { insights, state, now } = usePatient();
+  const { near, now, groupOf, trialHref } = useBrowse();
   const p = item.program;
-  const group = insights?.results.trials.find((r) => r.nctId === p.nctId)?.group;
+  const group = groupOf(p.nctId);
   const burden = new Map(p.burden.map((b) => [b.item, b.value]));
   const stale =
     p.lastUpdated !== undefined && Date.parse(now) - Date.parse(p.lastUpdated) > STALE_MS;
@@ -50,12 +80,12 @@ function BrowseRow({ item }: { item: BrowseItem }) {
           <span className="nct">{p.nctId}</span>
         </div>
         <h2 className="trial-row__title">
-          <Link to={trialPath(p.nctId)}>{p.title}</Link>
+          <Link to={trialHref(p.nctId)}>{p.title}</Link>
         </h2>
         <p className="muted trial-row__summary">{p.plainSummary}</p>
         <div className="cluster cluster--sm trial-row__meta">
           <PhaseText phases={p.phase} />
-          {state.travel && <Distance km={item.nearestKm} />}
+          {near && <Distance km={item.nearestKm} />}
           <span>{t('browse.sites', { count: formatNumber(language, item.recruitingSites) })}</span>
           {burden.get('PLACEBO') && (
             <span className="chip">
@@ -79,18 +109,14 @@ function BrowseRow({ item }: { item: BrowseItem }) {
   );
 }
 
-export function BrowsePage() {
+function BrowseView() {
   const { t, language } = usePreferences();
-  const { programs, state } = usePatient();
+  const { programs, near, locationHref } = useBrowse();
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => parseBrowse(params), [params]);
   const [shown, setShown] = useState(PAGE);
   const n = (x: number) => formatNumber(language, x);
 
-  const near = useMemo(
-    () => (state.travel ? { lat: state.travel.lat, lon: state.travel.lon } : null),
-    [state.travel],
-  );
   const items = useMemo(
     () => browseTrials(programs, near ? filters : { ...filters, withinKm: null }, near),
     [programs, filters, near],
@@ -102,7 +128,7 @@ export function BrowsePage() {
   const filtered = Object.keys(browseParams(filters)).length > 0;
 
   return (
-    <PatientShell>
+    <>
       <PageHeader eyebrow={t('browse.eyebrow')} title={t('browse.title')} lede={t('browse.lede')} />
       {programs.length === 0 ? (
         <Alert>{t('browse.noTrials')}</Alert>
@@ -144,7 +170,7 @@ export function BrowsePage() {
               <SelectField
                 label={t('browse.distance')}
                 value={filters.withinKm === null ? '' : String(filters.withinKm)}
-                disabled={!state.travel}
+                disabled={!near}
                 options={[
                   { value: '', label: t('browse.anywhere') },
                   ...DISTANCES.map((km) => ({
@@ -159,7 +185,7 @@ export function BrowsePage() {
                 value={filters.sort}
                 options={[
                   { value: 'UPDATED', label: t('browse.sortUpdated') },
-                  ...(state.travel
+                  ...(near
                     ? [{ value: 'DISTANCE' as const, label: t('browse.sortDistance') }]
                     : []),
                   { value: 'PHASE', label: t('browse.sortPhase') },
@@ -188,11 +214,17 @@ export function BrowsePage() {
                 </label>
               </div>
             </fieldset>
-            {!state.travel && (
+            {!near && locationHref && (
               <p className="fine-print cluster cluster--sm">
                 <Icon name="map-pin" />
                 <span>{t('browse.noLocation')}</span>
-                <Link to={`${PATHS.facts}#travel`}>{t('browse.setLocation')}</Link>
+                <Link to={locationHref}>{t('browse.setLocation')}</Link>
+              </p>
+            )}
+            {!near && !locationHref && (
+              <p className="fine-print cluster cluster--sm">
+                <Icon name="map-pin" />
+                <span>{t('publicBrowse.noLocation')}</span>
               </p>
             )}
           </form>
@@ -245,6 +277,81 @@ export function BrowsePage() {
           </p>
         </>
       )}
+    </>
+  );
+}
+
+/** Browse inside the workspace: the person's groups and distance, links to the full trial page. */
+export function BrowsePage() {
+  const { programs, state, insights, now } = usePatient();
+  const source = useMemo<BrowseSource>(() => {
+    const groups = new Map(insights?.results.trials.map((r) => [r.nctId, r.group]) ?? []);
+    return {
+      programs,
+      near: state.travel ? { lat: state.travel.lat, lon: state.travel.lon } : null,
+      now,
+      groupOf: (id) => groups.get(id),
+      trialHref: trialPath,
+      locationHref: `${PATHS.facts}#travel`,
+    };
+  }, [programs, state.travel, insights, now]);
+  return (
+    <PatientShell>
+      <BrowseContext.Provider value={source}>
+        <BrowseView />
+      </BrowseContext.Provider>
     </PatientShell>
+  );
+}
+
+/** What the public pages say about checking a trial against your own facts. */
+export function TryWithYourFacts({ children }: { children?: ReactNode }) {
+  const { t } = usePreferences();
+  return (
+    <section className="card stack stack--sm" aria-labelledby="try-title">
+      <h2 id="try-title" className="title-lg cluster cluster--sm">
+        <Icon name="device" />
+        {t('publicBrowse.tryTitle')}
+      </h2>
+      <p className="muted">{t('publicBrowse.tryBody')}</p>
+      {children}
+      <div className="cluster cluster--sm">
+        <DemoButton />
+        <ButtonLink to={PATHS.createAccount} variant="secondary">
+          {t('auth.createLink')}
+        </ButtonLink>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Browse without records, with no session (TRI-09): the public trial list, read on this device.
+ * Someone signed in still gets links to their own trial pages.
+ */
+export function PublicBrowsePage() {
+  const programs = useTrialPrograms();
+  const session = useSession();
+  const signedIn = isActive(session);
+  const source = useMemo<BrowseSource>(
+    () => ({
+      programs,
+      near: null,
+      now: localIsoDate(new Date()),
+      groupOf: () => undefined,
+      trialHref: signedIn ? trialPath : publicTrialPath,
+      locationHref: null,
+    }),
+    [programs, signedIn],
+  );
+  return (
+    <AppShell variant="site">
+      <div className="stack stack--lg page">
+        <BrowseContext.Provider value={source}>
+          <BrowseView />
+        </BrowseContext.Provider>
+        {!signedIn && <TryWithYourFacts />}
+      </div>
+    </AppShell>
   );
 }

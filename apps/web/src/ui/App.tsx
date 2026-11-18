@@ -29,7 +29,8 @@ import { PhoneSignInPage } from './pages/PhoneSignInPage';
 import { BriefPage } from './pages/BriefPage';
 import { ComparePage } from './pages/ComparePage';
 import { GlossaryPage } from './pages/GlossaryPage';
-import { BrowsePage } from './pages/BrowsePage';
+import { BrowsePage, PublicBrowsePage } from './pages/BrowsePage';
+import { PublicTrialPage } from './pages/PublicTrialPage';
 import { InterviewPage } from './pages/InterviewPage';
 import { PressurePage } from './pages/PressurePage';
 import { ProfilesPage } from './pages/ProfilesPage';
@@ -113,6 +114,17 @@ export function AppRoutes({
                         path={PATHS.pressure}
                         element={<PressurePage pressure={patient.pressure} />}
                       />
+                      {/* Public, no account needed: every compiled trial, browsed on the device (TRI-09). */}
+                      <Route
+                        element={
+                          <TrialsProvider trials={trials}>
+                            <Outlet />
+                          </TrialsProvider>
+                        }
+                      >
+                        <Route path={PATHS.exploreTrials} element={<PublicBrowsePage />} />
+                        <Route path={PATHS.exploreTrial} element={<PublicTrialPage />} />
+                      </Route>
                       <Route element={<RequireSession />}>
                         <Route
                           element={

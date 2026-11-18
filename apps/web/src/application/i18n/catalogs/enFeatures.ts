@@ -58,4 +58,17 @@ export const enFeatures = {
     show: 'Show all {count}',
     hide: 'Hide them',
   },
+  recheck: {
+    partial:
+      'Your last change was checked against {count} of {total} trials: only the ones that use what changed. The others stay as they were.',
+  },
+  publicBrowse: {
+    noLocation:
+      'Distance needs your ZIP code, which stays on your device. Try the demo or create an account to add it.',
+    tryTitle: 'Check trials against your own facts',
+    tryBody:
+      'Browsing needs nothing from you. To see which of these studies may fit, add your facts in the demo or in your own account. They stay on this device.',
+    back: 'All trials',
+    cta: 'Browse every trial, no account needed',
+  },
 };

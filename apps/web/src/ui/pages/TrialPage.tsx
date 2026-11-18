@@ -1,7 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  haversineKm,
   usePatient,
   usePreferences,
   type CriteriaProgram,
@@ -10,13 +9,13 @@ import {
 } from '../../application';
 import { Alert, Button, ButtonLink, Icon } from '../components';
 import { AmendmentSection } from '../components/patient/Amendment';
-import { GroupPill, PageHeader, PhaseText } from '../components/patient/bits';
+import { GroupPill, PageHeader } from '../components/patient/bits';
+import { BurdenCard, PhaseCard, SiteCards, sortSites } from '../components/patient/TrialFacts';
 import { GlossaryText } from '../components/patient/GlossaryText';
 import { TrialQa } from '../components/patient/TrialQa';
 import { PatientShell } from '../components/patient/PatientShell';
-import { BURDEN_ITEMS, burdenValue } from '../lib/burden';
 import { factLabel, formatFactValue, tDynamic } from '../lib/facts';
-import { formatDate, formatNumber } from '../lib/format';
+import { formatDate } from '../lib/format';
 import { PATHS } from '../routing/paths';
 
 /** A plain email address: no spaces, commas, query or percent characters. */
@@ -279,21 +278,13 @@ export function TrialPage() {
   const result = insights?.results.trials.find((r) => r.nctId === nctId);
   const [note, setNote] = useState(state.trialNotes[nctId] ?? '');
 
-  const sites = useMemo(() => {
-    if (!program) return [];
-    const withKm = program.sites.map((s, i) => ({
-      s,
-      i,
-      km: state.travel ? haversineKm(state.travel.lat, state.travel.lon, s.lat, s.lon) : null,
-    }));
-    return withKm
-      .sort(
-        (a, b) =>
-          Number(b.s.status === 'RECRUITING') - Number(a.s.status === 'RECRUITING') ||
-          (a.km ?? 0) - (b.km ?? 0),
-      )
-      .slice(0, 8);
-  }, [program, state.travel]);
+  const sites = useMemo(
+    () =>
+      program
+        ? sortSites(program, state.travel ? { lat: state.travel.lat, lon: state.travel.lon } : null)
+        : [],
+    [program, state.travel],
+  );
 
   if (!program) {
     return (
@@ -316,7 +307,6 @@ export function TrialPage() {
   const inclusion = criteria.filter((c) => c.kind === 'INCLUSION');
   const exclusion = criteria.filter((c) => c.kind === 'EXCLUSION');
   const saved = state.saved.includes(nctId);
-  const burdenByItem = new Map(program.burden.map((b) => [b.item, b]));
 
   return (
     <PatientShell>
@@ -369,42 +359,9 @@ export function TrialPage() {
 
       <AmendmentSection program={program} change={state.changes.find((c) => c.nctId === nctId)} />
 
-      <section className="card stack stack--sm" aria-labelledby="phase-title">
-        <h2 id="phase-title" className="title-lg">
-          {t('trial.phase')}: <PhaseText phases={program.phase} />
-        </h2>
-        {program.phase.map((p) => (
-          <p key={p} className="muted">
-            {tDynamic(t, `phaseHelp.${p}`, '')}
-          </p>
-        ))}
-      </section>
+      <PhaseCard program={program} />
 
-      <section className="card stack stack--sm" aria-labelledby="burden-title">
-        <h2 id="burden-title" className="title-lg">
-          {t('trial.burden')}
-        </h2>
-        <dl className="burden">
-          {BURDEN_ITEMS.map((item) => {
-            const b = burdenByItem.get(item);
-            return (
-              <div key={item} className="burden__item">
-                <dt>{t(`burden.${item}`)}</dt>
-                <dd>
-                  {b ? (
-                    <>
-                      {burdenValue(t, b.value)}{' '}
-                      <span className="fine-print muted">({t('burden.asStated')})</span>
-                    </>
-                  ) : (
-                    <span className="muted">{t('burden.notStated')}</span>
-                  )}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      </section>
+      <BurdenCard program={program} />
 
       <TrialQa key={program.nctId} nctId={program.nctId} />
 
@@ -437,31 +394,7 @@ export function TrialPage() {
         </section>
       )}
 
-      <section className="stack stack--sm" aria-labelledby="sites-title">
-        <h2 id="sites-title" className="title-lg">
-          {state.travel ? t('trial.sitesNearest') : t('trial.sites')}
-        </h2>
-        <ul className="grid sites-grid">
-          {sites.map(({ s, i, km }) => (
-            <li key={i} className="card stack stack--sm">
-              <strong>{s.facility}</strong>
-              <span className="muted">
-                {s.city}
-                {s.state ? `, ${s.state}` : ''}
-              </span>
-              <span className="chip">{t(`trial.siteStatus.${s.status}`)}</span>
-              {km !== null && (
-                <span className="fine-print">
-                  {t('common.km', { km: formatNumber(language, Math.round(km)) })}
-                </span>
-              )}
-              {s.contact?.phone && (
-                <a href={`tel:${s.contact.phone.replace(/[^\d+]/g, '')}`}>{s.contact.phone}</a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <SiteCards sites={sites} nearest={state.travel !== null} />
 
       <ContactKit program={program} site={nearest} />
 
