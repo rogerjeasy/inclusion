@@ -89,6 +89,7 @@ import {
   type ProfilesIndex,
 } from './profiles';
 import { cleanQuestion, qaPrompt, qaSchema, qaSources, validateQa, type QaResult } from './trialQa';
+import { dueReminders, markNotified, toggleReminder as toggleInList } from './reminders';
 import {
   batchImpact,
   batchRouting,
@@ -104,6 +105,8 @@ import type {
   CountsPort,
   DeviceModelPort,
   ImpactEvent,
+  NotificationState,
+  NotifierPort,
   RoutingEvent,
   JudgePort,
   LedgerEntry,
@@ -147,6 +150,8 @@ export interface PatientServices {
   counts: CountsPort;
   /** Airplane Challenge (PRV-04). */
   connectivity: ConnectivityPort;
+  /** Eligibility Calendar reminders as browser notifications (MAT-07). */
+  notifier: NotifierPort;
   /** Uniform in [0, 1), from a cryptographic source (randomized response). */
   random(): number;
   zip(): Promise<ZipLookupPort>;
@@ -198,6 +203,8 @@ export interface PatientContextValue {
   readonly profiles: ProfilesIndex;
   /** The effective count settings (PRV-13 default from Remote Config; ECO-04 never in a demo). */
   readonly counting: { readonly telemetry: boolean; readonly impact: boolean };
+  /** Whether this browser may show reminder notifications (MAT-07). */
+  readonly notifications: NotificationState;
   readonly actions: PatientActions;
 }
 
@@ -265,6 +272,17 @@ export interface PatientActions {
   setImpactOptIn(on: boolean): void;
   /** Counts one tap or share toward the public totals, when the person opted in (ECO-04). */
   recordImpact(event: ImpactEvent): void;
+  /** Eligibility Calendar reminder for a trial, on its earliest date (MAT-07): on or off. */
+  toggleReminder(nctId: string, date: string): void;
+  /** Removes a reminder (after its day, or when no longer wanted). */
+  dismissReminder(nctId: string): void;
+  /** Asks the browser for notifications (after a tap). */
+  requestNotifications(): Promise<NotificationState>;
+  /**
+   * Marks the reminders due today as notified and, when allowed, shows one browser notification
+   * with this quiet text. Returns how many were due.
+   */
+  notifyDueReminders(title: string, body: string): number;
 }
 
 const PatientContext = createContext<PatientContextValue | null>(null);
@@ -325,6 +343,9 @@ export function PatientProvider({
     [],
   );
   const [doorChecks, setDoorChecks] = useState<readonly DoorCheckSummary[]>([]);
+  const [notifications, setNotifications] = useState<NotificationState>(() =>
+    services.notifier.permission(),
+  );
   const abort = useRef<AbortController | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -1067,6 +1088,23 @@ export function PatientProvider({
       if (!on) impactBuf.current = [];
       update((s) => ({ ...s, impactOptIn: on }));
     },
+    toggleReminder: (nctId, date) =>
+      update((s) => ({ ...s, reminders: toggleInList(s.reminders ?? [], nctId, date, nowIso()) })),
+    dismissReminder: (nctId) =>
+      update((s) => ({ ...s, reminders: (s.reminders ?? []).filter((r) => r.nctId !== nctId) })),
+    async requestNotifications() {
+      const p = await services.notifier.request();
+      setNotifications(p);
+      return p;
+    },
+    notifyDueReminders(title, body) {
+      const due = dueReminders(stateRef.current.reminders ?? [], today);
+      if (due.length === 0) return 0;
+      services.notifier.show(title, body);
+      const ids = due.map((r) => r.nctId);
+      update((s) => ({ ...s, reminders: markNotified(s.reminders ?? [], ids, nowIso()) }));
+      return due.length;
+    },
     recordImpact: (event) => {
       if (!impactOn()) return;
       impactBuf.current = [...impactBuf.current, event];
@@ -1143,6 +1181,7 @@ export function PatientProvider({
     ledger,
     answers,
     profiles: profiles ?? EMPTY_PROFILES,
+    notifications,
     counting: {
       telemetry: state.telemetryOptIn ?? settings.telemetryEnabledDefault,
       impact: !isDemo && state.impactOptIn === true && settings.features.impact_counters,

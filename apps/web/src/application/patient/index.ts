@@ -9,6 +9,7 @@ export * from './profiles';
 export * from './screening';
 export * from './demoPack';
 export * from './telemetry';
+export * from './reminders';
 export {
   PatientProvider,
   usePatient,

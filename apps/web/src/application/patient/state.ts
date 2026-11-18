@@ -4,6 +4,7 @@ import type { CriteriaProgram, Group, Verdicts } from '../../domain';
 import type { FactStore } from '../../records/facts';
 import type { Timeline } from '../../records/lines';
 import type { PrivacyMode } from './ports';
+import type { Reminder } from './reminders';
 
 export interface TravelProfile {
   readonly zip: string;
@@ -102,6 +103,8 @@ export interface PatientState {
   readonly telemetryOptIn?: boolean;
   /** "Count my screenings toward public totals" (ECO-04); off unless turned on. */
   readonly impactOptIn?: boolean;
+  /** Eligibility Calendar reminders (MAT-07). */
+  readonly reminders?: readonly Reminder[];
 }
 
 export const EMPTY_PATIENT: PatientState = {

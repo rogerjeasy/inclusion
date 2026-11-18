@@ -79,6 +79,11 @@ export function fakePatient(overrides: Partial<PatientServices> = {}) {
       routing: vi.fn(async () => 'SENT' as const),
       impact: vi.fn(async () => 'SENT' as const),
     },
+    notifier: {
+      permission: vi.fn(() => 'default' as const),
+      request: vi.fn(async () => 'granted' as const),
+      show: vi.fn(() => true),
+    },
     connectivity: {
       online: () => true,
       probe: vi.fn(async () => true),

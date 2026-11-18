@@ -209,3 +209,15 @@ export interface ConnectivityPort {
   /** Calls `listener` when the browser goes online or offline. Returns unsubscribe. */
   subscribe(listener: () => void): () => void;
 }
+
+// ---------- Notifications (MAT-07 reminders; quiet text only, PRV-11) ----------
+
+export type NotificationState = 'granted' | 'denied' | 'default' | 'unsupported';
+
+export interface NotifierPort {
+  permission(): NotificationState;
+  /** Asks the browser; must follow a user gesture. */
+  request(): Promise<NotificationState>;
+  /** Shows one notification with the given (quiet) text. False when not allowed. */
+  show(title: string, body: string): boolean;
+}
