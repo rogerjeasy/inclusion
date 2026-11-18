@@ -1,0 +1,101 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createLedger } from '../ledger';
+import { routingPayload } from '../counts';
+import { createEgress } from '.';
+
+describe('egress module (PRV-05)', () => {
+  it('records the request in the ledger before it is sent', async () => {
+    const ledger = createLedger();
+    const egress = createEgress(ledger);
+    const seen: number[] = [];
+    await egress.send(
+      {
+        host: 'example.test',
+        purpose: 'USAGE_COUNTS',
+        bytesOut: 10,
+        bytesIn: 0,
+        dataClass: 'PUBLIC',
+        carriesPatientData: false,
+      },
+      async () => {
+        seen.push((await ledger.list()).length);
+      },
+    );
+    expect(seen).toEqual([1]);
+  });
+
+  it('a failing request is still on the record', async () => {
+    const ledger = createLedger();
+    const egress = createEgress(ledger);
+    await expect(
+      egress.send(
+        {
+          host: 'example.test',
+          purpose: 'IMPACT_COUNT',
+          bytesOut: 1,
+          bytesIn: 0,
+          dataClass: 'PUBLIC',
+          carriesPatientData: false,
+        },
+        async () => {
+          throw new Error('offline');
+        },
+      ),
+    ).rejects.toThrow('offline');
+    expect((await ledger.list()).map((e) => e.purpose)).toEqual(['IMPACT_COUNT']);
+  });
+});
+
+describe('connectivity probe (PRV-04)', () => {
+  it('asks nothing of the network when the browser says it is offline', async () => {
+    const ledger = createLedger();
+    const fetch = vi.fn();
+    const egress = createEgress(ledger, { fetch, online: () => false });
+    expect(await egress.probe()).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await ledger.list()).toEqual([]);
+  });
+
+  it('is a public, content-free HEAD request on the ledger', async () => {
+    const ledger = createLedger();
+    const fetch = vi.fn(async () => new Response(null, { status: 200 }));
+    const egress = createEgress(ledger, { fetch, online: () => true, host: 'app.test' });
+    expect(await egress.probe()).toBe(true);
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/^\/bundles\/oncology-us\.json\?probe=/);
+    expect(init).toMatchObject({ method: 'HEAD', cache: 'no-store', credentials: 'omit' });
+    expect(await ledger.list()).toMatchObject([
+      { purpose: 'CONNECTIVITY_PROBE', dataClass: 'PUBLIC', carriesPatientData: false },
+    ]);
+  });
+
+  it('reports offline when the request fails', async () => {
+    const egress = createEgress(createLedger(), {
+      fetch: vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      }),
+      online: () => true,
+    });
+    expect(await egress.probe()).toBe(false);
+  });
+});
+
+describe('routing payload (C5)', () => {
+  it('names the platform and carries only the agreed fields', () => {
+    const p = routingPayload({
+      feature: 'judge',
+      route: 'IN_CLOUD',
+      availability: 'unavailable',
+      latencyMs: 812.4,
+      fallback: 'none',
+    });
+    expect(p).toEqual({
+      platform: 'web',
+      feature: 'judge',
+      route: 'IN_CLOUD',
+      availability: 'unavailable',
+      latencyMs: 812,
+      fallback: 'none',
+    });
+  });
+});
