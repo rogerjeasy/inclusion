@@ -101,7 +101,24 @@ object Decode {
                 val b = it.jsonObject
                 BurdenItem(b.req("item"), b.req("value"), b.req("span"))
             }.orEmpty(),
-            diff = (o["diff"] as? JsonObject)?.let { ProgramDiff(it.getValue("fromVersion").jsonPrimitive.int, it.strings("changed")) },
+            diff = (o["diff"] as? JsonObject)?.let { d ->
+                ProgramDiff(
+                    fromVersion = d.getValue("fromVersion").jsonPrimitive.int,
+                    changed = d.strings("changed"),
+                    changedOn = d.str("changedOn"),
+                    changes = (d["changes"] as? JsonArray).orEmpty().mapNotNull { c ->
+                        val x = c as? JsonObject ?: return@mapNotNull null
+                        val kind = x.str("kind")?.let { k -> RuleChangeKind.entries.firstOrNull { it.name == k } } ?: return@mapNotNull null
+                        RuleChange(x.str("criterionId") ?: return@mapNotNull null, kind, x.str("rule"), x.str("before"), x.str("after"))
+                    },
+                    sitesChanged = (d["sitesChanged"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull(),
+                )
+            },
+            family = (o["family"] as? JsonObject)?.let { f ->
+                val id = f.str("id") ?: return@let null
+                val size = (f["size"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull() ?: return@let null
+                if (size >= 2) TrialFamily(id, f.str("label"), size) else null
+            },
             review = o.getValue("review").jsonObject.let {
                 ProgramReview(it.req("status"), (it["doubleCompileAgreement"] as? JsonPrimitive)?.double)
             },

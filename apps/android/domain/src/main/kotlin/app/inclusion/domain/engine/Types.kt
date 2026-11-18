@@ -114,7 +114,31 @@ enum class Phase { EARLY_PHASE1, PHASE1, PHASE2, PHASE3, PHASE4, NA }
 
 data class BurdenItem(val item: String, val value: String, val span: String)
 
-data class ProgramDiff(val fromVersion: Int, val changed: List<String>)
+enum class RuleChangeKind { ADDED, REMOVED, CHANGED }
+
+/** One rule that changed between two published versions of a trial (Amendment Watch, TRI-06). */
+data class RuleChange(
+    val criterionId: String,
+    val kind: RuleChangeKind,
+    /** HARD or SOFT. */
+    val rule: String? = null,
+    /** Registry wording before the amendment (absent for ADDED). */
+    val before: String? = null,
+    /** Registry wording after the amendment (absent for REMOVED). */
+    val after: String? = null,
+)
+
+/** How a program differs from the previous published version of the same trial (contract C2). */
+data class ProgramDiff(
+    val fromVersion: Int,
+    val changed: List<String>,
+    val changedOn: String? = null,
+    val changes: List<RuleChange> = emptyList(),
+    val sitesChanged: Int? = null,
+)
+
+/** Near-duplicate trials grouped by buildBundle (TRI-08, contract C3). */
+data class TrialFamily(val id: String, val label: String? = null, val size: Int)
 
 data class ProgramReview(val status: String, val doubleCompileAgreement: Double? = null)
 
@@ -136,6 +160,7 @@ data class CriteriaProgram(
     val soft: List<SoftQuestion>,
     val burden: List<BurdenItem>,
     val diff: ProgramDiff? = null,
+    val family: TrialFamily? = null,
     val review: ProgramReview,
 )
 
