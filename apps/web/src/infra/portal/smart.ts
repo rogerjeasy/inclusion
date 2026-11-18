@@ -44,29 +44,34 @@ export function createSmartPortal(ledger: LedgerPort): PortalPort {
     },
     async complete() {
       const FHIR = await load();
-      const client = await FHIR.ready();
-      const host = new URL(client.state.serverUrl).host;
-      const resources: unknown[] = [await client.patient.read()];
-      for (const type of TYPES) {
-        try {
-          const pages = (await client.patient.request(type, {
-            pageLimit: 5,
-            flat: true,
-          })) as unknown[];
-          resources.push(...pages);
-        } catch {
-          // A server may not support every type; the others still count.
+      let host = new URL(SANDBOX_ISS).host;
+      const resources: unknown[] = [];
+      try {
+        const client = await FHIR.ready();
+        host = new URL(client.state.serverUrl).host;
+        resources.push(await client.patient.read());
+        for (const type of TYPES) {
+          try {
+            const pages = (await client.patient.request(type, {
+              pageLimit: 5,
+              flat: true,
+            })) as unknown[];
+            resources.push(...pages);
+          } catch {
+            // A server may not support every type; the others still count.
+          }
         }
+      } finally {
+        // Recorded whether or not every request succeeded: a request that left is on the ledger.
+        await ledger.append({
+          host,
+          purpose: 'RECORDS_PORTAL',
+          bytesOut: 0,
+          bytesIn: new TextEncoder().encode(JSON.stringify(resources)).length,
+          dataClass: 'NONE',
+          carriesPatientData: false,
+        });
       }
-      const bytes = new TextEncoder().encode(JSON.stringify(resources)).length;
-      await ledger.append({
-        host,
-        purpose: 'RECORDS_PORTAL',
-        bytesOut: 0,
-        bytesIn: bytes,
-        dataClass: 'NONE',
-        carriesPatientData: false,
-      });
       // Drop the OAuth state so a reload doesn't try to finish again.
       history.replaceState(null, '', location.pathname);
       try {
