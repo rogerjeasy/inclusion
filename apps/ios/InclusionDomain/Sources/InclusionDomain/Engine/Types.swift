@@ -278,9 +278,57 @@ public struct BurdenItem: Sendable, Equatable, Codable {
     public let span: String
 }
 
+/// One rule that changed between two published versions of a trial (Amendment Watch, TRI-06).
+public struct RuleChange: Sendable, Equatable, Codable {
+    public enum Kind: String, Sendable, Codable { case added = "ADDED", removed = "REMOVED", changed = "CHANGED" }
+    public enum Rule: String, Sendable, Codable { case hard = "HARD", soft = "SOFT" }
+    public let criterionId: String
+    public let kind: Kind
+    public let rule: Rule?
+    /// Registry wording before the amendment (absent for ADDED).
+    public let before: String?
+    /// Registry wording after the amendment (absent for REMOVED).
+    public let after: String?
+
+    public init(criterionId: String, kind: Kind, rule: Rule? = nil, before: String? = nil, after: String? = nil) {
+        self.criterionId = criterionId
+        self.kind = kind
+        self.rule = rule
+        self.before = before
+        self.after = after
+    }
+}
+
+/// How a program differs from the previous published version of the same trial.
 public struct ProgramDiff: Sendable, Equatable, Codable {
     public let fromVersion: Int
     public let changed: [String]
+    /// Registry lastUpdated of the new version (YYYY-MM-DD).
+    public let changedOn: String?
+    public let changes: [RuleChange]?
+    /// Recruiting sites added or reopened since the previous version.
+    public let sitesChanged: Int?
+
+    public init(fromVersion: Int, changed: [String], changedOn: String? = nil, changes: [RuleChange]? = nil, sitesChanged: Int? = nil) {
+        self.fromVersion = fromVersion
+        self.changed = changed
+        self.changedOn = changedOn
+        self.changes = changes
+        self.sitesChanged = sitesChanged
+    }
+}
+
+/// Near-duplicate trials grouped by buildBundle (TRI-08): same intervention class and condition.
+public struct TrialFamily: Sendable, Equatable, Codable {
+    public let id: String
+    public let label: String?
+    public let size: Int
+
+    public init(id: String, label: String? = nil, size: Int) {
+        self.id = id
+        self.label = label
+        self.size = size
+    }
 }
 
 public struct ProgramReview: Sendable, Equatable, Codable {
@@ -307,13 +355,16 @@ public struct CriteriaProgram: Sendable, Equatable {
     public let soft: [SoftQuestion]
     public let burden: [BurdenItem]
     public let diff: ProgramDiff?
+    /// Present only for a trial with at least one sibling (size ≥ 2).
+    public let family: TrialFamily?
     public let review: ProgramReview
 
     public init(
         nctId: String, schemaVersion: String = "facts-onc-1", programVersion: String = "criteria-program-1",
         compilerVersion: String, sourceHash: String, scope: [String], phase: [Phase], startDate: String? = nil,
         lastUpdated: String? = nil, title: String, plainSummary: String, sites: [Site], hard: [HardCriterion],
-        soft: [SoftQuestion], burden: [BurdenItem], diff: ProgramDiff? = nil, review: ProgramReview
+        soft: [SoftQuestion], burden: [BurdenItem], diff: ProgramDiff? = nil, family: TrialFamily? = nil,
+        review: ProgramReview
     ) {
         self.nctId = nctId
         self.schemaVersion = schemaVersion
@@ -331,6 +382,7 @@ public struct CriteriaProgram: Sendable, Equatable {
         self.soft = soft
         self.burden = burden
         self.diff = diff
+        self.family = family
         self.review = review
     }
 
@@ -341,14 +393,14 @@ public struct CriteriaProgram: Sendable, Equatable {
             compilerVersion: compilerVersion, sourceHash: sourceHash, scope: scope, phase: phase,
             startDate: startDate, lastUpdated: lastUpdated, title: title, plainSummary: plainSummary,
             sites: sites, hard: hard ?? self.hard, soft: soft ?? self.soft, burden: burden, diff: diff,
-            review: review)
+            family: family, review: review)
     }
 }
 
 extension CriteriaProgram: Decodable {
     private enum CodingKeys: String, CodingKey {
         case nctId, schemaVersion, programVersion, compilerVersion, sourceHash, scope, phase, startDate
-        case lastUpdated, title, plainSummary, sites, hard, soft, burden, diff, review
+        case lastUpdated, title, plainSummary, sites, hard, soft, burden, diff, family, review
     }
 
     public init(from decoder: any Decoder) throws {
@@ -370,6 +422,7 @@ extension CriteriaProgram: Decodable {
             soft: try c.decode([SoftQuestion].self, forKey: .soft),
             burden: try c.decode([BurdenItem].self, forKey: .burden),
             diff: try c.decodeIfPresent(ProgramDiff.self, forKey: .diff),
+            family: try c.decodeIfPresent(TrialFamily.self, forKey: .family),
             review: try c.decode(ProgramReview.self, forKey: .review))
     }
 }
