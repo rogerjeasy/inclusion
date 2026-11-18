@@ -1,0 +1,526 @@
+[
+  {
+    "nctId": "NCT99400001",
+    "schemaVersion": "facts-onc-1",
+    "programVersion": "criteria-program-1",
+    "compilerVersion": "2026.11.3",
+    "sourceHash": "sha256:e400000000000000000000000000000000000000000000000000000000000001",
+    "scope": ["BREAST"],
+    "phase": ["PHASE3"],
+    "startDate": "2026-04",
+    "lastUpdated": "2026-10-15",
+    "title": "Synthetic study of an oral drug after a CDK4/6 inhibitor for ER-positive breast cancer",
+    "plainSummary": "This synthetic study tests a pill for hormone-sensitive breast cancer that has spread. It is for people whose cancer grew after earlier hormone treatment.",
+    "sites": [
+      {
+        "facility": "Synthetic Cancer Center Columbus",
+        "city": "Columbus",
+        "state": "OH",
+        "zip": "43210",
+        "country": "United States",
+        "lat": 39.9612,
+        "lon": -82.9988,
+        "status": "RECRUITING"
+      },
+      {
+        "facility": "Synthetic Clinic Cleveland",
+        "city": "Cleveland",
+        "state": "OH",
+        "zip": "44106",
+        "country": "United States",
+        "lat": 41.4993,
+        "lon": -81.6944,
+        "status": "RECRUITING"
+      }
+    ],
+    "hard": [
+      {
+        "id": "h1",
+        "kind": "INCLUSION",
+        "span": "Age >= 18 years",
+        "op": "gte",
+        "fact": "age_years",
+        "value": 18
+      },
+      {
+        "id": "h2",
+        "kind": "INCLUSION",
+        "span": "ER-positive breast cancer",
+        "op": "eq",
+        "fact": "er_status",
+        "value": "POSITIVE"
+      },
+      {
+        "id": "h3",
+        "kind": "INCLUSION",
+        "span": "HER2-negative (IHC 0, 1+ or 2+/ISH-negative)",
+        "op": "in",
+        "fact": "her2_status",
+        "value": ["NEGATIVE", "LOW"]
+      },
+      {
+        "id": "h4",
+        "kind": "INCLUSION",
+        "span": "Prior treatment with a CDK4/6 inhibitor",
+        "op": "exists",
+        "fact": "prior_therapy_classes",
+        "value": ["CDK46_INHIBITOR"]
+      },
+      {
+        "id": "h5",
+        "kind": "EXCLUSION",
+        "span": "Prior fulvestrant or another SERD",
+        "op": "exists",
+        "fact": "prior_therapy_classes",
+        "value": ["SERD"]
+      }
+    ],
+    "soft": [
+      {
+        "id": "s1",
+        "kind": "INCLUSION",
+        "span": "No more than one prior chemotherapy regimen for advanced disease",
+        "question": "The patient has received at most one chemotherapy regimen for advanced disease.",
+        "plainQuestion": "Have you had no more than one chemotherapy treatment for cancer that has spread?",
+        "facts": ["prior_therapy_classes", "prior_lines_metastatic"],
+        "qhash": "e4:at-most-one-chemo-advanced"
+      },
+      {
+        "id": "s2",
+        "kind": "EXCLUSION",
+        "span": "Visceral crisis or symptomatic visceral disease requiring chemotherapy",
+        "question": "The patient has visceral crisis or symptomatic visceral disease that needs chemotherapy now.",
+        "plainQuestion": "Is cancer in your organs causing problems that need chemotherapy right now?",
+        "facts": ["metastatic_sites", "ecog"],
+        "qhash": "e4:visceral-crisis"
+      },
+      {
+        "id": "s3",
+        "kind": "INCLUSION",
+        "span": "Measurable disease per RECIST 1.1 or bone-only disease",
+        "question": "The patient has measurable disease or bone-only disease.",
+        "plainQuestion": "Can your cancer be measured on scans, or is it only in your bones?",
+        "facts": ["measurable_disease", "metastatic_sites"],
+        "qhash": "e4:measurable-or-bone-only"
+      }
+    ],
+    "burden": [],
+    "review": { "status": "PUBLISHED" }
+  },
+  {
+    "nctId": "NCT99400002",
+    "schemaVersion": "facts-onc-1",
+    "programVersion": "criteria-program-1",
+    "compilerVersion": "2026.11.3",
+    "sourceHash": "sha256:e400000000000000000000000000000000000000000000000000000000000002",
+    "scope": ["BREAST"],
+    "phase": ["PHASE2"],
+    "startDate": "2026-07",
+    "lastUpdated": "2026-10-20",
+    "title": "Synthetic study of a new antibody-drug conjugate for HER2-low breast cancer",
+    "plainSummary": "This synthetic study tests a drug that carries chemotherapy to cancer cells. It is for HER2-low breast cancer that has spread.",
+    "sites": [
+      {
+        "facility": "Synthetic Cancer Center Columbus",
+        "city": "Columbus",
+        "state": "OH",
+        "zip": "43210",
+        "country": "United States",
+        "lat": 39.9612,
+        "lon": -82.9988,
+        "status": "RECRUITING"
+      }
+    ],
+    "hard": [
+      {
+        "id": "h1",
+        "kind": "INCLUSION",
+        "span": "Age >= 18 years",
+        "op": "gte",
+        "fact": "age_years",
+        "value": 18
+      },
+      {
+        "id": "h2",
+        "kind": "INCLUSION",
+        "span": "HER2-low (IHC 1+ or IHC 2+/ISH-negative)",
+        "op": "in",
+        "fact": "her2_status",
+        "value": ["LOW"]
+      },
+      {
+        "id": "h3",
+        "kind": "EXCLUSION",
+        "span": "Prior topoisomerase I inhibitor antibody-drug conjugate",
+        "op": "exists",
+        "fact": "prior_therapy_classes",
+        "value": ["ADC_TOPO1"]
+      },
+      {
+        "id": "h4",
+        "kind": "EXCLUSION",
+        "span": "Active or untreated brain metastases",
+        "op": "in",
+        "fact": "brain_mets_status",
+        "value": ["ACTIVE"]
+      }
+    ],
+    "soft": [
+      {
+        "id": "s1",
+        "kind": "INCLUSION",
+        "span": "LVEF >= 50%",
+        "question": "The patient's left ventricular ejection fraction is at least 50%.",
+        "plainQuestion": "Is your heart's pumping strength (LVEF) at least 50%?",
+        "facts": ["lvef_percent"],
+        "qhash": "e4:lvef-at-least-50"
+      },
+      {
+        "id": "s2",
+        "kind": "EXCLUSION",
+        "span": "History of interstitial lung disease or pneumonitis",
+        "question": "The patient has a history of interstitial lung disease or pneumonitis.",
+        "plainQuestion": "Have you ever had lung inflammation (pneumonitis or interstitial lung disease)?",
+        "facts": ["conditions"],
+        "qhash": "e4:ild-history"
+      }
+    ],
+    "burden": [],
+    "review": { "status": "PUBLISHED" }
+  },
+  {
+    "nctId": "NCT99400003",
+    "schemaVersion": "facts-onc-1",
+    "programVersion": "criteria-program-1",
+    "compilerVersion": "2026.11.3",
+    "sourceHash": "sha256:e400000000000000000000000000000000000000000000000000000000000003",
+    "scope": ["BREAST"],
+    "phase": ["PHASE2"],
+    "startDate": "2026-01",
+    "lastUpdated": "2026-09-30",
+    "title": "Synthetic study for HER2-positive breast cancer, including people with brain metastases",
+    "plainSummary": "This synthetic study tests a new pill with HER2 treatment. People with cancer in the brain can join.",
+    "sites": [
+      {
+        "facility": "Synthetic Health Dayton",
+        "city": "Dayton",
+        "state": "OH",
+        "zip": "45402",
+        "country": "United States",
+        "lat": 39.7589,
+        "lon": -84.1916,
+        "status": "RECRUITING"
+      }
+    ],
+    "hard": [
+      {
+        "id": "h1",
+        "kind": "INCLUSION",
+        "span": "Age >= 18 years",
+        "op": "gte",
+        "fact": "age_years",
+        "value": 18
+      },
+      {
+        "id": "h2",
+        "kind": "INCLUSION",
+        "span": "HER2-positive breast cancer",
+        "op": "eq",
+        "fact": "her2_status",
+        "value": "POSITIVE"
+      },
+      {
+        "id": "h3",
+        "kind": "INCLUSION",
+        "span": "Prior HER2-directed therapy",
+        "op": "exists",
+        "fact": "prior_therapy_classes",
+        "value": ["ANTI_HER2"]
+      },
+      {
+        "id": "h4",
+        "kind": "EXCLUSION",
+        "span": "Prior HER2 tyrosine kinase inhibitor",
+        "op": "exists",
+        "fact": "prior_therapy_classes",
+        "value": ["ANTI_HER2_TKI"]
+      }
+    ],
+    "soft": [
+      {
+        "id": "s1",
+        "kind": "EXCLUSION",
+        "span": "Brain metastases requiring immediate local therapy",
+        "question": "The patient has brain metastases that need immediate local treatment, such as surgery or radiotherapy.",
+        "plainQuestion": "Does cancer in your brain need surgery or radiation right away?",
+        "facts": ["brain_mets_status"],
+        "qhash": "e4:brain-needs-local-therapy"
+      },
+      {
+        "id": "s2",
+        "kind": "INCLUSION",
+        "span": "LVEF >= 50%",
+        "question": "The patient's left ventricular ejection fraction is at least 50%.",
+        "plainQuestion": "Is your heart's pumping strength (LVEF) at least 50%?",
+        "facts": ["lvef_percent"],
+        "qhash": "e4:lvef-at-least-50"
+      }
+    ],
+    "burden": [],
+    "review": { "status": "PUBLISHED" }
+  },
+  {
+    "nctId": "NCT99400004",
+    "schemaVersion": "facts-onc-1",
+    "programVersion": "criteria-program-1",
+    "compilerVersion": "2026.11.3",
+    "sourceHash": "sha256:e400000000000000000000000000000000000000000000000000000000000004",
+    "scope": ["NSCLC"],
+    "phase": ["PHASE3"],
+    "startDate": "2026-02",
+    "lastUpdated": "2026-10-01",
+    "title": "Synthetic study after osimertinib for EGFR-mutated lung cancer",
+    "plainSummary": "This synthetic study tests a new combination for lung cancer with an EGFR change. It is for people whose cancer grew on an EGFR pill.",
+    "sites": [
+      {
+        "facility": "Synthetic Cancer Center Columbus",
+        "city": "Columbus",
+        "state": "OH",
+        "zip": "43210",
+        "country": "United States",
+        "lat": 39.9612,
+        "lon": -82.9988,
+        "status": "RECRUITING"
+      },
+      {
+        "facility": "Synthetic Health Cincinnati",
+        "city": "Cincinnati",
+        "state": "OH",
+        "zip": "45202",
+        "country": "United States",
+        "lat": 39.1031,
+        "lon": -84.512,
+        "status": "RECRUITING"
+      }
+    ],
+    "hard": [
+      {
+        "id": "h1",
+        "kind": "INCLUSION",
+        "span": "Age >= 18 years",
+        "op": "gte",
+        "fact": "age_years",
+        "value": 18
+      },
+      {
+        "id": "h2",
+        "kind": "INCLUSION",
+        "span": "EGFR exon 19 deletion or L858R",
+        "op": "in",
+        "fact": "egfr_status",
+        "value": ["EXON19_DEL", "L858R"]
+      },
+      {
+        "id": "h3",
+        "kind": "INCLUSION",
+        "span": "Prior EGFR tyrosine kinase inhibitor",
+        "op": "exists",
+        "fact": "prior_therapy_classes",
+        "value": ["EGFR_TKI"]
+      },
+      {
+        "id": "h4",
+        "kind": "INCLUSION",
+        "span": "ECOG 0-1",
+        "op": "lte",
+        "fact": "ecog",
+        "value": 1
+      }
+    ],
+    "soft": [
+      {
+        "id": "s1",
+        "kind": "INCLUSION",
+        "span": "No prior platinum-based chemotherapy for advanced disease",
+        "question": "The patient has not received platinum-based chemotherapy for advanced disease.",
+        "plainQuestion": "Have you never had platinum chemotherapy (such as carboplatin) for cancer that has spread?",
+        "facts": ["prior_therapy_classes"],
+        "qhash": "e4:no-prior-platinum-advanced"
+      },
+      {
+        "id": "s2",
+        "kind": "EXCLUSION",
+        "span": "Symptomatic or untreated brain metastases",
+        "question": "The patient has symptomatic or untreated brain metastases.",
+        "plainQuestion": "Do you have cancer in the brain that is untreated or causing symptoms?",
+        "facts": ["brain_mets_status"],
+        "qhash": "e4:brain-untreated-or-symptomatic"
+      }
+    ],
+    "burden": [],
+    "review": { "status": "PUBLISHED" }
+  },
+  {
+    "nctId": "NCT99400005",
+    "schemaVersion": "facts-onc-1",
+    "programVersion": "criteria-program-1",
+    "compilerVersion": "2026.11.3",
+    "sourceHash": "sha256:e400000000000000000000000000000000000000000000000000000000000005",
+    "scope": ["NSCLC"],
+    "phase": ["PHASE2"],
+    "startDate": "2026-05",
+    "lastUpdated": "2026-10-05",
+    "title": "Synthetic study of a KRAS G12C inhibitor combination for lung cancer",
+    "plainSummary": "This synthetic study tests a drug aimed at the KRAS G12C change in lung cancer. It is for people who had treatment before.",
+    "sites": [
+      {
+        "facility": "Synthetic Cancer Center Columbus",
+        "city": "Columbus",
+        "state": "OH",
+        "zip": "43210",
+        "country": "United States",
+        "lat": 39.9612,
+        "lon": -82.9988,
+        "status": "RECRUITING"
+      }
+    ],
+    "hard": [
+      {
+        "id": "h1",
+        "kind": "INCLUSION",
+        "span": "Age >= 18 years",
+        "op": "gte",
+        "fact": "age_years",
+        "value": 18
+      },
+      {
+        "id": "h2",
+        "kind": "INCLUSION",
+        "span": "KRAS G12C mutation",
+        "op": "eq",
+        "fact": "kras_g12c_status",
+        "value": "DETECTED"
+      },
+      {
+        "id": "h3",
+        "kind": "INCLUSION",
+        "span": "At least one prior systemic therapy for advanced disease",
+        "op": "gte",
+        "fact": "prior_lines_metastatic",
+        "value": 1
+      },
+      {
+        "id": "h4",
+        "kind": "EXCLUSION",
+        "span": "Prior KRAS G12C inhibitor",
+        "op": "exists",
+        "fact": "prior_therapy_classes",
+        "value": ["KRAS_G12C_INHIBITOR"]
+      }
+    ],
+    "soft": [
+      {
+        "id": "s1",
+        "kind": "EXCLUSION",
+        "span": "History of interstitial lung disease or pneumonitis",
+        "question": "The patient has a history of interstitial lung disease or pneumonitis.",
+        "plainQuestion": "Have you ever had lung inflammation (pneumonitis or interstitial lung disease)?",
+        "facts": ["conditions"],
+        "qhash": "e4:ild-history"
+      },
+      {
+        "id": "s2",
+        "kind": "INCLUSION",
+        "key": false,
+        "span": "AST and ALT <= 2.5 x ULN",
+        "question": "The patient's AST and ALT are both at most 2.5 times the upper limit of normal.",
+        "plainQuestion": "Are your liver blood tests (AST and ALT) no higher than 2.5 times normal?",
+        "facts": ["ast_x_uln", "alt_x_uln"],
+        "qhash": "e4:ast-alt-2.5"
+      }
+    ],
+    "burden": [],
+    "review": { "status": "PUBLISHED" }
+  },
+  {
+    "nctId": "NCT99400006",
+    "schemaVersion": "facts-onc-1",
+    "programVersion": "criteria-program-1",
+    "compilerVersion": "2026.11.3",
+    "sourceHash": "sha256:e400000000000000000000000000000000000000000000000000000000000006",
+    "scope": ["NSCLC"],
+    "phase": ["PHASE3"],
+    "startDate": "2026-06",
+    "lastUpdated": "2026-10-10",
+    "title": "Synthetic first-treatment study for lung cancer with high PD-L1",
+    "plainSummary": "This synthetic study tests immunotherapy as a first treatment for lung cancer. It is for tumors with high PD-L1.",
+    "sites": [
+      {
+        "facility": "Synthetic Cancer Center Columbus",
+        "city": "Columbus",
+        "state": "OH",
+        "zip": "43210",
+        "country": "United States",
+        "lat": 39.9612,
+        "lon": -82.9988,
+        "status": "RECRUITING"
+      }
+    ],
+    "hard": [
+      {
+        "id": "h1",
+        "kind": "INCLUSION",
+        "span": "Age >= 18 years",
+        "op": "gte",
+        "fact": "age_years",
+        "value": 18
+      },
+      {
+        "id": "h2",
+        "kind": "INCLUSION",
+        "span": "PD-L1 TPS >= 50%",
+        "op": "gte",
+        "fact": "pdl1_tps_percent",
+        "value": 50
+      },
+      {
+        "id": "h3",
+        "kind": "INCLUSION",
+        "span": "No prior systemic therapy for advanced disease",
+        "op": "eq",
+        "fact": "prior_lines_metastatic",
+        "value": 0
+      },
+      {
+        "id": "h4",
+        "kind": "INCLUSION",
+        "span": "Stage IIIB, IIIC or IV",
+        "op": "in",
+        "fact": "stage",
+        "value": ["IIIB", "IIIC", "IV"]
+      }
+    ],
+    "soft": [
+      {
+        "id": "s1",
+        "kind": "INCLUSION",
+        "span": "No EGFR sensitizing mutation or ALK rearrangement",
+        "question": "The patient's tumor has no EGFR sensitizing mutation and no ALK rearrangement.",
+        "plainQuestion": "Was your tumor tested and found to have no EGFR or ALK change?",
+        "facts": ["egfr_status", "alk_status"],
+        "qhash": "e4:no-egfr-alk"
+      },
+      {
+        "id": "s2",
+        "kind": "EXCLUSION",
+        "span": "Active autoimmune disease requiring systemic treatment in the past 2 years",
+        "question": "The patient has an active autoimmune disease that needed systemic treatment in the past 2 years.",
+        "plainQuestion": "In the last 2 years, did you need medicine for an autoimmune disease?",
+        "facts": ["conditions"],
+        "qhash": "e4:autoimmune-2y"
+      }
+    ],
+    "burden": [],
+    "review": { "status": "PUBLISHED" }
+  }
+]

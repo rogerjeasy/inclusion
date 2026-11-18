@@ -1,0 +1,216 @@
+{
+  "id": "e2e-e4-v1",
+  "now": "2026-11-20",
+  "description": "E4 end to end. Six synthetic patients (three conformance personas and three E3 patients) screened against 15 synthetic trials (the nine conformance fixtures NCT99000001-009 and six E4 trials in e4-trials.json) through the app's own screening: rules over every trial, then the judge on the shortlist, then grouping and ranking. Each patient's expected groups, exclusions and ranking were labelled by hand, assuming a perfect judge that answers each soft question with its labelled verdict (verdicts below).",
+  "fixtures": [
+    "NCT99000001.json",
+    "NCT99000002.json",
+    "NCT99000003.json",
+    "NCT99000004.json",
+    "NCT99000005.json",
+    "NCT99000006.json",
+    "NCT99000007.json",
+    "NCT99000008.json",
+    "NCT99000009.json"
+  ],
+  "personas": [
+    {
+      "id": "rosa",
+      "source": { "conformancePersona": "rosa" },
+      "profile": { "lat": 39.96, "lon": -83.0, "radiusKm": 160 },
+      "verdicts": {
+        "sha256:0b7dff9c01f8b0a0effe5069a5063bcd8886281daee3f06cfd78d0fa0c25c4ce": "UNKNOWN",
+        "sha256:2eb2b7c0670b63d9a3be296c2c79fd77b189b17cb39094ece19559e9b42279f8": "DOES_NOT_APPLY",
+        "sha256:e0884798a83961f86c744870ae06dd5fc4964fbe8bacfec25f09b8d1349d83e6": "APPLIES",
+        "e4:lvef-at-least-50": "UNKNOWN",
+        "e4:ild-history": "DOES_NOT_APPLY"
+      },
+      "expected": {
+        "groups": {
+          "NCT99000001": "NEEDS_CONVERSATION",
+          "NCT99000002": "POSSIBLE_MATCH",
+          "NCT99000003": "NOT_A_MATCH",
+          "NCT99000004": "NOT_A_MATCH",
+          "NCT99400001": "NOT_A_MATCH",
+          "NCT99400002": "NEEDS_CONVERSATION",
+          "NCT99400003": "NOT_A_MATCH"
+        },
+        "excluded": {
+          "NCT99000005": "OUT_OF_SCOPE",
+          "NCT99000006": "OUT_OF_SCOPE",
+          "NCT99000007": "OUT_OF_SCOPE",
+          "NCT99000008": "OUT_OF_AREA",
+          "NCT99000009": "NO_RECRUITING_SITE",
+          "NCT99400004": "OUT_OF_SCOPE",
+          "NCT99400005": "OUT_OF_SCOPE",
+          "NCT99400006": "OUT_OF_SCOPE"
+        },
+        "ranking": ["NCT99000002", "NCT99000001", "NCT99400002"]
+      },
+      "why": "Triple-negative, HER2-low (IHC 1+) after two chemotherapy lines. NCT99000002 fits fully (normal kidney and liver tests settle its only, non-key, question). NCT99000001 and NCT99400002 need an LVEF nobody has measured, so a conversation. ER-positive and HER2-positive trials are not a match. Columbus sites rank by phase: phase 3 before phase 2."
+    },
+    {
+      "id": "mei",
+      "source": { "conformancePersona": "mei" },
+      "profile": { "lat": 39.96, "lon": -83.0, "radiusKm": 160 },
+      "verdicts": {
+        "e4:brain-needs-local-therapy": "DOES_NOT_APPLY",
+        "e4:lvef-at-least-50": "APPLIES"
+      },
+      "expected": {
+        "groups": {
+          "NCT99000001": "NOT_A_MATCH",
+          "NCT99000002": "NOT_A_MATCH",
+          "NCT99000003": "NOT_A_MATCH",
+          "NCT99000004": "POSSIBLE_MATCH",
+          "NCT99400001": "NOT_A_MATCH",
+          "NCT99400002": "NOT_A_MATCH",
+          "NCT99400003": "POSSIBLE_MATCH"
+        },
+        "excluded": {
+          "NCT99000005": "OUT_OF_SCOPE",
+          "NCT99000006": "OUT_OF_SCOPE",
+          "NCT99000007": "OUT_OF_SCOPE",
+          "NCT99000008": "OUT_OF_AREA",
+          "NCT99000009": "NO_RECRUITING_SITE",
+          "NCT99400004": "OUT_OF_SCOPE",
+          "NCT99400005": "OUT_OF_SCOPE",
+          "NCT99400006": "OUT_OF_SCOPE"
+        },
+        "ranking": ["NCT99000004", "NCT99400003"]
+      },
+      "why": "HER2-positive with treated, stable brain metastases and an LVEF of 58%. Both HER2-positive trials fit; the brain question is settled by TREATED_STABLE. The Columbus trial ranks before the Dayton one (distance)."
+    },
+    {
+      "id": "p04",
+      "source": { "e3Patient": "p04" },
+      "profile": { "lat": 39.96, "lon": -83.0, "radiusKm": 160 },
+      "verdicts": {
+        "sha256:bacfafa31e104283bc94c26542096e731856ab8e0f59806d51940fd94ddfb98a": "APPLIES",
+        "sha256:ae16167dc3b2dbefb7b0f7306656aa2342a46f0fe557af6f9903bd14ed538684": "DOES_NOT_APPLY",
+        "e4:at-most-one-chemo-advanced": "APPLIES",
+        "e4:visceral-crisis": "DOES_NOT_APPLY",
+        "e4:measurable-or-bone-only": "APPLIES"
+      },
+      "expected": {
+        "groups": {
+          "NCT99000001": "NOT_A_MATCH",
+          "NCT99000002": "NOT_A_MATCH",
+          "NCT99000003": "POSSIBLE_MATCH",
+          "NCT99000004": "NOT_A_MATCH",
+          "NCT99400001": "POSSIBLE_MATCH",
+          "NCT99400002": "NOT_A_MATCH",
+          "NCT99400003": "NOT_A_MATCH"
+        },
+        "excluded": {
+          "NCT99000005": "OUT_OF_SCOPE",
+          "NCT99000006": "OUT_OF_SCOPE",
+          "NCT99000007": "OUT_OF_SCOPE",
+          "NCT99000008": "OUT_OF_AREA",
+          "NCT99000009": "NO_RECRUITING_SITE",
+          "NCT99400004": "OUT_OF_SCOPE",
+          "NCT99400005": "OUT_OF_SCOPE",
+          "NCT99400006": "OUT_OF_SCOPE"
+        },
+        "ranking": ["NCT99400001", "NCT99000003"]
+      },
+      "why": "ER-positive, HER2 IHC 0, ESR1-mutated, bone-only, never had chemotherapy (complete list). Both post-CDK4/6 trials fit once their questions are answered: no chemotherapy at all, no visceral disease, bone-only disease is allowed. The Columbus trial ranks before the Dayton one."
+    },
+    {
+      "id": "daniel",
+      "source": { "conformancePersona": "daniel" },
+      "profile": { "lat": 39.96, "lon": -83.0, "radiusKm": 160 },
+      "verdicts": {
+        "e4:no-prior-platinum-advanced": "APPLIES",
+        "e4:brain-untreated-or-symptomatic": "DOES_NOT_APPLY"
+      },
+      "expected": {
+        "groups": {
+          "NCT99000005": "NEEDS_CONVERSATION",
+          "NCT99000006": "NOT_A_MATCH",
+          "NCT99000007": "NOT_A_MATCH",
+          "NCT99400004": "POSSIBLE_MATCH",
+          "NCT99400005": "NOT_A_MATCH",
+          "NCT99400006": "NOT_A_MATCH"
+        },
+        "excluded": {
+          "NCT99000001": "OUT_OF_SCOPE",
+          "NCT99000002": "OUT_OF_SCOPE",
+          "NCT99000003": "OUT_OF_SCOPE",
+          "NCT99000004": "OUT_OF_SCOPE",
+          "NCT99000008": "OUT_OF_SCOPE",
+          "NCT99000009": "OUT_OF_SCOPE",
+          "NCT99400001": "OUT_OF_SCOPE",
+          "NCT99400002": "OUT_OF_SCOPE",
+          "NCT99400003": "OUT_OF_SCOPE"
+        },
+        "ranking": ["NCT99400004", "NCT99000005"]
+      },
+      "why": "EGFR exon 19 after one EGFR TKI (complete list), treated stable brain metastases. NCT99400004 fits once its questions are answered (no platinum, brain disease treated). NCT99000005 needs his conditions list, which is not confirmed complete (interstitial lung disease exclusion). KRAS and first-line trials are not a match."
+    },
+    {
+      "id": "p06",
+      "source": { "e3Patient": "p06" },
+      "profile": { "lat": 39.96, "lon": -83.0, "radiusKm": 160 },
+      "verdicts": {
+        "e4:ild-history": "APPLIES",
+        "e4:ast-alt-2.5": "APPLIES"
+      },
+      "expected": {
+        "groups": {
+          "NCT99000005": "NOT_A_MATCH",
+          "NCT99000006": "POSSIBLE_MATCH",
+          "NCT99000007": "NOT_A_MATCH",
+          "NCT99400004": "NOT_A_MATCH",
+          "NCT99400005": "NOT_A_MATCH",
+          "NCT99400006": "NOT_A_MATCH"
+        },
+        "excluded": {
+          "NCT99000001": "OUT_OF_SCOPE",
+          "NCT99000002": "OUT_OF_SCOPE",
+          "NCT99000003": "OUT_OF_SCOPE",
+          "NCT99000004": "OUT_OF_SCOPE",
+          "NCT99000008": "OUT_OF_SCOPE",
+          "NCT99000009": "OUT_OF_SCOPE",
+          "NCT99400001": "OUT_OF_SCOPE",
+          "NCT99400002": "OUT_OF_SCOPE",
+          "NCT99400003": "OUT_OF_SCOPE"
+        },
+        "ranking": ["NCT99000006"]
+      },
+      "why": "KRAS G12C after platinum and anti-PD-1, with interstitial lung disease on a complete conditions list. NCT99000006 (Dayton) fits on rules alone. NCT99400005 excludes lung inflammation, so once judged it is not a match; until then it can only be a conversation."
+    },
+    {
+      "id": "p07",
+      "source": { "e3Patient": "p07" },
+      "profile": { "lat": 39.96, "lon": -83.0, "radiusKm": 30 },
+      "verdicts": {
+        "e4:no-egfr-alk": "UNKNOWN",
+        "e4:autoimmune-2y": "UNKNOWN"
+      },
+      "expected": {
+        "groups": {
+          "NCT99000005": "NOT_A_MATCH",
+          "NCT99000007": "NEEDS_CONVERSATION",
+          "NCT99400004": "NOT_A_MATCH",
+          "NCT99400005": "NOT_A_MATCH",
+          "NCT99400006": "NEEDS_CONVERSATION"
+        },
+        "excluded": {
+          "NCT99000001": "OUT_OF_SCOPE",
+          "NCT99000002": "OUT_OF_SCOPE",
+          "NCT99000003": "OUT_OF_SCOPE",
+          "NCT99000004": "OUT_OF_SCOPE",
+          "NCT99000006": "OUT_OF_AREA",
+          "NCT99000008": "OUT_OF_SCOPE",
+          "NCT99000009": "OUT_OF_SCOPE",
+          "NCT99400001": "OUT_OF_SCOPE",
+          "NCT99400002": "OUT_OF_SCOPE",
+          "NCT99400003": "OUT_OF_SCOPE"
+        },
+        "ranking": ["NCT99400006", "NCT99000007"]
+      },
+      "why": "Newly diagnosed stage IIIB squamous NSCLC, PD-L1 85%, untreated, willing to travel 30 km only. Both first-line PD-L1 trials need a conversation: EGFR/ALK results and the conditions list are missing, and a perfect judge must leave those open. Equal on open questions, distance and phase; the newer study (June 2026) ranks first."
+    }
+  ]
+}
