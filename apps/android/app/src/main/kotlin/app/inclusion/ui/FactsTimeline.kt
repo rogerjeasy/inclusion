@@ -40,7 +40,19 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import app.inclusion.InclusionApplication
 import app.inclusion.R
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.OutlinedCard
 import app.inclusion.application.PatientView
+import app.inclusion.application.conflictValues
+import app.inclusion.application.factAge
+import app.inclusion.application.isLatestBiopsy
 import app.inclusion.domain.engine.FactInput
 import app.inclusion.domain.engine.RawValue
 import app.inclusion.domain.engine.factDef
@@ -55,7 +67,7 @@ import app.inclusion.records.setSetting
 import app.inclusion.records.splitCourse
 
 @Composable
-private fun FactCard(app: InclusionApplication, f: ForgedFact, onEdit: () -> Unit) {
+private fun FactCard(app: InclusionApplication, f: ForgedFact, today: String, onEdit: () -> Unit) {
     val ctx = LocalContext.current
     SectionCard(ctx.factLabel(f.id)) {
         Text(ctx.valueLabel(f.id, f.value), style = MaterialTheme.typography.titleMedium)
@@ -69,19 +81,13 @@ private fun FactCard(app: InclusionApplication, f: ForgedFact, onEdit: () -> Uni
         f.source.quote?.takeIf { it.isNotBlank() }?.let { Text("${t(R.string.facts_quote)}: “$it”", fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodyMedium) }
         f.candidate.qualifier?.let { Muted("${t(R.string.facts_qualifier)}: $it") }
         f.candidate.observedAt?.let { Muted(t(R.string.facts_observed, "date" to ctx.formatDate(it))) }
-        if (f.conflicts.isNotEmpty()) {
-            Text(t(R.string.facts_conflictTitle), fontWeight = FontWeight.SemiBold)
-            Muted(t(R.string.facts_conflictBody))
-            for (c in listOf(f.candidate) + f.conflicts) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(ctx.valueLabel(f.id, c.value))
-                        Muted(ctx.key("documents_${c.source.document.name}") + (c.source.date?.let { ", " + ctx.formatDate(it) } ?: ""))
-                    }
-                    TextButton(onClick = { app.patient.resolve(f.id, c) }) { Text(t(R.string.facts_useThis)) }
-                }
-            }
+        // REC-11: how old a lab or scan is, and what that means.
+        factAge(f, today)?.let { age ->
+            Muted(if (age.months < 1) t(R.string.android_facts_ageRecent) else t(R.string.android_facts_ageMonths, "months" to age.months))
+            Muted(t(R.string.android_facts_ageExplain))
+            if (age.tooOld) Banner(t(R.string.android_facts_tooOld), Tone.WARNING)
         }
+        if (f.conflicts.isNotEmpty()) ConflictView(app, f)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (f.status != FactStatus.CONFIRMED && f.conflicts.isEmpty()) Button(onClick = { app.patient.confirm(f.id) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.common_confirm)) }
             OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.common_edit)) }
@@ -90,46 +96,79 @@ private fun FactCard(app: InclusionApplication, f: ForgedFact, onEdit: () -> Uni
     }
 }
 
-/** The manual editor for one fact, by kind (enum, number, date, yes/no, list). */
+/**
+ * REC-10: records that disagree, side by side with their dates. The newest value (for tumor
+ * markers, the most recent biopsy) is used for now; the person picks the right one, and the
+ * question goes into the brief for the care team.
+ */
 @Composable
-fun FactEditor(app: InclusionApplication, id: String, current: ForgedFact?, onClose: () -> Unit) {
+private fun ConflictView(app: InclusionApplication, f: ForgedFact) {
+    val ctx = LocalContext.current
+    Text(t(R.string.facts_conflictTitle), fontWeight = FontWeight.SemiBold)
+    Muted(t(R.string.facts_conflictBody))
+    Text(t(R.string.android_facts_sideBySide), style = MaterialTheme.typography.labelMedium)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (c in conflictValues(f)) {
+            val default = c === f.candidate
+            OutlinedCard(Modifier.widthIn(min = 140.dp, max = 260.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(ctx.valueLabel(f.id, c.value), style = MaterialTheme.typography.titleMedium)
+                    Muted(ctx.key("documents_${c.source.document.name}") + ((c.observedAt ?: c.source.date)?.let { ", " + ctx.formatDate(it) } ?: ""))
+                    c.source.quote?.takeIf { it.isNotBlank() }?.let { Text("“$it”", fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodySmall) }
+                    if (default) Chip(if (isLatestBiopsy(f, c)) t(R.string.android_facts_latestBiopsy) + " · " + t(R.string.android_facts_usedForNow) else t(R.string.android_facts_usedForNow), Icons.Filled.CheckCircle)
+                    TextButton(onClick = { app.patient.resolve(f.id, c) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.facts_useThis)) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The form for one fact, by kind (enum, number, date, yes/no, list): the manual editor's dialog
+ * and the Guided Fact Interview both use it. [onSave] gets a value the catalog accepts.
+ */
+@Composable
+fun FactForm(id: String, current: ForgedFact?, saveLabel: String, cancelLabel: String, onSave: (FactInput) -> Unit, onCancel: () -> Unit) {
     val ctx = LocalContext.current
     val def = factDef(id) ?: return
-    var text by remember { mutableStateOf((current?.value as? RawValue.Num)?.value?.let { ctx.formatNumber(it) } ?: (current?.value as? RawValue.Text)?.value ?: "") }
-    var choice by remember { mutableStateOf((current?.value as? RawValue.Text)?.value ?: (current?.value as? RawValue.Bool)?.value?.toString()) }
-    val picked = remember { mutableStateListOf<String>().also { it.addAll(current?.value?.members().orEmpty()) } }
-    var complete by remember { mutableStateOf(current?.candidate?.complete == true) }
-    var measured by remember { mutableStateOf(current?.candidate?.observedAt ?: "") }
-    var error by remember { mutableStateOf<String?>(null) }
+    var text by remember(id) { mutableStateOf((current?.value as? RawValue.Num)?.value?.let { ctx.formatNumber(it) } ?: (current?.value as? RawValue.Text)?.value?.takeIf { def.kind == FactKind.DATE } ?: "") }
+    var choice by remember(id) { mutableStateOf((current?.value as? RawValue.Text)?.value ?: (current?.value as? RawValue.Bool)?.value?.toString()) }
+    val picked = remember(id) { mutableStateListOf<String>().also { it.addAll(current?.value?.members().orEmpty()) } }
+    var complete by remember(id) { mutableStateOf(current?.candidate?.complete == true) }
+    var measured by remember(id) { mutableStateOf(current?.candidate?.observedAt ?: "") }
+    var error by remember(id) { mutableStateOf<String?>(null) }
     val iso = Regex("^\\d{4}-\\d{2}-\\d{2}$")
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(t(R.string.facts_editTitle, "fact" to ctx.factLabel(id))) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ctx.key("factHelp_$id", "").takeIf { it.isNotEmpty() }?.let { Muted(it) }
-                when (def.kind) {
-                    FactKind.ENUM -> for (v in def.domain) Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(choice == v, { choice = v }); Text(ctx.key("values_$v", v))
-                    }
-                    FactKind.BOOLEAN -> for (v in listOf("true", "false")) Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(choice == v, { choice = v }); Text(t(if (v == "true") R.string.facts_yes else R.string.facts_no))
-                    }
-                    FactKind.SET -> {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            for (v in def.domain) FilterChip(v in picked, { if (v in picked) picked.remove(v) else picked.add(v) }, label = { Text(ctx.key("values_$v", v)) })
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(complete, { complete = it }); Text(t(R.string.facts_listComplete)) }
-                        Muted(t(R.string.facts_listCompleteHint))
-                    }
-                    FactKind.INTEGER, FactKind.NUMBER -> OutlinedTextField(text, { text = it }, label = { Text(t(R.string.facts_value) + (def.unit?.let { " ($it)" } ?: "")) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                    FactKind.DATE -> OutlinedTextField(text, { text = it }, label = { Text(t(R.string.facts_date)) }, placeholder = { Text("YYYY-MM-DD") }, singleLine = true)
-                }
-                if (def.maxAgeMonths != null) OutlinedTextField(measured, { measured = it }, label = { Text(t(R.string.facts_measuredOn)) }, placeholder = { Text("YYYY-MM-DD") }, singleLine = true)
-                error?.let { Banner(it, Tone.ERROR) }
+    @Composable
+    fun option(selected: Boolean, label: String, pick: () -> Unit) = Row(
+        Modifier.fillMaxWidth().heightIn(min = Tap).selectable(selected = selected, role = Role.RadioButton, onClick = pick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { RadioButton(selected, null); Text(label) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ctx.key("factHelp_$id", "").takeIf { it.isNotEmpty() }?.let { Muted(it) }
+        Column(Modifier.selectableGroup()) {
+            when (def.kind) {
+                FactKind.ENUM -> for (v in def.domain) option(choice == v, ctx.key("values_$v", v)) { choice = v }
+                FactKind.BOOLEAN -> for (v in listOf("true", "false")) option(choice == v, t(if (v == "true") R.string.facts_yes else R.string.facts_no)) { choice = v }
+                else -> Unit
             }
-        },
-        confirmButton = {
+        }
+        when (def.kind) {
+            FactKind.SET -> {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (v in def.domain) FilterChip(v in picked, { if (v in picked) picked.remove(v) else picked.add(v) }, label = { Text(ctx.key("values_$v", v)) }, modifier = Modifier.heightIn(min = Tap))
+                }
+                Row(Modifier.fillMaxWidth().heightIn(min = Tap).toggleable(value = complete, role = Role.Checkbox) { complete = it }, verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(complete, null); Text(t(R.string.facts_listComplete))
+                }
+                Muted(t(R.string.facts_listCompleteHint))
+            }
+            FactKind.INTEGER, FactKind.NUMBER -> OutlinedTextField(text, { text = it }, label = { Text(t(R.string.facts_value) + (def.unit?.let { " ($it)" } ?: "")) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            FactKind.DATE -> OutlinedTextField(text, { text = it }, label = { Text(t(R.string.facts_date)) }, placeholder = { Text("YYYY-MM-DD") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            else -> Unit
+        }
+        if (def.maxAgeMonths != null) OutlinedTextField(measured, { measured = it }, label = { Text(t(R.string.facts_measuredOn)) }, placeholder = { Text("YYYY-MM-DD") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        error?.let { Banner(it, Tone.ERROR) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = {
                 val value: RawValue? = when (def.kind) {
                     FactKind.ENUM -> choice?.let(RawValue::Text)
@@ -141,15 +180,34 @@ fun FactEditor(app: InclusionApplication, id: String, current: ForgedFact?, onCl
                         ?.let(RawValue::Num)
                 }
                 if (value == null) {
-                    error = if (def.kind == FactKind.DATE) ctx.getString(R.string.facts_invalidDate)
-                    else ctx.t(R.string.facts_invalidNumber, "min" to ctx.formatNumber(def.minimum ?: 0.0), "max" to ctx.formatNumber(def.maximum ?: 0.0))
+                    error = when (def.kind) {
+                        FactKind.DATE -> ctx.getString(R.string.facts_invalidDate)
+                        FactKind.ENUM, FactKind.BOOLEAN -> ctx.getString(R.string.facts_choose)
+                        else -> ctx.t(R.string.facts_invalidNumber, "min" to ctx.formatNumber(def.minimum ?: 0.0), "max" to ctx.formatNumber(def.maximum ?: 0.0))
+                    }
                     return@Button
                 }
-                app.patient.setFactValue(id, FactInput(value, measured.trim().takeIf { iso.matches(it) }, complete && def.kind == FactKind.SET))
-                onClose()
-            }) { Text(t(R.string.common_save)) }
+                onSave(FactInput(value, measured.trim().takeIf { iso.matches(it) }, complete && def.kind == FactKind.SET))
+            }, modifier = Modifier.heightIn(min = Tap)) { Text(saveLabel) }
+            TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = Tap)) { Text(cancelLabel) }
+        }
+    }
+}
+
+/** The manual editor for one fact (REC-13), always available. */
+@Composable
+fun FactEditor(app: InclusionApplication, id: String, current: ForgedFact?, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    if (factDef(id) == null) return
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(t(R.string.facts_editTitle, "fact" to ctx.factLabel(id))) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                FactForm(id, current, t(R.string.common_save), t(R.string.common_cancel), onSave = { app.patient.setFactValue(id, it); onClose() }, onCancel = onClose)
+            }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text(t(R.string.common_cancel)) } },
+        confirmButton = {},
     )
 }
 
@@ -201,7 +259,7 @@ fun FactsScreen(app: InclusionApplication, nav: NavHostController, view: Patient
                 val present = ids.mapNotNull { facts[it] }
                 if (present.isEmpty()) continue
                 item { Text(ctx.key("areas_$area"), style = MaterialTheme.typography.titleLarge) }
-                for (f in present) item(key = f.id) { FactCard(app, f) { editing = f.id } }
+                for (f in present) item(key = f.id) { FactCard(app, f, view.today) { editing = f.id } }
             }
             item { TextButton(onClick = { nav.navigate(Routes.TIMELINE) }) { Text(t(R.string.facts_timelineLink)) } }
         }

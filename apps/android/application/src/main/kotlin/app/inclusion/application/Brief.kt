@@ -29,9 +29,13 @@ const val BRIEF_VERSION = 1
 
 data class BriefQuestion(val fact: String, val settles: Int, val openIn: Int? = null)
 
-/** Questions for the care team: One Fact Away first, then facts open criteria rely on. */
-fun careTeamQuestions(results: ScreeningResults, impacts: List<FactImpact>, known: Set<String>, max: Int = 10): List<BriefQuestion> {
-    val out = impacts.map { BriefQuestion(it.fact, it.settles) }
+/**
+ * Questions for the care team: facts the records disagree on first (REC-10), then One Fact Away,
+ * then facts open criteria rely on.
+ */
+fun careTeamQuestions(results: ScreeningResults, impacts: List<FactImpact>, known: Set<String>, max: Int = 10, conflicts: List<String> = emptyList()): List<BriefQuestion> {
+    val disputed = conflicts.map { f -> BriefQuestion(f, impacts.firstOrNull { it.fact == f }?.settles ?: 0) }
+    val out = disputed + impacts.filter { it.fact !in conflicts }.map { BriefQuestion(it.fact, it.settles) }
     val seen = out.map { it.fact }.toMutableSet()
     val counts = LinkedHashMap<String, Int>()
     for (t in results.trials) {
@@ -91,7 +95,7 @@ fun buildBrief(
             put("open", JsonArray(t.criteria.filter { it.id in open }.take(6).map { JsonPrimitive(it.span) }))
         }
     }
-    val questions = careTeamQuestions(results, impacts, confirmed.map { it.id }.toSet()).map { q ->
+    val questions = careTeamQuestions(results, impacts, confirmed.map { it.id }.toSet(), conflicts = conflictedFacts(facts)).map { q ->
         buildJsonObject { put("fact", q.fact); put("settles", q.settles); q.openIn?.let { put("openIn", it) } }
     }
     return buildJsonObject {
@@ -102,6 +106,16 @@ fun buildBrief(
         put("questions", JsonArray(questions))
         put("calendar", JsonArray(calendar.take(10).map { buildJsonObject { put("nctId", it.nctId); put("date", it.date) } }))
         put("doorChecks", JsonArray(doorChecks.take(3).map(::doorJson)))
+        // REC-10: every value the records hold for a fact they disagree on, newest first.
+        put("conflicts", JsonArray(conflictedFacts(facts).mapNotNull { id ->
+            val f = facts[id] ?: return@mapNotNull null
+            buildJsonObject {
+                put("fact", id)
+                put("values", JsonArray(conflictValues(f).map { c ->
+                    buildJsonObject { put("value", RecordsJson.raw(c.value)); put("source", c.source.document.name); (c.observedAt ?: c.source.date)?.let { put("date", it) } }
+                }))
+            }
+        }))
         put("bundleVersion", bundleVersion?.let(::JsonPrimitive) ?: JsonNull)
     }
 }
