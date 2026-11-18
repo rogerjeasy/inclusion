@@ -54,10 +54,46 @@ public func resolveConfig(shortlistSize: Int?) -> EngineConfig {
     return EngineConfig(shortlistSize: size)
 }
 
+/// The profile as the engine accepts it, or an input error.
+public func checkedProfile(_ p: LocationProfile?) throws(EngineInputError) -> LocationProfile? { try validProfile(p) }
+
+/// One trial's place in a screening: filtered out, or evaluated in full.
+public enum TrialScreening: Sendable, Equatable {
+    case excluded(ExcludedTrial)
+    case evaluated(TrialResult)
+}
+
+/// Filters and evaluates one trial (§9.3 steps 1–2). Depends only on this trial, the facts its
+/// rules read, its own verdicts, the profile and the date, so a caller may reuse the outcome
+/// while those are unchanged (incremental re-screening, MAT-11).
+public func screenOne(
+    _ trial: CriteriaProgram, _ facts: Facts, _ verdicts: Verdicts, _ profile: LocationProfile?, _ now: CivilDate,
+    override: SoftOverride? = nil
+) -> TrialScreening {
+    if let ex = exclusionOf(trial, facts, profile, now) { return .excluded(ex) }
+    return .evaluated(screenTrial(trial, facts, verdicts, profile, now, override: override))
+}
+
+/// The fact IDs one trial's outcome can depend on: its rules, its questions and the cancer type.
+public func factsReadBy(_ trial: CriteriaProgram) -> Set<String> {
+    var ids: Set<String> = ["primary_cancer"]
+    for h in trial.hard { ids.formUnion(factsOf(h.predicate)) }
+    for q in trial.soft { ids.formUnion(q.facts) }
+    return ids
+}
+
 /// Screens the patient against every trial: filter, evaluate, classify, rank, shortlist.
 public func screen(_ input: ScreenInput, override: SoftOverride? = nil) throws(EngineInputError) -> ScreeningResults {
     let now = try requireDate(input.now)
     let profile = try validProfile(input.profile)
+    return try assemble(input) { trial in screenOne(trial, input.facts, input.verdicts, profile, now, override: override) }
+}
+
+/// Ranks and shortlists per-trial outcomes (§9.3 steps 3–4). `outcome` is asked once per distinct
+/// trial, in bundle order; `screen` and the incremental screener share this, so they can't differ.
+public func assemble(
+    _ input: ScreenInput, _ outcome: (CriteriaProgram) throws(EngineInputError) -> TrialScreening
+) throws(EngineInputError) -> ScreeningResults {
     let config = resolveConfig(shortlistSize: input.shortlistSize)
     var programs: [String: CriteriaProgram] = [:]
     var excluded: [ExcludedTrial] = []
@@ -66,11 +102,10 @@ public func screen(_ input: ScreenInput, override: SoftOverride? = nil) throws(E
     for trial in input.trials {
         if programs[trial.nctId] != nil { continue }  // a bundle never holds duplicates; keep the first
         programs[trial.nctId] = trial
-        if let ex = exclusionOf(trial, input.facts, profile, now) {
-            excluded.append(ex)
-            continue
+        switch try outcome(trial) {
+        case .excluded(let ex): excluded.append(ex)
+        case .evaluated(let r): evaluated.append(r)
         }
-        evaluated.append(screenTrial(trial, input.facts, input.verdicts, profile, now, override: override))
     }
 
     let candidates = evaluated.filter { $0.group != .notAMatch }.sorted { compareRanked($0, $1, programs) < 0 }
