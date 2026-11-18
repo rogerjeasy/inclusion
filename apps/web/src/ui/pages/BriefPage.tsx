@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { usePatient, usePreferences, type SharedBrief } from '../../application';
+import { useFeature, usePatient, usePreferences, type SharedBrief } from '../../application';
 import { Alert, Button, EmptyState, Icon } from '../components';
 import { BriefDocument } from '../components/patient/BriefDocument';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
+import { TurnedOff } from '../components/TurnedOff';
 import { factLabel, formatFactValue } from '../lib/facts';
 import { formatDate, formatNumber } from '../lib/format';
 import { PATHS } from '../routing/paths';
@@ -20,6 +21,7 @@ export function BriefPage() {
   const [copied, setCopied] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [approved, setApproved] = useState<string[]>([]);
+  const shareEnabled = useFeature('share_link');
   const d = (iso: string) =>
     formatDate(language, iso, { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -162,11 +164,15 @@ export function BriefPage() {
               {t('brief.share')}
             </h2>
             <p className="muted">{t('brief.shareLede')}</p>
-            <div>
-              <Button busy={busy === 'share'} onClick={share}>
-                {t('brief.shareButton')}
-              </Button>
-            </div>
+            {shareEnabled ? (
+              <div>
+                <Button busy={busy === 'share'} onClick={share}>
+                  {t('brief.shareButton')}
+                </Button>
+              </div>
+            ) : (
+              <TurnedOff />
+            )}
             {error && <Alert tone="error">{t('brief.shareFailed')}</Alert>}
             {created && (
               <Alert>

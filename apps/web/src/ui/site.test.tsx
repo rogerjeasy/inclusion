@@ -6,6 +6,7 @@ import { fakePreferences } from '../test/fakePreferences';
 import { fakeShowcase } from '../test/fakeShowcase';
 import { fakeTrials } from '../test/fakeTrials';
 import { fakeUpdates } from '../test/fakeUpdates';
+import { fakeConfig } from '../test/fakeConfig';
 import { AppRoutes } from './App';
 
 function Where() {
@@ -20,6 +21,7 @@ function renderAt(path: string, auth = fakeAuth()) {
         services={{
           auth: auth.port,
           updates: fakeUpdates().port,
+          config: fakeConfig().port,
           preferences: fakePreferences().port,
           showcase: fakeShowcase().port,
           trials: fakeTrials().port,

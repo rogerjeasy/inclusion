@@ -6,6 +6,7 @@ import { fakePreferences } from '../test/fakePreferences';
 import { fakeShowcase } from '../test/fakeShowcase';
 import { fakeTrials } from '../test/fakeTrials';
 import { fakeUpdates } from '../test/fakeUpdates';
+import { fakeConfig } from '../test/fakeConfig';
 import { fakePatient } from '../test/fakePatient';
 import { AppRoutes } from './App';
 
@@ -21,6 +22,7 @@ function renderAt(
         services={{
           auth: auth.port,
           updates: updates.port,
+          config: fakeConfig().port,
           preferences: preferences.port,
           showcase: fakeShowcase().port,
           trials: fakeTrials().port,

@@ -1,13 +1,15 @@
 // The Criteria Pressure Map opt-in on the Privacy page (ECO-02). Off by default; never in a demo.
 import { Link } from 'react-router-dom';
-import { usePatient, usePreferences } from '../../../application';
+import { useFeature, usePatient, usePreferences } from '../../../application';
 import { formatDate } from '../../lib/format';
 import { PATHS } from '../../routing/paths';
 import { Icon } from '../Icon';
+import { TurnedOff } from '../TurnedOff';
 
 export function PressureOptIn() {
   const { t, language } = usePreferences();
   const { state, actions, isDemo } = usePatient();
+  const enabled = useFeature('pressure_map');
   const on = state.pressureOptIn === true && !isDemo;
   return (
     <section className="card stack stack--sm" aria-labelledby="pressure-title">
@@ -16,7 +18,9 @@ export function PressureOptIn() {
         {t('pressure.optTitle')}
       </h2>
       <p className="muted">{t('pressure.optBody')}</p>
-      {isDemo ? (
+      {!enabled ? (
+        <TurnedOff />
+      ) : isDemo ? (
         <p className="fine-print">{t('pressure.optDemo')}</p>
       ) : (
         <label className="check">

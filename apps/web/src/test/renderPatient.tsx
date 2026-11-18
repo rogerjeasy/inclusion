@@ -16,6 +16,7 @@ import { fakePreferences } from './fakePreferences';
 import { fakeShowcase } from './fakeShowcase';
 import { fakeTrials } from './fakeTrials';
 import { fakeUpdates } from './fakeUpdates';
+import { fakeConfig, type FakeConfigOptions } from './fakeConfig';
 import { FAKE_PROGRAMS } from './fakePrograms';
 
 export interface RenderPatientOptions {
@@ -25,12 +26,15 @@ export interface RenderPatientOptions {
   readonly uid?: string;
   /** Sign in with an account instead of the demo. */
   readonly account?: boolean;
+  /** Remote Config overrides (kill switches, sizes, minimum version). */
+  readonly config?: FakeConfigOptions;
 }
 
 export async function renderPatient(path: string, options: RenderPatientOptions = {}) {
   const uid = options.uid ?? 'demo-1';
   const patient = fakePatient(options.patient);
   await patient.port.openVault(uid).set(PATIENT_KEY, { ...EMPTY_PATIENT, ...options.state });
+  const config = fakeConfig(options.config);
   const trials = fakeTrials(undefined, options.programs ?? FAKE_PROGRAMS);
   const auth = fakeAuth(
     options.account
@@ -50,6 +54,7 @@ export async function renderPatient(path: string, options: RenderPatientOptions 
         services={{
           auth: auth.port,
           updates: fakeUpdates().port,
+          config: config.port,
           preferences: fakePreferences().port,
           showcase: fakeShowcase().port,
           trials: trials.port,
@@ -58,5 +63,5 @@ export async function renderPatient(path: string, options: RenderPatientOptions 
       />
     </MemoryRouter>,
   );
-  return { patient, auth, trials };
+  return { patient, auth, trials, config };
 }

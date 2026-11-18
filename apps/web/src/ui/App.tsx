@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import {
   AppUpdateProvider,
+  ConfigProvider,
   PatientProvider,
   PreferencesProvider,
   RelayProvider,
@@ -9,6 +10,7 @@ import {
   ShowcaseProvider,
   TrialsProvider,
   type AppUpdatePort,
+  type ConfigPort,
   type PatientServices,
   type AuthPort,
   type Language,
@@ -17,6 +19,7 @@ import {
   type TrialsPort,
 } from '../application';
 import { PageStatus, UpdateBanner } from './components';
+import { UpdateGate } from './components/UpdateGate';
 import { WorkspaceLayout } from './components/workspace/WorkspaceLayout';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -56,6 +59,8 @@ const BriefViewer = lazy(() => import('../viewer/BriefViewer'));
 export interface AppServices {
   auth: AuthPort;
   updates: AppUpdatePort;
+  /** Remote Config (OPS-05): kill switches, sizes, minimum app version. */
+  config: ConfigPort;
   preferences: PreferencesPort;
   showcase: ShowcasePort;
   trials: TrialsPort;
@@ -64,7 +69,7 @@ export interface AppServices {
 
 /** Routes without the router, so tests can mount them in a MemoryRouter. */
 export function AppRoutes({
-  services: { auth, updates, preferences, showcase, trials, patient },
+  services: { auth, updates, config, preferences, showcase, trials, patient },
 }: {
   services: AppServices;
 }) {
@@ -72,73 +77,77 @@ export function AppRoutes({
   const syncAuthLanguage = useCallback((language: Language) => auth.setLanguage(language), [auth]);
   return (
     <PreferencesProvider preferences={preferences} onLanguageChange={syncAuthLanguage}>
-      <AppUpdateProvider updates={updates}>
-        <ShowcaseProvider showcase={showcase}>
-          <RelayProvider relay={patient.relay}>
-            <UpdateBanner />
-            <Suspense fallback={<PageStatus />}>
-              <Routes>
-                <Route path={PATHS.brief} element={<BriefViewer />} />
-                <Route
-                  element={
-                    <SessionProvider auth={auth}>
-                      <Outlet />
-                    </SessionProvider>
-                  }
-                >
-                  <Route element={<GuestOnly />}>
-                    <Route path={PATHS.home} element={<LandingPage />} />
-                    <Route path={PATHS.signIn} element={<AuthPage mode="sign-in" />} />
-                    <Route path={PATHS.phoneSignIn} element={<PhoneSignInPage />} />
-                    <Route path={PATHS.createAccount} element={<AuthPage mode="create" />} />
-                  </Route>
-                  {/* Outside GuestOnly: opening a sign-in link replaces whatever session is open. */}
-                  <Route path={PATHS.finishEmailLink} element={<FinishEmailLinkPage />} />
-                  {/* The public site's pages: open to everyone, signed in or not. */}
-                  <Route path={PATHS.howItWorks} element={<HowItWorksPage />} />
-                  <Route path={PATHS.features} element={<FeaturesPage />} />
-                  <Route path={PATHS.explore} element={<ExplorePage />} />
-                  <Route path={PATHS.security} element={<SecurityPage />} />
-                  <Route path={PATHS.faq} element={<FaqPage />} />
-                  <Route path={PATHS.audience} element={<AudiencePage />} />
-                  {/* Public, no account needed: the open Criteria Pressure Map (ECO-02). */}
-                  <Route
-                    path={PATHS.pressure}
-                    element={<PressurePage pressure={patient.pressure} />}
-                  />
-                  <Route element={<RequireSession />}>
+      <ConfigProvider config={config}>
+        <AppUpdateProvider updates={updates}>
+          <UpdateGate>
+            <ShowcaseProvider showcase={showcase}>
+              <RelayProvider relay={patient.relay}>
+                <UpdateBanner />
+                <Suspense fallback={<PageStatus />}>
+                  <Routes>
+                    <Route path={PATHS.brief} element={<BriefViewer />} />
                     <Route
                       element={
-                        <TrialsProvider trials={trials}>
-                          <PatientProvider services={patient}>
-                            <WorkspaceLayout />
-                          </PatientProvider>
-                        </TrialsProvider>
+                        <SessionProvider auth={auth}>
+                          <Outlet />
+                        </SessionProvider>
                       }
                     >
-                      <Route path={PATHS.dashboard} element={<DashboardPage />} />
-                      <Route path={PATHS.records} element={<RecordsPage />} />
-                      <Route path={PATHS.facts} element={<FactsPage />} />
-                      <Route path={PATHS.timeline} element={<TimelinePage />} />
-                      <Route path={PATHS.results} element={<ResultsPage />} />
-                      <Route path={PATHS.trial} element={<TrialPage />} />
-                      <Route path={PATHS.doorCheck} element={<DoorCheckPage />} />
-                      <Route path={PATHS.compare} element={<ComparePage />} />
-                      <Route path={PATHS.glossary} element={<GlossaryPage />} />
-                      <Route path={PATHS.browse} element={<BrowsePage />} />
-                      <Route path={PATHS.interview} element={<InterviewPage />} />
-                      <Route path={PATHS.profiles} element={<ProfilesPage />} />
-                      <Route path={PATHS.careBrief} element={<BriefPage />} />
-                      <Route path={PATHS.privacy} element={<PrivacyPage />} />
+                      <Route element={<GuestOnly />}>
+                        <Route path={PATHS.home} element={<LandingPage />} />
+                        <Route path={PATHS.signIn} element={<AuthPage mode="sign-in" />} />
+                        <Route path={PATHS.phoneSignIn} element={<PhoneSignInPage />} />
+                        <Route path={PATHS.createAccount} element={<AuthPage mode="create" />} />
+                      </Route>
+                      {/* Outside GuestOnly: opening a sign-in link replaces whatever session is open. */}
+                      <Route path={PATHS.finishEmailLink} element={<FinishEmailLinkPage />} />
+                      {/* The public site's pages: open to everyone, signed in or not. */}
+                      <Route path={PATHS.howItWorks} element={<HowItWorksPage />} />
+                      <Route path={PATHS.features} element={<FeaturesPage />} />
+                      <Route path={PATHS.explore} element={<ExplorePage />} />
+                      <Route path={PATHS.security} element={<SecurityPage />} />
+                      <Route path={PATHS.faq} element={<FaqPage />} />
+                      <Route path={PATHS.audience} element={<AudiencePage />} />
+                      {/* Public, no account needed: the open Criteria Pressure Map (ECO-02). */}
+                      <Route
+                        path={PATHS.pressure}
+                        element={<PressurePage pressure={patient.pressure} />}
+                      />
+                      <Route element={<RequireSession />}>
+                        <Route
+                          element={
+                            <TrialsProvider trials={trials}>
+                              <PatientProvider services={patient}>
+                                <WorkspaceLayout />
+                              </PatientProvider>
+                            </TrialsProvider>
+                          }
+                        >
+                          <Route path={PATHS.dashboard} element={<DashboardPage />} />
+                          <Route path={PATHS.records} element={<RecordsPage />} />
+                          <Route path={PATHS.facts} element={<FactsPage />} />
+                          <Route path={PATHS.timeline} element={<TimelinePage />} />
+                          <Route path={PATHS.results} element={<ResultsPage />} />
+                          <Route path={PATHS.trial} element={<TrialPage />} />
+                          <Route path={PATHS.doorCheck} element={<DoorCheckPage />} />
+                          <Route path={PATHS.compare} element={<ComparePage />} />
+                          <Route path={PATHS.glossary} element={<GlossaryPage />} />
+                          <Route path={PATHS.browse} element={<BrowsePage />} />
+                          <Route path={PATHS.interview} element={<InterviewPage />} />
+                          <Route path={PATHS.profiles} element={<ProfilesPage />} />
+                          <Route path={PATHS.careBrief} element={<BriefPage />} />
+                          <Route path={PATHS.privacy} element={<PrivacyPage />} />
+                        </Route>
+                      </Route>
+                      <Route path="*" element={<Navigate to={PATHS.home} replace />} />
                     </Route>
-                  </Route>
-                  <Route path="*" element={<Navigate to={PATHS.home} replace />} />
-                </Route>
-              </Routes>
-            </Suspense>
-          </RelayProvider>
-        </ShowcaseProvider>
-      </AppUpdateProvider>
+                  </Routes>
+                </Suspense>
+              </RelayProvider>
+            </ShowcaseProvider>
+          </UpdateGate>
+        </AppUpdateProvider>
+      </ConfigProvider>
     </PreferencesProvider>
   );
 }

@@ -7,12 +7,14 @@ import {
   PRESSURE_CATEGORIES,
   PRESSURE_MIN_REPORTS,
   truthProbability,
+  useFeature,
   usePreferences,
   type PressureMap,
   type PressurePort,
 } from '../../application';
 import { Alert, AppShell, Icon, PageStatus } from '../components';
 import { PageHeader } from '../components/patient/bits';
+import { TurnedOff } from '../components/TurnedOff';
 import { formatNumber } from '../lib/format';
 import { PATHS } from '../routing/paths';
 
@@ -21,9 +23,11 @@ const HOW = ['how1', 'how2', 'how3', 'how4', 'how5'] as const;
 export function PressurePage({ pressure }: { pressure: PressurePort }) {
   const { t, language } = usePreferences();
   const [map, setMap] = useState<PressureMap | null | 'ERROR'>(null);
+  const enabled = useFeature('pressure_map');
   const n = (x: number) => formatNumber(language, x);
 
   useEffect(() => {
+    if (!enabled) return;
     let live = true;
     void pressure.totals().then((counts) => {
       if (live) setMap(counts === null ? 'ERROR' : estimatePressure(counts));
@@ -31,7 +35,7 @@ export function PressurePage({ pressure }: { pressure: PressurePort }) {
     return () => {
       live = false;
     };
-  }, [pressure]);
+  }, [pressure, enabled]);
 
   return (
     <AppShell variant="site">
@@ -49,7 +53,8 @@ export function PressurePage({ pressure }: { pressure: PressurePort }) {
           <h2 id="chart-title" className="title-lg">
             {t('pressure.chartTitle')}
           </h2>
-          {map === null && <PageStatus />}
+          {!enabled && <TurnedOff />}
+          {enabled && map === null && <PageStatus />}
           {map === 'ERROR' && <Alert tone="error">{t('pressure.unavailable')}</Alert>}
           {map !== null && map !== 'ERROR' && (
             <>

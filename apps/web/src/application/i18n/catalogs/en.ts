@@ -9,6 +9,7 @@ import { enGlossary } from './enGlossary';
 import { enSite } from './enSite';
 import { enAndroid } from './enAndroid';
 import { enIos } from './enIos';
+import { enFeatures } from './enFeatures';
 
 export const en = {
   ...enFacts,
@@ -18,6 +19,7 @@ export const en = {
   ...enSite,
   ...enAndroid,
   ...enIos,
+  ...enFeatures,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',

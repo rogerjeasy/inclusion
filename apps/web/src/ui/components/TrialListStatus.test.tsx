@@ -6,6 +6,7 @@ import { fakePreferences } from '../../test/fakePreferences';
 import { fakeShowcase } from '../../test/fakeShowcase';
 import { READY, fakeTrials } from '../../test/fakeTrials';
 import { fakeUpdates } from '../../test/fakeUpdates';
+import { fakeConfig } from '../../test/fakeConfig';
 import { fakePatient } from '../../test/fakePatient';
 import { AppRoutes } from '../App';
 
@@ -17,6 +18,7 @@ function dashboard(result: TrialsSync) {
         services={{
           auth: fakeAuth({ status: 'demo', uid: 'demo-1' }).port,
           updates: fakeUpdates().port,
+          config: fakeConfig().port,
           preferences: fakePreferences().port,
           showcase: fakeShowcase().port,
           trials: trials.port,

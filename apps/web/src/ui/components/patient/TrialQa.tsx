@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   QA_MAX_QUESTION,
+  useFeature,
   usePatient,
   usePreferences,
   type MessageKey,
@@ -14,6 +15,7 @@ import { PATHS } from '../../routing/paths';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
+import { TurnedOff } from '../TurnedOff';
 
 const EXAMPLES: readonly MessageKey[] = [
   'qa.exampleVisits',
@@ -27,6 +29,7 @@ export function TrialQa({ nctId }: { nctId: string }) {
   const [question, setQuestion] = useState('');
   const [result, setResult] = useState<QaResult | null>(null);
   const { run, busy } = useAsyncAction();
+  const enabled = useFeature('trial_qa');
   const available = device.availability === 'available';
 
   const ask = async (q: string) => {
@@ -50,7 +53,9 @@ export function TrialQa({ nctId }: { nctId: string }) {
         {t('qa.title')}
       </h2>
       <p className="muted">{t('qa.lede')}</p>
-      {!available ? (
+      {!enabled ? (
+        <TurnedOff />
+      ) : !available ? (
         <p className="cluster cluster--sm fine-print">
           <Icon name="device" />
           <span>{t('qa.unavailable')}</span>
