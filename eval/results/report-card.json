@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-11-18T20:15:48.918Z",
+  "benchmark": "judge-e3-v1",
+  "benchmarkSize": 141,
+  "rows": [
+    {
+      "backend": "gemini-nano-web",
+      "model": "Gemini Nano (Chrome built-in AI)",
+      "status": "not-measured",
+      "agreement": null,
+      "unsafeErrorRate": null,
+      "unknownRate": null,
+      "n": 0,
+      "measuredAt": null,
+      "note": "Not measured yet: run the dev-only on-device runner (apps/web/eval-runner.html) in Chrome with Gemini Nano, then import its file."
+    },
+    {
+      "backend": "gemini-nano-android",
+      "model": "Gemini Nano (Android AICore)",
+      "status": "not-measured",
+      "agreement": null,
+      "unsafeErrorRate": null,
+      "unknownRate": null,
+      "n": 0,
+      "measuredAt": null,
+      "note": "Not measured yet: needs an Android run that writes an inclusion-device-run-1 file."
+    },
+    {
+      "backend": "apple-foundation-models",
+      "model": "Apple Foundation Models (on-device)",
+      "status": "not-measured",
+      "agreement": null,
+      "unsafeErrorRate": null,
+      "unknownRate": null,
+      "n": 0,
+      "measuredAt": null,
+      "note": "Not measured yet: needs an iOS run that writes an inclusion-device-run-1 file."
+    },
+    {
+      "backend": "cloud-judge",
+      "model": "gemini-3.5-flash-lite (Firebase AI Logic)",
+      "status": "not-measured",
+      "agreement": null,
+      "unsafeErrorRate": null,
+      "unknownRate": null,
+      "n": 0,
+      "measuredAt": null,
+      "note": "Not measured yet: needs a cloud run through Firebase AI Logic; paid calls are blocked while the AI Studio spend cap is reached."
+    },
+    {
+      "backend": "rules-only",
+      "model": "none (no model)",
+      "status": "measured",
+      "agreement": 0.1418,
+      "unsafeErrorRate": 0,
+      "unknownRate": 1,
+      "n": 141,
+      "measuredAt": "2026-11-18T20:15:48.918Z",
+      "note": "No model: every soft question stays \"not yet checked\", so agreement is the share of questions whose right answer is Unknown. This is the floor a model must beat while keeping unsafe errors at or under 5%."
+    }
+  ]
+}

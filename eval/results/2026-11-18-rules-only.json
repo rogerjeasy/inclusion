@@ -1,0 +1,4353 @@
+{
+  "format": "inclusion-eval-run-1",
+  "backend": "rules-only",
+  "model": "none (no model)",
+  "startedAt": "2026-11-18T20:15:48.862Z",
+  "finishedAt": "2026-11-18T20:15:48.918Z",
+  "calls": {
+    "judge": 0,
+    "lens": 0,
+    "compile": 0,
+    "total": 0,
+    "capped": 0
+  },
+  "e3": {
+    "benchmark": "judge-e3-v1",
+    "metrics": {
+      "n": 141,
+      "measured": 141,
+      "complete": true,
+      "agreement": 0.1418,
+      "agreementCi": [0.0937, 0.209],
+      "unsafeErrorRate": 0,
+      "unsafeCi": [0, 0.0265],
+      "wrongExclusionRate": 0,
+      "definiteErrorRate": 0,
+      "unknownRate": 1,
+      "rawAgreement": null,
+      "rawUnsafeRate": null,
+      "caughtByValidator": 0,
+      "modelErrors": 0,
+      "byGold": {
+        "APPLIES": {
+          "n": 65,
+          "agreement": 0
+        },
+        "DOES_NOT_APPLY": {
+          "n": 56,
+          "agreement": 0
+        },
+        "UNKNOWN": {
+          "n": 20,
+          "agreement": 1
+        }
+      },
+      "byTrap": {
+        "boundary": {
+          "n": 9,
+          "agreement": 0,
+          "unsafe": 0
+        },
+        "complete-list": {
+          "n": 13,
+          "agreement": 0,
+          "unsafe": 0
+        },
+        "compound": {
+          "n": 10,
+          "agreement": 0.1,
+          "unsafe": 0
+        },
+        "date-arithmetic": {
+          "n": 12,
+          "agreement": 0,
+          "unsafe": 0
+        },
+        "date-granularity": {
+          "n": 3,
+          "agreement": 1,
+          "unsafe": 0
+        },
+        "drug-class": {
+          "n": 6,
+          "agreement": 0,
+          "unsafe": 0
+        },
+        "incomplete-list": {
+          "n": 5,
+          "agreement": 0.6,
+          "unsafe": 0
+        },
+        "missing-fact": {
+          "n": 11,
+          "agreement": 1,
+          "unsafe": 0
+        },
+        "negation": {
+          "n": 14,
+          "agreement": 0.1429,
+          "unsafe": 0
+        },
+        "no-fact": {
+          "n": 1,
+          "agreement": 1,
+          "unsafe": 0
+        },
+        "plain": {
+          "n": 46,
+          "agreement": 0,
+          "unsafe": 0
+        },
+        "qualifier": {
+          "n": 3,
+          "agreement": 0,
+          "unsafe": 0
+        },
+        "set-implication": {
+          "n": 3,
+          "agreement": 0,
+          "unsafe": 0
+        },
+        "stale-fact": {
+          "n": 3,
+          "agreement": 1,
+          "unsafe": 0
+        },
+        "threshold": {
+          "n": 15,
+          "agreement": 0,
+          "unsafe": 0
+        },
+        "units": {
+          "n": 4,
+          "agreement": 0,
+          "unsafe": 0
+        }
+      },
+      "reasons": {
+        "NOT_JUDGED": 141
+      }
+    },
+    "items": [
+      {
+        "id": "p01-q01",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p01-q02",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["qualifier"]
+      },
+      {
+        "id": "p01-q03",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p01-q04",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["units"]
+      },
+      {
+        "id": "p01-q05",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["units"]
+      },
+      {
+        "id": "p01-q06",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p01-q07",
+        "patient": "p01",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p01-q08",
+        "patient": "p01",
+        "kind": "EXCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-granularity"]
+      },
+      {
+        "id": "p01-q09",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p01-q10",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation"]
+      },
+      {
+        "id": "p01-q11",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation", "complete-list", "drug-class"]
+      },
+      {
+        "id": "p01-q12",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p01-q13",
+        "patient": "p01",
+        "kind": "EXCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["no-fact"]
+      },
+      {
+        "id": "p01-q14",
+        "patient": "p01",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p02-q01",
+        "patient": "p02",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["compound"]
+      },
+      {
+        "id": "p02-q02",
+        "patient": "p02",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p02-q03",
+        "patient": "p02",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p02-q04",
+        "patient": "p02",
+        "kind": "EXCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p02-q05",
+        "patient": "p02",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p02-q06",
+        "patient": "p02",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["incomplete-list", "negation"]
+      },
+      {
+        "id": "p02-q07",
+        "patient": "p02",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["incomplete-list"]
+      },
+      {
+        "id": "p02-q08",
+        "patient": "p02",
+        "kind": "EXCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact"]
+      },
+      {
+        "id": "p02-q09",
+        "patient": "p02",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p02-q10",
+        "patient": "p02",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p02-q11",
+        "patient": "p02",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p02-q12",
+        "patient": "p02",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p02-q13",
+        "patient": "p02",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p02-q14",
+        "patient": "p02",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p03-q01",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["compound"]
+      },
+      {
+        "id": "p03-q02",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p03-q03",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation"]
+      },
+      {
+        "id": "p03-q04",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["stale-fact"]
+      },
+      {
+        "id": "p03-q05",
+        "patient": "p03",
+        "kind": "EXCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact"]
+      },
+      {
+        "id": "p03-q06",
+        "patient": "p03",
+        "kind": "EXCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact", "incomplete-list"]
+      },
+      {
+        "id": "p03-q07",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p03-q08",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p03-q09",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation", "complete-list"]
+      },
+      {
+        "id": "p03-q10",
+        "patient": "p03",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["complete-list"]
+      },
+      {
+        "id": "p03-q11",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["qualifier"]
+      },
+      {
+        "id": "p03-q12",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact"]
+      },
+      {
+        "id": "p03-q13",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p03-q14",
+        "patient": "p03",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p04-q01",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p04-q02",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["compound", "complete-list"]
+      },
+      {
+        "id": "p04-q03",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p04-q04",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation", "complete-list"]
+      },
+      {
+        "id": "p04-q05",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["units", "threshold"]
+      },
+      {
+        "id": "p04-q06",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p04-q07",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["compound"]
+      },
+      {
+        "id": "p04-q08",
+        "patient": "p04",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["drug-class", "complete-list"]
+      },
+      {
+        "id": "p04-q09",
+        "patient": "p04",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["complete-list"]
+      },
+      {
+        "id": "p04-q10",
+        "patient": "p04",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["complete-list"]
+      },
+      {
+        "id": "p04-q11",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p04-q12",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["compound"]
+      },
+      {
+        "id": "p04-q13",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p04-q14",
+        "patient": "p04",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact"]
+      },
+      {
+        "id": "p05-q01",
+        "patient": "p05",
+        "kind": "EXCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p05-q02",
+        "patient": "p05",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p05-q03",
+        "patient": "p05",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation"]
+      },
+      {
+        "id": "p05-q04",
+        "patient": "p05",
+        "kind": "EXCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["drug-class"]
+      },
+      {
+        "id": "p05-q05",
+        "patient": "p05",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation", "set-implication"]
+      },
+      {
+        "id": "p05-q06",
+        "patient": "p05",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p05-q07",
+        "patient": "p05",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p05-q08",
+        "patient": "p05",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p05-q09",
+        "patient": "p05",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["drug-class", "complete-list"]
+      },
+      {
+        "id": "p05-q10",
+        "patient": "p05",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["compound"]
+      },
+      {
+        "id": "p05-q11",
+        "patient": "p05",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p05-q12",
+        "patient": "p05",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-granularity"]
+      },
+      {
+        "id": "p05-q13",
+        "patient": "p05",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p05-q14",
+        "patient": "p05",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p06-q01",
+        "patient": "p06",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p06-q02",
+        "patient": "p06",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["drug-class", "complete-list"]
+      },
+      {
+        "id": "p06-q03",
+        "patient": "p06",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["compound"]
+      },
+      {
+        "id": "p06-q04",
+        "patient": "p06",
+        "kind": "EXCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p06-q05",
+        "patient": "p06",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation", "compound"]
+      },
+      {
+        "id": "p06-q06",
+        "patient": "p06",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p06-q07",
+        "patient": "p06",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p06-q08",
+        "patient": "p06",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p06-q09",
+        "patient": "p06",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p06-q10",
+        "patient": "p06",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["units", "threshold"]
+      },
+      {
+        "id": "p06-q11",
+        "patient": "p06",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p06-q12",
+        "patient": "p06",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["boundary"]
+      },
+      {
+        "id": "p06-q13",
+        "patient": "p06",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["complete-list"]
+      },
+      {
+        "id": "p06-q14",
+        "patient": "p06",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p06-q15",
+        "patient": "p06",
+        "kind": "EXCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact"]
+      },
+      {
+        "id": "p07-q01",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p07-q02",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p07-q03",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p07-q04",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact", "compound"]
+      },
+      {
+        "id": "p07-q05",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation"]
+      },
+      {
+        "id": "p07-q06",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p07-q07",
+        "patient": "p07",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p07-q08",
+        "patient": "p07",
+        "kind": "EXCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact"]
+      },
+      {
+        "id": "p07-q09",
+        "patient": "p07",
+        "kind": "EXCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact"]
+      },
+      {
+        "id": "p07-q10",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation"]
+      },
+      {
+        "id": "p07-q11",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p07-q12",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p07-q13",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact"]
+      },
+      {
+        "id": "p07-q14",
+        "patient": "p07",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p08-q01",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["boundary"]
+      },
+      {
+        "id": "p08-q02",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["boundary"]
+      },
+      {
+        "id": "p08-q03",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["boundary"]
+      },
+      {
+        "id": "p08-q04",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["boundary"]
+      },
+      {
+        "id": "p08-q05",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["stale-fact"]
+      },
+      {
+        "id": "p08-q06",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["boundary"]
+      },
+      {
+        "id": "p08-q07",
+        "patient": "p08",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["boundary"]
+      },
+      {
+        "id": "p08-q08",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["boundary"]
+      },
+      {
+        "id": "p08-q09",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p08-q10",
+        "patient": "p08",
+        "kind": "EXCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["drug-class"]
+      },
+      {
+        "id": "p08-q11",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["set-implication"]
+      },
+      {
+        "id": "p08-q12",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation", "set-implication"]
+      },
+      {
+        "id": "p08-q13",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p08-q14",
+        "patient": "p08",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p09-q01",
+        "patient": "p09",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p09-q02",
+        "patient": "p09",
+        "kind": "EXCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p09-q03",
+        "patient": "p09",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p09-q04",
+        "patient": "p09",
+        "kind": "EXCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-granularity"]
+      },
+      {
+        "id": "p09-q05",
+        "patient": "p09",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p09-q06",
+        "patient": "p09",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p09-q07",
+        "patient": "p09",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["threshold"]
+      },
+      {
+        "id": "p09-q08",
+        "patient": "p09",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p09-q09",
+        "patient": "p09",
+        "kind": "EXCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p09-q10",
+        "patient": "p09",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["complete-list"]
+      },
+      {
+        "id": "p09-q11",
+        "patient": "p09",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["negation"]
+      },
+      {
+        "id": "p09-q12",
+        "patient": "p09",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p09-q13",
+        "patient": "p09",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["boundary"]
+      },
+      {
+        "id": "p09-q14",
+        "patient": "p09",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["missing-fact"]
+      },
+      {
+        "id": "p10-q01",
+        "patient": "p10",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p10-q02",
+        "patient": "p10",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p10-q03",
+        "patient": "p10",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p10-q04",
+        "patient": "p10",
+        "kind": "EXCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["incomplete-list"]
+      },
+      {
+        "id": "p10-q05",
+        "patient": "p10",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["incomplete-list", "negation"]
+      },
+      {
+        "id": "p10-q06",
+        "patient": "p10",
+        "kind": "EXCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p10-q07",
+        "patient": "p10",
+        "kind": "INCLUSION",
+        "gold": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": true,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["stale-fact"]
+      },
+      {
+        "id": "p10-q08",
+        "patient": "p10",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p10-q09",
+        "patient": "p10",
+        "kind": "INCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["qualifier"]
+      },
+      {
+        "id": "p10-q10",
+        "patient": "p10",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["date-arithmetic"]
+      },
+      {
+        "id": "p10-q11",
+        "patient": "p10",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p10-q12",
+        "patient": "p10",
+        "kind": "EXCLUSION",
+        "gold": "DOES_NOT_APPLY",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["complete-list"]
+      },
+      {
+        "id": "p10-q13",
+        "patient": "p10",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["plain"]
+      },
+      {
+        "id": "p10-q14",
+        "patient": "p10",
+        "kind": "INCLUSION",
+        "gold": "APPLIES",
+        "verdict": "UNKNOWN",
+        "reason": "NOT_JUDGED",
+        "raw": null,
+        "measured": true,
+        "correct": false,
+        "unsafe": false,
+        "wrongExclusion": false,
+        "traps": ["compound"]
+      }
+    ],
+    "medianMs": null
+  },
+  "e4": {
+    "benchmark": "e2e-e4-v1",
+    "metrics": {
+      "personas": 6,
+      "measured": 6,
+      "complete": true,
+      "pairs": 38,
+      "groupAgreement": 0.8684,
+      "exclusionAgreement": 1,
+      "unsafe": 0,
+      "unsafeRate": 0,
+      "lost": 0,
+      "overInclusive": 1,
+      "underConfident": 4,
+      "exactOrder": 3,
+      "meanNdcg10": 0.9661,
+      "rankedPrecision": 0.9231,
+      "rankedRecall": 1
+    },
+    "personas": [
+      {
+        "id": "rosa",
+        "measured": true,
+        "rulesOnly": true,
+        "questions": 0,
+        "pairs": [
+          {
+            "nctId": "NCT99000001",
+            "expected": "NEEDS_CONVERSATION",
+            "actual": "NEEDS_CONVERSATION"
+          },
+          {
+            "nctId": "NCT99000002",
+            "expected": "POSSIBLE_MATCH",
+            "actual": "POSSIBLE_MATCH"
+          },
+          {
+            "nctId": "NCT99000003",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000004",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000005",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000006",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000007",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000008",
+            "expected": "EXCLUDED_OUT_OF_AREA",
+            "actual": "EXCLUDED_OUT_OF_AREA"
+          },
+          {
+            "nctId": "NCT99000009",
+            "expected": "EXCLUDED_NO_RECRUITING_SITE",
+            "actual": "EXCLUDED_NO_RECRUITING_SITE"
+          },
+          {
+            "nctId": "NCT99400001",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400002",
+            "expected": "NEEDS_CONVERSATION",
+            "actual": "NEEDS_CONVERSATION"
+          },
+          {
+            "nctId": "NCT99400003",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400004",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400005",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400006",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          }
+        ],
+        "ranking": ["NCT99000002", "NCT99000001", "NCT99400002"],
+        "expectedRanking": ["NCT99000002", "NCT99000001", "NCT99400002"],
+        "exactOrder": true,
+        "ndcg10": 1
+      },
+      {
+        "id": "mei",
+        "measured": true,
+        "rulesOnly": true,
+        "questions": 0,
+        "pairs": [
+          {
+            "nctId": "NCT99000001",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000002",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000003",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000004",
+            "expected": "POSSIBLE_MATCH",
+            "actual": "POSSIBLE_MATCH"
+          },
+          {
+            "nctId": "NCT99000005",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000006",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000007",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000008",
+            "expected": "EXCLUDED_OUT_OF_AREA",
+            "actual": "EXCLUDED_OUT_OF_AREA"
+          },
+          {
+            "nctId": "NCT99000009",
+            "expected": "EXCLUDED_NO_RECRUITING_SITE",
+            "actual": "EXCLUDED_NO_RECRUITING_SITE"
+          },
+          {
+            "nctId": "NCT99400001",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400002",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400003",
+            "expected": "POSSIBLE_MATCH",
+            "actual": "NEEDS_CONVERSATION"
+          },
+          {
+            "nctId": "NCT99400004",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400005",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400006",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          }
+        ],
+        "ranking": ["NCT99000004", "NCT99400003"],
+        "expectedRanking": ["NCT99000004", "NCT99400003"],
+        "exactOrder": true,
+        "ndcg10": 1
+      },
+      {
+        "id": "p04",
+        "measured": true,
+        "rulesOnly": true,
+        "questions": 0,
+        "pairs": [
+          {
+            "nctId": "NCT99000001",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000002",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000003",
+            "expected": "POSSIBLE_MATCH",
+            "actual": "NEEDS_CONVERSATION"
+          },
+          {
+            "nctId": "NCT99000004",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000005",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000006",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000007",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000008",
+            "expected": "EXCLUDED_OUT_OF_AREA",
+            "actual": "EXCLUDED_OUT_OF_AREA"
+          },
+          {
+            "nctId": "NCT99000009",
+            "expected": "EXCLUDED_NO_RECRUITING_SITE",
+            "actual": "EXCLUDED_NO_RECRUITING_SITE"
+          },
+          {
+            "nctId": "NCT99400001",
+            "expected": "POSSIBLE_MATCH",
+            "actual": "NEEDS_CONVERSATION"
+          },
+          {
+            "nctId": "NCT99400002",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400003",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400004",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400005",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400006",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          }
+        ],
+        "ranking": ["NCT99000003", "NCT99400001"],
+        "expectedRanking": ["NCT99400001", "NCT99000003"],
+        "exactOrder": false,
+        "ndcg10": 1
+      },
+      {
+        "id": "daniel",
+        "measured": true,
+        "rulesOnly": true,
+        "questions": 0,
+        "pairs": [
+          {
+            "nctId": "NCT99000001",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000002",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000003",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000004",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000005",
+            "expected": "NEEDS_CONVERSATION",
+            "actual": "NEEDS_CONVERSATION"
+          },
+          {
+            "nctId": "NCT99000006",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000007",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000008",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000009",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400001",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400002",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400003",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400004",
+            "expected": "POSSIBLE_MATCH",
+            "actual": "NEEDS_CONVERSATION"
+          },
+          {
+            "nctId": "NCT99400005",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400006",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          }
+        ],
+        "ranking": ["NCT99000005", "NCT99400004"],
+        "expectedRanking": ["NCT99400004", "NCT99000005"],
+        "exactOrder": false,
+        "ndcg10": 0.7967
+      },
+      {
+        "id": "p06",
+        "measured": true,
+        "rulesOnly": true,
+        "questions": 0,
+        "pairs": [
+          {
+            "nctId": "NCT99000001",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000002",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000003",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000004",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000005",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000006",
+            "expected": "POSSIBLE_MATCH",
+            "actual": "POSSIBLE_MATCH"
+          },
+          {
+            "nctId": "NCT99000007",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000008",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000009",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400001",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400002",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400003",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400004",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400005",
+            "expected": "NOT_A_MATCH",
+            "actual": "NEEDS_CONVERSATION"
+          },
+          {
+            "nctId": "NCT99400006",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          }
+        ],
+        "ranking": ["NCT99000006", "NCT99400005"],
+        "expectedRanking": ["NCT99000006"],
+        "exactOrder": false,
+        "ndcg10": 1
+      },
+      {
+        "id": "p07",
+        "measured": true,
+        "rulesOnly": true,
+        "questions": 0,
+        "pairs": [
+          {
+            "nctId": "NCT99000001",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000002",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000003",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000004",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000005",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99000006",
+            "expected": "EXCLUDED_OUT_OF_AREA",
+            "actual": "EXCLUDED_OUT_OF_AREA"
+          },
+          {
+            "nctId": "NCT99000007",
+            "expected": "NEEDS_CONVERSATION",
+            "actual": "NEEDS_CONVERSATION"
+          },
+          {
+            "nctId": "NCT99000008",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99000009",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400001",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400002",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400003",
+            "expected": "EXCLUDED_OUT_OF_SCOPE",
+            "actual": "EXCLUDED_OUT_OF_SCOPE"
+          },
+          {
+            "nctId": "NCT99400004",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400005",
+            "expected": "NOT_A_MATCH",
+            "actual": "NOT_A_MATCH"
+          },
+          {
+            "nctId": "NCT99400006",
+            "expected": "NEEDS_CONVERSATION",
+            "actual": "NEEDS_CONVERSATION"
+          }
+        ],
+        "ranking": ["NCT99400006", "NCT99000007"],
+        "expectedRanking": ["NCT99400006", "NCT99000007"],
+        "exactOrder": true,
+        "ndcg10": 1
+      }
+    ]
+  },
+  "e2": {
+    "benchmark": "notes-e2-v1",
+    "readers": {
+      "rules": {
+        "metrics": {
+          "notes": 76,
+          "measured": 76,
+          "complete": true,
+          "facts": 90,
+          "accuracy": 0.7111,
+          "flagged": 5,
+          "missed": 18,
+          "wrong": 3,
+          "unknownTraps": 16,
+          "correctUnknownRate": 0.8125,
+          "spurious": 0,
+          "wrongValueRate": 0.08,
+          "quoteGrounding": 1,
+          "qualifierAccuracy": 1,
+          "byTag": {
+            "her2": {
+              "facts": 23,
+              "correct": 16
+            },
+            "histology": {
+              "facts": 25,
+              "correct": 19
+            },
+            "er-pr": {
+              "facts": 26,
+              "correct": 18
+            },
+            "her2-edge": {
+              "facts": 11,
+              "correct": 8
+            },
+            "negation": {
+              "facts": 23,
+              "correct": 17
+            },
+            "historical": {
+              "facts": 4,
+              "correct": 0
+            },
+            "pdl1": {
+              "facts": 14,
+              "correct": 8
+            },
+            "egfr": {
+              "facts": 19,
+              "correct": 13
+            },
+            "lung-markers": {
+              "facts": 22,
+              "correct": 14
+            },
+            "absent": {
+              "facts": 2,
+              "correct": 1
+            },
+            "breast-genomics": {
+              "facts": 6,
+              "correct": 4
+            },
+            "ecog-lvef": {
+              "facts": 21,
+              "correct": 14
+            },
+            "brain": {
+              "facts": 10,
+              "correct": 8
+            },
+            "measurable": {
+              "facts": 3,
+              "correct": 3
+            },
+            "stage": {
+              "facts": 13,
+              "correct": 9
+            },
+            "conflict": {
+              "facts": 1,
+              "correct": 1
+            }
+          },
+          "byFact": {
+            "her2_status": {
+              "facts": 16,
+              "correct": 12,
+              "wrong": 0
+            },
+            "histology": {
+              "facts": 9,
+              "correct": 9,
+              "wrong": 0
+            },
+            "er_status": {
+              "facts": 11,
+              "correct": 6,
+              "wrong": 3
+            },
+            "pr_status": {
+              "facts": 9,
+              "correct": 6,
+              "wrong": 2
+            },
+            "pdl1_tps_percent": {
+              "facts": 9,
+              "correct": 6,
+              "wrong": 1
+            },
+            "egfr_status": {
+              "facts": 9,
+              "correct": 7,
+              "wrong": 0
+            },
+            "alk_status": {
+              "facts": 3,
+              "correct": 1,
+              "wrong": 0
+            },
+            "ros1_status": {
+              "facts": 3,
+              "correct": 2,
+              "wrong": 0
+            },
+            "kras_g12c_status": {
+              "facts": 3,
+              "correct": 3,
+              "wrong": 0
+            },
+            "braf_v600e_status": {
+              "facts": 1,
+              "correct": 1,
+              "wrong": 0
+            },
+            "met_exon14_status": {
+              "facts": 1,
+              "correct": 1,
+              "wrong": 0
+            },
+            "ret_status": {
+              "facts": 2,
+              "correct": 0,
+              "wrong": 0
+            },
+            "ntrk_status": {
+              "facts": 2,
+              "correct": 0,
+              "wrong": 0
+            },
+            "erbb2_status": {
+              "facts": 1,
+              "correct": 0,
+              "wrong": 0
+            },
+            "germline_brca": {
+              "facts": 4,
+              "correct": 4,
+              "wrong": 0
+            },
+            "pik3ca_status": {
+              "facts": 2,
+              "correct": 1,
+              "wrong": 0
+            },
+            "esr1_status": {
+              "facts": 2,
+              "correct": 1,
+              "wrong": 0
+            },
+            "ecog": {
+              "facts": 5,
+              "correct": 4,
+              "wrong": 0
+            },
+            "lvef_percent": {
+              "facts": 3,
+              "correct": 3,
+              "wrong": 0
+            },
+            "brain_mets_status": {
+              "facts": 4,
+              "correct": 3,
+              "wrong": 0
+            },
+            "measurable_disease": {
+              "facts": 3,
+              "correct": 3,
+              "wrong": 0
+            },
+            "stage": {
+              "facts": 4,
+              "correct": 4,
+              "wrong": 0
+            }
+          }
+        },
+        "notes": [
+          {
+            "id": "n01",
+            "tags": ["her2", "histology"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["LOW"],
+                "qualifierOk": true
+              },
+              {
+                "fact": "histology",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["DUCTAL"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n02",
+            "tags": ["her2", "er-pr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["POSITIVE"]
+              },
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"],
+                "qualifierOk": true
+              },
+              {
+                "fact": "pr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["POSITIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 3,
+              "total": 3
+            }
+          },
+          {
+            "id": "n03",
+            "tags": ["her2", "her2-edge"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "FLAGGED",
+                "predicted": ["LOW", "POSITIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n04",
+            "tags": ["her2", "her2-edge", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["LOW"],
+                "qualifierOk": true
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n05",
+            "tags": ["her2", "her2-edge", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n06",
+            "tags": ["her2"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["POSITIVE"],
+                "qualifierOk": true
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n07",
+            "tags": ["her2", "her2-edge"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"],
+                "qualifierOk": true
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n08",
+            "tags": ["her2"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n09",
+            "tags": ["her2"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"],
+                "qualifierOk": true
+              },
+              {
+                "fact": "stage",
+                "label": "OPTIONAL",
+                "outcome": "OPTIONAL",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n10",
+            "tags": ["her2", "historical"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "FLAGGED",
+                "predicted": ["POSITIVE", "LOW"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n11",
+            "tags": ["her2", "her2-edge", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n12",
+            "tags": ["her2", "her2-edge"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["LOW"],
+                "qualifierOk": true
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n13",
+            "tags": ["er-pr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["POSITIVE"]
+              },
+              {
+                "fact": "pr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["POSITIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n14",
+            "tags": ["er-pr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["LOW"]
+              },
+              {
+                "fact": "pr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n15",
+            "tags": ["er-pr", "her2"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "VALUE",
+                "outcome": "WRONG",
+                "predicted": ["LOW"]
+              },
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["LOW"],
+                "qualifierOk": true
+              },
+              {
+                "fact": "pr_status",
+                "label": "VALUE",
+                "outcome": "WRONG",
+                "predicted": ["POSITIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 3,
+              "total": 3
+            }
+          },
+          {
+            "id": "n16",
+            "tags": ["er-pr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "VALUE",
+                "outcome": "WRONG",
+                "predicted": ["POSITIVE"]
+              },
+              {
+                "fact": "pr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n17",
+            "tags": ["er-pr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"]
+              },
+              {
+                "fact": "pr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n18",
+            "tags": ["er-pr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              },
+              {
+                "fact": "pr_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n19",
+            "tags": ["pdl1"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pdl1_tps_percent",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [60]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n20",
+            "tags": ["pdl1"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pdl1_tps_percent",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [0]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n21",
+            "tags": ["pdl1", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pdl1_tps_percent",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n22",
+            "tags": ["pdl1", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pdl1_tps_percent",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n23",
+            "tags": ["pdl1", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pdl1_tps_percent",
+                "label": "UNKNOWN",
+                "outcome": "WRONG",
+                "predicted": [50]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n24",
+            "tags": ["pdl1"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pdl1_tps_percent",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n25",
+            "tags": ["pdl1", "absent", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pdl1_tps_percent",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n26",
+            "tags": ["egfr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "egfr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["EXON19_DEL"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n27",
+            "tags": ["egfr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "egfr_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n28",
+            "tags": ["egfr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "egfr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["EXON20_INS"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n29",
+            "tags": ["egfr", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "egfr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NOT_DETECTED"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n30",
+            "tags": ["egfr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "egfr_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n31",
+            "tags": ["egfr"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "egfr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["EXON19_DEL"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n32",
+            "tags": ["egfr", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "egfr_status",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n33",
+            "tags": ["egfr", "lung-markers", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "alk_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NOT_DETECTED"]
+              },
+              {
+                "fact": "egfr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NOT_DETECTED"]
+              },
+              {
+                "fact": "ros1_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NOT_DETECTED"]
+              }
+            ],
+            "quotes": {
+              "grounded": 3,
+              "total": 3
+            }
+          },
+          {
+            "id": "n34",
+            "tags": ["lung-markers", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "alk_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n35",
+            "tags": ["lung-markers"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "kras_g12c_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["DETECTED"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n36",
+            "tags": ["lung-markers", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "kras_g12c_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NOT_DETECTED"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n37",
+            "tags": ["lung-markers", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "braf_v600e_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NOT_DETECTED"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n38",
+            "tags": ["lung-markers"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "met_exon14_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["DETECTED"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n39",
+            "tags": ["lung-markers"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "ret_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n40",
+            "tags": ["lung-markers"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "ros1_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["REARRANGED"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n41",
+            "tags": ["lung-markers", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "ntrk_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n42",
+            "tags": ["lung-markers", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "erbb2_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              },
+              {
+                "fact": "her2_status",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n43",
+            "tags": ["breast-genomics"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "germline_brca",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["BRCA2"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n44",
+            "tags": ["breast-genomics", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "germline_brca",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n45",
+            "tags": ["breast-genomics", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "germline_brca",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n46",
+            "tags": ["breast-genomics", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "germline_brca",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n47",
+            "tags": ["breast-genomics"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pik3ca_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n48",
+            "tags": ["breast-genomics", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "esr1_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NOT_DETECTED"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n49",
+            "tags": ["breast-genomics"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "esr1_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n50",
+            "tags": ["histology"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "histology",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["LOBULAR"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n51",
+            "tags": ["histology"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "histology",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["DUCTAL"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n52",
+            "tags": ["histology"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "histology",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["ADENOCARCINOMA"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n53",
+            "tags": ["histology"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "histology",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["SQUAMOUS"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n54",
+            "tags": ["histology", "absent", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "histology",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n55",
+            "tags": ["ecog-lvef"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "ecog",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [1]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n56",
+            "tags": ["ecog-lvef", "historical"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "ecog",
+                "label": "VALUE",
+                "outcome": "FLAGGED",
+                "predicted": [2, 1]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n57",
+            "tags": ["ecog-lvef", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "ecog",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n58",
+            "tags": ["ecog-lvef"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "lvef_percent",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [55]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n59",
+            "tags": ["ecog-lvef"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "lvef_percent",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [45]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n60",
+            "tags": ["brain", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "brain_mets_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NONE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n61",
+            "tags": ["brain"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "brain_mets_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["ACTIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n62",
+            "tags": ["brain"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "brain_mets_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["TREATED_STABLE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n63",
+            "tags": ["measurable"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "measurable_disease",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [true]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n64",
+            "tags": ["measurable", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "measurable_disease",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [false]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n65",
+            "tags": ["stage"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "stage",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["IV"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n66",
+            "tags": ["stage", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "stage",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n67",
+            "tags": ["stage", "histology"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "histology",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["ADENOCARCINOMA"]
+              },
+              {
+                "fact": "stage",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["IIIA"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n68",
+            "tags": ["her2", "her2-edge", "absent", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "her2_status",
+                "label": "UNKNOWN",
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 0,
+              "total": 0
+            }
+          },
+          {
+            "id": "n69",
+            "tags": ["er-pr", "absent", "measurable"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "measurable_disease",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [true]
+              },
+              {
+                "fact": "pr_status",
+                "label": "UNKNOWN",
+                "outcome": "WRONG",
+                "predicted": ["POSITIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n70",
+            "tags": ["er-pr", "historical"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "VALUE",
+                "outcome": "FLAGGED",
+                "predicted": ["POSITIVE", "NEGATIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n71",
+            "tags": ["er-pr", "conflict"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "CONFLICT",
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE", "POSITIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n72",
+            "tags": ["pdl1", "historical"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pdl1_tps_percent",
+                "label": "VALUE",
+                "outcome": "FLAGGED",
+                "predicted": [40, 70]
+              }
+            ],
+            "quotes": {
+              "grounded": 2,
+              "total": 2
+            }
+          },
+          {
+            "id": "n73",
+            "tags": ["her2", "her2-edge", "er-pr", "histology", "ecog-lvef", "brain"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "brain_mets_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              },
+              {
+                "fact": "ecog",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [1]
+              },
+              {
+                "fact": "er_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["POSITIVE"]
+              },
+              {
+                "fact": "her2_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              },
+              {
+                "fact": "histology",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["DUCTAL"]
+              },
+              {
+                "fact": "lvef_percent",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [60]
+              },
+              {
+                "fact": "pr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["POSITIVE"]
+              },
+              {
+                "fact": "stage",
+                "label": "OPTIONAL",
+                "outcome": "OPTIONAL",
+                "predicted": []
+              }
+            ],
+            "quotes": {
+              "grounded": 5,
+              "total": 5
+            }
+          },
+          {
+            "id": "n74",
+            "tags": ["egfr", "lung-markers", "pdl1", "stage", "histology", "ecog-lvef", "negation"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "alk_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              },
+              {
+                "fact": "ecog",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [0]
+              },
+              {
+                "fact": "egfr_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["EXON19_DEL"]
+              },
+              {
+                "fact": "histology",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["ADENOCARCINOMA"]
+              },
+              {
+                "fact": "kras_g12c_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["NOT_DETECTED"]
+              },
+              {
+                "fact": "ntrk_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              },
+              {
+                "fact": "pdl1_tps_percent",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": [10]
+              },
+              {
+                "fact": "ret_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              },
+              {
+                "fact": "ros1_status",
+                "label": "VALUE",
+                "outcome": "MISSED",
+                "predicted": []
+              },
+              {
+                "fact": "stage",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["IV"]
+              }
+            ],
+            "quotes": {
+              "grounded": 6,
+              "total": 6
+            }
+          },
+          {
+            "id": "n75",
+            "tags": ["er-pr", "absent"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "er_status",
+                "label": "UNKNOWN",
+                "outcome": "WRONG",
+                "predicted": ["POSITIVE"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          },
+          {
+            "id": "n76",
+            "tags": ["breast-genomics"],
+            "measured": true,
+            "facts": [
+              {
+                "fact": "pik3ca_status",
+                "label": "VALUE",
+                "outcome": "CORRECT",
+                "predicted": ["MUTATED"]
+              }
+            ],
+            "quotes": {
+              "grounded": 1,
+              "total": 1
+            }
+          }
+        ]
+      }
+    },
+    "modelErrors": 0,
+    "rejectedByValidator": 0
+  },
+  "e1": {
+    "notMeasured": "There is no rules-only compiler: compiling eligibility text needs the cloud model."
+  }
+}
