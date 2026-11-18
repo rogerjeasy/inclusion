@@ -78,7 +78,7 @@ resource "google_project_iam_member" "functions_runtime" {
     "roles/eventarc.eventReceiver", # Firestore trigger (validateCompiled)
     "roles/run.invoker",            # Scheduler and Eventarc invoke the functions as this account
     # Reads the published template for the gate thresholds and the drift switch (config.ts).
-    "roles/firebaseremoteconfig.viewer",
+    "roles/cloudconfig.viewer", # Firebase Remote Config Viewer
   ])
   project = var.project_id
   role    = each.value
