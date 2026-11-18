@@ -94,6 +94,13 @@ public func setFact(_ s: FactStore, _ id: String, _ input: FactInput, by: FactMe
     return n
 }
 
+/// REC-10: when records disagree, the value to suggest: the most recent biopsy (pathology report),
+/// else the newest value. The person still chooses; nothing is confirmed for them.
+public func suggestedValue(_ f: ForgedFact) -> Candidate {
+    let all = newestFirst([f.candidate] + f.conflicts)
+    return all.first { $0.source.document == .PATHOLOGY_REPORT } ?? all[0]
+}
+
 public func resolveConflict(_ s: FactStore, _ id: String, _ choice: Candidate, at: String) -> FactStore {
     guard s[id] != nil else { return s }
     var n = s; n[id] = ForgedFact(candidate: choice, status: .CONFIRMED, updatedAt: at); return n
