@@ -3,7 +3,7 @@
 import { haversineKm, usePreferences, type CriteriaProgram, type Site } from '../../../application';
 import { BURDEN_ITEMS, burdenValue } from '../../lib/burden';
 import { tDynamic } from '../../lib/facts';
-import { formatNumber } from '../../lib/format';
+import { formatNumber, telHref } from '../../lib/format';
 import { PhaseText } from './bits';
 
 export function PhaseCard({ program }: { program: CriteriaProgram }) {
@@ -103,9 +103,7 @@ export function SiteCards({
                 {t('common.km', { km: formatNumber(language, Math.round(km)) })}
               </span>
             )}
-            {s.contact?.phone && (
-              <a href={`tel:${s.contact.phone.replace(/[^\d+]/g, '')}`}>{s.contact.phone}</a>
-            )}
+            {s.contact?.phone && <a href={telHref(s.contact.phone)}>{s.contact.phone}</a>}
           </li>
         ))}
       </ul>

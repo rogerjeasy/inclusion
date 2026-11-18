@@ -30,3 +30,12 @@ export function formatBytes(language: Language, bytes: number): string {
     maximumFractionDigits: 1,
   }).format(value);
 }
+
+/**
+ * A tel: link for a phone number as a registry writes it. An extension ("ext. 22", "x22") is left
+ * out rather than run into the number, so the link never dials a wrong number.
+ */
+export function telHref(phone: string): string {
+  const main = phone.split(/\s*(?:,|;|\bext\.?|\bextension\b|\bx(?=\s*\d))/i)[0] ?? '';
+  return `tel:${main.replace(/[^\d+]/g, '')}`;
+}

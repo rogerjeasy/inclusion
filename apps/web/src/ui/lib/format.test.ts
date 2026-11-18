@@ -1,4 +1,4 @@
-import { formatBytes, formatDate, formatNumber, pluralOf } from './format';
+import { formatBytes, formatDate, formatNumber, pluralOf, telHref } from './format';
 
 describe('format', () => {
   it('formats numbers in the active language', () => {
@@ -21,5 +21,12 @@ describe('format', () => {
     expect(formatBytes('en', 0)).toBe('0B');
     expect(formatBytes('en', 2_400_000)).toBe('2.4MB');
     expect(formatBytes('de', 1_500)).toBe('1,5 kB');
+  });
+
+  it('makes a tel: link without running an extension into the number', () => {
+    expect(telHref('614-555-0100')).toBe('tel:6145550100');
+    expect(telHref('+1 (614) 555-0100 ext. 22')).toBe('tel:+16145550100');
+    expect(telHref('614.555.0100 x22')).toBe('tel:6145550100');
+    expect(telHref('614-555-0100, option 3')).toBe('tel:6145550100');
   });
 });
