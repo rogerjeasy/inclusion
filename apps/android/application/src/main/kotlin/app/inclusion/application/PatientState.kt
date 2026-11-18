@@ -31,6 +31,12 @@ data class SharedBrief(val id: String, val key: String, val createdAt: String, v
 /** A trial whose group changed after a new trial list (Amendment Watch, TRI-06). from = null: new. */
 data class WatchChange(val nctId: String, val from: Group?, val to: Group, val bundleVersion: Int, val at: String)
 
+/** A local reminder for a date in Coming up (MAT-07): it fires the day before [date]. */
+data class Reminder(val nctId: String, val date: String)
+
+/** The reminder's opaque scheduler key: the system's job store never holds the trial or date. */
+fun reminderKey(r: Reminder): String = "reminder-" + Integer.toHexString("${r.nctId}|${r.date}".hashCode())
+
 data class ScreeningRecord(val at: String, val trials: Int, val judgedOnDevice: Int, val judgedInCloud: Int, val unknown: Int, val bundleVersion: Int?)
 
 data class PatientState(
@@ -53,6 +59,16 @@ data class PatientState(
     val lastUsedAt: String? = null,
     /** The sample patient this state came from (demo), for the "synthetic patient" label. */
     val sampleId: String? = null,
+    /** Groups under the trial list before the current one (Amendment Watch: "your result changed"). */
+    val previousGroups: Map<String, Group>? = null,
+    /** A screening was started and hasn't finished: it resumes on its own (MAT-13). */
+    val screeningPending: Boolean = false,
+    val reminders: List<Reminder> = emptyList(),
+    /** Criteria Pressure Map opt-in (ECO-02); off unless the person turns it on. */
+    val pressureOptIn: Boolean = false,
+    val pressureSentAt: String? = null,
+    /** Permanent randomized answers, one per true category. */
+    val pressureMemo: Map<String, String> = emptyMap(),
 )
 
 const val PATIENT_KEY = "patient"
@@ -77,6 +93,22 @@ fun watchChanges(previous: Map<String, Group>?, next: Map<String, Group>, bundle
             else -> null
         }
     }.sortedBy { it.nctId }
+}
+
+/**
+ * Whether a new trial list deserves a notification (C2): a saved or possible study changed group,
+ * or a new study is a possible match. Moves inside "Not a match" never notify.
+ */
+fun watchNotifies(previous: Map<String, Group>?, next: Map<String, Group>, saved: Collection<String>): Boolean {
+    if (previous == null) return false
+    return next.any { (id, to) ->
+        val from = previous[id]
+        when {
+            from == null -> to == Group.POSSIBLE_MATCH
+            from == to -> false
+            else -> id in saved || from == Group.POSSIBLE_MATCH || to == Group.POSSIBLE_MATCH
+        }
+    } || previous.any { (id, from) -> id !in next && (id in saved || from == Group.POSSIBLE_MATCH) }
 }
 
 fun toggleSaved(s: PatientState, nctId: String): PatientState =
@@ -119,6 +151,12 @@ object PatientJson {
         put("autoWipeDays", s.autoWipeDays?.let(::JsonPrimitive) ?: JsonNull)
         s.lastUsedAt?.let { put("lastUsedAt", it) }
         s.sampleId?.let { put("sampleId", it) }
+        s.previousGroups?.let { g -> put("previousGroups", JsonObject(g.mapValues { JsonPrimitive(it.value.name) })) }
+        if (s.screeningPending) put("screeningPending", true)
+        if (s.reminders.isNotEmpty()) put("reminders", JsonArray(s.reminders.map { r -> buildJsonObject { put("nctId", r.nctId); put("date", r.date) } }))
+        if (s.pressureOptIn) put("pressureOptIn", true)
+        s.pressureSentAt?.let { put("pressureSentAt", it) }
+        if (s.pressureMemo.isNotEmpty()) put("pressureMemo", JsonObject(s.pressureMemo.mapValues { JsonPrimitive(it.value) }))
     }
 
     /** Narrows what came out of the vault; an older or damaged record becomes a fresh start. */
@@ -155,6 +193,12 @@ object PatientJson {
                 autoWipeDays = o.int("autoWipeDays"),
                 lastUsedAt = o.str("lastUsedAt"),
                 sampleId = o.str("sampleId"),
+                previousGroups = o.obj("previousGroups")?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.content?.let { runCatching { k to Group.valueOf(it) }.getOrNull() } }?.toMap(),
+                screeningPending = (o["screeningPending"] as? JsonPrimitive)?.booleanOrNull == true,
+                reminders = o.arr("reminders").mapNotNull { r -> Reminder(r.str("nctId") ?: return@mapNotNull null, r.str("date") ?: return@mapNotNull null) },
+                pressureOptIn = (o["pressureOptIn"] as? JsonPrimitive)?.booleanOrNull == true,
+                pressureSentAt = o.str("pressureSentAt"),
+                pressureMemo = o.obj("pressureMemo").orEmpty().mapNotNull { (k, v) -> (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { k to it } }.toMap(),
             )
         }.getOrElse { PatientState() }
     }

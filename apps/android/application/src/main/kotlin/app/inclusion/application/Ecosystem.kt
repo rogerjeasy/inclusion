@@ -103,6 +103,25 @@ interface PushPort {
     suspend fun unsubscribe()
 }
 
+// ---------- Local reminders (MAT-07) ----------
+
+/**
+ * Schedules the quiet "may be possible from tomorrow" reminder on this device. Only the opaque
+ * [key] and a time reach the system's job store: never the trial, the date or anything medical.
+ */
+interface RemindersPort {
+    fun schedule(key: String, fireAtEpochMs: Long)
+    fun cancel(key: String)
+    fun cancelAll()
+}
+
+// ---------- On-device text recognition (REC-08) ----------
+
+/** Reads the text on a photo, on this device (no network). Null when it can't read the photo. */
+interface TextRecognitionPort {
+    suspend fun read(image: Phi<Any>): app.inclusion.records.OcrPage?
+}
+
 // ---------- Device preferences (not health data, AGENTS.md §5.7) ----------
 
 /** Small on-device settings: opt-ins and the app lock. Never health data, never uploaded. */
