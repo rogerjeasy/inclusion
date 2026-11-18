@@ -19,51 +19,96 @@ const page = parsePage(
 );
 const study = projectStudy(page.studies[0] ?? {}) as RegistryStudy;
 
-async function candidate(span = 'Age >= 18 years'): Promise<{ c: CandidateDoc; r: RegistryDoc }> {
-  const hash = await sourceHash(study);
-  const { program, issues } = await assemble({
+const AGE = {
+  kind: 'INCLUSION',
+  fact: 'age_years',
+  op: 'gte',
+  value: '18',
+  key: true,
+  rescreened: false,
+  span: 'Age >= 18 years',
+};
+const LVEF = { ...AGE, fact: 'lvef_percent', value: '50', span: 'LVEF >= 50%' };
+
+async function compiled(hash: string, hard: (typeof AGE)[]) {
+  return assemble({
     study,
     sourceHash: hash,
     compilerVersion: '2026.11.1',
     output: {
       scope: ['BREAST'],
       plainSummary: 'This study tests a new drug for breast cancer that has spread.',
-      hard: [
-        {
-          kind: 'INCLUSION',
-          fact: 'age_years',
-          op: 'gte',
-          value: '18',
-          key: true,
-          rescreened: false,
-          span,
-        },
-      ],
+      hard,
       soft: [],
       burden: [],
     },
   });
+}
+
+async function candidate(
+  span = 'Age >= 18 years',
+  passB?: (typeof AGE)[],
+): Promise<{ c: CandidateDoc; r: RegistryDoc }> {
+  const hash = await sourceHash(study);
+  const { program, issues } = await compiled(hash, [{ ...AGE, span }]);
+  const second = passB === undefined ? {} : { second: (await compiled(hash, passB)).program };
   return {
-    c: { nctId: study.nctId, sourceHash: hash, compilerVersion: '2026.11.1', program, issues },
+    c: {
+      nctId: study.nctId,
+      sourceHash: hash,
+      compilerVersion: '2026.11.1',
+      program,
+      issues,
+      ...second,
+    },
     r: { study, sourceHash: hash, scopeStatus: 'IN_SCOPE' },
   };
 }
+const settings = (reviewSampleRate: number, doubleCompileThreshold = 0.9) => ({
+  reviewSampleRate,
+  doubleCompileThreshold,
+});
 
 describe('decide', () => {
-  it('publishes a passing candidate with the registry sites and AUTO_ACCEPTED', async () => {
-    const { c, r } = await candidate();
-    const d = await decide(c, r, 0);
+  it('publishes a passing, double-compiled candidate with the sites, AUTO_ACCEPTED and its agreement', async () => {
+    const { c, r } = await candidate('Age >= 18 years', [AGE]);
+    const d = await decide(c, r, settings(0));
     expect(d.kind).toBe('PUBLISH');
     if (d.kind !== 'PUBLISH') return;
     expect(d.audit).toBe(false);
     expect(d.trial.sites).toHaveLength(2);
-    expect(d.trial.review).toEqual({ status: 'AUTO_ACCEPTED' });
+    expect(d.trial.review).toEqual({ status: 'AUTO_ACCEPTED', doubleCompileAgreement: 1 });
+    expect(d.doubleCompile?.agreement).toBe(1);
   });
 
   it('marks a passing candidate for audit when it falls in the sample', async () => {
     const { c, r } = await candidate();
-    const d = await decide(c, r, 1);
+    const d = await decide(c, r, settings(1));
     expect(d).toMatchObject({ kind: 'PUBLISH', audit: true });
+  });
+
+  it('G4: sends a candidate whose passes disagree to review, with what each pass found', async () => {
+    const { c, r } = await candidate('Age >= 18 years', [AGE, LVEF]);
+    const d = await decide(c, r, settings(0));
+    expect(d).toMatchObject({
+      kind: 'REVIEW',
+      failures: [{ gate: 'G4', code: 'LOW_AGREEMENT', detail: '0.50' }],
+      doubleCompile: { agreement: 0.5, onlyA: [], onlyB: ['INCLUSION lvef_percent gte 50'] },
+    });
+    // The Remote Config threshold decides.
+    expect((await decide(c, r, settings(0, 0.5))).kind).toBe('PUBLISH');
+  });
+
+  it('keeps a single-pass candidate in the 25% audit sample whatever Remote Config says', async () => {
+    const ids = Array.from({ length: 200 }, (_, i) => `NCT${String(i).padStart(8, '0')}`);
+    const { c, r } = await candidate();
+    let audited = 0;
+    for (const nctId of ids) {
+      const d = await decide({ ...c, nctId }, r, settings(0));
+      if (d.kind === 'PUBLISH' && d.audit) audited++;
+    }
+    expect(audited).toBeGreaterThan(25);
+    expect(audited).toBeLessThan(80);
   });
 
   it('sends a failing candidate to review with its failures', async () => {
