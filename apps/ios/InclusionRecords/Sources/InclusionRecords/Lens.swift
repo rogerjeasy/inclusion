@@ -1,6 +1,8 @@
 // Pathology Lens, model half (mirror apps/web/src/records/notes/lens.ts). The on-device model proposes
 // facts from a closed list, each with a quote; nothing it says is trusted until validated. On iOS the
-// model is Apple's on-device model through Firebase AI Logic, text only (no Report Snap).
+// model is Apple's on-device model (Foundation Models' SystemLanguageModel), called directly:
+// firebase-ios-sdk has no on-device or hybrid inference yet. It answers through guided generation
+// (a @Generable reading), text only (no Report Snap), and never falls back to the cloud.
 import Foundation
 import InclusionDomain
 
@@ -28,9 +30,11 @@ public func lensPrompt(_ text: String) -> String {
     ].joined(separator: "\n")
 }
 
-private func squash(_ s: String) -> String { Rx("\\s+").replace(s, with: " ").trimmingCharacters(in: .whitespaces).lowercased() }
+/// Lower-case, single-spaced: how quotes are matched against their source text.
+func squash(_ s: String) -> String { Rx("\\s+").replace(s, with: " ").trimmingCharacters(in: .whitespaces).lowercased() }
 
-private func coerce(_ id: String, _ v: JSONValue?) -> JSONValue? {
+/// A model's value for one fact, coerced into the fact's domain and bounds, or nil.
+func coerce(_ id: String, _ v: JSONValue?) -> JSONValue? {
     guard let d = FactCatalog.def(id), let v else { return nil }
     switch d.kind {
     case .enum:
@@ -46,11 +50,24 @@ private func coerce(_ id: String, _ v: JSONValue?) -> JSONValue? {
     }
 }
 
-/// Validates the model's reply; for text, every quote must be in the report (case and spacing aside).
+/// Strips one surrounding Markdown code fence, which models often add around JSON.
+func unfence(_ text: String) -> String {
+    let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    if let m = Rx(#"^```(?:json)?\s*\n?([\s\S]*?)\n?```$"#).first(t) { return (m.g(1) ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+    return t
+}
+
+/// Validates a text reply (JSON, possibly fenced) with the same rules as a structured one.
 public func validateLens(_ reply: String, _ doc: NoteDoc) -> [Candidate] {
-    var t = reply.trimmingCharacters(in: .whitespacesAndNewlines)
-    if let m = Rx(#"^```(?:json)?\s*\n?([\s\S]*?)\n?```$"#).first(t) { t = (m.g(1) ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
-    guard let list = RecordsJSON.parse(t)?["facts"]?.arrayValue else { return [] }
+    guard let parsed = RecordsJSON.parse(unfence(reply)) else { return [] }
+    return validateLens(parsed, doc)
+}
+
+/// Validates the model's structured reading `{"facts":[{id, value, quote}]}`: every id must be on the
+/// closed list, every value in its fact's domain, and every quote in the report (case and spacing
+/// aside). Anything else is dropped; nothing is ever upgraded.
+public func validateLens(_ reply: JSONValue, _ doc: NoteDoc) -> [Candidate] {
+    guard let list = reply["facts"]?.arrayValue else { return [] }
     let hay = squash(doc.text)
     return list.prefix(40).compactMap { item in
         guard let id = item["id"]?.stringValue, LENS_FACTS.contains(id), let quote = item["quote"]?.stringValue,
