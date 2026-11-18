@@ -54,12 +54,6 @@ private func nearestRecruitingKm(_ p: CriteriaProgram, _ at: GeoPoint?) -> Doubl
     }.min()
 }
 
-private func isStale(_ lastUpdated: String?, today: String) -> Bool {
-    let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.timeZone = TimeZone(identifier: "UTC"); f.locale = Locale(identifier: "en_US_POSIX")
-    guard let u = lastUpdated.flatMap({ f.date(from: String($0.prefix(10))) }), let t = f.date(from: String(today.prefix(10))) else { return false }
-    return t.timeIntervalSince(u) > 365 * 86_400
-}
-
 public func compareColumns(_ ids: [String], programs: [String: CriteriaProgram], results: ScreeningResults?, at: GeoPoint?, today: String) -> [CompareColumn] {
     let byId = Dictionary((results?.trials ?? []).map { ($0.nctId, $0) }, uniquingKeysWith: { a, _ in a })
     return pickCompare(ids, known: programs).compactMap { id in
@@ -78,7 +72,7 @@ public func compareColumns(_ ids: [String], programs: [String: CriteriaProgram],
             pass: crit.filter { $0.outcome == .pass }.count,
             fail: crit.filter { $0.outcome == .fail }.count,
             open: crit.filter { $0.outcome == .open }.count,
-            openFacts: openFacts, lastUpdated: p.lastUpdated, stale: isStale(p.lastUpdated, today: today))
+            openFacts: openFacts, lastUpdated: p.lastUpdated, stale: isListingStale(p.lastUpdated, today: today))
     }
 }
 
