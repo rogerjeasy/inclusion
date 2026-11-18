@@ -13,7 +13,7 @@
         "namedQuery": "oncology-us-trials",
         "builtAt": "2026-11-18T03:00:00.000Z",
         "keyId": "test-p256-1",
-        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+        "signature": "MEQCICY0W4rirXbSTLz5XTwdfuhLL7HURfPwKDcj7Wn89hFuAiBo7COfjAAt+QPXcxbtVWGuUaewCK0k7tfx1B0VW8Kfrw=="
       },
       "expect": "valid"
     },
@@ -30,7 +30,7 @@
         "namedQuery": "oncology-us-trials",
         "builtAt": "2026-11-18T03:00:00.000Z",
         "keyId": "test-p256-1",
-        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+        "signature": "MEQCICY0W4rirXbSTLz5XTwdfuhLL7HURfPwKDcj7Wn89hFuAiBo7COfjAAt+QPXcxbtVWGuUaewCK0k7tfx1B0VW8Kfrw=="
       },
       "expect": "invalid"
     },
@@ -47,7 +47,24 @@
         "namedQuery": "oncology-us-trials",
         "builtAt": "2026-11-18T03:00:00.000Z",
         "keyId": "test-p256-1",
-        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+        "signature": "MEQCICY0W4rirXbSTLz5XTwdfuhLL7HURfPwKDcj7Wn89hFuAiBo7COfjAAt+QPXcxbtVWGuUaewCK0k7tfx1B0VW8Kfrw=="
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "tampered-trials",
+      "manifest": {
+        "scope": "oncology-us",
+        "version": 7,
+        "path": "/bundles/oncology-us-v7.bundle",
+        "sha256": "eb333942340dfa7da54597d78b894f35310289e75ec3a84137a197a37ab1d164",
+        "bytes": 12345,
+        "trials": 4,
+        "schemaVersion": "facts-onc-1",
+        "namedQuery": "oncology-us-trials",
+        "builtAt": "2026-11-18T03:00:00.000Z",
+        "keyId": "test-p256-1",
+        "signature": "MEQCICY0W4rirXbSTLz5XTwdfuhLL7HURfPwKDcj7Wn89hFuAiBo7COfjAAt+QPXcxbtVWGuUaewCK0k7tfx1B0VW8Kfrw=="
       },
       "expect": "invalid"
     },
@@ -64,7 +81,7 @@
         "namedQuery": "oncology-us-trials",
         "builtAt": "2026-11-18T03:00:00.000Z",
         "keyId": "test-p256-1",
-        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+        "signature": "MEQCICY0W4rirXbSTLz5XTwdfuhLL7HURfPwKDcj7Wn89hFuAiBo7COfjAAt+QPXcxbtVWGuUaewCK0k7tfx1B0VW8Kfrw=="
       },
       "expect": "invalid"
     },
@@ -81,7 +98,7 @@
         "namedQuery": "oncology-us-trials",
         "builtAt": "2026-11-18T03:00:00.000Z",
         "keyId": "nobody",
-        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+        "signature": "MEQCICY0W4rirXbSTLz5XTwdfuhLL7HURfPwKDcj7Wn89hFuAiBo7COfjAAt+QPXcxbtVWGuUaewCK0k7tfx1B0VW8Kfrw=="
       },
       "expect": "invalid"
     },
