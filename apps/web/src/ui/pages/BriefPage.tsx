@@ -6,6 +6,7 @@ import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { TurnedOff } from '../components/TurnedOff';
 import { factLabel, formatFactValue } from '../lib/facts';
+import { useScrollToHash } from '../hooks/useScrollToHash';
 import { formatDate, formatNumber } from '../lib/format';
 import { PATHS } from '../routing/paths';
 
@@ -22,6 +23,7 @@ export function BriefPage() {
   const [checked, setChecked] = useState(false);
   const [approved, setApproved] = useState<string[]>([]);
   const shareEnabled = useFeature('share_link');
+  useScrollToHash();
   const d = (iso: string) =>
     formatDate(language, iso, { day: 'numeric', month: 'long', year: 'numeric' });
 

@@ -7,6 +7,7 @@ import { GroupPill, PageHeader, TrialRow } from '../components/patient/bits';
 import { FamilyRow } from '../components/patient/FamilyRow';
 import { GlossaryText } from '../components/patient/GlossaryText';
 import { PatientShell } from '../components/patient/PatientShell';
+import { useScrollToHash } from '../hooks/useScrollToHash';
 import { formatDate, formatNumber } from '../lib/format';
 import { comparePath, PATHS, trialPath } from '../routing/paths';
 
@@ -179,6 +180,7 @@ export function ResultsPage() {
   const [showNot, setShowNot] = useState(false);
   const [showWhy, setShowWhy] = useState(false);
   const n = (x: number) => formatNumber(language, x);
+  useScrollToHash();
 
   const trials = insights?.results.trials ?? [];
   const possible = trials.filter((r) => r.group === 'POSSIBLE_MATCH');
@@ -224,6 +226,7 @@ export function ResultsPage() {
                 {t('results.emptyTitle')}
               </h2>
               <p>{t('results.emptyBody')}</p>
+              {/* UX-06: every next step is a real place to go. */}
               <ul className="checklist">
                 <li>
                   <Icon name="map-pin" />
@@ -231,15 +234,25 @@ export function ResultsPage() {
                 </li>
                 <li>
                   <Icon name="checklist" />
-                  <span>{t('results.emptyFacts')}</span>
+                  <Link to={`${PATHS.careBrief}#q-title`}>{t('results.emptyFacts')}</Link>
                 </li>
                 <li>
                   <Icon name="calendar" />
-                  <span>{t('results.emptyCalendar')}</span>
+                  <Link
+                    to={
+                      insights.calendar.length > 0
+                        ? `${PATHS.results}#cal-title`
+                        : insights.nearMisses.length > 0
+                          ? `${PATHS.results}#near-title`
+                          : PATHS.browse
+                    }
+                  >
+                    {t('results.emptyCalendar')}
+                  </Link>
                 </li>
                 <li>
                   <Icon name="heart" />
-                  <span>{t('results.emptyTeam')}</span>
+                  <Link to={`${PATHS.careBrief}#share-title`}>{t('results.emptyTeam')}</Link>
                 </li>
               </ul>
             </section>

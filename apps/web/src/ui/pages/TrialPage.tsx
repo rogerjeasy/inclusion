@@ -15,6 +15,7 @@ import { GlossaryText } from '../components/patient/GlossaryText';
 import { TrialQa } from '../components/patient/TrialQa';
 import { PatientShell } from '../components/patient/PatientShell';
 import { factLabel, formatFactValue, tDynamic } from '../lib/facts';
+import { useScrollToHash } from '../hooks/useScrollToHash';
 import { formatDate } from '../lib/format';
 import { PATHS } from '../routing/paths';
 
@@ -277,6 +278,7 @@ export function TrialPage() {
   const program = programsById.get(nctId);
   const result = insights?.results.trials.find((r) => r.nctId === nctId);
   const [note, setNote] = useState(state.trialNotes[nctId] ?? '');
+  useScrollToHash();
 
   const sites = useMemo(
     () =>

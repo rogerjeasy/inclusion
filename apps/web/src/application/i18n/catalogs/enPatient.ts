@@ -276,7 +276,7 @@ export const enPatient = {
     emptyTitle: 'No possible matches right now',
     emptyBody: 'That can change. Here is what may help:',
     emptyRadius: 'Widen how far you can travel.',
-    emptyFacts: 'Answer the questions below with your care team.',
+    emptyFacts: 'Take the questions that settle the most trials to your care team.',
     emptyCalendar: 'Check the trials that may open soon.',
     emptyTeam: 'Talk with your care team about other options.',
     nearMisses: 'Near misses',
