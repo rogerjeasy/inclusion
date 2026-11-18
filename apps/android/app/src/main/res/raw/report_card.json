@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-11-18T00:00:00.000Z",
+  "benchmark": "judge-e3-v1",
+  "benchmarkSize": 120,
+  "rows": [
+    {
+      "backend": "gemini-nano-web",
+      "model": "Gemini Nano (Chrome)",
+      "status": "not-measured",
+      "note": "Placeholder until the evaluation harness writes this file."
+    },
+    {
+      "backend": "gemini-nano-android",
+      "model": "Gemini Nano (Android AICore)",
+      "status": "not-measured",
+      "note": "Placeholder until the evaluation harness writes this file."
+    },
+    {
+      "backend": "apple-foundation-models",
+      "model": "Apple Foundation Models (on device)",
+      "status": "not-measured",
+      "note": "Placeholder until the evaluation harness writes this file."
+    },
+    {
+      "backend": "cloud-judge",
+      "model": "gemini-3.5-flash-lite",
+      "status": "not-measured",
+      "note": "Placeholder until the evaluation harness writes this file."
+    },
+    {
+      "backend": "rules-only",
+      "model": "Deterministic rules (no model)",
+      "status": "not-measured",
+      "note": "Placeholder until the evaluation harness writes this file."
+    }
+  ]
+}
