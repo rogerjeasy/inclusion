@@ -117,6 +117,31 @@ service cloud.firestore {
     // buildBundle writes; staff may read it to explain an amendment.
     match /publishedPrograms/{id} { allow read: if isStaff(); allow write: if false; }
 
+    // Compiler drift monitor (OPS-07). driftSample queues at most a capped number of probes a day;
+    // an admin's console may write exactly one recompile per probe, for the probe's own day, record
+    // version and prompt version (that is the hard cap on AI calls). checkDrift writes the reports.
+    match /driftProbes/{id}  { allow read: if isStaff(); allow write: if false; }
+    match /driftReports/{id} { allow read: if isStaff(); allow write: if false; }
+    function validDriftCandidate(id, d) {
+      let fields = ['nctId', 'day', 'sourceHash', 'compilerVersion', 'model', 'program',
+                    'createdBy', 'createdAt'];
+      let probe = get(/databases/$(database)/documents/driftProbes/$(id)).data;
+      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && d.nctId == id
+        && d.day == probe.day && d.sourceHash == probe.sourceHash
+        && d.compilerVersion == probe.compilerVersion
+        && d.model is string && d.model.size() <= 64
+        && d.program is map && d.program.nctId == id
+        && d.createdBy == request.auth.uid
+        && d.createdAt == request.time;
+    }
+    match /driftCandidates/{id} {
+      allow read: if isStaff();
+      allow create: if isAdmin() && exists(/databases/$(database)/documents/driftProbes/$(id))
+        && validDriftCandidate(id, request.resource.data);
+      allow update, delete: if false;
+    }
+
     match /briefs/{id} {
       allow get: if true;            // knowing the 128-bit id is the capability
       allow list: if false;
