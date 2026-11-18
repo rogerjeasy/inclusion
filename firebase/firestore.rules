@@ -34,9 +34,13 @@ service cloud.firestore {
     function parentNotExpired(id) {
       return get(/databases/$(database)/documents/briefs/$(id)).data.expireAt > request.time;
     }
+    // Report a problem (OPS-02): a trial ID, one of three categories and an optional short comment;
+    // nothing else, so no patient data can be attached.
     function validReport(d) {
       return d.keys().hasOnly(['nctId', 'category', 'comment', 'createdAt'])
-        && d.nctId is string && d.category is string
+        && d.keys().hasAll(['nctId', 'category', 'createdAt'])
+        && d.nctId is string && d.nctId.matches('^NCT[0-9]{8}$')
+        && d.category in ['RULE', 'SITE', 'OTHER']
         && (!('comment' in d) || (d.comment is string && d.comment.size() <= 500))
         && d.createdAt == request.time;
     }
@@ -126,9 +130,12 @@ service cloud.firestore {
       }
     }
 
+    // Anyone may file a report; staff read them in the review queue. Decisions go through the
+    // problemReportDecision callable, so no client updates or deletes one.
     match /problemReports/{id} {
       allow create: if validReport(request.resource.data);
       allow read: if isStaff();
+      allow update, delete: if false;
     }
 
     // Criteria Pressure Map (ECO-02): public, noise-protected totals. Only the pressureReport
