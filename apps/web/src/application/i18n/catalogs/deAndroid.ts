@@ -65,7 +65,8 @@ export const deAndroid = {
       groupSame: 'Ihr Ergebnis hat sich nicht geändert: „{group}“.',
       groupNew: 'Diese Studie ist neu in der Studienliste.',
       homeTitle: 'Studien, die ihre Kriterien geändert haben',
-      homeBody: 'Diese gespeicherten oder möglichen Studien haben sich in der neuesten Studienliste geändert:',
+      homeBody:
+        'Diese gespeicherten oder möglichen Studien haben sich in der neuesten Studienliste geändert:',
     },
     reminder: {
       set: 'Erinnere mich',
@@ -91,7 +92,8 @@ export const deAndroid = {
       foundLine: '{fact}: „{quote}“',
       imageLabel: 'Ihr Foto, mit den Wörtern markiert, aus denen jede Angabe stammt',
       notMarked: 'Von der Seite gelesen, aber die genaue Stelle konnte nicht markiert werden.',
-      notSaved: 'Das Foto bleibt auf diesem Gerät und wird gelöscht, wenn Sie diese Ansicht verlassen.',
+      notSaved:
+        'Das Foto bleibt auf diesem Gerät und wird gelöscht, wenn Sie diese Ansicht verlassen.',
       errors: {
         IMAGE_UNREADABLE: 'Dieses Foto ließ sich nicht öffnen. Versuchen Sie ein anderes.',
         NO_TEXT:
@@ -123,7 +125,8 @@ export const deAndroid = {
       pdfFailed: 'Das PDF ließ sich nicht erstellen. Versuchen Sie stattdessen zu drucken.',
       pdfPage: 'Seite {n} von {total}',
       conflictsTitle: 'Unterlagen, die sich widersprechen',
-      conflictQuestion: '{fact}: Meine Unterlagen widersprechen sich ({values}). Welches Ergebnis stimmt?',
+      conflictQuestion:
+        '{fact}: Meine Unterlagen widersprechen sich ({values}). Welches Ergebnis stimmt?',
       sites: 'Nächstes rekrutierendes Zentrum: {site}',
       criteria: 'Geprüfte Regeln: {pass} passen · {open} offen',
       possibleFrom: '{id}: möglich ab {date}',

@@ -123,7 +123,8 @@ export const esAndroid = {
       pdfFailed: 'No se pudo crear el PDF. Pruebe a imprimir.',
       pdfPage: 'Página {n} de {total}',
       conflictsTitle: 'Registros que no coinciden',
-      conflictQuestion: '{fact}: mis registros no coinciden ({values}). ¿Qué resultado es el correcto?',
+      conflictQuestion:
+        '{fact}: mis registros no coinciden ({values}). ¿Qué resultado es el correcto?',
       sites: 'Centro de reclutamiento más cercano: {site}',
       criteria: 'Reglas revisadas: {pass} encajan · {open} abiertas',
       possibleFrom: '{id}: posible a partir del {date}',

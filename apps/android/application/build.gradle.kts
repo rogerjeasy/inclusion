@@ -17,6 +17,7 @@ android {
 
 tasks.withType<Test>().configureEach {
     inputs.dir(rootProject.file("../../packages/conformance")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(rootProject.file("../../eval/results/report-card.json")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {

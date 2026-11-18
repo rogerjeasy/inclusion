@@ -79,6 +79,21 @@ class PureToolsTest {
     }
 
     @Test
+    fun `the Model Report Card shows numbers only for fully measured rows`() {
+        val file = generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+            .map { java.io.File(it, "eval/results/report-card.json") }.first { it.isFile }
+        val card = parseReportCard(file.readText())!!
+        assertEquals(REPORT_BACKENDS.toSet(), card.rows.map { it.backend }.toSet())
+        assertTrue(card.rows.filter { it.measured != null }.all { m -> m.measured!!.agreement in 0.0..1.0 && m.measured.n > 0 })
+        // A row that says measured but lacks a number is not shown as measured; nothing is invented.
+        val doubtful = parseReportCard("""{"benchmark":"b","benchmarkSize":1,"rows":[{"backend":"cloud-judge","model":"m","status":"measured","agreement":0.9,"unsafeErrorRate":null,"unknownRate":0.1,"n":10,"measuredAt":"2026-11-18"}]}""")!!
+        assertNull(doubtful.rows.single().measured)
+        val out = parseReportCard("""{"benchmark":"b","rows":[{"backend":"cloud-judge","status":"measured","agreement":1.5,"unsafeErrorRate":0,"unknownRate":0,"n":10,"measuredAt":"x"}]}""")!!
+        assertNull(out.rows.single().measured, "out of range")
+        assertNull(parseReportCard("not json"))
+    }
+
+    @Test
     fun `families collapse into one row where their first member ranks`() {
         val f = TrialFamily("fam-adc", "Antibody–drug conjugates", 3)
         val items = listOf("A" to null, "B" to f, "C" to null, "D" to f, "E" to TrialFamily("fam-solo", null, 2))

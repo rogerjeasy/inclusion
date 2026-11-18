@@ -39,7 +39,8 @@ export const itAndroid = {
       channelReminders: 'Promemoria',
       channelRemindersBody: 'I promemoria impostati per le date in «Prossimamente».',
       channelWork: 'Controllo degli studi',
-      channelWorkBody: 'Mostra l’avanzamento mentre gli studi vengono controllati su questo dispositivo.',
+      channelWorkBody:
+        'Mostra l’avanzamento mentre gli studi vengono controllati su questo dispositivo.',
       askTitle: 'Consentire notifiche discrete?',
       askBody:
         'Inclusion può avvisarla quando qualcosa cambia. La schermata di blocco dice solo «Inclusion ha una novità», mai nulla sulla sua salute.',
@@ -91,7 +92,8 @@ export const itAndroid = {
       foundLine: '{fact}: «{quote}»',
       imageLabel: 'La sua foto, con evidenziate le parole da cui viene ogni dato',
       notMarked: 'Letto nella pagina, ma non è stato possibile segnarne il punto esatto.',
-      notSaved: 'La foto resta su questo dispositivo e viene cancellata quando lascia questa schermata.',
+      notSaved:
+        'La foto resta su questo dispositivo e viene cancellata quando lascia questa schermata.',
       errors: {
         IMAGE_UNREADABLE: 'Non è stato possibile aprire questa foto. Provi con un’altra.',
         NO_TEXT:
@@ -123,7 +125,8 @@ export const itAndroid = {
       pdfFailed: 'Non è stato possibile creare il PDF. Provi a stampare.',
       pdfPage: 'Pagina {n} di {total}',
       conflictsTitle: 'Documenti in disaccordo',
-      conflictQuestion: '{fact}: i miei documenti non concordano ({values}). Quale risultato è giusto?',
+      conflictQuestion:
+        '{fact}: i miei documenti non concordano ({values}). Quale risultato è giusto?',
       sites: 'Centro di reclutamento più vicino: {site}',
       criteria: 'Regole controllate: {pass} adatte · {open} aperte',
       possibleFrom: '{id}: possibile dal {date}',

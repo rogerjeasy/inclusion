@@ -39,7 +39,8 @@ export const enAndroid = {
       stop: 'Stop',
       reminder: 'A study you’re interested in may be possible from tomorrow.',
       channelUpdates: 'Updates',
-      channelUpdatesBody: 'When something changes in the studies you follow. Never any health details.',
+      channelUpdatesBody:
+        'When something changes in the studies you follow. Never any health details.',
       channelReminders: 'Reminders',
       channelRemindersBody: 'Reminders you set for dates in Coming up.',
       channelWork: 'Checking trials',
@@ -49,8 +50,7 @@ export const enAndroid = {
         'Inclusion can tell you when something changes. The lock screen only ever says “Inclusion has an update”, never anything about your health.',
       allow: 'Allow',
       later: 'Not now',
-      denied:
-        'Notifications are off for Inclusion. You can turn them on in your phone’s settings.',
+      denied: 'Notifications are off for Inclusion. You can turn them on in your phone’s settings.',
     },
     watch: {
       title: 'Amendment Watch',

@@ -37,9 +37,11 @@ export const frAndroid = {
       channelUpdatesBody:
         'Quand quelque chose change dans les études que vous suivez. Jamais aucun détail de santé.',
       channelReminders: 'Rappels',
-      channelRemindersBody: 'Les rappels que vous avez réglés pour des dates dans « Prochainement ».',
+      channelRemindersBody:
+        'Les rappels que vous avez réglés pour des dates dans « Prochainement ».',
       channelWork: 'Vérification des essais',
-      channelWorkBody: 'Affiche la progression pendant que les essais sont vérifiés sur cet appareil.',
+      channelWorkBody:
+        'Affiche la progression pendant que les essais sont vérifiés sur cet appareil.',
       askTitle: 'Autoriser des notifications discrètes ?',
       askBody:
         'Inclusion peut vous prévenir quand quelque chose change. L’écran de verrouillage affiche seulement « Inclusion a une nouveauté », jamais rien sur votre santé.',
