@@ -20,3 +20,4 @@ export {
   type TrialsState,
 } from './TrialsProvider';
 export * from './browse';
+export { groupFamilies, type FamilyRow } from './families';
