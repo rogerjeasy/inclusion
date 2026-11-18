@@ -11,6 +11,7 @@ import {
   type CompilerTrial,
   type Rule,
 } from './e1';
+import { idealCompilerOutput } from './fakes';
 import { CallMeter, fakeBackend, type ModelBackend, type ModelTask } from './model';
 
 const I = (fact: string, op: string, value: unknown): Rule => ({
@@ -26,58 +27,15 @@ const E = (fact: string, op: string, value: unknown): Rule => ({
   value,
 });
 
-/** A rule's value as the compiler's model writes it (always a string). */
-function valueString(r: Rule): string {
-  const v = r.value;
-  if (Array.isArray(v)) return v.join(',');
-  if (v !== null && typeof v === 'object') {
-    const o = v as Record<string, number>;
-    if ('min' in o) return `${o.min},${o.max}`;
-    if ('days' in o) return `${o.days} days`;
-    return `${o.months} months`;
-  }
-  return String(v);
-}
-
 const trialOf = (task: ModelTask): CompilerTrial => {
   const t = bench.trials.find((x) => x.study.nctId === task.refs[0]);
   if (!t) throw new Error(task.id);
   return t;
 };
 
-/** The ideal compiler: every required hard rule, a question for every soft criterion, nothing else. */
-function idealOutput(t: CompilerTrial, extraHard: Rule[] = []) {
-  const hard = [
-    ...t.criteria.flatMap((c) =>
-      c.label === 'hard' ? (c.alternatives?.[0] ?? []).map((r) => ({ r, span: c.anchor })) : [],
-    ),
-    ...extraHard.map((r) => ({ r, span: t.criteria[0]?.anchor ?? '' })),
-  ].map(({ r, span }) => ({
-    kind: r.kind,
-    fact: r.fact,
-    op: r.op,
-    value: valueString(r),
-    key: true,
-    rescreened: false,
-    span,
-  }));
-  const soft = t.criteria
-    .filter((c) => c.label === 'soft')
-    .map((c) => ({
-      kind: 'INCLUSION',
-      key: true,
-      question: `The patient meets this criterion: ${c.anchor}`.slice(0, 200),
-      plainQuestion: 'Does this apply to you?',
-      facts: c.trapFacts?.length ? [...c.trapFacts] : ['age_years'],
-      span: c.anchor,
-    }));
-  const scope = t.study.conditions.some((c) => /lung/i.test(c)) ? ['NSCLC'] : ['BREAST'];
-  return { scope, plainSummary: 'A synthetic study.', hard, soft, burden: [] };
-}
-
 const ideal: ModelBackend = fakeBackend((task) => ({
   kind: 'TEXT',
-  text: JSON.stringify(idealOutput(trialOf(task))),
+  text: JSON.stringify(idealCompilerOutput(trialOf(task))),
 }));
 
 describe('compiler-e1-v1 benchmark', () => {
@@ -194,7 +152,7 @@ describe('E1 runs', () => {
     const trap = fakeBackend((task) => {
       const t = trialOf(task);
       const extra = t.study.nctId === 'NCT99500002' ? [I('lvef_percent', 'gte', 50)] : [];
-      return { kind: 'TEXT', text: JSON.stringify(idealOutput(t, extra)) };
+      return { kind: 'TEXT', text: JSON.stringify(idealCompilerOutput(t, extra)) };
     });
     const r = await runE1(bench, trap);
     expect(r.metrics.hardPrecision).toBeLessThan(1);

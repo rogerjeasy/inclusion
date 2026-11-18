@@ -3,6 +3,7 @@ import { factDef } from '../../apps/web/src/domain';
 import type { Candidate } from '../../apps/web/src/records/facts';
 import { E2_BENCHMARK as bench } from './benchmarks';
 import { planE2, READER_SCOPE, runE2, scoreNote, type NoteItem } from './e2';
+import { idealLensReply } from './fakes';
 import { CallMeter, fakeBackend, type ModelBackend } from './model';
 
 const note = (gold: NoteItem['gold'], text = 'synthetic note'): NoteItem => ({
@@ -24,15 +25,9 @@ const outcomes = (n: NoteItem, cs: Candidate[]) =>
   Object.fromEntries(scoreNote(n, cs, READER_SCOPE.rules).facts.map((f) => [f.fact, f.outcome]));
 
 /** The lens model's ideal reply: every stated value, quoting the whole (verbatim) note. */
-const oracle: ModelBackend = fakeBackend((task) => {
-  const n = bench.notes.find((x) => x.id === task.refs[0]) as NoteItem;
-  const facts = Object.entries(n.gold).flatMap(([id, g]) => {
-    if (!(READER_SCOPE.model as readonly string[]).includes(id) || g.optional) return [];
-    const values = g.conflict ?? (g.value === null || g.value === undefined ? [] : [g.value]);
-    return values.map((value) => ({ id, value, quote: n.text.slice(0, 300) }));
-  });
-  return { kind: 'TEXT', text: JSON.stringify({ facts }) };
-});
+const oracle: ModelBackend = fakeBackend((task) =>
+  idealLensReply(bench.notes.find((x) => x.id === task.refs[0]) as NoteItem),
+);
 
 describe('notes-e2-v1 benchmark', () => {
   it('has at least 60 synthetic notes with unique IDs', () => {
