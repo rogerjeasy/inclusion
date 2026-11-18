@@ -335,14 +335,52 @@ export interface CriteriaProgram1 {
         BurdenItem,
         BurdenItem
       ];
+  /**
+   * Amendment Watch (TRI-06): how this program differs from the last published version of the same trial. Computed deterministically by buildBundle.
+   */
   diff?: {
     fromVersion: number;
     changed: CriterionId[];
+    /**
+     * Registry lastUpdated of the new version.
+     */
+    changedOn?: string;
+    /**
+     * @maxItems 200
+     */
+    changes?: {
+      criterionId: CriterionId;
+      kind: "ADDED" | "REMOVED" | "CHANGED";
+      rule?: "HARD" | "SOFT";
+      /**
+       * A verbatim substring of the normalized registry text (gate G3).
+       */
+      before?: string;
+      /**
+       * A verbatim substring of the normalized registry text (gate G3).
+       */
+      after?: string;
+    }[];
+    /**
+     * Recruiting sites added or reopened since the previous version.
+     */
+    sitesChanged?: number;
   };
   review: {
     status: "AUTO_ACCEPTED" | "REVIEWED" | "NEEDS_REVIEW" | "REJECTED";
     doubleCompileAgreement?: number;
     reviewedAt?: string;
+  };
+  /**
+   * Trial families (TRI-08): near-duplicate trials grouped deterministically by buildBundle (same intervention class and condition). Absent for a trial with no siblings.
+   */
+  family?: {
+    id: string;
+    /**
+     * Plain label, e.g. the shared drug class.
+     */
+    label?: string;
+    size: number;
   };
 }
 export interface Site {

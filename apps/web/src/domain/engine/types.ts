@@ -101,6 +101,33 @@ export interface BurdenItem {
   readonly span: string;
 }
 
+/** One rule that changed between two published versions of a trial (Amendment Watch, TRI-06). */
+export interface RuleChange {
+  readonly criterionId: string;
+  readonly kind: 'ADDED' | 'REMOVED' | 'CHANGED';
+  readonly rule?: 'HARD' | 'SOFT';
+  /** Registry wording before the amendment (absent for ADDED). */
+  readonly before?: string;
+  /** Registry wording after the amendment (absent for REMOVED). */
+  readonly after?: string;
+}
+
+/** How a program differs from the previous published version of the same trial. */
+export interface ProgramDiff {
+  readonly fromVersion: number;
+  readonly changed: readonly string[];
+  readonly changedOn?: IsoDate;
+  readonly changes?: readonly RuleChange[];
+  readonly sitesChanged?: number;
+}
+
+/** Near-duplicate trials grouped by buildBundle (TRI-08). */
+export interface TrialFamily {
+  readonly id: string;
+  readonly label?: string;
+  readonly size: number;
+}
+
 /** A compiled trial. There is no sponsor or funding field, so neither can reach the engine (I8). */
 export interface CriteriaProgram {
   readonly nctId: string;
@@ -118,7 +145,8 @@ export interface CriteriaProgram {
   readonly hard: readonly HardCriterion[];
   readonly soft: readonly SoftQuestion[];
   readonly burden: readonly BurdenItem[];
-  readonly diff?: { readonly fromVersion: number; readonly changed: readonly string[] };
+  readonly diff?: ProgramDiff;
+  readonly family?: TrialFamily;
   readonly review: { readonly status: string; readonly doubleCompileAgreement?: number };
 }
 

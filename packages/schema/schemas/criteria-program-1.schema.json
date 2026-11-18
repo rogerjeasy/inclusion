@@ -118,9 +118,48 @@
           "items": {
             "$ref": "#/$defs/criterionId"
           }
+        },
+        "changedOn": {
+          "description": "Registry lastUpdated of the new version.",
+          "type": "string",
+          "format": "date"
+        },
+        "changes": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": ["criterionId", "kind"],
+            "additionalProperties": false,
+            "properties": {
+              "criterionId": {
+                "$ref": "#/$defs/criterionId"
+              },
+              "kind": {
+                "enum": ["ADDED", "REMOVED", "CHANGED"]
+              },
+              "rule": {
+                "enum": ["HARD", "SOFT"]
+              },
+              "before": {
+                "$ref": "#/$defs/span",
+                "description": "Registry wording in the previous version (absent for ADDED)."
+              },
+              "after": {
+                "$ref": "#/$defs/span",
+                "description": "Registry wording in the new version (absent for REMOVED)."
+              }
+            }
+          }
+        },
+        "sitesChanged": {
+          "description": "Recruiting sites added or reopened since the previous version.",
+          "type": "integer",
+          "minimum": 0
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Amendment Watch (TRI-06): how this program differs from the last published version of the same trial. Computed deterministically by buildBundle."
     },
     "review": {
       "type": "object",
@@ -140,6 +179,27 @@
         }
       },
       "additionalProperties": false
+    },
+    "family": {
+      "description": "Trial families (TRI-08): near-duplicate trials grouped deterministically by buildBundle (same intervention class and condition). Absent for a trial with no siblings.",
+      "type": "object",
+      "required": ["id", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^fam-[a-z0-9-]{1,80}$"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Plain label, e.g. the shared drug class."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
     }
   },
   "additionalProperties": false,
