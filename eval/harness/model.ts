@@ -73,6 +73,7 @@ export const NOT_MEASURED_ERRORS: ReadonlySet<ReplyError> = new Set([
   'DRY_RUN',
   'MISSING',
   'STALE',
+  'NOT_ON_DEVICE',
 ]);
 
 export function isNotMeasured(a: ModelAnswer): boolean {
