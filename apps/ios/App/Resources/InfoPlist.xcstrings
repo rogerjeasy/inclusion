@@ -1,0 +1,111 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSFaceIDUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion uses Face ID to lock your health facts on this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion utilise Face ID pour verrouiller vos informations de santé sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion usa Face ID para bloquear sus datos de salud en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion verwendet Face ID, um Ihre Gesundheitsangaben auf diesem Gerät zu sperren."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion usa Face ID per bloccare i tuoi dati sanitari su questo dispositivo."
+          }
+        }
+      }
+    },
+    "NSHealthClinicalHealthRecordsShareUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion lit vos dossiers médicaux sur cet appareil pour voir quels essais cliniques pourraient vous convenir. Rien n’est envoyé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion lee sus registros de salud en este dispositivo para ver qué ensayos clínicos podrían encajarle. No se sube nada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion liest Ihre Gesundheitsunterlagen auf diesem Gerät, um zu prüfen, welche klinischen Studien passen könnten. Nichts wird hochgeladen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion legge i tuoi documenti sanitari su questo dispositivo per vedere quali studi clinici potrebbero fare per te. Non viene caricato nulla."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion lit vos dossiers médicaux sur cet appareil pour voir quels essais cliniques pourraient vous convenir. Rien n’est envoyé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion lee sus registros de salud en este dispositivo para ver qué ensayos clínicos podrían encajarle. No se sube nada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion liest Ihre Gesundheitsunterlagen auf diesem Gerät, um zu prüfen, welche klinischen Studien passen könnten. Nichts wird hochgeladen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion legge i tuoi documenti sanitari su questo dispositivo per vedere quali studi clinici potrebbero fare per te. Non viene caricato nulla."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
