@@ -45,6 +45,8 @@ import app.inclusion.application.BROWSE_PHASES
 import app.inclusion.application.BrowseFilters
 import app.inclusion.application.BrowseSort
 import app.inclusion.application.CompareColumn
+import app.inclusion.application.FamilyRow
+import app.inclusion.application.collapseFamilies
 import app.inclusion.application.GeoPoint
 import app.inclusion.application.MAX_COMPARE
 import app.inclusion.application.PatientView
@@ -201,6 +203,22 @@ private val BURDEN_ROWS = listOf("VISIT_FREQUENCY", "NEW_BIOPSY", "PLACEBO", "RA
 
 // ---------- Browse without records (TRI-09) ----------
 
+@Composable
+private fun BrowseRow(nav: NavHostController, it: app.inclusion.application.BrowseItem, groups: Map<String, app.inclusion.domain.engine.Group>) {
+    val ctx = LocalContext.current
+    val p = it.program
+    SectionCard(modifier = Modifier.clickable { nav.navigate(Routes.trial(p.nctId)) }) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            groups[p.nctId]?.let { g -> GroupChip(g) }
+            for (s in p.scope) Chip(ctx.key("values_$s", s))
+            p.phase.firstOrNull()?.let { ph -> Chip(ctx.key("phases_${ph.name}")) }
+        }
+        Text(p.title, style = MaterialTheme.typography.titleMedium)
+        Muted(p.plainSummary)
+        Muted(p.nctId + " · " + t(R.string.browse_sites, "count" to it.recruitingSites) + (it.nearestKm?.let { km -> " · " + t(R.string.common_km, "km" to ctx.formatNumber(km.toDouble())) } ?: ""))
+    }
+}
+
 private const val PAGE = 20
 private val DISTANCES = listOf(50, 100, 250, 500, 1000)
 
@@ -257,18 +275,10 @@ fun BrowseScreen(nav: NavHostController, view: PatientView) {
             }
         }
         if (items.isEmpty()) item { Banner(t(R.string.browse_none)) }
-        for (it in items.take(shown)) item(key = "b-" + it.program.nctId) {
-            val p = it.program
-            SectionCard(modifier = Modifier.clickable { nav.navigate(Routes.trial(p.nctId)) }) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    groups[p.nctId]?.let { g -> GroupChip(g) }
-                    for (s in p.scope) Chip(ctx.key("values_$s", s))
-                    p.phase.firstOrNull()?.let { ph -> Chip(ctx.key("phases_${ph.name}")) }
-                }
-                Text(p.title, style = MaterialTheme.typography.titleMedium)
-                Muted(p.plainSummary)
-                Muted(p.nctId + " · " + t(R.string.browse_sites, "count" to it.recruitingSites) + (it.nearestKm?.let { km -> " · " + t(R.string.common_km, "km" to ctx.formatNumber(km.toDouble())) } ?: ""))
-            }
+        // TRI-08: near-duplicate studies read as one family with its options.
+        for (row in collapseFamilies(items.take(shown)) { it.program.family }) when (row) {
+            is FamilyRow.Single -> item(key = "b-" + row.item.program.nctId) { BrowseRow(nav, row.item, groups) }
+            is FamilyRow.Family -> item(key = "bf-" + row.family.id) { FamilyCard(row.family, row.members) { BrowseRow(nav, it, groups) } }
         }
         if (items.size > shown) item {
             OutlinedButton(onClick = { shown += PAGE }) { Text(t(R.string.browse_more, "count" to minOf(PAGE, items.size - shown))) }
