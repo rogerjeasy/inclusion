@@ -2,9 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  auditSampleRate,
   compiledAgeBounds,
   compiledSexes,
+  DEFAULT_DOUBLE_COMPILE_THRESHOLD,
   inReviewSample,
+  SINGLE_PASS_REVIEW_SAMPLE_RATE,
   publishable,
   readingGrade,
   summaryVocabulary,
@@ -321,5 +324,93 @@ describe('helpers', () => {
     const p = publishable(r.program, study, { status: 'AUTO_ACCEPTED' });
     expect(p.sites).toHaveLength(2);
     expect(p.review).toEqual({ status: 'AUTO_ACCEPTED' });
+  });
+});
+
+describe('G4: double compilation', () => {
+  async function program(over: Partial<CompilerOutput> = {}) {
+    return (
+      await assemble({
+        study,
+        sourceHash: HASH,
+        compilerVersion: '2026.11.3',
+        output: { ...base, ...over },
+      })
+    ).program;
+  }
+  const LVEF: Hard = { ...AGE, fact: 'lvef_percent', value: '50', span: 'LVEF >= 50%' };
+
+  it('passes when both readings produce the same hard rules, whatever their order and IDs', async () => {
+    const a = await program();
+    const b = await program({ hard: [BRAIN, AGE], soft: [] });
+    const r = runGates({ program: a, issues: [], study, second: b });
+    expect(r.failures).toEqual([]);
+    expect(r.doubleCompile).toMatchObject({
+      agreement: 1,
+      onlyA: [],
+      onlyB: [],
+      scopeAgrees: true,
+    });
+  });
+
+  it('sends a trial to review below the threshold, naming the rules only one pass found', async () => {
+    const a = await program({ hard: [AGE, BRAIN, LVEF] });
+    const b = await program({ hard: [AGE, { ...BRAIN, value: 'ACTIVE,TREATED_STABLE' }] });
+    const r = runGates({ program: a, issues: [], study, second: b, threshold: 0.9 });
+    // Shared: AGE. Only A: BRAIN, LVEF. Only B: BRAIN with another value. 1 / 4.
+    expect(r.doubleCompile?.agreement).toBe(0.25);
+    expect(r.failures).toContainEqual({ gate: 'G4', code: 'LOW_AGREEMENT', detail: '0.25' });
+    expect(r.doubleCompile?.onlyA).toEqual(['h2', 'h3']);
+    expect(r.doubleCompile?.onlyB).toEqual([
+      'EXCLUSION brain_mets_status in ["ACTIVE","TREATED_STABLE"]',
+    ]);
+    expect(r.pass).toBe(false);
+  });
+
+  it('honours the Remote Config threshold', async () => {
+    const a = await program({ hard: [AGE, BRAIN, LVEF] });
+    const b = await program({ hard: [AGE, BRAIN] });
+    expect(runGates({ program: a, issues: [], study, second: b, threshold: 0.6 }).pass).toBe(true);
+    expect(runGates({ program: a, issues: [], study, second: b, threshold: 0.7 }).pass).toBe(false);
+    expect(DEFAULT_DOUBLE_COMPILE_THRESHOLD).toBe(0.9);
+  });
+
+  it('fails when the passes disagree on the cancers the trial enrolls', async () => {
+    const a = await program();
+    const b = await program({ scope: ['BREAST', 'NSCLC'] });
+    expect(codes(runGates({ program: a, issues: [], study, second: b }))).toContain(
+      'G4:SCOPE_DISAGREES',
+    );
+  });
+
+  it('compares pass B as it would be published: its ungrounded rules do not count', async () => {
+    const a = await program();
+    const b = await program({ hard: [AGE, BRAIN, { ...LVEF, span: 'paraphrased heart test' }] });
+    const r = runGates({ program: a, issues: [], study, second: b });
+    expect(r.doubleCompile?.agreement).toBe(1);
+    // Pass B's G3 drops are not pass A's failures.
+    expect(r.failures).toEqual([]);
+  });
+
+  it('agrees when neither pass has a hard rule', async () => {
+    const a = await program({ hard: [] });
+    const b = await program({ hard: [] });
+    expect(runGates({ program: a, issues: [], study, second: b }).doubleCompile?.agreement).toBe(1);
+  });
+
+  it('skips G4 for a single-pass candidate, whose audit sample stays at 25% or more', async () => {
+    expect((await gate()).doubleCompile).toBeUndefined();
+    expect(auditSampleRate(false, 0.1)).toBe(SINGLE_PASS_REVIEW_SAMPLE_RATE);
+    expect(auditSampleRate(false, 0.5)).toBe(0.5);
+    expect(auditSampleRate(true, 0.1)).toBe(0.1);
+  });
+
+  it('ships the agreement with the review status', async () => {
+    const r = await gate();
+    const p = publishable(r.program, study, {
+      status: 'AUTO_ACCEPTED',
+      doubleCompileAgreement: 0.95,
+    });
+    expect(p.review).toEqual({ status: 'AUTO_ACCEPTED', doubleCompileAgreement: 0.95 });
   });
 });

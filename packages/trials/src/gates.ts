@@ -1,6 +1,8 @@
 // Validation gates (TRI-02, architecture §7.1): deterministic checks between a compiled candidate
-// and publication. G4 (double compilation) is H2; until it lands every trial is compiled once and
-// the human audit sample rises to 25%.
+// and publication. G4 (double compilation): each trial is compiled twice, with prompt A and the
+// reworded prompt B, and a trial whose two readings agree on fewer than `double_compile_threshold`
+// of their hard rules goes to review. A candidate compiled once (double compilation switched off,
+// or written before G4) skips G4, and its human audit sample rises to 25% to make up for it.
 import type {
   CriteriaProgram1,
   HardCriterion,
@@ -9,9 +11,10 @@ import { validateCriteriaProgram } from '@inclusion/schema/validate';
 import type { CompileIssue } from './compile/assemble.ts';
 import { sha256Hex } from './hash.ts';
 import type { RegistryStudy } from './registry.ts';
+import { compareRules, ruleLabel, sameScope } from './rules.ts';
 import { isVerbatimSpan, normalizeText, registryText } from './text.ts';
 
-export type Gate = 'G1' | 'G2' | 'G3' | 'G5';
+export type Gate = 'G1' | 'G2' | 'G3' | 'G4' | 'G5';
 
 export interface GateFailure {
   readonly gate: Gate;
@@ -20,15 +23,33 @@ export interface GateFailure {
   readonly detail?: string;
 }
 
+/** Gate G4's measurement, kept for the reviewer and shipped as `review.doubleCompileAgreement`. */
+export interface DoubleCompile {
+  /** Hard-rule agreement of the two passes (0–1). */
+  readonly agreement: number;
+  readonly threshold: number;
+  /** IDs of pass A's hard rules that pass B did not produce. */
+  readonly onlyA: readonly string[];
+  /** Pass B's hard rules that pass A did not produce (content labels; pass B is never published). */
+  readonly onlyB: readonly string[];
+  readonly scopeAgrees: boolean;
+}
+
 export interface GateResult {
   readonly pass: boolean;
   readonly failures: readonly GateFailure[];
   /** The program with any non-verbatim items removed (G3 drops them). */
   readonly program: CriteriaProgram1;
+  /** Present when the candidate was compiled twice. */
+  readonly doubleCompile?: DoubleCompile;
 }
 
-/** Review sample while every trial is compiled once (no G4). */
+/** Audit sample for a candidate compiled once, without G4 (Remote Config cannot lower it). */
 export const SINGLE_PASS_REVIEW_SAMPLE_RATE = 0.25;
+/** Audit sample once G4 has run (Remote Config `review_sample_rate`). */
+export const DOUBLE_PASS_REVIEW_SAMPLE_RATE = 0.1;
+/** Remote Config `double_compile_threshold`: below this agreement a trial goes to review. */
+export const DEFAULT_DOUBLE_COMPILE_THRESHOLD = 0.9;
 /** Plain summaries target grade 6–8; above this grade the trial goes to review. */
 export const MAX_READING_GRADE = 10;
 const BANNED = /\beligib(le|ility)\b/i;
@@ -229,14 +250,48 @@ export interface GateInput {
   readonly program: CriteriaProgram1;
   readonly issues: readonly CompileIssue[];
   readonly study: RegistryStudy;
+  /** Pass B of the same record (gate G4). Absent for a single-pass candidate. */
+  readonly second?: CriteriaProgram1;
+  /** Remote Config `double_compile_threshold`. */
+  readonly threshold?: number;
 }
 
-export function runGates({ program, issues, study }: GateInput): GateResult {
+/** G4: the two passes must agree on their hard rules and on the cancers the trial enrolls. */
+export function doubleCompileGate(
+  a: CriteriaProgram1,
+  b: CriteriaProgram1,
+  threshold: number,
+): { failures: GateFailure[]; result: DoubleCompile } {
+  const c = compareRules(a, b);
+  const result: DoubleCompile = {
+    agreement: c.agreement,
+    threshold,
+    onlyA: c.onlyA.map((h) => h.id),
+    onlyB: c.onlyB.map(ruleLabel).map((l) => l.slice(0, 200)),
+    scopeAgrees: sameScope(a, b),
+  };
+  const failures: GateFailure[] = [];
+  if (c.agreement < threshold) {
+    failures.push({ gate: 'G4', code: 'LOW_AGREEMENT', detail: c.agreement.toFixed(2) });
+  }
+  if (!result.scopeAgrees) failures.push({ gate: 'G4', code: 'SCOPE_DISAGREES' });
+  return { failures, result };
+}
+
+export function runGates({
+  program,
+  issues,
+  study,
+  second,
+  threshold = DEFAULT_DOUBLE_COMPILE_THRESHOLD,
+}: GateInput): GateResult {
   const failures: GateFailure[] = [];
 
   // G3 first: items without a verbatim span are dropped, and the rest of the gates see the
   // program as it would be published.
   const text = normalizeText(registryText(study));
+  const verbatim = <T extends { span: string }>(items: readonly T[]) =>
+    items.filter((i) => isVerbatimSpan(i.span, text));
   const keep = <T extends { span: string; id?: string }>(items: readonly T[], label: string): T[] =>
     items.filter((i) => {
       if (isVerbatimSpan(i.span, text)) return true;
@@ -267,7 +322,21 @@ export function runGates({ program, issues, study }: GateInput): GateResult {
     failures.push(...crossCheck(cleaned, study));
     failures.push(...sanity(cleaned, summaryVocabulary(study)));
   }
-  return { pass: failures.length === 0, failures, program: cleaned };
+
+  // G4: pass B is compared as it would have been published too (its ungrounded rules dropped).
+  let doubleCompile: DoubleCompile | undefined;
+  if (second !== undefined) {
+    const b = { ...second, hard: verbatim(second.hard) } as CriteriaProgram1;
+    const g4 = doubleCompileGate(cleaned, b, threshold);
+    failures.push(...g4.failures);
+    doubleCompile = g4.result;
+  }
+  return {
+    pass: failures.length === 0,
+    failures,
+    program: cleaned,
+    ...(doubleCompile === undefined ? {} : { doubleCompile }),
+  };
 }
 
 /** Deterministic audit sample: the same trial version is always in or out. */
@@ -278,6 +347,11 @@ export async function inReviewSample(
 ): Promise<boolean> {
   const h = await sha256Hex(`${nctId}|${sourceHash}`);
   return parseInt(h.slice(0, 8), 16) / 0x1_0000_0000 < rate;
+}
+
+/** The audit sample rate for a candidate: lower once G4 has checked it, never below for one pass. */
+export function auditSampleRate(doubleCompiled: boolean, remoteRate: number): number {
+  return doubleCompiled ? remoteRate : Math.max(remoteRate, SINGLE_PASS_REVIEW_SAMPLE_RATE);
 }
 
 /** The program as published: current registry sites and the review status. */
