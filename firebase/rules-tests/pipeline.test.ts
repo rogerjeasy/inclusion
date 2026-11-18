@@ -44,6 +44,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'ingestRuns/run-1'), { complete: true });
     await setDoc(doc(db, 'trials/NCT99100001'), { status: 'PUBLISHED' });
     await setDoc(doc(db, 'reviewQueue/NCT99100001'), { status: 'OPEN' });
+    await setDoc(doc(db, 'publishedPrograms/NCT99100001'), { shippedIn: 5, hard: [] });
   });
 });
 
@@ -56,6 +57,7 @@ describe.each([
   'ingestRuns/run-1',
   'trials/NCT99100001',
   'reviewQueue/NCT99100001',
+  'publishedPrograms/NCT99100001',
 ])('%s', (path) => {
   const coll = path.split('/')[0] ?? '';
 
