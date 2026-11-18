@@ -37,7 +37,9 @@ describe('verification policy', () => {
   it('fails closed without a key unless the development flag is set', async () => {
     expect(valid).toBeDefined();
     if (!valid) return;
-    const { keyId: _k, signature: _s, ...unsigned } = valid;
+    const unsigned = { ...valid };
+    delete unsigned.keyId;
+    delete unsigned.signature;
     expect(await createManifestVerifier([])(valid)).toBe(false);
     expect(await createManifestVerifier([])(unsigned)).toBe(false);
     expect(await createManifestVerifier([], { allowUnsigned: true })(unsigned)).toBe(true);
