@@ -175,7 +175,8 @@ export const enPatient = {
     stale:
       'This is {months} months old. Studies usually redo this test, so an old value isn’t a problem.',
     conflictTitle: 'Your records disagree',
-    conflictBody: 'The newest value is shown first. Choose the one that is right.',
+    conflictBody:
+      'The most recent record is suggested, and the question goes on your Oncologist Brief. Choose the one that is right.',
     useThis: 'Use this value',
     add: 'Add',
     missingTitle: 'Facts not known yet',

@@ -48,6 +48,11 @@ export interface ForgedFact extends Candidate {
   readonly status: FactStatus;
   /** Other values the records hold for this fact (REC-10), most recent first. */
   readonly conflicts?: readonly Candidate[];
+  /**
+   * After the patient chose between disagreeing records (REC-10): the values they did not pick,
+   * kept so the Oncologist Brief can ask the care team which is right.
+   */
+  readonly disputed?: readonly Candidate[];
   /** When the forge last changed this fact (ISO timestamp). */
   readonly updatedAt: string;
 }
@@ -68,7 +73,15 @@ const sameValue = (id: string, a: FactInput, b: FactInput): boolean =>
   valueKey(id, a.value) === valueKey(id, b.value) && (a.qualifier ?? '') === (b.qualifier ?? '');
 
 /** The date that makes a candidate newer than another: when it was observed or recorded. */
-const dateOf = (c: Candidate): string => c.observedAt ?? c.source.date ?? '';
+export const dateOf = (c: Candidate): string => c.observedAt ?? c.source.date ?? '';
+
+/**
+ * REC-10: the value suggested by default when records disagree: the most recent record (for
+ * receptor status, the most recent biopsy). A value the patient or care team gave wins a tie.
+ */
+export function suggestedValue(f: ForgedFact): Candidate {
+  return [stripConflicts(f), ...(f.conflicts ?? [])].sort(newestFirst)[0] as Candidate;
+}
 
 /** Newest first; a value the patient or care team gave beats a record of the same date. */
 function newestFirst(a: Candidate, b: Candidate): number {
@@ -201,9 +214,22 @@ export function resolveConflict(
   choice: Candidate,
   at: string,
 ): FactStore {
-  if (!store[id]) return store;
-  // The other values are dismissed: the patient chose.
-  return { ...store, [id]: { ...stripConflicts(choice), status: 'CONFIRMED', updatedAt: at } };
+  const f = store[id];
+  if (!f) return store;
+  // The patient chose; the values they did not pick stay on record for the care team (REC-10).
+  const others = [stripConflicts(f), ...(f.conflicts ?? []), ...(f.disputed ?? [])]
+    .filter((c) => !sameValue(id, c, choice))
+    .filter((c, i, all) => all.findIndex((o) => sameValue(id, o, c)) === i)
+    .sort(newestFirst);
+  return {
+    ...store,
+    [id]: {
+      ...stripConflicts(choice),
+      status: 'CONFIRMED',
+      updatedAt: at,
+      ...(others.length > 0 && { disputed: others }),
+    },
+  };
 }
 
 /** The patient says this fact is unknown, or wrong without a replacement. */

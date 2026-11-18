@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   FACTS,
+  dateOf,
   factDef,
+  suggestedValue,
   usePatient,
   usePreferences,
   type ForgedFact,
@@ -39,6 +41,17 @@ function FactRow({
   const { actions, now } = usePatient();
   const def = factDef(fact.id);
   const conflict = (fact.conflicts?.length ?? 0) > 0;
+  // REC-10: the most recent record (for receptor status, the latest biopsy) is the default.
+  const suggestedCandidate = conflict ? suggestedValue(fact) : null;
+  const suggested =
+    suggestedCandidate === null
+      ? null
+      : ([fact, ...(fact.conflicts ?? [])].find(
+          (c) =>
+            JSON.stringify(c.value) === JSON.stringify(suggestedCandidate.value) &&
+            c.source.document === suggestedCandidate.source.document &&
+            dateOf(c) === dateOf(suggestedCandidate),
+        ) ?? null);
   const status = conflict ? 'conflict' : fact.status === 'CONFIRMED' ? 'confirmed' : 'review';
   const statusLabel = conflict
     ? t('facts.statusConflict')
@@ -113,6 +126,12 @@ function FactRow({
                   <span className="fact-row__value">
                     {formatFactValue(t, language, fact.id, c)}
                   </span>
+                  {c === suggested && (
+                    <span className="chip">
+                      <Icon name="history" />
+                      {t('briefPlus.suggested')}
+                    </span>
+                  )}
                   <span className="fine-print muted">
                     {tDynamic(t, `documents.${c.source.document}`, c.source.document)}
                     {c.source.date
@@ -121,8 +140,11 @@ function FactRow({
                   </span>
                   {c.source.quote && <q className="fine-print">{c.source.quote}</q>}
                 </div>
-                <Button variant="secondary" onClick={() => actions.resolve(fact.id, c)}>
-                  {t('facts.useThis')}
+                <Button
+                  variant={c === suggested ? 'primary' : 'secondary'}
+                  onClick={() => actions.resolve(fact.id, c)}
+                >
+                  {c === suggested ? t('briefPlus.useSuggested') : t('facts.useThis')}
                 </Button>
               </li>
             ))}
