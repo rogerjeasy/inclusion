@@ -205,12 +205,16 @@ struct BrowseView: View {
                     Text(t("browse_count", ["count": items.count])).fontWeight(.semibold)
                     Muted(t("browse_of", ["total": patient.programs.count]))
                     if items.isEmpty { Banner(text: t("browse_none")) }
-                    ForEach(items.prefix(shown), id: \.program.nctId) { item in
-                        NavigationLink { TrialView(id: item.program.nctId) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack { if let g = groups[item.program.nctId] { GroupChip(group: g) }; ForEach(item.program.scope, id: \.self) { Text(key("values_\($0)", $0)).font(.caption) } }
-                                Text(item.program.title).font(.headline)
-                                Muted(item.program.nctId + " · " + t("browse_sites", ["count": item.recruitingSites]) + (item.nearestKm.map { " · " + t("common_km", ["km": formatNumber(Double($0))]) } ?? ""))
+                    // TRI-08: near-duplicate studies read as one family with several options.
+                    let byId = Dictionary(items.map { ($0.program.nctId, $0) }, uniquingKeysWith: { a, _ in a })
+                    ForEach(collapseFamilies(items.prefix(shown).map(\.program.nctId), patient.programsById)) { row in
+                        switch row {
+                        case .trial(let id): if let item = byId[id] { BrowseRow(item: item, group: groups[id]) }
+                        case .family(_, let label, let members):
+                            DisclosureGroup {
+                                ForEach(members.compactMap { byId[$0] }, id: \.program.nctId) { BrowseRow(item: $0, group: groups[$0.program.nctId]) }
+                            } label: {
+                                Label(label.map { t("ios_families_row", ["label": $0, "count": members.count]) } ?? t("ios_families_unnamed", ["count": members.count]), systemImage: "square.stack.3d.up")
                             }
                         }
                     }
@@ -222,5 +226,20 @@ struct BrowseView: View {
         .searchable(text: $f.query, prompt: t("browse_searchHint"))
         .onChange(of: f) { shown = 20 }
         .navigationTitle(t("browse_nav"))
+    }
+}
+
+private struct BrowseRow: View {
+    let item: BrowseItem
+    let group: MatchGroup?
+    var body: some View {
+        NavigationLink { TrialView(id: item.program.nctId) } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack { if let g = group { GroupChip(group: g) }; ForEach(item.program.scope, id: \.self) { Text(key("values_\($0)", $0)).font(.caption) } }
+                Text(item.program.title).font(.headline)
+                Muted(item.program.nctId + " · " + t("browse_sites", ["count": item.recruitingSites]) + (item.nearestKm.map { " · " + t("common_km", ["km": formatNumber(Double($0))]) } ?? ""))
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 }

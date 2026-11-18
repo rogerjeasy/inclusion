@@ -322,16 +322,32 @@ public final class PatientController {
 
     // MARK: Device model (Lens, interview, Q&A: always on this device)
 
-    private func deviceCall(_ task: DeviceTask, _ prompt: String, feature: TelemetryFeature) async -> JSONValue? {
+    private struct DeviceCall { let reply: JSONValue?; let latencyMs: Int; let fallback: RouteFallback }
+
+    private func callDevice(_ task: DeviceTask, _ prompt: String) async -> DeviceCall {
         let started = Date()
-        var reply: JSONValue?
-        var fallback = RouteFallback.none
-        do { reply = try await services.device.generate(task, prompt) } catch {
-            fallback = "\(error)".localizedCaseInsensitiveContains("rate") ? .busy : .error
+        do {
+            let reply = try await services.device.generate(task, prompt)
+            return DeviceCall(reply: reply, latencyMs: Int(Date().timeIntervalSince(started) * 1000), fallback: .none)
+        } catch {
+            let busy = "\(error)".localizedCaseInsensitiveContains("rate") || "\(error)".localizedCaseInsensitiveContains("concurrent")
+            return DeviceCall(reply: nil, latencyMs: Int(Date().timeIntervalSince(started) * 1000), fallback: busy ? .busy : .error)
         }
-        sendRouting(RoutingEvent(feature: feature, route: reply == nil ? .RULES_ONLY : .ON_DEVICE, availability: telemetryAvailability(modelAvailability),
-                                 latencyMs: Int(Date().timeIntervalSince(started) * 1000), fallback: fallback))
-        return reply
+    }
+
+    /// One content-free event for a batch of device calls (one import, one answer, one question).
+    private func reportDevice(_ calls: [DeviceCall], feature: TelemetryFeature) {
+        guard !calls.isEmpty else { return }
+        let ok = calls.contains { $0.reply != nil }
+        let fallback = calls.first { $0.fallback != .none }?.fallback ?? .none
+        sendRouting(RoutingEvent(feature: feature, route: ok ? .ON_DEVICE : .RULES_ONLY, availability: telemetryAvailability(modelAvailability),
+                                 latencyMs: calls.reduce(0) { $0 + $1.latencyMs } / calls.count, fallback: fallback))
+    }
+
+    private func deviceCall(_ task: DeviceTask, _ prompt: String, feature: TelemetryFeature) async -> JSONValue? {
+        let call = await callDevice(task, prompt)
+        reportDevice([call], feature: feature)
+        return call.reply
     }
 
     // MARK: Records
@@ -348,9 +364,13 @@ public final class PatientController {
         // The model step can be switched off remotely; the rules still read every note.
         guard settings.featureLensModel, await services.device.availability() == .available else { return [] }
         var out: [Candidate] = []
+        var calls: [DeviceCall] = []
         for n in notes.prefix(12) {
-            if let reply = await deviceCall(.lens, lensPrompt(n.text), feature: .lens) { out += newOnly(readNote(n), validateLens(reply, n)) }
+            let call = await callDevice(.lens, lensPrompt(n.text))
+            calls.append(call)
+            if let reply = call.reply { out += newOnly(readNote(n), validateLens(reply, n)) }
         }
+        reportDevice(calls, feature: .lens) // batched: one event per import
         await refreshLedger()
         return out
     }
