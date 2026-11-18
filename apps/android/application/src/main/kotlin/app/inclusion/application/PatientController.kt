@@ -10,6 +10,7 @@ import app.inclusion.domain.engine.CriteriaProgram
 import app.inclusion.domain.engine.EngineConfig
 import app.inclusion.domain.engine.FactImpact
 import app.inclusion.domain.engine.FactInput
+import app.inclusion.domain.engine.IncrementalScreen
 import app.inclusion.domain.engine.Group
 import app.inclusion.domain.engine.LocationProfile
 import app.inclusion.domain.engine.NearMiss
@@ -135,6 +136,8 @@ class PatientController(private val services: PatientServices, private val scope
 
     private var vault: VaultPort? = null
     private var owner: String? = null
+    /** Re-checks only the trials an edit can affect (MAT-11). */
+    private val screener = IncrementalScreen()
     private var screeningJob: Job? = null
     private val writes = Channel<Triple<VaultPort, Int, PatientState>>(Channel.CONFLATED)
 
@@ -165,6 +168,7 @@ class PatientController(private val services: PatientServices, private val scope
         val gen = generation
         screeningJob?.cancel()
         vault = null
+        screener.clear()
         _view.value = PatientView(trials = _view.value.trials, programs = _view.value.programs, modelAvailability = _view.value.modelAvailability)
         if (uid == null) { scope.launch { services.ledger.bind(null) }; return }
         val v = services.openVault(uid)
@@ -214,7 +218,7 @@ class PatientController(private val services: PatientServices, private val scope
         val today = services.clock.today()
         val insights = if (v.programs.isEmpty() || facts.isEmpty()) null else runCatching {
             val input = screenInput()
-            val results = screen(input)
+            val results = screener.screen(input)
             PatientInsights(results, oneFactAway(input, results), eligibilityCalendar(input, results), nearMisses(input, results))
         }.getOrNull()
         _view.update { it.copy(insights = insights, counts = countFacts(it.state.facts), summary = summarize(facts, today), today = today) }

@@ -10,7 +10,7 @@ class EngineInputError(message: String) : IllegalArgumentException(message)
 fun requireDate(now: String?): CivilDate =
     parseIsoDate(now) ?: throw EngineInputError("now must be an ISO date (YYYY-MM-DD)")
 
-private fun validProfile(p: LocationProfile?): LocationProfile? {
+internal fun validProfile(p: LocationProfile?): LocationProfile? {
     if (p == null) return null
     val ok =
         p.lat.isFinite() && p.lon.isFinite() && abs(p.lat) <= 90 && abs(p.lon) <= 180 &&
@@ -63,20 +63,37 @@ fun resolveConfig(config: EngineConfig): EngineConfig =
 fun screen(input: ScreenInput, override: SoftOverride? = null): ScreeningResults {
     val now = requireDate(input.now)
     val profile = validProfile(input.profile)
+    return screenEach(input) { trial ->
+        exclusionOf(trial, input.facts, profile, now)?.let { TrialOutcome.Excluded(it) }
+            ?: TrialOutcome.Evaluated(screenTrial(trial, input.facts, input.verdicts, profile, now, override))
+    }
+}
+
+/** One trial's part of a screening: removed before evaluation, or evaluated. */
+sealed interface TrialOutcome {
+    data class Excluded(val trial: ExcludedTrial) : TrialOutcome
+    data class Evaluated(val result: TrialResult) : TrialOutcome
+}
+
+/**
+ * Runs [outcome] for each distinct trial in input order (a bundle never holds duplicates; the
+ * first copy is kept), then ranks and shortlists. Shared by [screen] and [IncrementalScreen], so
+ * both assemble results the same way.
+ */
+internal fun screenEach(input: ScreenInput, outcome: (CriteriaProgram) -> TrialOutcome): ScreeningResults {
+    validProfile(input.profile)
     val config = resolveConfig(input.config)
     val programs = LinkedHashMap<String, CriteriaProgram>()
     val excluded = ArrayList<ExcludedTrial>()
     val evaluated = ArrayList<TrialResult>()
 
     for (trial in input.trials) {
-        if (trial.nctId in programs) continue // a bundle never holds duplicates; keep the first
+        if (trial.nctId in programs) continue
         programs[trial.nctId] = trial
-        val ex = exclusionOf(trial, input.facts, profile, now)
-        if (ex != null) {
-            excluded += ex
-            continue
+        when (val o = outcome(trial)) {
+            is TrialOutcome.Excluded -> excluded += o.trial
+            is TrialOutcome.Evaluated -> evaluated += o.result
         }
-        evaluated += screenTrial(trial, input.facts, input.verdicts, profile, now, override)
     }
 
     val candidates =
