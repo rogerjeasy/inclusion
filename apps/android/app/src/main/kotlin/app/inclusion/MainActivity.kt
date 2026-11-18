@@ -2,6 +2,7 @@ package app.inclusion
 
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +16,13 @@ import app.inclusion.ui.LockScreen
 
 /** A FragmentActivity, so BiometricPrompt can show (PRV-09). */
 class MainActivity : FragmentActivity() {
+    /** Android 13+ hides the recents preview directly; before that, FLAG_SECURE does it. */
+    private fun hideFromRecents(hide: Boolean) {
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!hide)
+        else if (hide) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -24,7 +32,7 @@ class MainActivity : FragmentActivity() {
             val locked by app.lock.locked.collectAsState()
             val lockOn by app.lock.on.collectAsState()
             // With the lock on, the recent-apps preview never shows Inclusion's screen.
-            LaunchedEffect(lockOn) { if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!lockOn) }
+            LaunchedEffect(lockOn) { hideFromRecents(lockOn) }
             InclusionTheme(theme) {
                 if (locked) LockScreen { AppLock.prompt(this@MainActivity) { app.lock.unlocked() } }
                 else InclusionApp(app)

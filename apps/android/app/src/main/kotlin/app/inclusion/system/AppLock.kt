@@ -1,12 +1,13 @@
 // The app lock (PRV-09): opt-in. When it is on, Inclusion asks for the fingerprint, face or screen
 // lock at start and after a minute in the background, and its screen is hidden from the recent
-// apps preview. The vault stays encrypted at rest by its Keystore key either way; the lock is the
+// apps preview (FLAG_SECURE before Android 13). The vault stays encrypted at rest by its Keystore key either way; the lock is the
 // gate in front of the screens. BiometricPrompt accepts a strong biometric or the device
 // credential, so people without a fingerprint can use their PIN.
 package app.inclusion.system
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
@@ -27,10 +28,17 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Pure decision: lock again after this long in the background. */
 const val LOCK_AFTER_MS = 60_000L
 
-fun shouldLockOnReturn(enabled: Boolean, backgroundSinceMs: Long?, nowMs: Long): Boolean =
-    enabled && backgroundSinceMs != null && nowMs - backgroundSinceMs >= LOCK_AFTER_MS
+/**
+ * Times come from the monotonic clock (elapsedRealtime), so changing the device's date or time
+ * can't skip the lock. A negative difference (the clock went back, as after a reboot) locks too.
+ */
+fun shouldLockOnReturn(enabled: Boolean, backgroundSinceMs: Long?, nowMs: Long): Boolean {
+    if (!enabled || backgroundSinceMs == null) return false
+    val away = nowMs - backgroundSinceMs
+    return away < 0 || away >= LOCK_AFTER_MS
+}
 
-class AppLock(private val prefs: PreferencesPort, private val now: () -> Long = System::currentTimeMillis) : DefaultLifecycleObserver {
+class AppLock(private val prefs: PreferencesPort, private val now: () -> Long = SystemClock::elapsedRealtime) : DefaultLifecycleObserver {
     private val _locked = MutableStateFlow(enabled)
     val locked: StateFlow<Boolean> = _locked.asStateFlow()
     private val _on = MutableStateFlow(enabled)
