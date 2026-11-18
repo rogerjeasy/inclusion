@@ -54,7 +54,10 @@ import app.inclusion.application.PatientView
 import app.inclusion.application.PrivacyMode
 import app.inclusion.application.SessionUser
 import app.inclusion.application.SharedBrief
+import app.inclusion.application.Feature
 import app.inclusion.application.careTeamQuestions
+import app.inclusion.application.conflictValues
+import app.inclusion.application.conflictedFacts
 import app.inclusion.domain.engine.Group
 import app.inclusion.records.FactStatus
 import app.inclusion.domain.engine.factDef
@@ -118,37 +121,6 @@ fun DoorCheckScreen(app: InclusionApplication, view: PatientView) {
 
 private fun linkOf(s: SharedBrief) = "${BuildConfig.PUBLIC_APP_URL}/b/${s.id}#${s.key}"
 
-/** The printable Oncologist Brief, built on the device (never sent to Inclusion). */
-private fun briefHtml(ctx: Context, view: PatientView): String {
-    fun e(s: String) = Html.escapeHtml(s)
-    val insights = view.insights ?: return ""
-    val facts = view.state.facts.values.filter { it.status == FactStatus.CONFIRMED }.sortedBy { factDef(it.id)?.n ?: 0 }
-    val trials = insights.results.trials.filter { it.group != Group.NOT_A_MATCH }.take(15)
-    val questions = careTeamQuestions(insights.results, insights.impacts, facts.map { it.id }.toSet())
-    return buildString {
-        append("<html><head><meta charset='utf-8'><style>body{font-family:sans-serif;font-size:12px;line-height:1.4}h1{font-size:18px}h2{font-size:14px;margin-top:16px}</style></head><body>")
-        append("<h1>${e(ctx.getString(R.string.brief_briefTitle))}</h1><p>${e(ctx.t(R.string.brief_briefFor, "date" to ctx.formatDate(Instant.now().toString())))}</p>")
-        append("<h2>${e(ctx.getString(R.string.brief_briefFacts))}</h2><ul>")
-        for (f in facts) append("<li>${e(ctx.factLabel(f.id))}: ${e(ctx.valueLabel(f.id, f.value))}</li>")
-        append("</ul><h2>${e(ctx.getString(R.string.brief_questions))}</h2><ol>")
-        for (q in questions) append("<li>${e(ctx.t(R.string.brief_question, "fact" to ctx.factLabel(q.fact)))}</li>")
-        append("</ol><h2>${e(ctx.getString(R.string.brief_briefTrials))}</h2>")
-        for (tr in trials) {
-            val p = view.programsById[tr.nctId] ?: continue
-            append("<p><b>${e(p.title)}</b> (${tr.nctId}) · ${e(ctx.key("groups_${tr.group.name}"))}")
-            val open = (tr.openKey + tr.openOther).toSet()
-            val spans = tr.criteria.filter { it.id in open }.take(4).map { it.span }
-            if (spans.isNotEmpty()) append("<br>${e(ctx.getString(R.string.brief_briefOpen))} " + spans.joinToString("; ") { e(it.take(160)) })
-            append("</p>")
-        }
-        if (view.doorChecks.isNotEmpty()) {
-            append("<h2>${e(ctx.getString(R.string.brief_briefDoor))}</h2>")
-            for (d in view.doorChecks) append("<p>${e(ctx.t(R.string.brief_briefDoorLine, "drug" to d.label, "closes" to d.closes.size, "opens" to d.opens.size))}</p>")
-        }
-        append("<p><i>${e(ctx.getString(R.string.brief_briefDisclaimer))}</i></p></body></html>")
-    }
-}
-
 private fun print(ctx: Context, html: String) {
     val web = WebView(ctx)
     // The brief is built on the device and printed locally: the print view never loads anything.
@@ -168,30 +140,42 @@ fun BriefScreen(app: InclusionApplication, view: PatientView) {
     var message by remember { mutableStateOf<Pair<String, Tone>?>(null) }
     var busy by remember { mutableStateOf(false) }
     var checked by remember { mutableStateOf(false) }
+    var pdfFailed by remember { mutableStateOf(false) }
     val insights = view.insights
     Screen {
         if (view.isDemo) item { SyntheticBanner() }
         item { PageHeader(t(R.string.brief_eyebrow), t(R.string.brief_title), t(R.string.brief_lede)) }
         if (insights == null) { item { Banner(t(R.string.brief_noBrief)) }; return@Screen }
         val confirmed = view.state.facts.values.filter { it.status == FactStatus.CONFIRMED }.map { it.id }.toSet()
-        val questions = careTeamQuestions(insights.results, insights.impacts, confirmed)
+        val disputed = conflictedFacts(view.state.facts)
+        val questions = careTeamQuestions(insights.results, insights.impacts, confirmed, conflicts = disputed)
         item {
             SectionCard(t(R.string.brief_questions)) {
                 Muted(t(R.string.brief_questionsLede))
                 if (questions.isEmpty()) Muted(t(R.string.brief_noQuestions))
                 for (q in questions) Column {
-                    Text(t(R.string.brief_question, "fact" to ctx.factLabel(q.fact)))
+                    Text(if (q.fact in disputed) t(R.string.android_brief_conflictQuestion, "fact" to ctx.factLabel(q.fact), "values" to view.state.facts[q.fact]?.let { f -> conflictValues(f).joinToString(" / ") { ctx.valueLabel(q.fact, it.value) } }.orEmpty()) else t(R.string.brief_question, "fact" to ctx.factLabel(q.fact)))
                     Muted(if (q.settles > 0) t(R.string.brief_questionSettles, "count" to q.settles) else t(R.string.brief_questionOpenIn, "count" to (q.openIn ?: 0)))
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { print(ctx, briefHtml(ctx, view)) }) { Text(t(R.string.brief_printBrief)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // CARE-01: a real PDF made on this device, shared through the share sheet.
+                    Button(onClick = {
+                        pdfFailed = false
+                        scope.launch {
+                            val ok = runCatching { sharePdf(ctx, view) }.getOrDefault(false)
+                            if (ok) app.patient.briefShared() else pdfFailed = true
+                        }
+                    }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.android_brief_pdf)) }
+                    OutlinedButton(onClick = { briefDocument(ctx, view)?.let { print(ctx, it.toHtml()) } }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.brief_printBrief)) }
                 }
+                if (pdfFailed) Banner(t(R.string.android_brief_pdfFailed), Tone.ERROR)
             }
         }
         item {
             SectionCard(t(R.string.brief_share)) {
                 Muted(t(R.string.brief_shareLede))
-                Button(enabled = !busy, onClick = {
+                if (!view.config.on(Feature.SHARE_LINK)) { TurnedOff(); return@SectionCard }
+                Button(enabled = !busy, modifier = Modifier.heightIn(min = Tap), onClick = {
                     busy = true
                     scope.launch {
                         message = runCatching { app.patient.shareBrief() }.fold(
@@ -240,7 +224,7 @@ fun BriefScreen(app: InclusionApplication, view: PatientView) {
 }
 
 @Composable
-fun PrivacyScreen(app: InclusionApplication, view: PatientView) {
+fun PrivacyScreen(app: InclusionApplication, view: PatientView, onOpen: (String) -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var confirmCloud by remember { mutableStateOf(false) }
@@ -305,12 +289,17 @@ fun PrivacyScreen(app: InclusionApplication, view: PatientView) {
                 Text(t(R.string.privacy_ledgerSummary, "onDevice" to l.count { it.purpose.name == "MODEL_ON_DEVICE" }, "patient" to l.count { it.carriesPatientData }, "public" to l.count { it.dataClass.name == "PUBLIC" }), fontWeight = FontWeight.SemiBold)
                 if (l.isEmpty()) Muted(t(R.string.privacy_ledgerEmpty))
                 for (e in l.take(40)) Column {
-                    Text(ctx.key("privacy_purposes_${e.purpose.name}"), fontWeight = FontWeight.Medium)
+                    Text(ctx.key("privacy_purposes_${e.purpose.name}", ctx.key("android_purposes_${e.purpose.name}", e.purpose.name)), fontWeight = FontWeight.Medium)
                     Muted("${ctx.formatDate(e.at)} · ${e.host} · ${ctx.key("privacy_classes_${e.dataClass.name}")} · ${e.bytesOut} / ${e.bytesIn} B")
                 }
             }
         }
         item { SectionCard(t(R.string.privacy_airplaneTitle)) { Muted(t(R.string.privacy_airplaneBody)) } }
+        item { AppLockCard(app) }
+        item { WatchCard(app, view) }
+        item { CountsCard(app, view) }
+        item { PressureOptInCard(app, view, onOpen) }
+        item { ReportCardSection() }
         item {
             SectionCard(t(R.string.privacy_wipeTitle)) {
                 Muted(t(R.string.privacy_wipeBody))
@@ -327,7 +316,7 @@ fun PrivacyScreen(app: InclusionApplication, view: PatientView) {
 }
 
 @Composable
-fun SettingsScreen(app: InclusionApplication, user: SessionUser) {
+fun SettingsScreen(app: InclusionApplication, user: SessionUser, onOpen: (String) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val prefs = app.preferences
     var lang by remember { mutableStateOf(prefs.language) }
@@ -348,6 +337,12 @@ fun SettingsScreen(app: InclusionApplication, user: SessionUser) {
                 for ((c, label) in listOf(ThemeChoice.SYSTEM to R.string.preferences_themeSystem, ThemeChoice.LIGHT to R.string.preferences_themeLight, ThemeChoice.DARK to R.string.preferences_themeDark)) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = Tap)) { RadioButton(theme == c, { prefs.setTheme(c) }); Text(t(label)) }
                 }
+            }
+        }
+        if (!user.anonymous) item {
+            SectionCard(t(R.string.profiles_eyebrow)) {
+                Muted(t(R.string.profiles_cta))
+                OutlinedButton(onClick = { onOpen(Routes.PROFILES) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.profiles_manage)) }
             }
         }
         item {
