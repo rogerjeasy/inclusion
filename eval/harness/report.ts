@@ -275,29 +275,33 @@ export function renderSection(
     'Exact: one value, the right one (target >= 90%). Flagged: the right value plus another, shown to the patient as a contradiction (safe, not exact). Missed: left unknown. Wrong: a wrong value. Unknown kept: facts that must stay unknown and did. Spurious: a fact the note does not state.',
     '',
   );
+  // The rules are deterministic: they are shown once, from the rules-only run.
+  const hasRulesRun = latest.some((r) => r.backend === 'rules-only' && r.e2 !== undefined);
   const e2Rows = latest.flatMap((r) =>
     r.e2 === undefined
       ? []
-      : READERS.flatMap((reader) => {
-          const x = r.e2?.readers[reader];
-          if (!x) return [];
-          const m = x.metrics;
-          return [
-            [
-              r.backend,
-              reader,
-              String(m.facts),
-              pct(m.accuracy),
-              String(m.flagged),
-              String(m.missed),
-              String(m.wrong),
-              pct(m.correctUnknownRate),
-              String(m.spurious),
-              pct(m.quoteGrounding),
-              day(r.finishedAt),
-            ],
-          ];
-        }),
+      : READERS.filter((x) => x !== 'rules' || r.backend === 'rules-only' || !hasRulesRun).flatMap(
+          (reader) => {
+            const x = r.e2?.readers[reader];
+            if (!x) return [];
+            const m = x.metrics;
+            return [
+              [
+                r.backend,
+                reader,
+                String(m.facts),
+                pct(m.accuracy),
+                String(m.flagged),
+                String(m.missed),
+                String(m.wrong),
+                pct(m.correctUnknownRate),
+                String(m.spurious),
+                pct(m.quoteGrounding),
+                day(r.finishedAt),
+              ],
+            ];
+          },
+        ),
   );
   out.push(
     e2Rows.length > 0
