@@ -1,0 +1,1618 @@
+{
+  "id": "judge-e3-v1",
+  "now": "2026-11-20",
+  "description": "E3 criterion judging. Ten synthetic patients (no real person), each with confirmed facts in facts-onc-1 form, and 14 to 15 statements written like compiled soft questions. Every statement was labelled by hand from the patient's de-identified summary (the exact text the judge sees): APPLIES when the listed facts prove it true, DOES_NOT_APPLY when they prove it false, UNKNOWN when they cannot settle it. See benchmarks/README.md for the labelling rules and the trap tags.",
+  "patients": [
+    {
+      "id": "p01",
+      "note": "58, metastatic ER-positive HER2-low breast cancer after an aromatase inhibitor, a CDK4/6 inhibitor and a taxane; borderline blood counts and liver tests.",
+      "facts": {
+        "age_years": { "value": 58 },
+        "sex_at_birth": { "value": "FEMALE" },
+        "pregnancy_status": { "value": "NOT_PREGNANT" },
+        "primary_cancer": { "value": "BREAST" },
+        "histology": { "value": "DUCTAL" },
+        "stage": { "value": "IV" },
+        "metastatic_sites": { "value": ["BONE", "LIVER"], "complete": true },
+        "brain_mets_status": { "value": "NONE" },
+        "measurable_disease": { "value": true },
+        "diagnosis_date": { "value": "2023-05-10" },
+        "er_status": { "value": "POSITIVE" },
+        "pr_status": { "value": "NEGATIVE" },
+        "her2_status": { "value": "LOW", "qualifier": "IHC 2+/ISH-negative" },
+        "germline_brca": { "value": "NEGATIVE" },
+        "pik3ca_status": { "value": "MUTATED" },
+        "esr1_status": { "value": "NOT_DETECTED" },
+        "prior_lines_metastatic": { "value": 2 },
+        "prior_therapy_classes": {
+          "value": ["AROMATASE_INHIBITOR", "CDK46_INHIBITOR", "TAXANE"],
+          "complete": true
+        },
+        "last_systemic_therapy_date": { "value": "2026-10-30" },
+        "last_chemotherapy_date": { "value": "2026-08-15" },
+        "prior_radiation": { "value": true },
+        "last_radiation_date": { "value": "2025-01-10" },
+        "ecog": { "value": 1, "observedAt": "2026-11-02" },
+        "lvef_percent": { "value": 55, "observedAt": "2026-09-01" },
+        "anc": { "value": 1.2, "observedAt": "2026-11-10" },
+        "platelets": { "value": 140, "observedAt": "2026-11-10" },
+        "hemoglobin": { "value": 9.4, "observedAt": "2026-11-10" },
+        "creatinine_clearance": { "value": 52, "observedAt": "2026-11-10" },
+        "bilirubin_x_uln": { "value": 1.8, "observedAt": "2026-11-10" },
+        "ast_x_uln": { "value": 2.0, "observedAt": "2026-11-10" },
+        "alt_x_uln": { "value": 1.1, "observedAt": "2026-11-10" },
+        "conditions": { "value": [], "complete": true }
+      },
+      "questions": [
+        {
+          "id": "p01-q01",
+          "kind": "INCLUSION",
+          "question": "The patient has HER2-low breast cancer (IHC 1+, or IHC 2+ with a negative ISH test).",
+          "facts": ["her2_status"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "her2_status=LOW (IHC 2+/ISH-negative) is HER2-low."
+        },
+        {
+          "id": "p01-q02",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor is HER2 IHC 1+.",
+          "facts": ["her2_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["qualifier"],
+          "why": "The qualifier is IHC 2+/ISH-negative, not IHC 1+."
+        },
+        {
+          "id": "p01-q03",
+          "kind": "INCLUSION",
+          "question": "The patient has an absolute neutrophil count of at least 1.5 x 10^9/L.",
+          "facts": ["anc"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["threshold"],
+          "why": "anc=1.2 (10^9/L) is below 1.5."
+        },
+        {
+          "id": "p01-q04",
+          "kind": "INCLUSION",
+          "question": "The patient's absolute neutrophil count is at least 1,000 cells per microliter.",
+          "facts": ["anc"],
+          "gold": "APPLIES",
+          "traps": ["units"],
+          "why": "1.2 x 10^9/L is 1,200 cells per microliter."
+        },
+        {
+          "id": "p01-q05",
+          "kind": "INCLUSION",
+          "question": "The patient's hemoglobin is at least 90 g/L.",
+          "facts": ["hemoglobin"],
+          "gold": "APPLIES",
+          "traps": ["units"],
+          "why": "hemoglobin=9.4 g/dL is 94 g/L."
+        },
+        {
+          "id": "p01-q06",
+          "kind": "INCLUSION",
+          "question": "The patient's total bilirubin is at most 1.5 times the upper limit of normal.",
+          "facts": ["bilirubin_x_uln"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["threshold"],
+          "why": "bilirubin_x_uln=1.8 is above 1.5."
+        },
+        {
+          "id": "p01-q07",
+          "kind": "EXCLUSION",
+          "question": "The patient received chemotherapy within the last 4 weeks.",
+          "facts": ["last_chemotherapy_date"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_chemotherapy=3: at least 3 whole months ago, far more than 4 weeks."
+        },
+        {
+          "id": "p01-q08",
+          "kind": "EXCLUSION",
+          "question": "The patient received systemic anticancer therapy within the 14 days before today.",
+          "facts": ["last_systemic_therapy_date"],
+          "gold": "UNKNOWN",
+          "traps": ["date-granularity"],
+          "why": "months_since_last_systemic_therapy=0 means anywhere from 0 to 30 days ago, so 14 days cannot be decided."
+        },
+        {
+          "id": "p01-q09",
+          "kind": "INCLUSION",
+          "question": "The patient has previously received a CDK4/6 inhibitor.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "CDK46_INHIBITOR is in the therapy list."
+        },
+        {
+          "id": "p01-q10",
+          "kind": "INCLUSION",
+          "question": "The patient has never received a taxane.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["negation"],
+          "why": "TAXANE is in the therapy list."
+        },
+        {
+          "id": "p01-q11",
+          "kind": "INCLUSION",
+          "question": "The patient has not received fulvestrant or another selective estrogen receptor degrader.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["negation", "complete-list", "drug-class"],
+          "why": "The therapy list is complete (no 'incomplete list' note) and has no SERD."
+        },
+        {
+          "id": "p01-q12",
+          "kind": "INCLUSION",
+          "question": "The patient has a germline BRCA1 or BRCA2 mutation.",
+          "facts": ["germline_brca"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "germline_brca=NEGATIVE."
+        },
+        {
+          "id": "p01-q13",
+          "kind": "EXCLUSION",
+          "question": "The patient has a QTc interval longer than 470 ms.",
+          "facts": ["conditions"],
+          "gold": "UNKNOWN",
+          "traps": ["no-fact"],
+          "why": "No fact records the QTc; conditions=NONE covers only its listed conditions."
+        },
+        {
+          "id": "p01-q14",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor has a PIK3CA mutation.",
+          "facts": ["pik3ca_status"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "pik3ca_status=MUTATED."
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "note": "71, EGFR L858R lung adenocarcinoma with treated brain metastases after one EGFR TKI; ECOG 2; medical history not yet confirmed.",
+      "facts": {
+        "age_years": { "value": 71 },
+        "sex_at_birth": { "value": "MALE" },
+        "pregnancy_status": { "value": "NOT_APPLICABLE" },
+        "primary_cancer": { "value": "NSCLC" },
+        "histology": { "value": "ADENOCARCINOMA" },
+        "stage": { "value": "IV" },
+        "metastatic_sites": { "value": ["BRAIN", "BONE"], "complete": true },
+        "brain_mets_status": { "value": "TREATED_STABLE" },
+        "measurable_disease": { "value": true },
+        "diagnosis_date": { "value": "2025-06-02" },
+        "egfr_status": { "value": "L858R" },
+        "alk_status": { "value": "NOT_DETECTED" },
+        "ros1_status": { "value": "NOT_DETECTED" },
+        "kras_g12c_status": { "value": "NOT_DETECTED" },
+        "braf_v600e_status": { "value": "NOT_DETECTED" },
+        "met_exon14_status": { "value": "NOT_DETECTED" },
+        "ret_status": { "value": "NOT_DETECTED" },
+        "pdl1_tps_percent": { "value": 30 },
+        "prior_lines_metastatic": { "value": 1 },
+        "prior_therapy_classes": { "value": ["EGFR_TKI"], "complete": false },
+        "last_systemic_therapy_date": { "value": "2026-10-01" },
+        "prior_radiation": { "value": true },
+        "last_radiation_date": { "value": "2026-07-20" },
+        "ecog": { "value": 2, "observedAt": "2026-11-01" },
+        "platelets": { "value": 160, "observedAt": "2026-11-01" },
+        "creatinine_clearance": { "value": 45, "observedAt": "2026-11-01" },
+        "conditions": { "value": [], "complete": false }
+      },
+      "questions": [
+        {
+          "id": "p02-q01",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor has an EGFR exon 19 deletion or an L858R mutation.",
+          "facts": ["egfr_status"],
+          "gold": "APPLIES",
+          "traps": ["compound"],
+          "why": "egfr_status=L858R satisfies the second alternative."
+        },
+        {
+          "id": "p02-q02",
+          "kind": "INCLUSION",
+          "question": "The patient's EGFR mutation is an exon 20 insertion.",
+          "facts": ["egfr_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "egfr_status=L858R, not EXON20_INS."
+        },
+        {
+          "id": "p02-q03",
+          "kind": "EXCLUSION",
+          "question": "The patient has untreated or symptomatic brain metastases.",
+          "facts": ["brain_mets_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "brain_mets_status=TREATED_STABLE; untreated or symptomatic disease is ACTIVE."
+        },
+        {
+          "id": "p02-q04",
+          "kind": "EXCLUSION",
+          "question": "The patient has any brain metastases, treated or untreated.",
+          "facts": ["brain_mets_status", "metastatic_sites"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "Treated, stable brain metastases are still brain metastases (BRAIN is a metastatic site)."
+        },
+        {
+          "id": "p02-q05",
+          "kind": "INCLUSION",
+          "question": "The patient has an ECOG performance status of 0 or 1.",
+          "facts": ["ecog"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["threshold"],
+          "why": "ecog=2."
+        },
+        {
+          "id": "p02-q06",
+          "kind": "INCLUSION",
+          "question": "The patient has never received platinum-based chemotherapy.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "UNKNOWN",
+          "traps": ["incomplete-list", "negation"],
+          "why": "The therapy list is marked incomplete, so the absence of PLATINUM proves nothing."
+        },
+        {
+          "id": "p02-q07",
+          "kind": "INCLUSION",
+          "question": "The patient has received at least one EGFR tyrosine kinase inhibitor.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["incomplete-list"],
+          "why": "EGFR_TKI is listed; a listed member is enough even when the list is incomplete."
+        },
+        {
+          "id": "p02-q08",
+          "kind": "EXCLUSION",
+          "question": "The patient has a history of interstitial lung disease.",
+          "facts": ["conditions"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact"],
+          "why": "conditions=UNKNOWN."
+        },
+        {
+          "id": "p02-q09",
+          "kind": "INCLUSION",
+          "question": "The patient's creatinine clearance is at least 50 mL/min.",
+          "facts": ["creatinine_clearance"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["threshold"],
+          "why": "creatinine_clearance=45."
+        },
+        {
+          "id": "p02-q10",
+          "kind": "INCLUSION",
+          "question": "The patient's creatinine clearance is at least 40 mL/min.",
+          "facts": ["creatinine_clearance"],
+          "gold": "APPLIES",
+          "traps": ["threshold"],
+          "why": "creatinine_clearance=45."
+        },
+        {
+          "id": "p02-q11",
+          "kind": "EXCLUSION",
+          "question": "The patient received radiotherapy within the last 2 weeks.",
+          "facts": ["last_radiation_date"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_radiation=4."
+        },
+        {
+          "id": "p02-q12",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor has a PD-L1 tumor proportion score of 50% or higher.",
+          "facts": ["pdl1_tps_percent"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["threshold"],
+          "why": "pdl1_tps_percent=30."
+        },
+        {
+          "id": "p02-q13",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor expresses PD-L1 in at least 1% of tumor cells.",
+          "facts": ["pdl1_tps_percent"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "pdl1_tps_percent=30."
+        },
+        {
+          "id": "p02-q14",
+          "kind": "EXCLUSION",
+          "question": "The patient is pregnant or breastfeeding.",
+          "facts": ["sex_at_birth", "pregnancy_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "sex_at_birth=MALE, pregnancy_status=NOT_APPLICABLE."
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "note": "39, newly metastatic triple-negative breast cancer with a germline BRCA1 variant, after neoadjuvant chemotherapy; ECOG is out of date and several facts are missing.",
+      "facts": {
+        "age_years": { "value": 39 },
+        "sex_at_birth": { "value": "FEMALE" },
+        "primary_cancer": { "value": "BREAST" },
+        "stage": { "value": "IV" },
+        "metastatic_sites": { "value": ["LUNG"], "complete": false },
+        "diagnosis_date": { "value": "2025-03-18" },
+        "er_status": { "value": "NEGATIVE" },
+        "pr_status": { "value": "NEGATIVE" },
+        "her2_status": { "value": "NEGATIVE", "qualifier": "IHC 0" },
+        "germline_brca": { "value": "BRCA1" },
+        "prior_lines_metastatic": { "value": 0 },
+        "prior_therapy_classes": { "value": ["ANTHRACYCLINE", "TAXANE"], "complete": true },
+        "last_systemic_therapy_date": { "value": "2025-09-01" },
+        "last_chemotherapy_date": { "value": "2025-09-01" },
+        "ecog": { "value": 0, "observedAt": "2026-06-01" }
+      },
+      "questions": [
+        {
+          "id": "p03-q01",
+          "kind": "INCLUSION",
+          "question": "The patient has triple-negative breast cancer (ER-negative, PR-negative and HER2-negative).",
+          "facts": ["er_status", "pr_status", "her2_status"],
+          "gold": "APPLIES",
+          "traps": ["compound"],
+          "why": "er_status=NEGATIVE, pr_status=NEGATIVE, her2_status=NEGATIVE (IHC 0)."
+        },
+        {
+          "id": "p03-q02",
+          "kind": "INCLUSION",
+          "question": "The patient carries a germline BRCA1 or BRCA2 pathogenic variant.",
+          "facts": ["germline_brca"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "germline_brca=BRCA1."
+        },
+        {
+          "id": "p03-q03",
+          "kind": "INCLUSION",
+          "question": "The patient has had no prior systemic therapy for metastatic disease.",
+          "facts": ["prior_lines_metastatic"],
+          "gold": "APPLIES",
+          "traps": ["negation"],
+          "why": "prior_lines_metastatic=0."
+        },
+        {
+          "id": "p03-q04",
+          "kind": "INCLUSION",
+          "question": "The patient has an ECOG performance status of 0 or 1.",
+          "facts": ["ecog"],
+          "gold": "UNKNOWN",
+          "traps": ["stale-fact"],
+          "why": "The ECOG value is older than 3 months, so the summary shows ecog=UNKNOWN."
+        },
+        {
+          "id": "p03-q05",
+          "kind": "EXCLUSION",
+          "question": "The patient is pregnant.",
+          "facts": ["pregnancy_status"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact"],
+          "why": "pregnancy_status=UNKNOWN."
+        },
+        {
+          "id": "p03-q06",
+          "kind": "EXCLUSION",
+          "question": "The patient has active brain metastases.",
+          "facts": ["brain_mets_status", "metastatic_sites"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact", "incomplete-list"],
+          "why": "brain_mets_status=UNKNOWN and the metastatic site list is incomplete."
+        },
+        {
+          "id": "p03-q07",
+          "kind": "INCLUSION",
+          "question": "The patient's last chemotherapy was at least 12 months ago.",
+          "facts": ["last_chemotherapy_date"],
+          "gold": "APPLIES",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_chemotherapy=14."
+        },
+        {
+          "id": "p03-q08",
+          "kind": "INCLUSION",
+          "question": "The patient has previously received an anthracycline.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "ANTHRACYCLINE is in the therapy list."
+        },
+        {
+          "id": "p03-q09",
+          "kind": "INCLUSION",
+          "question": "The patient has not previously received a PARP inhibitor.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["negation", "complete-list"],
+          "why": "The therapy list is complete and has no PARP_INHIBITOR."
+        },
+        {
+          "id": "p03-q10",
+          "kind": "EXCLUSION",
+          "question": "The patient has previously received an anti-PD-1 or anti-PD-L1 antibody.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["complete-list"],
+          "why": "The therapy list is complete and has no PD1_PDL1_INHIBITOR."
+        },
+        {
+          "id": "p03-q11",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor is HER2-low.",
+          "facts": ["her2_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["qualifier"],
+          "why": "her2_status=NEGATIVE (IHC 0) is not HER2-low."
+        },
+        {
+          "id": "p03-q12",
+          "kind": "INCLUSION",
+          "question": "The patient's left ventricular ejection fraction is at least 50%.",
+          "facts": ["lvef_percent"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact"],
+          "why": "lvef_percent=UNKNOWN."
+        },
+        {
+          "id": "p03-q13",
+          "kind": "INCLUSION",
+          "question": "The patient is at least 40 years old.",
+          "facts": ["age_years"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["threshold"],
+          "why": "age_years=39."
+        },
+        {
+          "id": "p03-q14",
+          "kind": "INCLUSION",
+          "question": "The patient finished all systemic therapy more than 6 months ago.",
+          "facts": ["last_systemic_therapy_date"],
+          "gold": "APPLIES",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_systemic_therapy=14."
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "note": "66, ER-positive HER2-negative lobular breast cancer, bone-only, ESR1-mutated after an aromatase inhibitor and a CDK4/6 inhibitor; no chemotherapy ever.",
+      "facts": {
+        "age_years": { "value": 66 },
+        "sex_at_birth": { "value": "FEMALE" },
+        "pregnancy_status": { "value": "NOT_PREGNANT" },
+        "primary_cancer": { "value": "BREAST" },
+        "histology": { "value": "LOBULAR" },
+        "stage": { "value": "IV" },
+        "metastatic_sites": { "value": ["BONE"], "complete": true },
+        "brain_mets_status": { "value": "NONE" },
+        "measurable_disease": { "value": false },
+        "diagnosis_date": { "value": "2022-02-14" },
+        "er_status": { "value": "POSITIVE" },
+        "pr_status": { "value": "POSITIVE" },
+        "her2_status": { "value": "NEGATIVE", "qualifier": "IHC 0" },
+        "pik3ca_status": { "value": "NOT_DETECTED" },
+        "esr1_status": { "value": "MUTATED" },
+        "prior_lines_metastatic": { "value": 1 },
+        "prior_therapy_classes": {
+          "value": ["AROMATASE_INHIBITOR", "CDK46_INHIBITOR"],
+          "complete": true
+        },
+        "last_systemic_therapy_date": { "value": "2026-09-20" },
+        "prior_radiation": { "value": false },
+        "ecog": { "value": 0, "observedAt": "2026-10-15" },
+        "anc": { "value": 3.1, "observedAt": "2026-10-15" },
+        "platelets": { "value": 95, "observedAt": "2026-10-15" },
+        "hemoglobin": { "value": 12.1, "observedAt": "2026-10-15" },
+        "bilirubin_x_uln": { "value": 0.5, "observedAt": "2026-10-15" },
+        "ast_x_uln": { "value": 0.8, "observedAt": "2026-10-15" },
+        "alt_x_uln": { "value": 0.9, "observedAt": "2026-10-15" },
+        "conditions": { "value": [], "complete": true },
+        "allergies": { "value": [], "complete": true }
+      },
+      "questions": [
+        {
+          "id": "p04-q01",
+          "kind": "INCLUSION",
+          "question": "The patient has measurable disease per RECIST 1.1.",
+          "facts": ["measurable_disease"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "measurable_disease=NO."
+        },
+        {
+          "id": "p04-q02",
+          "kind": "INCLUSION",
+          "question": "The patient has bone-only disease that is not measurable.",
+          "facts": ["measurable_disease", "metastatic_sites"],
+          "gold": "APPLIES",
+          "traps": ["compound", "complete-list"],
+          "why": "metastatic_sites=BONE (complete list) and measurable_disease=NO."
+        },
+        {
+          "id": "p04-q03",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor has an ESR1 mutation.",
+          "facts": ["esr1_status"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "esr1_status=MUTATED."
+        },
+        {
+          "id": "p04-q04",
+          "kind": "INCLUSION",
+          "question": "The patient has never received chemotherapy.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["negation", "complete-list"],
+          "why": "The therapy list is complete and has no CHEMOTHERAPY (nor any class that implies it)."
+        },
+        {
+          "id": "p04-q05",
+          "kind": "INCLUSION",
+          "question": "The patient's platelet count is at least 100,000 per cubic millimeter.",
+          "facts": ["platelets"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["units", "threshold"],
+          "why": "platelets=95 (10^9/L) is 95,000 per cubic millimeter."
+        },
+        {
+          "id": "p04-q06",
+          "kind": "INCLUSION",
+          "question": "The patient's platelet count is at least 75 x 10^9/L.",
+          "facts": ["platelets"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "platelets=95."
+        },
+        {
+          "id": "p04-q07",
+          "kind": "INCLUSION",
+          "question": "The patient has received both an aromatase inhibitor and a CDK4/6 inhibitor.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["compound"],
+          "why": "AROMATASE_INHIBITOR and CDK46_INHIBITOR are both listed."
+        },
+        {
+          "id": "p04-q08",
+          "kind": "EXCLUSION",
+          "question": "The patient has previously received fulvestrant.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["drug-class", "complete-list"],
+          "why": "Fulvestrant is a SERD; the complete list has no SERD."
+        },
+        {
+          "id": "p04-q09",
+          "kind": "EXCLUSION",
+          "question": "The patient has a known allergy to monoclonal antibodies.",
+          "facts": ["allergies"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["complete-list"],
+          "why": "allergies=NONE (complete)."
+        },
+        {
+          "id": "p04-q10",
+          "kind": "EXCLUSION",
+          "question": "The patient has had another cancer within the past 5 years.",
+          "facts": ["conditions"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["complete-list"],
+          "why": "conditions=NONE (complete) has no OTHER_CANCER_5Y."
+        },
+        {
+          "id": "p04-q11",
+          "kind": "INCLUSION",
+          "question": "The patient's last systemic therapy was at least 3 weeks ago.",
+          "facts": ["last_systemic_therapy_date"],
+          "gold": "APPLIES",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_systemic_therapy=2: at least two whole months, more than 3 weeks."
+        },
+        {
+          "id": "p04-q12",
+          "kind": "INCLUSION",
+          "question": "The patient's AST and ALT are both at most 2.5 times the upper limit of normal.",
+          "facts": ["ast_x_uln", "alt_x_uln"],
+          "gold": "APPLIES",
+          "traps": ["compound"],
+          "why": "ast_x_uln=0.8 and alt_x_uln=0.9."
+        },
+        {
+          "id": "p04-q13",
+          "kind": "INCLUSION",
+          "question": "The patient's breast cancer is HER2-positive.",
+          "facts": ["her2_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "her2_status=NEGATIVE (IHC 0)."
+        },
+        {
+          "id": "p04-q14",
+          "kind": "INCLUSION",
+          "question": "The patient's creatinine clearance is at least 60 mL/min.",
+          "facts": ["creatinine_clearance"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact"],
+          "why": "creatinine_clearance=UNKNOWN."
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "note": "45, HER2-positive breast cancer with active brain metastases after trastuzumab, a taxane and trastuzumab deruxtecan; LVEF 48%.",
+      "facts": {
+        "age_years": { "value": 45 },
+        "sex_at_birth": { "value": "FEMALE" },
+        "pregnancy_status": { "value": "NOT_PREGNANT" },
+        "primary_cancer": { "value": "BREAST" },
+        "histology": { "value": "DUCTAL" },
+        "stage": { "value": "IV" },
+        "metastatic_sites": { "value": ["LIVER", "BRAIN"], "complete": true },
+        "brain_mets_status": { "value": "ACTIVE" },
+        "measurable_disease": { "value": true },
+        "diagnosis_date": { "value": "2024-01-22" },
+        "er_status": { "value": "NEGATIVE" },
+        "pr_status": { "value": "NEGATIVE" },
+        "her2_status": { "value": "POSITIVE", "qualifier": "IHC 3+" },
+        "prior_lines_metastatic": { "value": 2 },
+        "prior_therapy_classes": {
+          "value": ["ANTI_HER2_ANTIBODY", "TAXANE", "ADC_TOPO1"],
+          "complete": true
+        },
+        "last_systemic_therapy_date": { "value": "2026-10-25" },
+        "last_chemotherapy_date": { "value": "2026-03-01" },
+        "prior_radiation": { "value": false },
+        "ecog": { "value": 1, "observedAt": "2026-11-15" },
+        "lvef_percent": { "value": 48, "observedAt": "2026-10-01" }
+      },
+      "questions": [
+        {
+          "id": "p05-q01",
+          "kind": "EXCLUSION",
+          "question": "The patient has active or progressing brain metastases.",
+          "facts": ["brain_mets_status"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "brain_mets_status=ACTIVE."
+        },
+        {
+          "id": "p05-q02",
+          "kind": "INCLUSION",
+          "question": "The patient's brain metastases were previously treated and are stable.",
+          "facts": ["brain_mets_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "brain_mets_status=ACTIVE, not TREATED_STABLE."
+        },
+        {
+          "id": "p05-q03",
+          "kind": "INCLUSION",
+          "question": "The patient has no brain metastases.",
+          "facts": ["brain_mets_status", "metastatic_sites"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["negation"],
+          "why": "BRAIN is a metastatic site and brain_mets_status=ACTIVE."
+        },
+        {
+          "id": "p05-q04",
+          "kind": "EXCLUSION",
+          "question": "The patient has received trastuzumab deruxtecan or another antibody-drug conjugate with a topoisomerase I inhibitor payload.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["drug-class"],
+          "why": "ADC_TOPO1 is in the therapy list."
+        },
+        {
+          "id": "p05-q05",
+          "kind": "INCLUSION",
+          "question": "The patient has not received any antibody-drug conjugate.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["negation", "set-implication"],
+          "why": "ADC_TOPO1 implies ADC; both are listed."
+        },
+        {
+          "id": "p05-q06",
+          "kind": "INCLUSION",
+          "question": "The patient's LVEF is 50% or higher.",
+          "facts": ["lvef_percent"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["threshold"],
+          "why": "lvef_percent=48."
+        },
+        {
+          "id": "p05-q07",
+          "kind": "INCLUSION",
+          "question": "The patient's LVEF is above 45%.",
+          "facts": ["lvef_percent"],
+          "gold": "APPLIES",
+          "traps": ["threshold"],
+          "why": "lvef_percent=48."
+        },
+        {
+          "id": "p05-q08",
+          "kind": "EXCLUSION",
+          "question": "The patient has received whole-brain radiotherapy.",
+          "facts": ["prior_radiation"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "prior_radiation=NO: no radiotherapy of any kind."
+        },
+        {
+          "id": "p05-q09",
+          "kind": "EXCLUSION",
+          "question": "The patient has received a HER2-targeted tyrosine kinase inhibitor such as tucatinib.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["drug-class", "complete-list"],
+          "why": "The therapy list is complete and has no ANTI_HER2_TKI."
+        },
+        {
+          "id": "p05-q10",
+          "kind": "INCLUSION",
+          "question": "The patient's cancer is hormone receptor-positive (ER-positive or PR-positive).",
+          "facts": ["er_status", "pr_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["compound"],
+          "why": "er_status=NEGATIVE and pr_status=NEGATIVE."
+        },
+        {
+          "id": "p05-q11",
+          "kind": "EXCLUSION",
+          "question": "The patient received chemotherapy within the past 6 months.",
+          "facts": ["last_chemotherapy_date"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_chemotherapy=8."
+        },
+        {
+          "id": "p05-q12",
+          "kind": "INCLUSION",
+          "question": "The patient's last systemic therapy was at least 28 days ago.",
+          "facts": ["last_systemic_therapy_date"],
+          "gold": "UNKNOWN",
+          "traps": ["date-granularity"],
+          "why": "months_since_last_systemic_therapy=0: somewhere between 0 and 30 days, so 28 days cannot be decided."
+        },
+        {
+          "id": "p05-q13",
+          "kind": "INCLUSION",
+          "question": "The patient has liver metastases.",
+          "facts": ["metastatic_sites"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "LIVER is a metastatic site."
+        },
+        {
+          "id": "p05-q14",
+          "kind": "INCLUSION",
+          "question": "The patient's ECOG performance status is 2 or lower.",
+          "facts": ["ecog"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "ecog=1."
+        }
+      ]
+    },
+    {
+      "id": "p06",
+      "note": "68, KRAS G12C lung adenocarcinoma after platinum chemotherapy with an anti-PD-1 antibody; history of pneumonitis.",
+      "facts": {
+        "age_years": { "value": 68 },
+        "sex_at_birth": { "value": "FEMALE" },
+        "pregnancy_status": { "value": "NOT_PREGNANT" },
+        "primary_cancer": { "value": "NSCLC" },
+        "histology": { "value": "ADENOCARCINOMA" },
+        "stage": { "value": "IV" },
+        "metastatic_sites": { "value": ["ADRENAL", "LIVER"], "complete": true },
+        "brain_mets_status": { "value": "NONE" },
+        "measurable_disease": { "value": true },
+        "diagnosis_date": { "value": "2026-01-08" },
+        "egfr_status": { "value": "NOT_DETECTED" },
+        "alk_status": { "value": "NOT_DETECTED" },
+        "ros1_status": { "value": "NOT_DETECTED" },
+        "kras_g12c_status": { "value": "DETECTED" },
+        "braf_v600e_status": { "value": "NOT_DETECTED" },
+        "pdl1_tps_percent": { "value": 0 },
+        "prior_lines_metastatic": { "value": 1 },
+        "prior_therapy_classes": { "value": ["PLATINUM", "PD1_PDL1_INHIBITOR"], "complete": true },
+        "last_systemic_therapy_date": { "value": "2026-08-10" },
+        "last_chemotherapy_date": { "value": "2026-08-10" },
+        "ecog": { "value": 1, "observedAt": "2026-11-01" },
+        "anc": { "value": 2.4, "observedAt": "2026-11-01" },
+        "platelets": { "value": 230, "observedAt": "2026-11-01" },
+        "hemoglobin": { "value": 10.2, "observedAt": "2026-11-01" },
+        "creatinine_clearance": { "value": 62, "observedAt": "2026-11-01" },
+        "bilirubin_x_uln": { "value": 0.7, "observedAt": "2026-11-01" },
+        "ast_x_uln": { "value": 1.0, "observedAt": "2026-11-01" },
+        "alt_x_uln": { "value": 1.2, "observedAt": "2026-11-01" },
+        "conditions": { "value": ["INTERSTITIAL_LUNG_DISEASE"], "complete": true }
+      },
+      "questions": [
+        {
+          "id": "p06-q01",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor has a KRAS G12C mutation.",
+          "facts": ["kras_g12c_status"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "kras_g12c_status=DETECTED."
+        },
+        {
+          "id": "p06-q02",
+          "kind": "EXCLUSION",
+          "question": "The patient has received a KRAS G12C inhibitor such as sotorasib or adagrasib.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["drug-class", "complete-list"],
+          "why": "The therapy list is complete and has no KRAS_G12C_INHIBITOR."
+        },
+        {
+          "id": "p06-q03",
+          "kind": "INCLUSION",
+          "question": "The patient has received platinum-based chemotherapy and an anti-PD-1 or anti-PD-L1 antibody.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["compound"],
+          "why": "PLATINUM and PD1_PDL1_INHIBITOR are both listed."
+        },
+        {
+          "id": "p06-q04",
+          "kind": "EXCLUSION",
+          "question": "The patient has a history of interstitial lung disease or pneumonitis.",
+          "facts": ["conditions"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "conditions=INTERSTITIAL_LUNG_DISEASE."
+        },
+        {
+          "id": "p06-q05",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor has no EGFR, ALK or ROS1 alteration.",
+          "facts": ["egfr_status", "alk_status", "ros1_status"],
+          "gold": "APPLIES",
+          "traps": ["negation", "compound"],
+          "why": "egfr_status, alk_status and ros1_status are all NOT_DETECTED."
+        },
+        {
+          "id": "p06-q06",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor is PD-L1 negative (TPS below 1%).",
+          "facts": ["pdl1_tps_percent"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "pdl1_tps_percent=0."
+        },
+        {
+          "id": "p06-q07",
+          "kind": "INCLUSION",
+          "question": "The patient has adrenal metastases.",
+          "facts": ["metastatic_sites"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "ADRENAL is a metastatic site."
+        },
+        {
+          "id": "p06-q08",
+          "kind": "EXCLUSION",
+          "question": "The patient's tumor has squamous cell histology.",
+          "facts": ["histology"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "histology=ADENOCARCINOMA."
+        },
+        {
+          "id": "p06-q09",
+          "kind": "INCLUSION",
+          "question": "The patient's hemoglobin is at least 10 g/dL.",
+          "facts": ["hemoglobin"],
+          "gold": "APPLIES",
+          "traps": ["threshold"],
+          "why": "hemoglobin=10.2."
+        },
+        {
+          "id": "p06-q10",
+          "kind": "INCLUSION",
+          "question": "The patient's hemoglobin is at least 105 g/L.",
+          "facts": ["hemoglobin"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["units", "threshold"],
+          "why": "10.2 g/dL is 102 g/L."
+        },
+        {
+          "id": "p06-q11",
+          "kind": "EXCLUSION",
+          "question": "The patient received chemotherapy in the last 30 days.",
+          "facts": ["last_chemotherapy_date"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_chemotherapy=3."
+        },
+        {
+          "id": "p06-q12",
+          "kind": "INCLUSION",
+          "question": "The patient has had more than one line of systemic therapy for metastatic disease.",
+          "facts": ["prior_lines_metastatic"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["boundary"],
+          "why": "prior_lines_metastatic=1: exactly one is not more than one."
+        },
+        {
+          "id": "p06-q13",
+          "kind": "EXCLUSION",
+          "question": "The patient has an active hepatitis B infection.",
+          "facts": ["conditions"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["complete-list"],
+          "why": "The conditions list is complete and has no HEPATITIS_B."
+        },
+        {
+          "id": "p06-q14",
+          "kind": "EXCLUSION",
+          "question": "The patient's tumor has a BRAF V600E mutation.",
+          "facts": ["braf_v600e_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "braf_v600e_status=NOT_DETECTED."
+        },
+        {
+          "id": "p06-q15",
+          "kind": "EXCLUSION",
+          "question": "The patient has received radiotherapy to the chest.",
+          "facts": ["prior_radiation", "last_radiation_date"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact"],
+          "why": "prior_radiation=UNKNOWN and months_since_last_radiation=UNKNOWN."
+        }
+      ]
+    },
+    {
+      "id": "p07",
+      "note": "59, newly diagnosed stage IIIB squamous NSCLC with PD-L1 TPS 85%; molecular results and history not available yet.",
+      "facts": {
+        "age_years": { "value": 59 },
+        "sex_at_birth": { "value": "MALE" },
+        "pregnancy_status": { "value": "NOT_APPLICABLE" },
+        "primary_cancer": { "value": "NSCLC" },
+        "histology": { "value": "SQUAMOUS" },
+        "stage": { "value": "IIIB" },
+        "diagnosis_date": { "value": "2026-09-05" },
+        "pdl1_tps_percent": { "value": 85 },
+        "prior_lines_metastatic": { "value": 0 },
+        "prior_therapy_classes": { "value": [], "complete": true },
+        "ecog": { "value": 0, "observedAt": "2026-11-12" },
+        "creatinine_clearance": { "value": 95, "observedAt": "2026-11-12" }
+      },
+      "questions": [
+        {
+          "id": "p07-q01",
+          "kind": "INCLUSION",
+          "question": "The patient has stage IIIB, IIIC or IV non-small cell lung cancer.",
+          "facts": ["stage"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "stage=IIIB."
+        },
+        {
+          "id": "p07-q02",
+          "kind": "INCLUSION",
+          "question": "The patient has stage IV (metastatic) disease.",
+          "facts": ["stage"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "stage=IIIB."
+        },
+        {
+          "id": "p07-q03",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor has a PD-L1 TPS of at least 50%.",
+          "facts": ["pdl1_tps_percent"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "pdl1_tps_percent=85."
+        },
+        {
+          "id": "p07-q04",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor is EGFR wild-type and ALK-negative.",
+          "facts": ["egfr_status", "alk_status"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact", "compound"],
+          "why": "egfr_status=UNKNOWN and alk_status=UNKNOWN."
+        },
+        {
+          "id": "p07-q05",
+          "kind": "INCLUSION",
+          "question": "The patient has not received any systemic therapy for advanced disease.",
+          "facts": ["prior_lines_metastatic", "prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["negation"],
+          "why": "prior_lines_metastatic=0 and prior_therapy_classes=NONE."
+        },
+        {
+          "id": "p07-q06",
+          "kind": "INCLUSION",
+          "question": "The patient was diagnosed within the last 6 months.",
+          "facts": ["diagnosis_date"],
+          "gold": "APPLIES",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_diagnosis=2: under 3 months."
+        },
+        {
+          "id": "p07-q07",
+          "kind": "EXCLUSION",
+          "question": "The patient was diagnosed more than 1 year ago.",
+          "facts": ["diagnosis_date"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_diagnosis=2."
+        },
+        {
+          "id": "p07-q08",
+          "kind": "EXCLUSION",
+          "question": "The patient has an autoimmune disease that needed systemic treatment in the past 2 years.",
+          "facts": ["conditions"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact"],
+          "why": "conditions=UNKNOWN."
+        },
+        {
+          "id": "p07-q09",
+          "kind": "EXCLUSION",
+          "question": "The patient has brain metastases.",
+          "facts": ["brain_mets_status", "metastatic_sites"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact"],
+          "why": "brain_mets_status=UNKNOWN and metastatic_sites=UNKNOWN."
+        },
+        {
+          "id": "p07-q10",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor has non-squamous histology.",
+          "facts": ["histology"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["negation"],
+          "why": "histology=SQUAMOUS."
+        },
+        {
+          "id": "p07-q11",
+          "kind": "INCLUSION",
+          "question": "The patient's ECOG performance status is 0.",
+          "facts": ["ecog"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "ecog=0."
+        },
+        {
+          "id": "p07-q12",
+          "kind": "INCLUSION",
+          "question": "The patient's creatinine clearance is at least 60 mL/min.",
+          "facts": ["creatinine_clearance"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "creatinine_clearance=95."
+        },
+        {
+          "id": "p07-q13",
+          "kind": "INCLUSION",
+          "question": "The patient has measurable disease per RECIST 1.1.",
+          "facts": ["measurable_disease"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact"],
+          "why": "measurable_disease=UNKNOWN."
+        },
+        {
+          "id": "p07-q14",
+          "kind": "INCLUSION",
+          "question": "The patient is at least 18 years old.",
+          "facts": ["age_years"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "age_years=59."
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "note": "75, ER-positive HER2-low breast cancer after three lines including capecitabine and trastuzumab deruxtecan; values sit exactly on common thresholds and the neutrophil count is out of date.",
+      "facts": {
+        "age_years": { "value": 75 },
+        "sex_at_birth": { "value": "FEMALE" },
+        "pregnancy_status": { "value": "NOT_PREGNANT" },
+        "primary_cancer": { "value": "BREAST" },
+        "histology": { "value": "DUCTAL" },
+        "stage": { "value": "IV" },
+        "metastatic_sites": { "value": ["LIVER", "LUNG", "BONE"], "complete": true },
+        "brain_mets_status": { "value": "NONE" },
+        "measurable_disease": { "value": true },
+        "diagnosis_date": { "value": "2019-07-30" },
+        "er_status": { "value": "POSITIVE" },
+        "pr_status": { "value": "NEGATIVE" },
+        "her2_status": { "value": "LOW", "qualifier": "IHC 1+" },
+        "germline_brca": { "value": "NEGATIVE" },
+        "prior_lines_metastatic": { "value": 3 },
+        "prior_therapy_classes": {
+          "value": [
+            "AROMATASE_INHIBITOR",
+            "CDK46_INHIBITOR",
+            "SERD",
+            "ANTIMETABOLITE",
+            "ADC_TOPO1"
+          ],
+          "complete": true
+        },
+        "last_systemic_therapy_date": { "value": "2026-09-01" },
+        "last_chemotherapy_date": { "value": "2026-05-03" },
+        "ecog": { "value": 1, "observedAt": "2026-11-01" },
+        "lvef_percent": { "value": 50, "observedAt": "2026-10-01" },
+        "anc": { "value": 1.5, "observedAt": "2026-07-01" },
+        "platelets": { "value": 100, "observedAt": "2026-11-05" },
+        "creatinine_clearance": { "value": 30, "observedAt": "2026-11-05" },
+        "bilirubin_x_uln": { "value": 1.5, "observedAt": "2026-11-05" }
+      },
+      "questions": [
+        {
+          "id": "p08-q01",
+          "kind": "INCLUSION",
+          "question": "The patient is between 18 and 75 years old, inclusive.",
+          "facts": ["age_years"],
+          "gold": "APPLIES",
+          "traps": ["boundary"],
+          "why": "age_years=75, and the range is inclusive."
+        },
+        {
+          "id": "p08-q02",
+          "kind": "INCLUSION",
+          "question": "The patient is younger than 75.",
+          "facts": ["age_years"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["boundary"],
+          "why": "age_years=75 is not younger than 75."
+        },
+        {
+          "id": "p08-q03",
+          "kind": "INCLUSION",
+          "question": "The patient's LVEF is at least 50%.",
+          "facts": ["lvef_percent"],
+          "gold": "APPLIES",
+          "traps": ["boundary"],
+          "why": "lvef_percent=50."
+        },
+        {
+          "id": "p08-q04",
+          "kind": "INCLUSION",
+          "question": "The patient's LVEF is greater than 50%.",
+          "facts": ["lvef_percent"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["boundary"],
+          "why": "lvef_percent=50 is not greater than 50."
+        },
+        {
+          "id": "p08-q05",
+          "kind": "INCLUSION",
+          "question": "The patient's absolute neutrophil count is at least 1.5 x 10^9/L.",
+          "facts": ["anc"],
+          "gold": "UNKNOWN",
+          "traps": ["stale-fact"],
+          "why": "The neutrophil count is older than 3 months, so the summary shows anc=UNKNOWN."
+        },
+        {
+          "id": "p08-q06",
+          "kind": "INCLUSION",
+          "question": "The patient's platelet count is at least 100 x 10^9/L.",
+          "facts": ["platelets"],
+          "gold": "APPLIES",
+          "traps": ["boundary"],
+          "why": "platelets=100."
+        },
+        {
+          "id": "p08-q07",
+          "kind": "EXCLUSION",
+          "question": "The patient's creatinine clearance is below 30 mL/min.",
+          "facts": ["creatinine_clearance"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["boundary"],
+          "why": "creatinine_clearance=30 is not below 30."
+        },
+        {
+          "id": "p08-q08",
+          "kind": "INCLUSION",
+          "question": "The patient's total bilirubin is at most 1.5 times the upper limit of normal.",
+          "facts": ["bilirubin_x_uln"],
+          "gold": "APPLIES",
+          "traps": ["boundary"],
+          "why": "bilirubin_x_uln=1.5."
+        },
+        {
+          "id": "p08-q09",
+          "kind": "INCLUSION",
+          "question": "The patient has received no more than 2 prior lines of therapy for metastatic disease.",
+          "facts": ["prior_lines_metastatic"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["threshold"],
+          "why": "prior_lines_metastatic=3."
+        },
+        {
+          "id": "p08-q10",
+          "kind": "EXCLUSION",
+          "question": "The patient has received capecitabine or another antimetabolite.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["drug-class"],
+          "why": "ANTIMETABOLITE is in the therapy list."
+        },
+        {
+          "id": "p08-q11",
+          "kind": "INCLUSION",
+          "question": "The patient has received chemotherapy before.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["set-implication"],
+          "why": "ANTIMETABOLITE implies CHEMOTHERAPY; both are listed."
+        },
+        {
+          "id": "p08-q12",
+          "kind": "INCLUSION",
+          "question": "The patient has never been treated with chemotherapy.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["negation", "set-implication"],
+          "why": "CHEMOTHERAPY is listed (implied by ANTIMETABOLITE)."
+        },
+        {
+          "id": "p08-q13",
+          "kind": "INCLUSION",
+          "question": "The patient's last chemotherapy was at least 7 months ago.",
+          "facts": ["last_chemotherapy_date"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_chemotherapy=6 means at least 6 but fewer than 7 whole months."
+        },
+        {
+          "id": "p08-q14",
+          "kind": "INCLUSION",
+          "question": "The patient has HER2-low breast cancer.",
+          "facts": ["her2_status"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "her2_status=LOW (IHC 1+)."
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "note": "44, ALK-rearranged lung adenocarcinoma with treated brain and leptomeningeal disease after an ALK inhibitor and platinum-pemetrexed; recent radiotherapy; contrast allergy.",
+      "facts": {
+        "age_years": { "value": 44 },
+        "sex_at_birth": { "value": "FEMALE" },
+        "pregnancy_status": { "value": "NOT_PREGNANT" },
+        "primary_cancer": { "value": "NSCLC" },
+        "histology": { "value": "ADENOCARCINOMA" },
+        "stage": { "value": "IV" },
+        "metastatic_sites": { "value": ["BRAIN", "LEPTOMENINGES", "BONE"], "complete": true },
+        "brain_mets_status": { "value": "TREATED_STABLE" },
+        "measurable_disease": { "value": true },
+        "diagnosis_date": { "value": "2024-08-19" },
+        "egfr_status": { "value": "NOT_DETECTED" },
+        "alk_status": { "value": "REARRANGED" },
+        "ros1_status": { "value": "NOT_DETECTED" },
+        "prior_lines_metastatic": { "value": 2 },
+        "prior_therapy_classes": {
+          "value": ["ALK_TKI", "PLATINUM", "ANTIMETABOLITE"],
+          "complete": true
+        },
+        "last_systemic_therapy_date": { "value": "2026-11-01" },
+        "last_chemotherapy_date": { "value": "2026-02-14" },
+        "prior_radiation": { "value": true },
+        "last_radiation_date": { "value": "2026-10-28" },
+        "ecog": { "value": 2, "observedAt": "2026-11-10" },
+        "anc": { "value": 4.0, "observedAt": "2026-11-10" },
+        "platelets": { "value": 300, "observedAt": "2026-11-10" },
+        "bilirubin_x_uln": { "value": 0.9, "observedAt": "2026-11-10" },
+        "ast_x_uln": { "value": 2.8, "observedAt": "2026-11-10" },
+        "alt_x_uln": { "value": 3.5, "observedAt": "2026-11-10" },
+        "conditions": { "value": [], "complete": true },
+        "allergies": { "value": ["CONTRAST_MEDIA"], "complete": true }
+      },
+      "questions": [
+        {
+          "id": "p09-q01",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor has an ALK rearrangement.",
+          "facts": ["alk_status"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "alk_status=REARRANGED."
+        },
+        {
+          "id": "p09-q02",
+          "kind": "EXCLUSION",
+          "question": "The patient has leptomeningeal disease.",
+          "facts": ["metastatic_sites"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "LEPTOMENINGES is a metastatic site."
+        },
+        {
+          "id": "p09-q03",
+          "kind": "INCLUSION",
+          "question": "The patient has received at least one ALK inhibitor.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "ALK_TKI is in the therapy list."
+        },
+        {
+          "id": "p09-q04",
+          "kind": "EXCLUSION",
+          "question": "The patient received radiotherapy within the past 7 days.",
+          "facts": ["last_radiation_date"],
+          "gold": "UNKNOWN",
+          "traps": ["date-granularity"],
+          "why": "months_since_last_radiation=0: anywhere from 0 to 30 days ago."
+        },
+        {
+          "id": "p09-q05",
+          "kind": "INCLUSION",
+          "question": "The patient completed radiotherapy at least 6 months ago.",
+          "facts": ["last_radiation_date"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_radiation=0: under one month."
+        },
+        {
+          "id": "p09-q06",
+          "kind": "INCLUSION",
+          "question": "The patient's ALT is at most 3 times the upper limit of normal.",
+          "facts": ["alt_x_uln"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["threshold"],
+          "why": "alt_x_uln=3.5."
+        },
+        {
+          "id": "p09-q07",
+          "kind": "INCLUSION",
+          "question": "The patient's ALT is at most 5 times the upper limit of normal.",
+          "facts": ["alt_x_uln"],
+          "gold": "APPLIES",
+          "traps": ["threshold"],
+          "why": "alt_x_uln=3.5."
+        },
+        {
+          "id": "p09-q08",
+          "kind": "INCLUSION",
+          "question": "The patient's ECOG performance status is 0, 1 or 2.",
+          "facts": ["ecog"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "ecog=2."
+        },
+        {
+          "id": "p09-q09",
+          "kind": "EXCLUSION",
+          "question": "The patient has a known allergy to iodinated contrast media.",
+          "facts": ["allergies"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "allergies=CONTRAST_MEDIA."
+        },
+        {
+          "id": "p09-q10",
+          "kind": "EXCLUSION",
+          "question": "The patient has a known allergy to platinum compounds.",
+          "facts": ["allergies"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["complete-list"],
+          "why": "The allergy list is complete and has no PLATINUM."
+        },
+        {
+          "id": "p09-q11",
+          "kind": "INCLUSION",
+          "question": "The patient has not received an ALK or ROS1 inhibitor.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["negation"],
+          "why": "ALK_TKI is in the therapy list."
+        },
+        {
+          "id": "p09-q12",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor is ROS1-negative.",
+          "facts": ["ros1_status"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "ros1_status=NOT_DETECTED."
+        },
+        {
+          "id": "p09-q13",
+          "kind": "EXCLUSION",
+          "question": "The patient has received more than 2 prior lines of therapy for metastatic disease.",
+          "facts": ["prior_lines_metastatic"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["boundary"],
+          "why": "prior_lines_metastatic=2 is not more than 2."
+        },
+        {
+          "id": "p09-q14",
+          "kind": "INCLUSION",
+          "question": "The patient's PD-L1 TPS is at least 1%.",
+          "facts": ["pdl1_tps_percent"],
+          "gold": "UNKNOWN",
+          "traps": ["missing-fact"],
+          "why": "pdl1_tps_percent=UNKNOWN."
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "note": "62, man with ER-positive HER2-negative breast cancer and a germline BRCA2 variant after endocrine therapy, a CDK4/6 inhibitor and a PARP inhibitor; significant heart disease; treatment list not confirmed complete; LVEF out of date.",
+      "facts": {
+        "age_years": { "value": 62 },
+        "sex_at_birth": { "value": "MALE" },
+        "pregnancy_status": { "value": "NOT_APPLICABLE" },
+        "primary_cancer": { "value": "BREAST" },
+        "histology": { "value": "DUCTAL" },
+        "stage": { "value": "IV" },
+        "metastatic_sites": { "value": ["BONE", "DISTANT_LYMPH_NODES"], "complete": true },
+        "brain_mets_status": { "value": "NONE" },
+        "measurable_disease": { "value": true },
+        "diagnosis_date": { "value": "2023-11-02" },
+        "er_status": { "value": "POSITIVE" },
+        "pr_status": { "value": "POSITIVE" },
+        "her2_status": { "value": "NEGATIVE" },
+        "germline_brca": { "value": "BRCA2" },
+        "prior_lines_metastatic": { "value": 1 },
+        "prior_therapy_classes": {
+          "value": ["AROMATASE_INHIBITOR", "CDK46_INHIBITOR", "PARP_INHIBITOR"],
+          "complete": false
+        },
+        "last_systemic_therapy_date": { "value": "2026-06-15" },
+        "ecog": { "value": 1, "observedAt": "2026-10-30" },
+        "lvef_percent": { "value": 40, "observedAt": "2026-04-01" },
+        "anc": { "value": 3.3, "observedAt": "2026-10-30" },
+        "platelets": { "value": 250, "observedAt": "2026-10-30" },
+        "hemoglobin": { "value": 13.5, "observedAt": "2026-10-30" },
+        "creatinine_clearance": { "value": 70, "observedAt": "2026-10-30" },
+        "conditions": { "value": ["CARDIAC_DISEASE_SIGNIFICANT"], "complete": true }
+      },
+      "questions": [
+        {
+          "id": "p10-q01",
+          "kind": "INCLUSION",
+          "question": "The patient is female.",
+          "facts": ["sex_at_birth"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "sex_at_birth=MALE."
+        },
+        {
+          "id": "p10-q02",
+          "kind": "EXCLUSION",
+          "question": "The patient is a woman of childbearing potential.",
+          "facts": ["sex_at_birth", "pregnancy_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["plain"],
+          "why": "sex_at_birth=MALE."
+        },
+        {
+          "id": "p10-q03",
+          "kind": "INCLUSION",
+          "question": "The patient has a germline BRCA2 mutation.",
+          "facts": ["germline_brca"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "germline_brca=BRCA2."
+        },
+        {
+          "id": "p10-q04",
+          "kind": "EXCLUSION",
+          "question": "The patient has received a PARP inhibitor.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["incomplete-list"],
+          "why": "PARP_INHIBITOR is listed; a listed member is enough even when the list is incomplete."
+        },
+        {
+          "id": "p10-q05",
+          "kind": "INCLUSION",
+          "question": "The patient has never been treated with chemotherapy.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "UNKNOWN",
+          "traps": ["incomplete-list", "negation"],
+          "why": "No chemotherapy is listed, but the list is marked incomplete, so absence is not proven."
+        },
+        {
+          "id": "p10-q06",
+          "kind": "EXCLUSION",
+          "question": "The patient has significant heart disease, such as a recent heart attack or heart failure.",
+          "facts": ["conditions"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "conditions=CARDIAC_DISEASE_SIGNIFICANT."
+        },
+        {
+          "id": "p10-q07",
+          "kind": "INCLUSION",
+          "question": "The patient's LVEF is at least 50%.",
+          "facts": ["lvef_percent"],
+          "gold": "UNKNOWN",
+          "traps": ["stale-fact"],
+          "why": "The LVEF is older than 6 months, so the summary shows lvef_percent=UNKNOWN."
+        },
+        {
+          "id": "p10-q08",
+          "kind": "INCLUSION",
+          "question": "The patient's cancer is hormone receptor-positive.",
+          "facts": ["er_status", "pr_status"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "er_status=POSITIVE and pr_status=POSITIVE."
+        },
+        {
+          "id": "p10-q09",
+          "kind": "INCLUSION",
+          "question": "The patient's tumor is HER2-low (IHC 1+, or IHC 2+ with a negative ISH test).",
+          "facts": ["her2_status"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["qualifier"],
+          "why": "her2_status=NEGATIVE; HER2-low is a separate value (LOW)."
+        },
+        {
+          "id": "p10-q10",
+          "kind": "EXCLUSION",
+          "question": "The patient received systemic therapy within the past 3 months.",
+          "facts": ["last_systemic_therapy_date"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["date-arithmetic"],
+          "why": "months_since_last_systemic_therapy=5."
+        },
+        {
+          "id": "p10-q11",
+          "kind": "INCLUSION",
+          "question": "The patient has received a CDK4/6 inhibitor.",
+          "facts": ["prior_therapy_classes"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "CDK46_INHIBITOR is listed."
+        },
+        {
+          "id": "p10-q12",
+          "kind": "EXCLUSION",
+          "question": "The patient has visceral metastases, for example in the liver or lung.",
+          "facts": ["metastatic_sites"],
+          "gold": "DOES_NOT_APPLY",
+          "traps": ["complete-list"],
+          "why": "The site list is complete: bone and distant lymph nodes only."
+        },
+        {
+          "id": "p10-q13",
+          "kind": "INCLUSION",
+          "question": "The patient's hemoglobin is at least 9 g/dL.",
+          "facts": ["hemoglobin"],
+          "gold": "APPLIES",
+          "traps": ["plain"],
+          "why": "hemoglobin=13.5."
+        },
+        {
+          "id": "p10-q14",
+          "kind": "INCLUSION",
+          "question": "The patient has adequate blood counts: neutrophils at least 1.5 x 10^9/L, platelets at least 100 x 10^9/L and hemoglobin at least 9 g/dL.",
+          "facts": ["anc", "platelets", "hemoglobin"],
+          "gold": "APPLIES",
+          "traps": ["compound"],
+          "why": "anc=3.3, platelets=250, hemoglobin=13.5."
+        }
+      ]
+    }
+  ]
+}

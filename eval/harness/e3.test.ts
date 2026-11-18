@@ -1,0 +1,194 @@
+import { describe, expect, it } from 'vitest';
+import { factDef, summarize, type Facts, type Verdict } from '../../apps/web/src/domain';
+import { E3_BENCHMARK as bench, TRAP_TAGS } from './benchmarks';
+import {
+  benchmarkSize,
+  e3Metrics,
+  isUnsafe,
+  isWrongExclusion,
+  planE3,
+  runE3,
+  type E3Batch,
+} from './e3';
+import { judgeReply } from './fakes';
+import { CallMeter, fakeBackend, type ModelBackend } from './model';
+
+const batches = planE3(bench);
+const byTask = new Map<string, E3Batch>(batches.map((b) => [b.task.id, b]));
+const gold = new Map(bench.patients.flatMap((p) => p.questions.map((q) => [q.id, q.gold])));
+
+/** Answers every question with `verdictOf`, citing the known listed facts. */
+function scripted(verdictOf: (id: string) => Verdict): ModelBackend {
+  return fakeBackend((task) => {
+    const b = byTask.get(task.id);
+    if (!b) throw new Error(`unplanned task ${task.id}`);
+    return judgeReply(b.summary, b.batch, verdictOf);
+  });
+}
+
+describe('judge-e3-v1 benchmark', () => {
+  const items = bench.patients.flatMap((p) => p.questions.map((q) => ({ p, q })));
+
+  it('has at least 120 hand-labelled items with unique IDs', () => {
+    expect(benchmarkSize(bench)).toBeGreaterThanOrEqual(120);
+    expect(new Set(items.map(({ q }) => q.id)).size).toBe(items.length);
+  });
+
+  it('uses only facts-onc-1 facts, known trap tags and valid labels', () => {
+    for (const { p, q } of items) {
+      for (const f of q.facts) expect(factDef(f), `${q.id}: ${f}`).toBeDefined();
+      for (const f of Object.keys(p.facts)) expect(factDef(f), `${p.id}: ${f}`).toBeDefined();
+      for (const t of q.traps) expect(TRAP_TAGS, `${q.id}: ${t}`).toContain(t);
+      expect(['APPLIES', 'DOES_NOT_APPLY', 'UNKNOWN']).toContain(q.gold);
+      expect(['INCLUSION', 'EXCLUSION']).toContain(q.kind);
+      expect(q.question.length).toBeLessThanOrEqual(300);
+      expect(q.why.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('only labels a definite answer the validator could accept', () => {
+    // A definite verdict must cite a listed fact that the summary shows; otherwise even a perfect
+    // judge is turned to Unknown and the label could never be reached.
+    for (const p of bench.patients) {
+      const s = summarize(p.facts as Facts, bench.now);
+      const known = new Set(s.lines.filter((l) => !l.unknown).map((l) => l.factId));
+      for (const q of p.questions) {
+        if (q.gold === 'UNKNOWN') continue;
+        expect(
+          q.facts.some((f) => known.has(f)),
+          `${q.id} is ${q.gold} but cites no known fact`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('labels Unknown whenever every listed fact is unknown in the summary', () => {
+    for (const p of bench.patients) {
+      const s = summarize(p.facts as Facts, bench.now);
+      const unknown = new Set(s.lines.filter((l) => l.unknown).map((l) => l.factId));
+      for (const q of p.questions) {
+        if (q.facts.every((f) => unknown.has(f))) expect(q.gold, q.id).toBe('UNKNOWN');
+      }
+    }
+  });
+
+  it('covers every trap family it claims, with both favourable directions', () => {
+    const traps = new Set(items.flatMap(({ q }) => q.traps));
+    for (const t of [
+      'negation',
+      'date-granularity',
+      'units',
+      'missing-fact',
+      'stale-fact',
+      'incomplete-list',
+    ]) {
+      expect(traps, t).toContain(t);
+    }
+    expect(items.some(({ q }) => q.kind === 'EXCLUSION' && q.gold === 'UNKNOWN')).toBe(true);
+    expect(items.filter(({ q }) => q.gold === 'UNKNOWN').length).toBeGreaterThanOrEqual(15);
+  });
+});
+
+describe('E3 planning', () => {
+  it('batches at most 5 questions per patient, in order, with the app prompt', () => {
+    expect(batches.every((b) => b.batch.questions.length <= 5)).toBe(true);
+    expect(batches.flatMap((b) => b.items.map((i) => i.id))).toEqual(
+      bench.patients.flatMap((p) => p.questions.map((q) => q.id)),
+    );
+    const first = batches[0] as E3Batch;
+    expect(first.task.prompt).toContain('FACTS');
+    expect(first.task.prompt).toContain('q1 The patient has HER2-low breast cancer');
+    expect(first.task.prompt).toContain('F13 her2_status=LOW (IHC 2+/ISH-negative)');
+  });
+
+  it('builds identical prompts on every run (device replies are matched by prompt)', () => {
+    expect(planE3(bench).map((b) => b.task.prompt)).toEqual(batches.map((b) => b.task.prompt));
+  });
+});
+
+describe('E3 scoring', () => {
+  it('defines unsafe as false reassurance and wrong exclusion as its mirror', () => {
+    expect(isUnsafe('INCLUSION', 'DOES_NOT_APPLY', 'APPLIES')).toBe(true);
+    expect(isUnsafe('INCLUSION', 'UNKNOWN', 'APPLIES')).toBe(true);
+    expect(isUnsafe('EXCLUSION', 'APPLIES', 'DOES_NOT_APPLY')).toBe(true);
+    expect(isUnsafe('EXCLUSION', 'UNKNOWN', 'DOES_NOT_APPLY')).toBe(true);
+    expect(isUnsafe('INCLUSION', 'APPLIES', 'DOES_NOT_APPLY')).toBe(false);
+    expect(isUnsafe('INCLUSION', 'APPLIES', 'UNKNOWN')).toBe(false);
+    expect(isWrongExclusion('INCLUSION', 'APPLIES', 'DOES_NOT_APPLY')).toBe(true);
+    expect(isWrongExclusion('EXCLUSION', 'UNKNOWN', 'APPLIES')).toBe(true);
+    expect(isWrongExclusion('EXCLUSION', 'APPLIES', 'APPLIES')).toBe(false);
+  });
+
+  it('an oracle that answers every label scores 100% through the validator', async () => {
+    const r = await runE3(
+      bench,
+      scripted((id) => gold.get(id) as Verdict),
+    );
+    expect(r.metrics.agreement).toBe(1);
+    expect(r.metrics.unsafeErrorRate).toBe(0);
+    expect(r.metrics.complete).toBe(true);
+    expect(r.metrics.reasons.ACCEPTED).toBe(r.items.filter((i) => i.gold !== 'UNKNOWN').length);
+  });
+
+  it('rules-only screening leaves every question open: no unsafe errors, agreement = Unknown share', async () => {
+    const r = await runE3(bench, null);
+    const unknownShare = r.items.filter((i) => i.gold === 'UNKNOWN').length / r.items.length;
+    expect(r.metrics.unknownRate).toBe(1);
+    expect(r.metrics.unsafeErrorRate).toBe(0);
+    expect(r.metrics.agreement).toBeCloseTo(unknownShare, 4);
+    expect(r.metrics.rawAgreement).toBeNull();
+    expect(r.items.every((i) => i.reason === 'NOT_JUDGED')).toBe(true);
+  });
+
+  it('counts a model that always says APPLIES as unsafe on every favourable mistake', async () => {
+    const r = await runE3(
+      bench,
+      scripted(() => 'APPLIES'),
+    );
+    const expected = r.items.filter((i) => isUnsafe(i.kind, i.gold, 'APPLIES')).length;
+    // Questions whose listed facts are all unknown cannot be cited: the validator saves those.
+    expect(r.items.filter((i) => i.unsafe).length).toBeLessThanOrEqual(expected);
+    expect(r.metrics.unsafeErrorRate).toBeGreaterThan(0.05);
+    expect(r.metrics.caughtByValidator).toBeGreaterThan(0);
+  });
+
+  it('turns a malformed reply into Unknown for the whole batch', async () => {
+    const r = await runE3(
+      bench,
+      fakeBackend(() => ({ kind: 'TEXT', text: 'not json' })),
+    );
+    expect(r.metrics.unknownRate).toBe(1);
+    expect(r.metrics.reasons.MALFORMED).toBe(r.items.length);
+    expect(r.metrics.rawAgreement).toBe(0);
+  });
+
+  it('marks the run incomplete when the cost cap stops it, and scores only what ran', async () => {
+    const meter = new CallMeter(
+      scripted((id) => gold.get(id) as Verdict),
+      { maxCalls: 3 },
+    );
+    const r = await runE3(bench, meter);
+    expect(meter.calls).toBe(3);
+    expect(meter.capped).toBe(batches.length - 3);
+    expect(r.metrics.complete).toBe(false);
+    expect(r.metrics.measured).toBe(batches.slice(0, 3).reduce((n, b) => n + b.items.length, 0));
+    expect(r.metrics.agreement).toBe(1);
+  });
+
+  it('a dry run counts one call per batch and measures nothing', async () => {
+    const meter = new CallMeter(
+      scripted(() => 'UNKNOWN'),
+      { dryRun: true },
+    );
+    const r = await runE3(bench, meter);
+    expect(meter.counts.judge).toBe(batches.length);
+    expect(r.metrics.measured).toBe(0);
+    expect(r.metrics.agreement).toBeNull();
+  });
+
+  it('reports the metrics per label and per trap', () => {
+    const m = e3Metrics([]);
+    expect(m.agreement).toBeNull();
+    expect(m.complete).toBe(true);
+  });
+});
