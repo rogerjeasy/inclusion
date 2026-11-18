@@ -6,11 +6,14 @@ import { settingsFrom } from './settings';
 
 describe('settingsFrom', () => {
   it('uses Remote Config values and derives the concurrency from the rate', () => {
-    expect(settingsFrom({ model: 'm', version: '2026.11.1', rpm: 20 })).toEqual({
+    expect(
+      settingsFrom({ model: 'm', version: '2026.11.1', rpm: 20, doubleCompile: false }),
+    ).toEqual({
       model: 'm',
       version: '2026.11.1',
       rpm: 20,
       concurrency: 8,
+      doubleCompile: false,
     });
     expect(settingsFrom({ rpm: 4 }).concurrency).toBe(2);
   });
@@ -21,6 +24,8 @@ describe('settingsFrom', () => {
       version: DEFAULT_COMPILER_VERSION,
       rpm: 10,
       concurrency: 5,
+      // Gate G4 is on unless Remote Config turns it off.
+      doubleCompile: true,
     });
     expect(settingsFrom({ rpm: 10_000 }).rpm).toBe(600);
   });

@@ -10,12 +10,14 @@ export const DEFAULT_SETTINGS: CompilerSettings = {
   version: resolveCompilerVersion(undefined),
   rpm: 10,
   concurrency: 3,
+  doubleCompile: true,
 };
 
 export function settingsFrom(values: {
   model?: string;
   version?: string;
   rpm?: number;
+  doubleCompile?: boolean;
 }): CompilerSettings {
   const rpm =
     values.rpm !== undefined && Number.isFinite(values.rpm) && values.rpm >= 1
@@ -27,6 +29,7 @@ export function settingsFrom(values: {
     rpm,
     // Enough parallel calls to use the rate at ~30 s per compile, never more than 8.
     concurrency: Math.max(1, Math.min(8, Math.ceil(rpm / 2))),
+    doubleCompile: values.doubleCompile ?? DEFAULT_SETTINGS.doubleCompile,
   };
 }
 
@@ -37,6 +40,7 @@ export async function loadSettings(app: FirebaseApp): Promise<CompilerSettings> 
     compiler_model: DEFAULT_SETTINGS.model,
     compiler_prompt_version: DEFAULT_SETTINGS.version,
     compile_rpm: DEFAULT_SETTINGS.rpm,
+    double_compile_enabled: DEFAULT_SETTINGS.doubleCompile,
   };
   try {
     await fetchAndActivate(rc);
@@ -47,5 +51,6 @@ export async function loadSettings(app: FirebaseApp): Promise<CompilerSettings> 
     model: getValue(rc, 'compiler_model').asString(),
     version: getValue(rc, 'compiler_prompt_version').asString(),
     rpm: getValue(rc, 'compile_rpm').asNumber(),
+    doubleCompile: getValue(rc, 'double_compile_enabled').asBoolean(),
   });
 }

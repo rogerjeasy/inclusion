@@ -1,11 +1,14 @@
 // The compile loop (architecture §7.1, ADR-01): lease a queue item, read its registry record, ask
-// the model (ONLY_IN_CLOUD) for one pass, assemble it deterministically, then write the candidate
-// and remove the queue item together. Ports keep this testable without Firebase.
+// the model (ONLY_IN_CLOUD) for pass A and, for gate G4, pass B with the reworded prompt, assemble
+// both deterministically, then write the candidate and remove the queue item together. Ports keep
+// this testable without Firebase.
 import {
   assemble,
-  compilerPrompt,
+  compareRules,
   parseCompilerOutput,
+  passPrompt,
   type CompileIssue,
+  type CompilePass,
   type CompilerVersion,
   type CriteriaProgram1,
   type RegistryStudy,
@@ -24,15 +27,19 @@ export interface RegistryEntry {
   readonly scopeStatus: 'IN_SCOPE' | 'WITHDRAWN';
 }
 
-/** One compile pass of one trial, as written to `candidates/{nctId}`. */
+/**
+ * One compiled trial, as written to `candidates/{nctId}`: pass A alone, or pass A plus pass B
+ * (`pass: 'AB'`), which validateCompiled compares rule by rule (gate G4). Only pass A is published.
+ */
 export interface Candidate {
   readonly nctId: string;
   readonly sourceHash: string;
   readonly compilerVersion: string;
   readonly model: string;
-  readonly pass: 'A';
+  readonly pass: 'A' | 'AB';
   readonly program: CriteriaProgram1;
   readonly issues: readonly CompileIssue[];
+  readonly programB?: CriteriaProgram1;
 }
 
 export interface QueuePort {
@@ -69,6 +76,8 @@ export interface CompilerSettings {
   readonly version: CompilerVersion;
   readonly rpm: number;
   readonly concurrency: number;
+  /** Gate G4 (Remote Config `double_compile_enabled`): compile every trial twice. Doubles the calls. */
+  readonly doubleCompile: boolean;
 }
 
 export interface CompileDeps {
@@ -85,6 +94,8 @@ export type Outcome =
       readonly issues: number;
       readonly hard: number;
       readonly soft: number;
+      /** Hard-rule agreement of pass A and pass B, before the gates (display only; G4 decides). */
+      readonly agreement?: number;
     }
   | { readonly kind: 'SKIPPED'; readonly nctId: string }
   | { readonly kind: 'FAILED'; readonly nctId: string; readonly code: string };
@@ -109,40 +120,51 @@ export async function compileOne(
     return { kind: 'FAILED', nctId, code };
   };
 
-  await deps.pacer.acquire();
-  let text: string;
-  try {
-    text = await deps.model.compile(compilerPrompt(entry.study, settings.version));
-  } catch (e) {
-    const code = e instanceof ModelError ? e.code : 'SDK';
-    if (code === 'QUOTA') deps.pacer.pause(QUOTA_PAUSE_MS);
-    return fail(code);
-  }
+  /** One paced model call and its deterministic assembly; a string is a failure code. */
+  const pass = async (which: CompilePass) => {
+    await deps.pacer.acquire();
+    let text: string;
+    try {
+      text = await deps.model.compile(passPrompt(entry.study, settings.version, which));
+    } catch (e) {
+      const code = e instanceof ModelError ? e.code : 'SDK';
+      if (code === 'QUOTA') deps.pacer.pause(QUOTA_PAUSE_MS);
+      return code;
+    }
+    const output = parseCompilerOutput(text);
+    if (output === undefined) return 'NOT_JSON';
+    return assemble({
+      study: entry.study,
+      sourceHash: entry.sourceHash,
+      compilerVersion: settings.version,
+      output,
+    });
+  };
 
-  const output = parseCompilerOutput(text);
-  if (output === undefined) return fail('NOT_JSON');
+  // Sequential: when pass A fails, pass B is never paid for.
+  const a = await pass('A');
+  if (typeof a === 'string') return fail(a);
+  // Pass B failing releases the trial for a retry, so no trial skips G4 while it is switched on.
+  const b = settings.doubleCompile ? await pass('B') : undefined;
+  if (typeof b === 'string') return fail(b);
 
-  const { program, issues } = await assemble({
-    study: entry.study,
-    sourceHash: entry.sourceHash,
-    compilerVersion: settings.version,
-    output,
-  });
   await deps.queue.complete({
     nctId,
     sourceHash: entry.sourceHash,
     compilerVersion: settings.version,
     model: settings.model,
-    pass: 'A',
-    program,
-    issues,
+    pass: b === undefined ? 'A' : 'AB',
+    program: a.program,
+    issues: a.issues,
+    ...(b === undefined ? {} : { programB: b.program }),
   });
   return {
     kind: 'COMPILED',
     nctId,
-    issues: issues.length,
-    hard: program.hard.length,
-    soft: program.soft.length,
+    issues: a.issues.length,
+    hard: a.program.hard.length,
+    soft: a.program.soft.length,
+    ...(b === undefined ? {} : { agreement: compareRules(a.program, b.program).agreement }),
   };
 }
 
