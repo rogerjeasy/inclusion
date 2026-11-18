@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ScreeningResults, TrialResult } from '../../domain';
 import { careTeamQuestions, parseReply, validAnswer } from './brief';
-import { watchChanges } from './state';
+import { isAmended, watchChanges } from './state';
+import { fakeProgram } from '../../test/fakePrograms';
 
 const trial = (
   nctId: string,
@@ -89,24 +90,79 @@ describe('care team answers (CARE-03)', () => {
 });
 
 describe('Amendment Watch (TRI-06)', () => {
-  it('reports only moves toward a match, and new trials that fit', () => {
+  it('reports doors that opened, open trials that closed, and new trials that fit', () => {
     const changes = watchChanges(
-      { A: 'NOT_A_MATCH', B: 'POSSIBLE_MATCH', C: 'NEEDS_CONVERSATION' },
+      { A: 'NOT_A_MATCH', B: 'POSSIBLE_MATCH', C: 'NEEDS_CONVERSATION', F: 'NOT_A_MATCH' },
       {
         A: 'NEEDS_CONVERSATION',
         B: 'NEEDS_CONVERSATION',
         C: 'POSSIBLE_MATCH',
         D: 'POSSIBLE_MATCH',
         E: 'NOT_A_MATCH',
+        F: 'NOT_A_MATCH',
       },
       3,
       't',
     );
-    expect(changes.map((c) => [c.nctId, c.from, c.to])).toEqual([
-      ['A', 'NOT_A_MATCH', 'NEEDS_CONVERSATION'],
-      ['C', 'NEEDS_CONVERSATION', 'POSSIBLE_MATCH'],
-      ['D', 'NEW', 'POSSIBLE_MATCH'],
+    expect(changes.map((c) => [c.nctId, c.from, c.to, c.direction])).toEqual([
+      ['A', 'NOT_A_MATCH', 'NEEDS_CONVERSATION', 'OPENED'],
+      ['C', 'NEEDS_CONVERSATION', 'POSSIBLE_MATCH', 'OPENED'],
+      ['D', 'NEW', 'POSSIBLE_MATCH', 'OPENED'],
+      ['B', 'POSSIBLE_MATCH', 'NEEDS_CONVERSATION', 'CLOSED'],
     ]);
     expect(watchChanges(undefined, { A: 'POSSIBLE_MATCH' }, 1, 't')).toEqual([]);
+  });
+
+  it('watches saved trials in every direction, and amendments that kept the group', () => {
+    const amended = fakeProgram('S', {
+      diff: {
+        fromVersion: 2,
+        changed: ['h2'],
+        changedOn: '2026-12-09',
+        changes: [{ criterionId: 'h2', kind: 'CHANGED', before: 'ECOG 0', after: 'ECOG 0-1' }],
+        sitesChanged: 2,
+      },
+    });
+    const programs = new Map([
+      ['S', amended],
+      ['T', fakeProgram('T', { diff: { fromVersion: 2, changed: ['h1'] } })],
+      ['U', fakeProgram('U')],
+    ]);
+    const changes = watchChanges(
+      { S: 'NOT_A_MATCH', T: 'NOT_A_MATCH', U: 'POSSIBLE_MATCH', V: 'POSSIBLE_MATCH' },
+      { S: 'NOT_A_MATCH', T: 'NOT_A_MATCH', U: 'NOT_A_MATCH', V: 'POSSIBLE_MATCH' },
+      3,
+      't',
+      { programs, saved: ['S'] },
+    );
+    expect(changes).toEqual([
+      {
+        nctId: 'U',
+        from: 'POSSIBLE_MATCH',
+        to: 'NOT_A_MATCH',
+        bundleVersion: 3,
+        at: 't',
+        direction: 'CLOSED',
+      },
+      {
+        nctId: 'S',
+        from: 'NOT_A_MATCH',
+        to: 'NOT_A_MATCH',
+        bundleVersion: 3,
+        at: 't',
+        direction: 'SAME',
+        amended: true,
+        changedOn: '2026-12-09',
+        sitesChanged: 2,
+      },
+    ]);
+  });
+
+  it('knows when a program amended its rules or sites', () => {
+    expect(isAmended(fakeProgram('A'))).toBe(false);
+    expect(isAmended(fakeProgram('A', { diff: { fromVersion: 1, changed: [] } }))).toBe(false);
+    expect(
+      isAmended(fakeProgram('A', { diff: { fromVersion: 1, changed: [], sitesChanged: 1 } })),
+    ).toBe(true);
   });
 });

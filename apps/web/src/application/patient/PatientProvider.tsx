@@ -531,15 +531,22 @@ export function PatientProvider({
     if (s.lastBundleVersion === bundleVersion && s.lastGroups) return;
     const changes =
       s.lastBundleVersion !== undefined && s.lastBundleVersion !== bundleVersion
-        ? watchChanges(s.lastGroups, groups, bundleVersion, nowIso())
+        ? watchChanges(s.lastGroups, groups, bundleVersion, nowIso(), {
+            programs: programsById,
+            saved: s.saved,
+          })
         : [];
     update((p) => ({
       ...p,
       lastGroups: groups,
       lastBundleVersion: bundleVersion,
-      changes: [...changes, ...p.changes].slice(0, 50),
+      // A newer report about a trial replaces the older one.
+      changes: [
+        ...changes,
+        ...p.changes.filter((c) => !changes.some((n) => n.nctId === c.nctId)),
+      ].slice(0, 50),
     }));
-  }, [insights, bundleVersion, ready]);
+  }, [insights, bundleVersion, ready, programsById]);
 
   // ---- actions ----
   const addCandidates = useCallback(
