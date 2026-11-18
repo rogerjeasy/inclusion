@@ -13,14 +13,17 @@ import daniel from '../../packages/conformance/fixtures/personas/daniel.json' wi
 import mei from '../../packages/conformance/fixtures/personas/mei.json' with { type: 'json' };
 import rosa from '../../packages/conformance/fixtures/personas/rosa.json' with { type: 'json' };
 import type { CriteriaProgram, Facts } from '../../apps/web/src/domain';
+import e1 from '../benchmarks/e1-compiler.json' with { type: 'json' };
 import e2 from '../benchmarks/e2-notes.json' with { type: 'json' };
 import e3 from '../benchmarks/e3-judge.json' with { type: 'json' };
 import e4 from '../benchmarks/e4-end-to-end.json' with { type: 'json' };
 import e4Trials from '../benchmarks/e4-trials.json' with { type: 'json' };
+import type { CompilerBenchmark } from './e1';
 import type { NotesBenchmark } from './e2';
 import type { JudgeBenchmark } from './e3';
 import type { E4Benchmark, E4Inputs, E4Persona } from './e4';
 
+export const E1_BENCHMARK = e1 as unknown as CompilerBenchmark;
 export const E2_BENCHMARK = e2 as unknown as NotesBenchmark;
 export const E3_BENCHMARK = e3 as unknown as JudgeBenchmark;
 export const E4_BENCHMARK = e4 as unknown as E4Benchmark;

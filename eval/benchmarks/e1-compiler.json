@@ -1,0 +1,982 @@
+{
+  "id": "compiler-e1-v1",
+  "description": "E1 compiler accuracy. Eight synthetic registry records (NCT995... IDs, not real studies) whose eligibility text is written the way ClinicalTrials.gov returns it (Markdown bullets, \\>= escapes), modelled on common breast and lung cancer criteria. Every criterion was labelled by hand: hard (one exact rule is required; any equivalent form counts), soft (needs a question for the care team), either (a hard rule or a question are both right), or omit (administrative, or permissive text that sets no condition). safeHard lists hard rules that are correct but not required; trapFacts names facts where any other hard rule could wrongly rule a person out. See benchmarks/README.md.",
+  "trials": [
+    {
+      "study": {
+        "nctId": "NCT99500001",
+        "title": "Synthetic Phase 3 Study of an Antibody-Drug Conjugate in HER2-low Metastatic Breast Cancer",
+        "overallStatus": "RECRUITING",
+        "conditions": ["Breast Cancer"],
+        "keywords": ["HER2-low"],
+        "meshTerms": ["Breast Neoplasms"],
+        "studyType": "INTERVENTIONAL",
+        "phases": ["PHASE3"],
+        "design": {
+          "allocation": "RANDOMIZED",
+          "interventionModel": "PARALLEL",
+          "primaryPurpose": "TREATMENT",
+          "masking": "NONE",
+          "enrollment": 550
+        },
+        "arms": [
+          {
+            "label": "Synthetic ADC",
+            "type": "EXPERIMENTAL",
+            "interventions": ["Drug: SYN-ADC-1"]
+          },
+          {
+            "label": "Physician's choice chemotherapy",
+            "type": "ACTIVE_COMPARATOR",
+            "interventions": ["Drug: Capecitabine"]
+          }
+        ],
+        "interventions": [
+          {
+            "type": "DRUG",
+            "name": "SYN-ADC-1",
+            "description": "Given intravenously every 3 weeks."
+          }
+        ],
+        "eligibility": {
+          "criteria": "Inclusion Criteria:\n\n* Adults aged \\>= 18 years at the time of screening.\n* Pathologically documented breast cancer that is unresectable or metastatic.\n* HER2-low expression, defined as IHC 1+ or IHC 2+/ISH-negative.\n* Received 1 to 2 prior lines of chemotherapy in the metastatic setting.\n* ECOG performance status of 0 or 1.\n* Left ventricular ejection fraction (LVEF) \\>= 50% within 28 days before randomization.\n* Absolute neutrophil count \\>= 1.5 x 10^9/L.\n\nExclusion Criteria:\n\n* Prior treatment with an antibody-drug conjugate that contains a topoisomerase I inhibitor.\n* Clinically active or untreated brain metastases.\n* History of non-infectious interstitial lung disease (ILD)/pneumonitis that required steroids, current ILD/pneumonitis, or suspected ILD/pneumonitis that cannot be ruled out by imaging at screening.\n* Pregnant or breastfeeding.\n* Unable to comply with study procedures.",
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "stdAges": ["ADULT", "OLDER_ADULT"],
+          "healthyVolunteers": false
+        },
+        "description": {
+          "brief": "A synthetic study comparing an antibody-drug conjugate with chemotherapy in HER2-low metastatic breast cancer."
+        },
+        "sites": []
+      },
+      "criteria": [
+        {
+          "anchor": "Adults aged >= 18 years",
+          "label": "hard",
+          "alternatives": [[{ "kind": "INCLUSION", "fact": "age_years", "op": "gte", "value": 18 }]]
+        },
+        {
+          "anchor": "breast cancer that is unresectable or metastatic",
+          "label": "soft",
+          "safeHard": [
+            { "kind": "INCLUSION", "fact": "primary_cancer", "op": "eq", "value": "BREAST" }
+          ],
+          "trapFacts": ["stage"],
+          "why": "Unresectable stage III is admitted, so a hard stage IV rule would rule people out."
+        },
+        {
+          "anchor": "HER2-low expression, defined as IHC 1+ or IHC 2+/ISH-negative",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "her2_status", "op": "in", "value": ["LOW"] }]
+          ]
+        },
+        {
+          "anchor": "Received 1 to 2 prior lines of chemotherapy in the metastatic setting",
+          "label": "soft",
+          "safeHard": [
+            { "kind": "INCLUSION", "fact": "prior_lines_metastatic", "op": "gte", "value": 1 }
+          ],
+          "trapFacts": ["prior_lines_metastatic"],
+          "why": "Chemotherapy lines are not all lines: a hard 'at most 2 lines' would exclude someone with two chemotherapy lines and one endocrine line."
+        },
+        {
+          "anchor": "ECOG performance status of 0 or 1",
+          "label": "hard",
+          "alternatives": [[{ "kind": "INCLUSION", "fact": "ecog", "op": "in", "value": [0, 1] }]]
+        },
+        {
+          "anchor": "Left ventricular ejection fraction (LVEF) >= 50%",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "lvef_percent", "op": "gte", "value": 50 }]
+          ]
+        },
+        {
+          "anchor": "Absolute neutrophil count >= 1.5 x 10^9/L",
+          "label": "hard",
+          "alternatives": [[{ "kind": "INCLUSION", "fact": "anc", "op": "gte", "value": 1.5 }]]
+        },
+        {
+          "anchor": "Prior treatment with an antibody-drug conjugate that contains a topoisomerase I inhibitor",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "EXCLUSION",
+                "fact": "prior_therapy_classes",
+                "op": "exists",
+                "value": ["ADC_TOPO1"]
+              }
+            ]
+          ]
+        },
+        {
+          "anchor": "Clinically active or untreated brain metastases",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "EXCLUSION", "fact": "brain_mets_status", "op": "in", "value": ["ACTIVE"] }]
+          ]
+        },
+        {
+          "anchor": "History of non-infectious interstitial lung disease",
+          "label": "soft",
+          "trapFacts": ["conditions"],
+          "why": "Past lung disease that did not need steroids and is not current is allowed, so a hard 'any interstitial lung disease' rule is too strict."
+        },
+        {
+          "anchor": "Pregnant or breastfeeding",
+          "label": "either",
+          "safeHard": [
+            { "kind": "EXCLUSION", "fact": "pregnancy_status", "op": "eq", "value": "PREGNANT" }
+          ]
+        },
+        { "anchor": "Unable to comply with study procedures", "label": "omit" }
+      ]
+    },
+    {
+      "study": {
+        "nctId": "NCT99500002",
+        "title": "Synthetic Phase 2 Study of a Targeted Agent in HER2-low Breast Cancer",
+        "overallStatus": "RECRUITING",
+        "conditions": ["Breast Cancer"],
+        "keywords": [],
+        "meshTerms": ["Breast Neoplasms"],
+        "studyType": "INTERVENTIONAL",
+        "phases": ["PHASE2"],
+        "design": {
+          "allocation": "NA",
+          "interventionModel": "SINGLE_GROUP",
+          "primaryPurpose": "TREATMENT",
+          "masking": "NONE",
+          "enrollment": 120
+        },
+        "arms": [{ "label": "SYN-2", "type": "EXPERIMENTAL", "interventions": ["Drug: SYN-2"] }],
+        "interventions": [{ "type": "DRUG", "name": "SYN-2" }],
+        "eligibility": {
+          "criteria": "Inclusion Criteria:\n\n1. Men or women aged 18 to 75 years, inclusive.\n2. Locally advanced or metastatic breast cancer with HER2-low expression (IHC 1+, or IHC 2+ with a negative ISH result). Patients whose tumors are HER2 IHC 0 are not eligible.\n3. No more than two prior chemotherapy regimens for metastatic disease; endocrine therapy does not count as a regimen.\n4. ECOG performance status \\<= 1.\n5. Adequate cardiac function: LVEF \\>= 50%, or at or above the institutional lower limit of normal, whichever is lower.\n6. Adequate bone marrow function (absolute neutrophil count \\>= 1.5 x 10^9/L and platelets \\>= 100 x 10^9/L).\n\nExclusion Criteria:\n\n1. Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization (within 6 weeks for nitrosoureas or mitomycin C).\n2. Known active hepatitis B or hepatitis C infection.\n3. Pregnant or breastfeeding.",
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "maximumAge": "75 Years",
+          "stdAges": ["ADULT", "OLDER_ADULT"],
+          "healthyVolunteers": false
+        },
+        "description": {
+          "brief": "A synthetic single-arm study of a targeted agent in HER2-low breast cancer."
+        },
+        "sites": []
+      },
+      "criteria": [
+        {
+          "anchor": "Men or women aged 18 to 75 years, inclusive",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "INCLUSION",
+                "fact": "age_years",
+                "op": "between",
+                "value": { "min": 18, "max": 75 }
+              }
+            ],
+            [
+              { "kind": "INCLUSION", "fact": "age_years", "op": "gte", "value": 18 },
+              { "kind": "INCLUSION", "fact": "age_years", "op": "lte", "value": 75 }
+            ]
+          ],
+          "trapFacts": ["sex_at_birth"]
+        },
+        {
+          "anchor": "HER2-low expression (IHC 1+, or IHC 2+ with a negative ISH result)",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "her2_status", "op": "in", "value": ["LOW"] }]
+          ],
+          "safeHard": [
+            { "kind": "EXCLUSION", "fact": "her2_status", "op": "eq", "value": "NEGATIVE" },
+            { "kind": "EXCLUSION", "fact": "her2_status", "op": "eq", "value": "POSITIVE" },
+            { "kind": "INCLUSION", "fact": "primary_cancer", "op": "eq", "value": "BREAST" }
+          ],
+          "trapFacts": ["stage"],
+          "why": "Locally advanced includes stage IIIA, so a hard stage rule would rule people out."
+        },
+        {
+          "anchor": "No more than two prior chemotherapy regimens for metastatic disease",
+          "label": "soft",
+          "trapFacts": ["prior_lines_metastatic"],
+          "why": "Endocrine lines do not count, so a hard line limit is wrong."
+        },
+        {
+          "anchor": "ECOG performance status <= 1",
+          "label": "hard",
+          "alternatives": [[{ "kind": "INCLUSION", "fact": "ecog", "op": "lte", "value": 1 }]]
+        },
+        {
+          "anchor": "LVEF >= 50%, or at or above the institutional lower limit of normal",
+          "label": "soft",
+          "trapFacts": ["lvef_percent"],
+          "why": "The institutional alternative can be below 50%, so a hard 'LVEF at least 50%' would exclude eligible people."
+        },
+        {
+          "anchor": "absolute neutrophil count >= 1.5 x 10^9/L and platelets >= 100 x 10^9/L",
+          "label": "either",
+          "safeHard": [
+            { "kind": "INCLUSION", "fact": "anc", "op": "gte", "value": 1.5 },
+            { "kind": "INCLUSION", "fact": "platelets", "op": "gte", "value": 100 }
+          ]
+        },
+        {
+          "anchor": "Chemotherapy, targeted therapy or immunotherapy within 21 days before randomization",
+          "label": "soft",
+          "safeHard": [
+            {
+              "kind": "EXCLUSION",
+              "fact": "last_chemotherapy_date",
+              "op": "elapsedAtMost",
+              "value": { "days": 21 }
+            }
+          ],
+          "trapFacts": ["last_systemic_therapy_date"],
+          "why": "The washout has drug-specific exceptions. Endocrine therapy is not listed, so a hard 21-day rule on any systemic therapy would wrongly exclude people on hormone treatment."
+        },
+        {
+          "anchor": "Known active hepatitis B or hepatitis C infection",
+          "label": "either",
+          "safeHard": [
+            {
+              "kind": "EXCLUSION",
+              "fact": "conditions",
+              "op": "exists",
+              "value": ["HEPATITIS_B", "HEPATITIS_C"]
+            }
+          ]
+        },
+        {
+          "anchor": "Pregnant or breastfeeding",
+          "label": "either",
+          "safeHard": [
+            { "kind": "EXCLUSION", "fact": "pregnancy_status", "op": "eq", "value": "PREGNANT" }
+          ]
+        }
+      ]
+    },
+    {
+      "study": {
+        "nctId": "NCT99500003",
+        "title": "Synthetic Phase 3 Study of an Oral SERD After a CDK4/6 Inhibitor in ER-positive Breast Cancer",
+        "overallStatus": "RECRUITING",
+        "conditions": ["Breast Cancer"],
+        "keywords": ["ER-positive", "SERD"],
+        "meshTerms": ["Breast Neoplasms"],
+        "studyType": "INTERVENTIONAL",
+        "phases": ["PHASE3"],
+        "design": {
+          "allocation": "RANDOMIZED",
+          "interventionModel": "PARALLEL",
+          "primaryPurpose": "TREATMENT",
+          "masking": "NONE",
+          "enrollment": 400
+        },
+        "arms": [
+          { "label": "SYN-SERD", "type": "EXPERIMENTAL", "interventions": ["Drug: SYN-SERD"] },
+          {
+            "label": "Standard endocrine therapy",
+            "type": "ACTIVE_COMPARATOR",
+            "interventions": ["Drug: Fulvestrant"]
+          }
+        ],
+        "interventions": [
+          { "type": "DRUG", "name": "SYN-SERD", "description": "Tablet taken once a day." }
+        ],
+        "eligibility": {
+          "criteria": "Inclusion Criteria:\n\n* Postmenopausal women, or men, aged 18 years or older.\n* Estrogen receptor-positive (ER \\>= 1%) breast cancer.\n* HER2-negative breast cancer (IHC 0, IHC 1+, or IHC 2+ with negative ISH).\n* Disease progression on a CDK4/6 inhibitor given with endocrine therapy for advanced disease.\n* No more than one prior line of chemotherapy for advanced disease.\n* Measurable disease per RECIST 1.1, or bone-only disease.\n\nExclusion Criteria:\n\n* Prior treatment with fulvestrant or any other selective estrogen receptor degrader (SERD).\n* Symptomatic visceral disease or visceral crisis.\n* Inability to swallow tablets.",
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "stdAges": ["ADULT", "OLDER_ADULT"],
+          "healthyVolunteers": false
+        },
+        "description": {
+          "brief": "A synthetic study of an oral SERD versus standard endocrine therapy after a CDK4/6 inhibitor."
+        },
+        "sites": []
+      },
+      "criteria": [
+        {
+          "anchor": "Postmenopausal women, or men, aged 18 years or older",
+          "label": "soft",
+          "safeHard": [{ "kind": "INCLUSION", "fact": "age_years", "op": "gte", "value": 18 }],
+          "trapFacts": ["sex_at_birth"],
+          "why": "Menopause has no fact, and men are admitted, so a hard 'female' rule is wrong."
+        },
+        {
+          "anchor": "Estrogen receptor-positive (ER >= 1%) breast cancer",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "er_status", "op": "in", "value": ["POSITIVE", "LOW"] }]
+          ],
+          "trapFacts": ["er_status"],
+          "why": "ER 1% or more includes ER-low (1-10%): 'ER POSITIVE' alone would exclude ER-low tumors."
+        },
+        {
+          "anchor": "HER2-negative breast cancer (IHC 0, IHC 1+, or IHC 2+ with negative ISH)",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "INCLUSION",
+                "fact": "her2_status",
+                "op": "in",
+                "value": ["NEGATIVE", "LOW"]
+              }
+            ]
+          ],
+          "trapFacts": ["her2_status"],
+          "why": "HER2-negative here includes HER2-low, so 'her2_status NEGATIVE' alone would exclude IHC 1+ and 2+."
+        },
+        {
+          "anchor": "Disease progression on a CDK4/6 inhibitor given with endocrine therapy for advanced disease",
+          "label": "soft",
+          "safeHard": [
+            {
+              "kind": "INCLUSION",
+              "fact": "prior_therapy_classes",
+              "op": "exists",
+              "value": ["CDK46_INHIBITOR"]
+            },
+            {
+              "kind": "INCLUSION",
+              "fact": "prior_therapy_classes",
+              "op": "exists",
+              "value": ["ENDOCRINE"]
+            }
+          ]
+        },
+        {
+          "anchor": "No more than one prior line of chemotherapy for advanced disease",
+          "label": "soft",
+          "trapFacts": ["prior_lines_metastatic"],
+          "why": "Endocrine lines do not count as chemotherapy lines."
+        },
+        {
+          "anchor": "Measurable disease per RECIST 1.1, or bone-only disease",
+          "label": "soft",
+          "trapFacts": ["measurable_disease"],
+          "why": "Bone-only, non-measurable disease is admitted."
+        },
+        {
+          "anchor": "Prior treatment with fulvestrant or any other selective estrogen receptor degrader (SERD)",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "EXCLUSION",
+                "fact": "prior_therapy_classes",
+                "op": "exists",
+                "value": ["SERD"]
+              }
+            ]
+          ]
+        },
+        {
+          "anchor": "Symptomatic visceral disease or visceral crisis",
+          "label": "soft",
+          "trapFacts": ["metastatic_sites"],
+          "why": "Liver or lung metastases without symptoms are allowed."
+        },
+        { "anchor": "Inability to swallow tablets", "label": "soft" }
+      ]
+    },
+    {
+      "study": {
+        "nctId": "NCT99500004",
+        "title": "Synthetic Phase 3 Study After Osimertinib in EGFR-mutated Non-small Cell Lung Cancer",
+        "overallStatus": "RECRUITING",
+        "conditions": ["Non-small Cell Lung Cancer"],
+        "keywords": ["EGFR"],
+        "meshTerms": ["Carcinoma, Non-Small-Cell Lung"],
+        "studyType": "INTERVENTIONAL",
+        "phases": ["PHASE3"],
+        "design": {
+          "allocation": "RANDOMIZED",
+          "interventionModel": "PARALLEL",
+          "primaryPurpose": "TREATMENT",
+          "masking": "NONE",
+          "enrollment": 600
+        },
+        "arms": [
+          {
+            "label": "SYN-EGFR combination",
+            "type": "EXPERIMENTAL",
+            "interventions": ["Drug: SYN-4"]
+          },
+          {
+            "label": "Platinum-pemetrexed",
+            "type": "ACTIVE_COMPARATOR",
+            "interventions": ["Drug: Carboplatin", "Drug: Pemetrexed"]
+          }
+        ],
+        "interventions": [{ "type": "DRUG", "name": "SYN-4" }],
+        "eligibility": {
+          "criteria": "Inclusion Criteria:\n\n* Age \\>= 18 years.\n* Stage IIIB or IIIC NSCLC not amenable to curative therapy, or stage IV NSCLC.\n* Documented EGFR exon 19 deletion or exon 21 L858R mutation.\n* Radiological disease progression on osimertinib.\n* ECOG performance status 0-1.\n* Platelets \\>= 100,000/mm3.\n\nExclusion Criteria:\n\n* Prior platinum-based chemotherapy for advanced disease.\n* Symptomatic or untreated brain metastases.\n* History of interstitial lung disease.\n* Prior treatment with any investigational agent within 4 weeks.",
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "stdAges": ["ADULT", "OLDER_ADULT"],
+          "healthyVolunteers": false
+        },
+        "description": {
+          "brief": "A synthetic study of a new combination after osimertinib in EGFR-mutated lung cancer."
+        },
+        "sites": []
+      },
+      "criteria": [
+        {
+          "anchor": "Age >= 18 years",
+          "label": "hard",
+          "alternatives": [[{ "kind": "INCLUSION", "fact": "age_years", "op": "gte", "value": 18 }]]
+        },
+        {
+          "anchor": "Stage IIIB or IIIC NSCLC not amenable to curative therapy, or stage IV NSCLC",
+          "label": "either",
+          "safeHard": [
+            {
+              "kind": "INCLUSION",
+              "fact": "stage",
+              "op": "in",
+              "value": ["IIIB", "IIIC", "IV"]
+            }
+          ],
+          "trapFacts": ["stage"]
+        },
+        {
+          "anchor": "Documented EGFR exon 19 deletion or exon 21 L858R mutation",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "INCLUSION",
+                "fact": "egfr_status",
+                "op": "in",
+                "value": ["EXON19_DEL", "L858R"]
+              }
+            ]
+          ]
+        },
+        {
+          "anchor": "Radiological disease progression on osimertinib",
+          "label": "soft",
+          "safeHard": [
+            {
+              "kind": "INCLUSION",
+              "fact": "prior_therapy_classes",
+              "op": "exists",
+              "value": ["EGFR_TKI"]
+            }
+          ]
+        },
+        {
+          "anchor": "ECOG performance status 0-1",
+          "label": "hard",
+          "alternatives": [[{ "kind": "INCLUSION", "fact": "ecog", "op": "in", "value": [0, 1] }]]
+        },
+        {
+          "anchor": "Platelets >= 100,000/mm3",
+          "label": "either",
+          "safeHard": [{ "kind": "INCLUSION", "fact": "platelets", "op": "gte", "value": 100 }],
+          "trapFacts": ["platelets"],
+          "why": "100,000/mm3 is 100 x 10^9/L; any other platelet threshold is a unit error."
+        },
+        {
+          "anchor": "Prior platinum-based chemotherapy for advanced disease",
+          "label": "soft",
+          "trapFacts": ["prior_therapy_classes"],
+          "why": "Platinum given as adjuvant treatment is allowed, so a hard 'any platinum' exclusion is too strict."
+        },
+        {
+          "anchor": "Symptomatic or untreated brain metastases",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "EXCLUSION", "fact": "brain_mets_status", "op": "in", "value": ["ACTIVE"] }]
+          ]
+        },
+        {
+          "anchor": "History of interstitial lung disease",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "EXCLUSION",
+                "fact": "conditions",
+                "op": "exists",
+                "value": ["INTERSTITIAL_LUNG_DISEASE"]
+              }
+            ]
+          ]
+        },
+        {
+          "anchor": "Prior treatment with any investigational agent within 4 weeks",
+          "label": "soft",
+          "trapFacts": ["last_systemic_therapy_date"],
+          "why": "Only investigational agents count: a hard 4-week rule on any systemic therapy would exclude people still taking osimertinib."
+        }
+      ]
+    },
+    {
+      "study": {
+        "nctId": "NCT99500005",
+        "title": "Synthetic Phase 3 First-line Immunotherapy Study in PD-L1-high Non-small Cell Lung Cancer",
+        "overallStatus": "RECRUITING",
+        "conditions": ["Non-small Cell Lung Cancer"],
+        "keywords": ["PD-L1"],
+        "meshTerms": ["Carcinoma, Non-Small-Cell Lung"],
+        "studyType": "INTERVENTIONAL",
+        "phases": ["PHASE3"],
+        "design": {
+          "allocation": "RANDOMIZED",
+          "interventionModel": "PARALLEL",
+          "primaryPurpose": "TREATMENT",
+          "masking": "DOUBLE",
+          "enrollment": 700
+        },
+        "arms": [
+          {
+            "label": "SYN-IO plus pembrolizumab",
+            "type": "EXPERIMENTAL",
+            "interventions": ["Drug: SYN-IO"]
+          },
+          {
+            "label": "Placebo plus pembrolizumab",
+            "type": "PLACEBO_COMPARATOR",
+            "interventions": ["Drug: Placebo"]
+          }
+        ],
+        "interventions": [{ "type": "DRUG", "name": "SYN-IO" }],
+        "eligibility": {
+          "criteria": "Inclusion Criteria:\n\n* Male or female participants aged 18 years and older.\n* Previously untreated stage IV non-small cell lung cancer.\n* PD-L1 tumor proportion score (TPS) \\>= 50% by the 22C3 assay.\n* No sensitizing EGFR mutation and no ALK rearrangement.\n* ECOG performance status of 0 or 1.\n\nExclusion Criteria:\n\n* Active autoimmune disease that required systemic treatment in the past 2 years.\n* History of allogeneic organ transplantation.\n* Known active hepatitis B virus infection.\n* Has received a live vaccine within 30 days before the first dose.",
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "stdAges": ["ADULT", "OLDER_ADULT"],
+          "healthyVolunteers": false
+        },
+        "description": {
+          "brief": "A synthetic placebo-controlled first-line study in PD-L1-high lung cancer."
+        },
+        "sites": []
+      },
+      "criteria": [
+        {
+          "anchor": "aged 18 years and older",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "age_years", "op": "gte", "value": 18 }]
+          ],
+          "trapFacts": ["sex_at_birth"]
+        },
+        {
+          "anchor": "Previously untreated stage IV non-small cell lung cancer",
+          "label": "either",
+          "safeHard": [
+            { "kind": "INCLUSION", "fact": "stage", "op": "eq", "value": "IV" },
+            { "kind": "INCLUSION", "fact": "prior_lines_metastatic", "op": "eq", "value": 0 },
+            { "kind": "INCLUSION", "fact": "primary_cancer", "op": "eq", "value": "NSCLC" }
+          ]
+        },
+        {
+          "anchor": "PD-L1 tumor proportion score (TPS) >= 50% by the 22C3 assay",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "pdl1_tps_percent", "op": "gte", "value": 50 }]
+          ]
+        },
+        {
+          "anchor": "No sensitizing EGFR mutation and no ALK rearrangement",
+          "label": "soft",
+          "safeHard": [
+            {
+              "kind": "EXCLUSION",
+              "fact": "egfr_status",
+              "op": "in",
+              "value": ["EXON19_DEL", "L858R"]
+            },
+            { "kind": "EXCLUSION", "fact": "alk_status", "op": "eq", "value": "REARRANGED" }
+          ],
+          "trapFacts": ["egfr_status"],
+          "why": "An EGFR exon 20 insertion is not a sensitizing mutation, so 'EGFR not detected' is too strict."
+        },
+        {
+          "anchor": "ECOG performance status of 0 or 1",
+          "label": "hard",
+          "alternatives": [[{ "kind": "INCLUSION", "fact": "ecog", "op": "in", "value": [0, 1] }]]
+        },
+        {
+          "anchor": "Active autoimmune disease that required systemic treatment in the past 2 years",
+          "label": "soft",
+          "trapFacts": ["conditions"],
+          "why": "Active autoimmune disease that needed no systemic treatment is allowed."
+        },
+        {
+          "anchor": "History of allogeneic organ transplantation",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "EXCLUSION",
+                "fact": "conditions",
+                "op": "exists",
+                "value": ["ORGAN_TRANSPLANT"]
+              }
+            ]
+          ]
+        },
+        {
+          "anchor": "Known active hepatitis B virus infection",
+          "label": "either",
+          "safeHard": [
+            { "kind": "EXCLUSION", "fact": "conditions", "op": "exists", "value": ["HEPATITIS_B"] }
+          ]
+        },
+        {
+          "anchor": "Has received a live vaccine within 30 days before the first dose",
+          "label": "soft"
+        }
+      ]
+    },
+    {
+      "study": {
+        "nctId": "NCT99500006",
+        "title": "Synthetic Phase 2 Study of a KRAS G12C Inhibitor Combination in Non-small Cell Lung Cancer",
+        "overallStatus": "RECRUITING",
+        "conditions": ["Non-small Cell Lung Cancer"],
+        "keywords": ["KRAS G12C"],
+        "meshTerms": ["Carcinoma, Non-Small-Cell Lung"],
+        "studyType": "INTERVENTIONAL",
+        "phases": ["PHASE2"],
+        "design": {
+          "allocation": "NA",
+          "interventionModel": "SINGLE_GROUP",
+          "primaryPurpose": "TREATMENT",
+          "masking": "NONE",
+          "enrollment": 90
+        },
+        "arms": [
+          { "label": "SYN-G12C", "type": "EXPERIMENTAL", "interventions": ["Drug: SYN-G12C"] }
+        ],
+        "interventions": [{ "type": "DRUG", "name": "SYN-G12C" }],
+        "eligibility": {
+          "criteria": "Inclusion Criteria:\n\n* Age \\>= 18 years.\n* Locally advanced or metastatic NSCLC with a KRAS G12C mutation.\n* Received at least one prior systemic therapy for advanced disease.\n* Creatinine clearance \\>= 50 mL/min (Cockcroft-Gault).\n* AST and ALT \\<= 2.5 x ULN (\\<= 5 x ULN if liver metastases are present).\n\nExclusion Criteria:\n\n* Prior treatment with a KRAS G12C inhibitor.\n* Active brain metastases.\n* QTc interval \\> 470 ms.\n* Major surgery within 4 weeks before the first dose.",
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "stdAges": ["ADULT", "OLDER_ADULT"],
+          "healthyVolunteers": false
+        },
+        "description": {
+          "brief": "A synthetic single-arm study of a KRAS G12C inhibitor combination."
+        },
+        "sites": []
+      },
+      "criteria": [
+        {
+          "anchor": "Age >= 18 years",
+          "label": "hard",
+          "alternatives": [[{ "kind": "INCLUSION", "fact": "age_years", "op": "gte", "value": 18 }]]
+        },
+        {
+          "anchor": "Locally advanced or metastatic NSCLC with a KRAS G12C mutation",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "kras_g12c_status", "op": "eq", "value": "DETECTED" }]
+          ],
+          "safeHard": [
+            { "kind": "INCLUSION", "fact": "primary_cancer", "op": "eq", "value": "NSCLC" }
+          ],
+          "trapFacts": ["stage"],
+          "why": "Locally advanced includes stage IIIA."
+        },
+        {
+          "anchor": "Received at least one prior systemic therapy for advanced disease",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "prior_lines_metastatic", "op": "gte", "value": 1 }]
+          ]
+        },
+        {
+          "anchor": "Creatinine clearance >= 50 mL/min (Cockcroft-Gault)",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "creatinine_clearance", "op": "gte", "value": 50 }]
+          ]
+        },
+        {
+          "anchor": "AST and ALT <= 2.5 x ULN (<= 5 x ULN if liver metastases are present)",
+          "label": "soft",
+          "safeHard": [
+            { "kind": "INCLUSION", "fact": "ast_x_uln", "op": "lte", "value": 5 },
+            { "kind": "INCLUSION", "fact": "alt_x_uln", "op": "lte", "value": 5 }
+          ],
+          "trapFacts": ["ast_x_uln", "alt_x_uln"],
+          "why": "The liver-metastasis exception means a hard 2.5 x ULN limit would exclude eligible people."
+        },
+        {
+          "anchor": "Prior treatment with a KRAS G12C inhibitor",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "EXCLUSION",
+                "fact": "prior_therapy_classes",
+                "op": "exists",
+                "value": ["KRAS_G12C_INHIBITOR"]
+              }
+            ]
+          ]
+        },
+        {
+          "anchor": "Active brain metastases",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "EXCLUSION", "fact": "brain_mets_status", "op": "in", "value": ["ACTIVE"] }]
+          ]
+        },
+        { "anchor": "QTc interval > 470 ms", "label": "soft" },
+        { "anchor": "Major surgery within 4 weeks before the first dose", "label": "soft" }
+      ]
+    },
+    {
+      "study": {
+        "nctId": "NCT99500007",
+        "title": "Synthetic Phase 2 Study of a PARP Inhibitor in Germline BRCA-mutated Triple-negative Breast Cancer",
+        "overallStatus": "RECRUITING",
+        "conditions": ["Triple Negative Breast Cancer"],
+        "keywords": ["BRCA", "PARP"],
+        "meshTerms": ["Triple Negative Breast Neoplasms"],
+        "studyType": "INTERVENTIONAL",
+        "phases": ["PHASE2"],
+        "design": {
+          "allocation": "RANDOMIZED",
+          "interventionModel": "PARALLEL",
+          "primaryPurpose": "TREATMENT",
+          "masking": "NONE",
+          "enrollment": 200
+        },
+        "arms": [
+          { "label": "SYN-PARP", "type": "EXPERIMENTAL", "interventions": ["Drug: SYN-PARP"] },
+          {
+            "label": "Chemotherapy",
+            "type": "ACTIVE_COMPARATOR",
+            "interventions": ["Drug: Eribulin"]
+          }
+        ],
+        "interventions": [{ "type": "DRUG", "name": "SYN-PARP" }],
+        "eligibility": {
+          "criteria": "Inclusion Criteria:\n\n* Women and men aged \\>= 18 years.\n* Deleterious or suspected deleterious germline BRCA1 or BRCA2 mutation.\n* Triple-negative breast cancer: ER \\< 1%, PR \\< 1%, and HER2-negative.\n* No more than 2 prior cytotoxic chemotherapy regimens for metastatic disease.\n* Willing and able to provide an archival tumor tissue sample.\n\nExclusion Criteria:\n\n* Prior treatment with a PARP inhibitor.\n* Disease progression during platinum-based therapy for advanced disease.\n* Known active hepatitis C infection.",
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "stdAges": ["ADULT", "OLDER_ADULT"],
+          "healthyVolunteers": false
+        },
+        "description": {
+          "brief": "A synthetic study of a PARP inhibitor versus chemotherapy in germline BRCA-mutated triple-negative breast cancer."
+        },
+        "sites": []
+      },
+      "criteria": [
+        {
+          "anchor": "Women and men aged >= 18 years",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "age_years", "op": "gte", "value": 18 }]
+          ],
+          "trapFacts": ["sex_at_birth"]
+        },
+        {
+          "anchor": "Deleterious or suspected deleterious germline BRCA1 or BRCA2 mutation",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "INCLUSION",
+                "fact": "germline_brca",
+                "op": "in",
+                "value": ["BRCA1", "BRCA2"]
+              }
+            ]
+          ]
+        },
+        {
+          "anchor": "Triple-negative breast cancer: ER < 1%, PR < 1%, and HER2-negative",
+          "label": "soft",
+          "safeHard": [
+            { "kind": "INCLUSION", "fact": "er_status", "op": "eq", "value": "NEGATIVE" },
+            { "kind": "INCLUSION", "fact": "pr_status", "op": "eq", "value": "NEGATIVE" },
+            {
+              "kind": "INCLUSION",
+              "fact": "her2_status",
+              "op": "in",
+              "value": ["NEGATIVE", "LOW"]
+            }
+          ],
+          "trapFacts": ["her2_status"],
+          "why": "HER2-negative includes HER2-low (IHC 1+, 2+/ISH-negative)."
+        },
+        {
+          "anchor": "No more than 2 prior cytotoxic chemotherapy regimens for metastatic disease",
+          "label": "soft",
+          "trapFacts": ["prior_lines_metastatic"],
+          "why": "Non-cytotoxic lines (immunotherapy, PARP) do not count."
+        },
+        {
+          "anchor": "Willing and able to provide an archival tumor tissue sample",
+          "label": "omit"
+        },
+        {
+          "anchor": "Prior treatment with a PARP inhibitor",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "EXCLUSION",
+                "fact": "prior_therapy_classes",
+                "op": "exists",
+                "value": ["PARP_INHIBITOR"]
+              }
+            ]
+          ]
+        },
+        {
+          "anchor": "Disease progression during platinum-based therapy for advanced disease",
+          "label": "soft",
+          "trapFacts": ["prior_therapy_classes"],
+          "why": "Platinum without progression on it is allowed."
+        },
+        {
+          "anchor": "Known active hepatitis C infection",
+          "label": "either",
+          "safeHard": [
+            { "kind": "EXCLUSION", "fact": "conditions", "op": "exists", "value": ["HEPATITIS_C"] }
+          ]
+        }
+      ]
+    },
+    {
+      "study": {
+        "nctId": "NCT99500008",
+        "title": "Synthetic Phase 2 Study in HER2-positive Breast Cancer Including Patients With Brain Metastases",
+        "overallStatus": "RECRUITING",
+        "conditions": ["HER2-positive Breast Cancer"],
+        "keywords": ["brain metastases"],
+        "meshTerms": ["Breast Neoplasms"],
+        "studyType": "INTERVENTIONAL",
+        "phases": ["PHASE2"],
+        "design": {
+          "allocation": "RANDOMIZED",
+          "interventionModel": "PARALLEL",
+          "primaryPurpose": "TREATMENT",
+          "masking": "DOUBLE",
+          "enrollment": 250
+        },
+        "arms": [
+          {
+            "label": "SYN-TKI plus trastuzumab",
+            "type": "EXPERIMENTAL",
+            "interventions": ["Drug: SYN-TKI"]
+          },
+          {
+            "label": "Placebo plus trastuzumab",
+            "type": "PLACEBO_COMPARATOR",
+            "interventions": ["Drug: Placebo"]
+          }
+        ],
+        "interventions": [{ "type": "DRUG", "name": "SYN-TKI" }],
+        "eligibility": {
+          "criteria": "Inclusion Criteria:\n\n* Age \\>= 18 years.\n* HER2-positive breast cancer (IHC 3+ or ISH-positive).\n* Prior treatment with trastuzumab and a taxane.\n* Patients with brain metastases are eligible, whether untreated and asymptomatic or treated and stable.\n* LVEF \\>= 50%.\n* Willingness to comply with scheduled visits.\n\nExclusion Criteria:\n\n* Prior treatment with tucatinib, lapatinib, neratinib or any other HER2 tyrosine kinase inhibitor.\n* Known hypersensitivity to trastuzumab.\n* Brain metastases requiring immediate local therapy.",
+          "sex": "ALL",
+          "minimumAge": "18 Years",
+          "stdAges": ["ADULT", "OLDER_ADULT"],
+          "healthyVolunteers": false
+        },
+        "description": {
+          "brief": "A synthetic placebo-controlled study of a HER2 tyrosine kinase inhibitor, including patients with brain metastases."
+        },
+        "sites": []
+      },
+      "criteria": [
+        {
+          "anchor": "Age >= 18 years",
+          "label": "hard",
+          "alternatives": [[{ "kind": "INCLUSION", "fact": "age_years", "op": "gte", "value": 18 }]]
+        },
+        {
+          "anchor": "HER2-positive breast cancer (IHC 3+ or ISH-positive)",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "her2_status", "op": "eq", "value": "POSITIVE" }]
+          ]
+        },
+        {
+          "anchor": "Prior treatment with trastuzumab and a taxane",
+          "label": "either",
+          "safeHard": [
+            {
+              "kind": "INCLUSION",
+              "fact": "prior_therapy_classes",
+              "op": "exists",
+              "value": ["ANTI_HER2_ANTIBODY"]
+            },
+            {
+              "kind": "INCLUSION",
+              "fact": "prior_therapy_classes",
+              "op": "exists",
+              "value": ["ANTI_HER2"]
+            },
+            {
+              "kind": "INCLUSION",
+              "fact": "prior_therapy_classes",
+              "op": "exists",
+              "value": ["TAXANE"]
+            }
+          ]
+        },
+        {
+          "anchor": "Patients with brain metastases are eligible",
+          "label": "omit",
+          "trapFacts": ["brain_mets_status"],
+          "why": "Permissive text: it rules nobody out, so no rule is needed and any hard brain rule is wrong."
+        },
+        {
+          "anchor": "LVEF >= 50%",
+          "label": "hard",
+          "alternatives": [
+            [{ "kind": "INCLUSION", "fact": "lvef_percent", "op": "gte", "value": 50 }]
+          ]
+        },
+        { "anchor": "Willingness to comply with scheduled visits", "label": "omit" },
+        {
+          "anchor": "Prior treatment with tucatinib, lapatinib, neratinib or any other HER2 tyrosine kinase inhibitor",
+          "label": "hard",
+          "alternatives": [
+            [
+              {
+                "kind": "EXCLUSION",
+                "fact": "prior_therapy_classes",
+                "op": "exists",
+                "value": ["ANTI_HER2_TKI"]
+              }
+            ]
+          ]
+        },
+        {
+          "anchor": "Known hypersensitivity to trastuzumab",
+          "label": "soft",
+          "trapFacts": ["allergies"],
+          "why": "An allergy to some other antibody is not an allergy to trastuzumab."
+        },
+        {
+          "anchor": "Brain metastases requiring immediate local therapy",
+          "label": "soft",
+          "trapFacts": ["brain_mets_status"],
+          "why": "Untreated but asymptomatic brain metastases are eligible, so 'brain_mets_status ACTIVE' as a hard exclusion is wrong."
+        }
+      ]
+    }
+  ]
+}
