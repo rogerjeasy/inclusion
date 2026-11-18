@@ -91,7 +91,7 @@ Exact: one value, the right one (target >= 90%). Flagged: the right value plus a
 
 | Backend    | Reader | Facts | Exact | Flagged | Missed | Wrong | Unknown kept | Spurious | Quotes verbatim | Measured   |
 | ---------- | ------ | ----- | ----- | ------- | ------ | ----- | ------------ | -------- | --------------- | ---------- |
-| rules-only | rules  | 90    | 71.1% | 5       | 18     | 3     | 81.3%        | 0        | 100.0%          | 2026-11-18 |
+| rules-only | rules  | 90    | 76.7% | 4       | 17     | 0     | 100.0%       | 0        | 100.0%          | 2026-11-18 |
 
 The lens model reads notes on the device only, so its rows come from an on-device run (or, for synthetic notes only, a cloud proxy run). Until one exists only the rules are measured.
 
@@ -125,24 +125,29 @@ lung inflammation stays a conversation instead of Not a match (p06 NCT99400005).
 for 3 of 6 patients: unanswered questions count as open key questions, so a trial with more of
 them ranks lower until it is judged (p04, Daniel).
 
-**E2.** The deterministic lens rules are exact on 71.1% of 90 stated facts (target 90%), with 3
-wrong values and 3 of 16 must-stay-unknown traps filled in. Every quote is verbatim. The errors are
-specific and fixable in `apps/web/src/records/notes/patterns.ts`:
+**E2.** The first run found the deterministic lens rules exact on 71.1% of 90 stated facts (target
+90%), with 3 wrong values and 3 of 16 must-stay-unknown traps filled in. These errors are now fixed
+in `apps/web/src/records/notes/patterns.ts`, with a test for each and shared cases in
+`packages/conformance/records/notes.json`, and the rerun above is exact on 76.7% with no wrong value
+and every trap kept unknown:
 
-- `ER <1%; PR <1%` is read as ER-low and PR-positive (the `<` is dropped); `ER-low positive (8%)`
-  is read as ER-positive.
+- `ER <1%; PR <1%` was read as ER-low and PR-positive (the `<` was dropped); a comparator is now
+  kept, and a bound that straddles a cut-off says nothing. `ER-low positive (8%)` was read as
+  ER-positive; it is now ER-low.
 - `PR` meaning partial response (next to "40% decrease") and `ER` meaning emergency room (next to
-  "SpO2 88%") are read as receptor results.
-- `PD-L1 TPS >=50%` is recorded as exactly 50.
-- HER2 2+ followed by a FISH ratio and copy number (`ratio 1.3 ... 3.1 signals/cell`) reads the
-  decimals as IHC scores, so both LOW and POSITIVE are proposed (flagged, not silent); written as
-  `FISH ratio 1.1 (not amplified)` the HER2 result is missed entirely.
-- Misses (safe, the fact stays unknown): HGVS `p.L858R`, uncommon EGFR mutations, Allred scores,
-  one negative phrase covering several genes (`ALK, ROS1, RET and NTRK fusions not detected`), the
-  result before the gene (`Negative for ALK rearrangement`), named variants (`PIK3CA H1047R`,
-  `ESR1 Y537S`), `ERBB2` (no rule), `MRI brain negative for metastatic disease`.
+  "SpO2 88%") were read as receptor results; after the bare abbreviation only receptor words may now
+  stand before the result.
+- `PD-L1 TPS >=50%` was recorded as exactly 50; a bound other than `<1%` now says nothing.
+- HER2 2+ followed by a FISH ratio and copy number (`ratio 1.3 ... 3.1 signals/cell`) read the
+  decimals as IHC scores, and `FISH ratio 1.1 (not amplified)` was missed; an IHC score now needs a
+  `+` or the word IHC/score, and the ISH result may follow decimal numbers.
+- Still missed (safe, the fact stays unknown): HGVS `p.L858R`, uncommon EGFR mutations, Allred
+  scores, one negative phrase covering several genes (`ALK, ROS1, RET and NTRK fusions not
+detected`), the result before the gene (`Negative for ALK rearrangement`), named variants
+  (`PIK3CA H1047R`, `ESR1 Y537S`), `ERBB2` (no rule), `MRI brain negative for metastatic disease`.
 
 The lens model is meant to add what the rules miss, but the app keeps a rule's value whenever the
 rules propose one (`newOnly`), so a model cannot correct a wrong rule. With a scripted lens model
 that answers every note perfectly (the `fake` backend, not a measurement of any real model), the
-combined reader reaches 91.1%, not 100%: the three wrong rule values remain.
+combined reader was at 91.1%, not 100%, because the three wrong rule values remained; with them fixed,
+the rules no longer block a correct model answer on these notes.

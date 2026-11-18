@@ -2,8 +2,8 @@
   "format": "inclusion-eval-run-1",
   "backend": "rules-only",
   "model": "none (no model)",
-  "startedAt": "2026-11-18T20:15:48.862Z",
-  "finishedAt": "2026-11-18T20:15:48.918Z",
+  "startedAt": "2026-11-18T20:30:03.638Z",
+  "finishedAt": "2026-11-18T20:30:03.713Z",
   "calls": {
     "judge": 0,
     "lens": 0,
@@ -2659,32 +2659,32 @@
           "measured": 76,
           "complete": true,
           "facts": 90,
-          "accuracy": 0.7111,
-          "flagged": 5,
-          "missed": 18,
-          "wrong": 3,
+          "accuracy": 0.7667,
+          "flagged": 4,
+          "missed": 17,
+          "wrong": 0,
           "unknownTraps": 16,
-          "correctUnknownRate": 0.8125,
+          "correctUnknownRate": 1,
           "spurious": 0,
-          "wrongValueRate": 0.08,
+          "wrongValueRate": 0,
           "quoteGrounding": 1,
           "qualifierAccuracy": 1,
           "byTag": {
             "her2": {
               "facts": 23,
-              "correct": 16
+              "correct": 20
             },
             "histology": {
               "facts": 25,
-              "correct": 19
+              "correct": 20
             },
             "er-pr": {
               "facts": 26,
-              "correct": 18
+              "correct": 22
             },
             "her2-edge": {
               "facts": 11,
-              "correct": 8
+              "correct": 10
             },
             "negation": {
               "facts": 23,
@@ -2716,11 +2716,11 @@
             },
             "ecog-lvef": {
               "facts": 21,
-              "correct": 14
+              "correct": 15
             },
             "brain": {
               "facts": 10,
-              "correct": 8
+              "correct": 9
             },
             "measurable": {
               "facts": 3,
@@ -2738,7 +2738,7 @@
           "byFact": {
             "her2_status": {
               "facts": 16,
-              "correct": 12,
+              "correct": 14,
               "wrong": 0
             },
             "histology": {
@@ -2748,18 +2748,18 @@
             },
             "er_status": {
               "facts": 11,
-              "correct": 6,
-              "wrong": 3
+              "correct": 9,
+              "wrong": 0
             },
             "pr_status": {
               "facts": 9,
-              "correct": 6,
-              "wrong": 2
+              "correct": 8,
+              "wrong": 0
             },
             "pdl1_tps_percent": {
               "facts": 9,
-              "correct": 6,
-              "wrong": 1
+              "correct": 7,
+              "wrong": 0
             },
             "egfr_status": {
               "facts": 9,
@@ -2911,13 +2911,14 @@
               {
                 "fact": "her2_status",
                 "label": "VALUE",
-                "outcome": "FLAGGED",
-                "predicted": ["LOW", "POSITIVE"]
+                "outcome": "CORRECT",
+                "predicted": ["LOW"],
+                "qualifierOk": true
               }
             ],
             "quotes": {
-              "grounded": 2,
-              "total": 2
+              "grounded": 1,
+              "total": 1
             }
           },
           {
@@ -3138,8 +3139,8 @@
               {
                 "fact": "er_status",
                 "label": "VALUE",
-                "outcome": "WRONG",
-                "predicted": ["LOW"]
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"]
               },
               {
                 "fact": "her2_status",
@@ -3151,8 +3152,8 @@
               {
                 "fact": "pr_status",
                 "label": "VALUE",
-                "outcome": "WRONG",
-                "predicted": ["POSITIVE"]
+                "outcome": "CORRECT",
+                "predicted": ["NEGATIVE"]
               }
             ],
             "quotes": {
@@ -3168,8 +3169,8 @@
               {
                 "fact": "er_status",
                 "label": "VALUE",
-                "outcome": "WRONG",
-                "predicted": ["POSITIVE"]
+                "outcome": "CORRECT",
+                "predicted": ["LOW"]
               },
               {
                 "fact": "pr_status",
@@ -3305,13 +3306,13 @@
               {
                 "fact": "pdl1_tps_percent",
                 "label": "UNKNOWN",
-                "outcome": "WRONG",
-                "predicted": [50]
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
               }
             ],
             "quotes": {
-              "grounded": 1,
-              "total": 1
+              "grounded": 0,
+              "total": 0
             }
           },
           {
@@ -4117,13 +4118,13 @@
               {
                 "fact": "pr_status",
                 "label": "UNKNOWN",
-                "outcome": "WRONG",
-                "predicted": ["POSITIVE"]
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
               }
             ],
             "quotes": {
-              "grounded": 2,
-              "total": 2
+              "grounded": 1,
+              "total": 1
             }
           },
           {
@@ -4203,8 +4204,9 @@
               {
                 "fact": "her2_status",
                 "label": "VALUE",
-                "outcome": "MISSED",
-                "predicted": []
+                "outcome": "CORRECT",
+                "predicted": ["LOW"],
+                "qualifierOk": true
               },
               {
                 "fact": "histology",
@@ -4232,8 +4234,8 @@
               }
             ],
             "quotes": {
-              "grounded": 5,
-              "total": 5
+              "grounded": 6,
+              "total": 6
             }
           },
           {
@@ -4315,13 +4317,13 @@
               {
                 "fact": "er_status",
                 "label": "UNKNOWN",
-                "outcome": "WRONG",
-                "predicted": ["POSITIVE"]
+                "outcome": "CORRECT_UNKNOWN",
+                "predicted": []
               }
             ],
             "quotes": {
-              "grounded": 1,
-              "total": 1
+              "grounded": 0,
+              "total": 0
             }
           },
           {
