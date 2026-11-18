@@ -71,6 +71,31 @@ describe('decideReview', () => {
     expect(o.trial.sites).toHaveLength(2);
   });
 
+  it('keeps the G4 agreement on an accepted program, never on one the reviewer rewrote', async () => {
+    const { item: base, registry } = await fixture();
+    const item = { ...base, doubleCompileAgreement: 0.6 };
+    const accepted = await decideReview(
+      { nctId: item.nctId, action: 'ACCEPT' },
+      item,
+      registry,
+      TODAY,
+    );
+    expect(accepted).toMatchObject({
+      kind: 'PUBLISH',
+      trial: { review: { status: 'REVIEWED', reviewedAt: TODAY, doubleCompileAgreement: 0.6 } },
+    });
+    const edited = await decideReview(
+      { nctId: item.nctId, action: 'EDIT', edits: { plainSummary: item.program.plainSummary } },
+      item,
+      registry,
+      TODAY,
+    );
+    expect(edited.kind === 'PUBLISH' && edited.trial.review).toEqual({
+      status: 'REVIEWED',
+      reviewedAt: TODAY,
+    });
+  });
+
   it('asks the reviewer to confirm a registry disagreement before publishing it', async () => {
     const { item, registry } = await fixture('21');
     const first = await decideReview(

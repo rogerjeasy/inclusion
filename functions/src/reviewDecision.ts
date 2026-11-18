@@ -47,12 +47,16 @@ export const reviewDecision = onCall({ enforceAppCheck: true, memory: '512MiB' }
   if (d === undefined || d.status !== 'OPEN' || typeof d.sourceHash !== 'string') {
     throw new HttpsError('failed-precondition', 'This trial is no longer waiting for review.');
   }
+  const agreement = d.doubleCompile?.agreement;
   const item: ReviewItem = {
     nctId: input.nctId,
     status: d.status,
     sourceHash: d.sourceHash,
     compilerVersion: String(d.compilerVersion ?? ''),
     program: d.program,
+    ...(typeof agreement === 'number' && agreement >= 0 && agreement <= 1
+      ? { doubleCompileAgreement: agreement }
+      : {}),
   };
 
   let outcome;

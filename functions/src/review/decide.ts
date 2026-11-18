@@ -23,6 +23,8 @@ export interface ReviewItem {
   readonly sourceHash: string;
   readonly compilerVersion: string;
   readonly program: CriteriaProgram1;
+  /** Gate G4's agreement for this compile, when it was compiled twice. */
+  readonly doubleCompileAgreement?: number;
 }
 
 export type ReviewOutcome =
@@ -101,9 +103,19 @@ export async function decideReview(
   if (failures.length > 0) return { kind: 'BLOCKED', failures, warnings };
   if (warnings.length > 0 && input.overrideWarnings !== true)
     return { kind: 'NEEDS_OVERRIDE', warnings };
+  // The agreement describes the model's two readings: it ships with an accepted program, not with
+  // one the reviewer rewrote.
+  const agreement =
+    input.action === 'ACCEPT' && item.doubleCompileAgreement !== undefined
+      ? { doubleCompileAgreement: item.doubleCompileAgreement }
+      : {};
   return {
     kind: 'PUBLISH',
-    trial: publishable(gates.program, registry.study, { status: 'REVIEWED', reviewedAt: today }),
+    trial: publishable(gates.program, registry.study, {
+      status: 'REVIEWED',
+      reviewedAt: today,
+      ...agreement,
+    }),
     warnings,
   };
 }
