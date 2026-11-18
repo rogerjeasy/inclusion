@@ -14,7 +14,7 @@ const linkOf = (s: SharedBrief) => `${location.origin}/b/${s.id}#${s.key}`;
 
 export function BriefPage() {
   const { t, language } = usePreferences();
-  const { actions, state, answers, now, counts } = usePatient();
+  const { actions, state, answers, now, counts, ready } = usePatient();
   const brief = useMemo(() => actions.buildBrief(), [actions]);
   const [busy, setBusy] = useState<'share' | 'answers' | null>(null);
   const [error, setError] = useState(false);
@@ -27,9 +27,10 @@ export function BriefPage() {
   const d = (iso: string) =>
     formatDate(language, iso, { day: 'numeric', month: 'long', year: 'numeric' });
 
+  // Once the workspace has loaded (its shares come from the vault), look for the care team's answers.
   useEffect(() => {
-    if (state.shares.length > 0) void actions.checkAnswers().then(() => setChecked(true));
-  }, []);
+    if (ready && state.shares.length > 0) void actions.checkAnswers().then(() => setChecked(true));
+  }, [ready]);
 
   const share = async () => {
     setBusy('share');

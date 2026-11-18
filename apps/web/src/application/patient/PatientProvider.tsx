@@ -1040,7 +1040,8 @@ export function PatientProvider({
         try {
           for (const raw of await services.relay.answers(share)) {
             const reply = parseReply(raw);
-            if (reply && reply.answers.length > 0) found.push({ share, reply });
+            if (reply && (reply.answers.length > 0 || reply.note !== undefined))
+              found.push({ share, reply });
           }
         } catch {
           // Offline: try again next time.

@@ -80,7 +80,7 @@ export default function BriefViewer() {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [values, setValues] = useState<Record<string, string>>({});
   const [note, setNote] = useState('');
-  const [send, setSend] = useState<'idle' | 'busy' | 'sent' | 'failed'>('idle');
+  const [send, setSend] = useState<'idle' | 'busy' | 'sent' | 'failed' | 'empty'>('idle');
 
   useEffect(() => {
     // Remove the key from the address bar so it isn't left on screen or in screenshots (§11.3).
@@ -115,6 +115,11 @@ export default function BriefViewer() {
             : raw;
       const a = validAnswer({ fact, value });
       if (a) answers.push(a);
+    }
+    // Nothing valid to send: say so instead of reporting an empty reply as sent.
+    if (answers.length === 0 && note.trim() === '') {
+      setSend('empty');
+      return;
     }
     setSend('busy');
     try {
@@ -185,6 +190,7 @@ export default function BriefViewer() {
                 </div>
                 {send === 'sent' && <Alert>{t('viewer.sent')}</Alert>}
                 {send === 'failed' && <Alert tone="error">{t('viewer.sendFailed')}</Alert>}
+                {send === 'empty' && <Alert tone="error">{t('briefPlus.nothingToSend')}</Alert>}
                 {send !== 'sent' && (
                   <div>
                     <Button type="submit" busy={send === 'busy'}>
