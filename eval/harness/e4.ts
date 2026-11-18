@@ -207,6 +207,16 @@ export async function runE4(
           refs: batch.questions.map((q) => q.qhash),
         });
         if (isNotMeasured(answer)) measured = false;
+        // A dry run answers Unknown to everything, so screening plans every later batch as it
+        // would for a cautious model and the call count is realistic (an error would end it early).
+        if (answer.reply.kind === 'ERROR' && answer.reply.error === 'DRY_RUN') {
+          const unknown = batch.questions.map((q) => ({
+            id: q.label,
+            verdict: 'UNKNOWN',
+            facts: [],
+          }));
+          return { reply: { kind: 'TEXT', text: JSON.stringify(unknown) }, source: null };
+        }
         return { reply: toJudgeReply(answer), source: answer.source };
       },
     };
