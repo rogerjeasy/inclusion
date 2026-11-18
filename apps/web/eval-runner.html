@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  Dev-only on-device evaluation runner (OPS-08). Served by the Vite dev server only
+  (pnpm dev:web, then open /eval-runner.html in Chrome with Gemini Nano). It is not a build
+  input, so it never ships. Synthetic data only. See eval/benchmarks/README.md.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Inclusion evaluation runner (dev only)</title>
+  </head>
+  <body>
+    <main>
+      <h1>On-device evaluation (dev only)</h1>
+      <p>
+        Runs the E3 judge benchmark (141 questions) and the E2 notes benchmark (76 synthetic notes)
+        on this device's Gemini Nano, through the app's own model adapters. Synthetic data only;
+        nothing leaves this device. Save the file and import it with
+        <code>run-eval.ts --backend device --import &lt;file&gt;</code>.
+      </p>
+      <p id="status" role="status">Checking Gemini Nano...</p>
+      <p>
+        <button id="download-model" type="button" disabled>Download Gemini Nano</button>
+        <button id="run-e3" type="button" disabled>Run E3</button>
+        <button id="run-e2" type="button" disabled>Run E2</button>
+        <button id="run-both" type="button" disabled>Run both</button>
+        <button id="save" type="button" disabled>Save results file</button>
+      </p>
+      <p id="progress" aria-live="polite"></p>
+      <pre id="summary"></pre>
+    </main>
+    <script type="module" src="/src/devtools/evalRunner.ts"></script>
+  </body>
+</html>
