@@ -87,9 +87,22 @@ import {
   type ProfilesIndex,
 } from './profiles';
 import { cleanQuestion, qaPrompt, qaSchema, qaSources, validateQa, type QaResult } from './trialQa';
+import {
+  batchImpact,
+  batchRouting,
+  countedAvailability,
+  countsDue,
+  COUNTS_BUFFER_MAX,
+  judgeOutcome,
+} from './telemetry';
 import type {
   BriefRelayPort,
+  ConnectivityPort,
+  CountedFallback,
+  CountsPort,
   DeviceModelPort,
+  ImpactEvent,
+  RoutingEvent,
   JudgePort,
   LedgerEntry,
   LedgerPort,
@@ -128,6 +141,10 @@ export interface PatientServices {
   reports: ReportsPort;
   /** Criteria Pressure Map (ECO-02). */
   pressure: PressurePort;
+  /** Content-free routing telemetry and impact counters (PRV-13, ECO-04). */
+  counts: CountsPort;
+  /** Airplane Challenge (PRV-04). */
+  connectivity: ConnectivityPort;
   /** Uniform in [0, 1), from a cryptographic source (randomized response). */
   random(): number;
   zip(): Promise<ZipLookupPort>;
@@ -175,6 +192,8 @@ export interface PatientContextValue {
   readonly answers: readonly { readonly share: SharedBrief; readonly reply: CareTeamReply }[];
   /** Caregiver profiles on this device (REC-14). */
   readonly profiles: ProfilesIndex;
+  /** The effective count settings (PRV-13 default from Remote Config; ECO-04 never in a demo). */
+  readonly counting: { readonly telemetry: boolean; readonly impact: boolean };
   readonly actions: PatientActions;
 }
 
@@ -236,6 +255,12 @@ export interface PatientActions {
   setPressureOptIn(on: boolean): void;
   /** Trial Q&A (TRI-10), on the device only. */
   askTrial(nctId: string, question: string): Promise<QaResult | 'UNAVAILABLE' | 'EMPTY'>;
+  /** PRV-13 toggle. */
+  setTelemetryOptIn(on: boolean): void;
+  /** ECO-04 toggle (opt-in). */
+  setImpactOptIn(on: boolean): void;
+  /** Counts one tap or share toward the public totals, when the person opted in (ECO-04). */
+  recordImpact(event: ImpactEvent): void;
 }
 
 const PatientContext = createContext<PatientContextValue | null>(null);
@@ -250,6 +275,16 @@ export function localIsoDate(d: Date): string {
 
 const BRIEF_TTL_DAYS = 7;
 
+/** Whether a model reply parses as JSON (a content-free "malformed" check for the counts). */
+const isJson = (text: string): boolean => {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export function PatientProvider({
   services,
   children,
@@ -263,6 +298,8 @@ export function PatientProvider({
   const settings = useSettings();
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const demoRef = useRef(session.status === 'demo');
+  demoRef.current = session.status === 'demo';
   const owner = isActive(session) ? session.uid : null;
   const isDemo = session.status === 'demo';
 
@@ -398,6 +435,55 @@ export function PatientProvider({
 
   const update = useCallback((f: (s: PatientState) => PatientState) => setState((s) => f(s)), []);
 
+  // ---- content-free counts (PRV-13, ECO-04): memory only, sent in one batch ----
+  const routingBuf = useRef<RoutingEvent[]>([]);
+  const impactBuf = useRef<ImpactEvent[]>([]);
+  const lastBatch = useRef<number | null>(null);
+  const telemetryOn = () =>
+    stateRef.current.telemetryOptIn ?? settingsRef.current.telemetryEnabledDefault;
+  // Demo screenings are synthetic: they never count toward the public totals.
+  const impactOn = () =>
+    !demoRef.current &&
+    stateRef.current.impactOptIn === true &&
+    settingsRef.current.features.impact_counters;
+  const recordRouting = (e: RoutingEvent) => {
+    if (!telemetryOn()) return;
+    routingBuf.current = [...routingBuf.current, e].slice(-COUNTS_BUFFER_MAX);
+  };
+  const deviceEvent = (
+    feature: RoutingEvent['feature'],
+    started: number,
+    fallback: CountedFallback,
+    availability: ModelAvailability | null,
+  ) =>
+    recordRouting({
+      feature,
+      route: fallback === 'none' || fallback === 'malformed' ? 'ON_DEVICE' : 'RULES_ONLY',
+      availability: countedAvailability(availability),
+      latencyMs: services.now().getTime() - started,
+      fallback,
+    });
+  const sendCounts = useRef<(force: boolean) => Promise<void>>(async () => undefined);
+  sendCounts.current = async (force) => {
+    const now = services.now().getTime();
+    if (!force && !countsDue(lastBatch.current, now)) return;
+    const routing = telemetryOn() ? batchRouting(routingBuf.current) : [];
+    const impact = impactOn() ? batchImpact(impactBuf.current) : [];
+    routingBuf.current = [];
+    impactBuf.current = [];
+    if (routing.length + impact.length === 0) return;
+    lastBatch.current = now;
+    for (const e of routing) await services.counts.routing(e);
+    for (const e of impact) await services.counts.impact(e);
+  };
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') void sendCounts.current(false);
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
+
   // ---- derived: confirmed facts → engine input → results and simulators ----
   const facts = useMemo(() => engineFacts(state.facts), [state.facts]);
   const profile: LocationProfile | null = useMemo(
@@ -479,16 +565,28 @@ export function PatientProvider({
         ref?: string;
       }[],
     ): Promise<Candidate[]> => {
+      if (notes.length === 0) return [];
+      const started = services.now().getTime();
       // Kill switch: the rules' findings stand without the model step (REC-07).
-      if (!settingsRef.current.features.lens_model) return [];
-      if ((await services.device.availability()) !== 'available') return [];
+      if (!settingsRef.current.features.lens_model) {
+        deviceEvent('lens', started, 'disabled', null);
+        return [];
+      }
+      const availability = await services.device.availability();
+      if (availability !== 'available') {
+        deviceEvent('lens', started, 'unavailable', availability);
+        return [];
+      }
       const out: Candidate[] = [];
       for (const n of notes.slice(0, 12)) {
+        const t0 = services.now().getTime();
         try {
           const reply = await services.device.readText(lensPrompt(n.text), lensSchema());
           out.push(...newOnly(readNote(n), validateLens(reply, n).candidates));
+          deviceEvent('lens', t0, isJson(reply) ? 'none' : 'malformed', availability);
         } catch {
           // The rules' findings stand; the model is optional.
+          deviceEvent('lens', t0, 'error', availability);
         }
       }
       return out;
@@ -693,6 +791,7 @@ export function PatientProvider({
             verdicts = { ...pv, ...verdicts };
           }
         }
+        const availability = await services.device.availability().catch(() => null);
         const out = await runScreening({
           facts,
           programs,
@@ -704,8 +803,21 @@ export function PatientProvider({
           mode: isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy,
           judge: {
             // The dial is re-read on every call, so switching it off stops the cloud at once.
-            judge: (sum, batch) =>
-              services.judge.judge(sum, batch, isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy),
+            judge: async (sum, batch) => {
+              const t0 = services.now().getTime();
+              const r = await services.judge.judge(
+                sum,
+                batch,
+                isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy,
+              );
+              recordRouting({
+                feature: 'judge',
+                ...judgeOutcome(r.reply, r.source),
+                availability: countedAvailability(availability),
+                latencyMs: services.now().getTime() - t0,
+              });
+              return r;
+            },
           },
           signal: ctrl.signal,
           onEvent: (event) => setScreening((r) => ({ ...r, event })),
@@ -729,6 +841,9 @@ export function PatientProvider({
         }));
         const stats = isDemo ? { ...out.stats, prepared, packMissing } : out.stats;
         setScreening({ running: false, event: { phase: 'DONE', stats }, stats });
+        // One batch per screening: how its model calls were routed, and (opt-in) that it ran.
+        if (impactOn()) impactBuf.current = [...impactBuf.current, 'screening_run'];
+        void sendCounts.current(true);
         // Criteria Pressure Map: one randomized category, only with opt-in, never from a demo.
         const s = stateRef.current;
         if (
@@ -808,6 +923,7 @@ export function PatientProvider({
         createdAt: nowIso(),
       };
       if (still()) update((s) => ({ ...s, shares: [share, ...s.shares].slice(0, 10) }));
+      actions.recordImpact('brief_shared');
       return share;
     },
     async checkAnswers() {
@@ -874,14 +990,24 @@ export function PatientProvider({
     async readInterviewAnswer(id, raw) {
       const text = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_ANSWER_CHARS);
       if (text.length === 0) return 'NOT_FOUND';
+      const started = services.now().getTime();
       // Kill switch: the structured form still works without the model (REC-12).
-      if (!settingsRef.current.features.interview_model) return 'UNAVAILABLE';
-      if ((await services.device.availability()) !== 'available') return 'UNAVAILABLE';
+      if (!settingsRef.current.features.interview_model) {
+        deviceEvent('interview', started, 'disabled', null);
+        return 'UNAVAILABLE';
+      }
+      const availability = await services.device.availability();
+      if (availability !== 'available') {
+        deviceEvent('interview', started, 'unavailable', availability);
+        return 'UNAVAILABLE';
+      }
       try {
         // Device-only port: the person's own words never reach the cloud.
         const reply = await services.device.readText(interviewPrompt(id, text), interviewSchema());
+        deviceEvent('interview', started, isJson(reply) ? 'none' : 'malformed', availability);
         return validateInterview(id, reply, text) ?? 'NOT_FOUND';
       } catch {
+        deviceEvent('interview', started, 'error', availability);
         return 'NOT_FOUND';
       }
     },
@@ -891,16 +1017,40 @@ export function PatientProvider({
       const program = programsById.get(nctId);
       const question = cleanQuestion(raw);
       if (!program || !question) return 'EMPTY';
-      if (!settingsRef.current.features.trial_qa) return 'UNAVAILABLE';
-      if ((await services.device.availability()) !== 'available') return 'UNAVAILABLE';
+      const started = services.now().getTime();
+      if (!settingsRef.current.features.trial_qa) {
+        deviceEvent('qa', started, 'disabled', null);
+        return 'UNAVAILABLE';
+      }
+      const availability = await services.device.availability();
+      if (availability !== 'available') {
+        deviceEvent('qa', started, 'unavailable', availability);
+        return 'UNAVAILABLE';
+      }
       const sources = qaSources(program);
       try {
         // readText is the device-only port: it can never fall back to the cloud.
         const reply = await services.device.readText(qaPrompt(sources, question), qaSchema());
+        deviceEvent('qa', started, isJson(reply) ? 'none' : 'malformed', availability);
         return validateQa(reply, sources);
       } catch {
+        deviceEvent('qa', started, 'error', availability);
         return { kind: 'NOT_FOUND' };
       }
+    },
+    setTelemetryOptIn: (on) => {
+      if (!on) routingBuf.current = [];
+      update((s) => ({ ...s, telemetryOptIn: on }));
+    },
+    setImpactOptIn: (on) => {
+      if (!on) impactBuf.current = [];
+      update((s) => ({ ...s, impactOptIn: on }));
+    },
+    recordImpact: (event) => {
+      if (!impactOn()) return;
+      impactBuf.current = [...impactBuf.current, event];
+      // A share or a tap goes with the next batch (after a screening, or when the page hides).
+      void sendCounts.current(false);
     },
     addProfile: (label) =>
       changeProfiles((idx) => addToProfiles(idx, label, newProfileId(services.random), nowIso())),
@@ -972,6 +1122,10 @@ export function PatientProvider({
     ledger,
     answers,
     profiles: profiles ?? EMPTY_PROFILES,
+    counting: {
+      telemetry: state.telemetryOptIn ?? settings.telemetryEnabledDefault,
+      impact: !isDemo && state.impactOptIn === true && settings.features.impact_counters,
+    },
     actions,
   };
   return <PatientContext.Provider value={value}>{children}</PatientContext.Provider>;

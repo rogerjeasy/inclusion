@@ -120,8 +120,10 @@ function ContactKit({
   site: CriteriaProgram['sites'][number] | undefined;
 }) {
   const { t, language } = usePreferences();
-  const { state } = usePatient();
+  const { state, actions } = usePatient();
   const confirmed = Object.values(state.facts).filter((f) => f.status === 'CONFIRMED');
+  // ECO-04: a tally only (no trial ID), and only when the person opted in.
+  const counted = () => actions.recordImpact('contact_tap');
   const [chosen, setChosen] = useState<string[]>(() =>
     confirmed
       .filter((f) =>
@@ -178,13 +180,17 @@ function ContactKit({
       </fieldset>
       <pre className="message-preview">{body}</pre>
       <div className="cluster cluster--sm">
-        <a className="btn btn--primary" href={mailto}>
+        <a className="btn btn--primary" href={mailto} onClick={counted}>
           <Icon name="mail" />
           {t('trial.contactEmail')}
         </a>
         {email && <span className="muted nct">{email}</span>}
         {phone && (
-          <a className="btn btn--secondary" href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
+          <a
+            className="btn btn--secondary"
+            href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+            onClick={counted}
+          >
             {t('trial.contactPhone', { phone })}
           </a>
         )}

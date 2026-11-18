@@ -8,6 +8,7 @@ export * from './pressure';
 export * from './profiles';
 export * from './screening';
 export * from './demoPack';
+export * from './telemetry';
 export {
   PatientProvider,
   usePatient,

@@ -12,4 +12,17 @@ export const enFeatures = {
     updateButton: 'Reload',
     updateVersion: 'This version: {current}. Needed: {minimum} or newer.',
   },
+  counts: {
+    title: 'Anonymous counts',
+    lede: 'Two optional counts help us see how Inclusion works on real devices. Each one is a tally on our server, never a record about you.',
+    usageLabel: 'Share anonymous usage counts',
+    usageBody:
+      'Counts which way each AI check ran (on this device, in the private cloud backup, or rules only), how long it took, and why a backup was used. Sent at most once per screening.',
+    impactLabel: 'Count my screenings toward public totals',
+    impactBody:
+      'Adds one to the public totals of screenings run, briefs shared and "contact this study" taps. Off unless you turn it on.',
+    impactDemo: 'Demo screenings are never counted toward the public totals.',
+    never:
+      'Never sent: your facts, your questions, which trials you looked at, or the time of day. Each send is listed in the ledger below.',
+  },
 };

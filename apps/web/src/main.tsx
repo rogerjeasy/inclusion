@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { createFirestoreRelay } from './infra/brief';
 import { createDemoPackFetcher, createFirestoreTrials } from './infra/bundle';
 import { createRemoteConfig } from './infra/config';
-import { createFirebaseAuth, initFirebase } from './infra/firebase';
+import { createConnectivity, createCounts, createEgress } from './infra/counts';
+import { createFirebaseAuth, initFirebase, recordAppCheckRefreshes } from './infra/firebase';
 import { loadZipLookup } from './infra/geo';
 import { createLedger } from './infra/ledger';
 import { createAiLogicModels } from './infra/model';
@@ -18,9 +19,12 @@ import { App } from './ui/App';
 
 // Composition root: Firebase and App Check come up before any UI that could call a Firebase service.
 // The UI receives adapters through application ports, never SDKs or browser storage.
-const { app } = initFirebase();
+const { app, appCheck } = initFirebase();
 // The privacy ledger is created first, so every adapter below records its requests in it.
 const ledger = createLedger();
+recordAppCheckRefreshes(appCheck, ledger);
+// The egress module: every request below that it carries is on the ledger before it leaves.
+const egress = createEgress(ledger);
 const config = createRemoteConfig(app, ledger, __APP_VERSION__);
 void config.refresh();
 // Cost control: development and test builds never reach the paid cloud model unless explicitly
@@ -53,6 +57,8 @@ createRoot(document.getElementById('root')!).render(
           portal: createSmartPortal(ledger),
           reports: createFirestoreReports(app, ledger),
           pressure: createPressure(app, ledger),
+          counts: createCounts(app, egress),
+          connectivity: createConnectivity(egress),
           random: secureRandom,
           zip: loadZipLookup,
           now: () => new Date(),

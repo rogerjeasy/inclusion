@@ -32,7 +32,13 @@ export type LedgerPurpose =
   | 'PRESSURE_MAP'
   | 'REMOTE_CONFIG'
   | 'SIGN_IN'
-  | 'APP_CHECK';
+  | 'APP_CHECK'
+  /** PRV-13: content-free routing counts (opt-out, no prompts, facts or trial IDs). */
+  | 'USAGE_COUNTS'
+  /** ECO-04: one public tally ("a screening ran"), opt-in. */
+  | 'IMPACT_COUNT'
+  /** PRV-04: a content-free check that the network is reachable. */
+  | 'CONNECTIVITY_PROBE';
 
 export interface LedgerEntry {
   readonly id: string;
@@ -162,4 +168,44 @@ export interface PressurePort {
   send(randomizedCategory: string): Promise<PressureSendResult>;
   /** The public totals (raw counts per category), or null when unavailable. */
   totals(): Promise<Readonly<Record<string, number>> | null>;
+}
+
+// ---------- Content-free counts (PRV-13, ECO-04; contract C5) ----------
+
+export type CountedFeature = 'judge' | 'lens' | 'snap' | 'interview' | 'qa';
+export type CountedRoute = 'ON_DEVICE' | 'IN_CLOUD' | 'RULES_ONLY';
+export type CountedAvailability =
+  'available' | 'downloadable' | 'downloading' | 'unavailable' | 'unknown';
+export type CountedFallback =
+  'none' | 'timeout' | 'busy' | 'quota' | 'malformed' | 'unavailable' | 'disabled' | 'error';
+
+/** Which route one kind of model call took. Nothing about the person or the trials. */
+export interface RoutingEvent {
+  readonly feature: CountedFeature;
+  readonly route: CountedRoute;
+  readonly availability: CountedAvailability;
+  readonly latencyMs: number;
+  readonly fallback: CountedFallback;
+}
+
+export type ImpactEvent = 'screening_run' | 'brief_shared' | 'contact_tap';
+
+export type CountSendResult = 'SENT' | 'TOO_SOON' | 'FAILED';
+
+export interface CountsPort {
+  /** routingTelemetry callable, through the egress module (ledger: public, content-free). */
+  routing(event: RoutingEvent): Promise<CountSendResult>;
+  /** impactCount callable, through the egress module (ledger: public, content-free). */
+  impact(event: ImpactEvent): Promise<CountSendResult>;
+}
+
+// ---------- Connectivity (PRV-04 Airplane Challenge) ----------
+
+export interface ConnectivityPort {
+  /** The browser's own view (navigator.onLine). */
+  online(): boolean;
+  /** A real, content-free check through the egress module. */
+  probe(): Promise<boolean>;
+  /** Calls `listener` when the browser goes online or offline. Returns unsubscribe. */
+  subscribe(listener: () => void): () => void;
 }

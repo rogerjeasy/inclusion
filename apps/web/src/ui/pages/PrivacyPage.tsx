@@ -3,6 +3,7 @@ import { usePatient, usePreferences, type LedgerEntry, type PrivacyMode } from '
 import { Alert, Button, Icon } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
+import { CountsOptIn } from '../components/patient/CountsOptIn';
 import { PressureOptIn } from '../components/patient/PressureOptIn';
 import { formatBytes, formatDate, formatNumber } from '../lib/format';
 
@@ -228,6 +229,7 @@ export function PrivacyPage() {
       </section>
 
       <PressureOptIn />
+      <CountsOptIn />
 
       <section className="band stack stack--sm" aria-labelledby="air-title">
         <h2 id="air-title" className="title-lg cluster cluster--sm">

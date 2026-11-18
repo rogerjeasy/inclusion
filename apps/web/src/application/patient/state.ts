@@ -80,6 +80,10 @@ export interface PatientState {
   readonly pressureMemo?: Readonly<Record<string, string>>;
   /** The synthetic patient this demo started from (the demo pack applies to it). */
   readonly sampleId?: string;
+  /** "Share anonymous usage counts" (PRV-13); unset follows `telemetry_enabled_default`. */
+  readonly telemetryOptIn?: boolean;
+  /** "Count my screenings toward public totals" (ECO-04); off unless turned on. */
+  readonly impactOptIn?: boolean;
 }
 
 export const EMPTY_PATIENT: PatientState = {

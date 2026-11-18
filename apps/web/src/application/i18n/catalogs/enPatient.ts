@@ -529,6 +529,9 @@ export const enPatient = {
       REMOTE_CONFIG: 'App settings (same for everyone)',
       SIGN_IN: 'Sign in',
       APP_CHECK: 'App integrity check',
+      USAGE_COUNTS: 'Anonymous usage counts (no content)',
+      IMPACT_COUNT: 'Public total: one more count (no content)',
+      CONNECTIVITY_PROBE: 'Internet check (no content)',
     },
     classes: {
       PUBLIC: 'Public (same for everyone)',
