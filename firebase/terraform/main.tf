@@ -165,6 +165,19 @@ resource "google_firestore_field" "briefs_expire" {
   depends_on = [google_project_service.apis, google_project.this, google_firestore_database.default]
 }
 
+# Per-account daily call counts of routingTelemetry and impactCount (functions/src/counters.ts):
+# kept only to enforce today's limit, deleted two days later.
+resource "google_firestore_field" "counter_senders_expire" {
+  count      = var.enable_ttl ? 1 : 0
+  project    = var.project_id
+  database   = "(default)"
+  collection = "counterSenders"
+  field      = "expireAt"
+  ttl_config {}
+  index_config {}
+  depends_on = [google_project_service.apis, google_project.this, google_firestore_database.default]
+}
+
 # ---- Firestore database (imported) ----
 resource "google_firestore_database" "default" {
   project     = var.project_id
