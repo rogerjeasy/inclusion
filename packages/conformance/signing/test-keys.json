@@ -1,0 +1,9 @@
+{
+  "keys": [
+    {
+      "keyId": "test-p256-1",
+      "alg": "ECDSA_P256_SHA256",
+      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEtJvzyi82bj4I00FPENr8abxQZP1Fl6iaaJky2YW7t1Dz83l5VNbf4HFuPqmHNT7Fd/SOiV6FC+wv2FRgIpoIBA=="
+    }
+  ]
+}

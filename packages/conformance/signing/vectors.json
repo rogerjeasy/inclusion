@@ -1,0 +1,121 @@
+{
+  "vectors": [
+    {
+      "name": "valid",
+      "manifest": {
+        "scope": "oncology-us",
+        "version": 7,
+        "path": "/bundles/oncology-us-v7.bundle",
+        "sha256": "eb333942340dfa7da54597d78b894f35310289e75ec3a84137a197a37ab1d164",
+        "bytes": 12345,
+        "trials": 3,
+        "schemaVersion": "facts-onc-1",
+        "namedQuery": "oncology-us-trials",
+        "builtAt": "2026-11-18T03:00:00.000Z",
+        "keyId": "test-p256-1",
+        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+      },
+      "expect": "valid"
+    },
+    {
+      "name": "tampered-sha256",
+      "manifest": {
+        "scope": "oncology-us",
+        "version": 7,
+        "path": "/bundles/oncology-us-v7.bundle",
+        "sha256": "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+        "bytes": 12345,
+        "trials": 3,
+        "schemaVersion": "facts-onc-1",
+        "namedQuery": "oncology-us-trials",
+        "builtAt": "2026-11-18T03:00:00.000Z",
+        "keyId": "test-p256-1",
+        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "tampered-version",
+      "manifest": {
+        "scope": "oncology-us",
+        "version": 8,
+        "path": "/bundles/oncology-us-v7.bundle",
+        "sha256": "eb333942340dfa7da54597d78b894f35310289e75ec3a84137a197a37ab1d164",
+        "bytes": 12345,
+        "trials": 3,
+        "schemaVersion": "facts-onc-1",
+        "namedQuery": "oncology-us-trials",
+        "builtAt": "2026-11-18T03:00:00.000Z",
+        "keyId": "test-p256-1",
+        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "tampered-path",
+      "manifest": {
+        "scope": "oncology-us",
+        "version": 7,
+        "path": "/bundles/oncology-us-v6.bundle",
+        "sha256": "eb333942340dfa7da54597d78b894f35310289e75ec3a84137a197a37ab1d164",
+        "bytes": 12345,
+        "trials": 3,
+        "schemaVersion": "facts-onc-1",
+        "namedQuery": "oncology-us-trials",
+        "builtAt": "2026-11-18T03:00:00.000Z",
+        "keyId": "test-p256-1",
+        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "unknown-key",
+      "manifest": {
+        "scope": "oncology-us",
+        "version": 7,
+        "path": "/bundles/oncology-us-v7.bundle",
+        "sha256": "eb333942340dfa7da54597d78b894f35310289e75ec3a84137a197a37ab1d164",
+        "bytes": 12345,
+        "trials": 3,
+        "schemaVersion": "facts-onc-1",
+        "namedQuery": "oncology-us-trials",
+        "builtAt": "2026-11-18T03:00:00.000Z",
+        "keyId": "nobody",
+        "signature": "MEUCIB51w47lLdpmMEEFQuNc7ylBfHXxFzbK46FmtUWaK8HxAiEA0ZPQxKYk/nLmEQK84/+QbOh6nduyJm8/UM+rUIDX+7s="
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "missing-signature",
+      "manifest": {
+        "scope": "oncology-us",
+        "version": 7,
+        "path": "/bundles/oncology-us-v7.bundle",
+        "sha256": "eb333942340dfa7da54597d78b894f35310289e75ec3a84137a197a37ab1d164",
+        "bytes": 12345,
+        "trials": 3,
+        "schemaVersion": "facts-onc-1",
+        "namedQuery": "oncology-us-trials",
+        "builtAt": "2026-11-18T03:00:00.000Z"
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "garbage-signature",
+      "manifest": {
+        "scope": "oncology-us",
+        "version": 7,
+        "path": "/bundles/oncology-us-v7.bundle",
+        "sha256": "eb333942340dfa7da54597d78b894f35310289e75ec3a84137a197a37ab1d164",
+        "bytes": 12345,
+        "trials": 3,
+        "schemaVersion": "facts-onc-1",
+        "namedQuery": "oncology-us-trials",
+        "builtAt": "2026-11-18T03:00:00.000Z",
+        "keyId": "test-p256-1",
+        "signature": "AAAA"
+      },
+      "expect": "invalid"
+    }
+  ]
+}
