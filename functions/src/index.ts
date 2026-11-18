@@ -7,3 +7,4 @@ export { buildBundle, buildBundleNow } from './buildBundle.js';
 export { reviewDecision } from './reviewDecision.js';
 export { serveBundle } from './serveBundle.js';
 export { pressureReport } from './pressureReport.js';
+export { openCriteria } from './openCriteria.js';

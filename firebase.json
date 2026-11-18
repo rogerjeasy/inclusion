@@ -24,6 +24,14 @@
           "function": "serveBundle"
         },
         {
+          "source": "/open/**",
+          "function": "serveBundle"
+        },
+        {
+          "source": "/api/opencriteria/**",
+          "function": "openCriteria"
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }

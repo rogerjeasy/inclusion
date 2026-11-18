@@ -1,6 +1,6 @@
-// Hosting rewrite target for /bundles/** (architecture §7.1, PRV-06): streams the manifest or a
-// versioned bundle from the private bucket. Every client gets the same bytes; nothing is logged
-// about who asked.
+// Hosting rewrite target for /bundles/** and /open/** (architecture §7.1, PRV-06, ECO-01): streams
+// the manifest, a versioned bundle or an OpenCriteria dataset from the private bucket. Every client
+// gets the same bytes; nothing is logged about who asked.
 import { getStorage } from 'firebase-admin/storage';
 import { onRequest } from 'firebase-functions/v2/https';
 import { adminApp } from './admin.js';
@@ -26,6 +26,7 @@ export const serveBundle = onRequest({ memory: '256MiB', concurrency: 80 }, asyn
   res.set('Content-Type', target.contentType);
   res.set('Cache-Control', target.cacheControl);
   res.set('X-Content-Type-Options', 'nosniff');
+  if (target.cors) res.set('Access-Control-Allow-Origin', '*');
   if (target.gzip) res.set('Content-Encoding', 'gzip');
   if (req.method === 'HEAD') {
     res.status(200).end();

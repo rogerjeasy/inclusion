@@ -16,6 +16,8 @@ export interface ServedObject {
   readonly contentType: string;
   readonly cacheControl: string;
   readonly gzip: boolean;
+  /** Open data (OpenCriteria): any site may fetch it from a browser. */
+  readonly cors?: true;
 }
 
 const BUNDLE_PATH = new RegExp(`^/bundles/(${SCOPE}-v[1-9][0-9]{0,6}\\.bundle)$`);
@@ -27,8 +29,31 @@ const MANIFEST_PATH = `/bundles/${MANIFEST_FILE}`;
 export const SHOWCASE_FILE = `${SCOPE}.showcase.json`;
 const SHOWCASE_PATH = `/bundles/${SHOWCASE_FILE}`;
 
+/** OpenCriteria (ECO-01): the latest pointer and the versioned, immutable datasets. */
+const OPEN_LATEST_PATH = '/open/latest.json';
+const OPEN_DATASET_PATH = /^\/(open\/opencriteria-v[1-9][0-9]{0,6}\.json)$/;
+
 /** Maps a request path to the object to serve, or undefined (404) for anything else. */
 export function resolveServePath(path: string): ServedObject | undefined {
+  if (path === OPEN_LATEST_PATH) {
+    return {
+      object: 'open/latest.json',
+      contentType: 'application/json',
+      cacheControl: 'public, max-age=300',
+      gzip: false,
+      cors: true,
+    };
+  }
+  const open = path.match(OPEN_DATASET_PATH);
+  if (open?.[1] !== undefined) {
+    return {
+      object: open[1],
+      contentType: 'application/json',
+      cacheControl: 'public, max-age=31536000, immutable',
+      gzip: false,
+      cors: true,
+    };
+  }
   if (path === MANIFEST_PATH) {
     // Short cache: a new bundle reaches clients within minutes of a build.
     return {
