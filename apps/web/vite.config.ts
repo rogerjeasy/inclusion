@@ -25,6 +25,8 @@ export default defineConfig({
         // Vietnamese font subsets still load on demand (unicode-range); none of our five languages need them.
         globIgnores: ['og-image.png', '**/*-vietnamese-*.woff2'],
         navigateFallback: '/index.html',
+        // Server paths (bundles, OpenCriteria files and API) must reach the network, not the app shell.
+        navigateFallbackDenylist: [/^\/bundles\//, /^\/open\//, /^\/api\//],
       },
       manifest: {
         name: 'Inclusion',
