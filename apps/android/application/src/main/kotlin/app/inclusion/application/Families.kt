@@ -30,6 +30,17 @@ fun <T> collapseFamilies(items: List<T>, familyOf: (T) -> TrialFamily?): List<Fa
     return out
 }
 
+/**
+ * Amendment Watch (TRI-06): saved or possible studies that changed their criteria in the latest
+ * trial list (their program carries a diff), once the device has screened an earlier list.
+ */
+fun amendedTrials(state: PatientState, programs: Map<String, app.inclusion.domain.engine.CriteriaProgram>, groups: Map<String, app.inclusion.domain.engine.Group>): List<String> {
+    val before = state.previousGroups ?: return emptyList()
+    return programs.values.filter { p ->
+        p.diff != null && (p.nctId in state.saved || groups[p.nctId] == app.inclusion.domain.engine.Group.POSSIBLE_MATCH || before[p.nctId] == app.inclusion.domain.engine.Group.POSSIBLE_MATCH)
+    }.map { it.nctId }.sorted()
+}
+
 /** The plain explanation of one criterion: what the rule does and why the verdict is what it is. */
 data class CriterionExplanation(val kind: CriterionKind, val outcome: Outcome, val facts: List<String>, val reasons: List<String>)
 

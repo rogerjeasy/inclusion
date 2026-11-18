@@ -41,7 +41,11 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import app.inclusion.InclusionApplication
 import app.inclusion.R
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import app.inclusion.application.FamilyRow
 import app.inclusion.application.InferenceSource
+import app.inclusion.application.collapseFamilies
 import app.inclusion.application.PatientView
 import app.inclusion.application.ReportCategory
 import app.inclusion.application.ScreeningEvent
@@ -79,6 +83,7 @@ private fun TrialRow(nav: NavHostController, r: TrialResult, p: CriteriaProgram?
 @Composable
 fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: PatientView) {
     val ctx = LocalContext.current
+    val ask = rememberNotificationAsk()
     var showNot by remember { mutableStateOf(false) }
     var whyOrder by remember { mutableStateOf(false) }
     val run = view.screening
@@ -97,12 +102,20 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         when (val e = run.event) {
                             is ScreeningEvent.Rules -> Muted(t(R.string.results_progressRules, "trials" to e.trials, "shortlisted" to e.shortlisted))
+                            is ScreeningEvent.Preparing -> Muted(t(R.string.android_screening_preparing))
+                            is ScreeningEvent.Retrying -> Muted(t(R.string.android_screening_retrying))
                             is ScreeningEvent.Judge -> Muted(t(if (e.source == InferenceSource.IN_CLOUD) R.string.results_progressJudgeCloud else R.string.results_progressJudge, "done" to e.done, "total" to e.total))
                             else -> Unit
                         }
-                        OutlinedButton(onClick = { app.patient.cancelScreening() }) { Text(t(R.string.results_cancel)) }
+                        OutlinedButton(onClick = { app.patient.cancelScreening() }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.results_cancel)) }
+                    } else if (run.paused != null) {
+                        Banner(pausedText(run.paused!!), Tone.WARNING)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { app.patient.resumeScreening() }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.android_screening_resume)) }
+                            TextButton(onClick = { app.patient.cancelScreening() }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.results_cancel)) }
+                        }
                     } else {
-                        Button(onClick = { app.patient.runScreening() }, modifier = Modifier.heightIn(min = Tap)) {
+                        Button(onClick = { ask.ask { app.patient.runScreening() } }, modifier = Modifier.heightIn(min = Tap)) {
                             Text(t(if (view.state.lastScreening == null) R.string.results_run else R.string.results_rerun))
                         }
                     }
@@ -133,7 +146,12 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
                         for (k in listOf(R.string.results_emptyRadius, R.string.results_emptyFacts, R.string.results_emptyCalendar, R.string.results_emptyTeam)) Text("• ${t(k)}")
                     }
                 }
-                for (r in trials.take(60)) item(key = r.nctId) { TrialRow(nav, r, view.programsById[r.nctId], r.nctId in view.state.saved) }
+                for (row in collapseFamilies(trials.take(60)) { view.programsById[it.nctId]?.family }) when (row) {
+                    is FamilyRow.Single -> item(key = row.item.nctId) { TrialRow(nav, row.item, view.programsById[row.item.nctId], row.item.nctId in view.state.saved) }
+                    is FamilyRow.Family -> item(key = "fam-" + g.name + row.family.id) {
+                        FamilyCard(row.family, row.members) { r -> TrialRow(nav, r, view.programsById[r.nctId], r.nctId in view.state.saved) }
+                    }
+                }
             }
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -157,8 +175,17 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
                 SectionCard(t(R.string.calendar_title)) {
                     Muted(t(R.string.calendar_lede))
                     if (insights.calendar.isEmpty()) Muted(t(R.string.calendar_none))
-                    for (c in insights.calendar.take(8)) TextButton(onClick = { nav.navigate(Routes.trial(c.nctId)) }) {
-                        Text("${c.nctId}: ${t(R.string.calendar_entry, "date" to ctx.formatDate(c.date))}")
+                    for (c in insights.calendar.take(8)) Column {
+                        TextButton(onClick = { nav.navigate(Routes.trial(c.nctId)) }, modifier = Modifier.heightIn(min = Tap)) {
+                            Text("${c.nctId}: ${t(R.string.calendar_entry, "date" to ctx.formatDate(c.date))}")
+                        }
+                        val on = view.state.reminders.any { it.nctId == c.nctId && it.date == c.date }
+                        if (c.date > view.today) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = Tap)) {
+                            if (on) {
+                                Chip(t(R.string.android_reminder_on, "date" to ctx.formatDate(c.date)), Icons.Filled.CheckCircle)
+                                TextButton(onClick = { app.patient.toggleReminder(c.nctId, c.date) }) { Text(t(R.string.android_reminder_cancel)) }
+                            } else OutlinedButton(onClick = { ask.ask { app.patient.toggleReminder(c.nctId, c.date) } }) { Text(t(R.string.android_reminder_set)) }
+                        }
                     }
                 }
             }
@@ -208,6 +235,7 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
                 }
             }
         }
+        p.diff?.let { d -> item { AmendmentCard(view, p, d) } }
         item {
             SectionCard(t(R.string.trial_summary)) {
                 GlossaryText(app.glossary, p.plainSummary)
@@ -231,6 +259,7 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
                                 Text(p.soft.firstOrNull { it.id == c.id }?.plainQuestion ?: c.span.take(160), Modifier.weight(1f))
                             }
                             if (openCriterion == c.id) {
+                                CriterionExplainer(c)
                                 Text(t(R.string.trial_rule), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
                                 GlossaryText(app.glossary, "“${c.span}”", MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic))
                                 if (c.source == CriterionSource.SOFT) Muted(t(R.string.trial_softLabel))
@@ -246,6 +275,7 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
                 }
             }
         }
+        item { TrialQaCard(app, view, p.nctId) }
         item {
             SectionCard(t(R.string.trial_burden)) {
                 if (p.burden.isEmpty()) Muted(t(R.string.trial_burdenNone)) else {
@@ -261,7 +291,7 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
                 for (s in sites) Column {
                     Text(s.facility, fontWeight = FontWeight.SemiBold)
                     Muted(listOfNotNull(s.city, s.state).joinToString(", ") + " · " + ctx.key("trial_siteStatus_${s.status.name}"))
-                    s.contact?.phone?.let { phone -> TextButton(onClick = { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))) }) { Text(t(R.string.trial_contactPhone, "phone" to phone)) } }
+                    s.contact?.phone?.let { phone -> TextButton(onClick = { app.patient.contactTap(); ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.trial_contactPhone, "phone" to phone)) } }
                 }
                 p.lastUpdated?.let { Muted(t(R.string.trial_stale, "date" to ctx.formatDate(it))) }
             }
@@ -272,8 +302,11 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
             SectionCard(t(R.string.trial_contact)) {
                 Muted(t(R.string.trial_contactLede))
                 val confirmed = view.state.facts.values.filter { it.status == FactStatus.CONFIRMED }
-                for (f in confirmed.take(12)) Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(f.id in share, { if (f.id in share) share.remove(f.id) else share.add(f.id) })
+                for (f in confirmed.take(12)) Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Tap).toggleable(value = f.id in share, role = Role.Checkbox) { if (f.id in share) share.remove(f.id) else share.add(f.id) },
+                ) {
+                    Checkbox(f.id in share, null)
                     Text("${ctx.factLabel(f.id)}: ${ctx.valueLabel(f.id, f.value)}")
                 }
                 val body = buildString {
@@ -285,6 +318,7 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
                 if (email != null) {
                     Muted(email)
                     Button(onClick = {
+                        app.patient.contactTap()
                         ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
                             .putExtra(Intent.EXTRA_SUBJECT, ctx.t(R.string.trial_contactSubject, "id" to p.nctId)).putExtra(Intent.EXTRA_TEXT, body))
                     }) { Text(t(R.string.trial_contactEmail)) }
