@@ -1,5 +1,6 @@
 // Composition root: wires domain, records, application and infra (the only place that knows every
-// layer). Screens get the PatientController and the AuthPort, never an SDK.
+// layer). Screens get the PatientController and the AuthPort, never an SDK. Tests replace wire()
+// with fakes (no Firebase), so every screen can be rendered on the JVM.
 package app.inclusion
 
 import android.app.Application
@@ -7,33 +8,49 @@ import android.app.LocaleManager
 import android.content.Context
 import android.os.Build
 import android.os.LocaleList
+import androidx.activity.result.contract.ActivityResultContract
 import app.inclusion.application.AuthPort
 import app.inclusion.application.Clock
+import app.inclusion.application.MedicalRecordsPort
 import app.inclusion.application.PatientController
 import app.inclusion.application.PatientServices
 import app.inclusion.application.RecordsData
 import app.inclusion.infra.createInfra
 import app.inclusion.records.DrugTable
+import app.inclusion.records.Glossary
 import app.inclusion.records.SamplePatient
 import app.inclusion.records.Samples
 import app.inclusion.records.ZipIndex
+import app.inclusion.system.AppLock
+import app.inclusion.system.ForegroundTracker
+import app.inclusion.system.Notifications
+import app.inclusion.system.ScreeningService
+import app.inclusion.system.SharedPrefsPreferences
+import app.inclusion.system.Watch
+import app.inclusion.system.WorkReminders
 import app.inclusion.ui.ThemeChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import app.inclusion.records.Glossary
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 
-class InclusionApplication : Application() {
+open class InclusionApplication : Application() {
     lateinit var auth: AuthPort
     lateinit var patient: PatientController
     lateinit var preferences: Preferences
-    /** Health Connect's permission request, used by the Records screen. */
+    /** Opt-ins and the app lock, on this device (not health data). */
+    lateinit var devicePrefs: SharedPrefsPreferences
+    lateinit var lock: AppLock
     /** The phone's medical records (Health Connect). */
-    var medicalRecords: app.inclusion.application.MedicalRecordsPort? = null
-    lateinit var medicalPermissionContract: androidx.activity.result.contract.ActivityResultContract<Set<String>, Set<String>>
+    var medicalRecords: MedicalRecordsPort? = null
+    /** Health Connect's permission request, used by the Records screen. */
+    lateinit var medicalPermissionContract: ActivityResultContract<Set<String>, Set<String>>
+    val foreground = ForegroundTracker()
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** The plain-language glossary's term patterns (shared with web and iOS). */
@@ -42,10 +59,26 @@ class InclusionApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         preferences = Preferences(this)
+        devicePrefs = SharedPrefsPreferences(this)
+        lock = AppLock(devicePrefs)
+        foreground.install()
+        lock.install()
+        Notifications.setUp(this)
+        wire()
+        patient.start()
+        auth.observe { user -> patient.bindSession(user) }
+        auth.setLanguage(resources.configuration.locales[0].language)
+        keepScreeningInForeground()
+    }
+
+    /** Builds the real adapters; tests override this with fakes. */
+    protected open fun wire() {
         val infra = createInfra(this, BuildConfig.PUBLIC_APP_URL, AppCheckSetup::install, allowSyntheticHealthWrite = BuildConfig.DEBUG)
         medicalPermissionContract = infra.medicalPermissionContract
         medicalRecords = infra.medical
         auth = infra.auth
+        // A topic ping (Amendment Watch) wakes a background sync; nothing else is in the message.
+        infra.onBundlePing { Watch.enqueue(this) }
         patient = PatientController(
             PatientServices(
                 openVault = infra.openVault,
@@ -58,16 +91,35 @@ class InclusionApplication : Application() {
                 config = infra.config,
                 medical = infra.medical,
                 data = AssetRecords(this),
-                clock = object : Clock {
-                    override fun nowIso() = Instant.now().toString()
-                    override fun today() = LocalDate.now().toString()
-                },
+                clock = systemClock,
+                foreground = foreground.state,
+                telemetry = infra.telemetry,
+                pressure = infra.pressure,
+                push = infra.push,
+                reminders = WorkReminders(this),
+                ocr = infra.ocr,
+                preferences = devicePrefs,
+                random = infra.random,
+                appVersion = BuildConfig.VERSION_NAME,
             ),
             scope,
         )
-        patient.start()
-        auth.observe { user -> patient.bindSession(user) }
-        auth.setLanguage(resources.configuration.locales[0].language)
+    }
+
+    /** PLT-02: while a screening runs and the app is visible, a foreground service keeps it alive. */
+    private fun keepScreeningInForeground() {
+        scope.launch {
+            combine(patient.view, foreground.state) { v, fg -> v.screening.running && fg }
+                .distinctUntilChanged()
+                .collect { if (it) ScreeningService.start(this@InclusionApplication) }
+        }
+    }
+
+    companion object {
+        val systemClock = object : Clock {
+            override fun nowIso() = Instant.now().toString()
+            override fun today() = LocalDate.now().toString()
+        }
     }
 }
 

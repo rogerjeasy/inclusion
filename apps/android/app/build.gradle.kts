@@ -51,6 +51,30 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Compose UI tests run on the JVM with Robolectric (no device needed).
+    testOptions { unitTests.isIncludeAndroidResources = true }
+}
+
+// OPS-03 (contract C6): the Model Report Card ships as an asset copied from
+// eval/results/report-card.json at build time, the same file the web imports.
+abstract class CopyReportCard : DefaultTask() {
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val card: RegularFileProperty
+    @get:OutputDirectory abstract val out: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val dir = out.get().asFile
+        dir.mkdirs()
+        card.get().asFile.copyTo(dir.resolve("report-card.json"), overwrite = true)
+    }
+}
+
+val copyReportCard = tasks.register<CopyReportCard>("copyReportCard") {
+    card.set(rootProject.file("../../eval/results/report-card.json"))
+}
+
+androidComponents {
+    onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(copyReportCard, CopyReportCard::out) }
 }
 
 // Composition root: wires domain, records and infra. The google-services plugin is applied
@@ -78,4 +102,21 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.work.runtime)
+    implementation(libs.biometric)
+    implementation(libs.lifecycle.process)
+
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.work.testing)
+    debugImplementation(libs.compose.ui.test.manifest)
+}
+
+// The copy tests read every string catalog in the source tree.
+tasks.withType<Test>().configureEach {
+    inputs.dir(file("src/main/res")).withPathSensitivity(PathSensitivity.RELATIVE)
 }

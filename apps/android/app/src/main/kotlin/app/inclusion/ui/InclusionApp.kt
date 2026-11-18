@@ -57,6 +57,9 @@ object Routes {
     const val SAVED = "saved"
     const val BROWSE = "browse"
     const val GLOSSARY = "glossary"
+    const val INTERVIEW = "interview"
+    const val PROFILES = "profiles"
+    const val PRESSURE = "pressure"
     fun trial(id: String) = "trial/$id"
 }
 
@@ -75,6 +78,9 @@ fun InclusionApp(app: InclusionApplication) {
     var user by remember { mutableStateOf(app.auth.current) }
     DisposableEffect(Unit) { onDispose(app.auth.observe { user = it }) }
     val nav = rememberNavController()
+    val view by app.patient.view.collectAsState()
+    // OPS-05: a build below min_app_version_android shows only the update screen.
+    if (view.updateRequired) { UpdateRequiredScreen(); return }
     if (user == null) GuestApp(app, nav) else Workspace(app, nav, user!!)
 }
 
@@ -105,6 +111,8 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
                     if (!isTab) IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t(R.string.common_back)) }
                 },
                 actions = {
+                    // PRV-08: where trial questions are answered, always visible.
+                    CapabilityBadge(view)
                     IconButton(onClick = { nav.navigate(Routes.SETTINGS) }) { Icon(Icons.Filled.Settings, t(R.string.preferences_label)) }
                 },
             )
@@ -133,11 +141,14 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
                 composable(Routes.TRIAL) { e -> TrialScreen(app, nav, view, e.arguments?.getString("id") ?: "") }
                 composable(Routes.DOOR) { DoorCheckScreen(app, view) }
                 composable(Routes.BRIEF) { BriefScreen(app, view) }
-                composable(Routes.PRIVACY) { PrivacyScreen(app, view) }
-                composable(Routes.SETTINGS) { SettingsScreen(app, user) }
+                composable(Routes.PRIVACY) { PrivacyScreen(app, view) { nav.navigate(it) } }
+                composable(Routes.SETTINGS) { SettingsScreen(app, user) { nav.navigate(it) } }
                 composable(Routes.SAVED) { SavedCompareScreen(app, nav, view) }
                 composable(Routes.BROWSE) { BrowseScreen(nav, view) }
                 composable(Routes.GLOSSARY) { GlossaryScreen(app) }
+                composable(Routes.INTERVIEW) { InterviewScreen(app, nav, view) }
+                composable(Routes.PROFILES) { ProfilesScreen(app, view) }
+                composable(Routes.PRESSURE) { PressureScreen(app, view) }
             }
         }
     }

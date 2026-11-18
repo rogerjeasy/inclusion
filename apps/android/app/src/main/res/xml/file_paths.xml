@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only these cache folders can ever be shared, and only by an explicit, one-time grant:
+     the camera writes Report Snap's photo here, and the share sheet reads the PDF brief. Both are
+     deleted after use. -->
+<paths>
+    <cache-path name="snap" path="snap/" />
+    <cache-path name="brief" path="brief/" />
+</paths>

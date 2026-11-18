@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Network use is limited to the infra adapters, each recorded in the privacy ledger. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- PRV-11: quiet notifications (Amendment Watch, reminders, screening progress). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- PLT-02: screening keeps running in a foreground service while you switch apps. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- PRV-09: the optional app lock. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Health Connect medical records (REC-02), read-only; read on the device, never uploaded. -->
     <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_CONDITIONS" />
     <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_LABORATORY_RESULTS" />
@@ -14,6 +21,10 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- Report Snap: the camera app that takes the photo (no camera permission needed). -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
     </queries>
 
     <application
@@ -37,6 +48,21 @@
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
         </activity>
+        <!-- PLT-02: checking trials on this device while the person switches apps. -->
+        <service
+            android:name=".system.ScreeningService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- Report Snap photos and the PDF brief: private files shared only by explicit grant. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
         <!-- Android 14+: the permission-usage entry point for health permissions. -->
         <activity-alias
             android:name="ViewPermissionUsageActivity"

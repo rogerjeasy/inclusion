@@ -1,22 +1,34 @@
 package app.inclusion
 
+import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.fragment.app.FragmentActivity
+import app.inclusion.system.AppLock
 import app.inclusion.ui.InclusionApp
 import app.inclusion.ui.InclusionTheme
+import app.inclusion.ui.LockScreen
 
-class MainActivity : ComponentActivity() {
+/** A FragmentActivity, so BiometricPrompt can show (PRV-09). */
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val app = application as InclusionApplication
         setContent {
             val theme by app.preferences.theme.collectAsState()
-            InclusionTheme(theme) { InclusionApp(app) }
+            val locked by app.lock.locked.collectAsState()
+            val lockOn by app.lock.on.collectAsState()
+            // With the lock on, the recent-apps preview never shows Inclusion's screen.
+            LaunchedEffect(lockOn) { if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!lockOn) }
+            InclusionTheme(theme) {
+                if (locked) LockScreen { AppLock.prompt(this@MainActivity) { app.lock.unlocked() } }
+                else InclusionApp(app)
+            }
         }
     }
 }
