@@ -206,6 +206,23 @@ struct WorkspaceTests {
         if case .failure(let e) = await d.importHealthExport({ () throws(HealthExportError) -> [JSONValue] in resources }, label: "x") { #expect(e == .DEMO_ONLY) } else { Issue.record("expected DEMO_ONLY") }
     }
 
+    @Test func aLockedDeviceNeverLoadsOrOverwritesTheVault() async throws {
+        // A background launch (topic ping) while the phone is locked: the vault's key is unreadable.
+        let vault = LockableVault()
+        var s = PatientState(); s.saved = ["NCT1"]
+        await vault.inner.set(PATIENT_KEY, PatientJSON.encode(s))
+        let c = PatientController(services: PatientServices(
+            openVault: { _ in vault }, ledger: MemoryLedger(), trials: FixtureTrials(box: t.packs, bundle: t.bundle), judge: t.judge, device: NoModel(),
+            relay: t.relay, reports: NoReports(), config: t.config, data: TestData(), clock: FixedClock()))
+        c.start(); c.bindSession(SessionUser(uid: "acct", anonymous: false))
+        for _ in 0..<20 { await t.settle() }
+        #expect(!c.ready, "nothing is loaded while locked")
+        #expect(await vault.writes == 0, "and nothing is written over the real state")
+        await vault.unlock()
+        for _ in 0..<100 where !c.ready { await t.settle() }
+        #expect(c.ready && c.state.saved == ["NCT1"])
+    }
+
     @Test func theDemoIsForcedOnTheDeviceWhateverItsStateSays() async {
         // Even a demo vault that somehow carries the cloud setting judges device-only.
         var s = PatientState(); s.privacy = .CLOUD_BACKUP; s.cloudConsentAt = "t"

@@ -134,6 +134,8 @@ public final class PatientController {
         let main = services.openVault(user.uid)
         let gen = generation
         Task {
+            // Launched in the background while the device is locked: wait for the first unlock.
+            guard await waitUntilReadable(main, user.uid, gen) else { return }
             await services.ledger.bind(main)
             let idx = parseProfiles(await main.get(PROFILES_KEY))
             guard owner == user.uid, gen == generation else { return }
@@ -151,10 +153,21 @@ public final class PatientController {
         recompute()
     }
 
+    private func waitUntilReadable(_ v: VaultPort, _ uid: String, _ gen: Int) async -> Bool {
+        var readable = await v.isReadable()
+        while !readable {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard owner == uid, gen == generation else { return false }
+            readable = await v.isReadable()
+        }
+        return owner == uid && gen == generation
+    }
+
     /// Opens the vault of the active profile (or the account holder's own) and loads its state.
     private func openWorkspace(_ gen: Int) async {
         guard let uid = owner, let main = mainVault else { return }
         let v = profiles.active == nil ? main : services.openVault(profileOwner(uid, profiles.active))
+        guard await waitUntilReadable(v, uid, gen) else { return }
         var loaded = PatientJSON.decode(await v.get(PATIENT_KEY))
         if shouldAutoWipe(loaded, nowIso: services.clock.nowIso()) { await v.wipe(); loaded = PatientState() }
         guard gen == generation else { return }

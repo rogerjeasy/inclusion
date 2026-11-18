@@ -41,6 +41,13 @@ public protocol VaultPort: Sendable {
     func delete(_ key: String) async
     /// Panic Wipe: the key first, then the store.
     func wipe() async
+    /// False while the device is locked and the vault's key can't be read (a background launch):
+    /// nothing may be loaded or saved then, or an empty state could replace the real one.
+    func isReadable() async -> Bool
+}
+
+public extension VaultPort {
+    func isReadable() async -> Bool { true }
 }
 
 public enum DataClass: String, Sendable { case PUBLIC, DEIDENTIFIED, ENCRYPTED, NONE }

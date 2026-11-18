@@ -108,6 +108,14 @@ public actor KeychainVault: VaultPort {
         try? (iv + ct).write(to: file(k), options: [.atomic, .completeFileProtection])
     }
 
+    /// The key can't be read while the device is locked (it is "when unlocked, this device only").
+    public func isReadable() -> Bool {
+        var q = query()
+        q[kSecReturnData as String] = true
+        var out: CFTypeRef?
+        return SecItemCopyMatching(q as CFDictionary, &out) != errSecInteractionNotAllowed
+    }
+
     public func delete(_ k: String) { try? FileManager.default.removeItem(at: file(k)) }
 
     public func wipe() {
