@@ -153,6 +153,162 @@
   {
     "note": {
       "document": "PATHOLOGY_REPORT",
+      "text": "ER <1%; PR <1%; HER2 1+."
+    },
+    "candidates": [
+      {
+        "id": "her2_status",
+        "value": "LOW",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "HER2 1+"
+        },
+        "qualifier": "IHC 1+"
+      },
+      {
+        "id": "er_status",
+        "value": "NEGATIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "ER <1%"
+        }
+      },
+      {
+        "id": "pr_status",
+        "value": "NEGATIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "PR <1%"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "ER-low positive (8%), PR negative."
+    },
+    "candidates": [
+      {
+        "id": "er_status",
+        "value": "LOW",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "ER-low positive (8%)"
+        }
+      },
+      {
+        "id": "pr_status",
+        "value": "NEGATIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "PR negative"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "PD-L1 high, TPS >=50%."
+    },
+    "candidates": []
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
+      "text": "HER2 (4B5) IHC score 2+ (equivocal). Reflex FISH: HER2/CEP17 ratio 1.3, average HER2 copy number 3.1 signals/cell; not amplified."
+    },
+    "candidates": [
+      {
+        "id": "her2_status",
+        "value": "LOW",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "PATHOLOGY_REPORT",
+          "quote": "HER2 (4B5) IHC score 2+ (equivocal). Reflex FISH: HER2/CEP17 ratio 1.3, average HER2 copy number 3.1 signals/cell; not amplified"
+        },
+        "qualifier": "IHC 2+/ISH-negative"
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "CLINICAL_NOTE",
+      "text": "ER 85%, PR 10%, HER2 IHC 2+ with FISH ratio 1.1 (not amplified). ECOG 1."
+    },
+    "candidates": [
+      {
+        "id": "her2_status",
+        "value": "LOW",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "CLINICAL_NOTE",
+          "quote": "HER2 IHC 2+ with FISH ratio 1.1 (not amplified"
+        },
+        "qualifier": "IHC 2+/ISH-negative"
+      },
+      {
+        "id": "er_status",
+        "value": "POSITIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "CLINICAL_NOTE",
+          "quote": "ER 85%"
+        }
+      },
+      {
+        "id": "pr_status",
+        "value": "POSITIVE",
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "CLINICAL_NOTE",
+          "quote": "PR 10%"
+        }
+      },
+      {
+        "id": "ecog",
+        "value": 1,
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "CLINICAL_NOTE",
+          "quote": "ECOG 1"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "IMAGING_REPORT",
+      "text": "Restaging CT shows PR, with a 40% decrease in target lesions."
+    },
+    "candidates": [
+      {
+        "id": "measurable_disease",
+        "value": true,
+        "method": "DETERMINISTIC",
+        "source": {
+          "document": "IMAGING_REPORT",
+          "quote": "target lesions"
+        }
+      }
+    ]
+  },
+  {
+    "note": {
+      "document": "CLINICAL_NOTE",
+      "text": "Presented to the ER with dyspnea; SpO2 88% on room air."
+    },
+    "candidates": []
+  },
+  {
+    "note": {
+      "document": "PATHOLOGY_REPORT",
       "text": "EGFR exon 19 deletion detected. ALK rearrangement not detected."
     },
     "candidates": [

@@ -26,6 +26,23 @@ const NOTES: readonly NoteDoc[] = [
   { document: 'PATHOLOGY_REPORT', text: 'HER2 IHC 0. ER positive (80%), PR positive (40%).' },
   { document: 'PATHOLOGY_REPORT', text: 'PD-L1 (22C3) tumor proportion score: 60%.' },
   { document: 'PATHOLOGY_REPORT', text: 'PD-L1 TPS <1%.' },
+  // The rule errors the first E2 run found (eval/RESULTS.md); every platform must read them alike.
+  { document: 'PATHOLOGY_REPORT', text: 'ER <1%; PR <1%; HER2 1+.' },
+  { document: 'PATHOLOGY_REPORT', text: 'ER-low positive (8%), PR negative.' },
+  { document: 'PATHOLOGY_REPORT', text: 'PD-L1 high, TPS >=50%.' },
+  {
+    document: 'PATHOLOGY_REPORT',
+    text: 'HER2 (4B5) IHC score 2+ (equivocal). Reflex FISH: HER2/CEP17 ratio 1.3, average HER2 copy number 3.1 signals/cell; not amplified.',
+  },
+  {
+    document: 'CLINICAL_NOTE',
+    text: 'ER 85%, PR 10%, HER2 IHC 2+ with FISH ratio 1.1 (not amplified). ECOG 1.',
+  },
+  {
+    document: 'IMAGING_REPORT',
+    text: 'Restaging CT shows PR, with a 40% decrease in target lesions.',
+  },
+  { document: 'CLINICAL_NOTE', text: 'Presented to the ER with dyspnea; SpO2 88% on room air.' },
   {
     document: 'PATHOLOGY_REPORT',
     text: 'EGFR exon 19 deletion detected. ALK rearrangement not detected.',
