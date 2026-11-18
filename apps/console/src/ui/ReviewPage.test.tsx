@@ -1,8 +1,23 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { sampleCompiler, sampleReview } from '../dev/samples';
+import { sampleCompiler, sampleExtras, sampleReports, sampleReview } from '../dev/samples';
 import type { ConsoleAuth, StaffSession } from '../infra/auth';
 import { App } from './App';
+
+function signedInAs(claims: { admin: boolean; reviewer: boolean }): ConsoleAuth {
+  const session: StaffSession = {
+    state: 'signedIn',
+    staff: { uid: 'u1', email: 'staff@example.org', ...claims },
+  };
+  return {
+    watch: (cb: (s: StaffSession) => void) => {
+      cb(session);
+      return () => undefined;
+    },
+    signIn: async () => undefined,
+    signOut: async () => undefined,
+  };
+}
 
 function renderAs(claims: { admin: boolean; reviewer: boolean }, review = sampleReview()) {
   const session: StaffSession = {
@@ -17,8 +32,23 @@ function renderAs(claims: { admin: boolean; reviewer: boolean }, review = sample
     signIn: async () => undefined,
     signOut: async () => undefined,
   };
-  render(<App deps={{ auth, compiler: () => sampleCompiler(), review: () => review.port }} />);
+  render(
+    <App
+      deps={{
+        auth,
+        compiler: () => sampleCompiler(),
+        review: () => review.port,
+        ...sampleExtras(),
+      }}
+    />,
+  );
   return review;
+}
+
+/** The first trial's "Review" button in the queue (the tab bar has a "Review" tab too). */
+async function firstInQueue(): Promise<HTMLElement> {
+  const queue = await screen.findByRole('region', { name: 'Review queue' });
+  return (await within(queue).findAllByRole('button', { name: 'Review' }))[0] as HTMLElement;
 }
 
 describe('review queue', () => {
@@ -39,7 +69,7 @@ describe('review queue', () => {
 
   it('shows the rules with their spans and the registry text', async () => {
     renderAs({ admin: false, reviewer: true });
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Review' }))[0] as HTMLElement);
+    fireEvent.click(await firstInQueue());
     expect(await screen.findByText(/h1 · INCLUSION · age_years gte 21/)).toBeInTheDocument();
     expect(screen.getByText('Active or untreated brain metastases')).toBeInTheDocument();
     expect(screen.getByText(/Minimum age: 18 Years/)).toBeInTheDocument();
@@ -47,7 +77,7 @@ describe('review queue', () => {
 
   it('shows how far the two compile passes agreed and the rules only one found (G4)', async () => {
     renderAs({ admin: false, reviewer: true });
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Review' }))[0] as HTMLElement);
+    fireEvent.click(await firstInQueue());
     expect(
       await screen.findByText(
         'The two compile passes agree on 50% of the rules (publishing needs 90%).',
@@ -60,7 +90,7 @@ describe('review queue', () => {
 
   it('asks to confirm warnings before publishing, then publishes', async () => {
     const review = renderAs({ admin: false, reviewer: true });
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Review' }))[0] as HTMLElement);
+    fireEvent.click(await firstInQueue());
     fireEvent.click(await screen.findByRole('button', { name: 'Accept and publish' }));
     expect(
       await screen.findByText('Not published yet: confirm the warnings below first.'),
@@ -78,7 +108,7 @@ describe('review queue', () => {
 
   it('sends only editable fields when editing, and refuses malformed JSON locally', async () => {
     const review = renderAs({ admin: false, reviewer: true });
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Review' }))[0] as HTMLElement);
+    fireEvent.click(await firstInQueue());
     fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
     const editor = screen.getByRole('textbox', { name: /Edit scope/ });
     fireEvent.change(editor, { target: { value: '{"nctId": "NCT00000001"}' } });
@@ -103,15 +133,78 @@ describe('review queue', () => {
         warnings: [],
       }),
     );
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Review' }))[0] as HTMLElement);
+    fireEvent.click(await firstInQueue());
     fireEvent.click(await screen.findByRole('button', { name: 'Accept and publish' }));
     expect(await screen.findByText('G3 · SPAN_NOT_VERBATIM · h1')).toBeInTheDocument();
   });
 
   it('rejects', async () => {
     renderAs({ admin: false, reviewer: true });
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Review' }))[0] as HTMLElement);
+    fireEvent.click(await firstInQueue());
     fireEvent.click(await screen.findByRole('button', { name: 'Reject' }));
     expect(await screen.findByText(/Rejected. It stays out of every bundle/)).toBeInTheDocument();
+  });
+});
+
+describe('problem reports (OPS-02)', () => {
+  it('lists open reports next to the review queue', async () => {
+    renderAs({ admin: false, reviewer: true });
+    const reports = await screen.findByRole('region', { name: 'Reports from the apps' });
+    expect(await within(reports).findByText('A rule looks wrong')).toBeInTheDocument();
+    expect(
+      within(reports).getByText('The listing says adults 18 and over, the rule says 21.'),
+    ).toBeInTheDocument();
+    expect(within(reports).getAllByRole('button', { name: 'Open' })).toHaveLength(2);
+  });
+
+  it('opens a report beside the trial and sends it to review', async () => {
+    const extras = sampleExtras();
+    const reports = sampleReports();
+    render(
+      <App
+        deps={{
+          auth: signedInAs({ admin: false, reviewer: true }),
+          compiler: () => sampleCompiler(),
+          review: () => sampleReview().port,
+          ...extras,
+          reports: () => reports.port,
+        }}
+      />,
+    );
+    const list = await screen.findByRole('region', { name: 'Reports from the apps' });
+    fireEvent.click(
+      (await within(list).findAllByRole('button', { name: 'Open' }))[0] as HTMLElement,
+    );
+    expect(await screen.findByRole('heading', { name: 'Problem report' })).toBeInTheDocument();
+    expect(screen.getByText('The trial as patients have it now')).toBeInTheDocument();
+    expect(screen.getByText(/h1 · INCLUSION · age_years gte 21/)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'age rule' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Review this trial' }));
+    expect(await screen.findByText(/The trial is in the review queue now/)).toBeInTheDocument();
+    expect(reports.decisions).toEqual([{ id: 'r1', action: 'REVIEW', note: 'age rule' }]);
+  });
+
+  it('dismisses a report about a trial that is not published, with no review offered', async () => {
+    const reports = sampleReports();
+    render(
+      <App
+        deps={{
+          auth: signedInAs({ admin: false, reviewer: true }),
+          compiler: () => sampleCompiler(),
+          review: () => sampleReview().port,
+          ...sampleExtras(),
+          reports: () => reports.port,
+        }}
+      />,
+    );
+    const list = await screen.findByRole('region', { name: 'Reports from the apps' });
+    fireEvent.click(
+      (await within(list).findAllByRole('button', { name: 'Open' }))[1] as HTMLElement,
+    );
+    expect(await screen.findByText(/This trial is not in the current bundle/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Review this trial' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(await screen.findByText('Dismissed.')).toBeInTheDocument();
+    expect(reports.decisions).toEqual([{ id: 'r2', action: 'DISMISS' }]);
   });
 });

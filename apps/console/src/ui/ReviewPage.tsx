@@ -2,78 +2,122 @@ import { useCallback, useEffect, useState } from 'react';
 import { editableJson, findingLabel, parseEdits } from '../review/edits';
 import type {
   GateFinding,
+  ProblemReportSummary,
   ReviewDecision,
   ReviewDetail,
   ReviewPort,
   ReviewResult,
   ReviewSummary,
+  ReportsPort,
 } from '../review/types';
 import { copy } from './copy';
+import { ProgramView } from './ProgramView';
+import { ReportDetailView } from './ReportDetail';
 
 type ListState = ReviewSummary[] | 'loading' | 'failed';
+type ReportsState = ProblemReportSummary[] | 'loading' | 'failed';
+type Open = { kind: 'trial'; nctId: string } | { kind: 'report'; id: string };
 
-export function ReviewPage({ review }: { review: ReviewPort }) {
+export function ReviewPage({ review, reports }: { review: ReviewPort; reports: ReportsPort }) {
   const [list, setList] = useState<ListState>('loading');
-  const [open, setOpen] = useState<string | undefined>();
+  const [reportList, setReportList] = useState<ReportsState>('loading');
+  const [open, setOpen] = useState<Open | undefined>();
 
   const refresh = useCallback(() => {
     setList('loading');
+    setReportList('loading');
     review.listOpen().then(
       (l) => setList([...l]),
       () => setList('failed'),
     );
-  }, [review]);
+    reports.listOpen().then(
+      (l) => setReportList([...l]),
+      () => setReportList('failed'),
+    );
+  }, [review, reports]);
   useEffect(refresh, [refresh]);
 
-  if (open !== undefined) {
-    return (
-      <ReviewDetailView
-        review={review}
-        nctId={open}
-        onBack={() => {
-          setOpen(undefined);
-          refresh();
-        }}
-      />
-    );
+  const back = () => {
+    setOpen(undefined);
+    refresh();
+  };
+  if (open?.kind === 'trial') {
+    return <ReviewDetailView review={review} nctId={open.nctId} onBack={back} />;
+  }
+  if (open?.kind === 'report') {
+    return <ReportDetailView reports={reports} id={open.id} onBack={back} />;
   }
 
   return (
-    <section className="card stack" aria-labelledby="review-h">
-      <div className="cluster spread">
-        <h2 id="review-h">{copy.review.heading}</h2>
-        <button className="btn quiet" onClick={refresh}>
-          {copy.review.refresh}
-        </button>
-      </div>
-      {list === 'loading' && <p role="status">{copy.loading}</p>}
-      {list === 'failed' && (
-        <p role="alert" className="alert">
-          {copy.review.failed}
-        </p>
-      )}
-      {Array.isArray(list) && list.length === 0 && <p>{copy.review.empty}</p>}
-      {Array.isArray(list) && list.length > 0 && (
-        <ul className="list">
-          {list.map((r) => (
-            <li key={r.nctId} className="row">
-              <div className="stack tight">
-                <span className="mono">{r.nctId}</span>
-                <span>{r.title}</span>
-                <span className="muted">
-                  {copy.review.reason[r.reason]}
-                  {r.failures.length > 0 &&
-                    ` · ${r.failures.map(findingLabel).slice(0, 3).join(', ')}`}
-                </span>
-              </div>
-              <button className="btn" onClick={() => setOpen(r.nctId)}>
-                {copy.review.open}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <>
+      <section className="card stack" aria-labelledby="review-h">
+        <div className="cluster spread">
+          <h2 id="review-h">{copy.review.heading}</h2>
+          <button className="btn quiet" onClick={refresh}>
+            {copy.review.refresh}
+          </button>
+        </div>
+        {list === 'loading' && <p role="status">{copy.loading}</p>}
+        {list === 'failed' && (
+          <p role="alert" className="alert">
+            {copy.review.failed}
+          </p>
+        )}
+        {Array.isArray(list) && list.length === 0 && <p>{copy.review.empty}</p>}
+        {Array.isArray(list) && list.length > 0 && (
+          <ul className="list">
+            {list.map((r) => (
+              <li key={r.nctId} className="row">
+                <div className="stack tight">
+                  <span className="mono">{r.nctId}</span>
+                  <span>{r.title}</span>
+                  <span className="muted">
+                    {copy.review.reason[r.reason]}
+                    {r.failures.length > 0 &&
+                      ` · ${r.failures.map(findingLabel).slice(0, 3).join(', ')}`}
+                  </span>
+                </div>
+                <button className="btn" onClick={() => setOpen({ kind: 'trial', nctId: r.nctId })}>
+                  {copy.review.open}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="card stack" aria-labelledby="reports-h">
+        <h2 id="reports-h">{copy.reports.heading}</h2>
+        <p className="muted">{copy.reports.help}</p>
+        {reportList === 'loading' && <p role="status">{copy.loading}</p>}
+        {reportList === 'failed' && (
+          <p role="alert" className="alert">
+            {copy.reports.failed}
+          </p>
+        )}
+        {Array.isArray(reportList) && reportList.length === 0 && <p>{copy.reports.empty}</p>}
+        {Array.isArray(reportList) && reportList.length > 0 && (
+          <ul className="list">
+            {reportList.map((r) => (
+              <li key={r.id} className="row">
+                <div className="stack tight">
+                  <span className="mono">{r.nctId}</span>
+                  <span>
+                    {copy.reports.category[r.category]}
+                    {r.status === 'IN_REVIEW' && ` · ${copy.reports.inReview}`}
+                  </span>
+                  {r.comment !== undefined && <q className="span">{r.comment}</q>}
+                  <span className="muted">{copy.reports.filed(r.createdAt)}</span>
+                </div>
+                <button className="btn" onClick={() => setOpen({ kind: 'report', id: r.id })}>
+                  {copy.reports.open}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }
 
@@ -211,74 +255,11 @@ function ReviewDetailView({
             </div>
           )}
 
-          <div className="stack tight">
-            <h3>{copy.review.summary}</h3>
-            <p>{detail.program.plainSummary || copy.review.none}</p>
-          </div>
-
-          <div className="stack tight">
-            <h3>{copy.review.rules}</h3>
-            {detail.program.hard.length === 0 && <p>{copy.review.none}</p>}
-            <ul className="criteria">
-              {detail.program.hard.map((h) => (
-                <li key={h.id}>
-                  {detail.doubleCompile?.onlyA.includes(h.id) && (
-                    <span className="flag">{copy.review.onlyMarker}</span>
-                  )}
-                  <span className="mono">
-                    {copy.review.rule(
-                      h.id,
-                      h.kind,
-                      'fact' in h ? String(h.fact) : '',
-                      h.op,
-                      JSON.stringify((h as { value?: unknown }).value),
-                      h.key !== false,
-                    )}
-                  </span>
-                  <q className="span">{h.span}</q>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="stack tight">
-            <h3>{copy.review.questions}</h3>
-            {detail.program.soft.length === 0 && <p>{copy.review.none}</p>}
-            <ul className="criteria">
-              {detail.program.soft.map((q) => (
-                <li key={q.id}>
-                  <span>
-                    <span className="mono">
-                      {q.id} · {q.kind}
-                    </span>{' '}
-                    {q.question}
-                  </span>
-                  <span className="muted">{q.plainQuestion}</span>
-                  <q className="span">{q.span}</q>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="stack tight">
-            <h3>{copy.review.burden}</h3>
-            {detail.program.burden.length === 0 && <p>{copy.review.none}</p>}
-            <ul className="criteria">
-              {detail.program.burden.map((b) => (
-                <li key={b.item}>
-                  <span className="mono">
-                    {b.item} = {b.value}
-                  </span>
-                  <q className="span">{b.span}</q>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <details>
-            <summary>{copy.review.registry}</summary>
-            <pre className="scroll-x registry">{detail.registryText}</pre>
-          </details>
+          <ProgramView
+            program={detail.program}
+            registryText={detail.registryText}
+            flagged={detail.doubleCompile?.onlyA ?? []}
+          />
 
           {!done && (
             <div className="stack">
