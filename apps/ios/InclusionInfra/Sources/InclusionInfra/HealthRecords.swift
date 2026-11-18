@@ -4,6 +4,22 @@
 import Foundation
 import InclusionApplication
 
+/// What HealthKit hands over, reduced to what the mapper needs: one FHIR resource per record.
+struct ClinicalRecordData: Sendable {
+    let isR4: Bool
+    let data: Data
+}
+
+/// The resources as one JSON array: FHIR R4 only (the mapper reads R4; DSTU2 differs in shape),
+/// valid UTF-8 JSON objects only, at most `limit`.
+func clinicalRecordsJSON(_ records: [ClinicalRecordData], limit: Int = 20_000) -> String {
+    let objects = records.lazy.filter(\.isR4).compactMap { r -> String? in
+        guard let text = String(data: r.data, encoding: .utf8), let json = try? JSONValue.parse(text), json.objectValue != nil else { return nil }
+        return text
+    }
+    return "[" + objects.prefix(limit).joined(separator: ",") + "]"
+}
+
 #if canImport(HealthKit) && os(iOS)
 import HealthKit
 
@@ -34,20 +50,17 @@ public final class HealthRecords: MedicalRecordsPort, @unchecked Sendable {
     }
 
     public func read() async throws -> String {
-        var out: [String] = []
+        var out: [ClinicalRecordData] = []
         for type in Self.types {
             let descriptor = HKSampleQueryDescriptor(predicates: [.clinicalRecord(type: type)], sortDescriptors: [])
-            let records = try await descriptor.result(for: store)
-            for r in records {
-                // FHIR R4 only: the mapper reads R4 resources (DSTU2 differs in shape).
-                guard let fhir = r.fhirResource, fhir.fhirVersion.fhirRelease == .r4,
-                      let json = String(data: fhir.data, encoding: .utf8) else { continue }
-                out.append(json)
+            for r in try await descriptor.result(for: store) {
+                guard let fhir = r.fhirResource else { continue }
+                out.append(ClinicalRecordData(isR4: fhir.fhirVersion.fhirRelease == .r4, data: fhir.data))
                 if out.count >= Self.maxResources { break }
             }
             if out.count >= Self.maxResources { break }
         }
-        return "[" + out.joined(separator: ",") + "]"
+        return clinicalRecordsJSON(out, limit: Self.maxResources)
     }
 }
 

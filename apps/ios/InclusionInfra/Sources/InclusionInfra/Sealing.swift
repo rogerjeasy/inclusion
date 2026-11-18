@@ -58,48 +58,53 @@ enum RecordsJSONText {
 // MARK: - Vault (PRV-09)
 
 /// Every record sealed with AES-256-GCM under a key kept in the Keychain (this device only, never
-/// synced or backed up). One vault per user or demo instance. Wipe deletes the key first.
+/// synced or backed up). One vault per user, demo instance or caregiver profile (REC-14), each with
+/// its own key and its own folder. Wipe deletes the key first.
 public actor KeychainVault: VaultPort {
     private let account: String
+    private let service: String
     private let dir: URL
 
-    public init(owner: String) {
+    public init(owner: String, service: String = "app.inclusion.vault", base: URL? = nil) {
         let slug = SHA256.hash(data: Data(owner.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
         account = "vault-\(slug)"
-        dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(account, isDirectory: true)
+        self.service = service
+        let root = base ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        dir = root.appendingPathComponent(account, isDirectory: true)
     }
 
     private func query() -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "app.inclusion.vault", kSecAttrAccount as String: account]
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
     }
 
-    private func key() -> Data {
+    /// The vault's key, created on first use. nil if the Keychain refuses: then nothing is written,
+    /// because data sealed under a key that was never stored could never be read again.
+    private func key() -> Data? {
         var q = query()
         q[kSecReturnData as String] = true
         var out: CFTypeRef?
-        if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data { return d }
+        if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data, d.count == 32 { return d }
         let fresh = Sealing.random(32)
         var add = query()
         add[kSecValueData as String] = fresh
         add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        SecItemAdd(add as CFDictionary, nil)
-        return fresh
+        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess ? fresh : nil
     }
 
     private func file(_ k: String) -> URL {
         dir.appendingPathComponent(SHA256.hash(data: Data(k.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined() + ".bin")
     }
 
-    public func get(_ k: String) -> JSONValue? {
+    public func get(_ k: String) -> InclusionDomain.JSONValue? {
         guard let blob = try? Data(contentsOf: file(k)), blob.count > 12 else { return nil }
         // Wrong key (after a wipe) or tampering: treat as absent, never as data.
-        guard let pt = try? Sealing.unseal(key: key(), ct: blob.dropFirst(12), iv: blob.prefix(12), aad: k) else { return nil }
+        guard let key = key(), let pt = try? Sealing.unseal(key: key, ct: blob.dropFirst(12), iv: blob.prefix(12), aad: k) else { return nil }
         return JSONText.read(pt)
     }
 
-    public func set(_ k: String, _ v: JSONValue) {
+    public func set(_ k: String, _ v: InclusionDomain.JSONValue) {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        guard let (ct, iv) = try? Sealing.seal(key: key(), Data(JSONText.write(v).utf8), aad: k) else { return }
+        guard let key = key(), let (ct, iv) = try? Sealing.seal(key: key, Data(JSONText.write(v).utf8), aad: k) else { return }
         try? (iv + ct).write(to: file(k), options: [.atomic, .completeFileProtection])
     }
 
