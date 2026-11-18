@@ -15,6 +15,10 @@ export interface BundleManifest {
   readonly schemaVersion: string;
   readonly namedQuery: string;
   readonly builtAt: string;
+  /** Signing key (TRI-11), e.g. `kms-p256-v1`. Absent on an unsigned (development) manifest. */
+  readonly keyId?: string;
+  /** Base64 DER ECDSA P-256 / SHA-256 signature over `manifestMessage(manifest)`. */
+  readonly signature?: string;
 }
 
 /** What this device has loaded. Public data: the same for everyone. */

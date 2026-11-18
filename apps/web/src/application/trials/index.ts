@@ -5,6 +5,8 @@ export {
   installedFrom,
   isStale,
   MANIFEST_PATH,
+  MANIFEST_SIGNING_TAG,
+  manifestMessage,
   parseInstalled,
   parseManifest,
   planSync,

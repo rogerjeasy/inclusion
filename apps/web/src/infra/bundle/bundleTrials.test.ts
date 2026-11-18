@@ -25,6 +25,7 @@ function io(
     sha?: string;
     installed?: unknown;
     docs?: unknown[];
+    trusted?: boolean;
   } = {},
 ) {
   const store = new Map<string, string>();
@@ -41,6 +42,7 @@ function io(
   const port: BundleIO = {
     fetch,
     sha256Hex: async () => opts.sha ?? SHA,
+    verifyManifest: vi.fn(async () => opts.trusted ?? true),
     load,
     read: async () => opts.docs ?? [],
     getInstalled: () => store.get(INSTALLED_KEY) ?? null,
@@ -59,6 +61,30 @@ const installed = {
 };
 
 describe('sync', () => {
+  it('rejects a manifest that fails the signature check, before downloading anything', async () => {
+    const x = io({ trusted: false });
+    expect(await createBundleTrials(x.port).sync()).toEqual({
+      status: 'unavailable',
+      reason: 'invalid',
+    });
+    expect(x.fetch).toHaveBeenCalledTimes(1);
+    expect(x.load).not.toHaveBeenCalled();
+  });
+
+  it('keeps the installed bundle when a new manifest is not trusted', async () => {
+    const x = io({
+      installed,
+      trusted: false,
+      manifest: manifest({ version: 4, path: '/bundles/oncology-us-v4.bundle' }),
+    });
+    expect(await createBundleTrials(x.port).sync()).toMatchObject({
+      status: 'ready',
+      bundle: installed,
+      updated: false,
+    });
+    expect(x.load).not.toHaveBeenCalled();
+  });
+
   it('downloads, verifies and loads a bundle on first use', async () => {
     const x = io();
     const r = await createBundleTrials(x.port).sync();

@@ -1,9 +1,11 @@
-// The trial bundle manager (architecture §6.3, §7.1): fetch the manifest, download a newer bundle,
-// verify its length and SHA-256, load it into the local cache, and read programs back offline.
+// The trial bundle manager (architecture §6.3, §7.1): fetch the manifest, check its signature
+// (TRI-11), download a newer bundle, verify its length and SHA-256 against the authenticated
+// manifest, load it into the local cache, and read programs back offline.
 // The network, storage and Firestore pieces are injected, so the decisions are unit-tested.
 // Both downloads are Public requests, recorded in the privacy ledger by the fetch wrapper
 // (firestoreTrials.ts).
 import {
+  type BundleManifest,
   installedFrom,
   isStale,
   MANIFEST_PATH,
@@ -21,6 +23,8 @@ export interface BundleIO {
   /** GET a same-origin path. Rejects on network failure. */
   fetch(path: string, init: { cache: RequestCache }): Promise<Response>;
   sha256Hex(bytes: ArrayBuffer): Promise<string>;
+  /** Signature policy (signature.ts): false means the manifest is not trusted and nothing loads. */
+  verifyManifest(manifest: BundleManifest): Promise<boolean>;
   /** Loads verified bundle bytes into the Firestore cache. */
   load(bytes: ArrayBuffer): Promise<void>;
   /** Reads the named query's documents from the cache only. */
@@ -76,6 +80,8 @@ export function createBundleTrials(io: BundleIO): TrialsPort {
         return fallback('offline');
       }
       if (manifest === undefined) return fallback('invalid');
+      // A manifest that fails the signature policy is rejected before anything else is trusted.
+      if (!(await io.verifyManifest(manifest).catch(() => false))) return fallback('invalid');
 
       const plan = planSync(current, manifest);
       if (plan === 'REJECT_SCHEMA') return fallback('schema');

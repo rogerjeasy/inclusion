@@ -12,7 +12,9 @@ import {
   type Firestore,
 } from 'firebase/firestore';
 import { demoPackPath, type LedgerPort, type TrialsPort } from '../../application';
+import productionKeys from '@inclusion/conformance/signing/keys.json';
 import { createBundleTrials, INSTALLED_KEY } from './bundleTrials';
+import { createManifestVerifier, parseKeys } from './signature';
 
 let db: Firestore | undefined;
 
@@ -46,6 +48,8 @@ export function createFirestoreTrials(app: FirebaseApp, ledger?: LedgerPort): Tr
       return res;
     },
     sha256Hex,
+    // Production keys only: the conformance test key is never trusted in a build.
+    verifyManifest: createManifestVerifier(parseKeys(productionKeys)),
     load: async (bytes) => {
       await loadBundle(store, bytes);
     },

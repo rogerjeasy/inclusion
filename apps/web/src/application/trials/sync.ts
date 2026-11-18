@@ -10,6 +10,8 @@ export const MANIFEST_PATH = '/bundles/oncology-us.json';
 const BUNDLE_PATH = /^\/bundles\/oncology-us-v[1-9][0-9]{0,6}\.bundle$/;
 const SHA = /^[0-9a-f]{64}$/;
 const NAME = /^[a-z0-9-]{1,64}$/;
+const KEY_ID = /^[A-Za-z0-9._-]{1,64}$/;
+const BASE64 = /^[A-Za-z0-9+/]{16,200}={0,2}$/;
 
 const isInt = (v: unknown, min: number): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= min;
@@ -26,6 +28,12 @@ export function parseManifest(json: unknown): BundleManifest | undefined {
   if (typeof m.schemaVersion !== 'string') return undefined;
   if (typeof m.namedQuery !== 'string' || !NAME.test(m.namedQuery)) return undefined;
   if (typeof m.builtAt !== 'string' || Number.isNaN(Date.parse(m.builtAt))) return undefined;
+  // The signature fields are optional here: whether an unsigned manifest is acceptable is the
+  // verifier's decision (production keys present → never). A malformed one is never acceptable.
+  if (m.keyId !== undefined && (typeof m.keyId !== 'string' || !KEY_ID.test(m.keyId)))
+    return undefined;
+  if (m.signature !== undefined && (typeof m.signature !== 'string' || !BASE64.test(m.signature)))
+    return undefined;
   return {
     scope: m.scope,
     version: m.version,
@@ -36,7 +44,30 @@ export function parseManifest(json: unknown): BundleManifest | undefined {
     schemaVersion: m.schemaVersion,
     namedQuery: m.namedQuery,
     builtAt: m.builtAt,
+    ...(typeof m.keyId === 'string' && { keyId: m.keyId }),
+    ...(typeof m.signature === 'string' && { signature: m.signature }),
   };
+}
+
+/** The first line of every signed manifest message (packages/conformance/signing/README.md). */
+export const MANIFEST_SIGNING_TAG = 'inclusion-bundle-manifest-1';
+
+/**
+ * The exact UTF-8 message buildBundle signs (TRI-11): the tag and the manifest's fields joined
+ * with "\n", no trailing newline. Every platform builds the same bytes.
+ */
+export function manifestMessage(m: BundleManifest): string {
+  return [
+    MANIFEST_SIGNING_TAG,
+    m.scope,
+    String(m.version),
+    m.path,
+    m.sha256,
+    String(m.bytes),
+    m.schemaVersion,
+    m.namedQuery,
+    m.builtAt,
+  ].join('\n');
 }
 
 export type SyncPlan = 'KEEP' | 'DOWNLOAD' | 'REJECT_SCHEMA';
