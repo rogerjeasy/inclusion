@@ -18,12 +18,24 @@ private fun MatchResult.g(i: Int): String? = groups[i]?.value
 
 private val POS = re("""^(?:positive|pos|detected|present|amplified|mutated|mutation detected)""")
 
+// HER2 by ASCO/CAP: IHC 0 negative, 1+ low, 2+ needs ISH (negative ⇒ low, positive ⇒ positive),
+// 3+ positive. A bare 2+ without ISH stays unknown. An IHC score is a single digit with a "+", or
+// a digit right after "IHC"/"score"; never a FISH ratio or copy number ("ratio 1.3", "3.1 signals").
+private val NOT_IHC = re("""\b(?:ratio|copy|copies|CEP17|signals?|average)\b""")
+
+/** A sentence gap that may cross the dot of a decimal number ("ratio 1.3") but not a full stop. */
+private const val GAP = """(?:[^.\n]|\.(?=\d))"""
+
 private val her2: Rule = { text ->
     val out = ArrayList<Hit>()
-    val ihc = re("""\bHER-?2(?:/neu)?\b[^.\n]{0,40}?\b(?:IHC|immunohistochemistry)?[^.\n]{0,15}?(?:score\s*)?\b([0-3])\s*\+?(?=[\s,;.)]|$)""")
-    val ish = re("""\b(?:ISH|FISH|SISH|in situ hybridi[sz]ation)\b[^.\n]{0,40}?\b(negative|not amplified|non-?amplified|positive|amplified)\b""")
-    for (m in ihc.findAll(text)) {
-        when (m.g(1)?.toInt()) {
+    val ihcPlus = re("""\bHER-?2(?:/neu)?\b([^.\n]{0,40}?)\b([0-3])\s*\+""")
+    val ihcWord = re("""\bHER-?2(?:/neu)?\b([^.\n]{0,55}?)\b(?:IHC|immunohistochemistry)\b\)?(?:\s+score)?\s*[:=]?\s*([0-3])(?![\d+]|\.\d)""")
+    val ish = re("""\b(?:ISH|FISH|SISH|in situ hybridi[sz]ation)\b$GAP{0,100}?\b(negative|not amplified|non-?amplified|positive|amplified)\b""")
+    val scores = (ihcPlus.findAll(text) + ihcWord.findAll(text))
+        .filterNot { NOT_IHC.containsMatchIn(it.g(1) ?: "") }
+        .sortedBy { it.range.first }
+    for (m in scores) {
+        when (m.g(2)?.toInt()) {
             0 -> out += Hit("her2_status", V.text("NEGATIVE"), m.quote(), "IHC 0")
             1 -> out += Hit("her2_status", V.text("LOW"), m.quote(), "IHC 1+")
             3 -> out += Hit("her2_status", V.text("POSITIVE"), m.quote(), "IHC 3+")
@@ -45,41 +57,77 @@ private val her2: Rule = { text ->
     out
 }
 
-private const val PERCENT_OR_WORD = """(?:(\d{1,3})\s*%|(positive|negative|pos|neg)\b)"""
+/** A receptor result: an optional comparator and a percent, or a word. */
+private const val RECEPTOR_VALUE = """(?:(<=|>=|<|>|≤|≥)?\s*(\d{1,3})\s*%|(positive|negative|pos|neg)\b)"""
 
+/**
+ * "ER" and "PR" are also the emergency room and a partial response. After the bare abbreviation
+ * only receptor words may stand before the result ("ER 85%", "PR: negative", "ER (SP1) 90%");
+ * "PR, with a 40% decrease" or "the ER with dyspnea; SpO2 88%" are not receptor results.
+ */
+private val RECEPTOR_GAP =
+    re("""^(?:[\s:=(),/-]|\b(?:status|expression|staining|nuclear|IHC|by|is|was|score|clone|SP1|1D5|6F11|EP1|PgR636|16)\b)*$""")
+
+private class Receptor(val m: MatchResult, val comparator: String?, val pct: Int?, val word: String?)
+
+private fun receptorMatches(names: String, abbreviations: Regex, text: String): List<Receptor> =
+    re("""\b($names)\b([^.\n%<>≤≥]{0,30}?)$RECEPTOR_VALUE""").findAll(text)
+        .filterNot { abbreviations.containsMatchIn(it.g(1) ?: "") && !RECEPTOR_GAP.containsMatchIn(it.g(2) ?: "") }
+        .map { Receptor(it, it.g(3), it.g(4)?.toInt(), it.g(5)) }
+        .toList()
+
+private fun below(c: String?) = c == "<" || c == "<=" || c == "≤"
+private fun above(c: String?) = c == ">" || c == ">=" || c == "≥"
+
+// ER: <1% negative, 1–10% "ER-low positive" (ASCO/CAP 2020), >10% positive. A bound that
+// straddles a cut-off ("<5%", ">=10%") says nothing.
 private val er: Rule = { text ->
-    val r = re("""\b(?:estrogen receptor|oestrogen receptor|ER)\b(?:\s*\(ER\))?[^.\n%]{0,30}?""" + PERCENT_OR_WORD)
-    r.findAll(text).mapNotNull { m ->
-        val pct = m.g(1)?.toInt()
-        val word = m.g(2)
+    val out = ArrayList<Hit>()
+    val l = re("""\b(?:ER|estrogen receptor|oestrogen receptor)[- ]low(?:\s+positive)?\b(?:\s*\(\s*\d{1,2}\s*%\s*\))?""").find(text)
+    if (l != null) out += Hit("er_status", V.text("LOW"), l.quote())
+    for (r in receptorMatches("estrogen receptor|oestrogen receptor|ER", re("^ER$"), text)) {
+        if (l != null && r.m.range.first in l.range) continue
+        val pct = r.pct
         val value = when {
-            pct != null && pct <= 100 -> if (pct < 1) "NEGATIVE" else if (pct <= 10) "LOW" else "POSITIVE"
-            word != null -> if (word.lowercase().startsWith("pos")) "POSITIVE" else "NEGATIVE"
+            pct != null && pct <= 100 -> when {
+                below(r.comparator) -> if (pct <= 1) "NEGATIVE" else null
+                // ">10%" is positive; ">=10%" or ">5%" straddles the 10% cut-off.
+                above(r.comparator) -> if (pct > 10 || (pct == 10 && r.comparator == ">")) "POSITIVE" else null
+                else -> if (pct < 1) "NEGATIVE" else if (pct <= 10) "LOW" else "POSITIVE"
+            }
+            r.word != null -> if (r.word.lowercase().startsWith("pos")) "POSITIVE" else "NEGATIVE"
             else -> null
         }
-        value?.let { Hit("er_status", V.text(it), m.quote()) }
-    }.toList()
+        if (value != null) out += Hit("er_status", V.text(value), r.m.quote())
+    }
+    out
 }
 
+// PR: <1% negative, 1% or more positive.
 private val pr: Rule = { text ->
-    val r = re("""\b(?:progesterone receptor|PR|PgR)\b(?:\s*\((?:PR|PgR)\))?[^.\n%]{0,30}?""" + PERCENT_OR_WORD)
-    r.findAll(text).mapNotNull { m ->
-        val pct = m.g(1)?.toInt()
-        val word = m.g(2)
+    receptorMatches("progesterone receptor|PR|PgR", re("^(?:PR|PgR)$"), text).mapNotNull { r ->
+        val pct = r.pct
         val value = when {
-            pct != null && pct <= 100 -> if (pct < 1) "NEGATIVE" else "POSITIVE"
-            word != null -> if (word.lowercase().startsWith("pos")) "POSITIVE" else "NEGATIVE"
+            pct != null && pct <= 100 -> when {
+                below(r.comparator) -> if (pct <= 1) "NEGATIVE" else null
+                above(r.comparator) -> if (pct >= 1) "POSITIVE" else null
+                else -> if (pct < 1) "NEGATIVE" else "POSITIVE"
+            }
+            r.word != null -> if (r.word.lowercase().startsWith("pos")) "POSITIVE" else "NEGATIVE"
             else -> null
         }
-        value?.let { Hit("pr_status", V.text(it), m.quote()) }
-    }.toList()
+        value?.let { Hit("pr_status", V.text(it), r.m.quote()) }
+    }
 }
 
+// PD-L1 TPS as a number. "<1%" is recorded as 0; any other bound ("TPS >=50%", "<50%") is not an
+// exact value, so it says nothing.
 private val pdl1: Rule = { text ->
-    val r = re("""\bPD-?L1\b[^.\n]{0,40}?\b(?:TPS|tumou?r proportion score)\b[^.\n\d<]{0,15}(<\s*1|\d{1,3})\s*%""")
+    val r = re("""\bPD-?L1\b[^.\n]{0,40}?\b(?:TPS|tumou?r proportion score)\b[^.\n\d<>≤≥]{0,15}(<=|>=|<|>|≤|≥)?\s*(\d{1,3})\s*%""")
     r.findAll(text).mapNotNull { m ->
-        val raw = (m.g(1) ?: "").replace(Regex("\\s"), "")
-        val value = if (raw.startsWith("<")) 0 else raw.toIntOrNull()
+        val comparator = m.g(1)
+        val n = m.g(2)?.toIntOrNull()
+        val value = if (comparator == null) n else if (comparator == "<" && n == 1) 0 else null
         if (value != null && value in 0..100) Hit("pdl1_tps_percent", V.num(value), m.quote()) else null
     }.toList()
 }
