@@ -181,7 +181,8 @@ export const itPatient = {
     stale:
       'Questo valore ha {months} mesi. Gli studi di solito ripetono questo test, quindi un valore vecchio non è un problema.',
     conflictTitle: 'I suoi documenti non concordano',
-    conflictBody: 'Il valore più recente è mostrato per primo. Scelga quello giusto.',
+    conflictBody:
+      'Viene suggerito il documento più recente, e la domanda va nel suo Riepilogo per l’oncologo. Scelga quello giusto.',
     useThis: 'Usa questo valore',
     add: 'Aggiungi',
     missingTitle: 'Dati non ancora noti',
@@ -284,7 +285,7 @@ export const itPatient = {
     emptyTitle: 'Per ora nessuna possibile corrispondenza',
     emptyBody: 'Può cambiare. Ecco cosa può aiutare:',
     emptyRadius: 'Aumenti la distanza che può percorrere.',
-    emptyFacts: 'Risponda alle domande qui sotto con il suo team di cura.',
+    emptyFacts: 'Porti al suo team di cura le domande che chiariscono più studi.',
     emptyCalendar: 'Guardi gli studi che potrebbero aprirsi presto.',
     emptyTeam: 'Parli con il suo team di cura di altre opzioni.',
     nearMisses: 'Quasi',
@@ -539,6 +540,9 @@ export const itPatient = {
       REMOTE_CONFIG: 'Impostazioni dell’app (uguali per tutti)',
       SIGN_IN: 'Accesso',
       APP_CHECK: 'Controllo di integrità dell’app',
+      USAGE_COUNTS: 'Conteggi d’uso anonimi (senza contenuto)',
+      IMPACT_COUNT: 'Totale pubblico: un conteggio in più (senza contenuto)',
+      CONNECTIVITY_PROBE: 'Verifica della connessione a internet (senza contenuto)',
     },
     classes: {
       PUBLIC: 'Pubblico (uguale per tutti)',

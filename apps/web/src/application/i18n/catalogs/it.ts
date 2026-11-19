@@ -8,6 +8,7 @@ import { itGlossary } from './itGlossary';
 import { itSite } from './itSite';
 import { itAndroid } from './itAndroid';
 import { itIos } from './itIos';
+import { itFeatures } from './itFeatures';
 
 export const it: Translation = {
   ...itFacts,
@@ -17,6 +18,7 @@ export const it: Translation = {
   ...itSite,
   ...itAndroid,
   ...itIos,
+  ...itFeatures,
   app: {
     name: 'Inclusion',
     loading: 'Caricamento…',
