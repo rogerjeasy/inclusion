@@ -25,7 +25,7 @@ describe('Brief as a PDF', () => {
   });
 
   it('shares the PDF file through the share sheet when the browser can', async () => {
-    const share = vi.fn(async (_data: ShareData) => undefined);
+    const share = vi.fn<(data: ShareData) => Promise<void>>(async () => undefined);
     nav.share = share;
     nav.canShare = () => true;
     const { patient } = await renderPatient('/brief', { state: { facts: BREAST_FACTS } });
