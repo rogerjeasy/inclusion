@@ -377,6 +377,12 @@ export function TrialPage() {
           {t('glossary.nav')}
         </ButtonLink>
       </div>
+      {/* OPS-01/OPS-02: audit-sampled or reported trials wait for a volunteer reviewer. */}
+      {program.review.status === 'NEEDS_REVIEW' && (
+        <Alert>
+          <strong>{t('review.needsTitle')}</strong> {t('review.needsBody')}
+        </Alert>
+      )}
       {staleMonths > 12 && program.lastUpdated && (
         <Alert>
           {t('trial.stale', {

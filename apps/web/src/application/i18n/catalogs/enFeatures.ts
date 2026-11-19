@@ -171,4 +171,9 @@ export const enFeatures = {
     footer: 'Inclusion · made on this device · only the study team can confirm a match',
     synthetic: 'Synthetic patient (demo): not a real person.',
   },
+  review: {
+    needsTitle: 'A reviewer is checking this study’s rules.',
+    needsBody:
+      'Its checklist was compiled from the registry and is waiting for a volunteer nurse or research coordinator to check it. Ask the study team about any rule that matters to you.',
+  },
 };
