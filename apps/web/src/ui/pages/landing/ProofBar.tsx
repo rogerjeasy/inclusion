@@ -15,11 +15,12 @@ function Stat({ id, value }: { id: StatId; value: number }) {
   const shown = useCountUp(value);
   return (
     <div className="proof__item">
-      <span className="proof__icon">
-        <Icon name={ICON[id]} />
-      </span>
       <dt className="proof__label">{t(`landing.stats.${id}`)}</dt>
       <dd className="proof__value">{formatNumber(language, shown)}</dd>
+      {/* Decorative; placed by grid area, so a description list keeps only dt/dd (UX-04). */}
+      <dd className="proof__icon" aria-hidden="true">
+        <Icon name={ICON[id]} />
+      </dd>
     </div>
   );
 }
