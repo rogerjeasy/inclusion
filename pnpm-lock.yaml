@@ -124,7 +124,7 @@ importers:
         specifier: ^8.0.4
         version: 8.0.4
       jspdf:
-        specifier: ^3
+        specifier: ^3.0.4
         version: 3.0.4
       lucide-react:
         specifier: ^1.73.0
