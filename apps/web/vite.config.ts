@@ -60,6 +60,9 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // Server paths (bundles, OpenCriteria files and API) must reach the network, not the app shell.
         navigateFallbackDenylist: [/^\/bundles\//, /^\/open\//, /^\/api\//],
+        // The app must work offline (Airplane Challenge), so the main chunk has to be precached:
+        // a chunk over this limit fails the build instead of silently dropping out of the cache.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
       manifest: {
         name: 'Inclusion',
