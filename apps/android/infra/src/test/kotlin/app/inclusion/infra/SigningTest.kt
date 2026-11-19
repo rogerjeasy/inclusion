@@ -66,7 +66,10 @@ class SigningTest {
     @Test
     fun `a key entry that fails to parse is an error, never dropped`() {
         assertEquals(1, testKeys.size)
-        assertEquals(0, parseTrustedKeys(text("keys.json")).size)
+        // The production keys parse, and the test key is never among them.
+        val production = parseTrustedKeys(text("keys.json"))
+        assertTrue(production.none { it.keyId == testKeys.single().keyId })
+        assertTrue(production.all { it.key.algorithm == "EC" })
         assertFailsWith<KeysFileError> { parseTrustedKeys("""{"keys":[{"keyId":"k","alg":"ECDSA_P256_SHA256","spki":"bm90IGEga2V5"}]}""") }
         assertFailsWith<KeysFileError> { parseTrustedKeys("""{"keys":[{"keyId":"k","alg":"RSA","spki":"x"}]}""") }
         assertFailsWith<KeysFileError> { parseTrustedKeys("""{"keys":[{"alg":"ECDSA_P256_SHA256"}]}""") }
