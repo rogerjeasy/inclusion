@@ -10997,31 +10997,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The newest value is shown first. Choose the one that is right."
+            "value": "The most recent record is suggested, and the question goes on your Oncologist Brief. Choose the one that is right."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La valeur la plus récente est affichée en premier. Choisissez la bonne."
+            "value": "Le dossier le plus récent est suggéré, et la question est ajoutée à votre Synthèse pour l’oncologue. Choisissez celui qui est juste."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El valor más reciente aparece primero. Elija el correcto."
+            "value": "Se sugiere el registro más reciente, y la pregunta va a su Resumen para el oncólogo. Elija el que sea correcto."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der neueste Wert steht oben. Wählen Sie den richtigen."
+            "value": "Der neueste Eintrag ist vorgeschlagen, und die Frage kommt in Ihren Kurzbericht für die Onkologie. Wählen Sie den richtigen."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il valore più recente è mostrato per primo. Scelga quello giusto."
+            "value": "Viene suggerito il documento più recente, e la domanda va nel suo Riepilogo per l’oncologo. Scelga quello giusto."
           }
         }
       }
@@ -13937,31 +13937,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Answer the questions below with your care team."
+            "value": "Take the questions that settle the most trials to your care team."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Répondez aux questions ci-dessous avec votre équipe soignante."
+            "value": "Apportez à votre équipe soignante les questions qui tranchent le plus d’essais."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Responda las preguntas de abajo con su equipo médico."
+            "value": "Lleve a su equipo médico las preguntas que resuelven más ensayos."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beantworten Sie die Fragen unten mit Ihrem Behandlungsteam."
+            "value": "Bringen Sie die Fragen, die die meisten Studien klären, zu Ihrem Behandlungsteam."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Risponda alle domande qui sotto con il suo team di cura."
+            "value": "Porti al suo team di cura le domande che chiariscono più studi."
           }
         }
       }
@@ -21592,6 +21592,111 @@
           "stringUnit": {
             "state": "translated",
             "value": "Controllo di integrità dell’app"
+          }
+        }
+      }
+    },
+    "privacy_purposes_USAGE_COUNTS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymous usage counts (no content)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptages d’utilisation anonymes (sans contenu)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuentos de uso anónimos (sin contenido)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonyme Nutzungszählungen (ohne Inhalt)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conteggi d’uso anonimi (senza contenuto)"
+          }
+        }
+      }
+    },
+    "privacy_purposes_IMPACT_COUNT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Public total: one more count (no content)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total public : un comptage de plus (sans contenu)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total público: un recuento más (sin contenido)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffentliche Summe: eine Zählung mehr (ohne Inhalt)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totale pubblico: un conteggio in più (senza contenuto)"
+          }
+        }
+      }
+    },
+    "privacy_purposes_CONNECTIVITY_PROBE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Internet check (no content)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de la connexion Internet (sans contenu)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobación de internet (sin contenido)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Internetprüfung (ohne Inhalt)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica della connessione a internet (senza contenuto)"
           }
         }
       }
@@ -53512,6 +53617,4836 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inclusion legge i tuoi documenti sanitari su questo dispositivo per vedere quali studi clinici potrebbero fare per te. Non viene caricato nulla."
+          }
+        }
+      }
+    },
+    "config_turnedOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is turned off for now."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette fonction est désactivée pour le moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto está desactivado por ahora."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist im Moment ausgeschaltet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ora è disattivato."
+          }
+        }
+      }
+    },
+    "config_turnedOffBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything else in Inclusion still works. Try again later."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le reste d’Inclusion fonctionne toujours. Réessayez plus tard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo demás en Inclusion sigue funcionando. Inténtelo más tarde."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles andere in Inclusion funktioniert weiter. Versuchen Sie es später noch einmal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto il resto di Inclusion funziona ancora. Riprovi più tardi."
+          }
+        }
+      }
+    },
+    "config_updateTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please update Inclusion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veuillez mettre à jour Inclusion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualice Inclusion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte aktualisieren Sie Inclusion"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorni Inclusion"
+          }
+        }
+      }
+    },
+    "config_updateBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version of Inclusion is too old to use. Reload the page to get the latest version. Your facts stay on this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version d’Inclusion est trop ancienne pour être utilisée. Rechargez la page pour obtenir la dernière version. Vos données restent sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versión de Inclusion es demasiado antigua para usarla. Vuelva a cargar la página para obtener la última versión. Sus datos se quedan en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version von Inclusion ist zu alt, um sie zu nutzen. Laden Sie die Seite neu, um die neueste Version zu bekommen. Ihre Angaben bleiben auf diesem Gerät."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa versione di Inclusion è troppo vecchia per essere usata. Ricarichi la pagina per avere l’ultima versione. I suoi dati restano su questo dispositivo."
+          }
+        }
+      }
+    },
+    "config_updateButton": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recharger"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a cargar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu laden"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricarica"
+          }
+        }
+      }
+    },
+    "config_updateVersion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version: {current}. Needed: {minimum} or newer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version : {current}. Version requise : {minimum} ou plus récente."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versión: {current}. Necesaria: {minimum} o más reciente."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version: {current}. Nötig: {minimum} oder neuer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa versione: {current}. Necessaria: {minimum} o più recente."
+          }
+        }
+      }
+    },
+    "counts_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymous counts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptages anonymes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuentos anónimos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonyme Zählungen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conteggi anonimi"
+          }
+        }
+      }
+    },
+    "counts_lede": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two optional counts help us see how Inclusion works on real devices. Each one is a tally on our server, never a record about you."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux comptages facultatifs nous aident à voir comment Inclusion fonctionne sur de vrais appareils. Chacun n’est qu’un total sur notre serveur, jamais une fiche sur vous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos recuentos opcionales nos ayudan a ver cómo funciona Inclusion en dispositivos reales. Cada uno es solo un total en nuestro servidor, nunca una ficha sobre usted."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei freiwillige Zählungen helfen uns zu sehen, wie Inclusion auf echten Geräten funktioniert. Jede ist nur ein Zählerstand auf unserem Server, nie ein Eintrag über Sie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due conteggi facoltativi ci aiutano a capire come funziona Inclusion su dispositivi reali. Ognuno è solo un totale sul nostro server, mai una scheda su di lei."
+          }
+        }
+      }
+    },
+    "counts_usageLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share anonymous usage counts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager des comptages d’utilisation anonymes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir recuentos de uso anónimos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonyme Nutzungszählungen teilen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi conteggi d’uso anonimi"
+          }
+        }
+      }
+    },
+    "counts_usageBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts which way each AI check ran (on this device, in the private cloud backup, or rules only), how long it took, and why a backup was used. Sent at most once per screening."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte par quelle voie chaque vérification par l’IA est passée (sur cet appareil, par le secours cloud privé ou avec les règles seulement), combien de temps elle a pris et pourquoi un secours a été utilisé. Envoyé au plus une fois par recherche."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta por qué vía se hizo cada revisión con IA (en este dispositivo, en el respaldo privado en la nube o solo con reglas), cuánto tardó y por qué se usó un respaldo. Se envía como mucho una vez por revisión."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählt, welchen Weg jede KI-Prüfung genommen hat (auf diesem Gerät, über die private Cloud-Reserve oder nur Regeln), wie lange sie dauerte und warum eine Reserve genutzt wurde. Höchstens einmal pro Prüfung gesendet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta quale strada ha preso ogni verifica dell’IA (su questo dispositivo, nella riserva cloud privata o solo regole), quanto è durata e perché è stata usata una riserva. Inviato al massimo una volta per controllo."
+          }
+        }
+      }
+    },
+    "counts_impactLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count my screenings toward public totals"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compter mes recherches dans les totaux publics"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contar mis revisiones en los totales públicos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Prüfungen in öffentlichen Summen mitzählen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta i miei controlli nei totali pubblici"
+          }
+        }
+      }
+    },
+    "counts_impactBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds one to the public totals of screenings run, briefs shared and \"contact this study\" taps. Off unless you turn it on."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute un aux totaux publics des recherches lancées, des synthèses partagées et des appuis sur « Contacter cette étude ». Désactivé sauf si vous l’activez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suma uno a los totales públicos de revisiones hechas, resúmenes compartidos y toques en «Contactar con este estudio». Desactivado salvo que lo active."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählt eins zu den öffentlichen Summen hinzu: durchgeführte Prüfungen, geteilte Kurzberichte und Klicks auf „Diese Studie kontaktieren“. Aus, solange Sie es nicht einschalten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiunge uno ai totali pubblici di controlli fatti, riepiloghi condivisi e tocchi su «Contatta questo studio». Disattivato finché non lo attiva."
+          }
+        }
+      }
+    },
+    "counts_impactDemo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo screenings are never counted toward the public totals."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les recherches faites dans la démo ne comptent jamais dans les totaux publics."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las revisiones de la demo nunca cuentan en los totales públicos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfungen in der Demo zählen nie zu den öffentlichen Summen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I controlli fatti nella demo non vengono mai contati nei totali pubblici."
+          }
+        }
+      }
+    },
+    "counts_never": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never sent: your facts, your questions, which trials you looked at, or the time of day. Each send is listed in the ledger below."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais envoyé : vos données, vos questions, les essais que vous avez regardés, ni l’heure de la journée. Chaque envoi figure dans le journal ci-dessous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca se envía: sus datos, sus preguntas, qué ensayos miró ni la hora del día. Cada envío aparece en el registro de abajo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie gesendet: Ihre Angaben, Ihre Fragen, welche Studien Sie angesehen haben oder die Tageszeit. Jede Sendung steht im Protokoll unten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mai inviati: i suoi dati, le sue domande, quali studi ha guardato né l’ora del giorno. Ogni invio è elencato nel registro qui sotto."
+          }
+        }
+      }
+    },
+    "amend_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What changed in this study"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui a changé dans cette étude"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué cambió en este estudio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was sich an dieser Studie geändert hat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa è cambiato in questo studio"
+          }
+        }
+      }
+    },
+    "amend_updatesTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates to your trials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés dans vos essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novedades en sus ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues zu Ihren Studien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novità sui suoi studi"
+          }
+        }
+      }
+    },
+    "amend_updatesBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the latest trial list, these studies changed for you:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec la dernière liste d’essais, ces études ont changé pour vous :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con la última lista de ensayos, estos estudios cambiaron para usted:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der neuesten Studienliste haben sich diese Studien für Sie geändert:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con l’ultimo elenco di studi, questi studi sono cambiati per lei:"
+          }
+        }
+      }
+    },
+    "amend_changedOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed its criteria on {date}."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Critères modifiés le {date}."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambió sus criterios el {date}."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kriterien am {date} geändert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criteri cambiati il {date}."
+          }
+        }
+      }
+    },
+    "amend_changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed its criteria."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Critères modifiés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambió sus criterios."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kriterien geändert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criteri cambiati."
+          }
+        }
+      }
+    },
+    "amend_sitesOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} study site changed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} centre de l’étude a changé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambió {count} centro del estudio."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Studienzentrum hat sich geändert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} centro dello studio è cambiato."
+          }
+        }
+      }
+    },
+    "amend_sitesOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} study sites changed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} centres de l’étude ont changé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiaron {count} centros del estudio."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Studienzentren haben sich geändert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} centri dello studio sono cambiati."
+          }
+        }
+      }
+    },
+    "amend_groupChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your group: {from} → {to}."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre groupe : {from} → {to}."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su grupo: {from} → {to}."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Gruppe: {from} → {to}."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo gruppo: {from} → {to}."
+          }
+        }
+      }
+    },
+    "amend_groupSame": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your group did not change."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre groupe n’a pas changé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su grupo no cambió."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Gruppe hat sich nicht geändert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo gruppo non è cambiato."
+          }
+        }
+      }
+    },
+    "amend_sectionChangedOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This study changed its criteria on {date}."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette étude a modifié ses critères le {date}."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este estudio cambió sus criterios el {date}."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Studie hat ihre Kriterien am {date} geändert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo studio ha cambiato i criteri il {date}."
+          }
+        }
+      }
+    },
+    "amend_sectionChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This study changed its criteria in the latest trial list."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette étude a modifié ses critères dans la dernière liste d’essais."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este estudio cambió sus criterios en la última lista de ensayos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Studie hat ihre Kriterien in der neuesten Studienliste geändert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo studio ha cambiato i criteri nell’ultimo elenco di studi."
+          }
+        }
+      }
+    },
+    "amend_kinds_ADDED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New rule"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle règle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla nueva"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Regel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuova regola"
+          }
+        }
+      }
+    },
+    "amend_kinds_REMOVED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rule removed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règle retirée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla eliminada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel entfernt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regola tolta"
+          }
+        }
+      }
+    },
+    "amend_kinds_CHANGED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rule changed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règle modifiée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla cambiada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel geändert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regola cambiata"
+          }
+        }
+      }
+    },
+    "amend_before": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorher"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima"
+          }
+        }
+      }
+    },
+    "amend_after": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ora"
+          }
+        }
+      }
+    },
+    "amend_noWording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The registry wording for this change is not available."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le texte du registre pour ce changement n’est pas disponible."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El texto del registro para este cambio no está disponible."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Wortlaut im Register ist für diese Änderung nicht verfügbar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il testo del registro per questa modifica non è disponibile."
+          }
+        }
+      }
+    },
+    "amend_source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the public registry. Inclusion checked your facts again on this device; only the study team can confirm."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selon le registre public. Inclusion a revérifié vos données sur cet appareil ; seule l’équipe de l’étude peut confirmer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Del registro público. Inclusion volvió a revisar sus datos en este dispositivo; solo el equipo del estudio puede confirmarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus dem öffentlichen Register. Inclusion hat Ihre Angaben auf diesem Gerät erneut geprüft; nur das Studienteam kann das bestätigen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dal registro pubblico. Inclusion ha ricontrollato i suoi dati su questo dispositivo; solo il team dello studio può confermarlo."
+          }
+        }
+      }
+    },
+    "amend_chip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed {date}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Critères modifiés le {date}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambió el {date}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geändert am {date}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiato il {date}"
+          }
+        }
+      }
+    },
+    "amend_see": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See what changed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir ce qui a changé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver qué cambió"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ansehen, was sich geändert hat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi cosa è cambiato"
+          }
+        }
+      }
+    },
+    "family_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{label}: {count} similar studies"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{label} : {count} études similaires"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{label}: {count} estudios parecidos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{label}: {count} ähnliche Studien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{label}: {count} studi simili"
+          }
+        }
+      }
+    },
+    "family_defaultLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A family of studies"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une famille d’études"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una familia de estudios"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Studienfamilie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una famiglia di studi"
+          }
+        }
+      }
+    },
+    "family_lede": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These studies test the same kind of treatment for the same cancer. Each one has its own rules and sites."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces études testent le même type de traitement pour le même cancer. Chacune a ses propres règles et ses propres centres."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estos estudios prueban el mismo tipo de tratamiento para el mismo cáncer. Cada uno tiene sus propias reglas y sus propios centros."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Studien testen dieselbe Art von Behandlung für dieselbe Krebsart. Jede hat ihre eigenen Regeln und Zentren."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questi studi provano lo stesso tipo di trattamento per lo stesso tumore. Ognuno ha le sue regole e i suoi centri."
+          }
+        }
+      }
+    },
+    "family_chip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Similar studies"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Études similaires"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estudios parecidos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähnliche Studien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studi simili"
+          }
+        }
+      }
+    },
+    "family_show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all {count}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les {count}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar los {count}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle {count} zeigen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra tutti i {count}"
+          }
+        }
+      }
+    },
+    "family_hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide them"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les masquer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultarlos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausblenden"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascondili"
+          }
+        }
+      }
+    },
+    "recheck_partial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your last change was checked against {count} of {total} trials: only the ones that use what changed. The others stay as they were."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre dernier changement a été vérifié sur {count} essais sur {total} : seulement ceux qui utilisent ce qui a changé. Les autres restent comme avant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su último cambio se revisó en {count} de {total} ensayos: solo en los que usan lo que cambió. Los demás siguen igual."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre letzte Änderung wurde an {count} von {total} Studien geprüft: nur an denen, die das Geänderte nutzen. Die anderen bleiben, wie sie waren."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ultima modifica è stata controllata su {count} studi su {total}: solo quelli che usano ciò che è cambiato. Gli altri restano come erano."
+          }
+        }
+      }
+    },
+    "publicBrowse_noLocation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance needs your ZIP code, which stays on your device. Try the demo or create an account to add it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour la distance, il faut votre code postal, qui reste sur votre appareil. Essayez la démo ou créez un compte pour l’ajouter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para la distancia hace falta su código postal, que se queda en su dispositivo. Pruebe la demo o cree una cuenta para añadirlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Entfernung braucht es Ihre Postleitzahl, die auf Ihrem Gerät bleibt. Probieren Sie die Demo oder legen Sie ein Konto an, um sie einzugeben."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per la distanza serve il suo codice postale, che resta sul suo dispositivo. Provi la demo o crei un account per aggiungerlo."
+          }
+        }
+      }
+    },
+    "publicBrowse_tryTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check trials against your own facts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez les essais avec vos propres données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revise los ensayos con sus propios datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studien mit Ihren eigenen Angaben prüfen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlli gli studi con i suoi dati"
+          }
+        }
+      }
+    },
+    "publicBrowse_tryBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browsing needs nothing from you. To see which of these studies may fit, add your facts in the demo or in your own account. They stay on this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcourir ne demande rien de votre part. Pour voir lesquelles de ces études pourraient vous correspondre, ajoutez vos données dans la démo ou dans votre propre compte. Elles restent sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para explorar no hace falta que nos dé nada. Para ver cuáles de estos estudios podrían encajar, añada sus datos en la demo o en su propia cuenta. Se quedan en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Stöbern brauchen Sie nichts anzugeben. Um zu sehen, welche dieser Studien passen könnten, geben Sie Ihre Angaben in der Demo oder in Ihrem eigenen Konto ein. Sie bleiben auf diesem Gerät."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per sfogliare non le serve nulla. Per vedere quali di questi studi potrebbero corrispondere, aggiunga i suoi dati nella demo o nel suo account. Restano su questo dispositivo."
+          }
+        }
+      }
+    },
+    "publicBrowse_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All trials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Studien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti gli studi"
+          }
+        }
+      }
+    },
+    "publicBrowse_cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse every trial, no account needed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcourir tous les essais, sans compte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explorar todos los ensayos, sin cuenta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Studien ansehen, ohne Konto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sfogli tutti gli studi, senza account"
+          }
+        }
+      }
+    },
+    "reportCard_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model Report Card"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulletin des modèles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boletín de los modelos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeugnis der Modelle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagella dei modelli"
+          }
+        }
+      }
+    },
+    "reportCard_lede": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How often each AI judge agreed with expert answers on the same published test questions. Unsafe errors are the ones that count most: an answer that would wrongly move a trial toward a match."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À quelle fréquence chaque juge IA a été d’accord avec les réponses d’experts sur les mêmes questions de test publiées. Les erreurs dangereuses sont celles qui comptent le plus : une réponse qui rapprocherait à tort un essai d’une correspondance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con qué frecuencia cada juez de IA coincidió con las respuestas de expertos en las mismas preguntas de prueba publicadas. Los errores peligrosos son los que más cuentan: una respuesta que acercaría por error un ensayo a una coincidencia."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie oft jeder KI-Bewerter bei denselben veröffentlichten Testfragen mit den Antworten von Fachleuten übereinstimmte. Gefährliche Fehler zählen am meisten: eine Antwort, die eine Studie fälschlich näher an eine Übereinstimmung rücken würde."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto spesso ogni IA giudice ha concordato con le risposte degli esperti sulle stesse domande di prova pubblicate. Gli errori pericolosi sono quelli che contano di più: una risposta che avvicinerebbe per sbaglio uno studio a una corrispondenza."
+          }
+        }
+      }
+    },
+    "reportCard_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results have been published yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun résultat n’a encore été publié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no se han publicado resultados."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurden noch keine Ergebnisse veröffentlicht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non sono ancora stati pubblicati risultati."
+          }
+        }
+      }
+    },
+    "reportCard_benchmark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test set: {benchmark}, {count} questions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeu de test : {benchmark}, {count} questions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conjunto de prueba: {benchmark}, {count} preguntas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testsatz: {benchmark}, {count} Fragen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set di prova: {benchmark}, {count} domande."
+          }
+        }
+      }
+    },
+    "reportCard_backend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Judge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juez"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewerter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giudice"
+          }
+        }
+      }
+    },
+    "reportCard_agreement": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agreed with experts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’accord avec les experts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coincidió con los expertos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übereinstimmung mit Fachleuten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’accordo con gli esperti"
+          }
+        }
+      }
+    },
+    "reportCard_unsafe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsafe errors"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreurs dangereuses"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Errores peligrosos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefährliche Fehler"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Errori pericolosi"
+          }
+        }
+      }
+    },
+    "reportCard_unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Said “unknown”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponses « inconnu »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondió «desconocido»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort „unbekannt“"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risposte «sconosciuto»"
+          }
+        }
+      }
+    },
+    "reportCard_measured": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measured"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesuré"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemessen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misurato"
+          }
+        }
+      }
+    },
+    "reportCard_n": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "({count} questions)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "({count} questions)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "({count} preguntas)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "({count} Fragen)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "({count} domande)"
+          }
+        }
+      }
+    },
+    "reportCard_notMeasured": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not measured yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore mesuré"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no medido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht gemessen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ancora misurato"
+          }
+        }
+      }
+    },
+    "reportCard_thisDevice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This browser"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce navigateur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este navegador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Browser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo browser"
+          }
+        }
+      }
+    },
+    "reportCard_how": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measured by the open evaluation in the Inclusion repository, never estimated. An “unknown” answer is safe: the question goes to your care team."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesuré par l’évaluation ouverte du dépôt Inclusion, jamais estimé. Une réponse « inconnu » est sans danger : la question va à votre équipe soignante."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medido con la evaluación abierta del repositorio de Inclusion, nunca estimado. Una respuesta «desconocido» es segura: la pregunta pasa a su equipo médico."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemessen mit der offenen Auswertung im Inclusion-Repository, nie geschätzt. Eine Antwort „unbekannt“ ist sicher: Die Frage geht an Ihr Behandlungsteam."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misurato dalla valutazione aperta nel repository di Inclusion, mai stimato. Una risposta «sconosciuto» è sicura: la domanda va al suo team di cura."
+          }
+        }
+      }
+    },
+    "reportCard_backends_gemini_nano_web": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano in Chrome"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano dans Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano en Chrome"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano in Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano in Chrome"
+          }
+        }
+      }
+    },
+    "reportCard_backends_gemini_nano_android": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano on Android"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano sur Android"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano en Android"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano auf Android"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini Nano su Android"
+          }
+        }
+      }
+    },
+    "reportCard_backends_apple_foundation_models": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple on-device model"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle Apple sur l’appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de Apple en el dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple-Modell auf dem Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello Apple sul dispositivo"
+          }
+        }
+      }
+    },
+    "reportCard_backends_cloud_judge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private cloud backup"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secours cloud privé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respaldo privado en la nube"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private Cloud-Reserve"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riserva cloud privata"
+          }
+        }
+      }
+    },
+    "reportCard_backends_rules_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules only (no AI)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règles seulement (sans IA)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo reglas (sin IA)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Regeln (ohne KI)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo regole (senza IA)"
+          }
+        }
+      }
+    },
+    "reminder_remind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me on this date"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me le rappeler à cette date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordármelo en esta fecha"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An diesem Datum erinnern"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricordamelo in questa data"
+          }
+        }
+      }
+    },
+    "reminder_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder on"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappel activé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorio activado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerung gesetzt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promemoria attivo"
+          }
+        }
+      }
+    },
+    "reminder_ics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add my reminders to my calendar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter mes rappels à mon agenda"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir mis recordatorios a mi calendario"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Erinnerungen in meinen Kalender übernehmen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi i miei promemoria al calendario"
+          }
+        }
+      }
+    },
+    "reminder_icsHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calendar file only says \"{title}\" on each date: no study name and no medical detail."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier d’agenda indique seulement « {title} » à chaque date : aucun nom d’étude et aucun détail médical."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo de calendario solo dice «{title}» en cada fecha: sin nombre de estudio y sin ningún detalle médico."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Kalenderdatei steht an jedem Datum nur „{title}“: kein Studienname und kein medizinisches Detail."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file del calendario dice solo «{title}» in ogni data: nessun nome di studio e nessun dettaglio medico."
+          }
+        }
+      }
+    },
+    "reminder_notifyAsk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also notify me in this browser"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me prévenir aussi dans ce navigateur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisarme también en este navegador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mich auch in diesem Browser benachrichtigen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvisami anche in questo browser"
+          }
+        }
+      }
+    },
+    "reminder_notifyOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are on in this browser. They only say \"{title}\"."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notifications sont activées dans ce navigateur. Elles disent seulement « {title} »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones están activadas en este navegador. Solo dicen «{title}»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benachrichtigungen sind in diesem Browser an. Darin steht nur „{title}“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le notifiche sono attive in questo browser. Dicono solo «{title}»."
+          }
+        }
+      }
+    },
+    "reminder_notifyDenied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This browser blocks notifications from Inclusion. Reminders still show here when you open the app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce navigateur bloque les notifications d’Inclusion. Les rappels s’affichent quand même ici quand vous ouvrez l’application."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este navegador bloquea las notificaciones de Inclusion. Los recordatorios siguen apareciendo aquí cuando abre la app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Browser blockiert Benachrichtigungen von Inclusion. Erinnerungen erscheinen trotzdem hier, wenn Sie die App öffnen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo browser blocca le notifiche di Inclusion. I promemoria compaiono comunque qui quando apre l’app."
+          }
+        }
+      }
+    },
+    "reminder_notifyUnsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This browser can’t show notifications. Reminders still show here when you open the app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce navigateur ne peut pas afficher de notifications. Les rappels s’affichent quand même ici quand vous ouvrez l’application."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este navegador no puede mostrar notificaciones. Los recordatorios siguen apareciendo aquí cuando abre la app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Browser kann keine Benachrichtigungen anzeigen. Erinnerungen erscheinen trotzdem hier, wenn Sie die App öffnen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo browser non può mostrare notifiche. I promemoria compaiono comunque qui quando apre l’app."
+          }
+        }
+      }
+    },
+    "reminder_inApp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the web, reminders show when you open Inclusion."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur le web, les rappels s’affichent quand vous ouvrez Inclusion."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la web, los recordatorios aparecen cuando abre Inclusion."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Web erscheinen Erinnerungen, wenn Sie Inclusion öffnen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul web, i promemoria compaiono quando apre Inclusion."
+          }
+        }
+      }
+    },
+    "reminder_notifyTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion has an update"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion a une nouveauté"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion tiene una novedad"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion hat eine Neuigkeit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion ha una novità"
+          }
+        }
+      }
+    },
+    "reminder_notifyBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Inclusion to see it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Inclusion pour la voir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra Inclusion para verla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen Sie Inclusion, um sie zu sehen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apra Inclusion per vederla."
+          }
+        }
+      }
+    },
+    "reminder_arrivedTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A study you’re interested in may be possible now"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une étude qui vous intéresse est peut-être possible maintenant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un estudio que le interesa podría ser posible ahora"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Studie, die Sie interessiert, ist jetzt vielleicht möglich"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno studio che le interessa potrebbe essere possibile ora"
+          }
+        }
+      }
+    },
+    "reminder_arrivedBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the earliest possible date, per your records. Only the study team can confirm."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est la première date possible, d’après vos dossiers. Seule l’équipe de l’étude peut confirmer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es la primera fecha posible, según sus registros. Solo el equipo del estudio puede confirmarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist laut Ihren Unterlagen der früheste mögliche Termin. Nur das Studienteam kann das bestätigen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È la prima data possibile, secondo i suoi documenti. Solo il team dello studio può confermarlo."
+          }
+        }
+      }
+    },
+    "reminder_dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove reminder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le rappel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar el recordatorio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerung entfernen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi il promemoria"
+          }
+        }
+      }
+    },
+    "airplane_online": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device is online right now."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil est connecté à Internet en ce moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo está conectado a internet ahora mismo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät ist gerade online."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo è online in questo momento."
+          }
+        }
+      }
+    },
+    "airplane_offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device is offline."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil est hors ligne."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo está sin conexión."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät ist offline."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo è offline."
+          }
+        }
+      }
+    },
+    "airplane_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the challenge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancer le défi"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar el reto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probe starten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia la sfida"
+          }
+        }
+      }
+    },
+    "airplane_retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intentar de nuevo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch einmal versuchen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
+          }
+        }
+      }
+    },
+    "airplane_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run it again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer le défi"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir el reto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probe wiederholen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripeti la sfida"
+          }
+        }
+      }
+    },
+    "airplane_stillOnline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re still online. Turn on airplane mode (or turn off Wi-Fi), then try again. The challenge starts by itself once you’re offline."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes encore en ligne. Activez le mode avion (ou coupez le Wi-Fi), puis réessayez. Le défi démarre tout seul dès que vous êtes hors ligne."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue conectado. Active el modo avión (o apague el Wi-Fi) y vuelva a intentarlo. El reto empieza solo en cuanto esté sin conexión."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie sind noch online. Schalten Sie den Flugmodus ein (oder das WLAN aus) und versuchen Sie es noch einmal. Die Probe startet von selbst, sobald Sie offline sind."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È ancora online. Attivi la modalità aereo (o spenga il Wi-Fi), poi riprovi. La sfida parte da sola appena è offline."
+          }
+        }
+      }
+    },
+    "airplane_noFacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add and confirm some facts first, so there is something to check."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez et confirmez d’abord quelques données, pour qu’il y ait quelque chose à vérifier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero añada y confirme algunos datos, para que haya algo que revisar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügen Sie zuerst einige Angaben hinzu und bestätigen Sie sie, damit es etwas zu prüfen gibt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima aggiunga e confermi alcuni dati, così c’è qualcosa da controllare."
+          }
+        }
+      }
+    },
+    "airplane_noTrials": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The trial list isn’t on this device yet. Connect once to download it, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La liste des essais n’est pas encore sur cet appareil. Connectez-le une fois à Internet pour la télécharger, puis réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lista de ensayos aún no está en este dispositivo. Conéctese a internet una vez para descargarla y vuelva a intentarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Studienliste ist noch nicht auf diesem Gerät. Verbinden Sie sich einmal mit dem Internet, um sie herunterzuladen, und versuchen Sie es dann noch einmal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’elenco degli studi non è ancora su questo dispositivo. Si colleghi a internet una volta per scaricarlo, poi riprovi."
+          }
+        }
+      }
+    },
+    "airplane_needs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You need confirmed facts and the trial list on this device first."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il vous faut d’abord des données confirmées et la liste des essais sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero necesita datos confirmados y la lista de ensayos en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie brauchen zuerst bestätigte Angaben und die Studienliste auf diesem Gerät."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima servono dati confermati e l’elenco degli studi su questo dispositivo."
+          }
+        }
+      }
+    },
+    "airplane_running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline. Checking {trials} trials on this device…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors ligne. Vérification de {trials} essais sur cet appareil…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión. Revisando {trials} ensayos en este dispositivo…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline. {trials} Studien werden auf diesem Gerät geprüft …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline. Controllo di {trials} studi su questo dispositivo…"
+          }
+        }
+      }
+    },
+    "airplane_doneTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done with no internet: {trials} trials checked on this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé sans Internet : {trials} essais vérifiés sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho sin internet: {trials} ensayos revisados en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig ohne Internet: {trials} Studien auf diesem Gerät geprüft."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatto senza internet: {trials} studi controllati su questo dispositivo."
+          }
+        }
+      }
+    },
+    "airplane_proofDevice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} AI checks on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} vérifications par l’IA sur cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} revisiones de IA en este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} KI-Prüfungen auf diesem Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} verifiche dell’IA su questo dispositivo"
+          }
+        }
+      }
+    },
+    "airplane_proofPatient": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} requests carrying your data"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} requêtes avec vos données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} solicitudes con sus datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Anfragen mit Ihren Daten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} richieste con i suoi dati"
+          }
+        }
+      }
+    },
+    "airplane_proofNetwork": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} other network requests tried (none could leave)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} autres requêtes réseau tentées (aucune n’a pu sortir)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} otras solicitudes de red intentadas (ninguna pudo salir)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} weitere Netzwerkanfragen versucht (keine konnte das Gerät verlassen)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} altre richieste di rete tentate (nessuna è potuta uscire)"
+          }
+        }
+      }
+    },
+    "airplane_proofSource": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counted from the privacy ledger below, which lists every request this app makes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compté à partir du journal de confidentialité ci-dessous, qui liste chaque requête faite par cette application."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contado a partir del registro de privacidad de abajo, que muestra cada solicitud que hace esta app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gezählt aus dem Datenschutz-Protokoll unten, das jede Anfrage dieser App auflistet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contati dal registro della privacy qui sotto, che elenca ogni richiesta fatta da questa app."
+          }
+        }
+      }
+    },
+    "lock_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock with your fingerprint, face or PIN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouiller avec votre empreinte, votre visage ou votre code PIN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear con su huella, su cara o su PIN"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Fingerabdruck, Gesicht oder PIN sperren"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocco con impronta, volto o PIN"
+          }
+        }
+      }
+    },
+    "lock_lede": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the lock is on, your workspace opens only after this device checks it is you. It locks again after 5 minutes away."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand le verrou est activé, votre espace ne s’ouvre qu’une fois que cet appareil a vérifié que c’est bien vous. Il se reverrouille après 5 minutes d’absence."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con el bloqueo activado, su espacio solo se abre después de que este dispositivo compruebe que es usted. Se vuelve a bloquear tras 5 minutos fuera."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn die Sperre an ist, öffnet sich Ihr Bereich erst, nachdem dieses Gerät geprüft hat, dass Sie es sind. Nach 5 Minuten Abwesenheit sperrt er sich wieder."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con il blocco attivo, il suo spazio si apre solo dopo che questo dispositivo ha verificato che è lei. Si blocca di nuovo dopo 5 minuti di assenza."
+          }
+        }
+      }
+    },
+    "lock_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lock is on."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le verrou est activé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El bloqueo está activado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sperre ist an."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il blocco è attivo."
+          }
+        }
+      }
+    },
+    "lock_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lock is off."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le verrou est désactivé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El bloqueo está desactivado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sperre ist aus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il blocco è disattivato."
+          }
+        }
+      }
+    },
+    "lock_turnOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on the lock"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer le verrou"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar el bloqueo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperre einschalten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva il blocco"
+          }
+        }
+      }
+    },
+    "lock_turnOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off the lock"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver le verrou"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar el bloqueo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperre ausschalten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva il blocco"
+          }
+        }
+      }
+    },
+    "lock_lockNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock now"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouiller maintenant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear ahora"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt sperren"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocca ora"
+          }
+        }
+      }
+    },
+    "lock_passkeyName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion lock on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrou Inclusion sur cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueo de Inclusion en este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion-Sperre auf diesem Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocco di Inclusion su questo dispositivo"
+          }
+        }
+      }
+    },
+    "lock_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That didn’t work. Try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela n’a pas marché. Réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No funcionó. Inténtelo de nuevo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das hat nicht geklappt. Versuchen Sie es noch einmal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ha funzionato. Riprovi."
+          }
+        }
+      }
+    },
+    "lock_unsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This browser can’t use a fingerprint, face or PIN to lock Inclusion. Your facts are still encrypted with a key this browser can’t export. To keep others out, lock your device, or use a browser that supports passkeys."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce navigateur ne peut pas utiliser une empreinte, un visage ou un code PIN pour verrouiller Inclusion. Vos données restent chiffrées avec une clé que ce navigateur ne peut pas exporter. Pour empêcher d’autres personnes d’y accéder, verrouillez votre appareil, ou utilisez un navigateur qui prend en charge les clés d’accès."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este navegador no puede usar una huella, la cara ni un PIN para bloquear Inclusion. Sus datos siguen cifrados con una clave que este navegador no puede exportar. Para que nadie más entre, bloquee su dispositivo o use un navegador compatible con llaves de acceso."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Browser kann Fingerabdruck, Gesicht oder PIN nicht nutzen, um Inclusion zu sperren. Ihre Angaben sind trotzdem mit einem Schlüssel verschlüsselt, den dieser Browser nicht exportieren kann. Um andere fernzuhalten, sperren Sie Ihr Gerät oder nutzen Sie einen Browser, der Passkeys unterstützt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo browser non può usare impronta, volto o PIN per bloccare Inclusion. I suoi dati restano comunque cifrati con una chiave che questo browser non può esportare. Per tenere fuori gli altri, blocchi il dispositivo o usi un browser che supporta le passkey."
+          }
+        }
+      }
+    },
+    "lock_noAuthenticator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device has no fingerprint, face or screen-lock PIN that the browser can use. Your facts are still encrypted with a key this browser can’t export. Set up a screen lock on this device to use this."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil n’a pas d’empreinte, de visage ou de code PIN de verrouillage d’écran que le navigateur peut utiliser. Vos données restent chiffrées avec une clé que ce navigateur ne peut pas exporter. Configurez un verrouillage d’écran sur cet appareil pour utiliser cette fonction."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no tiene huella, reconocimiento facial ni PIN de bloqueo de pantalla que el navegador pueda usar. Sus datos siguen cifrados con una clave que este navegador no puede exportar. Configure un bloqueo de pantalla en este dispositivo para usar esta función."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät hat keinen Fingerabdruck, keine Gesichtserkennung und keine Displaysperre mit PIN, die der Browser nutzen kann. Ihre Angaben sind trotzdem mit einem Schlüssel verschlüsselt, den dieser Browser nicht exportieren kann. Richten Sie auf diesem Gerät eine Displaysperre ein, um das zu nutzen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo non ha impronta, volto o PIN di blocco schermo che il browser possa usare. I suoi dati restano comunque cifrati con una chiave che questo browser non può esportare. Imposti un blocco schermo su questo dispositivo per usare questa funzione."
+          }
+        }
+      }
+    },
+    "lock_encrypted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything Inclusion keeps here is encrypted on this device. The lock adds a check that it is you before anything is shown. No account or server is involved."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout ce qu’Inclusion garde ici est chiffré sur cet appareil. Le verrou ajoute une vérification que c’est bien vous avant d’afficher quoi que ce soit. Aucun compte ni serveur n’intervient."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo que Inclusion guarda aquí está cifrado en este dispositivo. El bloqueo añade una comprobación de que es usted antes de mostrar nada. No interviene ninguna cuenta ni ningún servidor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles, was Inclusion hier speichert, ist auf diesem Gerät verschlüsselt. Die Sperre prüft zusätzlich, dass Sie es sind, bevor etwas angezeigt wird. Dabei sind weder ein Konto noch ein Server beteiligt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto ciò che Inclusion conserva qui è cifrato su questo dispositivo. Il blocco aggiunge un controllo che sia lei prima di mostrare qualsiasi cosa. Non sono coinvolti account né server."
+          }
+        }
+      }
+    },
+    "lock_lockedTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion is locked"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion est verrouillé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion está bloqueado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion ist gesperrt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion è bloccato"
+          }
+        }
+      }
+    },
+    "lock_lockedBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use your fingerprint, face or device PIN to open your workspace."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisez votre empreinte, votre visage ou le code PIN de l’appareil pour ouvrir votre espace."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use su huella, su cara o el PIN del dispositivo para abrir su espacio."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzen Sie Fingerabdruck, Gesicht oder die PIN des Geräts, um Ihren Bereich zu öffnen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usi impronta, volto o PIN del dispositivo per aprire il suo spazio."
+          }
+        }
+      }
+    },
+    "lock_unlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déverrouiller"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entsperren"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sblocca"
+          }
+        }
+      }
+    },
+    "briefPlus_suggested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most recent: suggested"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeur la plus récente : suggérée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valor más reciente: sugerido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuester Wert: vorgeschlagen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valore più recente: suggerito"
+          }
+        }
+      }
+    },
+    "briefPlus_useSuggested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the most recent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser la valeur la plus récente"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar el valor más reciente"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuesten Wert verwenden"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa il valore più recente"
+          }
+        }
+      }
+    },
+    "briefPlus_questionDisputed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(your records disagree: which is right now?)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(vos dossiers ne concordent pas : quelle valeur est la bonne aujourd’hui ?)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(sus registros no coinciden: ¿cuál es el correcto ahora?)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Ihre Unterlagen widersprechen sich: Welcher Wert stimmt jetzt?)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(i suoi documenti non concordano: quale valore è giusto ora?)"
+          }
+        }
+      }
+    },
+    "briefPlus_disputesTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records that disagree"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossiers en désaccord"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registros que no coinciden"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterlagen, die sich widersprechen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documenti in disaccordo"
+          }
+        }
+      }
+    },
+    "briefPlus_disputeCurrent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in use now: {value}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "valeur utilisée pour l’instant : {value}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en uso ahora: {value}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jetzt verwendet: {value}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in uso ora: {value}"
+          }
+        }
+      }
+    },
+    "briefPlus_criteria": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} of {total} rules met, {open} still open"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} règles sur {total} respectées, {open} encore ouvertes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} de {total} reglas cumplidas, {open} aún abiertas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} von {total} Regeln erfüllt, {open} noch offen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} regole su {total} soddisfatte, {open} ancora aperte"
+          }
+        }
+      }
+    },
+    "briefPlus_nearby": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recruiting sites nearby:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centres de recrutement à proximité :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centros de reclutamiento cercanos:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rekrutierende Zentren in der Nähe:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centri di reclutamento vicini:"
+          }
+        }
+      }
+    },
+    "briefPlus_nothingToSend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to send yet: answer at least one question with a value that fits, or write a note."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à envoyer pour l’instant : répondez à au moins une question avec une valeur qui convient, ou écrivez une note."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay nada que enviar: responda al menos una pregunta con un valor que encaje, o escriba una nota."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts zu senden: Beantworten Sie mindestens eine Frage mit einem passenden Wert, oder schreiben Sie eine Notiz."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora niente da inviare: risponda ad almeno una domanda con un valore adatto, o scriva una nota."
+          }
+        }
+      }
+    },
+    "pdf_button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share or save as PDF"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager ou enregistrer en PDF"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir o guardar como PDF"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als PDF teilen oder speichern"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi o salva come PDF"
+          }
+        }
+      }
+    },
+    "pdf_shared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared from this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partagé depuis cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartido desde este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von diesem Gerät geteilt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condiviso da questo dispositivo."
+          }
+        }
+      }
+    },
+    "pdf_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to this device as a PDF."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré en PDF sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado en este dispositivo como PDF."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als PDF auf diesem Gerät gespeichert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvato su questo dispositivo come PDF."
+          }
+        }
+      }
+    },
+    "pdf_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PDF could not be made. Try again, or print the page."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le PDF n’a pas pu être créé. Réessayez, ou imprimez la page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo crear el PDF. Inténtelo de nuevo o imprima la página."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das PDF ließ sich nicht erstellen. Versuchen Sie es noch einmal, oder drucken Sie die Seite."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile creare il PDF. Riprovi, o stampi la pagina."
+          }
+        }
+      }
+    },
+    "pdf_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion · made on this device · only the study team can confirm a match"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion · créé sur cet appareil · seule l’équipe de l’étude peut confirmer une correspondance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion · hecho en este dispositivo · solo el equipo del estudio puede confirmar una coincidencia"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion · auf diesem Gerät erstellt · nur das Studienteam kann eine Übereinstimmung bestätigen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion · creato su questo dispositivo · solo il team dello studio può confermare una corrispondenza"
+          }
+        }
+      }
+    },
+    "pdf_synthetic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synthetic patient (demo): not a real person."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patient fictif (démo) : ce n’est pas une vraie personne."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paciente ficticio (demo): no es una persona real."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfundene Person (Demo): kein echter Mensch."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paziente fittizio (demo): non è una persona reale."
+          }
+        }
+      }
+    },
+    "review_needsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A reviewer is checking this study’s rules."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les règles de cette étude sont en cours de relecture."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguien está revisando las reglas de este estudio."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Regeln dieser Studie werden gerade geprüft."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qualcuno sta controllando le regole di questo studio."
+          }
+        }
+      }
+    },
+    "review_needsBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its checklist was compiled from the registry and is waiting for a volunteer nurse or research coordinator to check it. Ask the study team about any rule that matters to you."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa liste de critères a été établie à partir du registre et attend la relecture d’un infirmier ou d’un coordinateur de recherche bénévole. Posez à l’équipe de l’étude vos questions sur toute règle qui compte pour vous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su lista de criterios se preparó a partir del registro y espera a que una enfermera o un coordinador de investigación voluntario la revise. Pregunte al equipo del estudio por cualquier regla que le importe."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Checkliste dieser Studie wurde aus dem Register erstellt und wartet darauf, dass eine ehrenamtliche Pflegekraft oder Studienkoordination sie prüft. Fragen Sie das Studienteam nach jeder Regel, die Ihnen wichtig ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’elenco dei criteri dello studio è stato preparato dal registro e aspetta che un infermiere o un coordinatore di ricerca volontario lo controlli. Chieda al team dello studio di ogni regola che le sta a cuore."
+          }
+        }
+      }
+    },
+    "snap_reading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the photo on this device…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture de la photo sur cet appareil…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo la foto en este dispositivo…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Foto wird auf diesem Gerät gelesen …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettura della foto su questo dispositivo…"
+          }
+        }
+      }
+    },
+    "snap_photoAlt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your photo of the report, with the phrase each fact came from marked"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre photo du compte rendu, avec la phrase d’où vient chaque donnée marquée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su foto del informe, con la frase de donde sale cada dato marcada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Foto des Befunds, auf dem die Textstelle jeder Angabe markiert ist"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sua foto del referto, con evidenziata la frase da cui viene ogni dato"
+          }
+        }
+      }
+    },
+    "snap_caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The marked words are where the fact was read. The photo stays on this device and is not saved."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mots marqués montrent où chaque donnée a été lue. La photo reste sur cet appareil et n’est pas enregistrée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las palabras marcadas muestran dónde se leyó cada dato. La foto se queda en este dispositivo y no se guarda."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die markierten Wörter zeigen, wo die Angabe gelesen wurde. Das Foto bleibt auf diesem Gerät und wird nicht gespeichert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le parole evidenziate mostrano dove è stato letto il dato. La foto resta su questo dispositivo e non viene salvata."
+          }
+        }
+      }
+    },
+    "snap_noDetector": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This browser can’t find words on a photo, so the phrases are listed below instead of marked. The photo stays on this device and is not saved."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce navigateur ne peut pas trouver de mots sur une photo, donc les phrases sont listées ci-dessous au lieu d’être marquées. La photo reste sur cet appareil et n’est pas enregistrée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este navegador no puede encontrar palabras en una foto, así que las frases aparecen abajo en lugar de marcadas. La foto se queda en este dispositivo y no se guarda."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Browser kann keine Wörter auf einem Foto finden, deshalb sind die Textstellen unten aufgelistet statt markiert. Das Foto bleibt auf diesem Gerät und wird nicht gespeichert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo browser non riesce a trovare parole in una foto, quindi le frasi sono elencate qui sotto invece che evidenziate. La foto resta su questo dispositivo e non viene salvata."
+          }
+        }
+      }
+    },
+    "snap_found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marked on the photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marqué sur la photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcado en la foto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Foto markiert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidenziato nella foto"
+          }
+        }
+      }
+    },
+    "snap_notPlaced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not be placed on the photo: check this one yourself"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible à situer sur la photo : vérifiez cette donnée vous-même"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo situar en la foto: revise este dato por su cuenta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ließ sich auf dem Foto nicht zuordnen: Prüfen Sie diese Angabe selbst"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile trovarlo nella foto: lo controlli lei"
+          }
+        }
+      }
+    },
+    "snap_show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show on the photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montrer sur la photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar en la foto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Foto zeigen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra nella foto"
+          }
+        }
+      }
+    },
+    "snap_errors_DEMO_ONLY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The demo uses synthetic patients only. Sign in to read your own report."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La démo utilise uniquement des patients fictifs. Connectez-vous pour lire votre propre compte rendu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo solo usa pacientes ficticios. Inicie sesión para leer su propio informe."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Demo nutzt nur erfundene Personen. Melden Sie sich an, um Ihren eigenen Befund zu lesen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo usa solo pazienti fittizi. Acceda per leggere il suo referto."
+          }
+        }
+      }
+    },
+    "snap_errors_DISABLED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is turned off for now."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette fonction est désactivée pour le moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto está desactivado por ahora."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist im Moment ausgeschaltet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ora è disattivato."
+          }
+        }
+      }
+    },
+    "snap_errors_NOT_AN_IMAGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That file isn’t a photo. Choose a JPEG or PNG picture of one page."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier n’est pas une photo. Choisissez une image JPEG ou PNG d’une seule page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese archivo no es una foto. Elija una imagen JPEG o PNG de una sola página."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist kein Foto. Wählen Sie ein JPEG- oder PNG-Bild einer Seite."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel file non è una foto. Scelga un’immagine JPEG o PNG di una sola pagina."
+          }
+        }
+      }
+    },
+    "snap_errors_TOO_LARGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That photo is too large to read. Take it again, or choose a smaller picture."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette photo est trop grande pour être lue. Reprenez-la, ou choisissez une image plus petite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa foto es demasiado grande para leerla. Tómela de nuevo o elija una imagen más pequeña."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Foto ist zu groß zum Lesen. Nehmen Sie es noch einmal auf, oder wählen Sie ein kleineres Bild."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quella foto è troppo grande da leggere. La scatti di nuovo, o scelga un’immagine più piccola."
+          }
+        }
+      }
+    },
+    "snap_errors_MODEL_UNAVAILABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading photos needs the AI on this device, and it isn’t ready. Check the AI on the Privacy page, or type the report in instead."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire des photos demande l’IA de cet appareil, et elle n’est pas prête. Vérifiez l’IA sur la page Confidentialité, ou tapez plutôt le compte rendu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para leer fotos hace falta la IA en este dispositivo, y no está lista. Revise la IA en la página Privacidad, o escriba el informe."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Lesen von Fotos braucht es die KI auf diesem Gerät, und sie ist nicht bereit. Prüfen Sie die KI auf der Seite Datenschutz, oder tippen Sie den Befund stattdessen ein."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per leggere le foto serve l’IA su questo dispositivo, e non è pronta. Controlli l’IA nella pagina Privacy, oppure scriva il referto."
+          }
+        }
+      }
+    },
+    "snap_errors_UNREADABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo couldn’t be read. Try again with the whole page flat, in good light, one page per photo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La photo n’a pas pu être lue. Réessayez avec toute la page bien à plat, sous une bonne lumière, une page par photo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la foto. Inténtelo de nuevo con la página entera plana, con buena luz, una página por foto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Foto ließ sich nicht lesen. Versuchen Sie es noch einmal: die ganze Seite flach, bei gutem Licht, eine Seite pro Foto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere la foto. Riprovi con tutta la pagina in piano, con buona luce, una pagina per foto."
+          }
+        }
+      }
+    },
+    "snap_errors_NOTHING_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing Inclusion looks for was found on this page. You can add facts yourself on the Facts page."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de ce que cherche Inclusion n’a été trouvé sur cette page. Vous pouvez ajouter des données vous-même sur la page Vos données."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró en esta página nada de lo que busca Inclusion. Puede añadir datos por su cuenta en la página Sus datos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dieser Seite wurde nichts gefunden, wonach Inclusion sucht. Sie können Angaben selbst auf der Seite Ihre Angaben hinzufügen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In questa pagina non è stato trovato nulla di ciò che Inclusion cerca. Può aggiungere i dati da sé nella pagina I suoi dati."
           }
         }
       }
