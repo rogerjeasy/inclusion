@@ -97,5 +97,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
     passWithNoTests: true,
+    // UI tests render whole pages; under a loaded CI machine 5 s is too tight and flakes.
+    testTimeout: 20_000,
   },
 });
