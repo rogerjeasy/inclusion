@@ -179,7 +179,8 @@ export const enFeatures = {
   snap: {
     reading: 'Reading the photo on this device…',
     photoAlt: 'Your photo of the report, with the phrase each fact came from marked',
-    caption: 'The marked words are where the fact was read. The photo stays on this device and is not saved.',
+    caption:
+      'The marked words are where the fact was read. The photo stays on this device and is not saved.',
     noDetector:
       'This browser can’t find words on a photo, so the phrases are listed below instead of marked. The photo stays on this device and is not saved.',
     found: 'Marked on the photo',

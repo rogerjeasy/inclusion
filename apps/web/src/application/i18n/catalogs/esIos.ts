@@ -1,7 +1,7 @@
 // Spanish copy used only by the iOS app (translation of enIos.ts). Never "elegible" (invariant I7).
-import type { Translation } from '../translate';
+import type { NativeTranslation } from './native';
 
-export const esIos: Translation = {
+export const esIos: NativeTranslation = {
   ios: {
     capability: {
       rulesHint:

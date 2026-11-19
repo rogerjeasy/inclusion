@@ -1,7 +1,7 @@
 // French copy used only by the iOS app (translation of enIos.ts). Never "éligible" (invariant I7).
-import type { Translation } from '../translate';
+import type { NativeTranslation } from './native';
 
-export const frIos: Translation = {
+export const frIos: NativeTranslation = {
   ios: {
     capability: {
       rulesHint:

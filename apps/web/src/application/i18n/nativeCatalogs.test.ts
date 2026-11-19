@@ -7,8 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CATALOGS } from './catalogs';
-import { en } from './catalogs/en';
+import { enNative as en, NATIVE_CATALOGS as CATALOGS } from './catalogs/native';
 import { LANGUAGES } from './locales';
 
 const ROOT = join(import.meta.dirname, '../../../../..');

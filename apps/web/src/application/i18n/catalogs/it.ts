@@ -6,8 +6,6 @@ import { itPatient } from './itPatient';
 import { itTools } from './itTools';
 import { itGlossary } from './itGlossary';
 import { itSite } from './itSite';
-import { itAndroid } from './itAndroid';
-import { itIos } from './itIos';
 import { itFeatures } from './itFeatures';
 
 export const it: Translation = {
@@ -16,8 +14,6 @@ export const it: Translation = {
   ...itTools,
   ...itGlossary,
   ...itSite,
-  ...itAndroid,
-  ...itIos,
   ...itFeatures,
   app: {
     name: 'Inclusion',

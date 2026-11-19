@@ -6,8 +6,6 @@ import { frPatient } from './frPatient';
 import { frTools } from './frTools';
 import { frGlossary } from './frGlossary';
 import { frSite } from './frSite';
-import { frAndroid } from './frAndroid';
-import { frIos } from './frIos';
 import { frFeatures } from './frFeatures';
 
 export const fr: Translation = {
@@ -16,8 +14,6 @@ export const fr: Translation = {
   ...frTools,
   ...frGlossary,
   ...frSite,
-  ...frAndroid,
-  ...frIos,
   ...frFeatures,
   app: {
     name: 'Inclusion',

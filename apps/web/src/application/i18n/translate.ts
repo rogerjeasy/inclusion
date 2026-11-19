@@ -2,7 +2,7 @@
 import type { Catalog } from './catalogs/en';
 import type { Language } from './locales';
 
-type DeepPartial<T> = { [K in keyof T]?: T[K] extends string ? string : DeepPartial<T[K]> };
+export type DeepPartial<T> = { [K in keyof T]?: T[K] extends string ? string : DeepPartial<T[K]> };
 
 /** A translation: any subset of the English catalog's keys. Missing keys fall back to English. */
 export type Translation = DeepPartial<Catalog>;
