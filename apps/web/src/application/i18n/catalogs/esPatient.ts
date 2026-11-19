@@ -179,7 +179,8 @@ export const esPatient = {
     stale:
       'Este valor tiene {months} meses. Los estudios suelen repetir esta prueba, así que un valor antiguo no es un problema.',
     conflictTitle: 'Sus registros no coinciden',
-    conflictBody: 'El valor más reciente aparece primero. Elija el correcto.',
+    conflictBody:
+      'Se sugiere el registro más reciente, y la pregunta va a su Resumen para el oncólogo. Elija el que sea correcto.',
     useThis: 'Usar este valor',
     add: 'Añadir',
     missingTitle: 'Datos que aún no se saben',
@@ -281,7 +282,7 @@ export const esPatient = {
     emptyTitle: 'Por ahora no hay posibles coincidencias',
     emptyBody: 'Eso puede cambiar. Esto puede ayudar:',
     emptyRadius: 'Amplíe la distancia a la que puede viajar.',
-    emptyFacts: 'Responda las preguntas de abajo con su equipo médico.',
+    emptyFacts: 'Lleve a su equipo médico las preguntas que resuelven más ensayos.',
     emptyCalendar: 'Revise los ensayos que podrían abrirse pronto.',
     emptyTeam: 'Hable con su equipo médico sobre otras opciones.',
     nearMisses: 'Casi coinciden',
@@ -536,6 +537,9 @@ export const esPatient = {
       REMOTE_CONFIG: 'Ajustes de la app (iguales para todos)',
       SIGN_IN: 'Inicio de sesión',
       APP_CHECK: 'Control de integridad de la app',
+      USAGE_COUNTS: 'Recuentos de uso anónimos (sin contenido)',
+      IMPACT_COUNT: 'Total público: un recuento más (sin contenido)',
+      CONNECTIVITY_PROBE: 'Comprobación de internet (sin contenido)',
     },
     classes: {
       PUBLIC: 'Público (igual para todos)',
