@@ -1,9 +1,17 @@
 // Messages with a count read right for one and for many, in every language (AGENTS.md §5.4).
 import { describe, expect, it } from 'vitest';
-import { LANGUAGES, translatorFor, type Brief, type BriefQuestion } from '../../application';
+import {
+  LANGUAGES,
+  translatorFor,
+  type Brief,
+  type BriefQuestion,
+  type Language,
+  type MessageKey,
+} from '../../application';
 import { questionNote } from '../components/patient/BriefDocument';
-import { briefPdfBlocks } from './briefPdf';
+import { briefPdfBlocks, criteriaLine } from './briefPdf';
 import { burdenValue } from './burden';
+import { pluralOf } from './format';
 
 const question = (q: Partial<BriefQuestion>): BriefQuestion => ({
   fact: 'brain_mets_status',
@@ -55,6 +63,80 @@ describe('singular and plural copy', () => {
         public: t('privacy.ledgerPublicOther', { count: 2 }),
       }),
     ).toBe('1 check on this device · 0 requests carrying your data · 2 public downloads');
+  });
+
+  it('sums up a trial’s rules for one rule and for many', () => {
+    const en = translatorFor('en');
+    expect(criteriaLine(en, 'en', { met: 1, total: 1, open: 0 })).toBe(
+      '1 of 1 rule met, 0 still open',
+    );
+    expect(criteriaLine(en, 'en', { met: 5, total: 6, open: 1 })).toBe(
+      '5 of 6 rules met, 1 still open',
+    );
+    const it_ = translatorFor('it');
+    expect(criteriaLine(it_, 'it', { met: 1, total: 2, open: 1 })).toBe(
+      '1 su 2 regole soddisfatte, 1 ancora aperta',
+    );
+    expect(criteriaLine(it_, 'it', { met: 0, total: 2, open: 2 })).toBe(
+      '0 su 2 regole soddisfatte, 2 ancora aperte',
+    );
+  });
+
+  it('builds the screening summaries from one count at a time', () => {
+    const t = translatorFor('en');
+    const counted = (count: number, one: MessageKey, other: MessageKey) =>
+      t(pluralOf('en', count) === 'one' ? one : other, { count });
+    const rules = (trials: number, shortlisted: number) =>
+      t('results.progressRules', {
+        trials: counted(
+          trials,
+          'results.progressRulesTrialsOne',
+          'results.progressRulesTrialsOther',
+        ),
+        shortlisted: counted(
+          shortlisted,
+          'results.progressRulesShortlistedOne',
+          'results.progressRulesShortlistedOther',
+        ),
+      });
+    expect(rules(1, 1)).toBe('Checked 1 trial with rules. 1 needs a closer look.');
+    expect(rules(2, 2)).toBe('Checked 2 trials with rules. 2 need a closer look.');
+    const done = (n: number) =>
+      t('results.doneSummary', {
+        trials: counted(n, 'results.checkedTrialsOne', 'results.checkedTrialsOther'),
+        onDevice: counted(n, 'results.doneOnDeviceOne', 'results.doneOnDeviceOther'),
+        inCloud: n,
+        unknown: counted(n, 'results.doneUnknownOne', 'results.doneUnknownOther'),
+      });
+    expect(done(1)).toBe(
+      'Checked 1 trial. 1 question answered on this device, 1 in the private cloud backup. 1 stayed unknown.',
+    );
+    expect(done(2)).toBe(
+      'Checked 2 trials. 2 questions answered on this device, 2 in the private cloud backup. 2 stayed unknown.',
+    );
+    const demo = (n: number) =>
+      t('results.demoSummary', {
+        trials: counted(n, 'results.checkedTrialsOne', 'results.checkedTrialsOther'),
+        prepared: counted(n, 'results.demoPreparedOne', 'results.demoPreparedOther'),
+        onDevice: n,
+      });
+    expect(demo(1)).toContain('1 question was answered in advance');
+    expect(demo(2)).toContain('2 questions were answered in advance');
+    const fr = translatorFor('fr');
+    expect(fr('results.doneUnknownOne', { count: 1 })).toBe('1 est restée sans réponse.');
+    expect(fr('results.doneUnknownOther', { count: 2 })).toBe('2 sont restées sans réponse.');
+  });
+
+  it('agrees “confirmed” with the count in French, Spanish and Italian', () => {
+    const confirmed = (language: Language, count: number) =>
+      translatorFor(language)(
+        pluralOf(language, count) === 'one' ? 'home.factsConfirmedOne' : 'home.factsConfirmedOther',
+        { count },
+      );
+    expect(confirmed('fr', 1)).toBe('1 confirmée');
+    expect(confirmed('fr', 2)).toBe('2 confirmées');
+    expect(confirmed('es', 1)).toBe('1 confirmado');
+    expect(confirmed('it', 2)).toBe('2 confermati');
   });
 
   it('has a singular and a plural in every language', () => {
