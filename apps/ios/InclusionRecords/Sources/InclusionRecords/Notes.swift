@@ -9,12 +9,26 @@ private typealias Rule = @Sendable (String) -> [Hit]
 
 private let POS = Rx("^(?:positive|pos|detected|present|amplified|mutated|mutation detected)")
 
+// HER2 by ASCO/CAP: IHC 0 negative, 1+ low, 2+ needs ISH (negative ⇒ low, positive ⇒ positive),
+// 3+ positive. A bare 2+ without ISH stays unknown. An IHC score is a single digit with a "+", or
+// a digit right after "IHC"/"score"; never a FISH ratio or copy number ("ratio 1.3", "3.1 signals").
+private let NOT_IHC = Rx(#"\b(?:ratio|copy|copies|CEP17|signals?|average)\b"#)
+
+/// A sentence gap that may cross the dot of a decimal number ("ratio 1.3") but not a full stop.
+private let GAP = #"(?:[^.\n]|\.(?=\d))"#
+
 private let her2: Rule = { text in
     var out: [Hit] = []
-    let ihc = Rx(#"\bHER-?2(?:/neu)?\b[^.\n]{0,40}?\b(?:IHC|immunohistochemistry)?[^.\n]{0,15}?(?:score\s*)?\b([0-3])\s*\+?(?=[\s,;.)]|$)"#)
-    let ish = Rx(#"\b(?:ISH|FISH|SISH|in situ hybridi[sz]ation)\b[^.\n]{0,40}?\b(negative|not amplified|non-?amplified|positive|amplified)\b"#)
-    for m in ihc.all(text) {
-        switch Int(m.g(1) ?? "") {
+    let ihcPlus = Rx(#"\bHER-?2(?:/neu)?\b([^.\n]{0,40}?)\b([0-3])\s*\+"#)
+    let ihcWord = Rx(#"\bHER-?2(?:/neu)?\b([^.\n]{0,55}?)\b(?:IHC|immunohistochemistry)\b\)?(?:\s+score)?\s*[:=]?\s*([0-3])(?![\d+]|\.\d)"#)
+    let ish = Rx(#"\b(?:ISH|FISH|SISH|in situ hybridi[sz]ation)\b"# + GAP + #"{0,100}?\b(negative|not amplified|non-?amplified|positive|amplified)\b"#)
+    let scores = (ihcPlus.all(text) + ihcWord.all(text))
+        .filter { !NOT_IHC.test($0.g(1) ?? "") }
+        .enumerated()
+        .sorted { ($0.element.range.lowerBound, $0.offset) < ($1.element.range.lowerBound, $1.offset) }
+        .map(\.element)
+    for m in scores {
+        switch Int(m.g(2) ?? "") {
         case 0: out.append(Hit(id: "her2_status", value: "NEGATIVE", quote: m.quote, qualifier: "IHC 0"))
         case 1: out.append(Hit(id: "her2_status", value: "LOW", quote: m.quote, qualifier: "IHC 1+"))
         case 3: out.append(Hit(id: "her2_status", value: "POSITIVE", quote: m.quote, qualifier: "IHC 3+"))
@@ -32,30 +46,67 @@ private let her2: Rule = { text in
     return out
 }
 
-private let percentOrWord = #"(?:(\d{1,3})\s*%|(positive|negative|pos|neg)\b)"#
+/// A receptor result: an optional comparator and a percent, or a word.
+private let receptorValue = #"(?:(<=|>=|<|>|≤|≥)?\s*(\d{1,3})\s*%|(positive|negative|pos|neg)\b)"#
 
+/// "ER" and "PR" are also the emergency room and a partial response. After the bare abbreviation
+/// only receptor words may stand before the result ("ER 85%", "PR: negative", "ER (SP1) 90%");
+/// "PR, with a 40% decrease" or "the ER with dyspnea; SpO2 88%" are not receptor results.
+private let RECEPTOR_GAP =
+    Rx(#"^(?:[\s:=(),/-]|\b(?:status|expression|staining|nuclear|IHC|by|is|was|score|clone|SP1|1D5|6F11|EP1|PgR636|16)\b)*$"#)
+
+private struct Receptor { let m: RMatch; let comparator: String?; let pct: Int?; let word: String? }
+
+private func receptorMatches(_ names: String, _ abbreviations: Rx, _ text: String) -> [Receptor] {
+    Rx(#"\b("# + names + #")\b([^.\n%<>≤≥]{0,30}?)"# + receptorValue).all(text).compactMap { m in
+        if abbreviations.test(m.g(1) ?? ""), !RECEPTOR_GAP.test(m.g(2) ?? "") { return nil }
+        return Receptor(m: m, comparator: m.g(3), pct: m.g(4).flatMap { Int($0) }, word: m.g(5))
+    }
+}
+
+private func below(_ c: String?) -> Bool { c == "<" || c == "<=" || c == "≤" }
+private func above(_ c: String?) -> Bool { c == ">" || c == ">=" || c == "≥" }
+
+// ER: <1% negative, 1–10% "ER-low positive" (ASCO/CAP 2020), >10% positive. A bound that
+// straddles a cut-off ("<5%", ">=10%") says nothing.
 private let er: Rule = { text in
-    Rx(#"\b(?:estrogen receptor|oestrogen receptor|ER)\b(?:\s*\(ER\))?[^.\n%]{0,30}?"# + percentOrWord).all(text).compactMap { m in
+    var out: [Hit] = []
+    let l = Rx(#"\b(?:ER|estrogen receptor|oestrogen receptor)[- ]low(?:\s+positive)?\b(?:\s*\(\s*\d{1,2}\s*%\s*\))?"#).first(text)
+    if let l { out.append(Hit(id: "er_status", value: "LOW", quote: l.quote)) }
+    for r in receptorMatches("estrogen receptor|oestrogen receptor|ER", Rx("^ER$"), text) {
+        if let l, l.range.contains(r.m.range.lowerBound) { continue }
         var value: String?
-        if let p = m.g(1).flatMap({ Int($0) }), p <= 100 { value = p < 1 ? "NEGATIVE" : p <= 10 ? "LOW" : "POSITIVE" }
-        else if let w = m.g(2) { value = w.lowercased().hasPrefix("pos") ? "POSITIVE" : "NEGATIVE" }
-        return value.map { Hit(id: "er_status", value: .string($0), quote: m.quote) }
+        if let p = r.pct, p <= 100 {
+            if below(r.comparator) { value = p <= 1 ? "NEGATIVE" : nil }
+            // ">10%" is positive; ">=10%" or ">5%" straddles the 10% cut-off.
+            else if above(r.comparator) { value = p > 10 || (p == 10 && r.comparator == ">") ? "POSITIVE" : nil }
+            else { value = p < 1 ? "NEGATIVE" : p <= 10 ? "LOW" : "POSITIVE" }
+        } else if let w = r.word { value = w.lowercased().hasPrefix("pos") ? "POSITIVE" : "NEGATIVE" }
+        if let value { out.append(Hit(id: "er_status", value: .string(value), quote: r.m.quote)) }
     }
+    return out
 }
 
+// PR: <1% negative, 1% or more positive.
 private let pr: Rule = { text in
-    Rx(#"\b(?:progesterone receptor|PR|PgR)\b(?:\s*\((?:PR|PgR)\))?[^.\n%]{0,30}?"# + percentOrWord).all(text).compactMap { m in
+    receptorMatches("progesterone receptor|PR|PgR", Rx("^(?:PR|PgR)$"), text).compactMap { r in
         var value: String?
-        if let p = m.g(1).flatMap({ Int($0) }), p <= 100 { value = p < 1 ? "NEGATIVE" : "POSITIVE" }
-        else if let w = m.g(2) { value = w.lowercased().hasPrefix("pos") ? "POSITIVE" : "NEGATIVE" }
-        return value.map { Hit(id: "pr_status", value: .string($0), quote: m.quote) }
+        if let p = r.pct, p <= 100 {
+            if below(r.comparator) { value = p <= 1 ? "NEGATIVE" : nil }
+            else if above(r.comparator) { value = p >= 1 ? "POSITIVE" : nil }
+            else { value = p < 1 ? "NEGATIVE" : "POSITIVE" }
+        } else if let w = r.word { value = w.lowercased().hasPrefix("pos") ? "POSITIVE" : "NEGATIVE" }
+        return value.map { Hit(id: "pr_status", value: .string($0), quote: r.m.quote) }
     }
 }
 
+// PD-L1 TPS as a number. "<1%" is recorded as 0; any other bound ("TPS >=50%", "<50%") is not an
+// exact value, so it says nothing.
 private let pdl1: Rule = { text in
-    Rx(#"\bPD-?L1\b[^.\n]{0,40}?\b(?:TPS|tumou?r proportion score)\b[^.\n\d<]{0,15}(<\s*1|\d{1,3})\s*%"#).all(text).compactMap { m in
-        let raw = (m.g(1) ?? "").replacingOccurrences(of: " ", with: "")
-        let v = raw.hasPrefix("<") ? 0 : Int(raw)
+    Rx(#"\bPD-?L1\b[^.\n]{0,40}?\b(?:TPS|tumou?r proportion score)\b[^.\n\d<>≤≥]{0,15}(<=|>=|<|>|≤|≥)?\s*(\d{1,3})\s*%"#).all(text).compactMap { m in
+        let comparator = m.g(1)
+        let n = m.g(2).flatMap { Int($0) }
+        let v = comparator == nil ? n : comparator == "<" && n == 1 ? 0 : nil
         guard let v, (0...100).contains(v) else { return nil }
         return Hit(id: "pdl1_tps_percent", value: .number(Double(v)), quote: m.quote)
     }
