@@ -130,6 +130,11 @@ public final class Egress: @unchecked Sendable {
     // MARK: Remote Config
 
     func fetchRemoteConfig() async {
+        // Within the hour after a good fetch the SDK sends nothing: activate, and record nothing.
+        if rc.lastFetchStatus == .success, let last = rc.lastFetchTime, Date().timeIntervalSince(last) < 3600 {
+            _ = try? await rc.activate()
+            return
+        }
         await record(EgressEntry(host: "firebaseremoteconfig.googleapis.com", purpose: .REMOTE_CONFIG, bytesOut: 0, bytesIn: 0, dataClass: .PUBLIC, carriesPatientData: false))
         _ = try? await rc.fetchAndActivate()
     }
