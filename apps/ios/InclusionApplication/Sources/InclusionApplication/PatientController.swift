@@ -226,7 +226,15 @@ public final class PatientController {
         Task { await refreshSettings() }
         Task { await refreshModel() }
         Task { await loadTrials() }
-        if let push = services.push, amendmentWatch { Task { await push.setSubscribed(true) } }
+        // Amendment Watch is on by default (C2): the shared topic, and quiet (provisional) delivery,
+        // which never prompts; a reminder asks for full permission when the person sets one.
+        if amendmentWatch {
+            let push = services.push, notifications = services.notifications
+            Task {
+                await push?.setSubscribed(true)
+                _ = await notifications?.requestAuthorization(provisional: true)
+            }
+        }
     }
 
     /// Fetches Remote Config (at most hourly) and applies it: kill switches act at once.
