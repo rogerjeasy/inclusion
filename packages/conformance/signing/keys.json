@@ -1,1 +1,9 @@
-{ "keys": [] }
+{
+  "keys": [
+    {
+      "keyId": "kms-p256-v1",
+      "alg": "ECDSA_P256_SHA256",
+      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETLm51gxR/4NZK+d8jRCGAwPm6YHVnJGKcdQzgjoAz3r012gs/6rhK4IOrJGaZP0iylgwgeTCMueDw7TFFUW0FA=="
+    }
+  ]
+}
