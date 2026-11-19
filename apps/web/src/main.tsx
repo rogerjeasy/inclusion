@@ -14,6 +14,7 @@ import { createPressure, secureRandom } from './infra/pressure';
 import { createIndexedDbVault } from './infra/vault';
 import { createNotifier } from './infra/notify';
 import { createWebAuthnLock } from './infra/lock';
+import { createTextLocator } from './infra/textDetect';
 import { createBrowserPreferences } from './infra/preferences';
 import { createPwaUpdates } from './infra/pwa';
 import { createHostedShowcase } from './infra/showcase';
@@ -63,6 +64,7 @@ createRoot(document.getElementById('root')!).render(
           connectivity: createConnectivity(egress),
           notifier: createNotifier(),
           lock: createWebAuthnLock(),
+          textLocator: createTextLocator(),
           random: secureRandom,
           zip: loadZipLookup,
           now: () => new Date(),

@@ -20,6 +20,7 @@ export type {
   FactMethod,
 } from '../records/facts';
 export { suggestedValue, dateOf } from '../records/facts';
+export type { Box, OcrWord } from '../records/notes/locate';
 export type { Timeline, Regimen, Setting } from '../records/lines';
 export { mergeWithNext, splitCourse, setSetting, countLines } from '../records/lines';
 export { searchDrugs, findDrug, type DrugEntry } from '../records/drugs';

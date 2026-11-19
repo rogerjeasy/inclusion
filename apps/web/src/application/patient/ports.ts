@@ -1,6 +1,7 @@
 // Ports the patient side needs from infrastructure (architecture §6.3). The application decides;
 // infra stores, encrypts, talks to the model and records every network request.
 import type { DeidentifiedSummary, JudgeBatch, JudgeReply } from '../../domain';
+import type { OcrWord } from '../../records/notes/locate';
 
 // ---------- Vault (PRV-09) ----------
 
@@ -241,4 +242,18 @@ export interface LockPort {
   enroll(label: string): Promise<LockCredential | null>;
   /** Asks for the fingerprint, face or PIN, and checks the signed answer on the device. */
   verify(credential: LockCredential): Promise<boolean>;
+}
+
+// ---------- Report Snap word positions (REC-08): the browser's own on-device text detector ----------
+
+export interface PhotoWords {
+  /** The photo's size in pixels; boxes are in the same pixels. */
+  readonly width: number;
+  readonly height: number;
+  readonly words: readonly OcrWord[];
+}
+
+export interface TextLocatorPort {
+  /** Finds the words on a photo, on this device. Null where the browser has no text detector. */
+  read(image: Blob): Promise<PhotoWords | null>;
 }

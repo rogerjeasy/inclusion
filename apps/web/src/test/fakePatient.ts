@@ -79,6 +79,7 @@ export function fakePatient(overrides: Partial<PatientServices> = {}) {
       routing: vi.fn(async () => 'SENT' as const),
       impact: vi.fn(async () => 'SENT' as const),
     },
+    textLocator: { read: vi.fn(async () => null) },
     lock: {
       support: vi.fn(async () => 'available' as const),
       enroll: vi.fn(async () => ({

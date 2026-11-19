@@ -55,6 +55,7 @@ import {
   validateLens,
 } from '../../records/notes/lens';
 import { readNote } from '../../records/notes/patterns';
+import { locateQuote, type Box } from '../../records/notes/locate';
 import {
   interviewPrompt,
   interviewSchema,
@@ -110,6 +111,7 @@ import type {
   LockPort,
   LockSupport,
   NotificationState,
+  TextLocatorPort,
   NotifierPort,
   RoutingEvent,
   JudgePort,
@@ -158,6 +160,8 @@ export interface PatientServices {
   notifier: NotifierPort;
   /** App lock with the device's fingerprint, face or PIN (PRV-09). */
   lock: LockPort;
+  /** Report Snap: where the quoted words are on the photo, found on the device (REC-08). */
+  textLocator: TextLocatorPort;
   /** Uniform in [0, 1), from a cryptographic source (randomized response). */
   random(): number;
   zip(): Promise<ZipLookupPort>;
@@ -165,6 +169,34 @@ export interface PatientServices {
 }
 
 export type ImportError = 'NOT_JSON' | 'NOT_FHIR' | 'EMPTY' | 'DEMO_ONLY' | 'NOTHING_FOUND';
+
+/** Why Report Snap could not read a photo (REC-08): each says what to do next. */
+export type SnapError =
+  | 'DEMO_ONLY'
+  | 'DISABLED'
+  | 'NOT_AN_IMAGE'
+  | 'TOO_LARGE'
+  | 'MODEL_UNAVAILABLE'
+  | 'UNREADABLE'
+  | 'NOTHING_FOUND';
+
+export interface SnapHighlight {
+  readonly fact: string;
+  readonly value: Candidate['value'];
+  readonly quote: string;
+  /** Where the quote is on the photo (image pixels), or null when it could not be placed. */
+  readonly boxes: readonly Box[] | null;
+}
+
+export interface SnapResult {
+  readonly facts: number;
+  readonly highlights: readonly SnapHighlight[];
+  /** The photo's size as the text detector saw it (for the highlight overlay), if it ran. */
+  readonly size: { readonly width: number; readonly height: number } | null;
+}
+
+/** Larger photos are refused rather than slowing the on-device model to a crawl. */
+export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 export type TravelError = 'ZIP_INVALID' | 'ZIP_UNKNOWN';
 
 export interface ImportSummary {
@@ -224,7 +256,8 @@ export interface PatientActions {
     kind?: Extract<SourceKind, 'FILE' | 'PORTAL'>,
   ): Promise<ImportSummary | ImportError>;
   readReport(text: string, title: string): Promise<ImportSummary | ImportError>;
-  readPhoto(image: Blob, title: string): Promise<ImportSummary | ImportError>;
+  /** Report Snap (REC-08): reads a photo on the device and places each quote on it. */
+  snapReport(image: Blob, title: string): Promise<SnapResult | SnapError>;
   confirm(id: string): void;
   confirmAll(): void;
   setFact(id: string, input: FactInput): void;
@@ -808,20 +841,46 @@ export function PatientProvider({
       addCandidates(all, 'NOTE', title);
       return { facts: new Set(all.map((c) => c.id)).size, notes: 1, fromModel: extra.length };
     },
-    async readPhoto(image, title) {
+    async snapReport(image, title) {
       if (isDemo) return 'DEMO_ONLY';
-      if ((await services.device.availability()) !== 'available') return 'NOTHING_FOUND';
-      try {
-        const still = current();
-        const reply = await services.device.readImage(photoPrompt(), image, lensSchema());
-        if (!still()) return 'NOTHING_FOUND';
-        const { candidates } = validateLens(reply, { document: 'REPORT_PHOTO', title });
-        if (candidates.length === 0) return 'NOTHING_FOUND';
-        addCandidates(candidates, 'PHOTO', title);
-        return { facts: candidates.length, notes: 1, fromModel: candidates.length };
-      } catch {
-        return 'NOTHING_FOUND';
+      const started = services.now().getTime();
+      if (!settingsRef.current.features.report_snap) {
+        deviceEvent('snap', started, 'disabled', null);
+        return 'DISABLED';
       }
+      if (!/^image\/(?:jpeg|png)$/.test(image.type)) return 'NOT_AN_IMAGE';
+      if (image.size > MAX_PHOTO_BYTES) return 'TOO_LARGE';
+      const availability = await services.device.availability();
+      if (availability !== 'available') {
+        deviceEvent('snap', started, 'unavailable', availability);
+        return 'MODEL_UNAVAILABLE';
+      }
+      const still = current();
+      let candidates: Candidate[];
+      try {
+        // ONLY_ON_DEVICE: a document photo never goes to the cloud (§4).
+        const reply = await services.device.readImage(photoPrompt(), image, lensSchema());
+        deviceEvent('snap', started, isJson(reply) ? 'none' : 'malformed', availability);
+        candidates = validateLens(reply, { document: 'REPORT_PHOTO', title }).candidates;
+      } catch {
+        deviceEvent('snap', started, 'error', availability);
+        return 'UNREADABLE';
+      }
+      if (!still()) return 'UNREADABLE';
+      if (candidates.length === 0) return 'NOTHING_FOUND';
+      const words = await services.textLocator.read(image).catch(() => null);
+      if (!still()) return 'UNREADABLE';
+      addCandidates(candidates, 'PHOTO', title);
+      return {
+        facts: new Set(candidates.map((c) => c.id)).size,
+        highlights: candidates.map((c) => ({
+          fact: c.id,
+          value: c.value,
+          quote: c.source.quote ?? '',
+          boxes: words && c.source.quote ? locateQuote(words.words, c.source.quote) : null,
+        })),
+        size: words ? { width: words.width, height: words.height } : null,
+      };
     },
     confirm: (id) => update((s) => ({ ...s, facts: confirmFact(s.facts, id, nowIso()) })),
     confirmAll: () => update((s) => ({ ...s, facts: confirmAll(s.facts, nowIso()) })),
