@@ -133,8 +133,8 @@ export function forge(store: FactStore, candidates: readonly Candidate[], at: st
     const existing = store[id];
     const proposed = isSetFact(id) ? [mergeSet(id, cands)] : [...cands].sort(newestFirst);
     const winner = proposed[0] as Candidate;
-    const disagreeing = (base: FactInput) =>
-      [...cands, ...(existing?.conflicts ?? [])]
+    const disagreeing = (base: FactInput, kept: readonly Candidate[] = []) =>
+      [...cands, ...kept, ...(existing?.conflicts ?? [])]
         .filter((c) => !sameValue(id, c, base))
         .sort(newestFirst)
         .filter((c, i, all) => all.findIndex((o) => sameValue(id, o, c)) === i)
@@ -149,7 +149,12 @@ export function forge(store: FactStore, candidates: readonly Candidate[], at: st
       next[id] = { ...existing, source: winner.source, updatedAt: at };
       continue;
     }
-    const conflicts = disagreeing(winner);
+    // A value the patient confirmed from a record is never dropped silently: when a newer record
+    // disagrees, the confirmed value stays as a conflict next to the new one, for them to choose.
+    const conflicts = disagreeing(
+      winner,
+      existing && existing.status === 'CONFIRMED' ? [stripConflicts(existing)] : [],
+    );
     next[id] = {
       ...stripConflicts(winner),
       status: 'EXTRACTED',

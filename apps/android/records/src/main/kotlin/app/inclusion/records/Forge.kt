@@ -55,8 +55,8 @@ fun forge(store: FactStore, candidates: List<Candidate>, at: String): FactStore 
         val existing = store[id]
         val proposed = if (isSetFact(id)) listOf(mergeSet(id, cands)) else cands.sortedWith(newestFirst)
         val winner = proposed.first()
-        fun disagreeing(base: Candidate): List<Candidate> {
-            val all = (cands + existing?.conflicts.orEmpty()).filter { !sameValue(id, it, base) }.sortedWith(newestFirst)
+        fun disagreeing(base: Candidate, kept: List<Candidate> = emptyList()): List<Candidate> {
+            val all = (cands + kept + existing?.conflicts.orEmpty()).filter { !sameValue(id, it, base) }.sortedWith(newestFirst)
             return all.filterIndexed { i, c -> all.indexOfFirst { sameValue(id, it, c) } == i }
         }
         if (existing != null && existing.status == FactStatus.CONFIRMED && existing.method in AUTHORITATIVE) {
@@ -67,7 +67,10 @@ fun forge(store: FactStore, candidates: List<Candidate>, at: String): FactStore 
             next[id] = existing.copy(candidate = existing.candidate.copy(source = winner.source), updatedAt = at)
             continue
         }
-        next[id] = ForgedFact(winner, FactStatus.EXTRACTED, disagreeing(winner), at)
+        // A value the patient confirmed from a record is never dropped silently: a newer record that
+        // disagrees leaves the confirmed value as a conflict, for the patient to choose.
+        val kept = if (existing != null && existing.status == FactStatus.CONFIRMED) listOf(existing.candidate) else emptyList()
+        next[id] = ForgedFact(winner, FactStatus.EXTRACTED, disagreeing(winner, kept), at)
     }
     return next
 }

@@ -48,8 +48,8 @@ public func forge(_ store: FactStore, _ candidates: [Candidate], at: String) -> 
         let cands = byId[id]!
         let existing = store[id]
         let winner = isSetFact(id) ? mergeSet(id, cands) : newestFirst(cands)[0]
-        func disagreeing(_ base: Candidate) -> [Candidate] {
-            let all = newestFirst((cands + (existing?.conflicts ?? [])).filter { !same(id, $0, base) })
+        func disagreeing(_ base: Candidate, kept: [Candidate] = []) -> [Candidate] {
+            let all = newestFirst((cands + kept + (existing?.conflicts ?? [])).filter { !same(id, $0, base) })
             return all.enumerated().filter { e in all.firstIndex { same(id, $0, e.element) } == e.offset }.map(\.element)
         }
         if let e = existing, e.status == .CONFIRMED, authoritative.contains(e.method) {
@@ -66,7 +66,10 @@ public func forge(_ store: FactStore, _ candidates: [Candidate], at: String) -> 
             next[id] = kept
             continue
         }
-        next[id] = ForgedFact(candidate: winner, status: .EXTRACTED, conflicts: disagreeing(winner), updatedAt: at)
+        // A value the patient confirmed from a record is never dropped silently: a newer record that
+        // disagrees leaves the confirmed value as a conflict, for the patient to choose.
+        let kept = existing.flatMap { $0.status == .CONFIRMED ? [$0.candidate] : nil } ?? []
+        next[id] = ForgedFact(candidate: winner, status: .EXTRACTED, conflicts: disagreeing(winner, kept: kept), updatedAt: at)
     }
     return next
 }
