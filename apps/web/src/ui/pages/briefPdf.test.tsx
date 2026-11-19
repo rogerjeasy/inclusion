@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { BREAST_FACTS } from '../../test/fakeFacts';
 import { renderPatient } from '../../test/renderPatient';
 
-const nav = navigator as Navigator & {
+const nav = navigator as unknown as {
   share?: (d: ShareData) => Promise<void>;
   canShare?: (d: ShareData) => boolean;
 };
@@ -25,7 +25,7 @@ describe('Brief as a PDF', () => {
   });
 
   it('shares the PDF file through the share sheet when the browser can', async () => {
-    const share = vi.fn(async () => undefined);
+    const share = vi.fn(async (_data: ShareData) => undefined);
     nav.share = share;
     nav.canShare = () => true;
     const { patient } = await renderPatient('/brief', { state: { facts: BREAST_FACTS } });
