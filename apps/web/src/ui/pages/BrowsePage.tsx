@@ -121,6 +121,9 @@ function BrowseView() {
     () => browseTrials(programs, near ? filters : { ...filters, withinKm: null }, near),
     [programs, filters, near],
   );
+  // Families group over the whole filtered list, then the rows page: a family's members can sort
+  // far apart, and grouping only the first page would leave them as separate rows.
+  const rows = useMemo(() => groupFamilies(items, (i) => i.program.family), [items]);
   const set = (patch: Partial<BrowseFilters>) => {
     setShown(PAGE);
     setParams(browseParams({ ...filters, ...patch }), { replace: true });
@@ -246,7 +249,7 @@ function BrowseView() {
             <Alert>{t('browse.none')}</Alert>
           ) : (
             <ul className="stack stack--sm">
-              {groupFamilies(items.slice(0, shown), (i) => i.program.family).map((row) =>
+              {rows.slice(0, shown).map((row) =>
                 row.kind === 'single' ? (
                   <BrowseRow key={row.item.program.nctId} item={row.item} />
                 ) : (
@@ -264,10 +267,10 @@ function BrowseView() {
               )}
             </ul>
           )}
-          {items.length > shown && (
+          {rows.length > shown && (
             <div>
               <Button variant="secondary" onClick={() => setShown((s) => s + PAGE)}>
-                {t('browse.more', { count: n(Math.min(PAGE, items.length - shown)) })}
+                {t('browse.more', { count: n(Math.min(PAGE, rows.length - shown)) })}
               </Button>
             </div>
           )}

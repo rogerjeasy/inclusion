@@ -1,6 +1,7 @@
 // Browse without records (TRI-09) with no session at all: the public trial list, filtered on the
 // device, each trial's public page, and a way in to check trials against your own facts.
 import { fireEvent, screen } from '@testing-library/react';
+import { FAKE_PROGRAMS } from '../../test/fakePrograms';
 import { renderPatient } from '../../test/renderPatient';
 
 describe('Browse every trial, signed out', () => {
@@ -42,5 +43,20 @@ describe('Browse every trial, signed out', () => {
       'href',
       '/trials/NCT90000003',
     );
+  });
+
+  it('collapses a family whose members fall on different pages of the list', async () => {
+    const base = FAKE_PROGRAMS[0]!;
+    const family = { id: 'fam-test', label: 'Antibody–drug conjugate', size: 2 };
+    // 30 trials: the two family members sort first and last, more than one page (20) apart.
+    const programs = Array.from({ length: 30 }, (_, i) => ({
+      ...base,
+      nctId: `NCT9${String(i).padStart(7, '0')}`,
+      title: `Study ${String(i).padStart(2, '0')}`,
+      ...(i === 0 || i === 29 ? { family } : {}),
+    }));
+    await renderPatient('/explore/trials', { guest: true, programs });
+    expect(await screen.findByText('Trials found: 30')).toBeInTheDocument();
+    expect(screen.getByText(/Antibody–drug conjugate: 2 similar studies/)).toBeInTheDocument();
   });
 });
