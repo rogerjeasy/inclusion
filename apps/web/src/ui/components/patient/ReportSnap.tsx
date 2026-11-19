@@ -11,7 +11,7 @@ import {
   type SnapResult,
 } from '../../../application';
 import { factLabel, formatFactValue } from '../../lib/facts';
-import { formatNumber } from '../../lib/format';
+import { formatNumber, pluralOf } from '../../lib/format';
 import { PATHS } from '../../routing/paths';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
@@ -93,7 +93,14 @@ export function ReportSnap() {
           {result && (
             <div className="stack stack--sm">
               <Alert>
-                {t('records.imported', { facts: formatNumber(language, result.facts) })}{' '}
+                {t(
+                  pluralOf(language, result.facts) === 'one'
+                    ? 'records.importedOne'
+                    : 'records.importedOther',
+                  {
+                    facts: formatNumber(language, result.facts),
+                  },
+                )}{' '}
                 <Link to={PATHS.facts}>{t('records.reviewNow')}</Link>
               </Alert>
               {photo && (

@@ -161,7 +161,7 @@ describe('Privacy page', () => {
     expect(rows[2]).toHaveTextContent('Public (same for everyone)');
     expect(
       within(section).getByText(
-        '1 checks on this device · 1 requests carrying your data · 1 public downloads',
+        '1 check on this device · 1 request carrying your data · 1 public download',
       ),
     ).toBeInTheDocument();
     expect(within(section).getByRole('button', { name: 'Export the ledger' })).toBeInTheDocument();

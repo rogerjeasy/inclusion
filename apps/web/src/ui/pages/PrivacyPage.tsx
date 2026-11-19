@@ -15,7 +15,7 @@ import { CountsOptIn } from '../components/patient/CountsOptIn';
 import { PressureOptIn } from '../components/patient/PressureOptIn';
 import { ReportCard } from '../components/patient/ReportCard';
 import { useScrollToHash } from '../hooks/useScrollToHash';
-import { formatBytes, formatDate, formatNumber } from '../lib/format';
+import { formatBytes, formatDate, formatNumber, pluralOf } from '../lib/format';
 
 const WIPE_DAYS = [null, 7, 30, 90] as const;
 
@@ -181,9 +181,24 @@ export function PrivacyPage() {
         <p className="ledger-summary">
           <strong>
             {t('privacy.ledgerSummary', {
-              onDevice: n(onDevice),
-              patient: n(patientData),
-              public: n(publicDl),
+              onDevice: t(
+                pluralOf(language, onDevice) === 'one'
+                  ? 'privacy.ledgerOnDeviceOne'
+                  : 'privacy.ledgerOnDeviceOther',
+                { count: n(onDevice) },
+              ),
+              patient: t(
+                pluralOf(language, patientData) === 'one'
+                  ? 'privacy.ledgerPatientOne'
+                  : 'privacy.ledgerPatientOther',
+                { count: n(patientData) },
+              ),
+              public: t(
+                pluralOf(language, publicDl) === 'one'
+                  ? 'privacy.ledgerPublicOne'
+                  : 'privacy.ledgerPublicOther',
+                { count: n(publicDl) },
+              ),
             })}
           </strong>
         </p>

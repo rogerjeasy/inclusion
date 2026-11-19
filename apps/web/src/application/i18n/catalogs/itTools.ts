@@ -73,7 +73,8 @@ export const itTools = {
     unavailable:
       'Al momento non è possibile caricare la mappa. Controlli la connessione e riprovi.',
     share: 'Circa il {share}% delle persone (stima)',
-    suppressed: 'Nascosto perché i numeri sono troppo piccoli: {count} tipi di regola.',
+    suppressedOne: 'Nascosto perché i numeri sono troppo piccoli: {count} tipo di regola.',
+    suppressedOther: 'Nascosto perché i numeri sono troppo piccoli: {count} tipi di regola.',
     method:
       'Metodo: risposta casuale su {k} categorie con ε = ln 4, poi totali corretti dal disturbo. Il codice è open source.',
     optTitle: 'Aiuti ad ampliare l’accesso agli studi',

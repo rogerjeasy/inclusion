@@ -8,7 +8,7 @@ import { PatientShell } from '../components/patient/PatientShell';
 import { TurnedOff } from '../components/TurnedOff';
 import { factLabel, formatFactValue } from '../lib/facts';
 import { useScrollToHash } from '../hooks/useScrollToHash';
-import { formatDate, formatNumber } from '../lib/format';
+import { formatDate } from '../lib/format';
 import { PATHS } from '../routing/paths';
 
 const linkOf = (s: SharedBrief) => `${location.origin}/b/${s.id}#${s.key}`;
@@ -136,9 +136,7 @@ export function BriefPage() {
               {brief.questions.map((q) => (
                 <li key={q.fact}>
                   {t('brief.question', { fact: factLabel(t, q.fact) })}{' '}
-                  <span className="muted">
-                    {questionNote(t, (x) => formatNumber(language, x), q)}
-                  </span>
+                  <span className="muted">{questionNote(t, language, q)}</span>
                 </li>
               ))}
             </ol>

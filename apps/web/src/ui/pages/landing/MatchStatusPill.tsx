@@ -1,6 +1,6 @@
 import { usePreferences, type ShowcaseTrial } from '../../../application';
 import { Icon } from '../../components';
-import { formatDate, formatNumber } from '../../lib/format';
+import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 import { cn } from '../../lib/utils';
 
 /** How a trial relates to the patient, in words and an icon (never colour alone). */
@@ -15,7 +15,12 @@ export function MatchStatusPill({ trial }: { trial: ShowcaseTrial }) {
     unknown: {
       icon: 'circle-dashed',
       tone: 'match-pill--unknown',
-      text: t('results.open', { count: formatNumber(language, trial.openQuestions ?? 1) }),
+      text: t(
+        pluralOf(language, trial.openQuestions ?? 1) === 'one'
+          ? 'results.openOne'
+          : 'results.openOther',
+        { count: formatNumber(language, trial.openQuestions ?? 1) },
+      ),
     },
     later: {
       icon: 'calendar',

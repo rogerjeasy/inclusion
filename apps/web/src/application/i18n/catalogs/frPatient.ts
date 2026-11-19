@@ -88,7 +88,11 @@ export const frPatient = {
     travelSet: 'À moins de {km} km de {zip}',
     travelUnset: 'Ajoutez votre code postal (ZIP) pour voir les distances.',
     resultsCard: 'Essais',
-    resultsBody: '{possible} correspondances possibles · {needs} à discuter',
+    resultsBody: '{possible} · {needs}',
+    resultsPossibleOne: '{count} correspondance possible',
+    resultsPossibleOther: '{count} correspondances possibles',
+    resultsNeedsOne: '{count} à discuter',
+    resultsNeedsOther: '{count} à discuter',
     seeResults: 'Voir les résultats',
     checkTrials: 'Vérifier les essais',
     nextSteps: 'Ce qui aiderait le plus',
@@ -141,9 +145,12 @@ export const frPatient = {
     timelineTitle: 'Historique des traitements',
     timelineBody: 'Voyez vos traitements passés regroupés en lignes, et corrigez ce qui est faux.',
     timelineButton: 'Ouvrir l’historique',
-    imported:
+    importedOne:
+      '{facts} donnée trouvée. Vérifiez-la sur la page Vos données avant de lancer la recherche.',
+    importedOther:
       '{facts} données trouvées. Vérifiez-les sur la page Vos données avant de lancer la recherche.',
-    importedModel: '{count} viennent de l’IA de cet appareil.',
+    importedModelOne: '{count} vient de l’IA de cet appareil.',
+    importedModelOther: '{count} viennent de l’IA de cet appareil.',
     reviewNow: 'Vérifier les données',
     errors: {
       NOT_JSON:
@@ -163,7 +170,8 @@ export const frPatient = {
       PHOTO: 'Photo de compte rendu',
       CARE_TEAM: 'Équipe soignante',
     },
-    sourceLine: '{kind} : {label} · {count} données',
+    sourceLineOne: '{kind} : {label} · {count} donnée',
+    sourceLineOther: '{kind} : {label} · {count} données',
   },
   facts: {
     eyebrow: 'Vos données',
@@ -274,9 +282,11 @@ export const frPatient = {
     demoNoPack:
       'Les réponses préparées pour ce patient fictif ne s’appliquent plus (ses données ont été modifiées, ou la liste des essais est nouvelle) : les questions ouvertes sont vérifiées sur cet appareil seulement.',
     notChecked: 'Pas encore examiné en détail',
-    open: '{count} questions ouvertes',
+    openOne: '{count} question ouverte',
+    openOther: '{count} questions ouvertes',
     reasons: 'Pourquoi pas',
-    showNotMatch: 'Afficher les {count} essais qui ne correspondent pas',
+    showNotMatchOne: 'Afficher {count} essai qui ne correspond pas',
+    showNotMatchOther: 'Afficher les {count} essais qui ne correspondent pas',
     hideNotMatch: 'Masquer les essais qui ne correspondent pas',
     whyOrder: 'Pourquoi cet ordre ?',
     whyOrderBody:
@@ -284,7 +294,9 @@ export const frPatient = {
     saved: 'Enregistré',
     save: 'Enregistrer l’essai',
     unsave: 'Retirer des essais enregistrés',
-    excluded: '{count} essais n’avaient aucun centre qui recrute dans votre zone de déplacement.',
+    excludedOne: '{count} essai n’avait aucun centre qui recrute dans votre zone de déplacement.',
+    excludedOther:
+      '{count} essais n’avaient aucun centre qui recrute dans votre zone de déplacement.',
     emptyTitle: 'Aucune correspondance possible pour l’instant',
     emptyBody: 'Cela peut changer. Voici ce qui peut aider :',
     emptyRadius: 'Élargissez votre zone de déplacement.',
@@ -387,7 +399,8 @@ export const frPatient = {
     TRAVEL_SUPPORT: 'Aide au déplacement',
     OVERNIGHT_STAY: 'Nuits sur place',
     INFUSIONS: 'Perfusions',
-    everyWeeks: 'Environ toutes les {n} semaines',
+    everyWeeksOne: 'Environ {n} fois par semaine',
+    everyWeeksOther: 'Environ toutes les {n} semaines',
     WEEKLY: 'Chaque semaine',
     MONTHLY: 'Chaque mois',
     REQUIRED: 'Obligatoire avant de commencer',
@@ -398,7 +411,8 @@ export const frPatient = {
     ratio: 'Oui, {a}:{b}',
     UNTIL_PROGRESSION:
       'Jusqu’à ce que le cancer progresse ou que les effets secondaires soient trop forts',
-    months: 'Environ {n} mois',
+    monthsOne: 'Environ {n} mois',
+    monthsOther: 'Environ {n} mois',
     asStated: 'selon le registre',
     notStated: 'non indiqué : demandez à l’équipe de l’étude',
   },
@@ -417,10 +431,13 @@ export const frPatient = {
     resultTitle: 'Si vous commencez {drug}',
     closes: 'Fermerait {count} de vos {total} essais possibles',
     closesNone: 'Ne fermerait aucun de vos essais possibles.',
-    opens: 'Ouvrirait {count} essais',
+    opensOne: 'Ouvrirait {count} essai',
+    opensOther: 'Ouvrirait {count} essais',
     opensNone: 'N’ouvrirait aucun nouvel essai.',
     because: 'À cause de cette règle :',
-    shifts:
+    shiftsOne:
+      '{count} autre essai passerait de « Correspondance possible » à « À discuter », ou l’inverse.',
+    shiftsOther:
       '{count} autres essais passeraient de « Correspondance possible » à « À discuter », ou l’inverse.',
     talk: 'Cela mérite une discussion avec votre oncologue avant de commencer. Le traitement standard reste souvent le bon choix.',
     addToBrief: 'Ajouter à ma synthèse',
@@ -433,8 +450,10 @@ export const frPatient = {
     questions: 'Questions pour votre équipe soignante',
     questionsLede: 'Classées selon le nombre d’essais que chaque réponse trancherait.',
     question: '{fact} : quel est mon dernier résultat ?',
-    questionSettles: 'Cela trancherait {count} essais.',
-    questionOpenIn: 'C’est encore ouvert dans {count} essais.',
+    questionSettlesOne: 'Cela trancherait {count} essai.',
+    questionSettlesOther: 'Cela trancherait {count} essais.',
+    questionOpenInOne: 'C’est encore ouvert dans {count} essai.',
+    questionOpenInOther: 'C’est encore ouvert dans {count} essais.',
     noQuestions: 'Aucune question ouverte pour l’instant.',
     printQuestions: 'Imprimer les questions',
     printBrief: 'Imprimer la synthèse',
@@ -522,8 +541,13 @@ export const frPatient = {
     ledgerTitle: 'Journal de confidentialité',
     ledgerLede:
       'Chaque requête réseau faite pour vous par cette application, et chaque vérification par l’IA de cet appareil.',
-    ledgerSummary:
-      '{onDevice} vérifications sur cet appareil · {patient} requêtes avec vos données · {public} téléchargements publics',
+    ledgerSummary: '{onDevice} · {patient} · {public}',
+    ledgerOnDeviceOne: '{count} vérification sur cet appareil',
+    ledgerOnDeviceOther: '{count} vérifications sur cet appareil',
+    ledgerPatientOne: '{count} requête avec vos données',
+    ledgerPatientOther: '{count} requêtes avec vos données',
+    ledgerPublicOne: '{count} téléchargement public',
+    ledgerPublicOther: '{count} téléchargements publics',
     ledgerEmpty: 'Rien pour l’instant.',
     ledgerTime: 'Heure',
     ledgerWhere: 'Où',

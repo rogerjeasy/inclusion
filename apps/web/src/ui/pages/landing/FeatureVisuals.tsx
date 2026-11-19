@@ -37,7 +37,12 @@ export function FactVisual() {
             : 'landing.features.factCountOther',
           { count: formatNumber(language, top.settles) },
         )
-      : t('brief.questionOpenIn', { count: formatNumber(language, top.openIn ?? 0) });
+      : t(
+          pluralOf(language, top.openIn ?? 0) === 'one'
+            ? 'brief.questionOpenInOne'
+            : 'brief.questionOpenInOther',
+          { count: formatNumber(language, top.openIn ?? 0) },
+        );
   return (
     <div className="flex w-full flex-col gap-2">
       <span className="text-sm font-bold">{factLabel(t, top.fact)}</span>

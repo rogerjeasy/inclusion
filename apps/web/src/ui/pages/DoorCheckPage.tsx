@@ -12,7 +12,7 @@ import { Alert, Button, EmptyState, Icon, TextField } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { enumLabel } from '../lib/facts';
-import { formatNumber } from '../lib/format';
+import { formatNumber, pluralOf } from '../lib/format';
 import { PATHS, trialPath } from '../routing/paths';
 
 function Items({ items }: { items: readonly DoorCheckItem[] }) {
@@ -173,14 +173,28 @@ export function DoorCheckPage() {
               <h3 className="title-md cluster cluster--sm">
                 <Icon name="door" />
                 {result.opens.length > 0
-                  ? t('door.opens', { count: n(result.opens.length) })
+                  ? t(
+                      pluralOf(language, result.opens.length) === 'one'
+                        ? 'door.opensOne'
+                        : 'door.opensOther',
+                      {
+                        count: n(result.opens.length),
+                      },
+                    )
                   : t('door.opensNone')}
               </h3>
               <Items items={result.opens} />
             </div>
           </div>
           {result.shifts > 0 && (
-            <p className="muted">{t('door.shifts', { count: n(result.shifts) })}</p>
+            <p className="muted">
+              {t(
+                pluralOf(language, result.shifts) === 'one' ? 'door.shiftsOne' : 'door.shiftsOther',
+                {
+                  count: n(result.shifts),
+                },
+              )}
+            </p>
           )}
           <Alert>{t('door.talk')}</Alert>
           <div className="cluster cluster--sm">

@@ -73,7 +73,8 @@ export const deTools = {
     unavailable:
       'Die Karte kann gerade nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
     share: 'Etwa {share} % der Menschen (geschätzt)',
-    suppressed: 'Ausgeblendet, weil die Zahlen zu klein sind: {count} Arten von Regeln.',
+    suppressedOne: 'Ausgeblendet, weil die Zahlen zu klein sind: {count} Art von Regel.',
+    suppressedOther: 'Ausgeblendet, weil die Zahlen zu klein sind: {count} Arten von Regeln.',
     method:
       'Methode: Randomized Response über {k} Kategorien mit ε = ln 4, danach um das Rauschen bereinigte Summen. Der Code ist Open Source.',
     optTitle: 'Helfen Sie, den Zugang zu Studien zu erweitern',

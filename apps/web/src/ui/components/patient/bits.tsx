@@ -8,7 +8,7 @@ import {
   type Group,
   type TrialResult,
 } from '../../../application';
-import { formatDate, formatNumber } from '../../lib/format';
+import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 import { tDynamic } from '../../lib/facts';
 import { trialPath } from '../../routing/paths';
 import { Icon, type IconName } from '../Icon';
@@ -73,7 +73,9 @@ export function TrialRow({ result, program }: { result: TrialResult; program: Cr
           {result.group !== 'NOT_A_MATCH' && open > 0 && (
             <span className="cluster cluster--sm">
               <Icon name="circle-dashed" />
-              {t('results.open', { count: formatNumber(language, open) })}
+              {t(pluralOf(language, open) === 'one' ? 'results.openOne' : 'results.openOther', {
+                count: formatNumber(language, open),
+              })}
             </span>
           )}
           {result.notYetChecked && result.group !== 'NOT_A_MATCH' && (

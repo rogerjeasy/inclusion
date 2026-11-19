@@ -3,7 +3,7 @@
 // which is loaded only when someone asks for the PDF.
 import type { Brief, Language, Translate } from '../../application';
 import { enumLabel, factLabel, formatFactValue, tDynamic } from './facts';
-import { formatDate, formatNumber } from './format';
+import { formatDate, formatNumber, pluralOf } from './format';
 
 export type PdfBlock =
   | { readonly kind: 'title' | 'heading' | 'text' | 'small' | 'bullet'; readonly text: string }
@@ -42,8 +42,18 @@ export function briefPdfBlocks(
       const why = q.disputed
         ? t('briefPlus.questionDisputed')
         : q.settles > 0
-          ? t('brief.questionSettles', { count: n(q.settles) })
-          : t('brief.questionOpenIn', { count: n(q.openIn ?? 0) });
+          ? t(
+              pluralOf(language, q.settles) === 'one'
+                ? 'brief.questionSettlesOne'
+                : 'brief.questionSettlesOther',
+              { count: n(q.settles) },
+            )
+          : t(
+              pluralOf(language, q.openIn ?? 0) === 'one'
+                ? 'brief.questionOpenInOne'
+                : 'brief.questionOpenInOther',
+              { count: n(q.openIn ?? 0) },
+            );
       out.push({
         kind: 'text',
         text: `${n(i + 1)}. ${t('brief.question', { fact: factLabel(t, q.fact) })} ${why}`,

@@ -3,19 +3,23 @@
 import {
   usePreferences,
   type Brief,
+  type Language,
   type BriefQuestion,
   type Translate,
 } from '../../../application';
 import { factLabel, formatFactValue, tDynamic } from '../../lib/facts';
-import { formatDate, formatNumber } from '../../lib/format';
+import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 import { enumLabel } from '../../lib/facts';
 
 /** Why a question is on the list: the trials it would settle, or that the records disagree. */
-export function questionNote(t: Translate, n: (x: number) => string, q: BriefQuestion): string {
+export function questionNote(t: Translate, language: Language, q: BriefQuestion): string {
   if (q.disputed) return t('briefPlus.questionDisputed');
+  const count = q.settles > 0 ? q.settles : (q.openIn ?? 0);
+  const one = pluralOf(language, count) === 'one';
+  const n = formatNumber(language, count);
   return q.settles > 0
-    ? t('brief.questionSettles', { count: n(q.settles) })
-    : t('brief.questionOpenIn', { count: n(q.openIn ?? 0) });
+    ? t(one ? 'brief.questionSettlesOne' : 'brief.questionSettlesOther', { count: n })
+    : t(one ? 'brief.questionOpenInOne' : 'brief.questionOpenInOther', { count: n });
 }
 
 export function BriefDocument({ brief }: { brief: Brief }) {
@@ -60,7 +64,7 @@ export function BriefDocument({ brief }: { brief: Brief }) {
             {brief.questions.map((q) => (
               <li key={q.fact}>
                 {t('brief.question', { fact: factLabel(t, q.fact) })}{' '}
-                <span className="muted">{questionNote(t, n, q)}</span>
+                <span className="muted">{questionNote(t, language, q)}</span>
               </li>
             ))}
           </ol>

@@ -15,7 +15,7 @@ import {
 import { Alert, AppShell, Icon, PageStatus } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { TurnedOff } from '../components/TurnedOff';
-import { formatNumber } from '../lib/format';
+import { formatNumber, pluralOf } from '../lib/format';
 import { PATHS } from '../routing/paths';
 
 const HOW = ['how1', 'how2', 'how3', 'how4', 'how5'] as const;
@@ -81,7 +81,14 @@ export function PressurePage({ pressure }: { pressure: PressurePort }) {
               )}
               {map.enough && map.suppressed > 0 && (
                 <p className="fine-print muted">
-                  {t('pressure.suppressed', { count: n(map.suppressed) })}
+                  {t(
+                    pluralOf(language, map.suppressed) === 'one'
+                      ? 'pressure.suppressedOne'
+                      : 'pressure.suppressedOther',
+                    {
+                      count: n(map.suppressed),
+                    },
+                  )}
                 </p>
               )}
             </>

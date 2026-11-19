@@ -3,7 +3,7 @@
 // always on the Privacy page.
 import { useEffect, useState } from 'react';
 import { usePatient, usePreferences, type AirplaneOutcome } from '../../../application';
-import { formatNumber } from '../../lib/format';
+import { formatNumber, pluralOf } from '../../lib/format';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
@@ -16,6 +16,7 @@ export function AirplaneChallenge({ id = 'airplane-title' }: { id?: string }) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [offline, setOffline] = useState(() => !actions.online());
   const n = (x: number) => formatNumber(language, x);
+  const one = (x: number) => pluralOf(language, x) === 'one';
 
   useEffect(() => actions.onConnectivityChange(() => setOffline(!actions.online())), []);
 
@@ -60,15 +61,36 @@ export function AirplaneChallenge({ id = 'airplane-title' }: { id?: string }) {
             <ul className="checklist">
               <li>
                 <Icon name="device" />
-                <span>{t('airplane.proofDevice', { count: n(phase.proof.onDevice) })}</span>
+                <span>
+                  {t(
+                    one(phase.proof.onDevice)
+                      ? 'airplane.proofDeviceOne'
+                      : 'airplane.proofDeviceOther',
+                    { count: n(phase.proof.onDevice) },
+                  )}
+                </span>
               </li>
               <li>
                 <Icon name="lock" />
-                <strong>{t('airplane.proofPatient', { count: n(phase.proof.patientData) })}</strong>
+                <strong>
+                  {t(
+                    one(phase.proof.patientData)
+                      ? 'airplane.proofPatientOne'
+                      : 'airplane.proofPatientOther',
+                    { count: n(phase.proof.patientData) },
+                  )}
+                </strong>
               </li>
               <li>
                 <Icon name="globe" />
-                <span>{t('airplane.proofNetwork', { count: n(phase.proof.network) })}</span>
+                <span>
+                  {t(
+                    one(phase.proof.network)
+                      ? 'airplane.proofNetworkOne'
+                      : 'airplane.proofNetworkOther',
+                    { count: n(phase.proof.network) },
+                  )}
+                </span>
               </li>
             </ul>
             <p className="fine-print muted">{t('airplane.proofSource')}</p>

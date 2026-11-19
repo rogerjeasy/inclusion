@@ -9,7 +9,7 @@ import {
 import { Alert, Button, ButtonLink, Icon, TextField } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
-import { formatNumber } from '../lib/format';
+import { formatNumber, pluralOf } from '../lib/format';
 import { PATHS } from '../routing/paths';
 import { SamplePicker } from './DashboardPage';
 import { ReportSnap } from '../components/patient/ReportSnap';
@@ -23,9 +23,21 @@ function OutcomeAlert({ outcome }: { outcome: Outcome }) {
     return <Alert tone="error">{t(`records.errors.${outcome}`)}</Alert>;
   return (
     <Alert>
-      {t('records.imported', { facts: formatNumber(language, outcome.facts) })}{' '}
+      {t(
+        pluralOf(language, outcome.facts) === 'one'
+          ? 'records.importedOne'
+          : 'records.importedOther',
+        {
+          facts: formatNumber(language, outcome.facts),
+        },
+      )}{' '}
       {outcome.fromModel > 0 &&
-        t('records.importedModel', { count: formatNumber(language, outcome.fromModel) })}{' '}
+        t(
+          pluralOf(language, outcome.fromModel) === 'one'
+            ? 'records.importedModelOne'
+            : 'records.importedModelOther',
+          { count: formatNumber(language, outcome.fromModel) },
+        )}{' '}
       <Link to={PATHS.facts}>{t('records.reviewNow')}</Link>
     </Alert>
   );
@@ -213,11 +225,16 @@ export function RecordsPage() {
           <ul className="stack stack--sm">
             {state.sources.map((s) => (
               <li key={`${s.at}-${s.label}`} className="muted">
-                {t('records.sourceLine', {
-                  kind: t(`records.source.${s.kind}`),
-                  label: s.label,
-                  count: formatNumber(language, s.facts),
-                })}
+                {t(
+                  pluralOf(language, s.facts) === 'one'
+                    ? 'records.sourceLineOne'
+                    : 'records.sourceLineOther',
+                  {
+                    kind: t(`records.source.${s.kind}`),
+                    label: s.label,
+                    count: formatNumber(language, s.facts),
+                  },
+                )}
               </li>
             ))}
           </ul>

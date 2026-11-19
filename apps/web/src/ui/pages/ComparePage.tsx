@@ -134,7 +134,7 @@ function Cell({ c, row }: { c: CompareColumn; row: string }) {
     default: {
       const b = c.burden[row];
       return b ? (
-        <>{burdenValue(t, b.value)}</>
+        <>{burdenValue(t, language, b.value)}</>
       ) : (
         <span className="muted">{t('burden.notStated')}</span>
       );

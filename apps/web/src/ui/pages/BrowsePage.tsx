@@ -89,12 +89,13 @@ function BrowseRow({ item }: { item: BrowseItem }) {
           <span>{t('browse.sites', { count: formatNumber(language, item.recruitingSites) })}</span>
           {burden.get('PLACEBO') && (
             <span className="chip">
-              {t('burden.PLACEBO')}: {burdenValue(t, burden.get('PLACEBO') as string)}
+              {t('burden.PLACEBO')}: {burdenValue(t, language, burden.get('PLACEBO') as string)}
             </span>
           )}
           {burden.get('NEW_BIOPSY') && (
             <span className="chip">
-              {t('burden.NEW_BIOPSY')}: {burdenValue(t, burden.get('NEW_BIOPSY') as string)}
+              {t('burden.NEW_BIOPSY')}:{' '}
+              {burdenValue(t, language, burden.get('NEW_BIOPSY') as string)}
             </span>
           )}
           {stale && (

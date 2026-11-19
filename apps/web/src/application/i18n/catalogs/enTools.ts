@@ -70,7 +70,8 @@ export const enTools = {
       'Not enough reports yet to show anything safely. The map appears after {min} reports.',
     unavailable: 'The map can’t be loaded right now. Check your connection and try again.',
     share: 'About {share}% of people (estimated)',
-    suppressed: 'Hidden because the numbers are too small: {count} kinds of rule.',
+    suppressedOne: 'Hidden because the numbers are too small: {count} kind of rule.',
+    suppressedOther: 'Hidden because the numbers are too small: {count} kinds of rule.',
     method:
       'Method: randomized response over {k} categories with ε = ln 4, then debiased totals. The code is open source.',
     optTitle: 'Help widen trial access',

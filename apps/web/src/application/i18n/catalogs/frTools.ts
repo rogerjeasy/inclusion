@@ -72,7 +72,8 @@ export const frTools = {
     unavailable:
       'Impossible de charger la carte pour le moment. Vérifiez votre connexion et réessayez.',
     share: 'Environ {share} % des personnes (estimation)',
-    suppressed: 'Masqué car les nombres sont trop petits : {count} types de règles.',
+    suppressedOne: 'Masqué car les nombres sont trop petits : {count} type de règle.',
+    suppressedOther: 'Masqué car les nombres sont trop petits : {count} types de règles.',
     method:
       'Méthode : réponse aléatoire sur {k} catégories avec ε = ln 4, puis totaux corrigés du brouillage. Le code est ouvert.',
     optTitle: 'Aidez à élargir l’accès aux essais',

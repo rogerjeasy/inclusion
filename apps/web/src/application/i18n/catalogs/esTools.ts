@@ -71,7 +71,8 @@ export const esTools = {
       'Todavía no hay suficientes informes para mostrar nada con seguridad. El mapa aparece después de {min} informes.',
     unavailable: 'No se puede cargar el mapa ahora mismo. Revise su conexión e inténtelo de nuevo.',
     share: 'Alrededor del {share} % de las personas (estimado)',
-    suppressed: 'Oculto porque las cifras son demasiado pequeñas: {count} tipos de regla.',
+    suppressedOne: 'Oculto porque las cifras son demasiado pequeñas: {count} tipo de regla.',
+    suppressedOther: 'Oculto porque las cifras son demasiado pequeñas: {count} tipos de regla.',
     method:
       'Método: respuesta aleatoria en {k} categorías con ε = ln 4, y después totales corregidos del ruido. El código es abierto.',
     optTitle: 'Ayude a ampliar el acceso a los ensayos',

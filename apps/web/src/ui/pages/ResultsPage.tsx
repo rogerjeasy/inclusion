@@ -9,7 +9,7 @@ import { ReminderOptions } from '../components/patient/Reminders';
 import { GlossaryText } from '../components/patient/GlossaryText';
 import { PatientShell } from '../components/patient/PatientShell';
 import { useScrollToHash } from '../hooks/useScrollToHash';
-import { formatDate, formatNumber } from '../lib/format';
+import { formatDate, formatNumber, pluralOf } from '../lib/format';
 import { comparePath, PATHS, trialPath } from '../routing/paths';
 
 function ScreeningPanel() {
@@ -316,7 +316,12 @@ export function ResultsPage() {
                 >
                   {showNot
                     ? t('results.hideNotMatch')
-                    : t('results.showNotMatch', { count: n(notMatch.length) })}
+                    : t(
+                        pluralOf(language, notMatch.length) === 'one'
+                          ? 'results.showNotMatchOne'
+                          : 'results.showNotMatchOther',
+                        { count: n(notMatch.length) },
+                      )}
                 </Button>
               </div>
               {showNot && (
@@ -357,7 +362,16 @@ export function ResultsPage() {
             </section>
           )}
           {outOfArea > 0 && state.travel && (
-            <p className="fine-print muted">{t('results.excluded', { count: n(outOfArea) })}</p>
+            <p className="fine-print muted">
+              {t(
+                pluralOf(language, outOfArea) === 'one'
+                  ? 'results.excludedOne'
+                  : 'results.excludedOther',
+                {
+                  count: n(outOfArea),
+                },
+              )}
+            </p>
           )}
         </>
       )}

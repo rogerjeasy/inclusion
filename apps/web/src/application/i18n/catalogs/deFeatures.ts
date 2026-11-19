@@ -130,9 +130,14 @@ export const deFeatures = {
     needs: 'Sie brauchen zuerst bestätigte Angaben und die Studienliste auf diesem Gerät.',
     running: 'Offline. {trials} Studien werden auf diesem Gerät geprüft …',
     doneTitle: 'Fertig ohne Internet: {trials} Studien auf diesem Gerät geprüft.',
-    proofDevice: '{count} KI-Prüfungen auf diesem Gerät',
-    proofPatient: '{count} Anfragen mit Ihren Daten',
-    proofNetwork: '{count} weitere Netzwerkanfragen versucht (keine konnte das Gerät verlassen)',
+    proofDeviceOne: '{count} KI-Prüfung auf diesem Gerät',
+    proofDeviceOther: '{count} KI-Prüfungen auf diesem Gerät',
+    proofPatientOne: '{count} Anfrage mit Ihren Daten',
+    proofPatientOther: '{count} Anfragen mit Ihren Daten',
+    proofNetworkOne:
+      '{count} weitere Netzwerkanfrage versucht (sie konnte das Gerät nicht verlassen)',
+    proofNetworkOther:
+      '{count} weitere Netzwerkanfragen versucht (keine konnte das Gerät verlassen)',
     proofSource:
       'Gezählt aus dem Datenschutz-Protokoll unten, das jede Anfrage dieser App auflistet.',
   },

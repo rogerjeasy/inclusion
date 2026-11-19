@@ -23,7 +23,7 @@ export function PhaseCard({ program }: { program: CriteriaProgram }) {
 }
 
 export function BurdenCard({ program }: { program: CriteriaProgram }) {
-  const { t } = usePreferences();
+  const { t, language } = usePreferences();
   const byItem = new Map(program.burden.map((b) => [b.item, b]));
   return (
     <section className="card stack stack--sm" aria-labelledby="burden-title">
@@ -39,7 +39,7 @@ export function BurdenCard({ program }: { program: CriteriaProgram }) {
               <dd>
                 {b ? (
                   <>
-                    {burdenValue(t, b.value)}{' '}
+                    {burdenValue(t, language, b.value)}{' '}
                     <span className="fine-print muted">({t('burden.asStated')})</span>
                   </>
                 ) : (
