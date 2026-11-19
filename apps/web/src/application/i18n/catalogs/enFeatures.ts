@@ -163,4 +163,12 @@ export const enFeatures = {
     nothingToSend:
       'Nothing to send yet: answer at least one question with a value that fits, or write a note.',
   },
+  pdf: {
+    button: 'Share or save as PDF',
+    shared: 'Shared from this device.',
+    saved: 'Saved to this device as a PDF.',
+    failed: 'The PDF could not be made. Try again, or print the page.',
+    footer: 'Inclusion · made on this device · only the study team can confirm a match',
+    synthetic: 'Synthetic patient (demo): not a real person.',
+  },
 };

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useFeature, usePatient, usePreferences, type SharedBrief } from '../../application';
 import { Alert, Button, EmptyState, Icon } from '../components';
 import { BriefDocument, questionNote } from '../components/patient/BriefDocument';
+import { BriefPdfButton } from '../components/patient/BriefPdfButton';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { TurnedOff } from '../components/TurnedOff';
@@ -150,6 +151,7 @@ export function BriefPage() {
       {brief ? (
         <>
           <div className="cluster cluster--sm no-print">
+            <BriefPdfButton brief={brief} />
             <Button variant="secondary" onClick={() => window.print()}>
               <Icon name="file" />
               {t('brief.printBrief')}
