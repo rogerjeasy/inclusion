@@ -15,6 +15,7 @@ targets:
     platform: iOS
     sources:
       - App/Sources
+      # Includes report-card.json (OPS-03), the eval harness's generated copy of the Model Report Card.
       - App/Resources
       - path: App/GoogleService-Info.plist
         optional: true
@@ -25,9 +26,6 @@ targets:
         buildPhase: resources
       # TRI-11: the production public keys that sign the trial-list manifest (never the test keys).
       - path: ../../packages/conformance/signing/keys.json
-        buildPhase: resources
-      # OPS-03: the Model Report Card, as the eval harness published it.
-      - path: ../../eval/results/report-card.json
         buildPhase: resources
     dependencies:
       - package: InclusionDomain
