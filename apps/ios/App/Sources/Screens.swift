@@ -226,7 +226,9 @@ struct HomeView: View {
                     Card(title: t("home_travelCard")) { Muted(s.travel.map { t("home_travelSet", ["km": $0.radiusKm, "zip": $0.zip]) } ?? t("home_travelUnset")) }
                     let trials = patient.insights?.results.trials ?? []
                     Card(title: t("home_resultsCard")) {
-                        Muted(t("home_resultsBody", ["possible": trials.filter { $0.group == .possibleMatch }.count, "needs": trials.filter { $0.group == .needsConversation }.count]))
+                        let possible = trials.filter { $0.group == .possibleMatch }.count
+                        let needs = trials.filter { $0.group == .needsConversation }.count
+                        Muted(t("home_resultsBody", ["possible": t(possible == 1 ? "home_resultsPossibleOne" : "home_resultsPossibleOther", ["count": possible]), "needs": t(needs == 1 ? "home_resultsNeedsOne" : "home_resultsNeedsOther", ["count": needs])]))
                         Button(t("home_checkTrials")) { patient.runScreening() }.buttonStyle(.borderedProminent).tapTarget()
                     }
                     if let impacts = patient.insights?.impacts, !impacts.isEmpty {
@@ -278,7 +280,7 @@ struct RecordsView: View {
                 if patient.isDemo { Synthetic() }
                 Header(eyebrow: t("records_eyebrow"), title: t("records_title"), lede: t("records_lede"))
                 switch result {
-                case .success(let s)?: Banner(text: t("records_imported", ["facts": s.facts]) + (s.fromModel > 0 ? " " + t("records_importedModel", ["count": s.fromModel]) : ""), tone: .success)
+                case .success(let s)?: Banner(text: t(s.facts == 1 ? "records_importedOne" : "records_importedOther", ["facts": s.facts]) + (s.fromModel > 0 ? " " + t(s.fromModel == 1 ? "records_importedModelOne" : "records_importedModelOther", ["count": s.fromModel]) : ""), tone: .success)
                 case .failure(let e)?: Banner(text: importMessage(e), tone: .error)
                 case nil: EmptyView()
                 }
@@ -327,7 +329,7 @@ struct RecordsView: View {
                 if !patient.state.sources.isEmpty {
                     Card(title: t("records_sourcesTitle")) {
                         ForEach(Array(patient.state.sources.enumerated()), id: \.offset) { _, s in
-                            Text(t("records_sourceLine", ["kind": key("records_source_\(s.kind.rawValue)"), "label": s.label, "count": s.facts]))
+                            Text(t(s.facts == 1 ? "records_sourceLineOne" : "records_sourceLineOther", ["kind": key("records_source_\(s.kind.rawValue)"), "label": s.label, "count": s.facts]))
                         }
                     }
                 }

@@ -72,7 +72,7 @@ private fun TrialRow(nav: NavHostController, r: TrialResult, p: CriteriaProgram?
         Text(p?.title ?: r.nctId, style = MaterialTheme.typography.titleMedium)
         Muted(r.nctId + " · " + (r.distanceKm?.let { t(R.string.common_km, "km" to ctx.formatNumber(it)) } ?: t(R.string.common_noLocation)))
         val open = r.openKey.size + r.openOther.size
-        if (r.group == Group.NEEDS_CONVERSATION && open > 0) Muted(t(R.string.results_open, "count" to open))
+        if (r.group == Group.NEEDS_CONVERSATION && open > 0) Muted(t(if (open == 1) R.string.results_openOne else R.string.results_openOther, "count" to open))
         if (r.group == Group.NOT_A_MATCH) {
             val spans = r.criteria.filter { it.id in r.reasons }.map { it.span }
             if (spans.isNotEmpty()) Muted("${t(R.string.results_reasons)}: " + spans.take(2).joinToString(" · ") { "“${it.take(140)}”" })
@@ -131,7 +131,7 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
             }
         }
         if (results != null && insights != null) {
-            if (results.excluded.isNotEmpty() && view.state.travel != null) item { Muted(t(R.string.results_excluded, "count" to results.excluded.size)) }
+            if (results.excluded.isNotEmpty() && view.state.travel != null) item { Muted(t(if (results.excluded.size == 1) R.string.results_excludedOne else R.string.results_excludedOther, "count" to results.excluded.size)) }
             for (g in listOf(Group.POSSIBLE_MATCH, Group.NEEDS_CONVERSATION)) {
                 val trials = results.trials.filter { it.group == g }
                 item {
@@ -199,7 +199,7 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
             }
             val not = results.trials.filter { it.group == Group.NOT_A_MATCH }
             if (not.isNotEmpty()) {
-                item { TextButton(onClick = { showNot = !showNot }) { Text(if (showNot) t(R.string.results_hideNotMatch) else t(R.string.results_showNotMatch, "count" to not.size)) } }
+                item { TextButton(onClick = { showNot = !showNot }) { Text(if (showNot) t(R.string.results_hideNotMatch) else t(if (not.size == 1) R.string.results_showNotMatchOne else R.string.results_showNotMatchOther, "count" to not.size)) } }
                 if (showNot) for (r in not.take(80)) item(key = "n" + r.nctId) { TrialRow(nav, r, view.programsById[r.nctId], r.nctId in view.state.saved) }
             }
         }
@@ -358,8 +358,8 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
 
 /** A burden value (EVERY_3_WEEKS, RATIO_2_1, 12_MONTHS…) in plain words. */
 fun burdenValue(ctx: android.content.Context, v: String): String {
-    Regex("^EVERY_(\\d+)_WEEKS$").find(v)?.let { return ctx.t(R.string.burden_everyWeeks, "n" to it.groupValues[1]) }
+    Regex("^EVERY_(\\d+)_WEEKS$").find(v)?.let { return ctx.t(if (it.groupValues[1] == "1") R.string.burden_everyWeeksOne else R.string.burden_everyWeeksOther, "n" to it.groupValues[1]) }
     Regex("^RATIO_(\\d+)_(\\d+)$").find(v)?.let { return ctx.t(R.string.burden_ratio, "a" to it.groupValues[1], "b" to it.groupValues[2]) }
-    Regex("^(\\d+)_MONTHS$").find(v)?.let { return ctx.t(R.string.burden_months, "n" to it.groupValues[1]) }
+    Regex("^(\\d+)_MONTHS$").find(v)?.let { return ctx.t(if (it.groupValues[1] == "1") R.string.burden_monthsOne else R.string.burden_monthsOther, "n" to it.groupValues[1]) }
     return ctx.key("burden_$v", v)
 }

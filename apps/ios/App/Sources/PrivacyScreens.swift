@@ -82,7 +82,10 @@ struct PrivacyView: View {
             Section(t("privacy_ledgerTitle")) {
                 Muted(t("privacy_ledgerLede"))
                 let l = patient.ledger
-                Text(t("privacy_ledgerSummary", ["onDevice": l.filter { $0.purpose == .MODEL_ON_DEVICE }.count, "patient": l.filter(\.carriesPatientData).count, "public": l.filter { $0.dataClass == .PUBLIC }.count])).font(.headline)
+                let onDevice = l.filter { $0.purpose == .MODEL_ON_DEVICE }.count
+                let carrying = l.filter(\.carriesPatientData).count
+                let downloads = l.filter { $0.dataClass == .PUBLIC }.count
+                Text(t("privacy_ledgerSummary", ["onDevice": t(onDevice == 1 ? "privacy_ledgerOnDeviceOne" : "privacy_ledgerOnDeviceOther", ["count": onDevice]), "patient": t(carrying == 1 ? "privacy_ledgerPatientOne" : "privacy_ledgerPatientOther", ["count": carrying]), "public": t(downloads == 1 ? "privacy_ledgerPublicOne" : "privacy_ledgerPublicOther", ["count": downloads])])).font(.headline)
                 if l.isEmpty { Muted(t("privacy_ledgerEmpty")) } else {
                     ShareLink(item: ledgerText(l), preview: SharePreview(t("privacy_ledgerExport"))) { Label(t("privacy_ledgerExport"), systemImage: "square.and.arrow.up") }.tapTarget()
                 }
@@ -363,7 +366,7 @@ struct PressureMapView: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    if map.suppressed > 0 { Muted(t("pressure_suppressed", ["count": map.suppressed])) }
+                    if map.suppressed > 0 { Muted(t(map.suppressed == 1 ? "pressure_suppressedOne" : "pressure_suppressedOther", ["count": map.suppressed])) }
                 } else { Banner(text: t("pressure_unavailable"), tone: .warning) }
             }
             Section { Muted(t("pressure_method", ["k": PressureCategory.allCases.count])) }

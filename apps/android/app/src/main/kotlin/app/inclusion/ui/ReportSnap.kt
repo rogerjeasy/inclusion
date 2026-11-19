@@ -147,7 +147,7 @@ fun ReportSnapCard(app: InclusionApplication, nav: NavHostController, view: Pati
             null -> Unit
             is Either.Err -> Banner(key(if (r.error == SnapError.TURNED_OFF) "android_off" else "android_snap_errors_${r.error.name}"), Tone.ERROR)
             is Either.Ok -> {
-                Banner(t(R.string.records_imported, "facts" to r.value.summary.facts) + " " + t(R.string.records_importedModel, "count" to r.value.summary.fromModel), Tone.SUCCESS)
+                Banner(t(if (r.value.summary.facts == 1) R.string.records_importedOne else R.string.records_importedOther, "facts" to r.value.summary.facts) + " " + t(if (r.value.summary.fromModel == 1) R.string.records_importedModelOne else R.string.records_importedModelOther, "count" to r.value.summary.fromModel), Tone.SUCCESS)
                 photo?.let { HighlightedPage(it, r.value) }
                 Text(t(R.string.android_snap_foundTitle), style = MaterialTheme.typography.titleSmall)
                 for (f in r.value.findings) Column {

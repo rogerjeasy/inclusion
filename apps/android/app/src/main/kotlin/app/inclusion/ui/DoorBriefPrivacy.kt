@@ -103,12 +103,12 @@ fun DoorCheckScreen(app: InclusionApplication, view: PatientView) {
                         Text("${i.title} (${i.nctId})")
                         i.spans.firstOrNull()?.let { Text("${t(R.string.door_because)} “${it.take(200)}”", fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodySmall) }
                     }
-                    Text(if (r.opens.isEmpty()) t(R.string.door_opensNone) else t(R.string.door_opens, "count" to r.opens.size), fontWeight = FontWeight.SemiBold)
+                    Text(if (r.opens.isEmpty()) t(R.string.door_opensNone) else t(if (r.opens.size == 1) R.string.door_opensOne else R.string.door_opensOther, "count" to r.opens.size), fontWeight = FontWeight.SemiBold)
                     for (i in r.opens) Column {
                         Text("${i.title} (${i.nctId})")
                         i.spans.firstOrNull()?.let { Text("${t(R.string.door_because)} “${it.take(200)}”", fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodySmall) }
                     }
-                    if (r.shifts > 0) Muted(t(R.string.door_shifts, "count" to r.shifts))
+                    if (r.shifts > 0) Muted(t(if (r.shifts == 1) R.string.door_shiftsOne else R.string.door_shiftsOther, "count" to r.shifts))
                     Banner(t(R.string.door_talk))
                     OutlinedButton(onClick = { app.patient.rememberDoorCheck(r); added = true }) { Text(t(R.string.door_addToBrief)) }
                     if (added) Banner(t(R.string.door_added), Tone.SUCCESS)
@@ -155,7 +155,7 @@ fun BriefScreen(app: InclusionApplication, view: PatientView) {
                 if (questions.isEmpty()) Muted(t(R.string.brief_noQuestions))
                 for (q in questions) Column {
                     Text(if (q.fact in disputed) t(R.string.android_brief_conflictQuestion, "fact" to ctx.factLabel(q.fact), "values" to view.state.facts[q.fact]?.let { f -> conflictValues(f).joinToString(" / ") { ctx.valueLabel(q.fact, it.value) } }.orEmpty()) else t(R.string.brief_question, "fact" to ctx.factLabel(q.fact)))
-                    Muted(if (q.settles > 0) t(R.string.brief_questionSettles, "count" to q.settles) else t(R.string.brief_questionOpenIn, "count" to (q.openIn ?: 0)))
+                    Muted(if (q.settles > 0) t(if (q.settles == 1) R.string.brief_questionSettlesOne else R.string.brief_questionSettlesOther, "count" to q.settles) else t(if ((q.openIn ?: 0) == 1) R.string.brief_questionOpenInOne else R.string.brief_questionOpenInOther, "count" to (q.openIn ?: 0)))
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // CARE-01: a real PDF made on this device, shared through the share sheet.
@@ -286,7 +286,10 @@ fun PrivacyScreen(app: InclusionApplication, view: PatientView, onOpen: (String)
             SectionCard(t(R.string.privacy_ledgerTitle)) {
                 Muted(t(R.string.privacy_ledgerLede))
                 val l = view.ledger
-                Text(t(R.string.privacy_ledgerSummary, "onDevice" to l.count { it.purpose.name == "MODEL_ON_DEVICE" }, "patient" to l.count { it.carriesPatientData }, "public" to l.count { it.dataClass.name == "PUBLIC" }), fontWeight = FontWeight.SemiBold)
+                val onDevice = l.count { it.purpose.name == "MODEL_ON_DEVICE" }
+                val carrying = l.count { it.carriesPatientData }
+                val downloads = l.count { it.dataClass.name == "PUBLIC" }
+                Text(t(R.string.privacy_ledgerSummary, "onDevice" to t(if (onDevice == 1) R.string.privacy_ledgerOnDeviceOne else R.string.privacy_ledgerOnDeviceOther, "count" to onDevice), "patient" to t(if (carrying == 1) R.string.privacy_ledgerPatientOne else R.string.privacy_ledgerPatientOther, "count" to carrying), "public" to t(if (downloads == 1) R.string.privacy_ledgerPublicOne else R.string.privacy_ledgerPublicOther, "count" to downloads)), fontWeight = FontWeight.SemiBold)
                 if (l.isEmpty()) Muted(t(R.string.privacy_ledgerEmpty))
                 for (e in l.take(40)) Column {
                     Text(ctx.key("privacy_purposes_${e.purpose.name}", ctx.key("android_purposes_${e.purpose.name}", e.purpose.name)), fontWeight = FontWeight.Medium)

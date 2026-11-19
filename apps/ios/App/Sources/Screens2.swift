@@ -45,7 +45,7 @@ struct ResultsView: View {
                 if let r = patient.state.lastScreening { Muted(t("results_lastRun", ["date": formatDate(r.at)])) }
             }
             if let results, let insights = patient.insights {
-                if !results.excluded.isEmpty, patient.state.travel != nil { Muted(t("results_excluded", ["count": results.excluded.count])) }
+                if !results.excluded.isEmpty, patient.state.travel != nil { Muted(t(results.excluded.count == 1 ? "results_excludedOne" : "results_excludedOther", ["count": results.excluded.count])) }
                 // MAT-10: the published, deterministic order.
                 Section {
                     DisclosureGroup(t("results_whyOrder")) { Text(t("results_whyOrderBody")).font(.callout) }
@@ -89,7 +89,7 @@ struct ResultsView: View {
                 let not = results.trials.filter { $0.group == .notAMatch }
                 if !not.isEmpty {
                     Section {
-                        Button(showNot ? t("results_hideNotMatch") : t("results_showNotMatch", ["count": not.count])) { showNot.toggle() }.tapTarget()
+                        Button(showNot ? t("results_hideNotMatch") : t(not.count == 1 ? "results_showNotMatchOne" : "results_showNotMatchOther", ["count": not.count])) { showNot.toggle() }.tapTarget()
                         if showNot { ForEach(not.prefix(80), id: \.nctId) { TrialRow(result: $0) } }
                     }
                 }
@@ -155,7 +155,7 @@ struct TrialRow: View {
                 HStack { GroupChip(group: result.group); if let ph = p?.phase.first { Text(key("phases_\(ph.rawValue)")).font(.caption) } }
                 Text(p?.title ?? result.nctId).font(.headline)
                 Muted(result.nctId + " · " + (result.distanceKm.map { t("common_km", ["km": formatNumber($0)]) } ?? t("common_noLocation")))
-                if result.group == .needsConversation, !(result.openKey + result.openOther).isEmpty { Muted(t("results_open", ["count": (result.openKey + result.openOther).count])) }
+                if result.group == .needsConversation, !(result.openKey + result.openOther).isEmpty { Muted(t((result.openKey + result.openOther).count == 1 ? "results_openOne" : "results_openOther", ["count": (result.openKey + result.openOther).count])) }
                 if result.group == .notAMatch, let span = result.criteria.first(where: { result.reasons.contains($0.id) })?.span {
                     Muted("\(t("results_reasons")): “\(span.prefix(140))”")
                 }
@@ -168,9 +168,9 @@ struct TrialRow: View {
 }
 
 func burdenValue(_ v: String) -> String {
-    if let m = try? #/^EVERY_(\d+)_WEEKS$/#.wholeMatch(in: v) { return t("burden_everyWeeks", ["n": m.1]) }
+    if let m = try? #/^EVERY_(\d+)_WEEKS$/#.wholeMatch(in: v) { return t(m.1 == "1" ? "burden_everyWeeksOne" : "burden_everyWeeksOther", ["n": m.1]) }
     if let m = try? #/^RATIO_(\d+)_(\d+)$/#.wholeMatch(in: v) { return t("burden_ratio", ["a": m.1, "b": m.2]) }
-    if let m = try? #/^(\d+)_MONTHS$/#.wholeMatch(in: v) { return t("burden_months", ["n": m.1]) }
+    if let m = try? #/^(\d+)_MONTHS$/#.wholeMatch(in: v) { return t(m.1 == "1" ? "burden_monthsOne" : "burden_monthsOther", ["n": m.1]) }
     return key("burden_\(v)", v)
 }
 
@@ -416,9 +416,9 @@ struct DoorCheckView: View {
                     Section(t("door_resultTitle", ["drug": key("values_\(r.label)", r.label)])) {
                         Text(r.closes.isEmpty ? t("door_closesNone") : t("door_closes", ["count": r.closes.count, "total": r.before])).font(.headline)
                         ForEach(r.closes, id: \.nctId) { i in DoorItem(item: i) }
-                        Text(r.opens.isEmpty ? t("door_opensNone") : t("door_opens", ["count": r.opens.count])).font(.headline)
+                        Text(r.opens.isEmpty ? t("door_opensNone") : t(r.opens.count == 1 ? "door_opensOne" : "door_opensOther", ["count": r.opens.count])).font(.headline)
                         ForEach(r.opens, id: \.nctId) { i in DoorItem(item: i) }
-                        if r.shifts > 0 { Muted(t("door_shifts", ["count": r.shifts])) }
+                        if r.shifts > 0 { Muted(t(r.shifts == 1 ? "door_shiftsOne" : "door_shiftsOther", ["count": r.shifts])) }
                         Banner(text: t("door_talk"))
                         Button(t("door_addToBrief")) { patient.rememberDoorCheck(r); added = true }.tapTarget()
                         if added { Banner(text: t("door_added"), tone: .success) }
@@ -461,8 +461,8 @@ struct BriefView: View {
                     ForEach(doc.questions, id: \.fact) { q in
                         VStack(alignment: .leading) {
                             Text(q.conflict ? t("ios_contradiction_question", ["fact": factLabel(q.fact)]) : t("brief_question", ["fact": factLabel(q.fact)]))
-                            if q.settles > 0 { Muted(t("brief_questionSettles", ["count": q.settles])) }
-                            else if let n = q.openIn { Muted(t("brief_questionOpenIn", ["count": n])) }
+                            if q.settles > 0 { Muted(t(q.settles == 1 ? "brief_questionSettlesOne" : "brief_questionSettlesOther", ["count": q.settles])) }
+                            else if let n = q.openIn { Muted(t(n == 1 ? "brief_questionOpenInOne" : "brief_questionOpenInOther", ["count": n])) }
                         }
                         .accessibilityElement(children: .combine)
                     }

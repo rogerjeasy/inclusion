@@ -147,7 +147,7 @@ fun PressureScreen(app: InclusionApplication, view: PatientView) {
                             LinearProgressIndicator(progress = { c.share.toFloat() }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "$label: $share" })
                             Muted(share)
                         }
-                        if (m.suppressed > 0) Muted(t(R.string.pressure_suppressed, "count" to m.suppressed))
+                        if (m.suppressed > 0) Muted(t(if (m.suppressed == 1) R.string.pressure_suppressedOne else R.string.pressure_suppressedOther, "count" to m.suppressed))
                     }
                 }
                 Muted(t(R.string.pressure_method, "k" to PRESSURE_CATEGORIES.size))

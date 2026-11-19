@@ -150,7 +150,9 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
             item {
                 SectionCard(t(R.string.home_resultsCard)) {
                     val trials = view.insights?.results?.trials.orEmpty()
-                    Muted(t(R.string.home_resultsBody, "possible" to trials.count { it.group == Group.POSSIBLE_MATCH }, "needs" to trials.count { it.group == Group.NEEDS_CONVERSATION }))
+                    val possible = trials.count { it.group == Group.POSSIBLE_MATCH }
+                    val needs = trials.count { it.group == Group.NEEDS_CONVERSATION }
+                    Muted(t(R.string.home_resultsBody, "possible" to t(if (possible == 1) R.string.home_resultsPossibleOne else R.string.home_resultsPossibleOther, "count" to possible), "needs" to t(if (needs == 1) R.string.home_resultsNeedsOne else R.string.home_resultsNeedsOther, "count" to needs)))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { nav.navigate(Routes.RESULTS) }) { Text(t(R.string.home_seeResults)) }
                         OutlinedButton(onClick = { app.patient.runScreening(); nav.navigate(Routes.RESULTS) }) { Text(t(R.string.home_checkTrials)) }
@@ -186,7 +188,7 @@ private fun ImportResult(result: Either<ImportSummary, ImportError>?, nav: NavHo
     when (result) {
         null -> Unit
         is Either.Ok -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Banner(t(R.string.records_imported, "facts" to result.value.facts) + if (result.value.fromModel > 0) " " + t(R.string.records_importedModel, "count" to result.value.fromModel) else "", Tone.SUCCESS)
+            Banner(t(if (result.value.facts == 1) R.string.records_importedOne else R.string.records_importedOther, "facts" to result.value.facts) + if (result.value.fromModel > 0) " " + t(if (result.value.fromModel == 1) R.string.records_importedModelOne else R.string.records_importedModelOther, "count" to result.value.fromModel) else "", Tone.SUCCESS)
             TextButton(onClick = { nav.navigate(Routes.FACTS) }) { Text(t(R.string.records_reviewNow)) }
         }
         is Either.Err -> Banner(key("records_errors_${result.error.name}"), Tone.ERROR)
@@ -245,7 +247,7 @@ fun RecordsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
         }
         if (view.state.sources.isNotEmpty()) item {
             SectionCard(t(R.string.records_sourcesTitle)) {
-                for (src in view.state.sources) Text(t(R.string.records_sourceLine, "kind" to key("records_source_${src.kind.name}"), "label" to src.label, "count" to src.facts), fontWeight = FontWeight.Normal)
+                for (src in view.state.sources) Text(t(if (src.facts == 1) R.string.records_sourceLineOne else R.string.records_sourceLineOther, "kind" to key("records_source_${src.kind.name}"), "label" to src.label, "count" to src.facts), fontWeight = FontWeight.Normal)
             }
         }
     }

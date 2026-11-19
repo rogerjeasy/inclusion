@@ -8372,31 +8372,171 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{possible} possible matches · {needs} need a conversation"
+            "value": "{possible} · {needs}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{possible} correspondances possibles · {needs} à discuter"
+            "value": "{possible} · {needs}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{possible} posibles coincidencias · {needs} hay que hablarlas"
+            "value": "{possible} · {needs}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{possible} mögliche Übereinstimmungen · {needs} brauchen ein Gespräch"
+            "value": "{possible} · {needs}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{possible} possibili corrispondenze · {needs} da discutere"
+            "value": "{possible} · {needs}"
+          }
+        }
+      }
+    },
+    "home_resultsPossibleOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} possible match"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} correspondance possible"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} posible coincidencia"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} mögliche Übereinstimmung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} possibile corrispondenza"
+          }
+        }
+      }
+    },
+    "home_resultsPossibleOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} possible matches"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} correspondances possibles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} posibles coincidencias"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} mögliche Übereinstimmungen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} possibili corrispondenze"
+          }
+        }
+      }
+    },
+    "home_resultsNeedsOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} needs a conversation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} à discuter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} hay que hablarla"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} braucht ein Gespräch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} da discutere"
+          }
+        }
+      }
+    },
+    "home_resultsNeedsOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} need a conversation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} à discuter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} hay que hablarlas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} brauchen ein Gespräch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} da discutere"
           }
         }
       }
@@ -9871,7 +10011,42 @@
         }
       }
     },
-    "records_imported": {
+    "records_importedOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found {facts} fact. Review it on Your facts page before checking trials."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{facts} donnée trouvée. Vérifiez-la sur la page Vos données avant de lancer la recherche."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se encontró {facts} dato. Revíselo en Sus datos antes de buscar ensayos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{facts} Angabe gefunden. Prüfen Sie sie unter Ihre Angaben, bevor Sie Studien prüfen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trovato {facts} dato. Lo controlli nella pagina I suoi dati prima di verificare gli studi."
+          }
+        }
+      }
+    },
+    "records_importedOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -9906,7 +10081,42 @@
         }
       }
     },
-    "records_importedModel": {
+    "records_importedModelOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} came from the AI on this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} vient de l’IA de cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} vino de la IA de este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} stammt von der KI auf diesem Gerät."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} proviene dall’IA di questo dispositivo."
+          }
+        }
+      }
+    },
+    "records_importedModelOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -10396,7 +10606,42 @@
         }
       }
     },
-    "records_sourceLine": {
+    "records_sourceLineOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{kind}: {label} · {count} fact"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{kind} : {label} · {count} donnée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{kind}: {label} · {count} dato"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{kind}: {label} · {count} Angabe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{kind}: {label} · {count} dato"
+          }
+        }
+      }
+    },
+    "records_sourceLineOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -13476,7 +13721,42 @@
         }
       }
     },
-    "results_open": {
+    "results_openOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} open question"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} question ouverte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} pregunta abierta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} offene Frage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} domanda aperta"
+          }
+        }
+      }
+    },
+    "results_openOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -13546,7 +13826,42 @@
         }
       }
     },
-    "results_showNotMatch": {
+    "results_showNotMatchOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show {count} trial that is not a match"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher {count} essai qui ne correspond pas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar {count} ensayo que no coincide"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Studie zeigen, die nicht passt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra {count} studio che non corrisponde"
+          }
+        }
+      }
+    },
+    "results_showNotMatchOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -13791,7 +14106,42 @@
         }
       }
     },
-    "results_excluded": {
+    "results_excludedOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} trial had no recruiting site within your travel distance."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} essai n’avait aucun centre qui recrute dans votre zone de déplacement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} ensayo no tenía ningún centro que reclute dentro de su distancia."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Studie hatte kein rekrutierendes Zentrum in Ihrer Reiseentfernung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} studio non aveva nessun centro che recluta entro la sua distanza."
+          }
+        }
+      }
+    },
+    "results_excludedOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -16836,7 +17186,42 @@
         }
       }
     },
-    "burden_everyWeeks": {
+    "burden_everyWeeksOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About every {n} week"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ {n} fois par semaine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprox. {n} vez por semana"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa {n}-mal pro Woche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circa {n} volta a settimana"
+          }
+        }
+      }
+    },
+    "burden_everyWeeksOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -17186,7 +17571,42 @@
         }
       }
     },
-    "burden_months": {
+    "burden_monthsOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About {n} month"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ {n} mois"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprox. {n} mes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa {n} Monat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circa {n} mese"
+          }
+        }
+      }
+    },
+    "burden_monthsOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -17746,7 +18166,42 @@
         }
       }
     },
-    "door_opens": {
+    "door_opensOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Would open {count} trial"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrirait {count} essai"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abriría {count} ensayo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Würde {count} Studie öffnen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprirebbe {count} studio"
+          }
+        }
+      }
+    },
+    "door_opensOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -17851,7 +18306,42 @@
         }
       }
     },
-    "door_shifts": {
+    "door_shiftsOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} other trial would change between “Possible match” and “Needs a conversation”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} autre essai passerait de « Correspondance possible » à « À discuter », ou l’inverse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} ensayo más pasaría entre «Posible coincidencia» y «Hay que hablarlo»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} weitere Studie würde zwischen „Mögliche Übereinstimmung“ und „Gespräch nötig“ wechseln."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} altro studio passerebbe tra «Possibile corrispondenza» e «Da discutere»."
+          }
+        }
+      }
+    },
+    "door_shiftsOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -18201,7 +18691,42 @@
         }
       }
     },
-    "brief_questionSettles": {
+    "brief_questionSettlesOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This would settle {count} trial."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela trancherait {count} essai."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto resolvería {count} ensayo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das würde {count} Studie klären."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo chiarirebbe {count} studio."
+          }
+        }
+      }
+    },
+    "brief_questionSettlesOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -18236,7 +18761,42 @@
         }
       }
     },
-    "brief_questionOpenIn": {
+    "brief_questionOpenInOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is still open in {count} trial."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est encore ouvert dans {count} essai."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue abierto en {count} ensayo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist in {count} Studie noch offen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È ancora aperto in {count} studio."
+          }
+        }
+      }
+    },
+    "brief_questionOpenInOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -20797,31 +21357,241 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} checks on this device · {patient} requests carrying your data · {public} public downloads"
+            "value": "{onDevice} · {patient} · {public}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} vérifications sur cet appareil · {patient} requêtes avec vos données · {public} téléchargements publics"
+            "value": "{onDevice} · {patient} · {public}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} revisiones en este dispositivo · {patient} solicitudes con sus datos · {public} descargas públicas"
+            "value": "{onDevice} · {patient} · {public}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} Prüfungen auf diesem Gerät · {patient} Anfragen mit Ihren Daten · {public} öffentliche Downloads"
+            "value": "{onDevice} · {patient} · {public}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} verifiche su questo dispositivo · {patient} richieste con i suoi dati · {public} download pubblici"
+            "value": "{onDevice} · {patient} · {public}"
+          }
+        }
+      }
+    },
+    "privacy_ledgerOnDeviceOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} check on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} vérification sur cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} revisión en este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Prüfung auf diesem Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} verifica su questo dispositivo"
+          }
+        }
+      }
+    },
+    "privacy_ledgerOnDeviceOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} checks on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} vérifications sur cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} revisiones en este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Prüfungen auf diesem Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} verifiche su questo dispositivo"
+          }
+        }
+      }
+    },
+    "privacy_ledgerPatientOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} request carrying your data"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} requête avec vos données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} solicitud con sus datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Anfrage mit Ihren Daten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} richiesta con i suoi dati"
+          }
+        }
+      }
+    },
+    "privacy_ledgerPatientOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} requests carrying your data"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} requêtes avec vos données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} solicitudes con sus datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Anfragen mit Ihren Daten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} richieste con i suoi dati"
+          }
+        }
+      }
+    },
+    "privacy_ledgerPublicOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} public download"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} téléchargement public"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} descarga pública"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} öffentlicher Download"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} download pubblico"
+          }
+        }
+      }
+    },
+    "privacy_ledgerPublicOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} public downloads"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} téléchargements publics"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} descargas públicas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} öffentliche Downloads"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} download pubblici"
           }
         }
       }
@@ -24781,7 +25551,42 @@
         }
       }
     },
-    "pressure_suppressed": {
+    "pressure_suppressedOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden because the numbers are too small: {count} kind of rule."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masqué car les nombres sont trop petits : {count} type de règle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculto porque las cifras son demasiado pequeñas: {count} tipo de regla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeblendet, weil die Zahlen zu klein sind: {count} Art von Regel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascosto perché i numeri sono troppo piccoli: {count} tipo di regola."
+          }
+        }
+      }
+    },
+    "pressure_suppressedOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -47426,7 +48231,42 @@
         }
       }
     },
-    "airplane_proofDevice": {
+    "airplane_proofDeviceOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} AI check on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} vérification par l’IA sur cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} revisión de IA en este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} KI-Prüfung auf diesem Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} verifica dell’IA su questo dispositivo"
+          }
+        }
+      }
+    },
+    "airplane_proofDeviceOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -47461,7 +48301,42 @@
         }
       }
     },
-    "airplane_proofPatient": {
+    "airplane_proofPatientOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} request carrying your data"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} requête avec vos données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} solicitud con sus datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Anfrage mit Ihren Daten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} richiesta con i suoi dati"
+          }
+        }
+      }
+    },
+    "airplane_proofPatientOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -47496,7 +48371,42 @@
         }
       }
     },
-    "airplane_proofNetwork": {
+    "airplane_proofNetworkOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} other network request tried (it could not leave)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} autre requête réseau tentée (aucune n’a pu sortir)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} otra solicitud de red intentada (no pudo salir)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} weitere Netzwerkanfrage versucht (sie konnte das Gerät nicht verlassen)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} altra richiesta di rete tentata (non è potuta uscire)"
+          }
+        }
+      }
+    },
+    "airplane_proofNetworkOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {

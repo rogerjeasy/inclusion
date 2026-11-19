@@ -110,8 +110,8 @@ enum BriefPDF {
         if doc.questions.isEmpty { add(t("brief_noQuestions")) }
         for (i, q) in doc.questions.enumerated() {
             add("\(i + 1). " + (q.conflict ? t("ios_contradiction_question", ["fact": factLabel(q.fact)]) : t("brief_question", ["fact": factLabel(q.fact)])))
-            if q.settles > 0 { add("    " + t("brief_questionSettles", ["count": q.settles]), .caption, color: .secondaryLabel) }
-            else if let n = q.openIn { add("    " + t("brief_questionOpenIn", ["count": n]), .caption, color: .secondaryLabel) }
+            if q.settles > 0 { add("    " + t(q.settles == 1 ? "brief_questionSettlesOne" : "brief_questionSettlesOther", ["count": q.settles]), .caption, color: .secondaryLabel) }
+            else if let n = q.openIn { add("    " + t(n == 1 ? "brief_questionOpenInOne" : "brief_questionOpenInOther", ["count": n]), .caption, color: .secondaryLabel) }
         }
 
         add(t("brief_briefTrials"), .heading)
