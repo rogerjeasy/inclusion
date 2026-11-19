@@ -184,7 +184,8 @@ export const dePatient = {
     stale:
       'Dieser Wert ist {months} Monate alt. Studien wiederholen diesen Test meist, daher ist ein alter Wert kein Problem.',
     conflictTitle: 'Ihre Unterlagen widersprechen sich',
-    conflictBody: 'Der neueste Wert steht oben. Wählen Sie den richtigen.',
+    conflictBody:
+      'Der neueste Eintrag ist vorgeschlagen, und die Frage kommt in Ihren Kurzbericht für die Onkologie. Wählen Sie den richtigen.',
     useThis: 'Diesen Wert verwenden',
     add: 'Hinzufügen',
     missingTitle: 'Noch unbekannte Angaben',
@@ -287,7 +288,7 @@ export const dePatient = {
     emptyTitle: 'Gerade keine möglichen Übereinstimmungen',
     emptyBody: 'Das kann sich ändern. Das kann helfen:',
     emptyRadius: 'Vergrößern Sie Ihre Reiseentfernung.',
-    emptyFacts: 'Beantworten Sie die Fragen unten mit Ihrem Behandlungsteam.',
+    emptyFacts: 'Bringen Sie die Fragen, die die meisten Studien klären, zu Ihrem Behandlungsteam.',
     emptyCalendar: 'Sehen Sie sich Studien an, die sich bald öffnen könnten.',
     emptyTeam: 'Sprechen Sie mit Ihrem Behandlungsteam über andere Möglichkeiten.',
     nearMisses: 'Knapp daneben',
@@ -547,6 +548,9 @@ export const dePatient = {
       REMOTE_CONFIG: 'App-Einstellungen (für alle gleich)',
       SIGN_IN: 'Anmeldung',
       APP_CHECK: 'Integritätsprüfung der App',
+      USAGE_COUNTS: 'Anonyme Nutzungszählungen (ohne Inhalt)',
+      IMPACT_COUNT: 'Öffentliche Summe: eine Zählung mehr (ohne Inhalt)',
+      CONNECTIVITY_PROBE: 'Internetprüfung (ohne Inhalt)',
     },
     classes: {
       PUBLIC: 'Öffentlich (für alle gleich)',
