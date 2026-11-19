@@ -25,6 +25,11 @@
 }
 
 /* ---------- Why: the flip ---------- */
+/* The cards' 3D perspective projects a couple of pixels past the outer column at some widths;
+   the section clips it inside its gutter so the page never scrolls sideways (AGENTS §3.2). */
+.why3 {
+  overflow-x: clip;
+}
 .why3__body {
   display: flex;
   flex-direction: column;
