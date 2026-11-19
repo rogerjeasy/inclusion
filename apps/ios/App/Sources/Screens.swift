@@ -154,6 +154,7 @@ struct SamplePicker: View {
 /// REC-14: whose workspace is open; switching opens that person's own encrypted vault.
 struct ProfileSwitcher: View {
     @Environment(PatientController.self) private var patient
+    @Binding var manage: Bool
     var body: some View {
         Menu {
             Button { Task { await patient.switchProfile(nil) } } label: {
@@ -165,7 +166,7 @@ struct ProfileSwitcher: View {
                 }
             }
             Divider()
-            NavigationLink(t("profiles_manage")) { ProfilesView() }
+            Button(t("profiles_manage")) { manage = true }
         } label: {
             Label(patient.activeProfile?.label ?? t("profiles_self"), systemImage: "person.2").tapTarget()
         }
@@ -176,6 +177,7 @@ struct ProfileSwitcher: View {
 
 struct HomeView: View {
     @Environment(PatientController.self) private var patient
+    @State private var manageProfiles = false
     var body: some View {
         let s = patient.state
         ScrollView {
@@ -256,7 +258,8 @@ struct HomeView: View {
                 }
             }.padding()
         }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { ProfileSwitcher() } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { ProfileSwitcher(manage: $manageProfiles) } }
+        .navigationDestination(isPresented: $manageProfiles) { ProfilesView() }
     }
 }
 
