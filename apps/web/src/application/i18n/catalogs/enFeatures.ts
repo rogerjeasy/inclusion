@@ -176,4 +176,26 @@ export const enFeatures = {
     needsBody:
       'Its checklist was compiled from the registry and is waiting for a volunteer nurse or research coordinator to check it. Ask the study team about any rule that matters to you.',
   },
+  snap: {
+    reading: 'Reading the photo on this device…',
+    photoAlt: 'Your photo of the report, with the phrase each fact came from marked',
+    caption: 'The marked words are where the fact was read. The photo stays on this device and is not saved.',
+    noDetector:
+      'This browser can’t find words on a photo, so the phrases are listed below instead of marked. The photo stays on this device and is not saved.',
+    found: 'Marked on the photo',
+    notPlaced: 'Could not be placed on the photo: check this one yourself',
+    show: 'Show on the photo',
+    errors: {
+      DEMO_ONLY: 'The demo uses synthetic patients only. Sign in to read your own report.',
+      DISABLED: 'This is turned off for now.',
+      NOT_AN_IMAGE: 'That file isn’t a photo. Choose a JPEG or PNG picture of one page.',
+      TOO_LARGE: 'That photo is too large to read. Take it again, or choose a smaller picture.',
+      MODEL_UNAVAILABLE:
+        'Reading photos needs the AI on this device, and it isn’t ready. Check the AI on the Privacy page, or type the report in instead.',
+      UNREADABLE:
+        'The photo couldn’t be read. Try again with the whole page flat, in good light, one page per photo.',
+      NOTHING_FOUND:
+        'Nothing Inclusion looks for was found on this page. You can add facts yourself on the Facts page.',
+    },
+  },
 };

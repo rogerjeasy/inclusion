@@ -12,6 +12,7 @@ import { PatientShell } from '../components/patient/PatientShell';
 import { formatNumber } from '../lib/format';
 import { PATHS } from '../routing/paths';
 import { SamplePicker } from './DashboardPage';
+import { ReportSnap } from '../components/patient/ReportSnap';
 
 type Outcome = ImportSummary | ImportError | null;
 
@@ -32,14 +33,13 @@ function OutcomeAlert({ outcome }: { outcome: Outcome }) {
 
 export function RecordsPage() {
   const { t, language } = usePreferences();
-  const { actions, isDemo, state, device } = usePatient();
+  const { actions, isDemo, state } = usePatient();
   const [busy, setBusy] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [report, setReport] = useState('');
   const [reportTitle, setReportTitle] = useState('');
   const [portalError, setPortalError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const photoRef = useRef<HTMLInputElement>(null);
   const finishing = useRef(false);
 
   // Returning from the patient portal's sign-in (SMART on FHIR redirect).
@@ -68,12 +68,6 @@ export function RecordsPage() {
     e.target.value = '';
     if (!file) return;
     await runImport('file', async () => actions.importFhir(await file.text(), file.name));
-  };
-  const onPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    await runImport('photo', () => actions.readPhoto(file, file.name));
   };
   const onReport = async (e: FormEvent) => {
     e.preventDefault();
@@ -157,36 +151,7 @@ export function RecordsPage() {
           </div>
         </section>
 
-        <section className="card stack stack--sm" aria-labelledby="photo-title">
-          <h2 id="photo-title" className="title-lg cluster cluster--sm">
-            <Icon name="device" />
-            {t('records.photoTitle')}
-          </h2>
-          <p className="muted">{t('records.photoBody')}</p>
-          {device.availability !== 'available' && (
-            <p className="fine-print">{t('records.photoNeedsModel')}</p>
-          )}
-          <input
-            ref={photoRef}
-            type="file"
-            accept="image/jpeg,image/png"
-            capture="environment"
-            className="visually-hidden"
-            onChange={onPhoto}
-            tabIndex={-1}
-            aria-hidden="true"
-          />
-          <div>
-            <Button
-              variant="secondary"
-              disabled={isDemo || device.availability !== 'available'}
-              busy={busy === 'photo'}
-              onClick={() => photoRef.current?.click()}
-            >
-              {t('records.photoButton')}
-            </Button>
-          </div>
-        </section>
+        <ReportSnap />
 
         <section className="card stack stack--sm" aria-labelledby="timeline-title">
           <h2 id="timeline-title" className="title-lg cluster cluster--sm">
