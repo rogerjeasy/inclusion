@@ -184,7 +184,8 @@ export const frPatient = {
     stale:
       'Cette valeur date de {months} mois. Les études refont souvent ce test, donc une valeur ancienne n’est pas un problème.',
     conflictTitle: 'Vos dossiers ne concordent pas',
-    conflictBody: 'La valeur la plus récente est affichée en premier. Choisissez la bonne.',
+    conflictBody:
+      'Le dossier le plus récent est suggéré, et la question est ajoutée à votre Synthèse pour l’oncologue. Choisissez celui qui est juste.',
     useThis: 'Utiliser cette valeur',
     add: 'Ajouter',
     missingTitle: 'Données encore inconnues',
@@ -287,7 +288,7 @@ export const frPatient = {
     emptyTitle: 'Aucune correspondance possible pour l’instant',
     emptyBody: 'Cela peut changer. Voici ce qui peut aider :',
     emptyRadius: 'Élargissez votre zone de déplacement.',
-    emptyFacts: 'Répondez aux questions ci-dessous avec votre équipe soignante.',
+    emptyFacts: 'Apportez à votre équipe soignante les questions qui tranchent le plus d’essais.',
     emptyCalendar: 'Regardez les essais qui pourraient s’ouvrir bientôt.',
     emptyTeam: 'Parlez des autres options avec votre équipe soignante.',
     nearMisses: 'Presque',
@@ -546,6 +547,9 @@ export const frPatient = {
       REMOTE_CONFIG: 'Réglages de l’application (les mêmes pour tous)',
       SIGN_IN: 'Connexion',
       APP_CHECK: 'Contrôle d’intégrité de l’application',
+      USAGE_COUNTS: 'Comptages d’utilisation anonymes (sans contenu)',
+      IMPACT_COUNT: 'Total public : un comptage de plus (sans contenu)',
+      CONNECTIVITY_PROBE: 'Vérification de la connexion Internet (sans contenu)',
     },
     classes: {
       PUBLIC: 'Public (le même pour tous)',
