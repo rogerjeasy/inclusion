@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { gzip as gzipCb } from 'node:zlib';
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
-import type { Messaging } from 'firebase-admin/messaging';
+import type { Messaging, TopicMessage } from 'firebase-admin/messaging';
 import { validateCriteriaProgram } from '@inclusion/schema/validate';
 import {
   canonicalJson,
@@ -287,9 +287,7 @@ export async function buildBundleOnce(
   //    re-screen locally against the new bundle (Amendment Watch); the server never learns who
   //    matched what.
   if (messaging !== undefined) {
-    await messaging
-      .send({ topic: BUNDLE_TOPIC, data: { v: String(version) } })
-      .catch(() => undefined);
+    await messaging.send(bundlePing(version)).catch(() => undefined);
   }
 
   const familyIds = new Set([...families.values()].map((f) => f.id));
@@ -309,5 +307,22 @@ export async function buildBundleOnce(
     sha256,
     showcase,
     signature,
+  };
+}
+
+/**
+ * The content-free bundle ping. Data-only on Android (normal priority, so it never wakes the screen);
+ * on iOS a silent background push (`content-available`, priority 5, no alert) so the app can sync
+ * and re-screen. Identical for every subscriber: the version number and nothing else.
+ */
+export function bundlePing(version: number): TopicMessage {
+  return {
+    topic: BUNDLE_TOPIC,
+    data: { v: String(version) },
+    android: { priority: 'normal' },
+    apns: {
+      headers: { 'apns-push-type': 'background', 'apns-priority': '5' },
+      payload: { aps: { contentAvailable: true } },
+    },
   };
 }
