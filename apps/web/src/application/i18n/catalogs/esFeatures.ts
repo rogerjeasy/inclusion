@@ -163,7 +163,11 @@ export const esFeatures = {
     questionDisputed: '(sus registros no coinciden: ¿cuál es el correcto ahora?)',
     disputesTitle: 'Registros que no coinciden',
     disputeCurrent: 'en uso ahora: {value}',
-    criteria: '{met} de {total} reglas cumplidas, {open} aún abiertas',
+    criteria: '{rules}, {open}',
+    criteriaRulesOne: '{met} de {total} regla cumplida',
+    criteriaRulesOther: '{met} de {total} reglas cumplidas',
+    criteriaOpenOne: '{count} aún abierta',
+    criteriaOpenOther: '{count} aún abiertas',
     nearby: 'Centros de reclutamiento cercanos:',
     nothingToSend:
       'Todavía no hay nada que enviar: responda al menos una pregunta con un valor que encaje, o escriba una nota.',

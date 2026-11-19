@@ -80,7 +80,8 @@ export const frPatient = {
       'Ajoutez vos dossiers ou saisissez quelques données. Inclusion les lit sur cet appareil et vous demande de confirmer chacune.',
     startButton: 'Ajouter des dossiers',
     factsCard: 'Vos données',
-    factsConfirmed: '{count} confirmées',
+    factsConfirmedOne: '{count} confirmée',
+    factsConfirmedOther: '{count} confirmées',
     factsToReview: '{count} à vérifier',
     factsConflicts: 'Les dossiers ne concordent pas sur {count}',
     reviewFacts: 'Vérifier les données',
@@ -266,17 +267,29 @@ export const frPatient = {
     cancel: 'Arrêter',
     noFacts: 'Confirmez d’abord quelques données. Inclusion pourra ensuite vérifier les essais.',
     noTrials: 'La liste des essais n’est pas encore sur cet appareil.',
-    progressRules:
-      '{trials} essais vérifiés avec des règles. {shortlisted} demandent un examen plus attentif.',
+    progressRules: '{trials} {shortlisted}',
+    progressRulesTrialsOne: '{count} essai vérifié avec des règles.',
+    progressRulesTrialsOther: '{count} essais vérifiés avec des règles.',
+    progressRulesShortlistedOne: '{count} demande un examen plus attentif.',
+    progressRulesShortlistedOther: '{count} demandent un examen plus attentif.',
     progressJudge: 'Vérification des questions sur cet appareil : {done} sur {total}.',
     progressJudgeCloud: 'Vérification des questions : {done} sur {total} (secours cloud privé).',
-    doneSummary:
-      '{trials} essais vérifiés. {onDevice} questions traitées sur cet appareil, {inCloud} dans le secours cloud privé. {unknown} sont restées sans réponse.',
+    doneSummary: '{trials} {onDevice}, {inCloud} dans le secours cloud privé. {unknown}',
+    checkedTrialsOne: '{count} essai vérifié.',
+    checkedTrialsOther: '{count} essais vérifiés.',
+    doneOnDeviceOne: '{count} question traitée sur cet appareil',
+    doneOnDeviceOther: '{count} questions traitées sur cet appareil',
+    doneUnknownOne: '{count} est restée sans réponse.',
+    doneUnknownOther: '{count} sont restées sans réponse.',
     rulesOnly:
       'Cet appareil n’a pas d’IA intégrée, donc seules les règles ont été utilisées. Les essais avec des questions ouvertes apparaissent comme « Pas encore examiné en détail ».',
     lastRun: 'Dernière vérification le {date}.',
     demoSummary:
-      '{trials} essais vérifiés. {prepared} questions ont reçu une réponse préparée à l’avance pour ce patient fictif et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA.',
+      '{trials} {prepared} et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA.',
+    demoPreparedOne:
+      '{count} question a reçu une réponse préparée à l’avance pour ce patient fictif',
+    demoPreparedOther:
+      '{count} questions ont reçu une réponse préparée à l’avance pour ce patient fictif',
     demoPackMissing:
       'Les réponses préparées pour ce patient fictif ne sont pas encore prêtes pour la nouvelle liste d’essais. Les questions ouvertes sont donc vérifiées sur cet appareil seulement.',
     demoNoPack:

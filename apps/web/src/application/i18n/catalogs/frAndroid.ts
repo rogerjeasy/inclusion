@@ -128,7 +128,11 @@ export const frAndroid = {
       conflictQuestion:
         '{fact} : mes dossiers ne concordent pas ({values}). Quel résultat est le bon ?',
       sites: 'Centre de recrutement le plus proche : {site}',
-      criteria: 'Règles vérifiées : {pass} conviennent · {open} ouvertes',
+      criteria: 'Règles vérifiées : {pass} · {open}',
+      criteriaPassOne: '{count} convient',
+      criteriaPassOther: '{count} conviennent',
+      criteriaOpenOne: '{count} ouverte',
+      criteriaOpenOther: '{count} ouvertes',
       possibleFrom: '{id} : possible à partir du {date}',
     },
     family: {

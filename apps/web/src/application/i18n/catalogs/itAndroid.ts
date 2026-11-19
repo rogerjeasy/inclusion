@@ -128,7 +128,11 @@ export const itAndroid = {
       conflictQuestion:
         '{fact}: i miei documenti non concordano ({values}). Quale risultato è giusto?',
       sites: 'Centro di reclutamento più vicino: {site}',
-      criteria: 'Regole controllate: {pass} adatte · {open} aperte',
+      criteria: 'Regole controllate: {pass} · {open}',
+      criteriaPassOne: '{count} adatta',
+      criteriaPassOther: '{count} adatte',
+      criteriaOpenOne: '{count} aperta',
+      criteriaOpenOther: '{count} aperte',
       possibleFrom: '{id}: possibile dal {date}',
     },
     family: {

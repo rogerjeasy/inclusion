@@ -166,7 +166,11 @@ export const frFeatures = {
     questionDisputed: '(vos dossiers ne concordent pas : quelle valeur est la bonne aujourd’hui ?)',
     disputesTitle: 'Dossiers en désaccord',
     disputeCurrent: 'valeur utilisée pour l’instant : {value}',
-    criteria: '{met} règles sur {total} respectées, {open} encore ouvertes',
+    criteria: '{rules}, {open}',
+    criteriaRulesOne: '{met} sur {total} règle respectée',
+    criteriaRulesOther: '{met} sur {total} règles respectées',
+    criteriaOpenOne: '{count} encore ouverte',
+    criteriaOpenOther: '{count} encore ouvertes',
     nearby: 'Centres de recrutement à proximité :',
     nothingToSend:
       'Rien à envoyer pour l’instant : répondez à au moins une question avec une valeur qui convient, ou écrivez une note.',

@@ -163,7 +163,11 @@ export const itFeatures = {
     questionDisputed: '(i suoi documenti non concordano: quale valore è giusto ora?)',
     disputesTitle: 'Documenti in disaccordo',
     disputeCurrent: 'in uso ora: {value}',
-    criteria: '{met} regole su {total} soddisfatte, {open} ancora aperte',
+    criteria: '{rules}, {open}',
+    criteriaRulesOne: '{met} su {total} regola soddisfatta',
+    criteriaRulesOther: '{met} su {total} regole soddisfatte',
+    criteriaOpenOne: '{count} ancora aperta',
+    criteriaOpenOther: '{count} ancora aperte',
     nearby: 'Centri di reclutamento vicini:',
     nothingToSend:
       'Ancora niente da inviare: risponda ad almeno una domanda con un valore adatto, o scriva una nota.',

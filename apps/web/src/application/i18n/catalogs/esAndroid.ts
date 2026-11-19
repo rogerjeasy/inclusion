@@ -126,7 +126,11 @@ export const esAndroid = {
       conflictQuestion:
         '{fact}: mis registros no coinciden ({values}). ¿Qué resultado es el correcto?',
       sites: 'Centro de reclutamiento más cercano: {site}',
-      criteria: 'Reglas revisadas: {pass} encajan · {open} abiertas',
+      criteria: 'Reglas revisadas: {pass} · {open}',
+      criteriaPassOne: '{count} encaja',
+      criteriaPassOther: '{count} encajan',
+      criteriaOpenOne: '{count} abierta',
+      criteriaOpenOther: '{count} abiertas',
       possibleFrom: '{id}: posible a partir del {date}',
     },
     family: {

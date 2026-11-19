@@ -15,7 +15,7 @@ import { FactEditor } from '../components/patient/FactEditor';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { factHelp, factLabel, formatFactValue, tDynamic } from '../lib/facts';
-import { formatDate, formatNumber } from '../lib/format';
+import { formatDate, formatNumber, pluralOf } from '../lib/format';
 import { useScrollToHash } from '../hooks/useScrollToHash';
 import { PATHS } from '../routing/paths';
 
@@ -285,7 +285,12 @@ export function FactsPage() {
       ) : (
         <div className="cluster cluster--between facts-toolbar">
           <p className="muted">
-            {t('home.factsConfirmed', { count: formatNumber(language, counts.confirmed) })}
+            {t(
+              pluralOf(language, counts.confirmed) === 'one'
+                ? 'home.factsConfirmedOne'
+                : 'home.factsConfirmedOther',
+              { count: formatNumber(language, counts.confirmed) },
+            )}
             {counts.toReview > 0 &&
               ` · ${t('home.factsToReview', { count: formatNumber(language, counts.toReview) })}`}
             {counts.conflicts > 0 &&

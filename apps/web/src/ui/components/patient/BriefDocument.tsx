@@ -10,6 +10,7 @@ import {
 import { factLabel, formatFactValue, tDynamic } from '../../lib/facts';
 import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 import { enumLabel } from '../../lib/facts';
+import { criteriaLine } from '../../lib/briefPdf';
 
 /** Why a question is on the list: the trials it would settle, or that the records disagree. */
 export function questionNote(t: Translate, language: Language, q: BriefQuestion): string {
@@ -114,13 +115,7 @@ export function BriefDocument({ brief }: { brief: Brief }) {
                 </p>
                 <p>{tr.title}</p>
                 {tr.criteria && (
-                  <p className="fine-print">
-                    {t('briefPlus.criteria', {
-                      met: n(tr.criteria.met),
-                      total: n(tr.criteria.total),
-                      open: n(tr.criteria.open),
-                    })}
-                  </p>
+                  <p className="fine-print">{criteriaLine(t, language, tr.criteria)}</p>
                 )}
                 {tr.site && !tr.nearby && (
                   <p className="fine-print muted">

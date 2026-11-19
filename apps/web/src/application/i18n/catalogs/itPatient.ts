@@ -80,7 +80,8 @@ export const itPatient = {
       'Aggiunga i suoi documenti o inserisca qualche dato. Inclusion li legge su questo dispositivo e le chiede di confermare ognuno.',
     startButton: 'Aggiungi documenti',
     factsCard: 'I suoi dati',
-    factsConfirmed: '{count} confermati',
+    factsConfirmedOne: '{count} confermato',
+    factsConfirmedOther: '{count} confermati',
     factsToReview: '{count} da controllare',
     factsConflicts: 'I documenti non concordano su {count}',
     reviewFacts: 'Controlla i dati',
@@ -263,17 +264,29 @@ export const itPatient = {
     cancel: 'Ferma',
     noFacts: 'Confermi prima alcuni dati. Poi Inclusion potrà verificare gli studi.',
     noTrials: 'L’elenco degli studi non è ancora su questo dispositivo.',
-    progressRules:
-      'Verificati {trials} studi con le regole. {shortlisted} richiedono uno sguardo più attento.',
+    progressRules: '{trials} {shortlisted}',
+    progressRulesTrialsOne: 'Verificato {count} studio con le regole.',
+    progressRulesTrialsOther: 'Verificati {count} studi con le regole.',
+    progressRulesShortlistedOne: '{count} richiede uno sguardo più attento.',
+    progressRulesShortlistedOther: '{count} richiedono uno sguardo più attento.',
     progressJudge: 'Verifica delle domande su questo dispositivo: {done} di {total}.',
     progressJudgeCloud: 'Verifica delle domande: {done} di {total} (riserva cloud privata).',
-    doneSummary:
-      'Verificati {trials} studi. {onDevice} domande risolte su questo dispositivo, {inCloud} nella riserva cloud privata. {unknown} sono rimaste senza risposta.',
+    doneSummary: '{trials} {onDevice}, {inCloud} nella riserva cloud privata. {unknown}',
+    checkedTrialsOne: 'Verificato {count} studio.',
+    checkedTrialsOther: 'Verificati {count} studi.',
+    doneOnDeviceOne: '{count} domanda risolta su questo dispositivo',
+    doneOnDeviceOther: '{count} domande risolte su questo dispositivo',
+    doneUnknownOne: '{count} è rimasta senza risposta.',
+    doneUnknownOther: '{count} sono rimaste senza risposta.',
     rulesOnly:
       'Questo dispositivo non ha IA propria, quindi sono state usate solo le regole. Gli studi con domande aperte appaiono come «Non ancora verificato a fondo».',
     lastRun: 'Ultima verifica: {date}.',
     demoSummary:
-      'Verificati {trials} studi. {prepared} domande hanno avuto una risposta preparata in anticipo per questo paziente fittizio e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA.',
+      '{trials} {prepared} e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA.',
+    demoPreparedOne:
+      '{count} domanda ha avuto una risposta preparata in anticipo per questo paziente fittizio',
+    demoPreparedOther:
+      '{count} domande hanno avuto una risposta preparata in anticipo per questo paziente fittizio',
     demoPackMissing:
       'Le risposte preparate per questo paziente fittizio non sono ancora pronte per il nuovo elenco di studi, quindi le domande aperte vengono verificate solo su questo dispositivo.',
     demoNoPack:

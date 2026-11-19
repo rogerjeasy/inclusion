@@ -72,7 +72,20 @@ function ScreeningPanel() {
       <div aria-live="polite" className="stack stack--sm">
         {e?.phase === 'RULES' && (
           <p>
-            {t('results.progressRules', { trials: n(e.trials), shortlisted: n(e.shortlisted) })}
+            {t('results.progressRules', {
+              trials: t(
+                pluralOf(language, e.trials) === 'one'
+                  ? 'results.progressRulesTrialsOne'
+                  : 'results.progressRulesTrialsOther',
+                { count: n(e.trials) },
+              ),
+              shortlisted: t(
+                pluralOf(language, e.shortlisted) === 'one'
+                  ? 'results.progressRulesShortlistedOne'
+                  : 'results.progressRulesShortlistedOther',
+                { count: n(e.shortlisted) },
+              ),
+            })}
           </p>
         )}
         {e?.phase === 'JUDGE' && (
@@ -91,8 +104,18 @@ function ScreeningPanel() {
         {e?.phase === 'DONE' && isDemo && (e.stats.prepared ?? 0) > 0 && (
           <p>
             {t('results.demoSummary', {
-              trials: n(e.stats.trials),
-              prepared: n(e.stats.prepared ?? 0),
+              trials: t(
+                pluralOf(language, e.stats.trials) === 'one'
+                  ? 'results.checkedTrialsOne'
+                  : 'results.checkedTrialsOther',
+                { count: n(e.stats.trials) },
+              ),
+              prepared: t(
+                pluralOf(language, e.stats.prepared ?? 0) === 'one'
+                  ? 'results.demoPreparedOne'
+                  : 'results.demoPreparedOther',
+                { count: n(e.stats.prepared ?? 0) },
+              ),
               onDevice: n(e.stats.judgedOnDevice),
             })}
           </p>
@@ -103,10 +126,25 @@ function ScreeningPanel() {
         {e?.phase === 'DONE' && !isDemo && (
           <p>
             {t('results.doneSummary', {
-              trials: n(e.stats.trials),
-              onDevice: n(e.stats.judgedOnDevice),
+              trials: t(
+                pluralOf(language, e.stats.trials) === 'one'
+                  ? 'results.checkedTrialsOne'
+                  : 'results.checkedTrialsOther',
+                { count: n(e.stats.trials) },
+              ),
+              onDevice: t(
+                pluralOf(language, e.stats.judgedOnDevice) === 'one'
+                  ? 'results.doneOnDeviceOne'
+                  : 'results.doneOnDeviceOther',
+                { count: n(e.stats.judgedOnDevice) },
+              ),
               inCloud: n(e.stats.judgedInCloud),
-              unknown: n(e.stats.unknown),
+              unknown: t(
+                pluralOf(language, e.stats.unknown) === 'one'
+                  ? 'results.doneUnknownOne'
+                  : 'results.doneUnknownOther',
+                { count: n(e.stats.unknown) },
+              ),
             })}
           </p>
         )}

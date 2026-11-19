@@ -128,7 +128,11 @@ export const deAndroid = {
       conflictQuestion:
         '{fact}: Meine Unterlagen widersprechen sich ({values}). Welches Ergebnis stimmt?',
       sites: 'Nächstes rekrutierendes Zentrum: {site}',
-      criteria: 'Geprüfte Regeln: {pass} passen · {open} offen',
+      criteria: 'Geprüfte Regeln: {pass} · {open}',
+      criteriaPassOne: '{count} passt',
+      criteriaPassOther: '{count} passen',
+      criteriaOpenOne: '{count} offen',
+      criteriaOpenOther: '{count} offen',
       possibleFrom: '{id}: möglich ab {date}',
     },
     family: {

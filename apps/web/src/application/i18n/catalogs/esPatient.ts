@@ -79,7 +79,8 @@ export const esPatient = {
       'Añada sus registros o escriba algunos datos. Inclusion los lee en este dispositivo y le pide confirmar cada uno.',
     startButton: 'Añadir registros',
     factsCard: 'Sus datos',
-    factsConfirmed: '{count} confirmados',
+    factsConfirmedOne: '{count} confirmado',
+    factsConfirmedOther: '{count} confirmados',
     factsToReview: '{count} por revisar',
     factsConflicts: 'Los registros no coinciden en {count}',
     reviewFacts: 'Revisar datos',
@@ -259,17 +260,27 @@ export const esPatient = {
     cancel: 'Detener',
     noFacts: 'Confirme primero algunos datos. Así Inclusion podrá revisar ensayos.',
     noTrials: 'La lista de ensayos todavía no está en este dispositivo.',
-    progressRules:
-      'Se revisaron {trials} ensayos con reglas. {shortlisted} necesitan una mirada más atenta.',
+    progressRules: '{trials} {shortlisted}',
+    progressRulesTrialsOne: 'Se revisó {count} ensayo con reglas.',
+    progressRulesTrialsOther: 'Se revisaron {count} ensayos con reglas.',
+    progressRulesShortlistedOne: '{count} necesita una mirada más atenta.',
+    progressRulesShortlistedOther: '{count} necesitan una mirada más atenta.',
     progressJudge: 'Revisando preguntas en este dispositivo: {done} de {total}.',
     progressJudgeCloud: 'Revisando preguntas: {done} de {total} (respaldo privado en la nube).',
-    doneSummary:
-      'Se revisaron {trials} ensayos. {onDevice} preguntas respondidas en este dispositivo, {inCloud} en el respaldo privado en la nube. {unknown} quedaron sin respuesta.',
+    doneSummary: '{trials} {onDevice}, {inCloud} en el respaldo privado en la nube. {unknown}',
+    checkedTrialsOne: 'Se revisó {count} ensayo.',
+    checkedTrialsOther: 'Se revisaron {count} ensayos.',
+    doneOnDeviceOne: '{count} pregunta respondida en este dispositivo',
+    doneOnDeviceOther: '{count} preguntas respondidas en este dispositivo',
+    doneUnknownOne: '{count} quedó sin respuesta.',
+    doneUnknownOther: '{count} quedaron sin respuesta.',
     rulesOnly:
       'Este dispositivo no tiene IA propia, así que solo se usaron reglas. Los ensayos con preguntas abiertas aparecen como «Aún no revisado a fondo».',
     lastRun: 'Última revisión: {date}.',
     demoSummary:
-      'Se revisaron {trials} ensayos. {prepared} preguntas se respondieron de antemano para este paciente ficticio y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA.',
+      '{trials} {prepared} y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA.',
+    demoPreparedOne: '{count} pregunta se respondió de antemano para este paciente ficticio',
+    demoPreparedOther: '{count} preguntas se respondieron de antemano para este paciente ficticio',
     demoPackMissing:
       'Las respuestas preparadas para este paciente ficticio aún no están listas para la nueva lista de ensayos, así que las preguntas abiertas se revisan solo en este dispositivo.',
     demoNoPack:

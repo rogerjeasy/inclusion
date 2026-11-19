@@ -11,6 +11,29 @@ export type PdfBlock =
 
 const long = { day: 'numeric', month: 'long', year: 'numeric' } as const;
 
+/** A trial's rules in the brief: "5 of 6 rules met, 1 still open". */
+export function criteriaLine(
+  t: Translate,
+  language: Language,
+  c: { readonly met: number; readonly total: number; readonly open: number },
+): string {
+  const n = (x: number) => formatNumber(language, x);
+  return t('briefPlus.criteria', {
+    rules: t(
+      pluralOf(language, c.total) === 'one'
+        ? 'briefPlus.criteriaRulesOne'
+        : 'briefPlus.criteriaRulesOther',
+      { met: n(c.met), total: n(c.total) },
+    ),
+    open: t(
+      pluralOf(language, c.open) === 'one'
+        ? 'briefPlus.criteriaOpenOne'
+        : 'briefPlus.criteriaOpenOther',
+      { count: n(c.open) },
+    ),
+  });
+}
+
 /** Lays out every section of the brief, in the order a clinician reads it. */
 export function briefPdfBlocks(
   brief: Brief,
@@ -88,11 +111,7 @@ export function briefPdfBlocks(
       if (tr.criteria)
         out.push({
           kind: 'small',
-          text: t('briefPlus.criteria', {
-            met: n(tr.criteria.met),
-            total: n(tr.criteria.total),
-            open: n(tr.criteria.open),
-          }),
+          text: criteriaLine(t, language, tr.criteria),
         });
       const sites = tr.nearby ?? (tr.site ? [{ ...tr.site, km: null as number | null }] : []);
       if (sites.length > 0) {

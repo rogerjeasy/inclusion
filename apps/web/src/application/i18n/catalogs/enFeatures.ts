@@ -161,7 +161,11 @@ export const enFeatures = {
     questionDisputed: '(your records disagree: which is right now?)',
     disputesTitle: 'Records that disagree',
     disputeCurrent: 'in use now: {value}',
-    criteria: '{met} of {total} rules met, {open} still open',
+    criteria: '{rules}, {open}',
+    criteriaRulesOne: '{met} of {total} rule met',
+    criteriaRulesOther: '{met} of {total} rules met',
+    criteriaOpenOne: '{count} still open',
+    criteriaOpenOther: '{count} still open',
     nearby: 'Recruiting sites nearby:',
     nothingToSend:
       'Nothing to send yet: answer at least one question with a value that fits, or write a note.',

@@ -79,7 +79,8 @@ export const dePatient = {
       'Fügen Sie Ihre Unterlagen hinzu oder geben Sie ein paar Angaben ein. Inclusion liest sie auf diesem Gerät und bittet Sie, jede zu bestätigen.',
     startButton: 'Unterlagen hinzufügen',
     factsCard: 'Ihre Angaben',
-    factsConfirmed: '{count} bestätigt',
+    factsConfirmedOne: '{count} bestätigt',
+    factsConfirmedOther: '{count} bestätigt',
     factsToReview: '{count} zu prüfen',
     factsConflicts: 'Unterlagen widersprechen sich bei {count}',
     reviewFacts: 'Angaben prüfen',
@@ -266,17 +267,27 @@ export const dePatient = {
     cancel: 'Stopp',
     noFacts: 'Bestätigen Sie zuerst einige Angaben. Dann kann Inclusion Studien prüfen.',
     noTrials: 'Die Studienliste ist noch nicht auf diesem Gerät.',
-    progressRules:
-      '{trials} Studien mit Regeln geprüft. {shortlisted} brauchen einen genaueren Blick.',
+    progressRules: '{trials} {shortlisted}',
+    progressRulesTrialsOne: '{count} Studie mit Regeln geprüft.',
+    progressRulesTrialsOther: '{count} Studien mit Regeln geprüft.',
+    progressRulesShortlistedOne: '{count} braucht einen genaueren Blick.',
+    progressRulesShortlistedOther: '{count} brauchen einen genaueren Blick.',
     progressJudge: 'Fragen werden auf diesem Gerät geprüft: {done} von {total}.',
     progressJudgeCloud: 'Fragen werden geprüft: {done} von {total} (private Cloud-Reserve).',
-    doneSummary:
-      '{trials} Studien geprüft. {onDevice} Fragen auf diesem Gerät beantwortet, {inCloud} in der privaten Cloud-Reserve. {unknown} blieben unbekannt.',
+    doneSummary: '{trials} {onDevice}, {inCloud} in der privaten Cloud-Reserve. {unknown}',
+    checkedTrialsOne: '{count} Studie geprüft.',
+    checkedTrialsOther: '{count} Studien geprüft.',
+    doneOnDeviceOne: '{count} Frage auf diesem Gerät beantwortet',
+    doneOnDeviceOther: '{count} Fragen auf diesem Gerät beantwortet',
+    doneUnknownOne: '{count} blieb unbekannt.',
+    doneUnknownOther: '{count} blieben unbekannt.',
     rulesOnly:
       'Dieses Gerät hat keine KI auf dem Gerät, daher wurden nur Regeln verwendet. Studien mit offenen Fragen erscheinen als „Noch nicht genau geprüft“.',
     lastRun: 'Zuletzt geprüft am {date}.',
     demoSummary:
-      '{trials} Studien geprüft. {prepared} Fragen wurden für diese erfundene Person vorab beantwortet und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.',
+      '{trials} {prepared} und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.',
+    demoPreparedOne: '{count} Frage wurde für diese erfundene Person vorab beantwortet',
+    demoPreparedOther: '{count} Fragen wurden für diese erfundene Person vorab beantwortet',
     demoPackMissing:
       'Die vorbereiteten Antworten für diese erfundene Person sind für die neue Studienliste noch nicht fertig. Offene Fragen werden daher nur auf diesem Gerät geprüft.',
     demoNoPack:

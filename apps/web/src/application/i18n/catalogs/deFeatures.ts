@@ -168,7 +168,11 @@ export const deFeatures = {
     questionDisputed: '(Ihre Unterlagen widersprechen sich: Welcher Wert stimmt jetzt?)',
     disputesTitle: 'Unterlagen, die sich widersprechen',
     disputeCurrent: 'jetzt verwendet: {value}',
-    criteria: '{met} von {total} Regeln erfüllt, {open} noch offen',
+    criteria: '{rules}, {open}',
+    criteriaRulesOne: '{met} von {total} Regel erfüllt',
+    criteriaRulesOther: '{met} von {total} Regeln erfüllt',
+    criteriaOpenOne: '{count} noch offen',
+    criteriaOpenOther: '{count} noch offen',
     nearby: 'Rekrutierende Zentren in der Nähe:',
     nothingToSend:
       'Noch nichts zu senden: Beantworten Sie mindestens eine Frage mit einem passenden Wert, oder schreiben Sie eine Notiz.',

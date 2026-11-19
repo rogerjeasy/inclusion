@@ -128,7 +128,11 @@ export const enAndroid = {
       conflictsTitle: 'Records that disagree',
       conflictQuestion: '{fact}: my records disagree ({values}). Which result is right?',
       sites: 'Nearest recruiting site: {site}',
-      criteria: 'Rules checked: {pass} fit · {open} open',
+      criteria: 'Rules checked: {pass} · {open}',
+      criteriaPassOne: '{count} fits',
+      criteriaPassOther: '{count} fit',
+      criteriaOpenOne: '{count} open',
+      criteriaOpenOther: '{count} open',
       possibleFrom: '{id}: possible from {date}',
     },
     family: {
