@@ -52,6 +52,20 @@ class EgressTest {
     }
 
     @Test
+    fun `counter payloads carry exactly the C5 fields and nothing else`() {
+        val e = app.inclusion.application.RoutingEvent(
+            app.inclusion.application.TelemetryFeature.SNAP, app.inclusion.application.TelemetryRoute.ON_DEVICE,
+            app.inclusion.application.TelemetryAvailability.AVAILABLE, 99_999_999, app.inclusion.application.TelemetryFallback.NONE,
+        )
+        val p = app.inclusion.infra.egress.routingPayload(e)
+        assertEquals(setOf("platform", "feature", "route", "availability", "latencyMs", "fallback"), p.keys)
+        assertEquals("android", p["platform"])
+        assertEquals("snap", p["feature"])
+        assertEquals(600_000L, p["latencyMs"], "bounded below the server's limit")
+        assertEquals(mapOf("event" to "contact_tap"), app.inclusion.infra.egress.impactPayload(app.inclusion.application.ImpactEvent.CONTACT_TAP))
+    }
+
+    @Test
     fun `health data prints as redacted`() {
         val p = phi("HER2 1+ · Rosa · 94110")
         assertEquals("Phi(redacted)", p.toString())

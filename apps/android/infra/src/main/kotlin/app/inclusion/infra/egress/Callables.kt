@@ -36,9 +36,10 @@ class Callables(app: FirebaseApp, private val ledger: LedgerPort) {
         functions.getHttpsCallable(name, options).call(payload).await()
     }
 
-    /** Content-free: recorded as Public, carrying no patient data. */
-    suspend fun routingTelemetry(e: RoutingEvent) {
-        val payload = routingPayload(e)
+    /** Content-free: recorded as Public, carrying no patient data. One call carries a screening's batch. */
+    suspend fun routingTelemetry(events: List<RoutingEvent>) {
+        if (events.isEmpty()) return
+        val payload = mapOf("events" to events.take(20).map(::routingPayload))
         ledger.record(NewLedgerEntry(Hosts.FUNCTIONS, LedgerPurpose.ROUTING_TELEMETRY, payload.toString().length.toLong(), 0, DataClass.PUBLIC, false))
         call("routingTelemetry", payload)
     }

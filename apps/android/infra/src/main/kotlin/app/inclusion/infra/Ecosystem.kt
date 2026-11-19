@@ -14,7 +14,7 @@ import app.inclusion.infra.egress.CloudStore
 import app.inclusion.infra.egress.Topics
 
 class FunctionsTelemetry(private val callables: Callables) : TelemetryPort {
-    override suspend fun routing(event: RoutingEvent) = callables.routingTelemetry(event)
+    override suspend fun routing(events: List<RoutingEvent>) = callables.routingTelemetry(events)
     override suspend fun impact(event: ImpactEvent) = callables.impactCount(event)
 }
 

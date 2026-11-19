@@ -48,7 +48,8 @@ enum class ImpactEvent(val wire: String) { SCREENING_RUN("screening_run"), BRIEF
 
 /** The two callables (infra sends them through the egress module and records each in the ledger). */
 interface TelemetryPort {
-    suspend fun routing(event: RoutingEvent)
+    /** One call per screening: the batch `{ events: [...] }` the callable accepts (at most 20). */
+    suspend fun routing(events: List<RoutingEvent>)
     suspend fun impact(event: ImpactEvent)
 }
 

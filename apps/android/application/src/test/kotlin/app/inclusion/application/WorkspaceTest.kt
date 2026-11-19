@@ -37,8 +37,9 @@ class FakeDevice(var availability: ModelAvailability = ModelAvailability.AVAILAB
 
 class RecordingTelemetry : TelemetryPort {
     val routing = ArrayList<RoutingEvent>()
+    var calls = 0
     val impact = ArrayList<ImpactEvent>()
-    override suspend fun routing(event: RoutingEvent) { routing += event }
+    override suspend fun routing(events: List<RoutingEvent>) { calls++; routing += events }
     override suspend fun impact(event: ImpactEvent) { impact += event }
 }
 
@@ -333,6 +334,7 @@ class WorkspaceTest {
         c.loadSample("rosa"); c.confirmAllFacts()
         c.runScreening(); advanceUntilIdle()
         assertTrue(t.routing.isNotEmpty())
+        assertEquals(1, t.calls, "one call per screening")
         assertEquals(t.routing.map { it.feature }.distinct(), t.routing.map { it.feature }, "one summary per feature")
         assertTrue(t.impact.isEmpty(), "impact counts are opt-in")
         c.setImpact(true)

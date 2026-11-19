@@ -776,7 +776,7 @@ class PatientController(private val services: PatientServices, private val scope
         val events = routing.drain()
         if (!telemetryOn() || events.isEmpty()) return
         val port = services.telemetry ?: return
-        scope.launch { for (e in events) runCatching { port.routing(e) } }
+        scope.launch { runCatching { port.routing(events.take(20)) } }
     }
 
     // ---------- opt-ins (PRV-13, ECO-02, ECO-04, TRI-06) ----------
