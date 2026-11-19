@@ -57,7 +57,26 @@ enum Repo {
     let service = "app.inclusion.vault.tests.\(UUID().uuidString)"
     let base = FileManager.default.temporaryDirectory.appendingPathComponent("vaults-\(UUID().uuidString)", isDirectory: true)
 
-    @Test func sealsEachOwnerUnderItsOwnKeyAndWipesTheKeyFirst() async throws {
+    /// Complete file protection is unavailable while the session is locked (a locked phone, or a
+    /// locked Mac running these tests unattended): then the vault must write nothing at all.
+    static let protectedDataAvailable: Bool = {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("protection-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: url) }
+        return (try? Data([0]).write(to: url, options: [.atomic, .completeFileProtection])) != nil
+    }()
+
+    @Test(.disabled(if: protectedDataAvailable, "protected data is available"))
+    func whileLockedNothingIsWritten() async throws {
+        let v = KeychainVault(owner: "locked", service: service, base: base)
+        await v.set("patient", ["facts": ["her2_status": "LOW"]])
+        let files = (try? FileManager.default.subpathsOfDirectory(atPath: base.path)) ?? []
+        #expect(!files.contains { $0.hasSuffix(".bin") })
+        #expect(await v.get("patient") == Optional<InclusionDomain.JSONValue>.none)
+        await v.wipe()
+    }
+
+    @Test(.enabled(if: protectedDataAvailable, "needs an unlocked session for complete file protection"))
+    func sealsEachOwnerUnderItsOwnKeyAndWipesTheKeyFirst() async throws {
         let a = KeychainVault(owner: "u1", service: service, base: base)
         let b = KeychainVault(owner: "u1.p.mom12345", service: service, base: base)
         await a.set("patient", ["facts": ["her2_status": "LOW"]])
