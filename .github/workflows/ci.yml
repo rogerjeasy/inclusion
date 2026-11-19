@@ -52,10 +52,10 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
       - working-directory: apps/android
-        run: ./gradlew :domain:test :app:assembleDebug
+        run: ./gradlew :domain:test :records:test :application:test :infra:test :app:testDebugUnitTest :app:assembleDebug
 
   ios:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
-      - run: for p in InclusionDomain InclusionRecords; do (cd apps/ios/$p && swift test); done
+      - run: for p in InclusionDomain InclusionRecords InclusionApplication; do (cd apps/ios/$p && swift test); done
