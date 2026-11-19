@@ -220,7 +220,7 @@ struct HomeView: View {
                 } else {
                     let c = patient.counts
                     Card(title: t("home_factsCard")) {
-                        Text(t("home_factsConfirmed", ["count": c.confirmed]) + " · " + t("home_factsToReview", ["count": c.toReview]))
+                        Text(t(c.confirmed == 1 ? "home_factsConfirmedOne" : "home_factsConfirmedOther", ["count": c.confirmed]) + " · " + t("home_factsToReview", ["count": c.toReview]))
                         if c.conflicts > 0 { Text(t("home_factsConflicts", ["count": c.conflicts])) }
                     }
                     Card(title: t("home_travelCard")) { Muted(s.travel.map { t("home_travelSet", ["km": $0.radiusKm, "zip": $0.zip]) } ?? t("home_travelUnset")) }

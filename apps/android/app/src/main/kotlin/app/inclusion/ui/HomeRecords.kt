@@ -135,7 +135,7 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
             item {
                 SectionCard(t(R.string.home_factsCard)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Chip(t(R.string.home_factsConfirmed, "count" to view.counts.confirmed))
+                        Chip(t(if (view.counts.confirmed == 1) R.string.home_factsConfirmedOne else R.string.home_factsConfirmedOther, "count" to view.counts.confirmed))
                         Chip(t(R.string.home_factsToReview, "count" to view.counts.toReview))
                         if (view.counts.conflicts > 0) Chip(t(R.string.home_factsConflicts, "count" to view.counts.conflicts))
                     }

@@ -26,7 +26,7 @@ struct ResultsView: View {
                 else if patient.running {
                     ProgressView().accessibilityLabel(t("common_loading"))
                     switch patient.event {
-                    case .rules(let n, let s)?: Muted(t("results_progressRules", ["trials": n, "shortlisted": s]))
+                    case .rules(let n, let s)?: Muted(t("results_progressRules", ["trials": t(n == 1 ? "results_progressRulesTrialsOne" : "results_progressRulesTrialsOther", ["count": n]), "shortlisted": t(s == 1 ? "results_progressRulesShortlistedOne" : "results_progressRulesShortlistedOther", ["count": s])]))
                     case .judge(let d, let n, let src)?: Muted(t(src == .IN_CLOUD ? "results_progressJudgeCloud" : "results_progressJudge", ["done": d, "total": n]))
                     default: EmptyView()
                     }
@@ -37,10 +37,10 @@ struct ResultsView: View {
                 }
                 if let s = patient.stats {
                     if patient.isDemo {
-                        if (s.prepared ?? 0) > 0 { Banner(text: t("results_demoSummary", ["trials": s.trials, "prepared": s.prepared ?? 0, "onDevice": s.judgedOnDevice]), tone: .success) }
+                        if (s.prepared ?? 0) > 0 { Banner(text: t("results_demoSummary", ["trials": t(s.trials == 1 ? "results_checkedTrialsOne" : "results_checkedTrialsOther", ["count": s.trials]), "prepared": t((s.prepared ?? 0) == 1 ? "results_demoPreparedOne" : "results_demoPreparedOther", ["count": (s.prepared ?? 0)]), "onDevice": s.judgedOnDevice]), tone: .success) }
                         else { Banner(text: t("results_demoNoPack"), tone: .warning) }
                     } else if s.rulesOnly { Banner(text: t("results_rulesOnly"), tone: .warning) }
-                    else { Banner(text: t("results_doneSummary", ["trials": s.trials, "onDevice": s.judgedOnDevice, "inCloud": s.judgedInCloud, "unknown": s.unknown]), tone: .success) }
+                    else { Banner(text: t("results_doneSummary", ["trials": t(s.trials == 1 ? "results_checkedTrialsOne" : "results_checkedTrialsOther", ["count": s.trials]), "onDevice": t(s.judgedOnDevice == 1 ? "results_doneOnDeviceOne" : "results_doneOnDeviceOther", ["count": s.judgedOnDevice]), "inCloud": s.judgedInCloud, "unknown": t(s.unknown == 1 ? "results_doneUnknownOne" : "results_doneUnknownOther", ["count": s.unknown])]), tone: .success) }
                 }
                 if let r = patient.state.lastScreening { Muted(t("results_lastRun", ["date": formatDate(r.at)])) }
             }

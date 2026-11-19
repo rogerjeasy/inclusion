@@ -8086,7 +8086,42 @@
         }
       }
     },
-    "home_factsConfirmed": {
+    "home_factsConfirmedOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} confirmed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} confirmée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} confirmado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} bestätigt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} confermato"
+          }
+        }
+      }
+    },
+    "home_factsConfirmedOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -13377,31 +13412,171 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Checked {trials} trials with rules. {shortlisted} need a closer look."
+            "value": "{trials} {shortlisted}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{trials} essais vérifiés avec des règles. {shortlisted} demandent un examen plus attentif."
+            "value": "{trials} {shortlisted}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se revisaron {trials} ensayos con reglas. {shortlisted} necesitan una mirada más atenta."
+            "value": "{trials} {shortlisted}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{trials} Studien mit Regeln geprüft. {shortlisted} brauchen einen genaueren Blick."
+            "value": "{trials} {shortlisted}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificati {trials} studi con le regole. {shortlisted} richiedono uno sguardo più attento."
+            "value": "{trials} {shortlisted}"
+          }
+        }
+      }
+    },
+    "results_progressRulesTrialsOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked {count} trial with rules."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} essai vérifié avec des règles."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se revisó {count} ensayo con reglas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Studie mit Regeln geprüft."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificato {count} studio con le regole."
+          }
+        }
+      }
+    },
+    "results_progressRulesTrialsOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked {count} trials with rules."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} essais vérifiés avec des règles."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se revisaron {count} ensayos con reglas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Studien mit Regeln geprüft."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificati {count} studi con le regole."
+          }
+        }
+      }
+    },
+    "results_progressRulesShortlistedOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} needs a closer look."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} demande un examen plus attentif."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} necesita una mirada más atenta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} braucht einen genaueren Blick."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} richiede uno sguardo più attento."
+          }
+        }
+      }
+    },
+    "results_progressRulesShortlistedOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} need a closer look."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} demandent un examen plus attentif."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} necesitan una mirada más atenta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} brauchen einen genaueren Blick."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} richiedono uno sguardo più attento."
           }
         }
       }
@@ -13482,31 +13657,241 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Checked {trials} trials. {onDevice} questions answered on this device, {inCloud} in the private cloud backup. {unknown} stayed unknown."
+            "value": "{trials} {onDevice}, {inCloud} in the private cloud backup. {unknown}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{trials} essais vérifiés. {onDevice} questions traitées sur cet appareil, {inCloud} dans le secours cloud privé. {unknown} sont restées sans réponse."
+            "value": "{trials} {onDevice}, {inCloud} dans le secours cloud privé. {unknown}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se revisaron {trials} ensayos. {onDevice} preguntas respondidas en este dispositivo, {inCloud} en el respaldo privado en la nube. {unknown} quedaron sin respuesta."
+            "value": "{trials} {onDevice}, {inCloud} en el respaldo privado en la nube. {unknown}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{trials} Studien geprüft. {onDevice} Fragen auf diesem Gerät beantwortet, {inCloud} in der privaten Cloud-Reserve. {unknown} blieben unbekannt."
+            "value": "{trials} {onDevice}, {inCloud} in der privaten Cloud-Reserve. {unknown}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificati {trials} studi. {onDevice} domande risolte su questo dispositivo, {inCloud} nella riserva cloud privata. {unknown} sono rimaste senza risposta."
+            "value": "{trials} {onDevice}, {inCloud} nella riserva cloud privata. {unknown}"
+          }
+        }
+      }
+    },
+    "results_checkedTrialsOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked {count} trial."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} essai vérifié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se revisó {count} ensayo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Studie geprüft."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificato {count} studio."
+          }
+        }
+      }
+    },
+    "results_checkedTrialsOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked {count} trials."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} essais vérifiés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se revisaron {count} ensayos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Studien geprüft."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificati {count} studi."
+          }
+        }
+      }
+    },
+    "results_doneOnDeviceOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} question answered on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} question traitée sur cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} pregunta respondida en este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Frage auf diesem Gerät beantwortet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} domanda risolta su questo dispositivo"
+          }
+        }
+      }
+    },
+    "results_doneOnDeviceOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} questions answered on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} questions traitées sur cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} preguntas respondidas en este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Fragen auf diesem Gerät beantwortet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} domande risolte su questo dispositivo"
+          }
+        }
+      }
+    },
+    "results_doneUnknownOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} stayed unknown."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} est restée sans réponse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} quedó sin respuesta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} blieb unbekannt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} è rimasta senza risposta."
+          }
+        }
+      }
+    },
+    "results_doneUnknownOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} stayed unknown."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} sont restées sans réponse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} quedaron sin respuesta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} blieben unbekannt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} sono rimaste senza risposta."
           }
         }
       }
@@ -13587,31 +13972,101 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Checked {trials} trials. {prepared} questions were answered in advance for this synthetic patient and {onDevice} on this device. Nothing was sent to an AI service."
+            "value": "{trials} {prepared} and {onDevice} on this device. Nothing was sent to an AI service."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{trials} essais vérifiés. {prepared} questions ont reçu une réponse préparée à l’avance pour ce patient fictif et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA."
+            "value": "{trials} {prepared} et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se revisaron {trials} ensayos. {prepared} preguntas se respondieron de antemano para este paciente ficticio y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA."
+            "value": "{trials} {prepared} y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{trials} Studien geprüft. {prepared} Fragen wurden für diese erfundene Person vorab beantwortet und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet."
+            "value": "{trials} {prepared} und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificati {trials} studi. {prepared} domande hanno avuto una risposta preparata in anticipo per questo paziente fittizio e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA."
+            "value": "{trials} {prepared} e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA."
+          }
+        }
+      }
+    },
+    "results_demoPreparedOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} question was answered in advance for this synthetic patient"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} question a reçu une réponse préparée à l’avance pour ce patient fictif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} pregunta se respondió de antemano para este paciente ficticio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Frage wurde für diese erfundene Person vorab beantwortet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} domanda ha avuto una risposta preparata in anticipo per questo paziente fittizio"
+          }
+        }
+      }
+    },
+    "results_demoPreparedOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} questions were answered in advance for this synthetic patient"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} questions ont reçu une réponse préparée à l’avance pour ce patient fictif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} preguntas se respondieron de antemano para este paciente ficticio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Fragen wurden für diese erfundene Person vorab beantwortet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} domande hanno avuto una risposta preparata in anticipo per questo paziente fittizio"
           }
         }
       }
@@ -49182,31 +49637,171 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{met} of {total} rules met, {open} still open"
+            "value": "{rules}, {open}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{met} règles sur {total} respectées, {open} encore ouvertes"
+            "value": "{rules}, {open}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{met} de {total} reglas cumplidas, {open} aún abiertas"
+            "value": "{rules}, {open}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{met} von {total} Regeln erfüllt, {open} noch offen"
+            "value": "{rules}, {open}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{met} regole su {total} soddisfatte, {open} ancora aperte"
+            "value": "{rules}, {open}"
+          }
+        }
+      }
+    },
+    "briefPlus_criteriaRulesOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} of {total} rule met"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} sur {total} règle respectée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} de {total} regla cumplida"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} von {total} Regel erfüllt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} su {total} regola soddisfatta"
+          }
+        }
+      }
+    },
+    "briefPlus_criteriaRulesOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} of {total} rules met"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} sur {total} règles respectées"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} de {total} reglas cumplidas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} von {total} Regeln erfüllt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{met} su {total} regole soddisfatte"
+          }
+        }
+      }
+    },
+    "briefPlus_criteriaOpenOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} still open"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} encore ouverte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} aún abierta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} noch offen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} ancora aperta"
+          }
+        }
+      }
+    },
+    "briefPlus_criteriaOpenOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} still open"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} encore ouvertes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} aún abiertas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} noch offen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} ancora aperte"
           }
         }
       }
@@ -61257,31 +61852,171 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rules checked: {pass} fit · {open} open"
+            "value": "Rules checked: {pass} · {open}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Règles vérifiées : {pass} conviennent · {open} ouvertes"
+            "value": "Règles vérifiées : {pass} · {open}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reglas revisadas: {pass} encajan · {open} abiertas"
+            "value": "Reglas revisadas: {pass} · {open}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geprüfte Regeln: {pass} passen · {open} offen"
+            "value": "Geprüfte Regeln: {pass} · {open}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regole controllate: {pass} adatte · {open} aperte"
+            "value": "Regole controllate: {pass} · {open}"
+          }
+        }
+      }
+    },
+    "android_brief_criteriaPassOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} fits"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} convient"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} encaja"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} passt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} adatta"
+          }
+        }
+      }
+    },
+    "android_brief_criteriaPassOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} fit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} conviennent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} encajan"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} passen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} adatte"
+          }
+        }
+      }
+    },
+    "android_brief_criteriaOpenOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} open"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} ouverte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} abierta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} offen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} aperta"
+          }
+        }
+      }
+    },
+    "android_brief_criteriaOpenOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} open"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} ouvertes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} abiertas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} offen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} aperte"
           }
         }
       }

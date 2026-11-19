@@ -58,9 +58,11 @@ fun briefDocument(ctx: Context, view: PatientView, nowIso: String = Instant.now(
         val site = tr.nearestSite?.let { p.sites.getOrNull(it) }
         val open = (tr.openKey + tr.openOther).toSet()
         val spans = tr.criteria.filter { it.id in open }.take(3).map { it.span.take(160) }
+        val pass = tr.criteria.count { it.outcome == Outcome.PASS }
+        val openRules = tr.criteria.count { it.outcome == Outcome.OPEN }
         listOfNotNull(
             BriefLine("${p.title} (${tr.nctId})", bold = true),
-            BriefLine(ctx.key("groups_${tr.group.name}") + " · " + ctx.t(R.string.android_brief_criteria, "pass" to tr.criteria.count { it.outcome == Outcome.PASS }, "open" to tr.criteria.count { it.outcome == Outcome.OPEN }), indent = true),
+            BriefLine(ctx.key("groups_${tr.group.name}") + " · " + ctx.t(R.string.android_brief_criteria, "pass" to ctx.t(if (pass == 1) R.string.android_brief_criteriaPassOne else R.string.android_brief_criteriaPassOther, "count" to pass), "open" to ctx.t(if (openRules == 1) R.string.android_brief_criteriaOpenOne else R.string.android_brief_criteriaOpenOther, "count" to openRules)), indent = true),
             site?.let { BriefLine(ctx.t(R.string.android_brief_sites, "site" to listOfNotNull(it.facility, it.city, it.state).joinToString(", ")) + (tr.distanceKm?.let { km -> " · " + ctx.t(R.string.common_km, "km" to ctx.formatNumber(km)) } ?: ""), indent = true) },
             spans.takeIf { it.isNotEmpty() }?.let { BriefLine(ctx.getString(R.string.brief_briefOpen) + " " + it.joinToString("; "), italic = true, indent = true) },
         )

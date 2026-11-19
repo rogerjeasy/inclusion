@@ -101,7 +101,7 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
                     if (run.running) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         when (val e = run.event) {
-                            is ScreeningEvent.Rules -> Muted(t(R.string.results_progressRules, "trials" to e.trials, "shortlisted" to e.shortlisted))
+                            is ScreeningEvent.Rules -> Muted(t(R.string.results_progressRules, "trials" to t(if (e.trials == 1) R.string.results_progressRulesTrialsOne else R.string.results_progressRulesTrialsOther, "count" to e.trials), "shortlisted" to t(if (e.shortlisted == 1) R.string.results_progressRulesShortlistedOne else R.string.results_progressRulesShortlistedOther, "count" to e.shortlisted)))
                             is ScreeningEvent.Preparing -> Muted(t(R.string.android_screening_preparing))
                             is ScreeningEvent.Retrying -> Muted(t(R.string.android_screening_retrying))
                             is ScreeningEvent.Judge -> Muted(t(if (e.source == InferenceSource.IN_CLOUD) R.string.results_progressJudgeCloud else R.string.results_progressJudge, "done" to e.done, "total" to e.total))
@@ -121,10 +121,10 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
                     }
                     run.stats?.let { s ->
                         if (view.isDemo) {
-                            if ((s.prepared ?: 0) > 0) Banner(t(R.string.results_demoSummary, "trials" to s.trials, "prepared" to s.prepared, "onDevice" to s.judgedOnDevice), Tone.SUCCESS)
+                            if ((s.prepared ?: 0) > 0) Banner(t(R.string.results_demoSummary, "trials" to t(if (s.trials == 1) R.string.results_checkedTrialsOne else R.string.results_checkedTrialsOther, "count" to s.trials), "prepared" to t(if ((s.prepared ?: 0) == 1) R.string.results_demoPreparedOne else R.string.results_demoPreparedOther, "count" to (s.prepared ?: 0)), "onDevice" to s.judgedOnDevice), Tone.SUCCESS)
                             else Banner(t(R.string.results_demoNoPack), Tone.WARNING)
                         } else if (s.rulesOnly) Banner(t(R.string.results_rulesOnly), Tone.WARNING)
-                        else Banner(t(R.string.results_doneSummary, "trials" to s.trials, "onDevice" to s.judgedOnDevice, "inCloud" to s.judgedInCloud, "unknown" to s.unknown), Tone.SUCCESS)
+                        else Banner(t(R.string.results_doneSummary, "trials" to t(if (s.trials == 1) R.string.results_checkedTrialsOne else R.string.results_checkedTrialsOther, "count" to s.trials), "onDevice" to t(if (s.judgedOnDevice == 1) R.string.results_doneOnDeviceOne else R.string.results_doneOnDeviceOther, "count" to s.judgedOnDevice), "inCloud" to s.judgedInCloud, "unknown" to t(if (s.unknown == 1) R.string.results_doneUnknownOne else R.string.results_doneUnknownOther, "count" to s.unknown)), Tone.SUCCESS)
                     }
                     view.state.lastScreening?.let { Muted(t(R.string.results_lastRun, "date" to ctx.formatDate(it.at))) }
                 }
