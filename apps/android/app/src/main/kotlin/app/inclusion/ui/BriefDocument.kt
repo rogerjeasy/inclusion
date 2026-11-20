@@ -50,7 +50,7 @@ fun briefDocument(ctx: Context, view: PatientView, nowIso: String = Instant.now(
     if (disputed.isNotEmpty()) sections += BriefSection(ctx.getString(R.string.android_brief_conflictsTitle), disputed.flatMap { id ->
         val f = view.state.facts.getValue(id)
         listOf(BriefLine(ctx.factLabel(id), bold = true)) + conflictValues(f).map { c ->
-            BriefLine(ctx.valueLabel(id, c.value) + " · " + ctx.key("documents_${c.source.document.name}") + ((c.observedAt ?: c.source.date)?.let { ", " + ctx.formatDate(it) } ?: ""), indent = true)
+            BriefLine(ctx.valueLabel(id, c.value) + " · " + ctx.briefSourceLabel(c.source.document.name) + ((c.observedAt ?: c.source.date)?.let { ", " + ctx.formatDate(it) } ?: ""), indent = true)
         }
     })
     sections += BriefSection(ctx.getString(R.string.brief_briefTrials), trials.flatMap { tr ->

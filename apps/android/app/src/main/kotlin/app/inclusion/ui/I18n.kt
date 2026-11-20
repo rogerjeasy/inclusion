@@ -37,6 +37,9 @@ fun key(name: String, fallback: String = name): String = LocalContext.current.ke
 
 fun Context.factLabel(id: String) = key("factLabels_$id", id)
 
+/** Where a fact came from, as the care team reads it in the brief (third person, not "your"). */
+fun Context.briefSourceLabel(document: String) = key("briefDocuments_$document", key("documents_$document", document))
+
 fun Context.formatNumber(n: Double): String = NumberFormat.getNumberInstance(resources.configuration.locales[0]).format(n)
 
 fun Context.formatDate(iso: String): String = runCatching {

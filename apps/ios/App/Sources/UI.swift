@@ -22,6 +22,11 @@ func key(_ k: String, _ fallback: String? = nil) -> String {
 
 func factLabel(_ id: String) -> String { key("factLabels_\(id)", id) }
 
+/// Where a fact came from, as the care team reads it in the brief (third person, not "your").
+func briefSourceLabel(_ document: String) -> String {
+    key("briefDocuments_\(document)", key("documents_\(document)", document))
+}
+
 func formatNumber(_ n: Double) -> String { n.formatted(.number.precision(.fractionLength(0...2))) }
 
 func formatPercent(_ x: Double) -> String { x.formatted(.percent.precision(.fractionLength(0...1))) }

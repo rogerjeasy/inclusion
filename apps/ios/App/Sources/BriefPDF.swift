@@ -78,7 +78,7 @@ enum BriefPDF {
     }
 
     private static func sourceText(_ s: FactSource) -> String {
-        let doc = key("documents_\(s.document.rawValue)")
+        let doc = briefSourceLabel(s.document.rawValue)
         return s.date.map { t("ios_contradiction_line", ["source": doc, "date": formatDate($0)]) } ?? doc
     }
 
