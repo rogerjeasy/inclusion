@@ -11,6 +11,8 @@ let package = Package(
         .package(path: "../InclusionDomain"),
         .package(path: "../InclusionApplication"),
         .package(url: "https://github.com/firebase/firebase-ios-sdk", from: "13.2.0"),
+        // Google sign-in on iOS. 10.1.0 is the first line that accepts app-check 12 (firebase-ios-sdk 13).
+        .package(url: "https://github.com/google/GoogleSignIn-iOS", exact: "10.1.0"),
     ],
     targets: [
         .target(
@@ -25,6 +27,7 @@ let package = Package(
                 .product(name: "FirebaseAppCheck", package: "firebase-ios-sdk"),
                 .product(name: "FirebaseFunctions", package: "firebase-ios-sdk"),
                 .product(name: "FirebaseMessaging", package: "firebase-ios-sdk"),
+                .product(name: "GoogleSignIn", package: "GoogleSignIn-iOS"),
             ]
         ),
         .testTarget(name: "InclusionInfraTests", dependencies: ["InclusionInfra", "InclusionApplication", "InclusionDomain"]),
