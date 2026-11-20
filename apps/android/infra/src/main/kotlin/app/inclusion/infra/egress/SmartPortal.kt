@@ -136,6 +136,16 @@ private fun query(raw: String?): Map<String, String> = raw.orEmpty().split('&').
  * Checks the portal's redirect and returns the authorization code. The state must match the one
  * this sign-in sent (compared in constant time), so a redirect from anywhere else is refused.
  */
+/** The state a redirect to [PORTAL_REDIRECT] carries, or null when it is not such a redirect. */
+fun redirectState(redirect: String): String? {
+    val uri = runCatching { URI(redirect) }.getOrNull() ?: return null
+    val base = "${uri.scheme}://${uri.rawAuthority.orEmpty()}${uri.rawPath.orEmpty()}"
+    if (base != PORTAL_REDIRECT) return null
+    return runCatching { query(uri.rawQuery) }.getOrNull()?.get("state")
+}
+
+private fun sameState(a: String?, b: String) = a != null && MessageDigest.isEqual(a.toByteArray(), b.toByteArray())
+
 fun codeFromRedirect(redirect: String, expectedState: String): String {
     val uri = runCatching { URI(redirect) }.getOrNull() ?: throw PortalException(PortalError.FAILED)
     val base = "${uri.scheme}://${uri.rawAuthority.orEmpty()}${uri.rawPath.orEmpty()}"
@@ -280,9 +290,14 @@ class SmartPortal(
     }
 
     override suspend fun complete(redirect: String): String {
-        // One use: a redirect replayed later finds nothing to finish.
-        val p = pending ?: throw PortalException(PortalError.EXPIRED)
-        pending = null
+        // One use: a redirect replayed later finds nothing to finish. A redirect that doesn't carry
+        // this sign-in's state (any app can open the address) leaves the sign-in pending.
+        val p = synchronized(this) {
+            val p = pending ?: throw PortalException(PortalError.EXPIRED)
+            if (!sameState(redirectState(redirect), p.state)) throw PortalException(PortalError.FAILED)
+            pending = null
+            p
+        }
         if (now() - p.startedAt > PORTAL_SIGN_IN_TTL_MS) throw PortalException(PortalError.EXPIRED)
         val code = codeFromRedirect(redirect, p.state)
 
@@ -314,6 +329,9 @@ class SmartPortal(
         }
         return JsonArray(resources).toString()
     }
+
+    override fun isOwnRedirect(redirect: String): Boolean =
+        pending?.let { sameState(redirectState(redirect), it.state) } ?: false
 
     override fun cancel() { pending = null }
 }

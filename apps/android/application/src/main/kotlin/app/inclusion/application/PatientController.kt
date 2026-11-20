@@ -538,8 +538,9 @@ class PatientController(private val services: PatientServices, private val scope
 
     /**
      * The person came back from the browser. [redirect] is the portal's redirect, or null when they
-     * closed the sign-in without finishing. A redirect nobody asked for is ignored; one that comes
-     * after the sign-in was forgotten (the app was closed meanwhile) asks to try again.
+     * closed the sign-in without finishing. A redirect nobody asked for, or one without this
+     * sign-in's state, is ignored; one that comes after the sign-in was forgotten (the app was
+     * closed meanwhile) asks to try again.
      */
     fun portalReturned(redirect: String?) {
         val port = services.portal ?: return
@@ -549,6 +550,8 @@ class PatientController(private val services: PatientServices, private val scope
             else -> return
         }
         if (redirect == null) { port.cancel(); failPortal(PortalError.CANCELLED); return }
+        // Another app can open the redirect address: one without this sign-in's state is ignored.
+        if (!port.isOwnRedirect(redirect)) return
         val gen = generation
         if (gen != portalGeneration) { port.cancel(); failPortal(PortalError.EXPIRED); return }
         _portal.value = PortalStatus.Reading

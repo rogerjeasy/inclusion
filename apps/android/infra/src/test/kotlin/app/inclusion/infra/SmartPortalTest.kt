@@ -290,6 +290,19 @@ class SmartPortalTest {
     }
 
     @Test
+    fun `a forged redirect leaves the sign-in pending, so the real one still finishes`() = runTest {
+        val portal = SmartPortal(RecordingLedger(), server()::send, iss = ISS, random = random)
+        val (_, state) = signIn(portal)
+        assertFalse(portal.isOwnRedirect("$PORTAL_REDIRECT?code=c&state=forged"))
+        assertFalse(portal.isOwnRedirect("https://evil.example/cb?code=c&state=$state"))
+        assertTrue(portal.isOwnRedirect("$PORTAL_REDIRECT?code=the-code&state=$state"))
+        assertEquals(PortalError.FAILED, assertFailsWith<PortalException> { portal.complete("$PORTAL_REDIRECT?code=c&state=forged") }.error)
+        val resources = Json.parseToJsonElement(portal.complete("$PORTAL_REDIRECT?code=the-code&state=$state")).jsonArray
+        assertTrue(resources.isNotEmpty())
+        assertFalse(portal.isOwnRedirect("$PORTAL_REDIRECT?code=the-code&state=$state"), "one use")
+    }
+
+    @Test
     fun `no sign-in, a cancelled one or an old one has expired`() = runTest {
         val fake = server()
         var clock = 0L

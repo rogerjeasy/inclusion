@@ -192,6 +192,8 @@ class PatientControllerTest {
         var cancels = 0
         override suspend fun begin() = beginResult()
         override suspend fun complete(redirect: String): String { completed += redirect; return completeResult(redirect) }
+        var own: (String) -> Boolean = { true }
+        override fun isOwnRedirect(redirect: String) = own(redirect)
         override fun cancel() { cancels++ }
     }
 
@@ -238,6 +240,21 @@ class PatientControllerTest {
         c.portalReturned("app.inclusion://portal/callback?code=x&state=s"); advanceUntilIdle()
         assertEquals(PortalStatus.Failed(PortalError.EXPIRED), c.portal.value)
         assertTrue(portal.completed.isEmpty())
+    }
+
+    @Test
+    fun `a redirect without this sign-in's state is ignored and the sign-in stays open`() = runTest(StandardTestDispatcher()) {
+        val portal = FakePortal(completeResult = { rosaResources })
+        portal.own = { it.endsWith("state=s") }
+        val c = controller(this, portal = portal)
+        c.start(); c.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        c.connectPortal()
+        c.portalReturned("app.inclusion://portal/callback?code=x&state=forged"); advanceUntilIdle()
+        assertEquals(PortalStatus.InBrowser, c.portal.value)
+        assertTrue(portal.completed.isEmpty())
+        assertEquals(0, portal.cancels)
+        c.portalReturned("app.inclusion://portal/callback?code=x&state=s"); advanceUntilIdle()
+        assertIs<PortalStatus.Done>(c.portal.value)
     }
 
     @Test

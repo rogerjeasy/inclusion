@@ -55,6 +55,7 @@ class TestApp : InclusionApplication() {
         override suspend fun begin(): String { portalOpened++; return "https://portal.example/authorize?state=s" }
         override suspend fun complete(redirect: String): String =
             AssetRecords(this@TestApp).sample("rosa")!!.bundle["entry"]!!.let { e -> JsonArray((e as JsonArray).map { it.jsonObject["resource"]!! }).toString() }
+        override fun isOwnRedirect(redirect: String) = true
         override fun cancel() {}
     }
 

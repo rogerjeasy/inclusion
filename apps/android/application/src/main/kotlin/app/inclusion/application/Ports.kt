@@ -261,6 +261,13 @@ interface PortalPort {
      */
     suspend fun complete(redirect: String): String
 
+    /**
+     * True only when a sign-in is pending and [redirect] carries its state. Any app can open the
+     * redirect address, so a redirect that fails this check is ignored rather than ending the
+     * patient's sign-in.
+     */
+    fun isOwnRedirect(redirect: String): Boolean
+
     /** Forgets a pending sign-in (the browser was closed, or the workspace changed). */
     fun cancel()
 }
