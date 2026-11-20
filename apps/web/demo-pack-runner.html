@@ -1,0 +1,24 @@
+<!doctype html>
+<!--
+  Dev-only demo-pack judge (cost control). Served by the Vite dev server only (pnpm dev:web).
+  eval/scripts/build-demo-pack.ts with JUDGE=device opens this page in Chrome with Gemini Nano and
+  sends each of the synthetic demo patients' question batches to the app's own on-device judge.
+  It is not a build input, so it never ships. Synthetic patients and public trial text only.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Inclusion demo-pack judge (dev only)</title>
+  </head>
+  <body>
+    <main>
+      <h1>Demo-pack judge on this device (dev only)</h1>
+      <p id="status" role="status">Checking Gemini Nano...</p>
+      <p><button id="download-model" type="button" disabled>Download Gemini Nano</button></p>
+      <p id="progress" aria-live="polite"></p>
+    </main>
+    <script type="module" src="/src/devtools/demoPackRunner.ts"></script>
+  </body>
+</html>
