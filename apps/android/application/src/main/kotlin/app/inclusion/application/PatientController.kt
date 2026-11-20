@@ -93,6 +93,8 @@ class PatientServices(
     val clock: Clock,
     /** The phone's medical records (Health Connect), when the platform has them. */
     val medical: MedicalRecordsPort? = null,
+    /** A patient portal (SMART on FHIR), when one is wired up (REC-03). */
+    val portal: PortalPort? = null,
     /** Whether the app is in the foreground: Gemini Nano only runs then (PLT-02). */
     val foreground: StateFlow<Boolean> = MutableStateFlow(true),
     val telemetry: TelemetryPort? = null,
@@ -223,6 +225,12 @@ class PatientController(private val services: PatientServices, private val scope
     }
 
     private val state get() = _view.value.state
+
+    private val _portal = MutableStateFlow<PortalStatus>(PortalStatus.Idle)
+    /** Patient-portal connect (REC-03): where the sign-in and the read are. */
+    val portal: StateFlow<PortalStatus> = _portal.asStateFlow()
+    /** The workspace the portal sign-in started in; records never land in another. */
+    private var portalGeneration = -1
     private fun nowIso() = services.clock.nowIso()
 
     // ---------- session and caregiver profiles (REC-14) ----------
@@ -251,6 +259,7 @@ class PatientController(private val services: PatientServices, private val scope
     /** Forgets the open workspace (its vault, state and session-only results). */
     private fun detach(clearProfiles: Boolean = false) {
         generation++
+        resetPortal()
         screeningJob?.cancel()
         resumeJob?.cancel()
         vault = null
@@ -494,6 +503,90 @@ class PatientController(private val services: PatientServices, private val scope
         }
         if (text == "[]") return Either.Err(ImportError.NOTHING_FOUND)
         return importText(text, label, SourceKind.PORTAL)
+    }
+
+    // ---------- patient portal (REC-03) ----------
+
+    /**
+     * Starts the portal sign-in. Returns the URL to open in the browser, or null (the status says
+     * why). A demo may use only a test portal with synthetic patients (AGENTS.md §2.4).
+     */
+    suspend fun connectPortal(): String? {
+        val port = services.portal ?: return failPortal(PortalError.FAILED)
+        if (_portal.value == PortalStatus.Reading) return null
+        if (_view.value.isDemo && !port.synthetic) return failPortal(PortalError.DEMO_ONLY)
+        val gen = generation
+        portalGeneration = gen
+        _portal.value = PortalStatus.Opening
+        return try {
+            val url = port.begin()
+            if (gen != generation) { port.cancel(); return null }
+            _portal.value = PortalStatus.InBrowser
+            url
+        } catch (e: PortalException) {
+            if (gen == generation) failPortal(e.error) else null
+        } catch (_: Exception) {
+            if (gen == generation) failPortal(PortalError.FAILED) else null
+        }
+    }
+
+    /** The browser couldn't be opened for the sign-in. */
+    fun portalNotOpened() {
+        services.portal?.cancel()
+        failPortal(PortalError.NO_BROWSER)
+    }
+
+    /**
+     * The person came back from the browser. [redirect] is the portal's redirect, or null when they
+     * closed the sign-in without finishing. A redirect nobody asked for is ignored; one that comes
+     * after the sign-in was forgotten (the app was closed meanwhile) asks to try again.
+     */
+    fun portalReturned(redirect: String?) {
+        val port = services.portal ?: return
+        when (_portal.value) {
+            PortalStatus.InBrowser -> Unit
+            PortalStatus.Idle -> { if (redirect != null) failPortal(PortalError.EXPIRED); return }
+            else -> return
+        }
+        if (redirect == null) { port.cancel(); failPortal(PortalError.CANCELLED); return }
+        val gen = generation
+        if (gen != portalGeneration) { port.cancel(); failPortal(PortalError.EXPIRED); return }
+        _portal.value = PortalStatus.Reading
+        scope.launch {
+            val next = try {
+                val text = port.complete(redirect)
+                // The workspace changed (another person, a wipe) while reading: drop it all.
+                if (gen != generation) return@launch
+                if (_view.value.isDemo && !port.synthetic) {
+                    PortalStatus.Failed(PortalError.DEMO_ONLY)
+                } else when (val r = importText(text, port.name, SourceKind.PORTAL)) {
+                    is Either.Ok -> PortalStatus.Done(r.value)
+                    is Either.Err -> PortalStatus.Failed(portalErrorOf(r.error))
+                }
+            } catch (e: PortalException) {
+                PortalStatus.Failed(e.error)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                PortalStatus.Failed(PortalError.FAILED)
+            }
+            if (gen == generation) _portal.value = next
+        }
+    }
+
+    /** Clears the last portal outcome (the person read it). */
+    fun dismissPortal() {
+        if (!_portal.value.busy) _portal.value = PortalStatus.Idle
+    }
+
+    private fun failPortal(e: PortalError): String? {
+        _portal.value = PortalStatus.Failed(e)
+        return null
+    }
+
+    private fun resetPortal() {
+        if (_portal.value != PortalStatus.Idle) services.portal?.cancel()
+        _portal.value = PortalStatus.Idle
     }
 
     private suspend fun importText(text: String, label: String, kind: SourceKind): Either<ImportSummary, ImportError> {
@@ -931,6 +1024,7 @@ class PatientController(private val services: PatientServices, private val scope
         screeningJob?.cancel()
         resumeJob?.cancel()
         generation++
+        resetPortal()
         val old = vault
         val main = mainVault
         vault = null

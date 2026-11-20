@@ -229,3 +229,38 @@ interface MedicalRecordsPort {
     /** Debug builds only: writes a synthetic patient's supported resources; returns how many. */
     suspend fun loadSynthetic(resources: List<String>): Int
 }
+
+// ---------- Patient portal (REC-03: SMART on FHIR) ----------
+
+/** Why connecting a patient portal brought no records; the UI shows each with a plain next step. */
+enum class PortalError { CANCELLED, DENIED, EXPIRED, OFFLINE, NO_BROWSER, FAILED, NOTHING_FOUND, DEMO_ONLY }
+
+class PortalException(val error: PortalError) : Exception(error.name)
+
+/**
+ * A SMART on FHIR standalone patient launch (authorization code + PKCE). The records come straight
+ * from the provider to this device, read with the patient's own access token, which is kept in
+ * memory for that one read and never stored or logged. Every request is in the privacy ledger.
+ */
+interface PortalPort {
+    /** The portal's name, kept with the facts as their source (stays on the device). */
+    val name: String
+
+    /** A test server with synthetic patients only: the one kind a demo may use (AGENTS.md §2.4). */
+    val synthetic: Boolean
+
+    /**
+     * Finds the portal's sign-in and prepares a new PKCE verifier and state. Returns the sign-in
+     * URL to open in the browser. Throws [PortalException].
+     */
+    suspend fun begin(): String
+
+    /**
+     * Finishes from the portal's redirect: checks the state, trades the code for a token and reads
+     * the patient's resources. Returns them as a JSON array. Throws [PortalException].
+     */
+    suspend fun complete(redirect: String): String
+
+    /** Forgets a pending sign-in (the browser was closed, or the workspace changed). */
+    fun cancel()
+}
