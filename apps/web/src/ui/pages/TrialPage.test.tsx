@@ -1,6 +1,7 @@
 // Trial detail (MAT-05, TRI-04): the checklist of rules with the outcome in words, the Evidence
 // Trail behind each line, saving the trial, private notes and a warning for an old listing.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { vi } from 'vitest';
 import { PATIENT_KEY, type CriteriaProgram, type PatientState } from '../../application';
 import { fact, store } from '../../test/fakeFacts';
 import { fakeProgram } from '../../test/fakePrograms';
@@ -167,5 +168,19 @@ describe('Trial page', () => {
       'href',
       '/results',
     );
+  });
+
+  it('renders without React key warnings (the Q&A and the note each reset per trial)', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      open();
+      await checklist();
+      const keyWarnings = errors.mock.calls.filter((args) =>
+        args.some((a) => typeof a === 'string' && a.includes('same key')),
+      );
+      expect(keyWarnings).toEqual([]);
+    } finally {
+      errors.mockRestore();
+    }
   });
 });

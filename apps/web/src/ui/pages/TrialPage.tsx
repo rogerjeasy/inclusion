@@ -397,7 +397,7 @@ export function TrialPage() {
 
       <BurdenCard program={program} />
 
-      <TrialQa key={program.nctId} nctId={program.nctId} />
+      <TrialQa key={`qa-${program.nctId}`} nctId={program.nctId} />
 
       {result && (
         <section className="stack stack--sm" aria-labelledby="check-title">
@@ -432,7 +432,7 @@ export function TrialPage() {
 
       <ContactKit program={program} site={nearest} />
 
-      <TrialNote key={nctId} nctId={nctId} />
+      <TrialNote key={`note-${nctId}`} nctId={nctId} />
 
       <ReportProblem nctId={nctId} />
     </PatientShell>
