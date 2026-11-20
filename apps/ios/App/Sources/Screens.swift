@@ -3,6 +3,7 @@
 import InclusionApplication
 import InclusionDomain
 import InclusionRecords
+import AuthenticationServices
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -79,6 +80,10 @@ struct EmailAuthView: View {
     var body: some View {
         Form {
             Section { Header(eyebrow: t("app_name"), title: t(create ? "auth_createTitle" : "auth_signInTitle")) }
+            Section {
+                ProviderButtons()
+                NavigationLink(t("auth_phone")) { PhoneView() }
+            }
             Section(t("auth_orEmail")) {
                 TextField(t("auth_email"), text: $email).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                 SecureField(t("auth_password"), text: $password).textContentType(create ? .newPassword : .password)
@@ -91,13 +96,67 @@ struct EmailAuthView: View {
                 if !create {
                     Button(t("auth_forgotPassword")) { Task { await app.auth.sendPasswordReset(email); message = (t("auth_resetSent"), .success) } }
                 }
-                NavigationLink(t("auth_phone")) { PhoneView() }
                 if let (m, tone) = message { Banner(text: m, tone: tone) }
             }
             Section {
                 NavigationLink(t(create ? "auth_signInLink" : "auth_createLink")) { EmailAuthView(create: !create) }
             }
         }
+    }
+}
+
+/// Google, then Apple next to it (App Store guideline 4.8), as on the web and Android. Apple's
+/// button is the system one (HIG); a closed sheet shows nothing, a failure the plain auth message.
+struct ProviderButtons: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        let flow = app.providerSignIn
+        VStack(spacing: 10) {
+            ForEach(SignInProvider.allCases, id: \.self) { provider in
+                switch provider {
+                case .google:
+                    Button { Task { await flow.start(.google) } } label: {
+                        HStack(spacing: 8) {
+                            if flow.busy == .google { ProgressView() }
+                            Text(t("auth_google"))
+                        }.frame(maxWidth: .infinity, minHeight: 44)
+                    }.buttonStyle(.bordered)
+                case .apple:
+                    AppleIDButton(dark: scheme == .dark) { Task { await flow.start(.apple) } }
+                        .id(scheme)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .overlay { if flow.busy == .apple { ProgressView().tint(scheme == .dark ? .black : .white) } }
+                        .opacity(flow.busy == nil ? 1 : 0.6)
+                }
+            }
+            if let k = flow.errorKey { Banner(text: key(k, key("errors_unknown")), tone: .error) }
+        }
+        .disabled(flow.busy != nil)
+        .listRowSeparator(.hidden)
+    }
+}
+
+/// Apple's own "Continue with Apple" button: black in light mode, white in dark mode, localized by
+/// the system. The style is fixed at creation, so the view is rebuilt when the scheme changes.
+struct AppleIDButton: UIViewRepresentable {
+    let dark: Bool
+    let action: () -> Void
+    func makeCoordinator() -> Coordinator { Coordinator(action) }
+    func makeUIView(context: Context) -> ASAuthorizationAppleIDButton {
+        let b = ASAuthorizationAppleIDButton(authorizationButtonType: .continue, authorizationButtonStyle: dark ? .white : .black)
+        b.cornerRadius = 22  // a capsule at 44 pt, like the bordered buttons around it
+        b.addTarget(context.coordinator, action: #selector(Coordinator.tap), for: .touchUpInside)
+        return b
+    }
+    func updateUIView(_ b: ASAuthorizationAppleIDButton, context: Context) {
+        context.coordinator.action = action
+        b.isEnabled = context.environment.isEnabled
+    }
+    final class Coordinator: NSObject {
+        var action: () -> Void
+        init(_ action: @escaping () -> Void) { self.action = action }
+        @objc func tap() { action() }
     }
 }
 

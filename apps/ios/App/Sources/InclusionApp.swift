@@ -25,6 +25,8 @@ final class AppModel {
     static let shared = AppModel()
 
     let auth: AuthPort
+    /// Google and Apple sign-in for the sign-in screen (busy state and the last message).
+    let providerSignIn: ProviderSignIn
     let patient: PatientController
     let push: MessagingPush
     private let lockPort: DeviceLockPort
@@ -46,6 +48,7 @@ final class AppModel {
         let infra = createInfra(publicAppURL: URL(string: "https://inclusion-2fd28-app.web.app")!, appCheckDebugToken: token, copy: copy,
                                 signingKeys: Bundle.main.url(forResource: "keys", withExtension: "json"))
         auth = infra.auth
+        providerSignIn = ProviderSignIn(auth: infra.auth)
         push = infra.push
         lockPort = infra.lock
         connectivity = infra.connectivity
@@ -203,6 +206,8 @@ struct InclusionApp: App {
             // In the app switcher snapshot, an app with the lock on shows nothing of the person's data.
             .overlay { if (model.lockPolicy.enabled || model.locked) && scenePhase != .active { PrivacyCover() } }
             .onChange(of: scenePhase) { _, p in model.phase(p) }
+            // Google sign-in returns to the app through its reversed-client-ID URL scheme.
+            .onOpenURL { _ = handleSignInURL($0) }
         }
     }
 }
