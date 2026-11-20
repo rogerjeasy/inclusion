@@ -12,6 +12,7 @@ import app.inclusion.application.ConfigPort
 import app.inclusion.application.DeviceModelPort
 import app.inclusion.application.JudgePort
 import app.inclusion.application.MedicalRecordsPort
+import app.inclusion.application.PortalPort
 import app.inclusion.application.PressurePort
 import app.inclusion.application.PushPort
 import app.inclusion.application.ReportsPort
@@ -38,6 +39,8 @@ class Infra(
     val reports: ReportsPort,
     val config: ConfigPort,
     val medical: MedicalRecordsPort,
+    /** The patient portal (SMART on FHIR sandbox, synthetic patients). */
+    val portal: PortalPort,
     val telemetry: TelemetryPort,
     val pressure: PressurePort,
     val push: PushPort,
@@ -91,6 +94,7 @@ fun createInfra(
         reports = FirestoreReports(egress.store),
         config = config,
         medical = HealthConnectRecords(context, allowSyntheticHealthWrite),
+        portal = egress.portal,
         telemetry = FunctionsTelemetry(egress.callables),
         pressure = FunctionsPressure(egress.callables, egress.store),
         push = TopicPush(egress.topics),

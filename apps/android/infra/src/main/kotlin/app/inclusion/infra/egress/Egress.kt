@@ -52,6 +52,9 @@ class Egress(context: Context, app: FirebaseApp, val ledger: LedgerPort, publicA
     /** Cloud Messaging: the one topic every device shares (Amendment Watch). */
     val topics = Topics(context, ledger)
 
+    /** Patient-portal connect (REC-03): the patient's own records, from their portal to this device. */
+    val portal = SmartPortal(ledger)
+
     /** Firebase AI Logic for the judge (may use the cloud, with consent, for the summary only). */
     val judge = AiLogicGateway(app, ledger)
 
