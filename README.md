@@ -64,6 +64,10 @@ ported and checked against `packages/conformance/records`, generated from the we
 | Accounts              | Only with consent  | The cloud backup runs only when the patient turned it on, and the Remote Config kill switch can stop it.                                                                                                                                                                                                                                                                                                                                |
 
 Run after each bundle build: `MAX_CALLS=600 pnpm --filter @inclusion/eval exec tsx scripts/build-demo-pack.ts` (add `--dry-run` to see how many calls it would make, at no cost).
+To build the pack at no cost, let Gemini Nano answer instead: start the dev server (`pnpm dev:web`), then run
+`JUDGE=device CHROME_PROFILE=<dir> pnpm --filter @inclusion/eval exec tsx scripts/build-demo-pack.ts`. It opens
+Chrome with that profile on the dev-only `/demo-pack-runner.html`, which sends each question batch to the app's own
+on-device judge; the pack records which model answered, and the same fail-closed validator applies.
 
 Operator scripts (run the deployed code paths once, with operator credentials):
 `eval/scripts/compile-batch.ts` (compile queued trials), `eval/scripts/requeue-review.ts` (re-queue
