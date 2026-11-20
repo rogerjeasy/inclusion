@@ -7,7 +7,7 @@
 // weekly rebuild only pays for questions that are new or changed. After publishing, it rebuilds the
 // public site's showcase so it uses the new answers. Run it after each bundle build:
 //   GOOGLE_APPLICATION_CREDENTIALS=<key.json> [MAX_CALLS=600] pnpm --filter @inclusion/eval exec tsx \
-//     scripts/build-demo-pack.ts [--dry-run]
+//     scripts/build-demo-pack.ts [--dry-run | --no-publish]
 // With JUDGE=device the questions are answered by Gemini Nano in Chrome instead, at no cost: the
 // script drives the dev-only page apps/web/demo-pack-runner.html (pnpm dev:web) in a Chrome profile
 // whose on-device model is downloaded, and that page calls the app's own on-device judge:
@@ -37,6 +37,8 @@ const JUDGE = process.env.JUDGE === 'device' ? 'device' : 'cloud';
 /** Cost cap: at most this many uncached cloud calls per run; the rest stays unanswered. */
 const MAX_CALLS = Number(process.env.MAX_CALLS ?? 600);
 const DRY_RUN = process.argv.includes('--dry-run');
+/** Answer and cache every question, report the groups, but publish nothing (review first). */
+const NO_PUBLISH = process.argv.includes('--no-publish');
 /** The production web app (it serves the published manifest the pack must match). */
 const ORIGIN = process.env.ORIGIN ?? 'https://inclusion-2fd28-app.web.app';
 
@@ -244,7 +246,9 @@ if (!DRY_RUN && answered === 0) {
   console.log('not published: no question was answered');
   process.exit(1);
 }
-if (!DRY_RUN) {
+if (NO_PUBLISH)
+  console.log('not published (--no-publish): the answers are cached for the next run');
+if (!DRY_RUN && !NO_PUBLISH) {
   await bundleBucket()
     .file(`oncology-us-v${manifest.version}.demo.json`)
     .save(JSON.stringify(pack), { contentType: 'application/json', resumable: false });
