@@ -182,6 +182,29 @@ export const frAndroid = {
         'rules-only': 'Règles seules',
       },
     },
+    portal: {
+      opening: 'Ouverture de la connexion à votre portail…',
+      inBrowser:
+        'Connectez-vous sur la page du portail, puis revenez ici. Rien n’est lu tant que vous n’avez pas donné votre accord.',
+      errors: {
+        CANCELLED:
+          'La connexion a été fermée avant la fin : rien n’a été lu. Touchez le bouton pour réessayer.',
+        DENIED:
+          'Le portail n’a pas partagé vos dossiers, car l’accès n’a pas été autorisé. Réessayez et choisissez Autoriser.',
+        EXPIRED:
+          'La connexion a pris trop de temps, ou Inclusion a été fermée entre-temps. Veuillez réessayer.',
+        OFFLINE:
+          'Nous n’avons pas pu joindre le portail. Vérifiez votre connexion Internet et réessayez.',
+        NO_BROWSER:
+          'Ce téléphone n’a pas de navigateur pour ouvrir la connexion au portail. Activez ou installez un navigateur, puis réessayez.',
+        FAILED:
+          'Nous n’avons pas pu récupérer les dossiers du portail. Réessayez dans quelques minutes.',
+        NOTHING_FOUND:
+          'Le portail a envoyé vos dossiers, mais nous n’y avons trouvé aucune donnée utile pour les essais. Vous pouvez ajouter des données vous-même.',
+        DEMO_ONLY:
+          'Dans la démo, seul le portail de test avec des patients fictifs peut être utilisé.',
+      },
+    },
     purposes: {
       PUSH_TOPIC: 'Surveiller une nouvelle liste d’essais (la même pour tout le monde)',
       ROUTING_TELEMETRY: 'Comptages d’utilisation anonymes (rien sur vous)',

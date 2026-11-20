@@ -182,6 +182,28 @@ export const deAndroid = {
         'rules-only': 'Nur Regeln',
       },
     },
+    portal: {
+      opening: 'Die Anmeldung bei Ihrem Portal wird geöffnet…',
+      inBrowser:
+        'Melden Sie sich auf der Seite des Portals an und kommen Sie dann hierher zurück. Es wird nichts gelesen, bevor Sie es erlauben.',
+      errors: {
+        CANCELLED:
+          'Die Anmeldung wurde geschlossen, bevor sie fertig war. Es wurde nichts gelesen. Tippen Sie auf die Schaltfläche, um es noch einmal zu versuchen.',
+        DENIED:
+          'Das Portal hat Ihre Unterlagen nicht geteilt, weil der Zugriff nicht erlaubt wurde. Versuchen Sie es noch einmal und wählen Sie Erlauben.',
+        EXPIRED:
+          'Die Anmeldung hat zu lange gedauert, oder Inclusion wurde in der Zwischenzeit geschlossen. Bitte versuchen Sie es noch einmal.',
+        OFFLINE:
+          'Wir konnten das Portal nicht erreichen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.',
+        NO_BROWSER:
+          'Auf diesem Telefon gibt es keinen Browser, um die Anmeldung beim Portal zu öffnen. Aktivieren oder installieren Sie einen Browser und versuchen Sie es dann noch einmal.',
+        FAILED:
+          'Wir konnten keine Unterlagen vom Portal holen. Versuchen Sie es in ein paar Minuten noch einmal.',
+        NOTHING_FOUND:
+          'Das Portal hat Ihre Unterlagen geschickt, aber wir haben darin keine Angaben für Studien gefunden. Sie können Angaben selbst eintragen.',
+        DEMO_ONLY: 'In der Demo kann nur das Testportal mit erfundenen Personen genutzt werden.',
+      },
+    },
     purposes: {
       PUSH_TOPIC: 'Auf eine neue Studienliste achten (für alle gleich)',
       ROUTING_TELEMETRY: 'Anonyme Nutzungszählungen (nichts über Sie)',

@@ -182,6 +182,26 @@ export const enAndroid = {
         'rules-only': 'Rules only',
       },
     },
+    portal: {
+      opening: 'Opening your portal’s sign-in…',
+      inBrowser:
+        'Sign in on the portal’s page, then come back here. Nothing is read until you allow it.',
+      errors: {
+        CANCELLED:
+          'Sign-in was closed before it finished, so nothing was read. Tap the button to try again.',
+        DENIED:
+          'The portal didn’t share your records because access wasn’t allowed. Try again and choose Allow.',
+        EXPIRED:
+          'Sign-in took too long, or Inclusion was closed in the meantime. Please try again.',
+        OFFLINE: 'We couldn’t reach the portal. Check your internet connection and try again.',
+        NO_BROWSER:
+          'This phone has no web browser to open the portal’s sign-in. Turn on or install a browser, then try again.',
+        FAILED: 'We couldn’t get records from the portal. Try again in a few minutes.',
+        NOTHING_FOUND:
+          'The portal sent your records, but we didn’t find any trial facts in them. You can add facts by hand.',
+        DEMO_ONLY: 'In the demo, only the test portal with synthetic patients can be used.',
+      },
+    },
     purposes: {
       PUSH_TOPIC: 'Watch for a new trial list (the same for everyone)',
       ROUTING_TELEMETRY: 'Anonymous usage counts (nothing about you)',

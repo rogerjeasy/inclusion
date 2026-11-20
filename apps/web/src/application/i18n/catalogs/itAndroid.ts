@@ -182,6 +182,28 @@ export const itAndroid = {
         'rules-only': 'Solo regole',
       },
     },
+    portal: {
+      opening: 'Apertura dell’accesso al suo portale…',
+      inBrowser:
+        'Acceda dalla pagina del portale, poi torni qui. Non viene letto nulla finché non lo consente.',
+      errors: {
+        CANCELLED:
+          'L’accesso è stato chiuso prima della fine, quindi non è stato letto nulla. Tocchi il pulsante per riprovare.',
+        DENIED:
+          'Il portale non ha condiviso i suoi documenti perché l’accesso non è stato consentito. Riprovi e scelga Consenti.',
+        EXPIRED:
+          'L’accesso ha richiesto troppo tempo, oppure Inclusion è stata chiusa nel frattempo. Riprovi.',
+        OFFLINE:
+          'Non siamo riusciti a raggiungere il portale. Controlli la connessione a internet e riprovi.',
+        NO_BROWSER:
+          'Questo telefono non ha un browser per aprire l’accesso al portale. Attivi o installi un browser, poi riprovi.',
+        FAILED:
+          'Non siamo riusciti a recuperare i documenti dal portale. Riprovi tra qualche minuto.',
+        NOTHING_FOUND:
+          'Il portale ha inviato i suoi documenti, ma non vi abbiamo trovato dati utili per gli studi. Può aggiungere i dati a mano.',
+        DEMO_ONLY: 'Nella demo si può usare solo il portale di prova con pazienti fittizi.',
+      },
+    },
     purposes: {
       PUSH_TOPIC: 'Attendere un nuovo elenco di studi (uguale per tutti)',
       ROUTING_TELEMETRY: 'Conteggi d’uso anonimi (nulla su di lei)',

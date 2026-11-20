@@ -1811,6 +1811,16 @@
     <string name="android_reportCard_backends_apple_foundation_models">Apple Foundation Models</string>
     <string name="android_reportCard_backends_cloud_judge">Cloud-Reserve</string>
     <string name="android_reportCard_backends_rules_only">Nur Regeln</string>
+    <string name="android_portal_opening">Die Anmeldung bei Ihrem Portal wird geöffnet…</string>
+    <string name="android_portal_inBrowser">Melden Sie sich auf der Seite des Portals an und kommen Sie dann hierher zurück. Es wird nichts gelesen, bevor Sie es erlauben.</string>
+    <string name="android_portal_errors_CANCELLED">Die Anmeldung wurde geschlossen, bevor sie fertig war. Es wurde nichts gelesen. Tippen Sie auf die Schaltfläche, um es noch einmal zu versuchen.</string>
+    <string name="android_portal_errors_DENIED">Das Portal hat Ihre Unterlagen nicht geteilt, weil der Zugriff nicht erlaubt wurde. Versuchen Sie es noch einmal und wählen Sie Erlauben.</string>
+    <string name="android_portal_errors_EXPIRED">Die Anmeldung hat zu lange gedauert, oder Inclusion wurde in der Zwischenzeit geschlossen. Bitte versuchen Sie es noch einmal.</string>
+    <string name="android_portal_errors_OFFLINE">Wir konnten das Portal nicht erreichen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.</string>
+    <string name="android_portal_errors_NO_BROWSER">Auf diesem Telefon gibt es keinen Browser, um die Anmeldung beim Portal zu öffnen. Aktivieren oder installieren Sie einen Browser und versuchen Sie es dann noch einmal.</string>
+    <string name="android_portal_errors_FAILED">Wir konnten keine Unterlagen vom Portal holen. Versuchen Sie es in ein paar Minuten noch einmal.</string>
+    <string name="android_portal_errors_NOTHING_FOUND">Das Portal hat Ihre Unterlagen geschickt, aber wir haben darin keine Angaben für Studien gefunden. Sie können Angaben selbst eintragen.</string>
+    <string name="android_portal_errors_DEMO_ONLY">In der Demo kann nur das Testportal mit erfundenen Personen genutzt werden.</string>
     <string name="android_purposes_PUSH_TOPIC">Auf eine neue Studienliste achten (für alle gleich)</string>
     <string name="android_purposes_ROUTING_TELEMETRY">Anonyme Nutzungszählungen (nichts über Sie)</string>
     <string name="android_purposes_IMPACT_COUNT">Öffentliche Wirkungszählung (nichts über Sie)</string>

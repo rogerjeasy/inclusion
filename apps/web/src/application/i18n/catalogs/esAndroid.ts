@@ -180,6 +180,28 @@ export const esAndroid = {
         'rules-only': 'Solo reglas',
       },
     },
+    portal: {
+      opening: 'Abriendo el inicio de sesión de su portal…',
+      inBrowser:
+        'Inicie sesión en la página del portal y luego vuelva aquí. No se lee nada hasta que usted lo permita.',
+      errors: {
+        CANCELLED:
+          'El inicio de sesión se cerró antes de terminar, así que no se leyó nada. Toque el botón para intentarlo de nuevo.',
+        DENIED:
+          'El portal no compartió sus registros porque no se permitió el acceso. Inténtelo de nuevo y elija Permitir.',
+        EXPIRED:
+          'El inicio de sesión tardó demasiado, o Inclusion se cerró mientras tanto. Inténtelo de nuevo.',
+        OFFLINE:
+          'No pudimos conectar con el portal. Revise su conexión a internet e inténtelo de nuevo.',
+        NO_BROWSER:
+          'Este teléfono no tiene un navegador para abrir el inicio de sesión del portal. Active o instale un navegador e inténtelo de nuevo.',
+        FAILED: 'No pudimos obtener los registros del portal. Inténtelo de nuevo en unos minutos.',
+        NOTHING_FOUND:
+          'El portal envió sus registros, pero no encontramos en ellos datos útiles para los ensayos. Puede añadir datos a mano.',
+        DEMO_ONLY:
+          'En la demostración solo se puede usar el portal de prueba con pacientes ficticios.',
+      },
+    },
     purposes: {
       PUSH_TOPIC: 'Vigilar una nueva lista de ensayos (la misma para todos)',
       ROUTING_TELEMETRY: 'Recuentos de uso anónimos (nada sobre usted)',

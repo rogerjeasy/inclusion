@@ -63351,6 +63351,356 @@
         }
       }
     },
+    "android_portal_opening": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening your portal’s sign-in…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouverture de la connexion à votre portail…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abriendo el inicio de sesión de su portal…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldung bei Ihrem Portal wird geöffnet…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apertura dell’accesso al suo portale…"
+          }
+        }
+      }
+    },
+    "android_portal_inBrowser": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in on the portal’s page, then come back here. Nothing is read until you allow it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous sur la page du portail, puis revenez ici. Rien n’est lu tant que vous n’avez pas donné votre accord."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicie sesión en la página del portal y luego vuelva aquí. No se lee nada hasta que usted lo permita."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melden Sie sich auf der Seite des Portals an und kommen Sie dann hierher zurück. Es wird nichts gelesen, bevor Sie es erlauben."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceda dalla pagina del portale, poi torni qui. Non viene letto nulla finché non lo consente."
+          }
+        }
+      }
+    },
+    "android_portal_errors_CANCELLED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in was closed before it finished, so nothing was read. Tap the button to try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion a été fermée avant la fin : rien n’a été lu. Touchez le bouton pour réessayer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El inicio de sesión se cerró antes de terminar, así que no se leyó nada. Toque el botón para intentarlo de nuevo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldung wurde geschlossen, bevor sie fertig war. Es wurde nichts gelesen. Tippen Sie auf die Schaltfläche, um es noch einmal zu versuchen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’accesso è stato chiuso prima della fine, quindi non è stato letto nulla. Tocchi il pulsante per riprovare."
+          }
+        }
+      }
+    },
+    "android_portal_errors_DENIED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The portal didn’t share your records because access wasn’t allowed. Try again and choose Allow."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le portail n’a pas partagé vos dossiers, car l’accès n’a pas été autorisé. Réessayez et choisissez Autoriser."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El portal no compartió sus registros porque no se permitió el acceso. Inténtelo de nuevo y elija Permitir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Portal hat Ihre Unterlagen nicht geteilt, weil der Zugriff nicht erlaubt wurde. Versuchen Sie es noch einmal und wählen Sie Erlauben."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il portale non ha condiviso i suoi documenti perché l’accesso non è stato consentito. Riprovi e scelga Consenti."
+          }
+        }
+      }
+    },
+    "android_portal_errors_EXPIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in took too long, or Inclusion was closed in the meantime. Please try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion a pris trop de temps, ou Inclusion a été fermée entre-temps. Veuillez réessayer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El inicio de sesión tardó demasiado, o Inclusion se cerró mientras tanto. Inténtelo de nuevo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldung hat zu lange gedauert, oder Inclusion wurde in der Zwischenzeit geschlossen. Bitte versuchen Sie es noch einmal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’accesso ha richiesto troppo tempo, oppure Inclusion è stata chiusa nel frattempo. Riprovi."
+          }
+        }
+      }
+    },
+    "android_portal_errors_OFFLINE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t reach the portal. Check your internet connection and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous n’avons pas pu joindre le portail. Vérifiez votre connexion Internet et réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos conectar con el portal. Revise su conexión a internet e inténtelo de nuevo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir konnten das Portal nicht erreichen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non siamo riusciti a raggiungere il portale. Controlli la connessione a internet e riprovi."
+          }
+        }
+      }
+    },
+    "android_portal_errors_NO_BROWSER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This phone has no web browser to open the portal’s sign-in. Turn on or install a browser, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce téléphone n’a pas de navigateur pour ouvrir la connexion au portail. Activez ou installez un navigateur, puis réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este teléfono no tiene un navegador para abrir el inicio de sesión del portal. Active o instale un navegador e inténtelo de nuevo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Telefon gibt es keinen Browser, um die Anmeldung beim Portal zu öffnen. Aktivieren oder installieren Sie einen Browser und versuchen Sie es dann noch einmal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo telefono non ha un browser per aprire l’accesso al portale. Attivi o installi un browser, poi riprovi."
+          }
+        }
+      }
+    },
+    "android_portal_errors_FAILED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t get records from the portal. Try again in a few minutes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous n’avons pas pu récupérer les dossiers du portail. Réessayez dans quelques minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos obtener los registros del portal. Inténtelo de nuevo en unos minutos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir konnten keine Unterlagen vom Portal holen. Versuchen Sie es in ein paar Minuten noch einmal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non siamo riusciti a recuperare i documenti dal portale. Riprovi tra qualche minuto."
+          }
+        }
+      }
+    },
+    "android_portal_errors_NOTHING_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The portal sent your records, but we didn’t find any trial facts in them. You can add facts by hand."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le portail a envoyé vos dossiers, mais nous n’y avons trouvé aucune donnée utile pour les essais. Vous pouvez ajouter des données vous-même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El portal envió sus registros, pero no encontramos en ellos datos útiles para los ensayos. Puede añadir datos a mano."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Portal hat Ihre Unterlagen geschickt, aber wir haben darin keine Angaben für Studien gefunden. Sie können Angaben selbst eintragen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il portale ha inviato i suoi documenti, ma non vi abbiamo trovato dati utili per gli studi. Può aggiungere i dati a mano."
+          }
+        }
+      }
+    },
+    "android_portal_errors_DEMO_ONLY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the demo, only the test portal with synthetic patients can be used."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la démo, seul le portail de test avec des patients fictifs peut être utilisé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la demostración solo se puede usar el portal de prueba con pacientes ficticios."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Demo kann nur das Testportal mit erfundenen Personen genutzt werden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella demo si può usare solo il portale di prova con pazienti fittizi."
+          }
+        }
+      }
+    },
     "android_purposes_PUSH_TOPIC": {
       "extractionState": "manual",
       "localizations": {

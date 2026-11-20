@@ -1811,6 +1811,16 @@
     <string name="android_reportCard_backends_apple_foundation_models">Apple Foundation Models</string>
     <string name="android_reportCard_backends_cloud_judge">Copia en la nube</string>
     <string name="android_reportCard_backends_rules_only">Solo reglas</string>
+    <string name="android_portal_opening">Abriendo el inicio de sesión de su portal…</string>
+    <string name="android_portal_inBrowser">Inicie sesión en la página del portal y luego vuelva aquí. No se lee nada hasta que usted lo permita.</string>
+    <string name="android_portal_errors_CANCELLED">El inicio de sesión se cerró antes de terminar, así que no se leyó nada. Toque el botón para intentarlo de nuevo.</string>
+    <string name="android_portal_errors_DENIED">El portal no compartió sus registros porque no se permitió el acceso. Inténtelo de nuevo y elija Permitir.</string>
+    <string name="android_portal_errors_EXPIRED">El inicio de sesión tardó demasiado, o Inclusion se cerró mientras tanto. Inténtelo de nuevo.</string>
+    <string name="android_portal_errors_OFFLINE">No pudimos conectar con el portal. Revise su conexión a internet e inténtelo de nuevo.</string>
+    <string name="android_portal_errors_NO_BROWSER">Este teléfono no tiene un navegador para abrir el inicio de sesión del portal. Active o instale un navegador e inténtelo de nuevo.</string>
+    <string name="android_portal_errors_FAILED">No pudimos obtener los registros del portal. Inténtelo de nuevo en unos minutos.</string>
+    <string name="android_portal_errors_NOTHING_FOUND">El portal envió sus registros, pero no encontramos en ellos datos útiles para los ensayos. Puede añadir datos a mano.</string>
+    <string name="android_portal_errors_DEMO_ONLY">En la demostración solo se puede usar el portal de prueba con pacientes ficticios.</string>
     <string name="android_purposes_PUSH_TOPIC">Vigilar una nueva lista de ensayos (la misma para todos)</string>
     <string name="android_purposes_ROUTING_TELEMETRY">Recuentos de uso anónimos (nada sobre usted)</string>
     <string name="android_purposes_IMPACT_COUNT">Recuento de impacto público (nada sobre usted)</string>
