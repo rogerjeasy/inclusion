@@ -547,7 +547,7 @@
     <string name="brief_lede">Un riassunto di una pagina da portare al prossimo appuntamento o da condividere in privato.</string>
     <string name="brief_questions">Domande per il suo team di cura</string>
     <string name="brief_questionsLede">Ordinate in base a quanti studi chiarirebbe ogni risposta.</string>
-    <string name="brief_question">{fact}: qual è il mio risultato più recente?</string>
+    <string name="brief_question">{fact}: cosa risulta dalla mia documentazione?</string>
     <string name="brief_questionSettlesOne">Questo chiarirebbe {count} studio.</string>
     <string name="brief_questionSettlesOther">Questo chiarirebbe {count} studi.</string>
     <string name="brief_questionOpenInOne">È ancora aperto in {count} studio.</string>

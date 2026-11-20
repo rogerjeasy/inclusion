@@ -448,7 +448,7 @@ export const esPatient = {
     lede: 'Un resumen de una página para llevar a su próxima cita o compartir en privado.',
     questions: 'Preguntas para su equipo médico',
     questionsLede: 'Ordenadas según cuántos ensayos resolvería cada respuesta.',
-    question: '{fact}: ¿cuál es mi resultado más reciente?',
+    question: '{fact}: ¿qué dicen mis registros?',
     questionSettlesOne: 'Esto resolvería {count} ensayo.',
     questionSettlesOther: 'Esto resolvería {count} ensayos.',
     questionOpenInOne: 'Sigue abierto en {count} ensayo.',

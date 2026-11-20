@@ -93,7 +93,7 @@ describe('Clinician brief viewer', () => {
     expect(d.getByText('NCT90000002')).toBeInTheDocument();
     expect(d.getByText('HER2-low (IHC 1+ or IHC 2+ and ISH negative)')).toBeInTheDocument();
     // The questions for the care team.
-    expect(d.getByText(/HER2: what is my latest result\?/)).toBeInTheDocument();
+    expect(d.getByText(/HER2: what do my records show\?/)).toBeInTheDocument();
     expect(d.getByText('This would settle 2 trials.')).toBeInTheDocument();
     expect(d.getAllByText('This is still open in 2 trials.')).toHaveLength(2);
   });

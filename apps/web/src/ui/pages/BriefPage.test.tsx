@@ -62,7 +62,7 @@ describe('Brief', () => {
     const q = await screen.findByRole('region', { name: 'Questions for your care team' });
     const items = within(q).getAllByRole('listitem');
     expect(items[0]).toHaveTextContent(
-      'HER2: what is my latest result? This would settle 2 trials.',
+      'HER2: what do my records show? This would settle 2 trials.',
     );
   });
 
@@ -86,7 +86,7 @@ describe('Brief', () => {
     expect(doc.getAllByText('HER2-low disease (IHC 1+ or IHC 2+ with negative ISH)')).toHaveLength(
       2,
     );
-    expect(doc.getByText(/HER2: what is my latest result\?/)).toBeInTheDocument();
+    expect(doc.getByText(/HER2: what do my records show\?/)).toBeInTheDocument();
     expect(doc.getByText(/Not medical advice\./)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Print the brief' }));

@@ -547,7 +547,7 @@
     <string name="brief_lede">A one-page summary to bring to your next appointment, or to share privately.</string>
     <string name="brief_questions">Questions for your care team</string>
     <string name="brief_questionsLede">Ordered by how many trials each answer would settle.</string>
-    <string name="brief_question">{fact}: what is my latest result?</string>
+    <string name="brief_question">{fact}: what do my records show?</string>
     <string name="brief_questionSettlesOne">This would settle {count} trial.</string>
     <string name="brief_questionSettlesOther">This would settle {count} trials.</string>
     <string name="brief_questionOpenInOne">This is still open in {count} trial.</string>

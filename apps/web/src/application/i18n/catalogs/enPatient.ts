@@ -444,7 +444,7 @@ export const enPatient = {
     lede: 'A one-page summary to bring to your next appointment, or to share privately.',
     questions: 'Questions for your care team',
     questionsLede: 'Ordered by how many trials each answer would settle.',
-    question: '{fact}: what is my latest result?',
+    question: '{fact}: what do my records show?',
     questionSettlesOne: 'This would settle {count} trial.',
     questionSettlesOther: 'This would settle {count} trials.',
     questionOpenInOne: 'This is still open in {count} trial.',

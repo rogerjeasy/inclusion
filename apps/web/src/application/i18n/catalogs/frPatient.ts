@@ -462,7 +462,7 @@ export const frPatient = {
     lede: 'Un résumé d’une page à apporter à votre prochain rendez-vous, ou à partager en privé.',
     questions: 'Questions pour votre équipe soignante',
     questionsLede: 'Classées selon le nombre d’essais que chaque réponse trancherait.',
-    question: '{fact} : quel est mon dernier résultat ?',
+    question: '{fact} : que disent mes dossiers ?',
     questionSettlesOne: 'Cela trancherait {count} essai.',
     questionSettlesOther: 'Cela trancherait {count} essais.',
     questionOpenInOne: 'C’est encore ouvert dans {count} essai.',

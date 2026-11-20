@@ -547,7 +547,7 @@
     <string name="brief_lede">Un resumen de una página para llevar a su próxima cita o compartir en privado.</string>
     <string name="brief_questions">Preguntas para su equipo médico</string>
     <string name="brief_questionsLede">Ordenadas según cuántos ensayos resolvería cada respuesta.</string>
-    <string name="brief_question">{fact}: ¿cuál es mi resultado más reciente?</string>
+    <string name="brief_question">{fact}: ¿qué dicen mis registros?</string>
     <string name="brief_questionSettlesOne">Esto resolvería {count} ensayo.</string>
     <string name="brief_questionSettlesOther">Esto resolvería {count} ensayos.</string>
     <string name="brief_questionOpenInOne">Sigue abierto en {count} ensayo.</string>

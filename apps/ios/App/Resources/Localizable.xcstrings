@@ -19117,31 +19117,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{fact}: what is my latest result?"
+            "value": "{fact}: what do my records show?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{fact} : quel est mon dernier résultat ?"
+            "value": "{fact} : que disent mes dossiers ?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{fact}: ¿cuál es mi resultado más reciente?"
+            "value": "{fact}: ¿qué dicen mis registros?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{fact}: Was ist mein neuester Wert?"
+            "value": "{fact}: Was steht dazu in meinen Unterlagen?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{fact}: qual è il mio risultato più recente?"
+            "value": "{fact}: cosa risulta dalla mia documentazione?"
           }
         }
       }

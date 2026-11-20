@@ -547,7 +547,7 @@
     <string name="brief_lede">Un résumé d’une page à apporter à votre prochain rendez-vous, ou à partager en privé.</string>
     <string name="brief_questions">Questions pour votre équipe soignante</string>
     <string name="brief_questionsLede">Classées selon le nombre d’essais que chaque réponse trancherait.</string>
-    <string name="brief_question">{fact} : quel est mon dernier résultat ?</string>
+    <string name="brief_question">{fact} : que disent mes dossiers ?</string>
     <string name="brief_questionSettlesOne">Cela trancherait {count} essai.</string>
     <string name="brief_questionSettlesOther">Cela trancherait {count} essais.</string>
     <string name="brief_questionOpenInOne">C’est encore ouvert dans {count} essai.</string>

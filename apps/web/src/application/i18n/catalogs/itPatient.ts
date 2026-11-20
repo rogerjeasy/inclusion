@@ -454,7 +454,7 @@ export const itPatient = {
     lede: 'Un riassunto di una pagina da portare al prossimo appuntamento o da condividere in privato.',
     questions: 'Domande per il suo team di cura',
     questionsLede: 'Ordinate in base a quanti studi chiarirebbe ogni risposta.',
-    question: '{fact}: qual è il mio risultato più recente?',
+    question: '{fact}: cosa risulta dalla mia documentazione?',
     questionSettlesOne: 'Questo chiarirebbe {count} studio.',
     questionSettlesOther: 'Questo chiarirebbe {count} studi.',
     questionOpenInOne: 'È ancora aperto in {count} studio.',

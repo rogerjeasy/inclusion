@@ -547,7 +547,7 @@
     <string name="brief_lede">Eine Zusammenfassung auf einer Seite für Ihren nächsten Termin, oder zum privaten Teilen.</string>
     <string name="brief_questions">Fragen an Ihr Behandlungsteam</string>
     <string name="brief_questionsLede">Sortiert danach, wie viele Studien jede Antwort klären würde.</string>
-    <string name="brief_question">{fact}: Was ist mein neuester Wert?</string>
+    <string name="brief_question">{fact}: Was steht dazu in meinen Unterlagen?</string>
     <string name="brief_questionSettlesOne">Das würde {count} Studie klären.</string>
     <string name="brief_questionSettlesOther">Das würde {count} Studien klären.</string>
     <string name="brief_questionOpenInOne">Das ist in {count} Studie noch offen.</string>

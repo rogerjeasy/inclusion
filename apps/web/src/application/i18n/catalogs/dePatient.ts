@@ -457,7 +457,7 @@ export const dePatient = {
     lede: 'Eine Zusammenfassung auf einer Seite für Ihren nächsten Termin, oder zum privaten Teilen.',
     questions: 'Fragen an Ihr Behandlungsteam',
     questionsLede: 'Sortiert danach, wie viele Studien jede Antwort klären würde.',
-    question: '{fact}: Was ist mein neuester Wert?',
+    question: '{fact}: Was steht dazu in meinen Unterlagen?',
     questionSettlesOne: 'Das würde {count} Studie klären.',
     questionSettlesOther: 'Das würde {count} Studien klären.',
     questionOpenInOne: 'Das ist in {count} Studie noch offen.',
