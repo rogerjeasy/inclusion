@@ -8,6 +8,7 @@ import app.inclusion.infra.egress.CloudStore
 import app.inclusion.infra.egress.Egress
 import app.inclusion.infra.egress.PublicHttp
 import app.inclusion.infra.egress.RemoteValues
+import app.inclusion.infra.egress.SmartPortal
 import app.inclusion.infra.egress.Topics
 import java.io.File
 import kotlin.test.Test
@@ -100,7 +101,7 @@ class EgressSweepTest {
 
     @Test
     fun `no egress method accepts health data`() {
-        val gateways = listOf(Egress::class.java, PublicHttp::class.java, BundleCache::class.java, CloudStore::class.java, Callables::class.java, RemoteValues::class.java, Topics::class.java, AiLogicGateway::class.java)
+        val gateways = listOf(Egress::class.java, PublicHttp::class.java, BundleCache::class.java, CloudStore::class.java, Callables::class.java, RemoteValues::class.java, Topics::class.java, AiLogicGateway::class.java, SmartPortal::class.java)
         val takesPhi = gateways.flatMap { c ->
             c.declaredMethods.filter { m -> m.parameterTypes.any { Phi::class.java.isAssignableFrom(it) } }
                 .filter { m -> m.getAnnotation(Deprecated::class.java) == null }
