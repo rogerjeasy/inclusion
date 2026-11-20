@@ -145,6 +145,11 @@
     <string name="values_CONTRAST_MEDIA">Produit de contraste</string>
     <string name="values_yes">Oui</string>
     <string name="values_no">Non</string>
+    <string name="briefDocuments_DEMOGRAPHICS">Dossier médical du patient</string>
+    <string name="briefDocuments_INTAKE">Réponses du patient</string>
+    <string name="briefDocuments_MANUAL">Saisi par le patient</string>
+    <string name="briefDocuments_CARE_TEAM">Confirmé par l’équipe soignante</string>
+    <string name="briefDocuments_TREATMENT_TIMELINE">Historique de traitements du patient</string>
     <string name="documents_DEMOGRAPHICS">Votre dossier médical</string>
     <string name="documents_DIAGNOSIS">Liste des problèmes de santé</string>
     <string name="documents_LAB_RESULT">Résultat d’analyse</string>

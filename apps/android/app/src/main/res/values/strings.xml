@@ -145,6 +145,11 @@
     <string name="values_CONTRAST_MEDIA">Scan contrast dye</string>
     <string name="values_yes">Yes</string>
     <string name="values_no">No</string>
+    <string name="briefDocuments_DEMOGRAPHICS">Patient’s health record</string>
+    <string name="briefDocuments_INTAKE">Patient’s answers</string>
+    <string name="briefDocuments_MANUAL">Entered by the patient</string>
+    <string name="briefDocuments_CARE_TEAM">Confirmed by the care team</string>
+    <string name="briefDocuments_TREATMENT_TIMELINE">Patient’s treatment timeline</string>
     <string name="documents_DEMOGRAPHICS">Your health record</string>
     <string name="documents_DIAGNOSIS">Problem list</string>
     <string name="documents_LAB_RESULT">Lab result</string>

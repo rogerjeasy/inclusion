@@ -157,6 +157,14 @@ export const enFacts = {
     yes: 'Yes',
     no: 'No',
   },
+  /** Source labels in the brief, which the care team reads: third person, not "your". */
+  briefDocuments: {
+    DEMOGRAPHICS: 'Patient’s health record',
+    INTAKE: 'Patient’s answers',
+    MANUAL: 'Entered by the patient',
+    CARE_TEAM: 'Confirmed by the care team',
+    TREATMENT_TIMELINE: 'Patient’s treatment timeline',
+  },
   documents: {
     DEMOGRAPHICS: 'Your health record',
     DIAGNOSIS: 'Problem list',

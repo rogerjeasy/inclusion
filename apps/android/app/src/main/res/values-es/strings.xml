@@ -145,6 +145,11 @@
     <string name="values_CONTRAST_MEDIA">Contraste para pruebas de imagen</string>
     <string name="values_yes">Sí</string>
     <string name="values_no">No</string>
+    <string name="briefDocuments_DEMOGRAPHICS">Historia clínica del paciente</string>
+    <string name="briefDocuments_INTAKE">Respuestas del paciente</string>
+    <string name="briefDocuments_MANUAL">Lo ingresó el paciente</string>
+    <string name="briefDocuments_CARE_TEAM">Lo confirmó el equipo médico</string>
+    <string name="briefDocuments_TREATMENT_TIMELINE">Cronología de tratamientos del paciente</string>
     <string name="documents_DEMOGRAPHICS">Su historia clínica</string>
     <string name="documents_DIAGNOSIS">Lista de problemas de salud</string>
     <string name="documents_LAB_RESULT">Resultado de laboratorio</string>

@@ -158,6 +158,13 @@ export const frFacts = {
     yes: 'Oui',
     no: 'Non',
   },
+  briefDocuments: {
+    DEMOGRAPHICS: 'Dossier médical du patient',
+    INTAKE: 'Réponses du patient',
+    MANUAL: 'Saisi par le patient',
+    CARE_TEAM: 'Confirmé par l’équipe soignante',
+    TREATMENT_TIMELINE: 'Historique de traitements du patient',
+  },
   documents: {
     DEMOGRAPHICS: 'Votre dossier médical',
     DIAGNOSIS: 'Liste des problèmes de santé',

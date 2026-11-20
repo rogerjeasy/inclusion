@@ -145,6 +145,11 @@
     <string name="values_CONTRAST_MEDIA">Kontrastmittel</string>
     <string name="values_yes">Ja</string>
     <string name="values_no">Nein</string>
+    <string name="briefDocuments_DEMOGRAPHICS">Krankenakte des Patienten</string>
+    <string name="briefDocuments_INTAKE">Antworten des Patienten</string>
+    <string name="briefDocuments_MANUAL">Vom Patienten eingegeben</string>
+    <string name="briefDocuments_CARE_TEAM">Vom Behandlungsteam bestätigt</string>
+    <string name="briefDocuments_TREATMENT_TIMELINE">Behandlungsverlauf des Patienten</string>
     <string name="documents_DEMOGRAPHICS">Ihre Krankenakte</string>
     <string name="documents_DIAGNOSIS">Diagnoseliste</string>
     <string name="documents_LAB_RESULT">Laborwert</string>

@@ -159,6 +159,13 @@ export const itFacts = {
     yes: 'Sì',
     no: 'No',
   },
+  briefDocuments: {
+    DEMOGRAPHICS: 'Cartella clinica del paziente',
+    INTAKE: 'Risposte del paziente',
+    MANUAL: 'Inserito dal paziente',
+    CARE_TEAM: 'Confermato dal team di cura',
+    TREATMENT_TIMELINE: 'Cronologia delle cure del paziente',
+  },
   documents: {
     DEMOGRAPHICS: 'La sua cartella clinica',
     DIAGNOSIS: 'Elenco dei problemi di salute',

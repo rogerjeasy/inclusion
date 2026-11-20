@@ -157,6 +157,13 @@ export const deFacts = {
     yes: 'Ja',
     no: 'Nein',
   },
+  briefDocuments: {
+    DEMOGRAPHICS: 'Krankenakte des Patienten',
+    INTAKE: 'Antworten des Patienten',
+    MANUAL: 'Vom Patienten eingegeben',
+    CARE_TEAM: 'Vom Behandlungsteam bestätigt',
+    TREATMENT_TIMELINE: 'Behandlungsverlauf des Patienten',
+  },
   documents: {
     DEMOGRAPHICS: 'Ihre Krankenakte',
     DIAGNOSIS: 'Diagnoseliste',

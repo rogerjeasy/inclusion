@@ -145,6 +145,11 @@
     <string name="values_CONTRAST_MEDIA">Mezzo di contrasto</string>
     <string name="values_yes">Sì</string>
     <string name="values_no">No</string>
+    <string name="briefDocuments_DEMOGRAPHICS">Cartella clinica del paziente</string>
+    <string name="briefDocuments_INTAKE">Risposte del paziente</string>
+    <string name="briefDocuments_MANUAL">Inserito dal paziente</string>
+    <string name="briefDocuments_CARE_TEAM">Confermato dal team di cura</string>
+    <string name="briefDocuments_TREATMENT_TIMELINE">Cronologia delle cure del paziente</string>
     <string name="documents_DEMOGRAPHICS">La sua cartella clinica</string>
     <string name="documents_DIAGNOSIS">Elenco dei problemi di salute</string>
     <string name="documents_LAB_RESULT">Esame di laboratorio</string>

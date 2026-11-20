@@ -158,6 +158,13 @@ export const esFacts = {
     yes: 'Sí',
     no: 'No',
   },
+  briefDocuments: {
+    DEMOGRAPHICS: 'Historia clínica del paciente',
+    INTAKE: 'Respuestas del paciente',
+    MANUAL: 'Lo ingresó el paciente',
+    CARE_TEAM: 'Lo confirmó el equipo médico',
+    TREATMENT_TIMELINE: 'Cronología de tratamientos del paciente',
+  },
   documents: {
     DEMOGRAPHICS: 'Su historia clínica',
     DIAGNOSIS: 'Lista de problemas de salud',
