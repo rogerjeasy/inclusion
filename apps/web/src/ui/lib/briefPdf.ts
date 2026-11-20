@@ -2,7 +2,7 @@
 // document is first laid out as plain blocks (a pure function, tested), then drawn with jsPDF,
 // which is loaded only when someone asks for the PDF.
 import type { Brief, Language, Translate } from '../../application';
-import { enumLabel, factLabel, formatFactValue, tDynamic } from './facts';
+import { briefSourceLabel, enumLabel, factLabel, formatFactValue, tDynamic } from './facts';
 import { formatDate, formatNumber, pluralOf } from './format';
 
 export type PdfBlock =
@@ -52,7 +52,7 @@ export function briefPdfBlocks(
 
   out.push({ kind: 'heading', text: t('brief.briefFacts') });
   for (const f of brief.facts) {
-    const source = tDynamic(t, `documents.${f.source}`, f.source);
+    const source = briefSourceLabel(t, f.source);
     out.push({
       kind: 'bullet',
       text: `${factLabel(t, f.id)}: ${formatFactValue(t, language, f.id, f)} (${source})`,
@@ -90,7 +90,7 @@ export function briefPdfBlocks(
       const values = dsp.values
         .map(
           (v) =>
-            `${formatFactValue(t, language, dsp.fact, { value: v.value })} (${tDynamic(t, `documents.${v.source}`, v.source)}${v.date ? `, ${d(v.date)}` : ''})`,
+            `${formatFactValue(t, language, dsp.fact, { value: v.value })} (${briefSourceLabel(t, v.source)}${v.date ? `, ${d(v.date)}` : ''})`,
         )
         .join('; ');
       out.push({ kind: 'bullet', text: `${factLabel(t, dsp.fact)}: ${values}` });

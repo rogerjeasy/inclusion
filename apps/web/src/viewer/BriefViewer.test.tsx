@@ -98,6 +98,21 @@ describe('Clinician brief viewer', () => {
     expect(d.getAllByText('This is still open in 2 trials.')).toHaveLength(2);
   });
 
+  it('names sources for the care team in the third person, not as “your” record', async () => {
+    await openLink({
+      ...BRIEF,
+      facts: [
+        ...BRIEF.facts,
+        { id: 'age_years', value: 47, source: 'DEMOGRAPHICS', method: 'DETERMINISTIC' },
+        { id: 'pregnancy_status', value: 'NOT_PREGNANT', source: 'INTAKE', method: 'PATIENT' },
+      ],
+    });
+    const d = within(await screen.findByRole('article', { name: 'Oncologist Brief' }));
+    expect(d.getByRole('row', { name: /^Age/ })).toHaveTextContent('Patient’s health record');
+    expect(d.getByRole('row', { name: /^Pregnancy/ })).toHaveTextContent('Patient’s answers');
+    expect(d.queryByText(/^Your /)).not.toBeInTheDocument();
+  });
+
   it('says plainly when the brief does not exist', async () => {
     window.history.replaceState(null, '', '/b/missing#abc');
     await renderPatient('/b/missing', { guest: true });

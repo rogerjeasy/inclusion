@@ -9,6 +9,10 @@ export function tDynamic(t: Translate, key: string, fallback: string): string {
   return out === key ? fallback : out;
 }
 
+/** Where a fact came from, as the care team reads it in the brief (third person, not "your"). */
+export const briefSourceLabel = (t: Translate, source: string): string =>
+  tDynamic(t, `briefDocuments.${source}`, tDynamic(t, `documents.${source}`, source));
+
 export const factLabel = (t: Translate, id: string): string => tDynamic(t, `factLabels.${id}`, id);
 
 export const factHelp = (t: Translate, id: string): string | null => {

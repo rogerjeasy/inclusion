@@ -77,7 +77,7 @@ describe('Brief', () => {
     ).toBeInTheDocument();
     const cancer = doc.getByRole('row', { name: /Cancer type/ });
     expect(cancer).toHaveTextContent('Breast cancer');
-    expect(cancer).toHaveTextContent('You entered this');
+    expect(cancer).toHaveTextContent('Entered by the patient');
     expect(doc.getByRole('row', { name: /Daily activity level/ })).toBeInTheDocument();
     for (const id of ['NCT90000001', 'NCT90000002', 'NCT90000004', 'NCT90000005'])
       expect(doc.getByText(id)).toBeInTheDocument();

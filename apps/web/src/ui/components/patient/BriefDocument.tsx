@@ -7,7 +7,7 @@ import {
   type BriefQuestion,
   type Translate,
 } from '../../../application';
-import { factLabel, formatFactValue, tDynamic } from '../../lib/facts';
+import { briefSourceLabel, factLabel, formatFactValue, tDynamic } from '../../lib/facts';
 import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 import { enumLabel } from '../../lib/facts';
 import { criteriaLine } from '../../lib/briefPdf';
@@ -51,7 +51,7 @@ export function BriefDocument({ brief }: { brief: Brief }) {
                 <tr key={f.id}>
                   <th scope="row">{factLabel(t, f.id)}</th>
                   <td>{formatFactValue(t, language, f.id, f)}</td>
-                  <td className="muted">{tDynamic(t, `documents.${f.source}`, f.source)}</td>
+                  <td className="muted">{briefSourceLabel(t, f.source)}</td>
                 </tr>
               ))}
             </tbody>
@@ -88,7 +88,7 @@ export function BriefDocument({ brief }: { brief: Brief }) {
                   {d.values.map((v, i) => (
                     <li key={i}>
                       {formatFactValue(t, language, d.fact, { value: v.value })} (
-                      {tDynamic(t, `documents.${v.source}`, v.source)}
+                      {briefSourceLabel(t, v.source)}
                       {v.date
                         ? `, ${formatDate(language, v.date, { day: 'numeric', month: 'short', year: 'numeric' })}`
                         : ''}
