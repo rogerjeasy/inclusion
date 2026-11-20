@@ -8,6 +8,12 @@
 // public site's showcase so it uses the new answers. Run it after each bundle build:
 //   GOOGLE_APPLICATION_CREDENTIALS=<key.json> [MAX_CALLS=600] pnpm --filter @inclusion/eval exec tsx \
 //     scripts/build-demo-pack.ts [--dry-run]
+// With JUDGE=device the questions are answered by Gemini Nano in Chrome instead, at no cost: the
+// script drives the dev-only page apps/web/demo-pack-runner.html (pnpm dev:web) in a Chrome profile
+// whose on-device model is downloaded, and that page calls the app's own on-device judge:
+//   JUDGE=device CHROME_PROFILE=<dir> [RUNNER_URL=http://localhost:5173/demo-pack-runner.html] \
+//     GOOGLE_APPLICATION_CREDENTIALS=<key.json> pnpm --filter @inclusion/eval exec tsx scripts/build-demo-pack.ts
+// The pack records which model answered.
 // Only synthetic patients and public trial text are involved; nothing about a real person.
 import { createHash } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -26,8 +32,9 @@ import { publishShowcase } from '../../functions/src/bundle/showcase.ts';
 
 import { bundleBucket, clientApp, db, env, Usage } from './lib/operator.ts';
 
-const MODEL = process.env.MODEL ?? env('VITE_AI_JUDGE_CLOUD_MODEL');
-/** Cost cap: at most this many uncached model calls per run; the rest stays unanswered. */
+/** Who answers: the cloud judge (default) or Gemini Nano in Chrome (JUDGE=device, no cost). */
+const JUDGE = process.env.JUDGE === 'device' ? 'device' : 'cloud';
+/** Cost cap: at most this many uncached cloud calls per run; the rest stays unanswered. */
 const MAX_CALLS = Number(process.env.MAX_CALLS ?? 600);
 const DRY_RUN = process.argv.includes('--dry-run');
 /** The production web app (it serves the published manifest the pack must match). */
@@ -38,6 +45,7 @@ let hits = 0;
 let misses = 0;
 let capped = 0;
 let failed = 0;
+let deviceCalls = 0;
 /** The first model error, as status text only (never the prompt), so a broken run says why. */
 let firstError = '';
 
@@ -55,19 +63,112 @@ console.log(
   `bundle v${manifest.version}: ${programs.length} published trials (manifest says ${manifest.trials})`,
 );
 
-// ---- the cloud judge, behind an exact-prompt cache ----
-const model = getGenerativeModel(getAI(clientApp, { backend: new GoogleAIBackend() }), {
-  mode: InferenceMode.ONLY_IN_CLOUD,
-  inCloudParams: {
-    model: MODEL,
-    generationConfig: {
-      responseMimeType: 'application/json',
-      responseJsonSchema: JUDGE_RESPONSE_SCHEMA as unknown as Record<string, unknown>,
-      temperature: 0,
-    },
-  },
-});
+/** One uncached question batch, asked of the chosen judge: the reply text, or an error code. */
+type Ask = (
+  prompt: string,
+  summary: Parameters<JudgePort['judge']>[0],
+  batch: Parameters<JudgePort['judge']>[1],
+) => Promise<{ text: string } | { error: string }>;
 
+async function cloudJudge(): Promise<{ model: string; ask: Ask; close: () => Promise<void> }> {
+  const name = process.env.MODEL ?? env('VITE_AI_JUDGE_CLOUD_MODEL');
+  const model = getGenerativeModel(getAI(clientApp, { backend: new GoogleAIBackend() }), {
+    mode: InferenceMode.ONLY_IN_CLOUD,
+    inCloudParams: {
+      model: name,
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: JUDGE_RESPONSE_SCHEMA as unknown as Record<string, unknown>,
+        temperature: 0,
+      },
+    },
+  });
+  return {
+    model: name,
+    close: async () => {},
+    ask: async (prompt) => {
+      if (usage.calls >= MAX_CALLS) return { error: 'CAPPED' };
+      try {
+        const res = await model.generateContent(prompt);
+        usage.add(res.response.usageMetadata);
+        return { text: res.response.text() };
+      } catch (e) {
+        const m = /\[(\d{3}) [^\]]*\]\s*([^.]*)/.exec(e instanceof Error ? e.message : '');
+        return { error: m ? `${m[1]} ${m[2]}`.slice(0, 160) : 'unknown error' };
+      }
+    },
+  };
+}
+
+/** What apps/web/src/devtools/demoPackRunner.ts puts on the runner page's window. */
+interface RunnerGlobals {
+  inclusionDemoPackJudge?: (
+    summary: Parameters<JudgePort['judge']>[0],
+    batch: Parameters<JudgePort['judge']>[1],
+  ) => Promise<JudgeResult>;
+  inclusionDemoPackModel?: string;
+}
+
+/** Gemini Nano in real Chrome, through the app's own on-device judge on the dev-only runner page. */
+async function deviceJudge(): Promise<{ model: string; ask: Ask; close: () => Promise<void> }> {
+  const profile = process.env.CHROME_PROFILE;
+  if (!profile) throw new Error('JUDGE=device needs CHROME_PROFILE: a Chrome profile directory');
+  const { chromium } = await import('playwright-core');
+  const context = await chromium.launchPersistentContext(profile, {
+    channel: 'chrome',
+    headless: false,
+    // The on-device model arrives through Chrome's component updater.
+    ignoreDefaultArgs: ['--disable-component-update', '--disable-background-networking'],
+    args: [
+      '--enable-features=OptimizationGuideOnDeviceModel:BypassPerfRequirement/true,PromptAPIForGeminiNano',
+    ],
+  });
+  const page = context.pages()[0] ?? (await context.newPage());
+  page.setDefaultTimeout(0);
+  await page.goto(process.env.RUNNER_URL ?? 'http://localhost:5173/demo-pack-runner.html');
+  try {
+    await page.waitForFunction(
+      () => (globalThis as unknown as RunnerGlobals).inclusionDemoPackJudge !== undefined,
+      null,
+      {
+        timeout: 120_000,
+      },
+    );
+  } catch {
+    const status = await page.locator('#status').innerText();
+    await context.close();
+    throw new Error(`the on-device model is not ready in that profile (${status})`);
+  }
+  const model = await page.evaluate(
+    () => (globalThis as unknown as RunnerGlobals).inclusionDemoPackModel ?? 'Gemini Nano (Chrome)',
+  );
+  return {
+    model,
+    close: () => context.close(),
+    ask: async (_prompt, summary, batch) => {
+      deviceCalls++;
+      const { reply, source } = await page.evaluate(
+        ([s, b]) => {
+          const judge = (globalThis as unknown as RunnerGlobals).inclusionDemoPackJudge;
+          if (!judge) throw new Error('the on-device judge went away');
+          return judge(s, b);
+        },
+        [summary, batch] as const,
+      );
+      if (source !== 'ON_DEVICE') return { error: `answered by ${source ?? 'nothing'}` };
+      if (reply.kind === 'TEXT') return { text: reply.text };
+      return { error: reply.kind === 'ERROR' ? reply.error : 'unexpected tool reply' };
+    },
+  };
+}
+
+const backend = DRY_RUN ? null : JUDGE === 'device' ? await deviceJudge() : await cloudJudge();
+const MODEL =
+  backend?.model ??
+  (JUDGE === 'device' ? 'Gemini Nano (Chrome)' : env('VITE_AI_JUDGE_CLOUD_MODEL'));
+const SOURCE = JUDGE === 'device' ? 'ON_DEVICE' : 'IN_CLOUD';
+
+// ---- the judge, behind an exact-prompt cache ----
 const judge: JudgePort = {
   async judge(summary, batch): Promise<JudgeResult> {
     const prompt = buildJudgePrompt(summary, batch);
@@ -76,28 +177,21 @@ const judge: JudgePort = {
     const cached = (await ref.get()).data();
     if (typeof cached?.reply === 'string') {
       hits++;
-      return { reply: { kind: 'TEXT', text: cached.reply }, source: 'IN_CLOUD' };
+      return { reply: { kind: 'TEXT', text: cached.reply }, source: SOURCE };
     }
     misses++;
-    if (DRY_RUN || usage.calls >= MAX_CALLS) {
-      capped++;
+    const answer = backend ? await backend.ask(prompt, summary, batch) : { error: 'CAPPED' };
+    if ('error' in answer) {
       // Not cacheable: the question stays open in the pack and is retried next run.
-      return { reply: { kind: 'ERROR', error: 'TIMEOUT' }, source: null };
-    }
-    try {
-      const res = await model.generateContent(prompt);
-      usage.add(res.response.usageMetadata);
-      const text = res.response.text();
-      await ref.set({ reply: text, model: MODEL, at: FieldValue.serverTimestamp() });
-      return { reply: { kind: 'TEXT', text }, source: 'IN_CLOUD' };
-    } catch (e) {
-      failed++;
-      if (!firstError) {
-        const m = /\[(\d{3}) [^\]]*\]\s*([^.]*)/.exec(e instanceof Error ? e.message : '');
-        firstError = m ? `${m[1]} ${m[2]}`.slice(0, 160) : 'unknown error';
+      if (answer.error === 'CAPPED') capped++;
+      else {
+        failed++;
+        firstError ||= answer.error;
       }
       return { reply: { kind: 'ERROR', error: 'BUSY' }, source: null };
     }
+    await ref.set({ reply: answer.text, model: MODEL, at: FieldValue.serverTimestamp() });
+    return { reply: { kind: 'TEXT', text: answer.text }, source: SOURCE };
   },
 };
 
@@ -139,9 +233,12 @@ const pack = {
 console.log(
   `cache: ${hits} hits, ${misses} misses${capped ? `, ${capped} left open (${DRY_RUN ? 'dry run' : `MAX_CALLS=${MAX_CALLS}`})` : ''}`,
 );
-console.log(`usage: ${usage}`);
+console.log(
+  JUDGE === 'device' ? `usage: ${deviceCalls} calls on this device (no cost)` : `usage: ${usage}`,
+);
 if (failed > 0) console.log(`model errors: ${failed} (first: ${firstError})`);
 const answered = Object.values(samples).reduce((n, s) => n + Object.keys(s.verdicts).length, 0);
+await backend?.close();
 if (!DRY_RUN && answered === 0) {
   // An empty pack is worse than none: the app would treat the demo as prepared. Leave it unpublished.
   console.log('not published: no question was answered');
