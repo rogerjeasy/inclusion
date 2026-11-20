@@ -113,7 +113,7 @@ class PatientControllerTest {
         override fun today() = "2026-11-15"
     }
 
-    private fun controller(scope: TestScope, programs: List<CriteriaProgram> = Files.programs, medical: MedicalRecordsPort? = null): PatientController {
+    private fun controller(scope: TestScope, programs: List<CriteriaProgram> = Files.programs, medical: MedicalRecordsPort? = null, portal: PortalPort? = null): PatientController {
         val services = PatientServices(
             openVault = { uid -> vaults.getOrPut(uid) { MemoryVault() } },
             ledger = MemoryLedger(),
@@ -139,6 +139,7 @@ class PatientControllerTest {
             data = Files.data,
             clock = clock,
             medical = medical,
+            portal = portal,
         )
         return PatientController(services, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.test.StandardTestDispatcher(scope.testScheduler) + kotlinx.coroutines.SupervisorJob()))
     }
@@ -180,6 +181,135 @@ class PatientControllerTest {
         empty.start(); empty.bindSession(SessionUser("u2", anonymous = false)); advanceUntilIdle()
         assertTrue(empty.importMedicalRecords("Health Connect") is Either.Err)
     }
+    /** A portal stand-in: what it answers, and what it was asked. */
+    private class FakePortal(
+        override val synthetic: Boolean = true,
+        var beginResult: () -> String = { "https://portal.example/authorize?state=s" },
+        var completeResult: (String) -> String = { error("unset") },
+    ) : PortalPort {
+        override val name = "Test portal"
+        val completed = ArrayList<String>()
+        var cancels = 0
+        override suspend fun begin() = beginResult()
+        override suspend fun complete(redirect: String): String { completed += redirect; return completeResult(redirect) }
+        override fun cancel() { cancels++ }
+    }
+
+    @Test
+    fun `portal records become facts to confirm, from the PORTAL source`() = runTest(StandardTestDispatcher()) {
+        val portal = FakePortal(completeResult = { rosaResources })
+        val c = controller(this, portal = portal)
+        c.start(); c.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        assertEquals(PortalStatus.Idle, c.portal.value)
+        assertEquals("https://portal.example/authorize?state=s", c.connectPortal())
+        assertEquals(PortalStatus.InBrowser, c.portal.value)
+        c.portalReturned("app.inclusion://portal/callback?code=x&state=s")
+        assertEquals(PortalStatus.Reading, c.portal.value, "set at once, so coming back to the app isn't taken as a cancel")
+        c.portalReturned(null)
+        assertEquals(PortalStatus.Reading, c.portal.value)
+        advanceUntilIdle()
+        val done = assertIs<PortalStatus.Done>(c.portal.value)
+        assertTrue(done.summary.facts > 10)
+        assertEquals(1, portal.completed.size)
+        assertEquals(SourceKind.PORTAL, c.view.value.state.sources.single().kind)
+        assertEquals("Test portal", c.view.value.state.sources.single().label)
+        assertTrue(c.view.value.state.facts.values.none { it.status == FactStatus.CONFIRMED }, "the patient confirms every fact")
+        c.dismissPortal()
+        assertEquals(PortalStatus.Idle, c.portal.value)
+    }
+
+    @Test
+    fun `closing the sign-in cancels it, and a redirect nobody asked for is ignored`() = runTest(StandardTestDispatcher()) {
+        val portal = FakePortal(completeResult = { rosaResources })
+        val c = controller(this, portal = portal)
+        c.start(); c.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        c.portalReturned(null)
+        assertEquals(PortalStatus.Idle, c.portal.value)
+        c.connectPortal()
+        c.portalReturned(null)
+        assertEquals(PortalStatus.Failed(PortalError.CANCELLED), c.portal.value)
+        assertEquals(1, portal.cancels)
+        // After a finished attempt, a stray redirect does nothing.
+        c.portalReturned("app.inclusion://portal/callback?code=x&state=s"); advanceUntilIdle()
+        assertEquals(PortalStatus.Failed(PortalError.CANCELLED), c.portal.value)
+        assertTrue(portal.completed.isEmpty())
+        // With nothing pending (the app was closed meanwhile), a redirect asks to try again.
+        c.dismissPortal()
+        c.portalReturned("app.inclusion://portal/callback?code=x&state=s"); advanceUntilIdle()
+        assertEquals(PortalStatus.Failed(PortalError.EXPIRED), c.portal.value)
+        assertTrue(portal.completed.isEmpty())
+    }
+
+    @Test
+    fun `portal errors each come through as their own status`() = runTest(StandardTestDispatcher()) {
+        val portal = FakePortal()
+        val c = controller(this, portal = portal)
+        c.start(); c.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+
+        portal.beginResult = { throw PortalException(PortalError.OFFLINE) }
+        assertNull(c.connectPortal())
+        assertEquals(PortalStatus.Failed(PortalError.OFFLINE), c.portal.value)
+
+        portal.beginResult = { "u" }
+        for ((thrown, shown) in listOf(
+            PortalException(PortalError.DENIED) to PortalError.DENIED,
+            PortalException(PortalError.EXPIRED) to PortalError.EXPIRED,
+            IllegalStateException("boom") to PortalError.FAILED,
+        )) {
+            portal.completeResult = { throw thrown }
+            c.connectPortal(); c.portalReturned("r"); advanceUntilIdle()
+            assertEquals(PortalStatus.Failed(shown), c.portal.value)
+        }
+        portal.completeResult = { "[]" }
+        c.connectPortal(); c.portalReturned("r"); advanceUntilIdle()
+        assertEquals(PortalStatus.Failed(PortalError.NOTHING_FOUND), c.portal.value)
+        portal.completeResult = { """[{"resourceType":"Basic","id":"p"}]""" }
+        c.connectPortal(); c.portalReturned("r"); advanceUntilIdle()
+        assertEquals(PortalStatus.Failed(PortalError.NOTHING_FOUND), c.portal.value)
+
+        c.connectPortal(); c.portalNotOpened()
+        assertEquals(PortalStatus.Failed(PortalError.NO_BROWSER), c.portal.value)
+        assertTrue(c.view.value.state.facts.isEmpty())
+    }
+
+    @Test
+    fun `a demo may use only a synthetic test portal`() = runTest(StandardTestDispatcher()) {
+        val real = FakePortal(synthetic = false, completeResult = { rosaResources })
+        val d = controller(this, portal = real)
+        d.start(); d.bindSession(demo); advanceUntilIdle()
+        assertNull(d.connectPortal())
+        assertEquals(PortalStatus.Failed(PortalError.DEMO_ONLY), d.portal.value)
+        assertTrue(real.completed.isEmpty())
+
+        val sandbox = FakePortal(synthetic = true, completeResult = { rosaResources })
+        val e = controller(this, portal = sandbox)
+        e.start(); e.bindSession(SessionUser("demo-2", anonymous = true)); advanceUntilIdle()
+        e.connectPortal(); e.portalReturned("r"); advanceUntilIdle()
+        assertIs<PortalStatus.Done>(e.portal.value)
+    }
+
+    @Test
+    fun `portal records never land in another workspace`() = runTest(StandardTestDispatcher()) {
+        val portal = FakePortal(completeResult = { rosaResources })
+        val c = controller(this, portal = portal)
+        c.start(); c.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        c.connectPortal()
+        // Someone else signs in while the browser is open.
+        c.bindSession(SessionUser("u2", anonymous = false)); advanceUntilIdle()
+        assertEquals(PortalStatus.Idle, c.portal.value)
+        assertTrue(portal.cancels >= 1)
+        c.portalReturned("app.inclusion://portal/callback?code=x&state=s"); advanceUntilIdle()
+        assertTrue(portal.completed.isEmpty())
+        assertTrue(c.view.value.state.facts.isEmpty())
+
+        // A wipe while reading drops what was read.
+        c.dismissPortal()
+        c.connectPortal(); c.portalReturned("r")
+        c.wipe(); advanceUntilIdle()
+        assertTrue(c.view.value.state.facts.isEmpty())
+        assertEquals(PortalStatus.Idle, c.portal.value)
+    }
+
     private var pack: kotlinx.serialization.json.JsonElement? = null
 
     @Test
