@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-11-18T20:30:03.713Z",
+  "generatedAt": "2026-11-20T22:57:46.718Z",
   "benchmark": "judge-e3-v1",
   "benchmarkSize": 141,
   "rows": [
     {
       "backend": "gemini-nano-web",
-      "model": "Gemini Nano (Chrome built-in AI)",
-      "status": "not-measured",
-      "agreement": null,
-      "unsafeErrorRate": null,
-      "unknownRate": null,
-      "n": 0,
-      "measuredAt": null,
-      "note": "Not measured yet: run the dev-only on-device runner (apps/web/eval-runner.html) in Chrome with Gemini Nano, then import its file."
+      "model": "Gemini Nano (Chrome 157)",
+      "status": "measured",
+      "agreement": 0.6099,
+      "unsafeErrorRate": 0.0851,
+      "unknownRate": 0.3972,
+      "n": 141,
+      "measuredAt": "2026-11-20T22:57:46.718Z",
+      "note": "After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval 4.9%-14.3%). Wrong exclusions: 4.3%."
     },
     {
       "backend": "gemini-nano-android",
