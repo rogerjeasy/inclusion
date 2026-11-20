@@ -55,18 +55,26 @@ targets:
         # No method swizzling and no FCM token until the person keeps Amendment Watch on.
         FirebaseAppDelegateProxyEnabled: false
         FirebaseMessagingAutoInitEnabled: false
+        # Google sign-in returns through the OAuth client's reversed ID (GOOGLE_REVERSED_CLIENT_ID).
+        CFBundleURLTypes:
+          - CFBundleURLName: google-sign-in
+            CFBundleURLSchemes: [$(GOOGLE_REVERSED_CLIENT_ID)]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.inclusion
         MARKETING_VERSION: '1.0.0'
         CURRENT_PROJECT_VERSION: '1'
+        # REVERSED_CLIENT_ID from GoogleService-Info.plist (the iOS OAuth client; a public identifier,
+        # shipped in every app bundle). If it no longer matches CLIENT_ID, the Google button reports
+        # the provider as unavailable instead of crashing.
+        GOOGLE_REVERSED_CLIENT_ID: com.googleusercontent.apps.423456218618-59gabhremiaj6u0brok03e3sf31pv9lp
         SWIFT_VERSION: '6.0'
         GENERATE_INFOPLIST_FILE: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: Inclusion
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
-        # Apple Health Records (REC-01), App Attest (OPS-06) and push (TRI-06).
+        # Apple Health Records (REC-01), App Attest (OPS-06), push (TRI-06) and Sign in with Apple.
         CODE_SIGN_ENTITLEMENTS: App/Inclusion.entitlements
         # English defaults; App/Resources/InfoPlist.xcstrings localizes them (generated from the web catalogs).
         INFOPLIST_KEY_NSHealthShareUsageDescription: Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded.

@@ -5,6 +5,7 @@
   App Attest (OPS-06): App Check attests release builds with App Attest; debug builds use the
   App Check debug provider instead (see InclusionInfra/Infra.swift).
   Push (TRI-06): the content-free Cloud Messaging topic that tells the app a new trial list exists.
+  Sign in with Apple (AGENTS.md 2.1): offered next to Google, as App Store guideline 4.8 requires.
 -->
 <plist version="1.0">
 <dict>
@@ -16,6 +17,10 @@
     </array>
     <key>com.apple.developer.devicecheck.appattest-environment</key>
     <string>production</string>
+    <key>com.apple.developer.applesignin</key>
+    <array>
+        <string>Default</string>
+    </array>
     <key>aps-environment</key>
     <string>development</string>
 </dict>
