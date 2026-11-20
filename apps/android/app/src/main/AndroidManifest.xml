@@ -25,6 +25,15 @@
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
+        <!-- Patient-portal connect (REC-03): the browser that shows the portal's sign-in. -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
     </queries>
 
     <application
@@ -46,6 +55,23 @@
             <!-- Health Connect shows why Inclusion asks for records (privacy explanation). -->
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <!-- REC-03: the patient portal's sign-in comes back here (state-checked before any read). -->
+        <activity
+            android:name=".system.PortalRedirectActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="app.inclusion"
+                    android:host="portal"
+                    android:path="/callback" />
             </intent-filter>
         </activity>
         <!-- PLT-02: checking trials on this device while the person switches apps. -->

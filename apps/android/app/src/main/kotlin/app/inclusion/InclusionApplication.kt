@@ -90,6 +90,7 @@ open class InclusionApplication : Application() {
                 reports = infra.reports,
                 config = infra.config,
                 medical = infra.medical,
+                portal = infra.portal,
                 data = AssetRecords(this),
                 clock = systemClock,
                 foreground = foreground.state,

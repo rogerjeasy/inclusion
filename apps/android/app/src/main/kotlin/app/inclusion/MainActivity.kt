@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
+import app.inclusion.application.PortalStatus
 import app.inclusion.system.AppLock
 import app.inclusion.ui.InclusionApp
 import app.inclusion.ui.InclusionTheme
@@ -21,6 +22,23 @@ class MainActivity : FragmentActivity() {
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!hide)
         else if (hide) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    /** Left for the patient portal's sign-in (REC-03): coming back without its redirect is a cancel. */
+    private var awayAtPortal = false
+
+    override fun onStop() {
+        super.onStop()
+        awayAtPortal = (application as InclusionApplication).patient.portal.value == PortalStatus.InBrowser
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The redirect (PortalRedirectActivity) is handled before this, so a sign-in still open here was closed.
+        if (awayAtPortal) {
+            awayAtPortal = false
+            (application as InclusionApplication).patient.portalReturned(null)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

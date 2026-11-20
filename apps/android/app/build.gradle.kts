@@ -102,6 +102,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
+    // REC-03: the patient portal's sign-in opens in a Custom Tab.
+    implementation(libs.androidx.browser)
     implementation(libs.work.runtime)
     implementation(libs.biometric)
     implementation(libs.lifecycle.process)
