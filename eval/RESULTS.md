@@ -79,19 +79,23 @@ Agreement: the validated verdict equals the label. Unsafe: a criterion shown as 
 
 | Backend                 | Model                                     | Agreement        | Unsafe | Unknown | n   | Measured   | Note                                                                                                                                                                                                         |
 | ----------------------- | ----------------------------------------- | ---------------- | ------ | ------- | --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| gemini-nano-web         | Gemini Nano (Chrome built-in AI)          | Not measured yet | -      | -       | -   | -          | Not measured yet: run the dev-only on-device runner (apps/web/eval-runner.html) in Chrome with Gemini Nano, then import its file.                                                                            |
+| gemini-nano-web         | Gemini Nano (Chrome 157)                  | 61.0%            | 8.5%   | 39.7%   | 141 | 2026-11-20 | After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval 4.9%-14.3%). Wrong exclusions: 4.3%.                                                       |
 | gemini-nano-android     | Gemini Nano (Android AICore)              | Not measured yet | -      | -       | -   | -          | Not measured yet: needs an Android run that writes an inclusion-device-run-1 file.                                                                                                                           |
 | apple-foundation-models | Apple Foundation Models (on-device)       | Not measured yet | -      | -       | -   | -          | Not measured yet: needs an iOS run that writes an inclusion-device-run-1 file.                                                                                                                               |
 | cloud-judge             | gemini-3.5-flash-lite (Firebase AI Logic) | Not measured yet | -      | -       | -   | -          | Not measured yet: needs a cloud run through Firebase AI Logic; paid calls are blocked while the AI Studio spend cap is reached.                                                                              |
 | rules-only              | none (no model)                           | 14.2%            | 0.0%   | 100.0%  | 141 | 2026-11-18 | No model: every soft question stays "not yet checked", so agreement is the share of questions whose right answer is Unknown. This is the floor a model must beat while keeping unsafe errors at or under 5%. |
 
+gemini-nano-web: before the validator the model agreed on 62.4% with 8.5% unsafe; the validator turned 0 unsafe answers into Unknown. Wrong exclusions 4.3%; model errors 0.
+
 ### E2 fact extraction (`notes-e2-v1`)
 
 Exact: one value, the right one (target >= 90%). Flagged: the right value plus another, shown to the patient as a contradiction (safe, not exact). Missed: left unknown. Wrong: a wrong value. Unknown kept: facts that must stay unknown and did. Spurious: a fact the note does not state.
 
-| Backend    | Reader | Facts | Exact | Flagged | Missed | Wrong | Unknown kept | Spurious | Quotes verbatim | Measured   |
-| ---------- | ------ | ----- | ----- | ------- | ------ | ----- | ------------ | -------- | --------------- | ---------- |
-| rules-only | rules  | 90    | 76.7% | 4       | 17     | 0     | 100.0%       | 0        | 100.0%          | 2026-11-18 |
+| Backend         | Reader   | Facts | Exact | Flagged | Missed | Wrong | Unknown kept | Spurious | Quotes verbatim | Measured   |
+| --------------- | -------- | ----- | ----- | ------- | ------ | ----- | ------------ | -------- | --------------- | ---------- |
+| gemini-nano-web | model    | 87    | 47.1% | 1       | 38     | 7     | 50.0%        | 0        | 100.0%          | 2026-11-20 |
+| gemini-nano-web | combined | 90    | 86.7% | 4       | 7      | 1     | 50.0%        | 0        | 100.0%          | 2026-11-20 |
+| rules-only      | rules    | 90    | 76.7% | 4       | 17     | 0     | 100.0%       | 0        | 100.0%          | 2026-11-18 |
 
 The lens model reads notes on the device only, so its rows come from an on-device run (or, for synthetic notes only, a cloud proxy run). Until one exists only the rules are measured.
 
