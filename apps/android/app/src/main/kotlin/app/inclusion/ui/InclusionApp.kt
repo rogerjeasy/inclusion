@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +38,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.inclusion.InclusionApplication
 import app.inclusion.R
+import app.inclusion.application.PortalStatus
 import app.inclusion.application.SessionUser
 
 object Routes {
@@ -103,6 +105,7 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: Routes.HOME
     val isTab = TABS.any { it.route == route }
+    val portal by app.patient.portal.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -132,6 +135,8 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             if (!view.ready) { Screen { item { Muted(t(R.string.app_loading)) } }; return@Column }
+            // Back from the patient portal's sign-in (REC-03): show the read where it was started.
+            LaunchedEffect(portal) { if (portal == PortalStatus.Reading && route != Routes.RECORDS) nav.navigate(Routes.RECORDS) }
             NavHost(nav, startDestination = Routes.HOME) {
                 composable(Routes.HOME) { HomeScreen(app, nav, view) }
                 composable(Routes.RECORDS) { RecordsScreen(app, nav, view) }

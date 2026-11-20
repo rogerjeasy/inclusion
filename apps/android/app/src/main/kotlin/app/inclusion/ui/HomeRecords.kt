@@ -1,5 +1,5 @@
-// Home (workspace overview) and Records (sample patients, FHIR file, pasted report, report photo,
-// treatment timeline). Records are read on this device; every fact found waits for confirmation.
+// Home (workspace overview) and Records (sample patients, Health Connect, patient portal, FHIR
+// file, pasted report, report photo, treatment timeline). Records are read on this device; every fact found waits for confirmation.
 package app.inclusion.ui
 
 import android.graphics.BitmapFactory
@@ -184,7 +184,7 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
 }
 
 @Composable
-private fun ImportResult(result: Either<ImportSummary, ImportError>?, nav: NavHostController) {
+internal fun ImportResult(result: Either<ImportSummary, ImportError>?, nav: NavHostController) {
     when (result) {
         null -> Unit
         is Either.Ok -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -218,6 +218,8 @@ fun RecordsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
         item { ImportResult(result, nav) }
         item { SectionCard(t(R.string.records_samplesTitle)) { SamplePicker(app, nav) } }
         item { HealthRecordsCard(app, view) { result = it } }
+        // The test portal has synthetic patients only, so the demo offers it too (as on the web).
+        item { PortalCard(app, nav) }
         if (view.isDemo) item { Banner(t(R.string.records_demoOnly)) } else {
             item {
                 SectionCard(t(R.string.records_fileTitle)) {
