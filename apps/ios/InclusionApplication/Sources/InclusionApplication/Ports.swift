@@ -16,7 +16,13 @@ public struct SessionUser: Sendable, Equatable {
 public enum AuthError: String, Error, Sendable {
     case invalid_credentials, invalid_email, weak_password, email_in_use, account_exists_with_other_provider, popup_closed
     case provider_unavailable, invalid_phone, invalid_code, code_expired, invalid_link, captcha_failed, too_many_requests, network, unknown
+    /// The person closed the Google or Apple sheet. Not a failure: the screen shows nothing.
+    case cancelled
 }
+
+/// Google and Apple sign-in, in the order the buttons appear: Apple always sits next to Google
+/// (App Store guideline 4.8, AGENTS.md §2.1).
+public enum SignInProvider: String, Sendable, CaseIterable { case google, apple }
 
 /// Only the auth adapter talks to Firebase Auth (AGENTS.md §2.8).
 public protocol AuthPort: Sendable {
@@ -29,6 +35,9 @@ public protocol AuthPort: Sendable {
     func sendPasswordReset(_ email: String) async
     func sendPhoneCode(_ e164: String) async throws(AuthError) -> String
     func confirmPhoneCode(_ verificationId: String, _ code: String) async throws(AuthError) -> SessionUser
+    /// Shows the provider's own sheet, then ends the current session (a demo is deleted, never
+    /// linked) and signs in with the provider's credential. Throws `.cancelled` if the sheet is closed.
+    func signIn(with provider: SignInProvider) async throws(AuthError) -> SessionUser
     func signOut() async
     func setLanguage(_ code: String)
 }
