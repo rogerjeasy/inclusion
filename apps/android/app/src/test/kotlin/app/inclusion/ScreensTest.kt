@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import app.inclusion.application.AppConfig
 import app.inclusion.application.Feature
+import app.inclusion.application.PortalError
+import app.inclusion.application.PortalStatus
 import app.inclusion.ui.InclusionApp
 import app.inclusion.ui.InclusionTheme
 import app.inclusion.ui.LockScreen
@@ -92,7 +94,9 @@ class ScreensTest {
         val density = app.resources.displayMetrics.density
         val min = (48 * density).toInt() - 1
         // The touch target, including the 48 dp minimum Material adds around a smaller visual.
-        val problems = all().filter { it.config.getOrNull(SemanticsActions.OnClick) != null && it.layoutInfo.isPlaced && !it.boundsInRoot.isEmpty }
+        // An element partly scrolled out of view is measured only where it shows: skip it.
+        fun clipped(n: SemanticsNode) = n.boundsInRoot.height + 1 < n.size.height || n.boundsInRoot.width + 1 < n.size.width
+        val problems = all().filter { it.config.getOrNull(SemanticsActions.OnClick) != null && it.layoutInfo.isPlaced && !it.boundsInRoot.isEmpty && !clipped(it) }
             .mapNotNull { n ->
                 val label = (n.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }.orEmpty() +
                     n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString().orEmpty()).ifBlank {
@@ -155,6 +159,43 @@ class ScreensTest {
         compose.onNodeWithText(app.getString(R.string.android_snap_camera), substring = true).assertExists()
         list.performScrollToNode(hasText(app.getString(R.string.interview_start)))
         assertTappable("records")
+    }
+
+    @Test
+    fun `records connect the test portal and show each state plainly`() {
+        show()
+        open(R.string.appNav_records)
+        val list = compose.onAllNodes(hasScrollAction())[0]
+        val button = app.getString(R.string.records_portalButton)
+        list.performScrollToNode(hasText(button))
+        compose.onNodeWithText(app.getString(R.string.records_portalNote)).assertExists()
+        assertTappable("records portal")
+
+        compose.onNodeWithText(button).performClick()
+        idle()
+        assertEquals(1, app.portalOpened)
+        assertEquals(PortalStatus.InBrowser, app.patient.portal.value)
+        compose.onNodeWithText(app.getString(R.string.android_portal_inBrowser)).assertExists()
+
+        // Closed without signing in.
+        app.patient.portalReturned(null)
+        idle()
+        compose.onNodeWithText(app.getString(R.string.android_portal_errors_CANCELLED)).assertExists()
+
+        // Signed in: the records are read and the facts wait for review.
+        compose.onNodeWithText(button).performClick()
+        idle()
+        app.patient.portalReturned("app.inclusion://portal/callback?code=c&state=s")
+        idle()
+        val done = app.patient.portal.value
+        assertTrue(done is PortalStatus.Done && done.summary.facts > 1, "read: $done")
+        list.performScrollToNode(hasText(app.getString(R.string.records_reviewNow)))
+        compose.onAllNodesWithText(app.getString(R.string.records_importedOther).substringBefore('{'), substring = true)[0].assertExists()
+        assertTappable("records portal done")
+        assertCalm()
+
+        // Every error has its own plain message.
+        for (e in PortalError.entries) assertTrue(app.getString(app.resources.getIdentifier("android_portal_errors_${e.name}", "string", app.packageName)).isNotBlank())
     }
 
     @Test

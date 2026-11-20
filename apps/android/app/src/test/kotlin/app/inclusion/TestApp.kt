@@ -19,6 +19,7 @@ import app.inclusion.application.NewLedgerEntry
 import app.inclusion.application.PatientController
 import app.inclusion.application.PatientServices
 import app.inclusion.application.Phi
+import app.inclusion.application.PortalPort
 import app.inclusion.application.PrivacyMode
 import app.inclusion.application.ReportCategory
 import app.inclusion.application.ReportsPort
@@ -46,6 +47,16 @@ class TestApp : InclusionApplication() {
     var signedIn: SessionUser? = SessionUser("u1", anonymous = false)
     var deviceModel = ModelAvailability.AVAILABLE
     var config = AppConfig()
+    /** The patient portal stand-in: the synthetic sample patient's records. */
+    var portalOpened = 0
+    val portal = object : PortalPort {
+        override val name = "SMART Health IT"
+        override val synthetic = true
+        override suspend fun begin(): String { portalOpened++; return "https://portal.example/authorize?state=s" }
+        override suspend fun complete(redirect: String): String =
+            AssetRecords(this@TestApp).sample("rosa")!!.bundle["entry"]!!.let { e -> JsonArray((e as JsonArray).map { it.jsonObject["resource"]!! }).toString() }
+        override fun cancel() {}
+    }
 
     override fun wire() {
         val vaults = HashMap<String, VaultPort>()
@@ -106,6 +117,7 @@ class TestApp : InclusionApplication() {
                 preferences = devicePrefs,
                 foreground = foreground.state,
                 appVersion = "0.0.1",
+                portal = portal,
             ),
             scope,
         )
