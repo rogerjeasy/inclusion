@@ -96,7 +96,7 @@ describe('Door Check', () => {
     expect(within(r).getByRole('heading', { level: 2 })).toHaveTextContent(
       /^If you start trastuzumab deruxtecan \(Antibody–drug conjugate, topoisomerase type/i,
     );
-    const closes = column(r, /^Would close 2 of your 3 possible trials$/);
+    const closes = column(r, /^Would close 2 of the 3 trials still open to you$/);
     expect(
       within(closes).getByRole('link', { name: 'Study for people who never had T-DXd' }),
     ).toHaveAttribute('href', '/trials/NCT91000001');
@@ -131,7 +131,7 @@ describe('Door Check', () => {
     });
     fireEvent.click(screen.getByLabelText('This would be a new treatment line'));
     fireEvent.click(screen.getByRole('button', { name: 'Check' }));
-    const closes = column(await result(), /^Would close 1 of your 3 possible trials$/);
+    const closes = column(await result(), /^Would close 1 of the 3 trials still open to you$/);
     expect(within(closes).queryByRole('link', { name: 'Study for one prior line' })).toBeNull();
   });
 
@@ -156,7 +156,9 @@ describe('Door Check', () => {
     fireEvent.click(screen.getByLabelText('This would be a new treatment line'));
     fireEvent.click(screen.getByRole('button', { name: 'Check' }));
     const r = await result();
-    expect(within(r).getByText('Would close none of your possible trials.')).toBeInTheDocument();
+    expect(
+      within(r).getByText('Would close none of the trials still open to you.'),
+    ).toBeInTheDocument();
     expect(within(r).getByText('Would open no new trials.')).toBeInTheDocument();
   });
 

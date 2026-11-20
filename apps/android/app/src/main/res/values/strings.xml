@@ -531,8 +531,8 @@
     <string name="door_unknownDrug">We don’t know this drug name. Try the generic name, or choose a drug type.</string>
     <string name="door_needResults">Confirm your facts first, so there is something to compare.</string>
     <string name="door_resultTitle">If you start {drug}</string>
-    <string name="door_closes">Would close {count} of your {total} possible trials</string>
-    <string name="door_closesNone">Would close none of your possible trials.</string>
+    <string name="door_closes">Would close {count} of the {total} trials still open to you</string>
+    <string name="door_closesNone">Would close none of the trials still open to you.</string>
     <string name="door_opensOne">Would open {count} trial</string>
     <string name="door_opensOther">Would open {count} trials</string>
     <string name="door_opensNone">Would open no new trials.</string>

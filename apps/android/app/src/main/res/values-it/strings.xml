@@ -531,8 +531,8 @@
     <string name="door_unknownDrug">Non conosciamo questo nome di farmaco. Provi il nome generico o scelga un tipo di farmaco.</string>
     <string name="door_needResults">Confermi prima i suoi dati, così c’è qualcosa da confrontare.</string>
     <string name="door_resultTitle">Se inizia {drug}</string>
-    <string name="door_closes">Chiuderebbe {count} dei suoi {total} studi possibili</string>
-    <string name="door_closesNone">Non chiuderebbe nessuno dei suoi studi possibili.</string>
+    <string name="door_closes">Chiuderebbe {count} dei {total} studi ancora aperti per lei</string>
+    <string name="door_closesNone">Non chiuderebbe nessuno degli studi ancora aperti per lei.</string>
     <string name="door_opensOne">Aprirebbe {count} studio</string>
     <string name="door_opensOther">Aprirebbe {count} studi</string>
     <string name="door_opensNone">Non aprirebbe nessuno studio nuovo.</string>

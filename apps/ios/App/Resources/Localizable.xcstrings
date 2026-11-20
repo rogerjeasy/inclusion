@@ -18557,31 +18557,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Would close {count} of your {total} possible trials"
+            "value": "Would close {count} of the {total} trials still open to you"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fermerait {count} de vos {total} essais possibles"
+            "value": "Fermerait {count} des {total} essais qui vous restent ouverts"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerraría {count} de sus {total} ensayos posibles"
+            "value": "Cerraría {count} de los {total} ensayos que aún tiene abiertos"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Würde {count} Ihrer {total} möglichen Studien schließen"
+            "value": "Würde {count} der {total} Studien schließen, die Ihnen noch offenstehen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiuderebbe {count} dei suoi {total} studi possibili"
+            "value": "Chiuderebbe {count} dei {total} studi ancora aperti per lei"
           }
         }
       }
@@ -18592,31 +18592,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Would close none of your possible trials."
+            "value": "Would close none of the trials still open to you."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ne fermerait aucun de vos essais possibles."
+            "value": "Ne fermerait aucun des essais qui vous restent ouverts."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No cerraría ninguno de sus ensayos posibles."
+            "value": "No cerraría ninguno de los ensayos que aún tiene abiertos."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Würde keine Ihrer möglichen Studien schließen."
+            "value": "Würde keine der Studien schließen, die Ihnen noch offenstehen."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non chiuderebbe nessuno dei suoi studi possibili."
+            "value": "Non chiuderebbe nessuno degli studi ancora aperti per lei."
           }
         }
       }
