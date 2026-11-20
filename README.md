@@ -49,10 +49,10 @@ encrypted share link the web viewer opens), and Privacy (dial, ledger, wipe). Re
 ported and checked against `packages/conformance/records`, generated from the web code by
 `apps/web/src/records/nativeFixtures.test.ts`.
 
-| Platform | On-device model                                                                    | Cloud backup (opt-in)                      | Not yet                                              |
-| -------- | ---------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------- |
-| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`) | Firebase AI Logic                          | Patient-portal connect                               |
-| iOS      | Apple Foundation Models (`SystemLanguageModel`)                                    | `FirebaseAI.geminiLanguageModel` (iOS 27+) | Report Snap (text-only on iOS), Google/Apple sign-in |
+| Platform | On-device model                                                                    | Cloud backup (opt-in)                      | Not yet                        |
+| -------- | ---------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------ |
+| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`) | Firebase AI Logic                          | Patient-portal connect         |
+| iOS      | Apple Foundation Models (`SystemLanguageModel`)                                    | `FirebaseAI.geminiLanguageModel` (iOS 27+) | Report Snap (text-only on iOS) |
 
 ## AI cost control
 
