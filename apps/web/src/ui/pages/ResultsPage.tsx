@@ -148,7 +148,15 @@ function ScreeningPanel() {
             })}
           </p>
         )}
-        {e?.phase === 'DONE' && e.stats.rulesOnly && <Alert>{t('results.rulesOnly')}</Alert>}
+        {e?.phase === 'DONE' && e.stats.rulesOnly && (
+          <Alert>
+            {t(
+              isDemo && (e.stats.prepared ?? 0) > 0
+                ? 'results.rulesOnlyPrepared'
+                : 'results.rulesOnly',
+            )}
+          </Alert>
+        )}
       </div>
       {rechecked && !rechecked.full && !screening.running && (
         <p className="fine-print muted" aria-live="polite">

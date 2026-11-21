@@ -5,6 +5,8 @@ import type { CriteriaProgram } from '../../application';
 import { BREAST_FACTS, fact, store } from '../../test/fakeFacts';
 import { fakeProgram, FAKE_PROGRAMS } from '../../test/fakePrograms';
 import { renderPatient } from '../../test/renderPatient';
+import { factsSignature } from '../../application/patient/demoPack';
+import { engineFacts } from '../../records/facts';
 
 const BREAST: CriteriaProgram['hard'][number] = {
   id: 'h1',
@@ -200,5 +202,45 @@ describe('Results', () => {
     expect(await screen.findByText('Confirm your facts to check trials')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Check trials now' })).toBeDisabled();
     expect(screen.queryByRole('region', { name: /^Possible match/ })).toBeNull();
+  });
+
+  it('says only the open questions stay open, not "only rules", when a demo used prepared answers', async () => {
+    const withQuestion = fakeProgram('NCT90000008', {
+      title: 'Study with one question for the care team',
+      hard: [BREAST],
+      soft: [
+        {
+          id: 's1',
+          kind: 'EXCLUSION',
+          span: 'No uncontrolled infection',
+          question: 'Does the patient have an uncontrolled infection?',
+          plainQuestion: 'Do you have an infection that is not under control?',
+          facts: ['ecog'],
+          qhash: 'q-1',
+        },
+      ],
+    });
+    const pack = {
+      v: 1,
+      bundleVersion: 3,
+      builtAt: '2026-11-14T10:00:00Z',
+      model: 'Gemini Nano (Chrome 157)',
+      samples: {
+        rosa: {
+          signature: factsSignature(engineFacts(BREAST_FACTS)),
+          verdicts: { 'NCT90000001:s9': 'DOES_NOT_APPLY' },
+        },
+      },
+    };
+    await renderPatient('/results', {
+      programs: [...PROGRAMS, withQuestion],
+      state: { facts: BREAST_FACTS, sampleId: 'rosa' },
+      patient: { demoPack: async () => pack },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Check trials now' }));
+    expect(
+      await screen.findByText(/questions that weren’t answered in advance stay open/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/so only rules were used/)).not.toBeInTheDocument();
   });
 });
