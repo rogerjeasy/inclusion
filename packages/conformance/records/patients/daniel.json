@@ -27,9 +27,7 @@
     },
     {
       "id": "allergies",
-      "value": [
-        "CONTRAST_MEDIA"
-      ],
+      "value": ["CONTRAST_MEDIA"],
       "method": "PATIENT",
       "source": {
         "document": "INTAKE",

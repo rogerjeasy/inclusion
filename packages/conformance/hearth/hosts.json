@@ -1,0 +1,189 @@
+{
+  "format": "hearth-1",
+  "description": "selectHost: only an owner or caregiver in the verified roster hosts; its note must be at most 15 min old and at most 5 min in the future; times compare as instants; newest wins, then the larger device id. 'expect' is the chosen device id or null.",
+  "now": "2026-11-21T10:00:00.000Z",
+  "self": "SELFSELFSEL",
+  "cases": [
+    {
+      "name": "a fresh caregiver hosts",
+      "candidates": [
+        {
+          "deviceId": "AAAAAAAAAAA",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T09:58:00.000Z"
+        }
+      ],
+      "expect": "AAAAAAAAAAA"
+    },
+    {
+      "name": "a viewer never hosts, even advertising canHost",
+      "candidates": [
+        {
+          "deviceId": "VVVVVVVVVVV",
+          "role": "viewer",
+          "canHost": true,
+          "at": "2026-11-21T09:59:00.000Z"
+        }
+      ],
+      "expect": null
+    },
+    {
+      "name": "a viewer's newer note does not beat an older caregiver",
+      "candidates": [
+        {
+          "deviceId": "VVVVVVVVVVV",
+          "role": "viewer",
+          "canHost": true,
+          "at": "2026-11-21T09:59:59.000Z"
+        },
+        {
+          "deviceId": "AAAAAAAAAAA",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T09:50:00.000Z"
+        }
+      ],
+      "expect": "AAAAAAAAAAA"
+    },
+    {
+      "name": "the newest eligible note wins",
+      "candidates": [
+        {
+          "deviceId": "AAAAAAAAAAA",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T09:50:00.000Z"
+        },
+        {
+          "deviceId": "OOOOOOOOOOO",
+          "role": "owner",
+          "canHost": true,
+          "at": "2026-11-21T09:55:00.000Z"
+        }
+      ],
+      "expect": "OOOOOOOOOOO"
+    },
+    {
+      "name": "a note from the far future can't pin itself as the host",
+      "candidates": [
+        {
+          "deviceId": "FFFFFFFFFFF",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2099-01-01T00:00:00.000Z"
+        },
+        {
+          "deviceId": "AAAAAAAAAAA",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T09:50:00.000Z"
+        }
+      ],
+      "expect": "AAAAAAAAAAA"
+    },
+    {
+      "name": "ten minutes ahead is rejected",
+      "candidates": [
+        {
+          "deviceId": "FFFFFFFFFFF",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T10:10:00.000Z"
+        }
+      ],
+      "expect": null
+    },
+    {
+      "name": "four minutes ahead is clock skew, accepted",
+      "candidates": [
+        {
+          "deviceId": "FFFFFFFFFFF",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T10:04:00.000Z"
+        }
+      ],
+      "expect": "FFFFFFFFFFF"
+    },
+    {
+      "name": "a stale note (16 minutes old) is offline",
+      "candidates": [
+        {
+          "deviceId": "AAAAAAAAAAA",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T09:44:00.000Z"
+        }
+      ],
+      "expect": null
+    },
+    {
+      "name": "this device never hosts for itself",
+      "candidates": [
+        {
+          "deviceId": "SELFSELFSEL",
+          "role": "owner",
+          "canHost": true,
+          "at": "2026-11-21T09:59:00.000Z"
+        }
+      ],
+      "expect": null
+    },
+    {
+      "name": "no model, no host",
+      "candidates": [
+        {
+          "deviceId": "AAAAAAAAAAA",
+          "role": "caregiver",
+          "canHost": false,
+          "at": "2026-11-21T09:59:00.000Z"
+        }
+      ],
+      "expect": null
+    },
+    {
+      "name": "the same instant: the larger device id",
+      "candidates": [
+        {
+          "deviceId": "AAAAAAAAAAA",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T09:59:00.000Z"
+        },
+        {
+          "deviceId": "BBBBBBBBBBB",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T09:59:00.000Z"
+        }
+      ],
+      "expect": "BBBBBBBBBBB"
+    },
+    {
+      "name": "times compare as instants, not as text",
+      "candidates": [
+        {
+          "deviceId": "AAAAAAAAAAA",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T09:59:59.500Z"
+        },
+        {
+          "deviceId": "BBBBBBBBBBB",
+          "role": "caregiver",
+          "canHost": true,
+          "at": "2026-11-21T09:59:59Z"
+        }
+      ],
+      "expect": "AAAAAAAAAAA"
+    },
+    {
+      "name": "an unreadable time is rejected",
+      "candidates": [
+        { "deviceId": "AAAAAAAAAAA", "role": "caregiver", "canHost": true, "at": "yesterday" }
+      ],
+      "expect": null
+    }
+  ]
+}

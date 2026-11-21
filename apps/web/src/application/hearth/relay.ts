@@ -10,6 +10,7 @@ import {
   inboxAad,
   JUDGE_RESPONSE_SCHEMA,
   parseJson,
+  selectHost,
   parseRelayRequest,
   parseRelayResponse,
   type CapsInfo,
@@ -30,8 +31,6 @@ import type { HearthMembership } from './state';
 
 /** The host may need a person to tap "Answer": wait this long, then the batch stays Unknown. */
 export const RELAY_TIMEOUT_MS = 90_000;
-/** A host whose capability note is older than this is treated as offline. */
-export const HOST_FRESH_MS = 15 * 60_000;
 /** Hosts refresh their note this often while they are open. */
 export const HOST_HEARTBEAT_MS = 5 * 60_000;
 
@@ -43,22 +42,25 @@ export type HostInfo = CapsInfo & {
   readonly sig: string;
 };
 
-/** The freshest other member that lends a model, with its roster keys; or null. */
+/**
+ * The host to use, chosen by the shared selectHost rules (owner or caregiver only, recent and not
+ * from the future), with its roster keys; or null.
+ */
 export function pickHost(
   caps: Readonly<Record<string, CapsInfo & { readonly at: string }>>,
   members: Readonly<Record<string, MemberInfo>>,
   self: string,
   now: Date,
 ): HostInfo | null {
-  let best: HostInfo | null = null;
-  for (const [deviceId, c] of Object.entries(caps)) {
+  const candidates = Object.entries(caps).flatMap(([deviceId, c]) => {
     const member = members[deviceId];
-    if (deviceId === self || !c.canHost || !member) continue;
-    if (now.getTime() - Date.parse(c.at) > HOST_FRESH_MS) continue;
-    // Never the advertised key: the one the owner put in the roster.
-    if (!best || c.at > best.at) best = { ...c, pub: member.pub, sig: member.sig, deviceId };
-  }
-  return best;
+    return member ? [{ deviceId, role: member.role, canHost: c.canHost, at: c.at }] : [];
+  });
+  const id = selectHost(candidates, self, now.getTime());
+  const c = id === null ? undefined : caps[id];
+  const member = id === null ? undefined : members[id];
+  // Never the advertised key: the one the owner put in the roster.
+  return id && c && member ? { ...c, pub: member.pub, sig: member.sig, deviceId: id } : null;
 }
 
 // ---------- requester ----------

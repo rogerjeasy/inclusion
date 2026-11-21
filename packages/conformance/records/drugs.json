@@ -1,825 +1,453 @@
 [
   {
     "name": "carboplatin",
-    "classes": [
-      "PLATINUM",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "paraplatin"
-    ],
+    "classes": ["PLATINUM", "CHEMOTHERAPY"],
+    "aliases": ["paraplatin"],
     "rxcui": "40048"
   },
   {
     "name": "cisplatin",
-    "classes": [
-      "PLATINUM",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "platinol"
-    ],
+    "classes": ["PLATINUM", "CHEMOTHERAPY"],
+    "aliases": ["platinol"],
     "rxcui": "2555"
   },
   {
     "name": "oxaliplatin",
-    "classes": [
-      "PLATINUM",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "eloxatin"
-    ],
+    "classes": ["PLATINUM", "CHEMOTHERAPY"],
+    "aliases": ["eloxatin"],
     "rxcui": "32592"
   },
   {
     "name": "paclitaxel",
-    "classes": [
-      "TAXANE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "taxol"
-    ],
+    "classes": ["TAXANE", "CHEMOTHERAPY"],
+    "aliases": ["taxol"],
     "rxcui": "56946"
   },
   {
     "name": "nab-paclitaxel",
-    "classes": [
-      "TAXANE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "abraxane",
-      "paclitaxel protein-bound"
-    ]
+    "classes": ["TAXANE", "CHEMOTHERAPY"],
+    "aliases": ["abraxane", "paclitaxel protein-bound"]
   },
   {
     "name": "docetaxel",
-    "classes": [
-      "TAXANE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "taxotere"
-    ],
+    "classes": ["TAXANE", "CHEMOTHERAPY"],
+    "aliases": ["taxotere"],
     "rxcui": "72962"
   },
   {
     "name": "doxorubicin",
-    "classes": [
-      "ANTHRACYCLINE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "adriamycin"
-    ],
+    "classes": ["ANTHRACYCLINE", "CHEMOTHERAPY"],
+    "aliases": ["adriamycin"],
     "rxcui": "3639"
   },
   {
     "name": "epirubicin",
-    "classes": [
-      "ANTHRACYCLINE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "ellence"
-    ],
+    "classes": ["ANTHRACYCLINE", "CHEMOTHERAPY"],
+    "aliases": ["ellence"],
     "rxcui": "3995"
   },
   {
     "name": "liposomal doxorubicin",
-    "classes": [
-      "ANTHRACYCLINE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "doxil",
-      "caelyx"
-    ]
+    "classes": ["ANTHRACYCLINE", "CHEMOTHERAPY"],
+    "aliases": ["doxil", "caelyx"]
   },
   {
     "name": "cyclophosphamide",
-    "classes": [
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "cytoxan"
-    ],
+    "classes": ["CHEMOTHERAPY"],
+    "aliases": ["cytoxan"],
     "rxcui": "3002"
   },
   {
     "name": "capecitabine",
-    "classes": [
-      "ANTIMETABOLITE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "xeloda"
-    ],
+    "classes": ["ANTIMETABOLITE", "CHEMOTHERAPY"],
+    "aliases": ["xeloda"],
     "rxcui": "194000"
   },
   {
     "name": "fluorouracil",
-    "classes": [
-      "ANTIMETABOLITE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "5-fu",
-      "5fu"
-    ],
+    "classes": ["ANTIMETABOLITE", "CHEMOTHERAPY"],
+    "aliases": ["5-fu", "5fu"],
     "rxcui": "4492"
   },
   {
     "name": "gemcitabine",
-    "classes": [
-      "ANTIMETABOLITE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "gemzar"
-    ],
+    "classes": ["ANTIMETABOLITE", "CHEMOTHERAPY"],
+    "aliases": ["gemzar"],
     "rxcui": "12574"
   },
   {
     "name": "pemetrexed",
-    "classes": [
-      "ANTIMETABOLITE",
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "alimta"
-    ],
+    "classes": ["ANTIMETABOLITE", "CHEMOTHERAPY"],
+    "aliases": ["alimta"],
     "rxcui": "68446"
   },
   {
     "name": "methotrexate",
-    "classes": [
-      "ANTIMETABOLITE",
-      "CHEMOTHERAPY"
-    ],
+    "classes": ["ANTIMETABOLITE", "CHEMOTHERAPY"],
     "aliases": [],
     "rxcui": "6851"
   },
   {
     "name": "eribulin",
-    "classes": [
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "halaven"
-    ],
+    "classes": ["CHEMOTHERAPY"],
+    "aliases": ["halaven"],
     "rxcui": "1045453"
   },
   {
     "name": "vinorelbine",
-    "classes": [
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "navelbine"
-    ],
+    "classes": ["CHEMOTHERAPY"],
+    "aliases": ["navelbine"],
     "rxcui": "39541"
   },
   {
     "name": "etoposide",
-    "classes": [
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "vepesid"
-    ],
+    "classes": ["CHEMOTHERAPY"],
+    "aliases": ["vepesid"],
     "rxcui": "4179"
   },
   {
     "name": "ixabepilone",
-    "classes": [
-      "CHEMOTHERAPY"
-    ],
-    "aliases": [
-      "ixempra"
-    ]
+    "classes": ["CHEMOTHERAPY"],
+    "aliases": ["ixempra"]
   },
   {
     "name": "tamoxifen",
-    "classes": [
-      "ENDOCRINE"
-    ],
-    "aliases": [
-      "nolvadex",
-      "soltamox"
-    ],
+    "classes": ["ENDOCRINE"],
+    "aliases": ["nolvadex", "soltamox"],
     "rxcui": "10324"
   },
   {
     "name": "letrozole",
-    "classes": [
-      "AROMATASE_INHIBITOR",
-      "ENDOCRINE"
-    ],
-    "aliases": [
-      "femara"
-    ],
+    "classes": ["AROMATASE_INHIBITOR", "ENDOCRINE"],
+    "aliases": ["femara"],
     "rxcui": "72965"
   },
   {
     "name": "anastrozole",
-    "classes": [
-      "AROMATASE_INHIBITOR",
-      "ENDOCRINE"
-    ],
-    "aliases": [
-      "arimidex"
-    ],
+    "classes": ["AROMATASE_INHIBITOR", "ENDOCRINE"],
+    "aliases": ["arimidex"],
     "rxcui": "84857"
   },
   {
     "name": "exemestane",
-    "classes": [
-      "AROMATASE_INHIBITOR",
-      "ENDOCRINE"
-    ],
-    "aliases": [
-      "aromasin"
-    ],
+    "classes": ["AROMATASE_INHIBITOR", "ENDOCRINE"],
+    "aliases": ["aromasin"],
     "rxcui": "258494"
   },
   {
     "name": "fulvestrant",
-    "classes": [
-      "SERD",
-      "ENDOCRINE"
-    ],
-    "aliases": [
-      "faslodex"
-    ],
+    "classes": ["SERD", "ENDOCRINE"],
+    "aliases": ["faslodex"],
     "rxcui": "282357"
   },
   {
     "name": "elacestrant",
-    "classes": [
-      "SERD",
-      "ENDOCRINE"
-    ],
-    "aliases": [
-      "orserdu"
-    ]
+    "classes": ["SERD", "ENDOCRINE"],
+    "aliases": ["orserdu"]
   },
   {
     "name": "camizestrant",
-    "classes": [
-      "SERD",
-      "ENDOCRINE"
-    ],
+    "classes": ["SERD", "ENDOCRINE"],
     "aliases": []
   },
   {
     "name": "imlunestrant",
-    "classes": [
-      "SERD",
-      "ENDOCRINE"
-    ],
+    "classes": ["SERD", "ENDOCRINE"],
     "aliases": []
   },
   {
     "name": "goserelin",
-    "classes": [
-      "ENDOCRINE"
-    ],
-    "aliases": [
-      "zoladex"
-    ]
+    "classes": ["ENDOCRINE"],
+    "aliases": ["zoladex"]
   },
   {
     "name": "leuprolide",
-    "classes": [
-      "ENDOCRINE"
-    ],
-    "aliases": [
-      "lupron"
-    ]
+    "classes": ["ENDOCRINE"],
+    "aliases": ["lupron"]
   },
   {
     "name": "palbociclib",
-    "classes": [
-      "CDK46_INHIBITOR"
-    ],
-    "aliases": [
-      "ibrance"
-    ],
+    "classes": ["CDK46_INHIBITOR"],
+    "aliases": ["ibrance"],
     "rxcui": "1601374"
   },
   {
     "name": "ribociclib",
-    "classes": [
-      "CDK46_INHIBITOR"
-    ],
-    "aliases": [
-      "kisqali"
-    ],
+    "classes": ["CDK46_INHIBITOR"],
+    "aliases": ["kisqali"],
     "rxcui": "1873916"
   },
   {
     "name": "abemaciclib",
-    "classes": [
-      "CDK46_INHIBITOR"
-    ],
-    "aliases": [
-      "verzenio"
-    ],
+    "classes": ["CDK46_INHIBITOR"],
+    "aliases": ["verzenio"],
     "rxcui": "1946825"
   },
   {
     "name": "alpelisib",
-    "classes": [
-      "PI3K_AKT_MTOR_INHIBITOR"
-    ],
-    "aliases": [
-      "piqray"
-    ]
+    "classes": ["PI3K_AKT_MTOR_INHIBITOR"],
+    "aliases": ["piqray"]
   },
   {
     "name": "inavolisib",
-    "classes": [
-      "PI3K_AKT_MTOR_INHIBITOR"
-    ],
-    "aliases": [
-      "itovebi"
-    ]
+    "classes": ["PI3K_AKT_MTOR_INHIBITOR"],
+    "aliases": ["itovebi"]
   },
   {
     "name": "capivasertib",
-    "classes": [
-      "PI3K_AKT_MTOR_INHIBITOR"
-    ],
-    "aliases": [
-      "truqap"
-    ]
+    "classes": ["PI3K_AKT_MTOR_INHIBITOR"],
+    "aliases": ["truqap"]
   },
   {
     "name": "everolimus",
-    "classes": [
-      "PI3K_AKT_MTOR_INHIBITOR"
-    ],
-    "aliases": [
-      "afinitor"
-    ],
+    "classes": ["PI3K_AKT_MTOR_INHIBITOR"],
+    "aliases": ["afinitor"],
     "rxcui": "141704"
   },
   {
     "name": "trastuzumab",
-    "classes": [
-      "ANTI_HER2_ANTIBODY",
-      "ANTI_HER2"
-    ],
-    "aliases": [
-      "herceptin",
-      "herzuma",
-      "ogivri",
-      "kanjinti"
-    ],
+    "classes": ["ANTI_HER2_ANTIBODY", "ANTI_HER2"],
+    "aliases": ["herceptin", "herzuma", "ogivri", "kanjinti"],
     "rxcui": "224905"
   },
   {
     "name": "pertuzumab",
-    "classes": [
-      "ANTI_HER2_ANTIBODY",
-      "ANTI_HER2"
-    ],
-    "aliases": [
-      "perjeta"
-    ],
+    "classes": ["ANTI_HER2_ANTIBODY", "ANTI_HER2"],
+    "aliases": ["perjeta"],
     "rxcui": "1298944"
   },
   {
     "name": "margetuximab",
-    "classes": [
-      "ANTI_HER2_ANTIBODY",
-      "ANTI_HER2"
-    ],
-    "aliases": [
-      "margenza"
-    ]
+    "classes": ["ANTI_HER2_ANTIBODY", "ANTI_HER2"],
+    "aliases": ["margenza"]
   },
   {
     "name": "lapatinib",
-    "classes": [
-      "ANTI_HER2_TKI",
-      "ANTI_HER2"
-    ],
-    "aliases": [
-      "tykerb"
-    ],
+    "classes": ["ANTI_HER2_TKI", "ANTI_HER2"],
+    "aliases": ["tykerb"],
     "rxcui": "480167"
   },
   {
     "name": "neratinib",
-    "classes": [
-      "ANTI_HER2_TKI",
-      "ANTI_HER2"
-    ],
-    "aliases": [
-      "nerlynx"
-    ]
+    "classes": ["ANTI_HER2_TKI", "ANTI_HER2"],
+    "aliases": ["nerlynx"]
   },
   {
     "name": "tucatinib",
-    "classes": [
-      "ANTI_HER2_TKI",
-      "ANTI_HER2"
-    ],
-    "aliases": [
-      "tukysa"
-    ]
+    "classes": ["ANTI_HER2_TKI", "ANTI_HER2"],
+    "aliases": ["tukysa"]
   },
   {
     "name": "trastuzumab deruxtecan",
-    "classes": [
-      "ADC_TOPO1",
-      "ADC",
-      "ANTI_HER2"
-    ],
-    "aliases": [
-      "enhertu",
-      "t-dxd",
-      "fam-trastuzumab deruxtecan-nxki"
-    ]
+    "classes": ["ADC_TOPO1", "ADC", "ANTI_HER2"],
+    "aliases": ["enhertu", "t-dxd", "fam-trastuzumab deruxtecan-nxki"]
   },
   {
     "name": "sacituzumab govitecan",
-    "classes": [
-      "ADC_TOPO1",
-      "ADC"
-    ],
-    "aliases": [
-      "trodelvy"
-    ]
+    "classes": ["ADC_TOPO1", "ADC"],
+    "aliases": ["trodelvy"]
   },
   {
     "name": "datopotamab deruxtecan",
-    "classes": [
-      "ADC_TOPO1",
-      "ADC"
-    ],
-    "aliases": [
-      "datroway",
-      "dato-dxd"
-    ]
+    "classes": ["ADC_TOPO1", "ADC"],
+    "aliases": ["datroway", "dato-dxd"]
   },
   {
     "name": "patritumab deruxtecan",
-    "classes": [
-      "ADC_TOPO1",
-      "ADC"
-    ],
-    "aliases": [
-      "her3-dxd"
-    ]
+    "classes": ["ADC_TOPO1", "ADC"],
+    "aliases": ["her3-dxd"]
   },
   {
     "name": "trastuzumab emtansine",
-    "classes": [
-      "ADC_OTHER",
-      "ADC",
-      "ANTI_HER2"
-    ],
-    "aliases": [
-      "kadcyla",
-      "t-dm1",
-      "ado-trastuzumab emtansine"
-    ]
+    "classes": ["ADC_OTHER", "ADC", "ANTI_HER2"],
+    "aliases": ["kadcyla", "t-dm1", "ado-trastuzumab emtansine"]
   },
   {
     "name": "telisotuzumab vedotin",
-    "classes": [
-      "ADC_OTHER",
-      "ADC"
-    ],
-    "aliases": [
-      "emrelis"
-    ]
+    "classes": ["ADC_OTHER", "ADC"],
+    "aliases": ["emrelis"]
   },
   {
     "name": "pembrolizumab",
-    "classes": [
-      "PD1_PDL1_INHIBITOR"
-    ],
-    "aliases": [
-      "keytruda"
-    ],
+    "classes": ["PD1_PDL1_INHIBITOR"],
+    "aliases": ["keytruda"],
     "rxcui": "1547545"
   },
   {
     "name": "nivolumab",
-    "classes": [
-      "PD1_PDL1_INHIBITOR"
-    ],
-    "aliases": [
-      "opdivo"
-    ],
+    "classes": ["PD1_PDL1_INHIBITOR"],
+    "aliases": ["opdivo"],
     "rxcui": "1597876"
   },
   {
     "name": "atezolizumab",
-    "classes": [
-      "PD1_PDL1_INHIBITOR"
-    ],
-    "aliases": [
-      "tecentriq"
-    ],
+    "classes": ["PD1_PDL1_INHIBITOR"],
+    "aliases": ["tecentriq"],
     "rxcui": "1792776"
   },
   {
     "name": "durvalumab",
-    "classes": [
-      "PD1_PDL1_INHIBITOR"
-    ],
-    "aliases": [
-      "imfinzi"
-    ],
+    "classes": ["PD1_PDL1_INHIBITOR"],
+    "aliases": ["imfinzi"],
     "rxcui": "1919503"
   },
   {
     "name": "cemiplimab",
-    "classes": [
-      "PD1_PDL1_INHIBITOR"
-    ],
-    "aliases": [
-      "libtayo"
-    ]
+    "classes": ["PD1_PDL1_INHIBITOR"],
+    "aliases": ["libtayo"]
   },
   {
     "name": "dostarlimab",
-    "classes": [
-      "PD1_PDL1_INHIBITOR"
-    ],
-    "aliases": [
-      "jemperli"
-    ]
+    "classes": ["PD1_PDL1_INHIBITOR"],
+    "aliases": ["jemperli"]
   },
   {
     "name": "ipilimumab",
-    "classes": [
-      "CTLA4_INHIBITOR"
-    ],
-    "aliases": [
-      "yervoy"
-    ],
+    "classes": ["CTLA4_INHIBITOR"],
+    "aliases": ["yervoy"],
     "rxcui": "1094833"
   },
   {
     "name": "tremelimumab",
-    "classes": [
-      "CTLA4_INHIBITOR"
-    ],
-    "aliases": [
-      "imjudo"
-    ]
+    "classes": ["CTLA4_INHIBITOR"],
+    "aliases": ["imjudo"]
   },
   {
     "name": "osimertinib",
-    "classes": [
-      "EGFR_TKI"
-    ],
-    "aliases": [
-      "tagrisso"
-    ],
+    "classes": ["EGFR_TKI"],
+    "aliases": ["tagrisso"],
     "rxcui": "1721560"
   },
   {
     "name": "erlotinib",
-    "classes": [
-      "EGFR_TKI"
-    ],
-    "aliases": [
-      "tarceva"
-    ],
+    "classes": ["EGFR_TKI"],
+    "aliases": ["tarceva"],
     "rxcui": "337525"
   },
   {
     "name": "gefitinib",
-    "classes": [
-      "EGFR_TKI"
-    ],
-    "aliases": [
-      "iressa"
-    ],
+    "classes": ["EGFR_TKI"],
+    "aliases": ["iressa"],
     "rxcui": "328134"
   },
   {
     "name": "afatinib",
-    "classes": [
-      "EGFR_TKI"
-    ],
-    "aliases": [
-      "gilotrif"
-    ],
+    "classes": ["EGFR_TKI"],
+    "aliases": ["gilotrif"],
     "rxcui": "1430438"
   },
   {
     "name": "dacomitinib",
-    "classes": [
-      "EGFR_TKI"
-    ],
-    "aliases": [
-      "vizimpro"
-    ]
+    "classes": ["EGFR_TKI"],
+    "aliases": ["vizimpro"]
   },
   {
     "name": "lazertinib",
-    "classes": [
-      "EGFR_TKI"
-    ],
-    "aliases": [
-      "lazcluze"
-    ]
+    "classes": ["EGFR_TKI"],
+    "aliases": ["lazcluze"]
   },
   {
     "name": "amivantamab",
-    "classes": [
-      "OTHER_TARGETED"
-    ],
-    "aliases": [
-      "rybrevant"
-    ]
+    "classes": ["OTHER_TARGETED"],
+    "aliases": ["rybrevant"]
   },
   {
     "name": "alectinib",
-    "classes": [
-      "ALK_TKI"
-    ],
-    "aliases": [
-      "alecensa"
-    ],
+    "classes": ["ALK_TKI"],
+    "aliases": ["alecensa"],
     "rxcui": "1727455"
   },
   {
     "name": "brigatinib",
-    "classes": [
-      "ALK_TKI"
-    ],
-    "aliases": [
-      "alunbrig"
-    ]
+    "classes": ["ALK_TKI"],
+    "aliases": ["alunbrig"]
   },
   {
     "name": "lorlatinib",
-    "classes": [
-      "ALK_TKI"
-    ],
-    "aliases": [
-      "lorbrena"
-    ]
+    "classes": ["ALK_TKI"],
+    "aliases": ["lorbrena"]
   },
   {
     "name": "crizotinib",
-    "classes": [
-      "ALK_TKI",
-      "MET_INHIBITOR"
-    ],
-    "aliases": [
-      "xalkori"
-    ],
+    "classes": ["ALK_TKI", "MET_INHIBITOR"],
+    "aliases": ["xalkori"],
     "rxcui": "1148495"
   },
   {
     "name": "ceritinib",
-    "classes": [
-      "ALK_TKI"
-    ],
-    "aliases": [
-      "zykadia"
-    ]
+    "classes": ["ALK_TKI"],
+    "aliases": ["zykadia"]
   },
   {
     "name": "sotorasib",
-    "classes": [
-      "KRAS_G12C_INHIBITOR"
-    ],
-    "aliases": [
-      "lumakras"
-    ]
+    "classes": ["KRAS_G12C_INHIBITOR"],
+    "aliases": ["lumakras"]
   },
   {
     "name": "adagrasib",
-    "classes": [
-      "KRAS_G12C_INHIBITOR"
-    ],
-    "aliases": [
-      "krazati"
-    ]
+    "classes": ["KRAS_G12C_INHIBITOR"],
+    "aliases": ["krazati"]
   },
   {
     "name": "capmatinib",
-    "classes": [
-      "MET_INHIBITOR"
-    ],
-    "aliases": [
-      "tabrecta"
-    ]
+    "classes": ["MET_INHIBITOR"],
+    "aliases": ["tabrecta"]
   },
   {
     "name": "tepotinib",
-    "classes": [
-      "MET_INHIBITOR"
-    ],
-    "aliases": [
-      "tepmetko"
-    ]
+    "classes": ["MET_INHIBITOR"],
+    "aliases": ["tepmetko"]
   },
   {
     "name": "selpercatinib",
-    "classes": [
-      "RET_INHIBITOR"
-    ],
-    "aliases": [
-      "retevmo"
-    ]
+    "classes": ["RET_INHIBITOR"],
+    "aliases": ["retevmo"]
   },
   {
     "name": "pralsetinib",
-    "classes": [
-      "RET_INHIBITOR"
-    ],
-    "aliases": [
-      "gavreto"
-    ]
+    "classes": ["RET_INHIBITOR"],
+    "aliases": ["gavreto"]
   },
   {
     "name": "dabrafenib",
-    "classes": [
-      "OTHER_TARGETED"
-    ],
-    "aliases": [
-      "tafinlar"
-    ]
+    "classes": ["OTHER_TARGETED"],
+    "aliases": ["tafinlar"]
   },
   {
     "name": "trametinib",
-    "classes": [
-      "OTHER_TARGETED"
-    ],
-    "aliases": [
-      "mekinist"
-    ]
+    "classes": ["OTHER_TARGETED"],
+    "aliases": ["mekinist"]
   },
   {
     "name": "larotrectinib",
-    "classes": [
-      "OTHER_TARGETED"
-    ],
-    "aliases": [
-      "vitrakvi"
-    ]
+    "classes": ["OTHER_TARGETED"],
+    "aliases": ["vitrakvi"]
   },
   {
     "name": "entrectinib",
-    "classes": [
-      "OTHER_TARGETED"
-    ],
-    "aliases": [
-      "rozlytrek"
-    ]
+    "classes": ["OTHER_TARGETED"],
+    "aliases": ["rozlytrek"]
   },
   {
     "name": "olaparib",
-    "classes": [
-      "PARP_INHIBITOR"
-    ],
-    "aliases": [
-      "lynparza"
-    ],
+    "classes": ["PARP_INHIBITOR"],
+    "aliases": ["lynparza"],
     "rxcui": "1597582"
   },
   {
     "name": "talazoparib",
-    "classes": [
-      "PARP_INHIBITOR"
-    ],
-    "aliases": [
-      "talzenna"
-    ]
+    "classes": ["PARP_INHIBITOR"],
+    "aliases": ["talzenna"]
   },
   {
     "name": "bevacizumab",
-    "classes": [
-      "ANTI_VEGF"
-    ],
-    "aliases": [
-      "avastin",
-      "mvasi",
-      "zirabev"
-    ],
+    "classes": ["ANTI_VEGF"],
+    "aliases": ["avastin", "mvasi", "zirabev"],
     "rxcui": "253337"
   },
   {
     "name": "ramucirumab",
-    "classes": [
-      "ANTI_VEGF"
-    ],
-    "aliases": [
-      "cyramza"
-    ]
+    "classes": ["ANTI_VEGF"],
+    "aliases": ["cyramza"]
   }
 ]

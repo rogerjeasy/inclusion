@@ -28,6 +28,8 @@ import {
   codeFromFragment,
   joinFragment,
   lwwSet,
+  selectHost,
+  type HostCandidate,
   type LadderInput,
   type LwwMap,
 } from '..';
@@ -82,6 +84,17 @@ describe('Hearth envelope (conformance)', () => {
     const [kind, dev, label] = v.aad.docLabel as string[];
     expect(docLabel(kind as 'facts', dev as string)).toBe(label);
   });
+});
+
+describe('Hearth host selection (conformance)', () => {
+  const v = loadHearth('hosts') as {
+    now: string;
+    self: string;
+    cases: { name: string; candidates: HostCandidate[]; expect: string | null }[];
+  };
+  for (const c of v.cases) {
+    it(c.name, () => expect(selectHost(c.candidates, v.self, Date.parse(v.now))).toBe(c.expect));
+  }
 });
 
 describe('Hearth signing input (conformance)', () => {

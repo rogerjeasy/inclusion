@@ -518,6 +518,38 @@ describe('Hearth authenticity: signed writers, owner-signed roster and rekeys, r
   });
 });
 
+describe('host selection (security review)', () => {
+  const member = (role: 'caregiver' | 'viewer') => ({
+    name: 'X',
+    role,
+    pub: 'P'.repeat(87),
+    sig: 'S'.repeat(87),
+  });
+  const cap = (at: string) => ({
+    name: 'X',
+    pub: 'P'.repeat(87),
+    canHost: true,
+    autoServe: true,
+    at,
+  });
+  const now = new Date('2026-11-21T10:00:00.000Z');
+
+  it('never sends a judge batch to a viewer, whatever it advertises', () => {
+    expect(
+      pickHost({ v: cap('2026-11-21T09:59:00.000Z') }, { v: member('viewer') }, 'me', now),
+    ).toBeNull();
+  });
+  it('a future-dated note can’t pin itself as the host', () => {
+    const host = pickHost(
+      { f: cap('2099-01-01T00:00:00.000Z'), a: cap('2026-11-21T09:55:00.000Z') },
+      { f: member('caregiver'), a: member('caregiver') },
+      'me',
+      now,
+    );
+    expect(host?.deviceId).toBe('a');
+  });
+});
+
 describe('ladder judge', () => {
   const local = {
     judge: vi.fn(async () => ({
