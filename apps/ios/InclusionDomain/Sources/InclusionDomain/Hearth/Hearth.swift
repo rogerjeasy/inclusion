@@ -298,3 +298,40 @@ public enum HearthLww {
         map.filter { $0.value.v != .null }.mapValues(\.v)
     }
 }
+
+// MARK: - Host selection (packages/conformance/hearth/hosts.json)
+
+public struct HostCandidate: Sendable {
+    public let deviceId: String
+    public let role: CircleRole
+    public let canHost: Bool
+    public let at: String
+    public init(deviceId: String, role: CircleRole, canHost: Bool, at: String) {
+        self.deviceId = deviceId; self.role = role; self.canHost = canHost; self.at = at
+    }
+}
+
+public enum HearthHosts {
+    public static let freshMs: Double = 15 * 60_000
+    public static let skewMs: Double = 5 * 60_000
+
+    /// ISO 8601 with or without fractional seconds, as milliseconds since 1970; nil when unreadable.
+    public static func instantMs(_ s: String) -> Double? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: s) { return (d.timeIntervalSince1970 * 1000).rounded() }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: s).map { $0.timeIntervalSince1970 * 1000 }
+    }
+
+    /// Owner or caregiver only (never a viewer); recent and not from the future; compared as instants.
+    public static func select(_ candidates: [HostCandidate], selfId: String, nowMs: Double) -> String? {
+        var best: (id: String, t: Double)?
+        for c in candidates where c.deviceId != selfId && c.canHost && (c.role == .owner || c.role == .caregiver) {
+            guard let t = instantMs(c.at), t <= nowMs + skewMs, nowMs - t <= freshMs else { continue }
+            if let b = best, t < b.t || (t == b.t && c.deviceId <= b.id) { continue }
+            best = (c.deviceId, t)
+        }
+        return best?.id
+    }
+}

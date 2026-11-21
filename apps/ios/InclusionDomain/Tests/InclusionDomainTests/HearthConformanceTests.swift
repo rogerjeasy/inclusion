@@ -24,6 +24,18 @@ private func hearth(_ name: String) throws -> JSONValue {
         }
     }
 
+    @Test func hosts() throws {
+        let v = try hearth("hosts")
+        let now = HearthHosts.instantMs(v["now"]!.stringValue!)!
+        for c in v["cases"]?.arrayValue ?? [] {
+            let cands = (c["candidates"]?.arrayValue ?? []).map {
+                HostCandidate(deviceId: $0["deviceId"]!.stringValue!, role: CircleRole(rawValue: $0["role"]!.stringValue!)!,
+                              canHost: $0["canHost"] == .bool(true), at: $0["at"]!.stringValue!)
+            }
+            #expect(HearthHosts.select(cands, selfId: v["self"]!.stringValue!, nowMs: now) == c["expect"]?.stringValue, "\(c["name"]?.stringValue ?? "")")
+        }
+    }
+
     @Test func envelope() throws {
         let v = try hearth("envelope")
         for c in v["cases"]?.arrayValue ?? [] {
