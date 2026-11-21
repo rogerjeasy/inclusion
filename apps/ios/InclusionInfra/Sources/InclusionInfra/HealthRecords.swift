@@ -66,7 +66,71 @@ public final class HealthRecords: MedicalRecordsPort, @unchecked Sendable {
 
 /// The port for this platform: Apple Health Records.
 public func makeMedicalRecords() -> MedicalRecordsPort? { HealthRecords() }
+
+/**
+ Results Before the Call (RBC-02): new lab results and clinical notes since the last check. An
+ anchored object query per type returns only what HealthKit added after the anchor the vault keeps;
+ an observer query wakes the inbox while the app runs. Read on the device, never in a demo (the
+ application layer refuses demos before it gets here).
+ */
+public final class HealthResults: HealthResultsPort, @unchecked Sendable {
+    private let store = HKHealthStore()
+    private static let types: [HKClinicalType] = [.labResultRecord, .clinicalNoteRecord]
+        .compactMap { HKObjectType.clinicalType(forIdentifier: $0) }
+    private static let maxResources = 5_000
+
+    public init() {}
+
+    public func changes(since anchor: String?) async -> HealthDelta? {
+        guard HKHealthStore.isHealthDataAvailable(), store.supportsHealthRecords() else { return nil }
+        let anchors = decodeHealthAnchors(anchor)
+        var next: [String: String] = anchors
+        var out: [ClinicalRecordData] = []
+        for type in Self.types {
+            let key = type.identifier
+            let previous = anchors[key].flatMap { Data(base64Encoded: $0) }.flatMap {
+                try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: $0)
+            }
+            let descriptor = HKAnchoredObjectQueryDescriptor(predicates: [.clinicalRecord(type: type)], anchor: previous)
+            guard let result = try? await descriptor.result(for: store) else { continue }
+            for r in result.addedSamples {
+                guard let fhir = r.fhirResource else { continue }
+                out.append(ClinicalRecordData(isR4: fhir.fhirVersion.fhirRelease == .r4, data: fhir.data))
+            }
+            if let data = try? NSKeyedArchiver.archivedData(withRootObject: result.newAnchor, requiringSecureCoding: true) {
+                next[key] = data.base64EncodedString()
+            }
+        }
+        let resources = (try? JSONValue.parse(clinicalRecordsJSON(out, limit: Self.maxResources)))?.arrayValue ?? []
+        return HealthDelta(resources: resources, anchor: encodeHealthAnchors(next))
+    }
+
+    public func observe(_ onChange: @escaping @Sendable () -> Void) -> @Sendable () -> Void {
+        let queries = Self.types.map { type in
+            HKObserverQuery(sampleType: type, predicate: nil) { _, done, error in
+                if error == nil { onChange() }
+                done()
+            }
+        }
+        for q in queries { store.execute(q) }
+        let store = self.store
+        return { for q in queries { store.stop(q) } }
+    }
+}
+
+public func makeHealthResults() -> HealthResultsPort? { HealthResults() }
 #else
 /// No HealthKit on this platform (the packages also build and test on macOS).
 public func makeMedicalRecords() -> MedicalRecordsPort? { nil }
+public func makeHealthResults() -> HealthResultsPort? { nil }
 #endif
+
+/// The vault keeps one opaque anchor string: every clinical type's anchor, as JSON.
+func encodeHealthAnchors(_ anchors: [String: String]) -> String? {
+    anchors.isEmpty ? nil : RecordsJSONText.text(.object(anchors.mapValues { .string($0) }))
+}
+
+func decodeHealthAnchors(_ text: String?) -> [String: String] {
+    guard let text, let o = (try? JSONValue.parse(text))?.objectValue else { return [:] }
+    return o.compactMapValues(\.stringValue)
+}
