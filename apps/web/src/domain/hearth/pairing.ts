@@ -43,9 +43,15 @@ export const pairIdMaterial = (code: string): string => `hearth-pair-id:${code}`
 export const PAIR_KEY_SALT = 'hearth-pair-salt';
 export const PAIR_KEY_INFO = 'hearth-pair-key-v1';
 
+/** The device keys the SAS covers: each device's box (ECDH) and signing (ECDSA) public keys. */
+export interface SasKeys {
+  readonly pub: string;
+  readonly sig: string;
+}
+
 /** The text hashed into the SAS: both devices' public keys, in a fixed order. */
-export const sasMaterial = (pairId: string, ownerPub: string, joinerPub: string): string =>
-  `hearth-sas-v1:${pairId}:${ownerPub}:${joinerPub}`;
+export const sasMaterial = (pairId: string, owner: SasKeys, joiner: SasKeys): string =>
+  `hearth-sas-v1:${pairId}:${owner.pub}:${owner.sig}:${joiner.pub}:${joiner.sig}`;
 
 /** Six digits from a SHA-256 digest: big-endian uint32 of the first 4 bytes, mod 10^6. */
 export function sasFromDigest(digest: Uint8Array): string {

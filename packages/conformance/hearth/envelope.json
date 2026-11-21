@@ -208,7 +208,8 @@
             "v": {
               "name": "Ana",
               "role": "caregiver",
-              "pub": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+              "pub": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "sig": "BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
             },
             "at": "2026-11-21T10:00:00.000Z",
             "by": "AAAAAAAAAAA"
@@ -274,11 +275,47 @@
         "t": "offer",
         "v": 1,
         "owner": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "ownerSig": "BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
         "ownerName": "Rosa's phone",
         "role": "caregiver",
         "exp": "2026-11-21T10:00:00.000Z"
       },
       "valid": true
+    },
+    {
+      "name": "offer without the owner signing key",
+      "parser": "offer",
+      "input": {
+        "t": "offer",
+        "v": 1,
+        "owner": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "ownerName": "Rosa's phone",
+        "role": "caregiver",
+        "exp": "2026-11-21T10:00:00.000Z"
+      },
+      "valid": false
+    },
+    {
+      "name": "member without a signing key is dropped",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "members",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "BBBBBBBBBBB": {
+            "v": {
+              "name": "Ana",
+              "role": "caregiver",
+              "pub": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": []
     },
     {
       "name": "offer cannot invite an owner",
@@ -287,6 +324,7 @@
         "t": "offer",
         "v": 1,
         "owner": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "ownerSig": "BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
         "ownerName": "Rosa's phone",
         "role": "owner",
         "exp": "2026-11-21T10:00:00.000Z"
@@ -300,9 +338,21 @@
         "t": "answer",
         "v": 1,
         "pub": "BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+        "sig": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "name": "Ana's laptop"
       },
       "valid": true
+    },
+    {
+      "name": "answer without a signing key",
+      "parser": "answer",
+      "input": {
+        "t": "answer",
+        "v": 1,
+        "pub": "BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+        "name": "Ana's laptop"
+      },
+      "valid": false
     },
     {
       "name": "answer bad key",
@@ -311,6 +361,7 @@
         "t": "answer",
         "v": 1,
         "pub": "short",
+        "sig": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "name": "Ana"
       },
       "valid": false
@@ -327,6 +378,7 @@
         "alertKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
         "fullKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
         "owner": "AAAAAAAAAAA",
+        "ownerSig": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "name": "Rosa"
       },
       "valid": true
@@ -343,6 +395,7 @@
         "alertKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
         "fullKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
         "owner": "AAAAAAAAAAA",
+        "ownerSig": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "name": "Rosa"
       },
       "valid": false
@@ -358,6 +411,7 @@
         "role": "caregiver",
         "alertKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
         "owner": "AAAAAAAAAAA",
+        "ownerSig": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "name": "Rosa"
       },
       "valid": false
@@ -374,9 +428,72 @@
         "role": "viewer",
         "alertKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
         "owner": "AAAAAAAAAAA",
+        "ownerSig": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "name": "Rosa"
       },
       "valid": true
+    },
+    {
+      "name": "welcome without the pinned owner signing key",
+      "parser": "welcome",
+      "input": {
+        "t": "welcome",
+        "v": 1,
+        "circle": "CCCCCCCCCCCCCCCCCCCCCC",
+        "epoch": 1,
+        "role": "viewer",
+        "alertKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+        "owner": "AAAAAAAAAAA",
+        "name": "Rosa"
+      },
+      "valid": false
+    },
+    {
+      "name": "signed message",
+      "parser": "signed",
+      "input": {
+        "m": "{}",
+        "s": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+      },
+      "valid": true
+    },
+    {
+      "name": "unsigned: a bare document is not a signed message",
+      "parser": "signed",
+      "input": {
+        "t": "doc",
+        "kind": "facts",
+        "by": "AAAAAAAAAAA",
+        "fields": {}
+      },
+      "valid": false
+    },
+    {
+      "name": "unsigned: no signature",
+      "parser": "signed",
+      "input": {
+        "m": "{}"
+      },
+      "valid": false
+    },
+    {
+      "name": "signature of the wrong length",
+      "parser": "signed",
+      "input": {
+        "m": "{}",
+        "s": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+      },
+      "valid": false
+    },
+    {
+      "name": "signed message with an extra field",
+      "parser": "signed",
+      "input": {
+        "m": "{}",
+        "s": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+        "by": "AAAAAAAAAAA"
+      },
+      "valid": false
     },
     {
       "name": "request ok",

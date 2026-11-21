@@ -1,6 +1,6 @@
 {
   "format": "hearth-1",
-  "description": "Cross-platform Hearth cryptography: each platform must derive the same values and open these boxes.",
+  "description": "Cross-platform Hearth cryptography: each platform must derive the same values, open these boxes and accept exactly the valid signatures. Signatures are ECDSA P-256 / SHA-256, 64 bytes r||s, over signingInput(aad, m) = \"hearth-sig-v1\\n\" + aad + \"\\n\" + m.",
   "pairCode": {
     "bytes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
     "code": "000G40R40M30E209"
@@ -11,14 +11,20 @@
     "key": "QFp7VQqWLeeB119Lzw83R6uw4dC_HxpRUMPF2zLT4gM"
   },
   "keyId": {
-    "pub": "BLSUlWtCH7TgcFIm1OzhsIhgA0Grm35CQrCUigXgBDyY2-qXucW-JO67eeI-Apcs8pi5h54i8jJlvK9vY7V7BFE",
-    "keyId": "6LvgGognF10"
+    "pub": "BGMd6KCeAos3ov-B0uOh8m5bV685_JVxaEqwWdNMF7-pd-U6FKoUX6OD162xBuhM9maSbw-6gNl2mdjonPlg-pw",
+    "keyId": "BJ_1Yt0ZpEo"
   },
   "sas": {
     "pairId": "ZvANy3_KpJv2WYXtqSPmLg",
-    "ownerPub": "BLSUlWtCH7TgcFIm1OzhsIhgA0Grm35CQrCUigXgBDyY2-qXucW-JO67eeI-Apcs8pi5h54i8jJlvK9vY7V7BFE",
-    "joinerPub": "BCwn3tGi1Xohwagm5faKc_ujkD7JJnUoam7_dlC49PwVXQ4aladzSAlL0hz2cXZdvtm8SyERdMDiZ4ptGFHqVTc",
-    "sas": "541 752"
+    "owner": {
+      "pub": "BGMd6KCeAos3ov-B0uOh8m5bV685_JVxaEqwWdNMF7-pd-U6FKoUX6OD162xBuhM9maSbw-6gNl2mdjonPlg-pw",
+      "sig": "BFbpnclev9hAWpgcZ_YOSwtgS6F3k9GaStadzgSsXXwRxdzTifASdtvJG-xWDZe_nyd42_-NUAlMtHORwAloZRE"
+    },
+    "joiner": {
+      "pub": "BN7fUUMtaFDyBvJ2UfJFf7rBXOCQwU9p6er20lWwDIm8XcSjq9Xh-odMjwFVSZbRAwM7ci8HBTbnqw-9slR72TA",
+      "sig": "BM1qnvd6GnxlWE_wC_qjTxR8KXG2l1BBis13KU-svjfHHLczkAH6mFLH3gYmBrAcJNYWlPJvoEtd3Zg6R6ktsiA"
+    },
+    "sas": "946 974"
   },
   "docId": {
     "alertKey": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
@@ -28,8 +34,8 @@
   "seal": {
     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
     "aad": "hearth-doc:C:D:1",
-    "ct": "zAoYVvNgi_s6ZcoebpM3CO4m3txXzAT2dECy",
-    "iv": "JwXVOBwTzIOcUSDt",
+    "ct": "4zP_WvnAyuzv0lPRhDUmBqn4QQFMB8fJzh6X",
+    "iv": "t9PdDK8Hfjx8knnc",
     "plaintext": {
       "t": "doc"
     }
@@ -39,18 +45,73 @@
       "key_ops": ["deriveBits"],
       "ext": true,
       "kty": "EC",
-      "x": "LCfe0aLVeiHBqCbl9opz-6OQPskmdShqbv92ULj0_BU",
-      "y": "XQ4aladzSAlL0hz2cXZdvtm8SyERdMDiZ4ptGFHqVTc",
+      "x": "3t9RQy1oUPIG8nZR8kV_usFc4JDBT2np6vbSVbAMibw",
+      "y": "XcSjq9Xh-odMjwFVSZbRAwM7ci8HBTbnqw-9slR72TA",
       "crv": "P-256",
-      "d": "Rg-pljwL50OwBrp9-2hns7iH_gbsCT0SzQ7yrJwKmxE"
+      "d": "2Yq4rYlW189O8y3LtPtL8hXTshbKjQKMUJBBBHPES_Y"
     },
-    "recipientPub": "BCwn3tGi1Xohwagm5faKc_ujkD7JJnUoam7_dlC49PwVXQ4aladzSAlL0hz2cXZdvtm8SyERdMDiZ4ptGFHqVTc",
+    "recipientPub": "BN7fUUMtaFDyBvJ2UfJFf7rBXOCQwU9p6er20lWwDIm8XcSjq9Xh-odMjwFVSZbRAwM7ci8HBTbnqw-9slR72TA",
     "aad": "hearth-inbox:CIRCLE:MSG",
-    "ct": "BMEVQLB0CLIZFsonGudYrgr97Z0u011Lu-bClHPo-tfnUh10ee2aVOSd8lFhPfd_Z8oJYXlrmaePwXkXMgkoCwXZvXB5ia-QghMr3iUmg06fO8FRW3zAX1f7RDUAH7bBj4CxzA",
-    "iv": "0PiLqj9kEYXQtqRw",
+    "ct": "BGqE-DbactKGLnVMlqSLjoJlLdDuDFy_vDtDmGARNVYu9r2JJlUJunWJWbcnutRh1mpPKHo4z6mQgO8Uv4bbepvlrAfs7qo06KW3FcM56CH9lKKGPwCNT4HkSBVNEXfdMwJzcw",
+    "iv": "a1byBg4OMLxmSZBF",
     "plaintext": {
       "t": "hello",
       "n": 1
     }
-  }
+  },
+  "signingInput": {
+    "aad": "A",
+    "m": "{}",
+    "text": "hearth-sig-v1\nA\n{}"
+  },
+  "signatures": [
+    {
+      "name": "valid",
+      "sigPub": "BFbpnclev9hAWpgcZ_YOSwtgS6F3k9GaStadzgSsXXwRxdzTifASdtvJG-xWDZe_nyd42_-NUAlMtHORwAloZRE",
+      "aad": "hearth-doc:CIRCLE:DOC:1",
+      "m": "{\"t\":\"doc\",\"kind\":\"caps\",\"by\":\"AAAAAAAAAAA\",\"fields\":{}}",
+      "s": "s5shU-BYHlXNyQkaWrXdgSbDQLPTXx6Tyu9UcbMTI2Sbg5eG0Nd25kvaQ_aV3XZfSWKLqMf2stZ9mTQKQjFxWA",
+      "valid": true
+    },
+    {
+      "name": "forged: signed by another key",
+      "sigPub": "BFbpnclev9hAWpgcZ_YOSwtgS6F3k9GaStadzgSsXXwRxdzTifASdtvJG-xWDZe_nyd42_-NUAlMtHORwAloZRE",
+      "aad": "hearth-doc:CIRCLE:DOC:1",
+      "m": "{\"t\":\"doc\",\"kind\":\"caps\",\"by\":\"AAAAAAAAAAA\",\"fields\":{}}",
+      "s": "Gg1X1MJ7JlzTDqzzkbuJxWLgKK6y7e5l3KvZ1qF2deZBiqp0Zp5PwsDr-hbho8PRUf7esNodT-QVveUX4Dyo3w",
+      "valid": false
+    },
+    {
+      "name": "forged: message changed",
+      "sigPub": "BFbpnclev9hAWpgcZ_YOSwtgS6F3k9GaStadzgSsXXwRxdzTifASdtvJG-xWDZe_nyd42_-NUAlMtHORwAloZRE",
+      "aad": "hearth-doc:CIRCLE:DOC:1",
+      "m": "{\"t\":\"doc\",\"kind\":\"facts\",\"by\":\"AAAAAAAAAAA\",\"fields\":{}}",
+      "s": "s5shU-BYHlXNyQkaWrXdgSbDQLPTXx6Tyu9UcbMTI2Sbg5eG0Nd25kvaQ_aV3XZfSWKLqMf2stZ9mTQKQjFxWA",
+      "valid": false
+    },
+    {
+      "name": "forged: moved to another slot",
+      "sigPub": "BFbpnclev9hAWpgcZ_YOSwtgS6F3k9GaStadzgSsXXwRxdzTifASdtvJG-xWDZe_nyd42_-NUAlMtHORwAloZRE",
+      "aad": "hearth-doc:CIRCLE:OTHER:1",
+      "m": "{\"t\":\"doc\",\"kind\":\"caps\",\"by\":\"AAAAAAAAAAA\",\"fields\":{}}",
+      "s": "s5shU-BYHlXNyQkaWrXdgSbDQLPTXx6Tyu9UcbMTI2Sbg5eG0Nd25kvaQ_aV3XZfSWKLqMf2stZ9mTQKQjFxWA",
+      "valid": false
+    },
+    {
+      "name": "forged: signature bytes altered",
+      "sigPub": "BFbpnclev9hAWpgcZ_YOSwtgS6F3k9GaStadzgSsXXwRxdzTifASdtvJG-xWDZe_nyd42_-NUAlMtHORwAloZRE",
+      "aad": "hearth-doc:CIRCLE:DOC:1",
+      "m": "{\"t\":\"doc\",\"kind\":\"caps\",\"by\":\"AAAAAAAAAAA\",\"fields\":{}}",
+      "s": "A5shU-BYHlXNyQkaWrXdgSbDQLPTXx6Tyu9UcbMTI2Sbg5eG0Nd25kvaQ_aV3XZfSWKLqMf2stZ9mTQKQjFxWA",
+      "valid": false
+    },
+    {
+      "name": "unsigned: empty signature",
+      "sigPub": "BFbpnclev9hAWpgcZ_YOSwtgS6F3k9GaStadzgSsXXwRxdzTifASdtvJG-xWDZe_nyd42_-NUAlMtHORwAloZRE",
+      "aad": "hearth-doc:CIRCLE:DOC:1",
+      "m": "{\"t\":\"doc\",\"kind\":\"caps\",\"by\":\"AAAAAAAAAAA\",\"fields\":{}}",
+      "s": "",
+      "valid": false
+    }
+  ]
 }

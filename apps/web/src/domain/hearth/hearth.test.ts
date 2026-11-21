@@ -20,6 +20,8 @@ import {
   parseRekey,
   parseRelayRequest,
   parseRelayResponse,
+  parseSigned,
+  signingInput,
   lwwValues,
   normalizePairCode,
   sasFromDigest,
@@ -58,6 +60,7 @@ describe('Hearth envelope (conformance)', () => {
     rekey: parseRekey,
     request: parseRelayRequest,
     response: parseRelayResponse,
+    signed: parseSigned,
   };
   for (const c of v.cases) {
     it(c.name, () => {
@@ -78,6 +81,13 @@ describe('Hearth envelope (conformance)', () => {
     expect(pairAad(pp as string, slot as 'offer')).toBe(pair);
     const [kind, dev, label] = v.aad.docLabel as string[];
     expect(docLabel(kind as 'facts', dev as string)).toBe(label);
+  });
+});
+
+describe('Hearth signing input (conformance)', () => {
+  const v = loadHearth('crypto') as { signingInput: { aad: string; m: string; text: string } };
+  it('is the domain tag, the slot and the exact message text', () => {
+    expect(signingInput(v.signingInput.aad, v.signingInput.m)).toBe(v.signingInput.text);
   });
 });
 

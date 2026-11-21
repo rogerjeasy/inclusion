@@ -110,7 +110,10 @@ export function parseAlert(raw: unknown): CircleAlert | null {
 export interface MemberInfo {
   readonly name: string;
   readonly role: CircleRole;
+  /** ECDH P-256 public key: what boxes to this device are sealed to. */
   readonly pub: string;
+  /** ECDSA P-256 public key: what this device's documents are signed with. */
+  readonly sig: string;
 }
 
 export interface CapsInfo {
@@ -159,9 +162,12 @@ export const cleanName = (s: string): string | null => {
 };
 
 function parseMember(v: unknown): MemberInfo | null {
-  if (!isObject(v) || !onlyKeys(v, ['name', 'role', 'pub'])) return null;
-  return isName(v.name) && ROLES.includes(v.role as CircleRole) && isPublicKey(v.pub)
-    ? { name: v.name, role: v.role as CircleRole, pub: v.pub }
+  if (!isObject(v) || !onlyKeys(v, ['name', 'role', 'pub', 'sig'])) return null;
+  return isName(v.name) &&
+    ROLES.includes(v.role as CircleRole) &&
+    isPublicKey(v.pub) &&
+    isPublicKey(v.sig)
+    ? { name: v.name, role: v.role as CircleRole, pub: v.pub, sig: v.sig }
     : null;
 }
 
@@ -272,6 +278,8 @@ export type PairSlot = 'offer' | 'answer' | 'welcome';
 export interface PairOffer {
   readonly t: 'offer';
   readonly owner: string;
+  /** The owner's long-term signing key, pinned by the joiner (and covered by the SAS). */
+  readonly ownerSig: string;
   readonly ownerName: string;
   readonly role: Exclude<CircleRole, 'owner'>;
   readonly exp: string;
@@ -279,6 +287,7 @@ export interface PairOffer {
 export interface PairAnswer {
   readonly t: 'answer';
   readonly pub: string;
+  readonly sig: string;
   readonly name: string;
 }
 export interface CircleKeys {
@@ -289,6 +298,8 @@ export interface CircleKeys {
   /** Owner and caregivers only. */
   readonly fullKey?: string;
   readonly owner: string;
+  /** The owner's signing key, pinned at pairing: rekeys and the roster must verify against it. */
+  readonly ownerSig: string;
   /** What the owner calls the circle (the patient's chosen name, e.g. "Rosa"). */
   readonly name: string;
 }
@@ -301,32 +312,45 @@ export interface Rekey extends CircleKeys {
 }
 
 export function parsePairOffer(raw: unknown): PairOffer | null {
-  if (!isObject(raw) || !onlyKeys(raw, ['t', 'v', 'owner', 'ownerName', 'role', 'exp']))
+  if (!isObject(raw) || !onlyKeys(raw, ['t', 'v', 'owner', 'ownerSig', 'ownerName', 'role', 'exp']))
     return null;
   return raw.t === 'offer' &&
     raw.v === HEARTH_FORMAT &&
     isPublicKey(raw.owner) &&
+    isPublicKey(raw.ownerSig) &&
     isName(raw.ownerName) &&
     (raw.role === 'caregiver' || raw.role === 'viewer') &&
     isLwwTime(raw.exp)
-    ? { t: 'offer', owner: raw.owner, ownerName: raw.ownerName, role: raw.role, exp: raw.exp }
+    ? {
+        t: 'offer',
+        owner: raw.owner,
+        ownerSig: raw.ownerSig,
+        ownerName: raw.ownerName,
+        role: raw.role,
+        exp: raw.exp,
+      }
     : null;
 }
 
 export function parsePairAnswer(raw: unknown): PairAnswer | null {
-  if (!isObject(raw) || !onlyKeys(raw, ['t', 'v', 'pub', 'name'])) return null;
-  return raw.t === 'answer' && raw.v === HEARTH_FORMAT && isPublicKey(raw.pub) && isName(raw.name)
-    ? { t: 'answer', pub: raw.pub, name: raw.name }
+  if (!isObject(raw) || !onlyKeys(raw, ['t', 'v', 'pub', 'sig', 'name'])) return null;
+  return raw.t === 'answer' &&
+    raw.v === HEARTH_FORMAT &&
+    isPublicKey(raw.pub) &&
+    isPublicKey(raw.sig) &&
+    isName(raw.name)
+    ? { t: 'answer', pub: raw.pub, sig: raw.sig, name: raw.name }
     : null;
 }
 
 function parseKeys(raw: Record<string, unknown>): CircleKeys | null {
-  const { circle, epoch, role, alertKey, fullKey, owner, name } = raw;
+  const { circle, epoch, role, alertKey, fullKey, owner, ownerSig, name } = raw;
   if (!isCircleId(circle) || !Number.isInteger(epoch) || (epoch as number) < 1) return null;
   if (
     !ROLES.includes(role as CircleRole) ||
     !isSecret(alertKey) ||
     !isDeviceId(owner) ||
+    !isPublicKey(ownerSig) ||
     !isName(name)
   )
     return null;
@@ -339,11 +363,23 @@ function parseKeys(raw: Record<string, unknown>): CircleKeys | null {
     alertKey,
     ...(typeof fullKey === 'string' && { fullKey }),
     owner,
+    ownerSig,
     name,
   };
 }
 
-const KEY_FIELDS = ['t', 'v', 'circle', 'epoch', 'role', 'alertKey', 'fullKey', 'owner', 'name'];
+const KEY_FIELDS = [
+  't',
+  'v',
+  'circle',
+  'epoch',
+  'role',
+  'alertKey',
+  'fullKey',
+  'owner',
+  'ownerSig',
+  'name',
+];
 
 export function parsePairWelcome(raw: unknown): PairWelcome | null {
   if (
@@ -368,6 +404,43 @@ export function parseRekey(raw: unknown): Rekey | null {
   if (!isCircleId(raw.from)) return null;
   const k = parseKeys(raw);
   return k ? { t: 'rekey', from: raw.from, ...k } : null;
+}
+
+// ---------- signatures: every message inside a ciphertext is signed by its writer ----------
+
+/**
+ * The signed form (hearth-1): `{ m, s }`, where `m` is the message's exact JSON text and `s` is an
+ * ECDSA P-256 / SHA-256 signature (64 bytes r‖s, base64url) over signingInput(aad, m). Signing the
+ * exact text avoids canonical JSON across platforms, and the AAD binds it to its mailbox slot.
+ */
+export interface Signed {
+  readonly m: string;
+  readonly s: string;
+}
+
+const SIG = /^[A-Za-z0-9_-]{86}$/;
+export const MAX_SIGNED_CHARS = 200_000;
+
+export function parseSigned(raw: unknown): Signed | null {
+  if (!isObject(raw) || !onlyKeys(raw, ['m', 's'])) return null;
+  return typeof raw.m === 'string' &&
+    raw.m.length <= MAX_SIGNED_CHARS &&
+    typeof raw.s === 'string' &&
+    SIG.test(raw.s)
+    ? { m: raw.m, s: raw.s }
+    : null;
+}
+
+/** The exact text a signature covers: a domain tag, the slot (AAD) and the message. */
+export const signingInput = (aad: string, m: string): string => `hearth-sig-v1\n${aad}\n${m}`;
+
+/** JSON.parse that never throws. */
+export function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
 }
 
 // ---------- inference relay ----------
