@@ -35,6 +35,7 @@ import { InterviewPage } from './pages/InterviewPage';
 import { PressurePage } from './pages/PressurePage';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { DoorCheckPage } from './pages/DoorCheckPage';
+import { CrossroadsPage } from './pages/CrossroadsPage';
 import { FactsPage } from './pages/FactsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RecordsPage } from './pages/RecordsPage';
@@ -142,6 +143,7 @@ export function AppRoutes({
                           <Route path={PATHS.results} element={<ResultsPage />} />
                           <Route path={PATHS.trial} element={<TrialPage />} />
                           <Route path={PATHS.doorCheck} element={<DoorCheckPage />} />
+                          <Route path={PATHS.crossroads} element={<CrossroadsPage />} />
                           <Route path={PATHS.compare} element={<ComparePage />} />
                           <Route path={PATHS.glossary} element={<GlossaryPage />} />
                           <Route path={PATHS.browse} element={<BrowsePage />} />

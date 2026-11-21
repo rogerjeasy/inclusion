@@ -37,6 +37,7 @@ export const WORKSPACE_NAV: readonly WorkspaceNavGroup[] = [
       { to: PATHS.browse, label: 'browse.nav', icon: 'search' },
       { to: PATHS.compare, label: 'compare.nav', icon: 'bookmark' },
       { to: PATHS.doorCheck, label: 'appNav.doorCheck', icon: 'door' },
+      { to: PATHS.crossroads, label: 'crossroads.nav', icon: 'signpost' },
     ],
   },
   {

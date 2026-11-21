@@ -19,6 +19,7 @@ export const PATHS = {
   results: '/results',
   trial: '/trials/:nctId',
   doorCheck: '/door-check',
+  crossroads: '/crossroads',
   compare: '/saved',
   glossary: '/glossary',
   browse: '/browse',
