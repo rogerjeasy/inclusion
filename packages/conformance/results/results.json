@@ -1,0 +1,1043 @@
+{
+  "_note": "Results Before the Call conformance (RBC). Generated from apps/web by src/application/results/conformance.test.ts. Do not edit.",
+  "diff": [
+    {
+      "id": "diff-001-new-backfill-duplicates",
+      "held": {
+        "labs": [
+          {
+            "code": "anc",
+            "value": 2.1,
+            "unit": "10*3/uL",
+            "date": "2026-10-20",
+            "ref": "Observation/a"
+          },
+          {
+            "code": "hemoglobin",
+            "value": 11.4,
+            "unit": "10*3/uL",
+            "date": "2026-10-20"
+          }
+        ],
+        "reports": [
+          {
+            "kind": "IMAGING",
+            "code": "ct",
+            "title": "CT chest, abdomen and pelvis",
+            "date": "2026-10-16"
+          }
+        ],
+        "refs": [
+          "Observation/held-ref"
+        ]
+      },
+      "incoming": {
+        "labs": [
+          {
+            "code": "anc",
+            "value": 0.9,
+            "unit": "10*3/uL",
+            "date": "2026-11-06",
+            "low": 1.5,
+            "high": 8,
+            "ref": "Observation/n1"
+          },
+          {
+            "code": "anc",
+            "value": 1.8,
+            "unit": "10*3/uL",
+            "date": "2026-11-19",
+            "low": 1.5,
+            "high": 8,
+            "ref": "Observation/n2"
+          },
+          {
+            "code": "anc",
+            "value": 2.1,
+            "unit": "10*3/uL",
+            "date": "2026-10-20"
+          },
+          {
+            "code": "anc",
+            "value": 1.5,
+            "unit": "10*3/uL",
+            "date": "2026-10-01"
+          },
+          {
+            "code": "platelets",
+            "value": 98,
+            "unit": "10*3/uL",
+            "date": "2026-10-01"
+          },
+          {
+            "code": "hemoglobin",
+            "value": 9.6,
+            "unit": "10*3/uL",
+            "date": "2026-11-06",
+            "ref": "Observation/held-ref"
+          },
+          {
+            "code": "anc",
+            "value": 1.8,
+            "unit": "10*3/uL",
+            "date": "2026-11-19"
+          },
+          {
+            "code": "hemoglobin",
+            "value": 10.80004,
+            "unit": "10*3/uL",
+            "date": "2026-11-19"
+          }
+        ],
+        "reports": [
+          {
+            "kind": "IMAGING",
+            "code": "ct",
+            "title": "CT chest, abdomen and pelvis with contrast",
+            "date": "2026-11-19",
+            "text": "CT chest, abdomen and pelvis with contrast text"
+          },
+          {
+            "kind": "IMAGING",
+            "code": "mri",
+            "title": "MRI brain",
+            "date": "2026-10-01",
+            "text": "MRI brain text"
+          },
+          {
+            "kind": "IMAGING",
+            "code": "ct",
+            "title": "CT  Chest, Abdomen and Pelvis",
+            "date": "2026-10-16",
+            "text": "CT  Chest, Abdomen and Pelvis text"
+          },
+          {
+            "kind": "PATHOLOGY",
+            "code": "pathology",
+            "title": "Surgical pathology",
+            "date": "2025-02-12",
+            "text": "Surgical pathology text"
+          }
+        ]
+      },
+      "expect": {
+        "newLabs": [
+          {
+            "code": "anc",
+            "value": 1.8,
+            "unit": "10*3/uL",
+            "date": "2026-11-19",
+            "low": 1.5,
+            "high": 8,
+            "ref": "Observation/n2"
+          },
+          {
+            "code": "hemoglobin",
+            "value": 10.80004,
+            "unit": "10*3/uL",
+            "date": "2026-11-19"
+          },
+          {
+            "code": "anc",
+            "value": 0.9,
+            "unit": "10*3/uL",
+            "date": "2026-11-06",
+            "low": 1.5,
+            "high": 8,
+            "ref": "Observation/n1"
+          },
+          {
+            "code": "platelets",
+            "value": 98,
+            "unit": "10*3/uL",
+            "date": "2026-10-01"
+          }
+        ],
+        "backfillLabs": [
+          {
+            "code": "anc",
+            "value": 1.5,
+            "unit": "10*3/uL",
+            "date": "2026-10-01"
+          }
+        ],
+        "newReports": [
+          {
+            "kind": "IMAGING",
+            "code": "ct",
+            "title": "CT chest, abdomen and pelvis with contrast",
+            "date": "2026-11-19",
+            "text": "CT chest, abdomen and pelvis with contrast text"
+          },
+          {
+            "kind": "PATHOLOGY",
+            "code": "pathology",
+            "title": "Surgical pathology",
+            "date": "2025-02-12",
+            "text": "Surgical pathology text"
+          }
+        ],
+        "backfillReports": [
+          {
+            "kind": "IMAGING",
+            "code": "mri",
+            "title": "MRI brain",
+            "date": "2026-10-01",
+            "text": "MRI brain text"
+          }
+        ],
+        "duplicates": 4
+      }
+    },
+    {
+      "id": "diff-002-empty-vault",
+      "held": {
+        "labs": [],
+        "reports": [],
+        "refs": []
+      },
+      "incoming": {
+        "labs": [
+          {
+            "code": "cea",
+            "value": 3.2,
+            "unit": "10*3/uL",
+            "date": "2026-11-19"
+          },
+          {
+            "code": "cea",
+            "value": 4.1,
+            "unit": "10*3/uL",
+            "date": "2026-11-06"
+          }
+        ],
+        "reports": []
+      },
+      "expect": {
+        "newLabs": [
+          {
+            "code": "cea",
+            "value": 3.2,
+            "unit": "10*3/uL",
+            "date": "2026-11-19"
+          },
+          {
+            "code": "cea",
+            "value": 4.1,
+            "unit": "10*3/uL",
+            "date": "2026-11-06"
+          }
+        ],
+        "backfillLabs": [],
+        "newReports": [],
+        "backfillReports": [],
+        "duplicates": 0
+      }
+    }
+  ],
+  "trend": [
+    {
+      "id": "trend-001-back-in-range",
+      "code": "anc",
+      "history": [
+        {
+          "code": "anc",
+          "value": 2.1,
+          "unit": "10*3/uL",
+          "date": "2026-10-20"
+        },
+        {
+          "code": "anc",
+          "value": 1.8,
+          "unit": "10*3/uL",
+          "date": "2026-11-19",
+          "low": 1.5,
+          "high": 8
+        },
+        {
+          "code": "anc",
+          "value": 0.9,
+          "unit": "10*3/uL",
+          "date": "2026-11-06",
+          "low": 1.5,
+          "high": 8
+        },
+        {
+          "code": "platelets",
+          "value": 165,
+          "unit": "10*3/uL",
+          "date": "2026-11-19"
+        }
+      ],
+      "expect": {
+        "code": "anc",
+        "unit": "10*3/uL",
+        "points": [
+          {
+            "date": "2026-10-20",
+            "value": 2.1,
+            "flag": "NO_RANGE"
+          },
+          {
+            "date": "2026-11-06",
+            "value": 0.9,
+            "flag": "LOW"
+          },
+          {
+            "date": "2026-11-19",
+            "value": 1.8,
+            "flag": "IN_RANGE"
+          }
+        ],
+        "range": {
+          "low": 1.5,
+          "high": 8
+        },
+        "change": {
+          "kind": "UP",
+          "to": 1.8,
+          "toDate": "2026-11-19",
+          "from": 0.9,
+          "fromDate": "2026-11-06",
+          "delta": 0.9,
+          "range": "BACK_IN_RANGE"
+        }
+      }
+    },
+    {
+      "id": "trend-002-first",
+      "code": "cea",
+      "history": [
+        {
+          "code": "cea",
+          "value": 4.1,
+          "unit": "10*3/uL",
+          "date": "2026-11-06",
+          "high": 3
+        }
+      ],
+      "expect": {
+        "code": "cea",
+        "unit": "10*3/uL",
+        "points": [
+          {
+            "date": "2026-11-06",
+            "value": 4.1,
+            "flag": "HIGH"
+          }
+        ],
+        "range": {
+          "high": 3
+        },
+        "change": {
+          "kind": "FIRST",
+          "to": 4.1,
+          "toDate": "2026-11-06",
+          "range": "NONE"
+        }
+      }
+    },
+    {
+      "id": "trend-003-same-date-last-wins",
+      "code": "platelets",
+      "history": [
+        {
+          "code": "platelets",
+          "value": 120,
+          "unit": "10*3/uL",
+          "date": "2026-11-01"
+        },
+        {
+          "code": "platelets",
+          "value": 130,
+          "unit": "10*3/uL",
+          "date": "2026-11-01"
+        },
+        {
+          "code": "platelets",
+          "value": 130,
+          "unit": "10*3/uL",
+          "date": "2026-11-08"
+        }
+      ],
+      "expect": {
+        "code": "platelets",
+        "unit": "10*3/uL",
+        "points": [
+          {
+            "date": "2026-11-01",
+            "value": 130,
+            "flag": "NO_RANGE"
+          },
+          {
+            "date": "2026-11-08",
+            "value": 130,
+            "flag": "NO_RANGE"
+          }
+        ],
+        "range": null,
+        "change": {
+          "kind": "SAME",
+          "to": 130,
+          "toDate": "2026-11-08",
+          "from": 130,
+          "fromDate": "2026-11-01",
+          "delta": 0,
+          "range": "NONE"
+        }
+      }
+    },
+    {
+      "id": "trend-004-out-of-range",
+      "code": "hemoglobin",
+      "history": [
+        {
+          "code": "hemoglobin",
+          "value": 12.5,
+          "unit": "10*3/uL",
+          "date": "2026-09-01",
+          "low": 12,
+          "high": 16
+        },
+        {
+          "code": "hemoglobin",
+          "value": 9.6,
+          "unit": "10*3/uL",
+          "date": "2026-11-06",
+          "low": 12,
+          "high": 16
+        }
+      ],
+      "expect": {
+        "code": "hemoglobin",
+        "unit": "10*3/uL",
+        "points": [
+          {
+            "date": "2026-09-01",
+            "value": 12.5,
+            "flag": "IN_RANGE"
+          },
+          {
+            "date": "2026-11-06",
+            "value": 9.6,
+            "flag": "LOW"
+          }
+        ],
+        "range": {
+          "low": 12,
+          "high": 16
+        },
+        "change": {
+          "kind": "DOWN",
+          "to": 9.6,
+          "toDate": "2026-11-06",
+          "from": 12.5,
+          "fromDate": "2026-09-01",
+          "delta": -2.9,
+          "range": "OUT_OF_RANGE"
+        }
+      }
+    },
+    {
+      "id": "trend-005-empty",
+      "code": "anc",
+      "history": [],
+      "expect": {
+        "code": "anc",
+        "unit": "",
+        "points": [],
+        "range": null,
+        "change": null
+      }
+    }
+  ],
+  "doors": [
+    {
+      "id": "doors-001-rosa-anc-recovers",
+      "persona": "rosa",
+      "now": "2026-11-20",
+      "profile": {
+        "lat": 39.96,
+        "lon": -83,
+        "radiusKm": 160
+      },
+      "trials": [
+        "NCT99000001.json",
+        "NCT99000002.json",
+        "NCT99000003.json",
+        "NCT99000004.json",
+        "NCT99000005.json",
+        "NCT99000006.json",
+        "NCT99000007.json",
+        "NCT99000008.json",
+        "NCT99000009.json",
+        "NCT99000100.json"
+      ],
+      "before": {
+        "anc": {
+          "value": 0.9,
+          "observedAt": "2026-11-06"
+        },
+        "hemoglobin": {
+          "value": 8.5,
+          "observedAt": "2026-11-06"
+        }
+      },
+      "after": {
+        "anc": {
+          "value": 1.8,
+          "observedAt": "2026-11-19"
+        },
+        "hemoglobin": {
+          "value": 10.8,
+          "observedAt": "2026-11-19"
+        }
+      },
+      "changed": [
+        "anc",
+        "hemoglobin"
+      ],
+      "expect": {
+        "opened": [
+          {
+            "nctId": "NCT99000001",
+            "from": "NOT_A_MATCH",
+            "to": "NEEDS_CONVERSATION"
+          }
+        ],
+        "closed": [],
+        "shifted": [],
+        "rules": [
+          {
+            "category": "BLOOD_COUNT",
+            "nowPass": [
+              "NCT99000001",
+              "NCT99000100"
+            ],
+            "nowFail": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "doors-002-rosa-anc-drops",
+      "persona": "rosa",
+      "now": "2026-11-20",
+      "profile": {
+        "lat": 39.96,
+        "lon": -83,
+        "radiusKm": 160
+      },
+      "trials": [
+        "NCT99000001.json",
+        "NCT99000002.json",
+        "NCT99000003.json",
+        "NCT99000004.json",
+        "NCT99000005.json",
+        "NCT99000006.json",
+        "NCT99000007.json",
+        "NCT99000008.json",
+        "NCT99000009.json",
+        "NCT99000100.json"
+      ],
+      "before": {},
+      "after": {
+        "anc": {
+          "value": 0.9,
+          "observedAt": "2026-11-06"
+        }
+      },
+      "changed": [
+        "anc"
+      ],
+      "expect": {
+        "opened": [],
+        "closed": [
+          {
+            "nctId": "NCT99000001",
+            "from": "NEEDS_CONVERSATION",
+            "to": "NOT_A_MATCH"
+          }
+        ],
+        "shifted": [],
+        "rules": [
+          {
+            "category": "BLOOD_COUNT",
+            "nowPass": [],
+            "nowFail": [
+              "NCT99000001",
+              "NCT99000100"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "doors-003-daniel-platelets",
+      "persona": "daniel",
+      "now": "2026-11-20",
+      "profile": {
+        "lat": 39.96,
+        "lon": -83,
+        "radiusKm": 160
+      },
+      "trials": [
+        "NCT99000001.json",
+        "NCT99000002.json",
+        "NCT99000003.json",
+        "NCT99000004.json",
+        "NCT99000005.json",
+        "NCT99000006.json",
+        "NCT99000007.json",
+        "NCT99000008.json",
+        "NCT99000009.json",
+        "NCT99000100.json"
+      ],
+      "before": {},
+      "after": {
+        "platelets": {
+          "value": 92,
+          "observedAt": "2026-11-18"
+        }
+      },
+      "changed": [
+        "platelets"
+      ],
+      "expect": {
+        "opened": [],
+        "closed": [
+          {
+            "nctId": "NCT99000005",
+            "from": "NEEDS_CONVERSATION",
+            "to": "NOT_A_MATCH"
+          }
+        ],
+        "shifted": [],
+        "rules": [
+          {
+            "category": "BLOOD_COUNT",
+            "nowPass": [],
+            "nowFail": [
+              "NCT99000005"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "narrative": [
+    {
+      "id": "narrative-001-ct-sections",
+      "text": "CT CHEST, ABDOMEN AND PELVIS WITH CONTRAST (synthetic)\nCOMPARISON: CT chest, abdomen and pelvis of 16 October 2026.\nFINDINGS: The right lower lobe nodule measures 1.9 cm, previously 2.1 cm. There is a new 6 mm nodule in the left upper lobe. No pleural effusion.\nIMPRESSION:\n1. New 6 mm nodule in the left upper lobe, too small to characterize.\n2. Right lower lobe nodule measures 1.9 cm, previously 2.1 cm.\n3. Sclerotic bone lesions, otherwise stable.",
+      "expect": {
+        "impression": [
+          "New 6 mm nodule in the left upper lobe, too small to characterize.",
+          "Right lower lobe nodule measures 1.9 cm, previously 2.1 cm.",
+          "Sclerotic bone lesions, otherwise stable."
+        ],
+        "comparison": [
+          "CT chest, abdomen and pelvis of 16 October 2026."
+        ],
+        "changes": [
+          "New 6 mm nodule in the left upper lobe, too small to characterize.",
+          "Right lower lobe nodule measures 1.9 cm, previously 2.1 cm.",
+          "Sclerotic bone lesions, otherwise stable."
+        ],
+        "method": "RULES",
+        "dropped": 0
+      }
+    },
+    {
+      "id": "narrative-002-mri-inline",
+      "text": "Comparison: MRI brain of 2 October 2026. Findings: Two treated metastases are unchanged in size. Impression: Two treated metastases, stable. No new intracranial lesions.",
+      "expect": {
+        "impression": [],
+        "comparison": [
+          "MRI brain of 2 October 2026.",
+          "Findings: Two treated metastases are unchanged in size.",
+          "Impression: Two treated metastases, stable.",
+          "No new intracranial lesions."
+        ],
+        "changes": [],
+        "method": "RULES",
+        "dropped": 0
+      }
+    },
+    {
+      "id": "narrative-003-pathology",
+      "text": "SURGICAL PATHOLOGY REPORT\nDiagnosis: Metastatic carcinoma, consistent with breast primary.\nComment: HER2 status differs from the 2024 breast biopsy (IHC 0).",
+      "expect": {
+        "impression": [
+          "Metastatic carcinoma, consistent with breast primary."
+        ],
+        "comparison": [],
+        "changes": [
+          "HER2 status differs from the 2024 breast biopsy (IHC 0)."
+        ],
+        "method": "RULES",
+        "dropped": 0
+      }
+    },
+    {
+      "id": "narrative-004-no-headers",
+      "text": "The lungs are clear. There is a new small nodule.",
+      "expect": {
+        "impression": [],
+        "comparison": [],
+        "changes": [],
+        "method": "NONE",
+        "dropped": 0
+      }
+    },
+    {
+      "id": "narrative-005-model-quote-check",
+      "text": "The lungs show a new 4 mm nodule in the right upper lobe. Otherwise stable appearance.",
+      "reply": "{\"impression\":[\"A new 4 mm  nodule in the right upper lobe\",\"The patient is doing very well.\"],\"comparison\":[\"otherwise stable appearance.\",\"short\"]}",
+      "expect": {
+        "impression": [
+          "A new 4 mm  nodule in the right upper lobe"
+        ],
+        "comparison": [
+          "otherwise stable appearance."
+        ],
+        "changes": [
+          "A new 4 mm  nodule in the right upper lobe",
+          "otherwise stable appearance."
+        ],
+        "method": "DEVICE_MODEL",
+        "dropped": 2
+      }
+    }
+  ],
+  "terms": {
+    "terms": [
+      {
+        "id": "nodule",
+        "patterns": [
+          {
+            "source": "\\bnodules?\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "lesion",
+        "patterns": [
+          {
+            "source": "\\blesions?\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "mass",
+        "patterns": [
+          {
+            "source": "\\bmass(?:es)?\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "lymphNode",
+        "patterns": [
+          {
+            "source": "\\blymph nodes?\\b",
+            "ignoreCase": true
+          },
+          {
+            "source": "\\blymphadenopathy\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "effusion",
+        "patterns": [
+          {
+            "source": "\\beffusions?\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "sclerotic",
+        "patterns": [
+          {
+            "source": "\\bsclerotic\\b",
+            "ignoreCase": true
+          },
+          {
+            "source": "\\bblastic\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "lytic",
+        "patterns": [
+          {
+            "source": "\\blytic\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "enhancing",
+        "patterns": [
+          {
+            "source": "\\benhanc(?:ing|ement)\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "opacity",
+        "patterns": [
+          {
+            "source": "\\bopacit(?:y|ies)\\b",
+            "ignoreCase": true
+          },
+          {
+            "source": "\\bground[- ]glass\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "characterize",
+        "patterns": [
+          {
+            "source": "\\bcharacteri[sz]e\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "impression",
+        "patterns": [
+          {
+            "source": "\\bimpression\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "comparison",
+        "patterns": [
+          {
+            "source": "\\bcomparison\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "intracranial",
+        "patterns": [
+          {
+            "source": "\\bintracranial\\b",
+            "ignoreCase": true
+          }
+        ]
+      },
+      {
+        "id": "lobe",
+        "patterns": [
+          {
+            "source": "\\b(?:upper|middle|lower) lobe\\b",
+            "ignoreCase": true
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "text": "New 6 mm nodule in the left upper lobe, too small to characterize.",
+        "segments": [
+          {
+            "text": "New 6 mm "
+          },
+          {
+            "text": "nodule",
+            "term": {
+              "report": "nodule"
+            }
+          },
+          {
+            "text": " in the left "
+          },
+          {
+            "text": "upper lobe",
+            "term": {
+              "report": "lobe"
+            }
+          },
+          {
+            "text": ", too small to "
+          },
+          {
+            "text": "characterize",
+            "term": {
+              "report": "characterize"
+            }
+          },
+          {
+            "text": "."
+          }
+        ]
+      },
+      {
+        "text": "Sclerotic bone lesions, otherwise stable. No pleural effusion.",
+        "segments": [
+          {
+            "text": "Sclerotic",
+            "term": {
+              "report": "sclerotic"
+            }
+          },
+          {
+            "text": " bone "
+          },
+          {
+            "text": "lesions",
+            "term": {
+              "report": "lesion"
+            }
+          },
+          {
+            "text": ", otherwise stable. No pleural "
+          },
+          {
+            "text": "effusion",
+            "term": {
+              "report": "effusion"
+            }
+          },
+          {
+            "text": "."
+          }
+        ]
+      },
+      {
+        "text": "Two treated metastases, stable. No new enhancing intracranial lesions.",
+        "segments": [
+          {
+            "text": "Two treated "
+          },
+          {
+            "text": "metastases",
+            "term": {
+              "glossary": "metastatic"
+            }
+          },
+          {
+            "text": ", stable. No new "
+          },
+          {
+            "text": "enhancing",
+            "term": {
+              "report": "enhancing"
+            }
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "intracranial",
+            "term": {
+              "report": "intracranial"
+            }
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "lesions",
+            "term": {
+              "report": "lesion"
+            }
+          },
+          {
+            "text": "."
+          }
+        ]
+      },
+      {
+        "text": "Mediastinal lymph nodes are not enlarged; ground-glass opacity in the right lower lobe.",
+        "segments": [
+          {
+            "text": "Mediastinal "
+          },
+          {
+            "text": "lymph nodes",
+            "term": {
+              "report": "lymphNode"
+            }
+          },
+          {
+            "text": " are not enlarged; "
+          },
+          {
+            "text": "ground-glass",
+            "term": {
+              "report": "opacity"
+            }
+          },
+          {
+            "text": " opacity in the right "
+          },
+          {
+            "text": "lower lobe",
+            "term": {
+              "report": "lobe"
+            }
+          },
+          {
+            "text": "."
+          }
+        ]
+      },
+      {
+        "text": "Impression: lytic lesion in T8. Comparison: CT of October.",
+        "segments": [
+          {
+            "text": "Impression",
+            "term": {
+              "report": "impression"
+            }
+          },
+          {
+            "text": ": "
+          },
+          {
+            "text": "lytic",
+            "term": {
+              "report": "lytic"
+            }
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "lesion",
+            "term": {
+              "report": "lesion"
+            }
+          },
+          {
+            "text": " in T8. "
+          },
+          {
+            "text": "Comparison",
+            "term": {
+              "report": "comparison"
+            }
+          },
+          {
+            "text": ": CT of October."
+          }
+        ]
+      }
+    ]
+  }
+}
