@@ -74,6 +74,9 @@ struct ConformanceVector: Decodable, Sendable {
     /// Replies for the planned judge batches, in order.
     let judgeReplies: [JudgeReply]?
     let doorCheckPlan: TreatmentPlan?
+    /// Crossroads paths, simulated against the screening after the judge round.
+    let crossroadsPaths: [CrossroadsPath]?
+    let crossroadsStopMonths: Double?
     let expect: [String: JSONValue]
 }
 

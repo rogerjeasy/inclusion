@@ -6,7 +6,7 @@ private func programsOf(_ input: ScreenInput) -> [String: CriteriaProgram] {
 }
 
 /// Drops cached verdicts for soft questions that read any of the changed facts.
-private func invalidateVerdicts(_ trials: [CriteriaProgram], _ verdicts: Verdicts, _ changed: Set<String>) -> Verdicts {
+func invalidateVerdicts(_ trials: [CriteriaProgram], _ verdicts: Verdicts, _ changed: Set<String>) -> Verdicts {
     var stale = Set<String>()
     for t in trials {
         for q in t.soft where q.facts.contains(where: changed.contains) { stale.insert(q.qhash) }

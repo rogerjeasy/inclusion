@@ -100,5 +100,42 @@ func runVector(_ v: ConformanceVector) throws -> [String: JSONValue] {
         }
         out["doorCheck"] = ["closes": strip(d.closes), "opens": strip(d.opens), "shifts": strip(d.shifts)]
     }
+    if let paths = v.crossroadsPaths {
+        let c = try crossroads(input, paths, stopAfterMonths: v.crossroadsStopMonths ?? 6)
+        let opt = { (x: String?) -> JSONValue in x.map(JSONValue.string) ?? .null }
+        let num = { (x: Int?) -> JSONValue in x.map { .number(Double($0)) } ?? .null }
+        let doors = { (xs: [CrossroadsDoor]) -> JSONValue in
+            .array(xs.map { ["nctId": .string($0.nctId), "criteria": strings($0.criteria)] })
+        }
+        out["crossroads"] = [
+            "openNow": strings(c.openNow),
+            "stopAfterMonths": .number(Double(c.stopAfterMonths)),
+            "paths": .array(
+                c.paths.map { o in
+                    var timeline: [JSONValue] = []
+                    for e in o.timeline {
+                        var ev: [String: JSONValue] = [
+                            "kind": .string(e.kind.rawValue), "date": .string(e.date), "day": .number(Double(e.day)),
+                        ]
+                        if let n = e.nctId { ev["nctId"] = .string(n) }
+                        timeline.append(.object(ev))
+                    }
+                    let travel: JSONValue = o.travel.map {
+                        [
+                            "km": .number($0.km), "roundTripMinutes": .number(Double($0.roundTripMinutes)),
+                            "visitsPerMonthTenths": num($0.visitsPerMonthTenths), "monthlyMinutes": num($0.monthlyMinutes),
+                        ]
+                    } ?? .null
+                    return [
+                        "pathId": .string(o.pathId), "status": .string(o.status.rawValue), "therapyClass": opt(o.therapyClass),
+                        "startDate": opt(o.startDate), "stopDate": opt(o.stopDate), "ownGroup": opt(o.ownGroup?.rawValue),
+                        "openNow": strings(o.openNow), "closed": doors(o.closed), "stillOpen": strings(o.stillOpen),
+                        "opened": doors(o.opened),
+                        "opensOn": .array(o.opensOn.map { ["nctId": .string($0.nctId), "date": .string($0.date)] }),
+                        "travel": travel, "timeline": .array(timeline),
+                    ]
+                }),
+        ]
+    }
     return out
 }
