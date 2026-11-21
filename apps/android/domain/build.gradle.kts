@@ -15,6 +15,7 @@ tasks.test {
     // Daily Pulse: the triage vectors and the shipped triage program.
     inputs.dir(rootProject.file("../../packages/conformance/triage")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(rootProject.file("../../packages/conformance/records/triage-program-1.json")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file("../../packages/conformance/hearth")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {
