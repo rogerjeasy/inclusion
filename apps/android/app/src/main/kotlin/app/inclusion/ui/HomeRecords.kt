@@ -173,8 +173,10 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
                 OutlinedButton(onClick = { nav.navigate(Routes.RECORDS) }) { Text(t(R.string.appNav_records)) }
                 OutlinedButton(onClick = { nav.navigate(Routes.BRIEF) }) { Text(t(R.string.appNav_brief)) }
                 OutlinedButton(onClick = { nav.navigate(Routes.CROSSROADS) }) { Text(t(R.string.crossroads_nav)) }
+                OutlinedButton(onClick = { nav.navigate(Routes.VISITS) }) { Text(t(R.string.visitLoop_nav)) }
             }
         }
+        item { NextVisitCard(app, nav, view) }
         if (!s.airplaneOffered && s.facts.isNotEmpty()) item {
             SectionCard(t(R.string.home_airplaneTitle)) {
                 Muted(t(R.string.home_airplaneBody))

@@ -42,6 +42,8 @@ import java.time.LocalDate
 open class InclusionApplication : Application() {
     lateinit var auth: AuthPort
     lateinit var patient: PatientController
+    /** Visit Loop: visits, the agenda, the After-Visit Summary and the proactive Door Check. */
+    lateinit var visits: app.inclusion.application.VisitLoopController
     lateinit var preferences: Preferences
     /** Opt-ins and the app lock, on this device (not health data). */
     lateinit var devicePrefs: SharedPrefsPreferences
@@ -65,6 +67,7 @@ open class InclusionApplication : Application() {
         lock.install()
         Notifications.setUp(this)
         wire()
+        visits = app.inclusion.application.VisitLoopController(patient, patient.services)
         patient.start()
         auth.observe { user -> patient.bindSession(user) }
         auth.setLanguage(resources.configuration.locales[0].language)
