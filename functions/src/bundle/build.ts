@@ -25,6 +25,7 @@ import {
   bundleId,
   MANIFEST_FILE,
   NAMED_QUERY,
+  TRIAGE_QUERY,
   nextVersion,
   SCOPE,
   sitesEqual,
@@ -210,6 +211,12 @@ export async function buildBundleOnce(
   // 3. Build: the trials (as a named query the apps run offline) plus the manifest document.
   const builder = db.bundle(id);
   builder.add(NAMED_QUERY, included);
+  // Daily Pulse: the triage program that passed validateTriage (none yet: the apps keep the one
+  // they ship with).
+  builder.add(
+    TRIAGE_QUERY,
+    await db.collection('triagePrograms').where('status', '==', 'CURRENT').get(),
+  );
   builder.add(await manifestRef.get());
   const raw = builder.build();
   const sha256 = createHash('sha256').update(raw).digest('hex');

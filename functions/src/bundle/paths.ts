@@ -7,6 +7,8 @@ export const BUNDLE_TOPIC = `bundle-${SCOPE}`;
 /** The named query clients run against the loaded bundle (`namedQuery(db, ...)`). */
 export const NAMED_QUERY = `${SCOPE}-trials`;
 export const MANIFEST_FILE = `${SCOPE}.json`;
+/** Daily Pulse: the published triage-program-1 the apps read from the bundle (web: TRIAGE_QUERY). */
+export const TRIAGE_QUERY = `${SCOPE}-triage`;
 
 export const bundleId = (version: number) => `${SCOPE}-v${version}`;
 export const bundleFile = (version: number) => `${bundleId(version)}.bundle`;
