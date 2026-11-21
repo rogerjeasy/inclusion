@@ -266,12 +266,22 @@ public struct ResultDoor: Sendable, Equatable, Codable {
     public let nctId: String
     public let from: MatchGroup
     public let to: MatchGroup
+    public init(nctId: String, from: MatchGroup, to: MatchGroup) {
+        self.nctId = nctId
+        self.from = from
+        self.to = to
+    }
 }
 
 public struct RuleFlips: Sendable, Equatable, Codable {
     public let category: TestCategory
     public let nowPass: [String]
     public let nowFail: [String]
+    public init(category: TestCategory, nowPass: [String], nowFail: [String]) {
+        self.category = category
+        self.nowPass = nowPass
+        self.nowFail = nowFail
+    }
 }
 
 public struct ResultDoorChanges: Sendable, Equatable, Codable {
