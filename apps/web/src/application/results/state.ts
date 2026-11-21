@@ -87,7 +87,7 @@ export const unread = (r: ResultsVault): readonly Delivery[] =>
   r.deliveries.filter((d) => d.status === 'NEW' || d.status === 'HELD');
 
 /** Whether calm mode's reminder is due now. */
-export function reminderDue(r: ResultsVault, now: Date): boolean {
+export function resultsReminderDue(r: ResultsVault, now: Date): boolean {
   if (!r.remindAt || r.remindedAt) return false;
   const at = Date.parse(r.remindAt);
   return (

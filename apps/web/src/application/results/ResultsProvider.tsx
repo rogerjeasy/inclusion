@@ -38,7 +38,7 @@ import {
   markSeen,
   parseResults,
   release,
-  reminderDue,
+  resultsReminderDue,
   setCalm,
   snooze,
   unread,
@@ -371,7 +371,7 @@ export function ResultsProvider({
   };
 
   // Calm mode's reminder: one quiet notification (no health information on the lock screen).
-  const due = ready && reminderDue(results, device.now());
+  const due = ready && resultsReminderDue(results, device.now());
   const notified = useRef(false);
   useEffect(() => {
     if (!due || notified.current) return;

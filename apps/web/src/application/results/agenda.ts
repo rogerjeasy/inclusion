@@ -6,7 +6,7 @@ import { deliveryQuestions } from './questions';
 import type { ResultsVault } from './state';
 
 /** Deliveries older than this are left off the agenda. */
-export const AGENDA_WINDOW_DAYS = 60;
+export const RESULTS_AGENDA_WINDOW_DAYS = 60;
 
 const URGENCY: Readonly<Record<string, AgendaUrgency>> = {
   'inbox.q.labOutside': 2,
@@ -24,7 +24,7 @@ export function resultsAgendaItems(
   now: Date,
 ): AgendaContribution[] {
   if (!results) return [];
-  const since = now.getTime() - AGENDA_WINDOW_DAYS * 86_400_000;
+  const since = now.getTime() - RESULTS_AGENDA_WINDOW_DAYS * 86_400_000;
   const recent = results.deliveries.filter((d) => {
     const at = Date.parse(d.at);
     return Number.isFinite(at) && at >= since;

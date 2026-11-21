@@ -10,7 +10,7 @@ import { resultsAgendaItems } from './agenda';
 import { doorAnnouncements } from './announce';
 import { factsWith, ingest, seedResults } from './inbox';
 import { deliveryQuestions } from './questions';
-import { reminderDue, release, setCalm, type ResultsVault } from './state';
+import { resultsReminderDue, release, setCalm, type ResultsVault } from './state';
 
 const resourcesOf = (i: number): FhirResource[] =>
   (demoFeed('rosa')[i]?.bundle.entry ?? []).flatMap((e) =>
@@ -83,8 +83,8 @@ describe('results inbox', () => {
     const out = await ingest(seed, facts, seed.calm, input(0, 'd1'));
     if (out.kind !== 'NEW') throw new Error('expected new');
     expect(out.delivery.status).toBe('HELD');
-    expect(reminderDue(out.results, new Date('2026-11-22T00:00:00Z'))).toBe(false);
-    expect(reminderDue(out.results, new Date('2026-11-24T00:00:00Z'))).toBe(true);
+    expect(resultsReminderDue(out.results, new Date('2026-11-22T00:00:00Z'))).toBe(false);
+    expect(resultsReminderDue(out.results, new Date('2026-11-24T00:00:00Z'))).toBe(true);
     expect(
       resultsAgendaItems(out.results, new Date('2026-11-22T00:00:00Z')).map((a) => a.messageKey),
     ).toEqual(['inbox.agenda.held']);
