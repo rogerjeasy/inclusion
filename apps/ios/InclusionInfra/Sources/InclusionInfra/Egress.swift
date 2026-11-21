@@ -182,6 +182,24 @@ public final class Egress: @unchecked Sendable {
     func cloudJudge<T>(_ phi: Phi<T>, prompt: String, model: String, tools: [any FoundationModels.Tool]) async throws {}
 }
 
+// MARK: The public test explainer (public text only: PublicTestPrompt)
+
+extension Egress {
+    /// One public explanation through Gemini in Firebase AI Logic (ExplainerRouter records it first).
+    func cloudExplain(_ prompt: PublicTestPrompt, model: String) async throws -> String {
+        #if compiler(>=6.4) && canImport(GeminiLanguageModel)
+        if #available(iOS 27.0, macOS 27.0, *) {
+            let gemini = FirebaseAI.firebaseAI(backend: .googleAI()).geminiLanguageModel(name: model)
+            return try await LanguageModelSession(model: gemini).respond(to: prompt.text).content
+        }
+        #endif
+        throw CloudUnavailable()
+    }
+
+    @available(*, unavailable, message: "Health data never leaves the device (PRV-05)")
+    func cloudExplain<T>(_ phi: Phi<T>, model: String) async throws -> String { "" }
+}
+
 struct CloudUnavailable: Error {}
 
 /// Firestore values as plain JSON objects (timestamps as ISO strings).
