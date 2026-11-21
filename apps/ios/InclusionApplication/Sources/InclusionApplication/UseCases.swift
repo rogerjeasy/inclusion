@@ -47,6 +47,8 @@ public struct PatientState: Sendable, Equatable {
     public var crossroadsBrief: JSONValue?
     /// Visit Loop: visits, After-Visit Summaries and proactive Door Check alerts.
     public var visitLoop = VisitLoopState()
+    /// Results Before the Call: the results inbox, its history and calm mode.
+    public var results: ResultsVault?
     public init() {}
 }
 
@@ -110,6 +112,7 @@ public enum PatientJSON {
         if s.screeningPending { o["screeningPending"] = true }
         if let g = s.previousGroups { o["previousGroups"] = .object(g.mapValues { .string($0.rawValue) }) }
         if s.visitLoop != VisitLoopState() { o["visitLoop"] = VisitLoopJSON.encode(s.visitLoop) }
+        if let r = s.results, let j = ResultsJSON.encode(r) { o["results"] = j }
         return .object(o)
     }
 
@@ -155,6 +158,7 @@ public enum PatientJSON {
         s.screeningPending = o["screeningPending"] == true
         s.previousGroups = o["previousGroups"]?.objectValue?.compactMapValues { $0.stringValue.flatMap(MatchGroup.init(rawValue:)) }
         s.visitLoop = VisitLoopJSON.decode(o["visitLoop"])
+        s.results = ResultsJSON.decode(o["results"])
         return s
     }
 }

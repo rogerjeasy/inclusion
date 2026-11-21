@@ -34,16 +34,23 @@ public struct PatientServices: Sendable {
     public let copy: NotificationCopy
     /// Uniform [0, 1) from a CSPRNG (randomized response, profile ids).
     public let random: @Sendable () -> Double
+    /// Results Before the Call: the public test explainer and HealthKit's new clinical records.
+    public let explainer: ExplainerPort
+    public let healthResults: HealthResultsPort?
+    /// The trial glossary's patterns (packages/conformance/records/glossary.json), for report words.
+    public let glossary: Glossary?
 
     public init(openVault: @escaping @Sendable (String) -> VaultPort, ledger: LedgerPort, trials: TrialsPort, judge: JudgePort, device: DeviceModelPort,
                 relay: BriefRelayPort, reports: ReportsPort, config: ConfigPort, data: RecordsData, clock: Clock, medical: MedicalRecordsPort? = nil,
                 telemetry: TelemetryPort? = nil, pressure: PressurePort? = nil, notifications: NotificationsPort? = nil, push: PushPort? = nil,
                 preferences: PreferencesPort? = nil, copy: NotificationCopy = NotificationCopy(quiet: "Inclusion has an update", reminder: "Inclusion has an update"),
-                random: @escaping @Sendable () -> Double = { Double.random(in: 0..<1) }) {
+                random: @escaping @Sendable () -> Double = { Double.random(in: 0..<1) },
+                explainer: ExplainerPort = NoExplainer(), healthResults: HealthResultsPort? = nil, glossary: Glossary? = nil) {
         self.openVault = openVault; self.ledger = ledger; self.trials = trials; self.judge = judge; self.device = device
         self.relay = relay; self.reports = reports; self.config = config; self.data = data; self.clock = clock; self.medical = medical
         self.telemetry = telemetry; self.pressure = pressure; self.notifications = notifications; self.push = push
         self.preferences = preferences; self.copy = copy; self.random = random
+        self.explainer = explainer; self.healthResults = healthResults; self.glossary = glossary
     }
 }
 
@@ -101,7 +108,7 @@ public final class PatientController {
     /// Set by the app: a quiet notification is posted only while the app is not on screen.
     public var inForeground = true
 
-    private let services: PatientServices
+    let services: PatientServices
     private var vault: VaultPort?
     private var mainVault: VaultPort?
     private var owner: String?
@@ -110,7 +117,7 @@ public final class PatientController {
     private let screener = IncrementalScreener()
     /// Bumped on every session change, profile switch and wipe. Async work captures it and drops its
     /// result if the workspace changed meanwhile, so one person's data never lands in another's.
-    private var generation = 0
+    private(set) var generation = 0
 
     public init(services: PatientServices) { self.services = services }
 
@@ -280,7 +287,7 @@ public final class PatientController {
         save()
     }
 
-    private func update(_ f: (inout PatientState) -> Void) { var s = state; f(&s); commit(s) }
+    func update(_ f: (inout PatientState) -> Void) { var s = state; f(&s); commit(s) }
 
     /// Serialized, newest-wins, bound to the vault the state belongs to.
     private func save() {
@@ -297,7 +304,7 @@ public final class PatientController {
 
     private var profile: LocationProfile? { state.travel.map { LocationProfile(lat: $0.lat, lon: $0.lon, radiusKm: Double($0.radiusKm)) } }
 
-    private func screenInput() -> ScreenInput {
+    func screenInput() -> ScreenInput {
         ScreenInput(facts: engineFacts(state.facts), trials: programs, profile: profile, verdicts: state.verdicts, now: today, shortlistSize: settings.shortlistSize)
     }
 
@@ -339,7 +346,7 @@ public final class PatientController {
         Task { await n.postQuietUpdate(body) }
     }
 
-    private func refreshLedger() async { ledger = await services.ledger.list() }
+    func refreshLedger() async { ledger = await services.ledger.list() }
 
     // MARK: Device model (Lens, interview, Q&A: always on this device)
 
