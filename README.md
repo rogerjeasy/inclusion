@@ -111,6 +111,30 @@ ported and checked against `packages/conformance/records`, generated from the we
 | Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`) | Firebase AI Logic                          | Nothing                        |
 | iOS      | Apple Foundation Models (`SystemLanguageModel`)                                    | `FirebaseAI.geminiLanguageModel` (iOS 27+) | Report Snap (text-only on iOS) |
 
+## Results Before the Call
+
+**New results** (`/new-results`) is the inbox for new lab values and reports.
+
+**What it does:**
+
+- **Only what is new.** It pulls from the patient portal, HealthKit, Health Connect, a FHIR file or a photo of a paper report. It diffs that against what the vault already holds and shows only the new items.
+- **Lab values.** They map to facts by LOINC code, using the public table in `apps/web/src/domain/results/tests.ts`. Each value is drawn against the patient's own history and the lab's reference range, with a "what changed since last time" line.
+- **Reports.** Radiology and pathology reports are read on the device. Their impression and comparison sentences are shown word for word. Any sentence the model returns that is not in the report is dropped. Every term links to the glossary, and a fixed set of neutral questions for the care team is filled in. It never gives a prognosis or an interpretation.
+- **Calm mode (opt-in).** Results can wait until the care team has called, followed by a reminder.
+- **Trial doors.** Adding the values re-screens the trials and says which doors opened or closed, for example "Your ANC is back to 1.8. 2 trials' blood-count rules now pass."
+- **"What is a CEA test?"** This question goes to a separate model instance set to `PREFER_IN_CLOUD`. Its prompt type (`PublicTestPrompt`) can only be built from the public test table. It falls back to the on-device model, then to the built-in glossary. A badge on the same screen as the private, on-device reading says which one ran, and the Privacy Ledger records it as public.
+- **Visit agenda.** `resultsAgendaItems(results, now)` exports the same results to the visit agenda (`AgendaContribution`).
+
+**Demo:** the synthetic portal sends Rosa's low CBC from 6 Nov, then her recovered CBC and a CT report with a new 6 mm nodule. Daniel and Mei each get one delivery.
+
+**Conformance:** the diff, trend, door-change, narrative-reading and report-term logic is checked on all three platforms by `packages/conformance/results/results.json`. The web generates it with `UPDATE_FIXTURES=1`.
+
+| Platform | New results from                                                                      | Public explainer                                                                                    | Gaps                                                                         |
+| -------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                            | Photo needs Chrome's on-device model; sentences need the text detector       |
+| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                     | No Health Connect change token for medical records; reminder in the app only |
+| iOS      | HealthKit anchored and observer queries, FHIR file                                    | Cloud first (iOS 27+), then the on-device model, then the glossary (the iOS SDK has no hybrid mode) | No photo (Report Snap is text-only), no portal, no background delivery       |
+
 ## AI cost control
 
 | Where                 | What it costs      | How it is kept down                                                                                                                                                                                                                                                                                                                                                                                                                     |
