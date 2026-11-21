@@ -388,6 +388,24 @@ class PatientController(
 
     private fun update(f: (PatientState) -> PatientState) = commit(f = f)
 
+    // ---------- Results Before the Call: hooks for ResultsController ----------
+
+    /** A token for the open workspace (user, profile, demo). Async results work captures it first. */
+    fun workspaceToken(): Int = generation
+
+    /**
+     * Applies [f] to the LATEST state only if the workspace is still the one [token] was taken in;
+     * a delivery read while the person switched profile, signed out or wiped is never written.
+     */
+    fun updateIf(token: Int, f: (PatientState) -> PatientState): Boolean {
+        if (token != generation || vault == null) return false
+        update(f)
+        return true
+    }
+
+    /** The engine input as it is now (confirmed facts, trials, travel, verdicts). */
+    fun currentScreenInput(): ScreenInput = screenInput()
+
     private fun profile(s: PatientState) = s.travel?.let { LocationProfile(it.lat, it.lon, it.radiusKm.toDouble()) }
 
     private fun screenInput(): ScreenInput {

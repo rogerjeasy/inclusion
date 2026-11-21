@@ -80,6 +80,8 @@ enum class LedgerPurpose {
     PUSH_TOPIC,
     /** Content-free routing counts (PRV-13) and public impact counters (ECO-04). */
     ROUTING_TELEMETRY, IMPACT_COUNT,
+    /** RBC-06: the public test explainer (a test's public name only; PREFER_IN_CLOUD). */
+    MODEL_PUBLIC_EXPLAINER,
 }
 
 data class LedgerEntry(
