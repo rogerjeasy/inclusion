@@ -5,3 +5,4 @@ export {
   DEFAULT_JUDGE_CLOUD_MODEL,
   type AiLogicModels,
 } from './aiLogic';
+export { createTestExplainer, DEFAULT_EXPLAINER_MODEL } from './explainer';
