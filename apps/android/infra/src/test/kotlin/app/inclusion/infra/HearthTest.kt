@@ -1,0 +1,153 @@
+// Hearth on Android: the shared crypto vectors (what the web sealed and signed, Android opens and
+// verifies, byte for byte), then the protocol end to end over a memory mailbox: pairing with the
+// same SAS on both sides, owner-signed roster, forged rekeys and documents refused, the relay.
+package app.inclusion.infra
+
+import app.inclusion.application.HearthCircle
+import app.inclusion.application.HearthMembership
+import app.inclusion.application.MailItem
+import app.inclusion.application.SealedBox
+import app.inclusion.domain.hearth.CircleRole
+import app.inclusion.domain.hearth.DocKind
+import app.inclusion.domain.hearth.Envelope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import java.io.File
+import java.time.Instant
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class HearthTest {
+    private val crypto = HearthCrypto()
+
+    private val vectors: JsonObject by lazy {
+        var dir: File? = File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null && !File(dir, "packages/conformance/hearth").isDirectory) dir = dir.parentFile
+        Json.parseToJsonElement(File(dir, "packages/conformance/hearth/crypto.json").readText()).jsonObject
+    }
+    private fun s(o: JsonObject, k: String) = o[k]!!.jsonPrimitive.content
+    private fun o(k: String) = vectors[k]!!.jsonObject
+
+    @Test
+    fun `derives what the web derives`() {
+        val pk = o("pairKeys")
+        assertEquals(s(pk, "pairId") to s(pk, "key"), crypto.pairKeys(s(pk, "code")))
+        assertEquals(s(o("keyId"), "keyId"), crypto.keyId(s(o("keyId"), "pub")))
+        val sas = o("sas")
+        val owner = sas["owner"]!!.jsonObject
+        val joiner = sas["joiner"]!!.jsonObject
+        assertEquals(s(sas, "sas"), crypto.sas(s(sas, "pairId"), s(owner, "pub"), s(owner, "sig"), s(joiner, "pub"), s(joiner, "sig")))
+        assertEquals(s(o("docId"), "docId"), crypto.docId(s(o("docId"), "alertKey"), s(o("docId"), "label")))
+    }
+
+    @Test
+    fun `opens the web's boxes and checks its signatures`() {
+        val seal = o("seal")
+        assertEquals(seal["plaintext"], crypto.open(s(seal, "key"), s(seal, "aad"), SealedBox(Sealing.fromB64url(s(seal, "ct")), Sealing.fromB64url(s(seal, "iv")))))
+        val to = o("sealTo")
+        val jwk = to["recipientPrivateJwk"]!!.jsonObject
+        assertEquals(to["plaintext"], crypto.openWith(jwk, s(to, "aad"), SealedBox(Sealing.fromB64url(s(to, "ct")), Sealing.fromB64url(s(to, "iv")))))
+        for (sig in vectors["signatures"]!!.jsonArray.map { it.jsonObject }) {
+            assertEquals(sig["valid"]!!.jsonPrimitive.boolean, crypto.verify(s(sig, "sigPub"), Envelope.signingInput(s(sig, "aad"), s(sig, "m")), s(sig, "s")), s(sig, "name"))
+        }
+    }
+
+    @Test
+    fun `round-trips its own boxes and signatures`() {
+        val k = crypto.newDeviceKey()
+        val box = crypto.sealTo(k.pub, "aad", JsonPrimitive("hi"))
+        assertEquals(JsonPrimitive("hi"), crypto.openWith(k.priv, "aad", box))
+        val sig = crypto.sign(k.sigPriv, "text")
+        assertEquals(86, sig.length)
+        assertTrue(crypto.verify(k.sigPub, "text", sig))
+        assertFalse(crypto.verify(k.sigPub, "other", sig))
+    }
+
+    private fun circle(mailbox: MemoryMailbox) = HearthCircle(crypto, mailbox) { Instant.now() }
+
+    private fun pair(c: HearthCircle, mailbox: MemoryMailbox, owner: HearthMembership, role: CircleRole, name: String): Pair<HearthMembership, HearthMembership> = runBlocking {
+        val invite = c.startInvite(owner, role)
+        val j = (c.answerInvite(invite.code, name) as HearthCircle.JoinResult.Ok).joining
+        val pending = c.readAnswer(owner, invite, mailbox.list(invite.pairId, "hearthPair"))!!
+        assertEquals(pending.sas, j.sas)
+        val o2 = c.admit(owner, invite, pending)
+        val member = c.readWelcome(j, mailbox.list(invite.pairId, "hearthPair"))!!
+        o2 to member
+    }
+
+    @Test
+    fun `pairs, shares under the owner-signed roster, and refuses forgeries`() = runBlocking {
+        val mailbox = MemoryMailbox()
+        val c = circle(mailbox)
+        var owner = c.announce(c.create("Rosa", "Rosa's phone"))
+        val (o2, ana) = pair(c, mailbox, owner, CircleRole.caregiver, "Ana's laptop")
+        owner = c.publish(o2, DocKind.facts, mapOf("ecog" to buildJsonObject { put("value", 1) }))
+        val view = c.readView(ana, mailbox.list(owner.keys.circle, "hearthDocs"))
+        assertEquals(CircleRole.caregiver, view.members[ana.deviceId]?.role)
+        assertEquals(buildJsonObject { put("value", 1) }, view.merged[DocKind.facts]?.get("ecog")?.v)
+
+        // A forged rekey signed by Ana (not the pinned owner) is refused.
+        val docId = crypto.randomId()
+        val aad = Envelope.keysAad(owner.keys.circle, docId)
+        val rekey = buildJsonObject {
+            put("t", "rekey"); put("v", 1); put("from", owner.keys.circle); put("circle", crypto.randomId()); put("epoch", 2)
+            put("role", "caregiver"); put("alertKey", crypto.newSecret()); put("fullKey", crypto.newSecret())
+            put("owner", owner.deviceId); put("ownerSig", owner.keys.ownerSig); put("name", "Rosa")
+        }
+        val m = rekey.toString()
+        val forged = buildJsonObject { put("m", m); put("s", crypto.sign(ana.device.sigPriv, Envelope.signingInput(aad, m))) }
+        assertNull(c.applyRekey(ana, listOf(MailItem(docId, crypto.sealTo(ana.device.pub, aad, forged), 1))))
+
+        // A real rotation: Ana moves only under the owner's signature, and waits for the roster.
+        val rotated = c.revoke(owner, "nobody", emptyList())
+        val moved = c.applyRekey(ana, mailbox.list(owner.keys.circle, "hearthKeys", crypto.keyId(ana.device.pub)))
+        assertNotNull(moved)
+        assertTrue(moved.awaitingRoster)
+        assertEquals(rotated.keys.circle, moved.keys.circle)
+        assertTrue(c.rosterListsMe(moved, c.readView(moved, mailbox.list(rotated.keys.circle, "hearthDocs"))))
+    }
+
+    @Test
+    fun `relays a judge batch to the roster key of a family host`() = runBlocking {
+        val mailbox = MemoryMailbox()
+        val c = circle(mailbox)
+        var owner = c.announce(c.create("Rosa", "Rosa's phone"))
+        val (o2, ana) = pair(c, mailbox, owner, CircleRole.caregiver, "Ana's laptop")
+        owner = o2
+        val anaHost = c.publish(ana, DocKind.caps, mapOf("device" to buildJsonObject {
+            put("name", "Ana's laptop"); put("pub", ana.device.pub); put("canHost", true); put("autoServe", true)
+        }))
+        val view = c.readView(owner, mailbox.list(owner.keys.circle, "hearthDocs"))
+        val host = c.pickHost(view, owner.deviceId)
+        assertEquals(ana.device.pub, host?.pub)
+        val prompt = Envelope.JUDGE_PROMPT_PREFIX + "\nFACTS\nF1 age_years=60"
+        val reply = async { c.sendRelay(owner, host!!, prompt, listOf("q1" to "sha256:aa"), 10_000) }
+        // The host reads the request (verified against its roster) and answers on its device.
+        var answered = false
+        while (!answered) {
+            val anaView = c.readView(anaHost, mailbox.list(owner.keys.circle, "hearthDocs"))
+            val reqs = c.readInbox(anaHost, mailbox.list(owner.keys.circle, "hearthInbox", crypto.keyId(ana.device.pub)), anaView.members)
+            for (r in reqs) { c.answerRelay(anaHost, r, true) { """[{"id":"q1","verdict":"APPLIES","facts":["F1"]}]""" }; answered = true }
+            kotlinx.coroutines.delay(10)
+        }
+        // The patient's device reads the answer, verified as signed by the host's roster key.
+        while (!reply.isCompleted) {
+            c.readInbox(owner, mailbox.list(owner.keys.circle, "hearthInbox", crypto.keyId(owner.device.pub)), view.members)
+            kotlinx.coroutines.delay(10)
+        }
+        assertEquals(HearthCircle.RelayOutcome.Ok("""[{"id":"q1","verdict":"APPLIES","facts":["F1"]}]"""), reply.await())
+    }
+}
