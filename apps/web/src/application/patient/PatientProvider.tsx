@@ -71,10 +71,13 @@ import { useTrialPrograms, useTrials } from '../trials';
 import {
   buildBrief,
   parseReply,
+  withAgenda,
   type Brief,
+  type BriefExtras,
   type CareTeamAnswer,
   type CareTeamReply,
 } from './brief';
+import { EMPTY_VISIT_LOOP, type VisitLoopState } from './visitLoop';
 import { runDoorCheck, type DoorCheckQuery, type DoorCheckSummary } from './doorCheck';
 import {
   narrativePrompt,
@@ -288,8 +291,13 @@ export interface PatientActions {
   setTrialNote(nctId: string, note: string): void;
   downloadModel(): Promise<void>;
   refreshModel(): Promise<void>;
-  buildBrief(): Brief | null;
-  shareBrief(): Promise<SharedBrief>;
+  /** Visit Loop adds its agenda and the visit date to the brief (and to the shared link). */
+  buildBrief(extra?: BriefExtras): Brief | null;
+  shareBrief(extra?: BriefExtras): Promise<SharedBrief>;
+  /** Visit Loop: changes its part of the vault state (visits, summaries, alerts). */
+  updateVisitLoop(f: (v: VisitLoopState) => VisitLoopState): void;
+  /** Saves values the patient confirmed one by one (After-Visit Summary): forged and confirmed. */
+  saveConfirmedFacts(cands: readonly Candidate[], kind: SourceKind, label: string): void;
   checkAnswers(): Promise<number>;
   applyAnswer(share: SharedBrief, answer: CareTeamAnswer): void;
   markReviewed(share: SharedBrief): void;
@@ -1085,24 +1093,43 @@ export function PatientProvider({
       setProgress(null);
     },
     refreshModel,
-    buildBrief: () =>
+    buildBrief: (extra) =>
       insights
-        ? buildBrief({
-            facts: state.facts,
-            results: insights.results,
-            programs,
-            impacts: insights.impacts,
-            calendar: insights.calendar,
-            doorChecks,
-            createdAt: nowIso(),
-            bundleVersion,
-            near: state.travel ? { lat: state.travel.lat, lon: state.travel.lon } : null,
-            crossroads: state.crossroadsBrief,
-          })
+        ? withAgenda(
+            buildBrief({
+              facts: state.facts,
+              results: insights.results,
+              programs,
+              impacts: insights.impacts,
+              calendar: insights.calendar,
+              doorChecks,
+              createdAt: nowIso(),
+              bundleVersion,
+              near: state.travel ? { lat: state.travel.lat, lon: state.travel.lon } : null,
+              crossroads: state.crossroadsBrief,
+            }),
+            extra,
+          )
         : null,
-    async shareBrief() {
+    updateVisitLoop: (f) =>
+      update((s) => ({ ...s, visitLoop: f(s.visitLoop ?? EMPTY_VISIT_LOOP) })),
+    saveConfirmedFacts: (cands, kind, label) => {
+      if (cands.length === 0) return;
+      const at = nowIso();
+      update((s) => {
+        // The patient confirmed each value against its quote: it is theirs now, with its source.
+        let f = s.facts;
+        for (const c of cands) f = setFact(f, c.id, c, 'PATIENT', at, c.source);
+        return {
+          ...s,
+          facts: f,
+          sources: [...s.sources, { kind, label, at, facts: new Set(cands.map((c) => c.id)).size }],
+        };
+      });
+    },
+    async shareBrief(extra) {
       if (!settingsRef.current.features.share_link) throw new Error('turned-off');
-      const brief = actions.buildBrief();
+      const brief = actions.buildBrief(extra);
       if (!brief) throw new Error('no-brief');
       const still = current();
       const ref = await services.relay.share(brief, BRIEF_TTL_DAYS);

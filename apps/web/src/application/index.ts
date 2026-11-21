@@ -32,3 +32,10 @@ export {
   type InterviewReading,
   type PlannedStep,
 } from '../records/interview';
+export type {
+  AvsReading,
+  AvsAnswer,
+  AvsMedication,
+  AvsProcedure,
+  AvsNextVisit,
+} from '../records/afterVisit';

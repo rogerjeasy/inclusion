@@ -6,6 +6,7 @@ import type { Timeline } from '../../records/lines';
 import type { PrivacyMode } from './ports';
 import type { Reminder } from './reminders';
 import type { CrossroadsScenario, KeepDoorsOpenBrief } from '../crossroads/types';
+import type { VisitLoopState } from './visitLoop';
 
 export interface TravelProfile {
   readonly zip: string;
@@ -110,6 +111,8 @@ export interface PatientState {
   readonly crossroads?: readonly CrossroadsScenario[];
   /** The Crossroads table chosen for the brief ("Keep-doors-open brief"). */
   readonly crossroadsBrief?: KeepDoorsOpenBrief;
+  /** Visit Loop: upcoming visits, After-Visit Summaries and proactive Door Check alerts. */
+  readonly visitLoop?: VisitLoopState;
 }
 
 export const EMPTY_PATIENT: PatientState = {
