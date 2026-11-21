@@ -8,6 +8,7 @@ import { frGlossary } from './frGlossary';
 import { frSite } from './frSite';
 import { frFeatures } from './frFeatures';
 import { frCrossroads } from './frCrossroads';
+import { frVisitLoop } from './frVisitLoop';
 
 export const fr: Translation = {
   ...frFacts,
@@ -17,6 +18,7 @@ export const fr: Translation = {
   ...frSite,
   ...frFeatures,
   ...frCrossroads,
+  ...frVisitLoop,
   app: {
     name: 'Inclusion',
     loading: 'Chargement…',

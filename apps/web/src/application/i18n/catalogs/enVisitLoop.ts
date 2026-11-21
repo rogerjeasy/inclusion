@@ -1,0 +1,153 @@
+// English copy for Visit Loop (GRAND-PRIZE-STRATEGY §4 ★3): visits, the pre-visit agenda, the
+// After-Visit Summary and the proactive Door Check. Part of the English source catalog
+// (AGENTS.md §5). Grade 6–8 reading level; never "eligible" (invariant I7); never advice.
+
+export const enVisitLoop = {
+  visitLoop: {
+    nav: 'Visits',
+    eyebrow: 'Visit Loop',
+    title: 'Your visits',
+    lede: 'Walk in with the right questions. Walk out with your trial options updated. Everything stays on this device.',
+    careTeamDecides: 'These are questions to ask, not advice. Your care team decides.',
+    summaryTitle: 'After-Visit Summary',
+    // visits
+    upcomingTitle: 'Upcoming visits',
+    noVisits: 'No visit planned yet. Add your next appointment to get your questions ready.',
+    addTitle: 'Add a visit',
+    editTitle: 'Change this visit',
+    date: 'Date',
+    time: 'Time (optional)',
+    clinician: 'Who you will see (optional)',
+    clinicianHint: 'For example, Dr. Patel',
+    place: 'Where (optional)',
+    placeHint: 'Clinic or hospital',
+    save: 'Save visit',
+    cancel: 'Cancel',
+    edit: 'Change',
+    delete: 'Delete',
+    addSample: 'Add a synthetic visit for today',
+    today: 'Today',
+    visitAt: '{date} at {time}',
+    errors: {
+      DATE_INVALID: 'Enter the date of the visit.',
+      TIME_INVALID: 'Enter a time like 09:30, or leave it empty.',
+      TOO_LONG: 'Shorten the names (up to 120 characters), or delete an old visit.',
+    },
+    reminderNote:
+      'On the morning of each visit, Inclusion reminds you. The reminder never says what it is about.',
+    ics: 'Add my visits to my calendar',
+    notifyTitle: 'Inclusion: a reminder for today',
+    notifyBody: 'Open Inclusion to see it.',
+    notifyAsk: 'Remind me with a notification',
+    todayTitle: 'Your visit is today',
+    todayBody:
+      'Your questions are ready below. Take them with you, or share them with your care team.',
+    // the agenda
+    agendaTitle: 'Questions for your visit',
+    agendaFor: 'For your visit on {date}',
+    agendaLede:
+      'Put in order on this device: anything urgent first, then the questions that settle the most trials, then results to talk about.',
+    agendaEmpty:
+      'No questions yet. Check trials first: Inclusion then finds the facts that would settle the most trials.',
+    print: 'Print',
+    share: 'Share with my care team',
+    shared: 'Encrypted link ready. Only someone with this link can open it, until {date}.',
+    copy: 'Copy link',
+    copied: 'Link copied',
+    shareFailed: 'The link could not be created. Check your connection and try again.',
+    answersHint: 'When your care team answers, you approve each answer one by one in the brief.',
+    openBrief: 'Open the brief',
+    urgency: {
+      '3': 'Call now',
+      '2': 'Before it is too late',
+      '1': 'Ask',
+      '0': 'Good to know',
+    },
+    agenda: {
+      unknown: 'Ask for your {fact} result. It decides {settles} trials.',
+      unknownOne: 'Ask for your {fact} result. It decides {settles} trial.',
+      doorAlert:
+        'Starting {drug} would close {count} trials you match today. Ask about them before the first dose.',
+      doorAlertOne:
+        'Starting {drug} would close {count} trial you match today. Ask about it before the first dose.',
+      calendar: '{nctId} may open on {date}. Ask whether the timing of your treatment matters.',
+      nearRetest: 'One rule about {fact} keeps {nctId} closed. Ask whether a new test is due.',
+      nearTime: 'One time limit about {fact} keeps {nctId} closed. Ask when it could open.',
+    },
+    // after the visit
+    afterTitle: 'After your visit',
+    afterLede:
+      'Take a photo of the printed After-Visit Summary, or type your notes. It is read on this device only, and nothing is saved until you confirm each item.',
+    photo: 'Photo of the summary',
+    photoHint: 'JPEG or PNG. Read by the on-device model; the photo never leaves this device.',
+    notes: 'Or type your notes',
+    notesHint: 'For example: Echo: LVEF 58%. Plan: start capecitabine.',
+    read: 'Read on this device',
+    useSample: 'Use the synthetic After-Visit Summary',
+    sampleNote: 'Demo: this After-Visit Summary is synthetic.',
+    readErrors: {
+      DEMO_ONLY: 'The demo reads only its synthetic summary. Sign in to read your own.',
+      DISABLED: 'Reading photos is turned off right now. Type your notes instead.',
+      EMPTY: 'Add a photo or type your notes first.',
+      NOT_AN_IMAGE: 'Choose a JPEG or PNG photo.',
+      TOO_LARGE: 'This photo is too large. Take a smaller one.',
+      MODEL_UNAVAILABLE:
+        'Reading a photo needs the on-device model. Type your notes instead, or get the model in Privacy.',
+      NOTHING_FOUND: 'Nothing to save was found. You can add facts yourself in Your facts.',
+    },
+    reviewTitle: 'Check what was found',
+    reviewLede: 'Confirm each item that matches your summary. Only confirmed items are saved.',
+    groupAnswers: 'Answers to your open questions',
+    groupMeds: 'New or planned medicines',
+    groupPlans: 'Planned tests and next visit',
+    confirm: 'Confirm',
+    confirmed: 'Confirmed',
+    quoteChecked: 'Found word for word in the summary.',
+    quoteUnchecked: 'Could not be checked against the photo. Compare it with your paper.',
+    fromModel: 'Read by the on-device model',
+    answersAgenda: 'Answers a question on your list',
+    status: {
+      PLANNED: 'Planned',
+      NEW: 'Started',
+      CURRENT: 'Continuing',
+      STOPPED: 'Stopped',
+    },
+    procedures: {
+      ECHO: 'Heart scan (echo)',
+      CT: 'CT scan',
+      MRI: 'MRI scan',
+      PET: 'PET scan',
+      BONE_SCAN: 'Bone scan',
+      BIOPSY: 'Biopsy',
+      SURGERY: 'Surgery',
+      RADIATION: 'Radiation',
+      BLOOD_TEST: 'Blood test',
+      OTHER: 'Other',
+    },
+    nextVisitLine: 'Next visit: {date}',
+    nextVisitAdds: 'Confirming adds it to your visits.',
+    saveConfirmed: 'Save confirmed items',
+    nothingConfirmed: 'Confirm at least one item to save.',
+    discard: 'Start over',
+    saved: 'Saved. Trials re-screened: {rescreened}. Now a possible match: {possible}.',
+    medsSaved:
+      'Medicines noted: {count}. They are not added to your treatment history until you start them.',
+    // the proactive Door Check
+    alertTitle: 'Before the first dose',
+    alertBody: 'Starting {drug} would close {count} trials you match today.',
+    alertBodyOne: 'Starting {drug} would close {count} trial you match today.',
+    alertAsk:
+      'Consider asking your oncologist about these trials before the first dose. Your care team decides.',
+    alertUntil: 'Shown until {date}. The question is on your list.',
+    dismiss: 'Dismiss',
+    openDoorCheck: 'Open Door Check',
+    // the dashboard card
+    nextTitle: 'Next visit',
+    nextNone: 'No visit planned.',
+    openVisits: 'Open visits',
+    nextQuestions: 'Questions ready: {count}',
+    // in the brief (the care team reads this)
+    briefAgendaTitle: 'Agenda for the visit',
+    briefVisitOn: 'Visit on {date}',
+  },
+};

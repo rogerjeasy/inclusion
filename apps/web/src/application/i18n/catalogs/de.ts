@@ -8,6 +8,7 @@ import { deGlossary } from './deGlossary';
 import { deSite } from './deSite';
 import { deFeatures } from './deFeatures';
 import { deCrossroads } from './deCrossroads';
+import { deVisitLoop } from './deVisitLoop';
 
 export const de: Translation = {
   ...deFacts,
@@ -17,6 +18,7 @@ export const de: Translation = {
   ...deSite,
   ...deFeatures,
   ...deCrossroads,
+  ...deVisitLoop,
   app: {
     name: 'Inclusion',
     loading: 'Wird geladen…',
