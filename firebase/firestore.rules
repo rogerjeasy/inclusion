@@ -176,6 +176,40 @@ service cloud.firestore {
       }
     }
 
+    // Hearth family circles (PRV-14): capability mailboxes, the same pattern as briefs. Knowing the
+    // 128-bit circle id is the capability; every document is ciphertext sealed on a device, with a
+    // minimal envelope (ct, iv, v, updatedAt, expireAt and an opaque recipient key id). No path
+    // here reaches users/{uid}, and the circle root itself holds nothing.
+    function hearthTtlHours(box) {
+      return box == 'hearthPair' ? 1 : (box == 'hearthInbox' ? 24 : 720);
+    }
+    function validCircleDoc(box, d) {
+      return d.keys().hasOnly(['ct', 'iv', 'v', 'updatedAt', 'expireAt', 'rk'])
+        && d.keys().hasAll(['ct', 'iv', 'v', 'updatedAt', 'expireAt'])
+        && d.ct is bytes && d.ct.size() > 0 && d.ct.size() <= 65536
+        && d.iv is bytes && d.iv.size() == 12
+        && d.v is int && d.v >= 1 && d.v <= 1000000
+        && d.updatedAt == request.time
+        && d.expireAt is timestamp
+        && d.expireAt > request.time
+        && d.expireAt <= request.time + duration.value(hearthTtlHours(box), 'h')
+        && (!('rk' in d) || (d.rk is string && d.rk.matches('^[A-Za-z0-9_-]{11}$')));
+    }
+    match /circles/{circleId} {
+      allow read, write: if false;
+
+      match /{box}/{docId} {
+        allow get, list, delete: if isSignedIn()
+          && circleId.matches('^[A-Za-z0-9_-]{22}$')
+          && box in ['hearthDocs', 'hearthInbox', 'hearthKeys', 'hearthPair'];
+        allow create, update: if isSignedIn()
+          && circleId.matches('^[A-Za-z0-9_-]{22}$')
+          && box in ['hearthDocs', 'hearthInbox', 'hearthKeys', 'hearthPair']
+          && docId.matches('^[A-Za-z0-9_-]{4,22}$')
+          && validCircleDoc(box, request.resource.data);
+      }
+    }
+
     // Anyone may file a report; staff read them in the review queue. Decisions go through the
     // problemReportDecision callable, so no client updates or deletes one.
     match /problemReports/{id} {
