@@ -205,12 +205,14 @@ fun dismissAlert(s: VisitLoopState, therapyClass: String, at: String) =
 
 const val AGENDA_UNKNOWNS = 5
 const val AGENDA_DOORS = 3
+const val AGENDA_OPEN = 3
 
 private fun p(vararg kv: Pair<String, Any>): Map<String, JsonPrimitive> = kv.associate { (k, v) ->
     k to when (v) { is Number -> JsonPrimitive(v); else -> JsonPrimitive(v.toString()) }
 }
 
-fun visitContributions(impacts: List<FactImpact>, calendar: List<CalendarEntry>, nearMisses: List<NearMiss>, alerts: List<DoorAlert>, today: String): List<AgendaContribution> {
+/** [openQuestions]: other unknown facts Needs-a-conversation trials rely on (fact to openIn). */
+fun visitContributions(impacts: List<FactImpact>, calendar: List<CalendarEntry>, nearMisses: List<NearMiss>, alerts: List<DoorAlert>, today: String, openQuestions: List<Pair<String, Int>> = emptyList()): List<AgendaContribution> {
     val out = ArrayList<AgendaContribution>()
     for (a in alerts) {
         if (a.expiresOn < today || a.dismissedAt != null) continue
@@ -218,6 +220,9 @@ fun visitContributions(impacts: List<FactImpact>, calendar: List<CalendarEntry>,
     }
     for (i in impacts.take(AGENDA_UNKNOWNS))
         out += AgendaContribution("unknown:${i.fact}", AgendaKind.UNKNOWN, 1, "visitLoop.agenda.unknown", p("fact" to i.fact, "settles" to i.settles), "oneFactAway/${i.fact}")
+    val asked = impacts.take(AGENDA_UNKNOWNS).map { it.fact }.toSet()
+    for ((fact, openIn) in openQuestions.filter { it.first !in asked }.take(AGENDA_OPEN))
+        out += AgendaContribution("unknown:$fact", AgendaKind.UNKNOWN, 1, "visitLoop.agenda.openIn", p("fact" to fact, "count" to openIn), "openQuestion/$fact")
     val dated = HashSet<String>()
     for (c in calendar.take(AGENDA_DOORS)) {
         dated += c.nctId
@@ -230,8 +235,8 @@ fun visitContributions(impacts: List<FactImpact>, calendar: List<CalendarEntry>,
     return out
 }
 
-fun buildAgenda(impacts: List<FactImpact>, calendar: List<CalendarEntry>, nearMisses: List<NearMiss>, alerts: List<DoorAlert>, today: String, extra: List<AgendaContribution> = emptyList()) =
-    rankAgenda(visitContributions(impacts, calendar, nearMisses, alerts, today) + extra)
+fun buildAgenda(impacts: List<FactImpact>, calendar: List<CalendarEntry>, nearMisses: List<NearMiss>, alerts: List<DoorAlert>, today: String, extra: List<AgendaContribution> = emptyList(), openQuestions: List<Pair<String, Int>> = emptyList()) =
+    rankAgenda(visitContributions(impacts, calendar, nearMisses, alerts, today, openQuestions) + extra)
 
 data class RescreenSummary(val rescreened: Int, val nowPossible: Int)
 

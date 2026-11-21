@@ -57,7 +57,8 @@ class VisitLoopConformanceTest {
                 DoorAlert(a.s("therapyClass"), a.s("drug"), a.getValue("closes").jsonArray.map { it.jsonObject }.map { DoorAlertTrial(it.s("nctId"), it.s("title"), (it["distanceKm"] as? JsonPrimitive)?.doubleOrNull) }, a.getValue("before").jsonPrimitive.int, a.s("createdAt"), a.s("expiresOn"))
             }
             val extra = i.getValue("extra").jsonArray.mapNotNull { VisitLoopJson.contributionOf(it.jsonObject) }
-            val got = JsonArray(buildAgenda(impacts, calendar, near, alerts, i.s("today"), extra).map { VisitLoopJson.contribution(it) })
+            val open = (i["openQuestions"] as? JsonArray).orEmpty().map { it.jsonObject }.map { it.s("fact") to it.getValue("openIn").jsonPrimitive.int }
+            val got = JsonArray(buildAgenda(impacts, calendar, near, alerts, i.s("today"), extra, open).map { VisitLoopJson.contribution(it) })
             assertEquals(normalizeForTest(c.getValue("expect")), normalizeForTest(got), c.s("id"))
         }
     }

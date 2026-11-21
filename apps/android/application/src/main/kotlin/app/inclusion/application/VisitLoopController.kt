@@ -57,7 +57,13 @@ class VisitLoopController(
         val i = view.insights
         val ctx = AgendaContext(view.state, i, today)
         val extra = contributors.flatMap { c -> runCatching { c(ctx) }.getOrDefault(emptyList()) }
-        return buildAgenda(i?.impacts.orEmpty(), i?.calendar.orEmpty(), i?.nearMisses.orEmpty(), view.state.visitLoop.alerts, today, extra)
+        return buildAgenda(i?.impacts.orEmpty(), i?.calendar.orEmpty(), i?.nearMisses.orEmpty(), view.state.visitLoop.alerts, today, extra, openQuestions(view))
+    }
+
+    private fun openQuestions(view: PatientView): List<Pair<String, Int>> {
+        val i = view.insights ?: return emptyList()
+        val known = view.state.facts.filterValues { it.status == app.inclusion.records.FactStatus.CONFIRMED }.keys
+        return careTeamQuestions(i.results, i.impacts, known, 20).mapNotNull { q -> q.openIn?.takeIf { q.settles == 0 }?.let { q.fact to it } }
     }
 
     /** Facts the agenda asks about: One Fact Away first, then the brief's other open questions. */
