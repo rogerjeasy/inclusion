@@ -12,6 +12,7 @@ import {
 } from '../../domain';
 import type { DocumentKind, FactMethod, FactStore } from '../../records/facts';
 import type { DoorCheckSummary } from './doorCheck';
+import { parseKeepDoorsOpen, type KeepDoorsOpenBrief } from '../crossroads/briefSection';
 
 export const BRIEF_VERSION = 1;
 
@@ -119,6 +120,8 @@ export interface Brief {
   readonly bundleVersion: number | null;
   /** Facts whose records disagree (REC-10). Optional: older briefs have none. */
   readonly disputes?: readonly BriefDispute[];
+  /** Crossroads: the Keep-doors-open brief. Optional: older briefs have none. */
+  readonly crossroads?: KeepDoorsOpenBrief;
 }
 
 export interface BriefInput {
@@ -134,6 +137,8 @@ export interface BriefInput {
   readonly maxTrials?: number;
   /** The patient's location (from their ZIP code), for the nearby sites. */
   readonly near?: { readonly lat: number; readonly lon: number } | null;
+  /** The Crossroads table the patient added to the brief. */
+  readonly crossroads?: KeepDoorsOpenBrief | undefined;
 }
 
 /** Facts the records disagree about, open or already chosen (REC-10). */
@@ -242,6 +247,7 @@ export function buildBrief(input: BriefInput): Brief {
     doorChecks: input.doorChecks.slice(0, 3),
     bundleVersion: input.bundleVersion,
     ...(disputes.length > 0 && { disputes }),
+    ...(input.crossroads !== undefined && { crossroads: input.crossroads }),
   };
 }
 
@@ -266,7 +272,13 @@ export function parseBrief(raw: unknown): Brief | null {
     doorChecks: Array.isArray(b.doorChecks) ? b.doorChecks : [],
     bundleVersion: typeof b.bundleVersion === 'number' ? b.bundleVersion : null,
     ...(Array.isArray(b.disputes) && { disputes: b.disputes }),
+    ...withCrossroads(b.crossroads),
   };
+}
+
+function withCrossroads(raw: unknown): { crossroads?: KeepDoorsOpenBrief } {
+  const c = parseKeepDoorsOpen(raw);
+  return c ? { crossroads: c } : {};
 }
 
 // ---------- Round-Trip answers (CARE-03) ----------
