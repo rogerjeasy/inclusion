@@ -393,6 +393,8 @@ export interface PatientActions {
       facts: FactStore,
     ) => { results: ResultsVault; facts?: FactStore; source?: SourceRecord },
   ): void;
+  /** Daily Pulse (application/pulse): changes its part of the encrypted workspace. */
+  updatePulse(f: (pulse: PatientState['pulse']) => NonNullable<PatientState['pulse']>): void;
 }
 
 const PatientContext = createContext<PatientContextValue | null>(null);
@@ -1226,6 +1228,7 @@ export function PatientProvider({
       return importBundleText(text, 'SMART Health IT', 'PORTAL');
     },
     sendReport: (r) => services.reports.send(r),
+    updatePulse: (f) => update((s) => ({ ...s, pulse: f(s.pulse) })),
     answerInterview: (id, input, quote) =>
       update((s) => ({
         ...s,

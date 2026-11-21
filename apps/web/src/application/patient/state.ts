@@ -8,6 +8,7 @@ import type { Reminder } from './reminders';
 import type { CrossroadsScenario, KeepDoorsOpenBrief } from '../crossroads/types';
 import type { VisitLoopState } from './visitLoop';
 import type { ResultsVault } from '../results/state';
+import type { PulseState } from '../pulse/state';
 
 export interface TravelProfile {
   readonly zip: string;
@@ -116,6 +117,8 @@ export interface PatientState {
   readonly visitLoop?: VisitLoopState;
   /** Results Before the Call: the results inbox, its history and calm mode. */
   readonly results?: ResultsVault;
+  /** Daily Pulse check-ins, clinic numbers and reminder (application/pulse). */
+  readonly pulse?: PulseState;
 }
 
 export const EMPTY_PATIENT: PatientState = {
