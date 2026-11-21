@@ -1,0 +1,169 @@
+{
+  "id": "crossroads-rosa-002-edges",
+  "description": "Crossroads edge cases: a trial with no calendar date, an unknown trial, an unknown class, a chemotherapy path, and a stop horizon clamped to 24 months.",
+  "now": "2026-11-20",
+  "persona": "rosa",
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": [
+    "NCT99000401.json",
+    "NCT99000402.json",
+    "NCT99000403.json",
+    "NCT99000404.json",
+    "NCT99000405.json"
+  ],
+  "crossroadsPaths": [
+    {
+      "id": "A",
+      "kind": "TRIAL_ON_DATE",
+      "nctId": "NCT99000402"
+    },
+    {
+      "id": "B",
+      "kind": "TRIAL",
+      "nctId": "NCT99999999"
+    },
+    {
+      "id": "C",
+      "kind": "THERAPY",
+      "therapyClass": "NOT_A_CLASS"
+    },
+    {
+      "id": "D",
+      "kind": "THERAPY",
+      "therapyClass": "PLATINUM"
+    }
+  ],
+  "crossroadsStopMonths": 30,
+  "expect": {
+    "crossroads": {
+      "openNow": ["NCT99000402", "NCT99000403", "NCT99000401"],
+      "stopAfterMonths": 24,
+      "paths": [
+        {
+          "pathId": "A",
+          "status": "NO_DATE",
+          "therapyClass": null,
+          "startDate": null,
+          "stopDate": null,
+          "ownGroup": null,
+          "openNow": ["NCT99000403", "NCT99000401"],
+          "closed": [],
+          "stillOpen": [],
+          "opened": [],
+          "opensOn": [],
+          "travel": null,
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            }
+          ]
+        },
+        {
+          "pathId": "B",
+          "status": "UNKNOWN_TRIAL",
+          "therapyClass": null,
+          "startDate": null,
+          "stopDate": null,
+          "ownGroup": null,
+          "openNow": ["NCT99000402", "NCT99000403", "NCT99000401"],
+          "closed": [],
+          "stillOpen": [],
+          "opened": [],
+          "opensOn": [],
+          "travel": null,
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            }
+          ]
+        },
+        {
+          "pathId": "C",
+          "status": "UNKNOWN_CLASS",
+          "therapyClass": null,
+          "startDate": null,
+          "stopDate": null,
+          "ownGroup": null,
+          "openNow": ["NCT99000402", "NCT99000403", "NCT99000401"],
+          "closed": [],
+          "stillOpen": [],
+          "opened": [],
+          "opensOn": [],
+          "travel": null,
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            }
+          ]
+        },
+        {
+          "pathId": "D",
+          "status": "OK",
+          "therapyClass": "PLATINUM",
+          "startDate": "2026-11-20",
+          "stopDate": "2028-11-20",
+          "ownGroup": null,
+          "openNow": ["NCT99000402", "NCT99000403", "NCT99000401"],
+          "closed": [
+            {
+              "nctId": "NCT99000403",
+              "criteria": ["h2"]
+            }
+          ],
+          "stillOpen": ["NCT99000401"],
+          "opened": [],
+          "opensOn": [
+            {
+              "nctId": "NCT99000402",
+              "date": "2028-12-11"
+            },
+            {
+              "nctId": "NCT99000405",
+              "date": "2029-02-20"
+            }
+          ],
+          "travel": null,
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "START",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "STOP",
+              "date": "2028-11-20",
+              "day": 731
+            },
+            {
+              "kind": "OPENS",
+              "date": "2028-12-11",
+              "day": 752,
+              "nctId": "NCT99000402"
+            },
+            {
+              "kind": "OPENS",
+              "date": "2029-02-20",
+              "day": 823,
+              "nctId": "NCT99000405"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

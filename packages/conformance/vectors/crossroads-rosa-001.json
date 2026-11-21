@@ -1,0 +1,254 @@
+{
+  "id": "crossroads-rosa-001",
+  "description": "Rosa after progression: Crossroads compares a topoisomerase-I ADC now, a trial now, a trial from its calendar date, and watching, each assumed to stop working after 6 months.",
+  "now": "2026-11-20",
+  "persona": "rosa",
+  "profile": {
+    "lat": 39.96,
+    "lon": -83.0,
+    "radiusKm": 160
+  },
+  "trials": [
+    "NCT99000401.json",
+    "NCT99000402.json",
+    "NCT99000403.json",
+    "NCT99000404.json",
+    "NCT99000405.json"
+  ],
+  "crossroadsPaths": [
+    {
+      "id": "A",
+      "kind": "THERAPY",
+      "therapyClass": "ADC_TOPO1"
+    },
+    {
+      "id": "B",
+      "kind": "TRIAL",
+      "nctId": "NCT99000401"
+    },
+    {
+      "id": "C",
+      "kind": "TRIAL_ON_DATE",
+      "nctId": "NCT99000405"
+    },
+    {
+      "id": "D",
+      "kind": "WATCH"
+    }
+  ],
+  "crossroadsStopMonths": 6,
+  "expect": {
+    "groups": {
+      "NCT99000402": "POSSIBLE_MATCH",
+      "NCT99000403": "POSSIBLE_MATCH",
+      "NCT99000401": "POSSIBLE_MATCH",
+      "NCT99000404": "NOT_A_MATCH",
+      "NCT99000405": "NOT_A_MATCH"
+    },
+    "reasons": {
+      "NCT99000404": ["h2"],
+      "NCT99000405": ["h2"]
+    },
+    "calendar": [
+      {
+        "nctId": "NCT99000405",
+        "date": "2027-01-02",
+        "criteria": ["h2"]
+      }
+    ],
+    "crossroads": {
+      "openNow": ["NCT99000402", "NCT99000403", "NCT99000401"],
+      "stopAfterMonths": 6,
+      "paths": [
+        {
+          "pathId": "A",
+          "status": "OK",
+          "therapyClass": "ADC_TOPO1",
+          "startDate": "2026-11-20",
+          "stopDate": "2027-05-20",
+          "ownGroup": null,
+          "openNow": ["NCT99000402", "NCT99000403", "NCT99000401"],
+          "closed": [
+            {
+              "nctId": "NCT99000401",
+              "criteria": ["h4"]
+            },
+            {
+              "nctId": "NCT99000402",
+              "criteria": ["h2", "h3"]
+            },
+            {
+              "nctId": "NCT99000403",
+              "criteria": ["h2"]
+            }
+          ],
+          "stillOpen": [],
+          "opened": [
+            {
+              "nctId": "NCT99000404",
+              "criteria": ["h2"]
+            },
+            {
+              "nctId": "NCT99000405",
+              "criteria": ["h2"]
+            }
+          ],
+          "opensOn": [],
+          "travel": null,
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "START",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "STOP",
+              "date": "2027-05-20",
+              "day": 181
+            }
+          ]
+        },
+        {
+          "pathId": "B",
+          "status": "OK",
+          "therapyClass": "INVESTIGATIONAL",
+          "startDate": "2026-11-20",
+          "stopDate": "2027-05-20",
+          "ownGroup": "POSSIBLE_MATCH",
+          "openNow": ["NCT99000402", "NCT99000403"],
+          "closed": [
+            {
+              "nctId": "NCT99000403",
+              "criteria": ["h2"]
+            }
+          ],
+          "stillOpen": [],
+          "opened": [],
+          "opensOn": [
+            {
+              "nctId": "NCT99000402",
+              "date": "2027-06-10"
+            }
+          ],
+          "travel": {
+            "km": 104.14,
+            "roundTripMinutes": 208,
+            "visitsPerMonthTenths": 14,
+            "monthlyMinutes": 297
+          },
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "START",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "STOP",
+              "date": "2027-05-20",
+              "day": 181
+            },
+            {
+              "kind": "OPENS",
+              "date": "2027-06-10",
+              "day": 202,
+              "nctId": "NCT99000402"
+            }
+          ]
+        },
+        {
+          "pathId": "C",
+          "status": "OK",
+          "therapyClass": "INVESTIGATIONAL",
+          "startDate": "2027-01-02",
+          "stopDate": "2027-07-02",
+          "ownGroup": "POSSIBLE_MATCH",
+          "openNow": ["NCT99000402", "NCT99000403", "NCT99000401"],
+          "closed": [
+            {
+              "nctId": "NCT99000403",
+              "criteria": ["h2"]
+            }
+          ],
+          "stillOpen": ["NCT99000401"],
+          "opened": [],
+          "opensOn": [
+            {
+              "nctId": "NCT99000402",
+              "date": "2027-07-23"
+            }
+          ],
+          "travel": {
+            "km": 0.17,
+            "roundTripMinutes": 0,
+            "visitsPerMonthTenths": 14,
+            "monthlyMinutes": 0
+          },
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "START",
+              "date": "2027-01-02",
+              "day": 43
+            },
+            {
+              "kind": "STOP",
+              "date": "2027-07-02",
+              "day": 224
+            },
+            {
+              "kind": "OPENS",
+              "date": "2027-07-23",
+              "day": 245,
+              "nctId": "NCT99000402"
+            }
+          ]
+        },
+        {
+          "pathId": "D",
+          "status": "OK",
+          "therapyClass": null,
+          "startDate": null,
+          "stopDate": "2027-05-20",
+          "ownGroup": null,
+          "openNow": ["NCT99000402", "NCT99000403", "NCT99000401"],
+          "closed": [],
+          "stillOpen": ["NCT99000401", "NCT99000402", "NCT99000403"],
+          "opened": [
+            {
+              "nctId": "NCT99000405",
+              "criteria": ["h2"]
+            }
+          ],
+          "opensOn": [],
+          "travel": null,
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "STOP",
+              "date": "2027-05-20",
+              "day": 181
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

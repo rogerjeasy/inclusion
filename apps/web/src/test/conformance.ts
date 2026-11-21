@@ -3,6 +3,7 @@
 import { loadFixture, loadPersona, type Vector } from '@inclusion/conformance';
 import {
   buildJudgePrompt,
+  crossroads,
   doorCheck,
   eligibilityCalendar,
   estimateTokens,
@@ -120,6 +121,35 @@ export function runVector(v: Vector): Outputs {
       xs: readonly { nctId: string; from: string; to: string; criteria: readonly string[] }[],
     ) => xs.map((x) => ({ nctId: x.nctId, from: x.from, to: x.to, criteria: x.criteria }));
     out.doorCheck = { closes: strip(d.closes), opens: strip(d.opens), shifts: strip(d.shifts) };
+  }
+  if (v.crossroadsPaths) {
+    const c = crossroads(input, v.crossroadsPaths, {
+      stopAfterMonths: v.crossroadsStopMonths ?? 6,
+    });
+    out.crossroads = {
+      openNow: c.openNow,
+      stopAfterMonths: c.stopAfterMonths,
+      paths: c.paths.map((p) => ({
+        pathId: p.pathId,
+        status: p.status,
+        therapyClass: p.therapyClass,
+        startDate: p.startDate,
+        stopDate: p.stopDate,
+        ownGroup: p.ownGroup,
+        openNow: p.openNow,
+        closed: p.closed.map((d) => ({ nctId: d.nctId, criteria: d.criteria })),
+        stillOpen: p.stillOpen,
+        opened: p.opened.map((d) => ({ nctId: d.nctId, criteria: d.criteria })),
+        opensOn: p.opensOn.map((d) => ({ nctId: d.nctId, date: d.date })),
+        travel: p.travel,
+        timeline: p.timeline.map((e) => ({
+          kind: e.kind,
+          date: e.date,
+          day: e.day,
+          ...(e.nctId !== undefined && { nctId: e.nctId }),
+        })),
+      })),
+    };
   }
   return out;
 }
