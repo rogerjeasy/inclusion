@@ -47,6 +47,8 @@ class TestApp : InclusionApplication() {
     var signedIn: SessionUser? = SessionUser("u1", anonymous = false)
     var deviceModel = ModelAvailability.AVAILABLE
     var config = AppConfig()
+    /** What the public test explainer answers (null: the glossary entry). */
+    var explanation: app.inclusion.application.Explanation? = null
     /** The patient portal stand-in: the synthetic sample patient's records. */
     var portalOpened = 0
     val portal = object : PortalPort {
@@ -121,6 +123,23 @@ class TestApp : InclusionApplication() {
                 portal = portal,
             ),
             scope,
+        )
+        results = app.inclusion.application.ResultsController(
+            patient,
+            app.inclusion.application.ResultsServices(
+                explainer = object : app.inclusion.application.TestExplainerPort {
+                    override suspend fun explain(prompt: app.inclusion.domain.results.PublicTestPrompt) = explanation
+                },
+                device = object : DeviceModelPort {
+                    override suspend fun availability() = deviceModel
+                    override suspend fun download(onProgress: (Long) -> Unit) = deviceModel
+                    override suspend fun readText(prompt: Phi<String>) = "{}"
+                    override suspend fun readImage(prompt: String, image: Phi<Any>) = "{}"
+                },
+                data = AssetRecords(this),
+                clock = systemClock,
+                terms = { reportGlossary },
+            ),
         )
     }
 
