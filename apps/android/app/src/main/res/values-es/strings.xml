@@ -404,6 +404,7 @@
     <string name="results_doneUnknownOne">{count} quedó sin respuesta.</string>
     <string name="results_doneUnknownOther">{count} quedaron sin respuesta.</string>
     <string name="results_rulesOnly">Este dispositivo no tiene IA propia, así que solo se usaron reglas. Los ensayos con preguntas abiertas aparecen como «Aún no revisado a fondo».</string>
+    <string name="results_rulesOnlyPrepared">Este dispositivo no tiene IA propia, así que las preguntas que no se respondieron por adelantado quedan abiertas. Esos ensayos aparecen como «Aún no revisado a fondo».</string>
     <string name="results_lastRun">Última revisión: {date}.</string>
     <string name="results_demoSummary">{trials} {prepared} y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA.</string>
     <string name="results_demoPreparedOne">{count} pregunta se respondió de antemano para este paciente ficticio</string>

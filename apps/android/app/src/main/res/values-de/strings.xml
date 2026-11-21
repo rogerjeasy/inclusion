@@ -404,6 +404,7 @@
     <string name="results_doneUnknownOne">{count} blieb unbekannt.</string>
     <string name="results_doneUnknownOther">{count} blieben unbekannt.</string>
     <string name="results_rulesOnly">Dieses Gerät hat keine KI auf dem Gerät, daher wurden nur Regeln verwendet. Studien mit offenen Fragen erscheinen als „Noch nicht genau geprüft“.</string>
+    <string name="results_rulesOnlyPrepared">Dieses Gerät hat keine KI auf dem Gerät, daher bleiben Fragen ohne vorab vorbereitete Antwort offen. Diese Studien erscheinen als „Noch nicht genau geprüft“.</string>
     <string name="results_lastRun">Zuletzt geprüft am {date}.</string>
     <string name="results_demoSummary">{trials} {prepared} und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.</string>
     <string name="results_demoPreparedOne">{count} Frage wurde für diese erfundene Person vorab beantwortet</string>

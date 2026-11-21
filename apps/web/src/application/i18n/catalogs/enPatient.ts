@@ -272,6 +272,8 @@ export const enPatient = {
     doneUnknownOther: '{count} stayed unknown.',
     rulesOnly:
       'This device has no on-device AI, so only rules were used. Trials with open questions show as “Not yet checked closely”.',
+    rulesOnlyPrepared:
+      'This device has no on-device AI, so questions that weren’t answered in advance stay open. Those trials show as “Not yet checked closely”.',
     lastRun: 'Last checked {date}.',
     demoSummary:
       '{trials} {prepared} and {onDevice} on this device. Nothing was sent to an AI service.',

@@ -283,6 +283,8 @@ export const dePatient = {
     doneUnknownOther: '{count} blieben unbekannt.',
     rulesOnly:
       'Dieses Gerät hat keine KI auf dem Gerät, daher wurden nur Regeln verwendet. Studien mit offenen Fragen erscheinen als „Noch nicht genau geprüft“.',
+    rulesOnlyPrepared:
+      'Dieses Gerät hat keine KI auf dem Gerät, daher bleiben Fragen ohne vorab vorbereitete Antwort offen. Diese Studien erscheinen als „Noch nicht genau geprüft“.',
     lastRun: 'Zuletzt geprüft am {date}.',
     demoSummary:
       '{trials} {prepared} und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.',

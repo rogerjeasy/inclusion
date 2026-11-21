@@ -14106,6 +14106,41 @@
         }
       }
     },
+    "results_rulesOnlyPrepared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device has no on-device AI, so questions that weren’t answered in advance stay open. Those trials show as “Not yet checked closely”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil n’a pas d’IA intégrée : les questions sans réponse préparée à l’avance restent ouvertes. Ces essais apparaissent comme « Pas encore examiné en détail »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no tiene IA propia, así que las preguntas que no se respondieron por adelantado quedan abiertas. Esos ensayos aparecen como «Aún no revisado a fondo»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät hat keine KI auf dem Gerät, daher bleiben Fragen ohne vorab vorbereitete Antwort offen. Diese Studien erscheinen als „Noch nicht genau geprüft“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo non ha IA propria, quindi le domande senza una risposta preparata in anticipo restano aperte. Questi studi appaiono come «Non ancora verificato a fondo»."
+          }
+        }
+      }
+    },
     "results_lastRun": {
       "extractionState": "manual",
       "localizations": {

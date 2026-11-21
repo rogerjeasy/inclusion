@@ -283,6 +283,8 @@ export const frPatient = {
     doneUnknownOther: '{count} sont restées sans réponse.',
     rulesOnly:
       'Cet appareil n’a pas d’IA intégrée, donc seules les règles ont été utilisées. Les essais avec des questions ouvertes apparaissent comme « Pas encore examiné en détail ».',
+    rulesOnlyPrepared:
+      'Cet appareil n’a pas d’IA intégrée : les questions sans réponse préparée à l’avance restent ouvertes. Ces essais apparaissent comme « Pas encore examiné en détail ».',
     lastRun: 'Dernière vérification le {date}.',
     demoSummary:
       '{trials} {prepared} et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA.',

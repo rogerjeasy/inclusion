@@ -276,6 +276,8 @@ export const esPatient = {
     doneUnknownOther: '{count} quedaron sin respuesta.',
     rulesOnly:
       'Este dispositivo no tiene IA propia, así que solo se usaron reglas. Los ensayos con preguntas abiertas aparecen como «Aún no revisado a fondo».',
+    rulesOnlyPrepared:
+      'Este dispositivo no tiene IA propia, así que las preguntas que no se respondieron por adelantado quedan abiertas. Esos ensayos aparecen como «Aún no revisado a fondo».',
     lastRun: 'Última revisión: {date}.',
     demoSummary:
       '{trials} {prepared} y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA.',

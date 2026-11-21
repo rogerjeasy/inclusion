@@ -404,6 +404,7 @@
     <string name="results_doneUnknownOne">{count} stayed unknown.</string>
     <string name="results_doneUnknownOther">{count} stayed unknown.</string>
     <string name="results_rulesOnly">This device has no on-device AI, so only rules were used. Trials with open questions show as “Not yet checked closely”.</string>
+    <string name="results_rulesOnlyPrepared">This device has no on-device AI, so questions that weren’t answered in advance stay open. Those trials show as “Not yet checked closely”.</string>
     <string name="results_lastRun">Last checked {date}.</string>
     <string name="results_demoSummary">{trials} {prepared} and {onDevice} on this device. Nothing was sent to an AI service.</string>
     <string name="results_demoPreparedOne">{count} question was answered in advance for this synthetic patient</string>

@@ -280,6 +280,8 @@ export const itPatient = {
     doneUnknownOther: '{count} sono rimaste senza risposta.',
     rulesOnly:
       'Questo dispositivo non ha IA propria, quindi sono state usate solo le regole. Gli studi con domande aperte appaiono come «Non ancora verificato a fondo».',
+    rulesOnlyPrepared:
+      'Questo dispositivo non ha IA propria, quindi le domande senza una risposta preparata in anticipo restano aperte. Questi studi appaiono come «Non ancora verificato a fondo».',
     lastRun: 'Ultima verifica: {date}.',
     demoSummary:
       '{trials} {prepared} e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA.',
