@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inclusion.example/schemas/triage-program-1.schema.json",
+  "title": "TriageProgram1",
+  "description": "triage-program-1: the Daily Pulse red/amber/green rules (Daily Pulse, GRAND-PRIZE §4.1). Compiled once in the cloud from public-domain US-government guidance (NCI PRO-CTCAE, CDC, NCI patient pages), checked by deterministic gates and shipped in the bundle. Each rule cites verbatim spans of its source text (gate T3). The engine on the device evaluates the rules; no model ever triages. Symptom scores use the PRO-CTCAE five-point scales, 0 (none, never, not at all) to 4 (very severe, almost constantly, very much).",
+  "type": "object",
+  "required": [
+    "programVersion",
+    "revision",
+    "compilerVersion",
+    "compiledAt",
+    "scale",
+    "symptoms",
+    "sources",
+    "rules",
+    "green"
+  ],
+  "properties": {
+    "programVersion": { "const": "triage-program-1" },
+    "revision": {
+      "description": "Increases with every published program; the newest valid revision wins on the device.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "compilerVersion": {
+      "description": "`hand-curated-1` for the initial program, otherwise the console compiler's version.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "compiledAt": { "type": "string", "format": "date" },
+    "scale": {
+      "description": "Where the symptom terms and their 0-4 attribute scales come from.",
+      "type": "object",
+      "required": ["name", "cite"],
+      "properties": {
+        "name": { "const": "PRO-CTCAE" },
+        "cite": { "$ref": "#/$defs/cite" }
+      },
+      "additionalProperties": false
+    },
+    "symptoms": {
+      "description": "The tap-scale symptoms and the PRO-CTCAE attributes each one is rated on.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["id", "term", "attributes"],
+        "properties": {
+          "id": { "$ref": "#/$defs/symptomId" },
+          "term": {
+            "description": "The PRO-CTCAE term, in English.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "attributes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/attribute" }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "green": {
+      "description": "What the patient sees when no rule fires. Never \"you're fine\".",
+      "type": "object",
+      "required": ["message"],
+      "properties": { "message": { "const": "keepLogging" } },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "symptomId": {
+      "enum": [
+        "mouth_sores",
+        "decreased_appetite",
+        "nausea",
+        "vomiting",
+        "diarrhea",
+        "constipation",
+        "shortness_of_breath",
+        "fatigue",
+        "pain",
+        "numbness_tingling",
+        "chills"
+      ]
+    },
+    "attribute": { "enum": ["frequency", "severity", "interference"] },
+    "level": { "enum": ["RED", "AMBER"] },
+    "message": {
+      "description": "A closed list of advice lines, translated in the apps' catalogs (pulse.rule.<message>).",
+      "enum": [
+        "fever",
+        "chills",
+        "chillsMild",
+        "breathSevere",
+        "breath",
+        "diarrheaSevere",
+        "diarrhea",
+        "diarrheaLasting",
+        "vomitingSevere",
+        "vomiting",
+        "nausea",
+        "mouthEating",
+        "mouthSore",
+        "pain"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": ["id", "publisher", "title", "url", "retrievedOn", "license", "text"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]{2,40}$" },
+        "publisher": { "enum": ["CDC", "NCI"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "url": {
+          "description": "Public-domain US-government pages only (gate T2).",
+          "type": "string",
+          "pattern": "^https://(www\\.cdc\\.gov|www\\.cancer\\.gov|healthcaredelivery\\.cancer\\.gov)/"
+        },
+        "retrievedOn": { "type": "string", "format": "date" },
+        "license": { "const": "US_GOVERNMENT_PUBLIC_DOMAIN" },
+        "text": {
+          "description": "Verbatim excerpts of the page, one per line. Every cited span is a substring of this text.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        }
+      },
+      "additionalProperties": false
+    },
+    "cite": {
+      "type": "object",
+      "required": ["source", "span"],
+      "properties": {
+        "source": { "type": "string", "pattern": "^[a-z0-9-]{2,40}$" },
+        "span": {
+          "description": "A verbatim substring of the source's text (gate T3).",
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        }
+      },
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "level", "when", "message", "cites"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$" },
+        "level": { "$ref": "#/$defs/level" },
+        "when": { "$ref": "#/$defs/condition" },
+        "message": { "$ref": "#/$defs/message" },
+        "cites": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/cite" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "condition": {
+      "oneOf": [
+        { "$ref": "#/$defs/temperatureAtLeast" },
+        { "$ref": "#/$defs/scoreAtLeast" },
+        { "$ref": "#/$defs/sustained" },
+        { "$ref": "#/$defs/anyOf" },
+        { "$ref": "#/$defs/allOf" }
+      ]
+    },
+    "temperatureAtLeast": {
+      "description": "Today's temperature, in degrees Celsius to one decimal, is at least this.",
+      "type": "object",
+      "required": ["op", "celsius"],
+      "properties": {
+        "op": { "const": "temperatureAtLeast" },
+        "celsius": { "type": "number", "minimum": 36, "maximum": 42 }
+      },
+      "additionalProperties": false
+    },
+    "scoreAtLeast": {
+      "description": "Today's rating of one symptom attribute is at least this (1-4). Not rated means 0.",
+      "type": "object",
+      "required": ["op", "symptom", "attribute", "value"],
+      "properties": {
+        "op": { "const": "scoreAtLeast" },
+        "symptom": { "$ref": "#/$defs/symptomId" },
+        "attribute": { "$ref": "#/$defs/attribute" },
+        "value": { "type": "integer", "minimum": 1, "maximum": 4 }
+      },
+      "additionalProperties": false
+    },
+    "sustained": {
+      "description": "The condition held on each of the last `days` calendar days, today included, with a check-in on every one of them.",
+      "type": "object",
+      "required": ["op", "days", "when"],
+      "properties": {
+        "op": { "const": "sustained" },
+        "days": { "type": "integer", "minimum": 2, "maximum": 14 },
+        "when": { "$ref": "#/$defs/condition" }
+      },
+      "additionalProperties": false
+    },
+    "anyOf": {
+      "type": "object",
+      "required": ["op", "args"],
+      "properties": {
+        "op": { "const": "any" },
+        "args": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/condition" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "allOf": {
+      "type": "object",
+      "required": ["op", "args"],
+      "properties": {
+        "op": { "const": "all" },
+        "args": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/condition" }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

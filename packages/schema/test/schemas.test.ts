@@ -3,7 +3,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { factsSchema } from '../src/index.ts';
-import { validateCriteriaProgram, validateFacts, validatePredicate } from '../src/validate.ts';
+import {
+  validateCriteriaProgram,
+  validateFacts,
+  validatePredicate,
+  validateTriageProgram,
+} from '../src/validate.ts';
 
 const fixtures = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -134,5 +139,36 @@ describe('conformance fixtures', () => {
       ],
     };
     expect(validateCriteriaProgram(bad).ok).toBe(false);
+  });
+});
+
+describe('triage-program-1', () => {
+  const program = json(join(fixtures, '..', 'records', 'triage-program-1.json')) as {
+    rules: { when: unknown }[];
+  };
+
+  it('accepts the shipped Daily Pulse program', () => {
+    expect(validateTriageProgram(program).errors).toEqual([]);
+  });
+
+  it('rejects unknown operators, symptoms and out-of-range scores', () => {
+    const withRule = (when: unknown) => ({ ...program, rules: [{ ...program.rules[0], when }] });
+    expect(validateTriageProgram(withRule({ op: 'modelSays', value: 'RED' })).ok).toBe(false);
+    expect(
+      validateTriageProgram(
+        withRule({ op: 'scoreAtLeast', symptom: 'hiccups', attribute: 'severity', value: 2 }),
+      ).ok,
+    ).toBe(false);
+    expect(
+      validateTriageProgram(
+        withRule({ op: 'scoreAtLeast', symptom: 'pain', attribute: 'severity', value: 5 }),
+      ).ok,
+    ).toBe(false);
+  });
+
+  it('only accepts public-domain US-government sources', () => {
+    const p = structuredClone(program) as unknown as { sources: { url: string }[] };
+    p.sources[0]!.url = 'https://example.com/fever';
+    expect(validateTriageProgram(p).ok).toBe(false);
   });
 });

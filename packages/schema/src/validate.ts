@@ -2,7 +2,12 @@
 // Node and Functions only: browsers never validate the bundle with Ajv (it is checked by hash).
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
-import { criteriaProgramSchema, factsSchema, predicatesSchema } from './index.ts';
+import {
+  criteriaProgramSchema,
+  factsSchema,
+  predicatesSchema,
+  triageProgramSchema,
+} from './index.ts';
 
 // ajv-formats ships CommonJS; its default export arrives wrapped under some ESM loaders.
 const addFormats = ((addFormatsModule as unknown as { default?: unknown }).default ??
@@ -20,6 +25,7 @@ function createAjv(): Ajv2020 {
   ajv.addSchema(predicatesSchema);
   ajv.addSchema(factsSchema);
   ajv.addSchema(criteriaProgramSchema);
+  ajv.addSchema(triageProgramSchema);
   return ajv;
 }
 
@@ -50,3 +56,6 @@ export const validateCriteriaProgram = (data: unknown): ValidationResult =>
   run(compiled(criteriaProgramSchema.$id), data);
 export const validatePredicate = (data: unknown): ValidationResult =>
   run(compiled(predicatesSchema.$id), data);
+/** triage-program-1 (Daily Pulse): schema only; span grounding is gate T3 in @inclusion/trials/triage. */
+export const validateTriageProgram = (data: unknown): ValidationResult =>
+  run(compiled(triageProgramSchema.$id), data);
