@@ -15,9 +15,12 @@ import app.inclusion.application.MedicalRecordsPort
 import app.inclusion.application.PatientController
 import app.inclusion.application.PatientServices
 import app.inclusion.application.RecordsData
+import app.inclusion.application.ResultsController
+import app.inclusion.application.ResultsServices
 import app.inclusion.infra.createInfra
 import app.inclusion.records.DrugTable
 import app.inclusion.records.Glossary
+import app.inclusion.records.ReportGlossary
 import app.inclusion.records.SamplePatient
 import app.inclusion.records.Samples
 import app.inclusion.records.ZipIndex
@@ -44,6 +47,8 @@ open class InclusionApplication : Application() {
     lateinit var patient: PatientController
     /** Visit Loop: visits, the agenda, the After-Visit Summary and the proactive Door Check. */
     lateinit var visits: app.inclusion.application.VisitLoopController
+    /** Results Before the Call: the new-results inbox on top of the patient workspace. */
+    lateinit var results: ResultsController
     lateinit var preferences: Preferences
     /** Opt-ins and the app lock, on this device (not health data). */
     lateinit var devicePrefs: SharedPrefsPreferences
@@ -57,6 +62,9 @@ open class InclusionApplication : Application() {
 
     /** The plain-language glossary's term patterns (shared with web and iOS). */
     val glossary: Glossary by lazy { Glossary.parse(assets.open("glossary.json").use { String(it.readBytes()) }) }
+
+    /** The glossary plus radiology and pathology words, for reading reports. */
+    val reportGlossary: ReportGlossary by lazy { ReportGlossary(glossary) }
 
     override fun onCreate() {
         super.onCreate()
@@ -107,6 +115,19 @@ open class InclusionApplication : Application() {
                 appVersion = BuildConfig.VERSION_NAME,
             ),
             scope,
+        )
+        results = ResultsController(
+            patient,
+            ResultsServices(
+                explainer = infra.explainer,
+                portal = infra.resultsPortal,
+                medical = infra.medical,
+                device = infra.device,
+                ocr = infra.ocr,
+                data = AssetRecords(this),
+                clock = systemClock,
+                terms = { reportGlossary },
+            ),
         )
     }
 

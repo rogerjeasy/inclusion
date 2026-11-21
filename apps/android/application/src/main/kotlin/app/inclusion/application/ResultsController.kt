@@ -14,6 +14,9 @@ import app.inclusion.records.narrativePrompt
 import app.inclusion.records.parseFhirText
 import app.inclusion.records.resourcesOf
 import app.inclusion.records.validatePhoto
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.JsonObject
 
 // ---------- ports ----------
@@ -83,6 +86,11 @@ data class ResultsInbox(
 )
 
 class ResultsController(private val patient: PatientController, private val services: ResultsServices) {
+    private val _lastOutcome = MutableStateFlow<CheckOutcome?>(null)
+
+    /** What the last portal sign-in for results brought (shown on the New results screen). */
+    val lastOutcome: StateFlow<CheckOutcome?> = _lastOutcome.asStateFlow()
+
     private fun sampleResources(id: String?): List<JsonObject>? =
         id?.let { services.data.sample(it) }?.let { resourcesOf(it.bundle) }
 
@@ -176,7 +184,9 @@ class ResultsController(private val patient: PatientController, private val serv
     /** Whether a portal redirect belongs to the results sign-in (and not to the records import). */
     fun ownsRedirect(redirect: String): Boolean = services.portal?.isOwnRedirect(redirect) == true
 
-    suspend fun completePortal(redirect: String): CheckOutcome {
+    suspend fun completePortal(redirect: String): CheckOutcome = completePortalInner(redirect).also { _lastOutcome.value = it }
+
+    private suspend fun completePortalInner(redirect: String): CheckOutcome {
         val token = patient.workspaceToken()
         val portal = services.portal ?: return CheckOutcome.Failed(CheckFailure.NO_SOURCE)
         val pulled = try { portal.complete(redirect) } catch (_: Exception) { return CheckOutcome.Failed(CheckFailure.FAILED) }

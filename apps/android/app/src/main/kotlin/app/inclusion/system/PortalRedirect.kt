@@ -14,13 +14,19 @@ import android.os.Bundle
 import androidx.browser.customtabs.CustomTabsIntent
 import app.inclusion.InclusionApplication
 import app.inclusion.MainActivity
+import kotlinx.coroutines.launch
 
 class PortalRedirectActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Only the first delivery counts: a recreated activity doesn't hand the code over twice.
         if (savedInstanceState == null) {
-            intent?.data?.toString()?.let { (application as InclusionApplication).patient.portalReturned(it) }
+            intent?.data?.toString()?.let { redirect ->
+                val app = application as InclusionApplication
+                // The results inbox has its own sign-in (offline_access); its redirect goes there.
+                if (app.results.ownsRedirect(redirect)) app.scope.launch { app.results.completePortal(redirect) }
+                else app.patient.portalReturned(redirect)
+            }
         }
         // Back to the app's own task: clears the Custom Tab above it, keeps the open screen.
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
