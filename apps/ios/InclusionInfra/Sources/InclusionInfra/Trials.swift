@@ -90,7 +90,7 @@ public final class BundleTrials: TrialsPort, @unchecked Sendable {
     }
 
     /// Daily Pulse: the published triage program rides in the same bundle (TRIAGE_QUERY in functions).
-    public func triageProgram() async -> JSONValue? {
+    public func triageProgram() async -> InclusionDomain.JSONValue? {
         guard installed() != nil, let first = await egress.cachedPrograms(namedQuery: "oncology-us-triage").first,
               let data = try? JSONSerialization.data(withJSONObject: first) else { return nil }
         return try? JSONDecoder().decode(JSONValue.self, from: data)
