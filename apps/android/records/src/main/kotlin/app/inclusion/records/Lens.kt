@@ -63,7 +63,7 @@ private fun unfence(text: String): String {
     return Regex("""^```(?:json)?\s*\n?([\s\S]*?)\n?```$""").find(t)?.groupValues?.get(1)?.trim() ?: t
 }
 
-private fun coerce(id: String, value: JsonPrimitive?): RawValue? {
+internal fun coerce(id: String, value: JsonPrimitive?): RawValue? {
     val d = factDef(id) ?: return null
     value ?: return null
     return when (d.kind) {
