@@ -11,6 +11,7 @@ import app.inclusion.domain.hearth.CircleRole
 import app.inclusion.domain.hearth.DocKind
 import app.inclusion.domain.hearth.Envelope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -118,6 +119,67 @@ class HearthTest {
         assertTrue(moved.awaitingRoster)
         assertEquals(rotated.keys.circle, moved.keys.circle)
         assertTrue(c.rosterListsMe(moved, c.readView(moved, mailbox.list(rotated.keys.circle, "hearthDocs"))))
+    }
+
+    private class Vault(private val slowMs: Long = 0) : app.inclusion.application.VaultPort {
+        val map = java.util.concurrent.ConcurrentHashMap<String, kotlinx.serialization.json.JsonElement>()
+        override suspend fun get(key: String): kotlinx.serialization.json.JsonElement? { kotlinx.coroutines.delay(slowMs); return map[key] }
+        override suspend fun set(key: String, value: kotlinx.serialization.json.JsonElement) { map[key] = value }
+        override suspend fun delete(key: String) { map.remove(key) }
+        override suspend fun wipe() = map.clear()
+    }
+
+    private val noModel = object : app.inclusion.application.DeviceModelPort {
+        override suspend fun availability() = app.inclusion.application.ModelAvailability.UNAVAILABLE
+        override suspend fun download(onProgress: (Long) -> Unit) = app.inclusion.application.ModelAvailability.UNAVAILABLE
+        override suspend fun readText(prompt: app.inclusion.application.Phi<String>): String = error("no model")
+        override suspend fun readImage(prompt: String, image: app.inclusion.application.Phi<Any>): String = error("no model")
+    }
+
+    @Test
+    fun `switching workspace mid-pairing saves the welcome into neither vault`() = runBlocking<Unit> {
+        val mailbox = MemoryMailbox()
+        val c = circle(mailbox)
+        var owner = c.announce(c.create("Rosa", "Rosa's phone"))
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default + kotlinx.coroutines.SupervisorJob())
+        val hearth = app.inclusion.application.HearthController(crypto, mailbox, noModel, scope)
+        val a = Vault()
+        val b = Vault()
+        hearth.bind(a)
+        val invite = c.startInvite(owner, CircleRole.caregiver)
+        assertNull(hearth.join(invite.code, "Ana's laptop"))
+        hearth.confirmJoin()
+        // The person opens another profile before the owner lets this device in.
+        hearth.bind(b)
+        val pending = c.readAnswer(owner, invite, mailbox.list(invite.pairId, "hearthPair"))!!
+        owner = c.admit(owner, invite, pending)
+        kotlinx.coroutines.delay(300)
+        assertNull(a.map[app.inclusion.application.HearthController.KEY])
+        assertNull(b.map[app.inclusion.application.HearthController.KEY])
+        assertNull(hearth.ui.value.membership)
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+    }
+
+    @Test
+    fun `concurrent binds, the latest workspace wins and an older one's circle never shows`() = runBlocking<Unit> {
+        val mailbox = MemoryMailbox()
+        val c = circle(mailbox)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default + kotlinx.coroutines.SupervisorJob())
+        val hearth = app.inclusion.application.HearthController(crypto, mailbox, noModel, scope)
+        // a's vault is slow to open: the person switches to b while a is still loading.
+        val a = Vault(slowMs = 200).also { it.map[app.inclusion.application.HearthController.KEY] = app.inclusion.application.HearthController.encode(c.create("Rosa", "Phone")) }
+        val b = Vault()
+        val first = scope.launch { hearth.bind(a) }
+        kotlinx.coroutines.delay(50)
+        val second = scope.launch { hearth.bind(b) }
+        first.join(); second.join()
+        // b was bound last: no circle is open, and a create now lands in b only.
+        assertNull(hearth.ui.value.membership)
+        val before = a.map[app.inclusion.application.HearthController.KEY]
+        hearth.create("Mei", "Tablet")
+        assertEquals(before, a.map[app.inclusion.application.HearthController.KEY])
+        assertNotNull(b.map[app.inclusion.application.HearthController.KEY])
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 
     @Test

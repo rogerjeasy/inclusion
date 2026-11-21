@@ -15,6 +15,8 @@ import app.inclusion.domain.hearth.Envelope
 import app.inclusion.domain.hearth.JudgeRung
 import app.inclusion.domain.hearth.Lww
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,47 +63,71 @@ class HearthController(
     private val circle = HearthCircle(crypto, mailbox, now)
     private val _ui = MutableStateFlow(HearthUi())
     val ui: StateFlow<HearthUi> = _ui.asStateFlow()
-    private var vault: VaultPort? = null
     private val lock = Mutex()
+    private val bindLock = Mutex()
+
+    /**
+     * One open workspace: its vault, a generation and the coroutines started for it. Every async
+     * step captures the Ws it started in and saves only if that is still the open one, so a late
+     * pairing, sync or relay result never lands in another workspace's vault (or in a closed one).
+     */
+    private class Ws(val gen: Long, val vault: VaultPort?, val job: Job)
+
+    @Volatile private var ws = Ws(0, null, SupervisorJob(scope.coroutineContext[Job]))
     private var unsubs = emptyList<() -> Unit>()
     private var docs = emptyList<MailItem>()
     private var inbox = emptyList<MailItem>()
     private val seenRequests = mutableSetOf<String>()
 
+    private fun launchIn(w: Ws, block: suspend CoroutineScope.() -> Unit) {
+        if (w === ws) CoroutineScope(scope.coroutineContext + w.job).launch(block = block)
+    }
+
     // ---- the workspace ----
 
-    /** Opens the circle stored in this workspace's vault (null on sign-out). */
-    suspend fun bind(v: VaultPort?) {
+    /** Opens the circle stored in this workspace's vault (null on sign-out). Binds run one at a time; the latest wins. */
+    suspend fun bind(v: VaultPort?) = bindLock.withLock {
         close()
-        vault = v
+        val w = Ws(ws.gen + 1, v, SupervisorJob(scope.coroutineContext[Job]))
+        ws = w
+        seenRequests.clear()
+        _ui.value = HearthUi()
         val m = v?.get(KEY)?.let { runCatching { decode(it.jsonObject) }.getOrNull() }
+        if (w !== ws) return@withLock
         _ui.value = HearthUi(membership = m)
-        if (m != null) open(m)
+        if (m != null) open(w, m)
     }
 
-    private suspend fun save(m: HearthMembership?) {
+    /** Saves into the workspace the step started in, only while it is still the open one. */
+    private suspend fun save(w: Ws, m: HearthMembership?): Boolean {
+        if (w !== ws) return false
         _ui.update { it.copy(membership = m) }
-        vault?.let { v -> if (m == null) v.delete(KEY) else v.set(KEY, encode(m)) }
+        w.vault?.let { v -> if (m == null) v.delete(KEY) else v.set(KEY, encode(m)) }
+        return true
     }
 
+    /** Stops every watcher and cancels this workspace's pending pairing, sync and relay work. */
     private fun close() {
         unsubs.forEach { it() }
         unsubs = emptyList()
         docs = emptyList()
         inbox = emptyList()
+        ws.job.cancel()
     }
 
-    private fun open(m: HearthMembership) {
-        close()
+    private fun open(w: Ws, m: HearthMembership) {
+        if (w !== ws) return
+        unsubs.forEach { it() }
         val kid = crypto.keyId(m.device.pub)
         unsubs = listOf(
-            mailbox.watch(m.keys.circle, "hearthDocs", null) { items -> docs = items; scope.launch { refresh() } },
-            mailbox.watch(m.keys.circle, "hearthKeys", kid) { items -> if (items.isNotEmpty()) scope.launch { rekey(items) } },
-            mailbox.watch(m.keys.circle, "hearthInbox", kid) { items -> inbox = items; scope.launch { readInbox() } },
+            mailbox.watch(m.keys.circle, "hearthDocs", null) { items -> if (w === ws) { docs = items; launchIn(w) { refresh(w) } } },
+            mailbox.watch(m.keys.circle, "hearthKeys", kid) { items -> if (items.isNotEmpty()) launchIn(w) { rekey(w, items) } },
+            mailbox.watch(m.keys.circle, "hearthInbox", kid) { items -> if (w === ws) { inbox = items; launchIn(w) { readInbox(w) } } },
         )
     }
 
-    private suspend fun refresh() = lock.withLock {
+    private suspend fun refresh(w: Ws) = lock.withLock {
+        if (w !== ws) return@withLock
         val m = _ui.value.membership ?: return@withLock
         val v = circle.readView(m, docs)
         val alerts = v.merged[DocKind.alerts].orEmpty().mapNotNull { (id, f) ->
@@ -110,21 +136,23 @@ class HearthController(
             HearthAlert(id, Envelope.str(o["key"])!!, Envelope.str(o["params"]?.jsonObject?.get("name")) ?: m.keys.name, Envelope.str(o["at"])!!, v.members[f.by]?.name ?: "")
         }.sortedByDescending { it.at }
         val phone = Envelope.str(v.merged[DocKind.circle]?.get("clinicPhone")?.v)
+        if (w !== ws) return@withLock
         _ui.update { it.copy(view = v, host = circle.pickHost(v, m.deviceId), alerts = alerts, clinicPhone = phone) }
-        if (m.awaitingRoster && circle.rosterListsMe(m, v)) save(circle.resumeUploads(m))
+        if (m.awaitingRoster && circle.rosterListsMe(m, v)) save(w, circle.resumeUploads(m))
     }
 
-    private suspend fun rekey(items: List<MailItem>) = lock.withLock {
+    private suspend fun rekey(w: Ws, items: List<MailItem>) = lock.withLock {
+        if (w !== ws) return@withLock
         val m = _ui.value.membership ?: return@withLock
         val next = circle.applyRekey(m, items) ?: return@withLock
-        save(next)
-        open(next)
+        if (save(w, next)) open(w, next)
     }
 
-    private suspend fun readInbox() {
+    private suspend fun readInbox(w: Ws) {
         val m = _ui.value.membership ?: return
         val fresh = circle.readInbox(m, inbox, _ui.value.view.members).filter { seenRequests.add(Envelope.str(it["id"])!!) }
         for (r in fresh) {
+            if (w !== ws) return
             if (m.host && m.autoServe) serve(r, true) else if (!m.host) circle.answerRelay(m, r, false) { "" }
             else _ui.update { it.copy(requests = it.requests + r) }
         }
@@ -139,36 +167,40 @@ class HearthController(
     // ---- actions ----
 
     suspend fun create(name: String, deviceName: String) {
+        val w = ws
         val m = circle.announce(circle.create(name.trim().take(40), deviceName.trim().take(40)))
-        save(m)
-        open(m)
+        if (save(w, m)) open(w, m)
     }
 
     suspend fun invite(role: CircleRole) {
+        val w = ws
         val m = _ui.value.membership ?: return
         val inv = circle.startInvite(m, role)
+        if (w !== ws) return
         _ui.update { it.copy(invite = inv, pending = null) }
         unsubs = unsubs + mailbox.watch(inv.pairId, "hearthPair", null) { items ->
-            circle.readAnswer(m, inv, items)?.let { p -> _ui.update { it.copy(pending = p) } }
+            if (w !== ws) return@watch
+            circle.readAnswer(m, inv, items)?.let { p -> if (w === ws) _ui.update { it.copy(pending = p) } }
         }
     }
 
     suspend fun admit() {
+        val w = ws
         val s = _ui.value
         val m = s.membership ?: return
         val inv = s.invite ?: return
         val p = s.pending ?: return
-        save(circle.admit(m, inv, p))
-        _ui.update { it.copy(invite = null, pending = null) }
+        if (save(w, circle.admit(m, inv, p))) _ui.update { it.copy(invite = null, pending = null) }
     }
 
     fun cancelInvite() = _ui.update { it.copy(invite = null, pending = null) }
 
     /** Null on success (compare the six numbers next); otherwise what went wrong. */
     suspend fun join(code: String, deviceName: String): String? {
+        val w = ws
         val c = app.inclusion.domain.hearth.Pairing.normalize(code) ?: return "NOT_FOUND"
         return when (val r = circle.answerInvite(c, deviceName.trim().take(40))) {
-            is HearthCircle.JoinResult.Ok -> { _ui.update { it.copy(joining = r.joining) }; null }
+            is HearthCircle.JoinResult.Ok -> { if (w === ws) _ui.update { it.copy(joining = r.joining) }; null }
             HearthCircle.JoinResult.Expired -> "EXPIRED"
             HearthCircle.JoinResult.NotFound -> "NOT_FOUND"
         }
@@ -176,14 +208,15 @@ class HearthController(
 
     /** After the person said the numbers match: wait for the owner's signed welcome. */
     fun confirmJoin() {
+        val w = ws
         val j = _ui.value.joining ?: return
         _ui.update { it.copy(joinConfirmed = true) }
         unsubs = unsubs + mailbox.watch(j.pairId, "hearthPair", null) { items ->
-            scope.launch {
-                val m = circle.readWelcome(j, items) ?: return@launch
+            launchIn(w) {
+                val m = circle.readWelcome(j, items) ?: return@launchIn
+                if (w !== ws) return@launchIn
                 _ui.update { it.copy(joining = null, joinConfirmed = false) }
-                save(m)
-                open(m)
+                if (save(w, m)) open(w, m)
             }
         }
     }
@@ -191,22 +224,25 @@ class HearthController(
     fun cancelJoin() = _ui.update { it.copy(joining = null, joinConfirmed = false) }
 
     suspend fun revoke(deviceId: String) {
+        val w = ws
         val m = _ui.value.membership ?: return
         val next = circle.revoke(m, deviceId, docs)
-        save(next)
-        open(next)
+        if (save(w, next)) open(w, next)
     }
 
     suspend fun leave() {
-        close()
-        save(null)
+        val w = ws
+        unsubs.forEach { it() }
+        unsubs = emptyList()
+        save(w, null)
     }
 
     suspend fun setSettings(familyRelay: Boolean? = null, host: Boolean? = null, autoServe: Boolean? = null) {
+        val w = ws
         val m = _ui.value.membership ?: return
         val next = m.copy(familyRelay = familyRelay ?: m.familyRelay, host = host ?: m.host, autoServe = autoServe ?: m.autoServe)
         val canHost = next.host && device.availability() == ModelAvailability.AVAILABLE
-        save(circle.publish(next, DocKind.caps, mapOf("device" to buildJsonObject {
+        save(w, circle.publish(next, DocKind.caps, mapOf("device" to buildJsonObject {
             put("name", next.deviceName); put("pub", next.device.pub); put("canHost", canHost); put("autoServe", next.autoServe)
         })))
     }
@@ -219,25 +255,27 @@ class HearthController(
 
     /** The integration point for Daily Pulse's red flag: a generic alert, quiet on the lock screen. */
     suspend fun publishCircleAlert(kind: String, messageKey: String, params: Map<String, String>): Boolean {
+        val w = ws
         val m = _ui.value.membership ?: return false
         val next = circle.publishAlert(m, kind, messageKey, params) ?: return false
-        save(next)
-        return true
+        return save(w, next)
     }
 
     suspend fun setClinicPhone(phone: String) {
+        val w = ws
         val m = _ui.value.membership ?: return
-        save(circle.publish(m, DocKind.circle, mapOf("clinicPhone" to phone.trim().takeIf { it.isNotEmpty() }?.let(::JsonPrimitive))))
+        save(w, circle.publish(m, DocKind.circle, mapOf("clinicPhone" to phone.trim().takeIf { it.isNotEmpty() }?.let(::JsonPrimitive))))
     }
 
     /** Owner: share the confirmed facts (as the engine reads them) with caregivers. */
     suspend fun shareFacts(facts: Map<String, JsonElement>) {
+        val w = ws
         val m = _ui.value.membership ?: return
         if (m.keys.role != CircleRole.owner) return
         val current = Lww.values(m.own[DocKind.facts].orEmpty())
         if (current == facts) return
         val fields = facts.mapValues<String, JsonElement, JsonElement?> { it.value } + current.keys.filter { it !in facts }.associateWith { null }
-        save(circle.publish(m, DocKind.facts, fields))
+        save(w, circle.publish(m, DocKind.facts, fields))
     }
 
     // ---- the ladder ----
