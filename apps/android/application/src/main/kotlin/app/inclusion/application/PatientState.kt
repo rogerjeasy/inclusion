@@ -73,6 +73,8 @@ data class PatientState(
     val pressureSentAt: String? = null,
     /** Permanent randomized answers, one per true category. */
     val pressureMemo: Map<String, String> = emptyMap(),
+    /** Visit Loop: visits, After-Visit Summaries and proactive Door Check alerts. */
+    val visitLoop: VisitLoopState = VisitLoopState(),
 )
 
 const val PATIENT_KEY = "patient"
@@ -163,6 +165,7 @@ object PatientJson {
         if (s.pressureOptIn) put("pressureOptIn", true)
         s.pressureSentAt?.let { put("pressureSentAt", it) }
         if (s.pressureMemo.isNotEmpty()) put("pressureMemo", JsonObject(s.pressureMemo.mapValues { JsonPrimitive(it.value) }))
+        if (s.visitLoop != VisitLoopState()) put("visitLoop", VisitLoopJson.encode(s.visitLoop))
     }
 
     /** Narrows what came out of the vault; an older or damaged record becomes a fresh start. */
@@ -207,6 +210,7 @@ object PatientJson {
                 pressureOptIn = (o["pressureOptIn"] as? JsonPrimitive)?.booleanOrNull == true,
                 pressureSentAt = o.str("pressureSentAt"),
                 pressureMemo = o.obj("pressureMemo").orEmpty().mapNotNull { (k, v) -> (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { k to it } }.toMap(),
+                visitLoop = VisitLoopJson.decode(o["visitLoop"]),
             )
         }.getOrElse { PatientState() }
     }

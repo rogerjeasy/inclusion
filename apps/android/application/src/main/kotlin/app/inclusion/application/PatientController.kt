@@ -191,7 +191,11 @@ const val BRIEF_TTL_DAYS = 7
 private const val BUSY_RESUME_MS = 60_000L
 private const val QUOTA_RESUME_MS = 15 * 60_000L
 
-class PatientController(private val services: PatientServices, private val scope: CoroutineScope) {
+class PatientController(
+    /** Public so feature controllers built on this one (Visit Loop) share the same ports. */
+    val services: PatientServices,
+    private val scope: CoroutineScope,
+) {
     private val _view = MutableStateFlow(PatientView())
     val view: StateFlow<PatientView> = _view.asStateFlow()
 
@@ -945,6 +949,22 @@ class PatientController(private val services: PatientServices, private val scope
         return runCatching { runDoorCheck(screenInput(), _view.value.programs, q, services.data.drugs, open, newLine) }.getOrNull()
     }
 
+    // ---------- Visit Loop ----------
+
+    /** Visit Loop's part of the vault state (visits, summaries, alerts). */
+    fun updateVisitLoop(f: (VisitLoopState) -> VisitLoopState) = update { it.copy(visitLoop = f(it.visitLoop)) }
+
+    /** Values the patient confirmed one by one (After-Visit Summary): theirs now, with their quotes. */
+    fun saveConfirmedFacts(cands: List<Candidate>, kind: SourceKind, label: String) {
+        if (cands.isEmpty()) return
+        val at = nowIso()
+        update { s ->
+            var f = s.facts
+            for (c in cands) f = setFact(f, c.id, FactInput(c.value, c.observedAt, c.complete == true, c.qualifier), FactMethod.PATIENT, at, c.source)
+            s.copy(facts = f, sources = s.sources + SourceRecord(kind, label, at, cands.map { it.id }.toSet().size))
+        }
+    }
+
     fun rememberDoorCheck(s: DoorCheckSummary) =
         _view.update { v -> v.copy(doorChecks = (listOf(s) + v.doorChecks.filter { it.therapyClass != s.therapyClass }).take(3)) }
 
@@ -1009,15 +1029,17 @@ class PatientController(private val services: PatientServices, private val scope
 
     // ---------- brief ----------
 
-    fun buildBrief(): kotlinx.serialization.json.JsonObject? {
+    /** [extra]: what Visit Loop adds to the brief (its agenda and the visit date). */
+    fun buildBrief(extra: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap()): kotlinx.serialization.json.JsonObject? {
         val v = _view.value
         val insights = v.insights ?: return null
-        return buildBrief(v.state.facts, insights.results, v.programs, insights.impacts, insights.calendar, v.doorChecks, nowIso(), v.bundleVersion, crossroads = v.state.crossroadsBrief)
+        val brief = buildBrief(v.state.facts, insights.results, v.programs, insights.impacts, insights.calendar, v.doorChecks, nowIso(), v.bundleVersion, crossroads = v.state.crossroadsBrief)
+        return if (extra.isEmpty()) brief else kotlinx.serialization.json.JsonObject(brief + extra)
     }
 
-    suspend fun shareBrief(): SharedBrief {
+    suspend fun shareBrief(extra: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap()): SharedBrief {
         check(_view.value.config.on(Feature.SHARE_LINK)) { "turned-off" }
-        val brief = buildBrief() ?: error("no-brief")
+        val brief = buildBrief(extra) ?: error("no-brief")
         val gen = generation
         val ref = services.relay.share(phi(brief), BRIEF_TTL_DAYS)
         check(gen == generation) { "session changed" }
