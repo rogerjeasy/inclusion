@@ -11,7 +11,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 data class GlossarySegment(val text: String, val term: String? = null)
 
-class Glossary(private val terms: List<Pair<String, List<Regex>>>) {
+class Glossary(val terms: List<Pair<String, List<Regex>>>) {
     val ids: List<String> = terms.map { it.first }
 
     private data class Hit(val start: Int, val end: Int, val term: String)
