@@ -43,7 +43,9 @@ import {
   type Candidate,
   type FactCounts,
   type FactSource,
+  type FactStore,
 } from '../../records/facts';
+import type { ResultsVault } from '../results/state';
 import { FhirInputError, mapFhir, parseFhirText } from '../../records/fhir';
 import { packAvailable, packVerdicts, parseDemoPack } from './demoPack';
 import { timelineCandidates, type Timeline } from '../../records/lines';
@@ -152,6 +154,7 @@ import {
   type PatientState,
   type SharedBrief,
   type SourceKind,
+  type SourceRecord,
   type TravelProfile,
 } from './state';
 
@@ -374,6 +377,16 @@ export interface PatientActions {
     table: ComparisonTable,
     language: Language,
   ): Promise<readonly NarrativeSentence[] | 'UNAVAILABLE'>;
+  /**
+   * Results Before the Call: one atomic change to the results inbox and, when the patient adds a
+   * delivery's values, to their facts (and the list of sources).
+   */
+  updateResults(
+    f: (
+      results: ResultsVault | undefined,
+      facts: FactStore,
+    ) => { results: ResultsVault; facts?: FactStore; source?: SourceRecord },
+  ): void;
 }
 
 const PatientContext = createContext<PatientContextValue | null>(null);
@@ -1188,6 +1201,16 @@ export function PatientProvider({
     setAutoWipe: (days) => update((s) => ({ ...s, autoWipeDays: days })),
     markAirplaneOffered: () => update((s) => ({ ...s, airplaneOffered: true })),
     dismissChanges: () => update((s) => ({ ...s, changes: [] })),
+    updateResults: (f) =>
+      update((s) => {
+        const out = f(s.results, s.facts);
+        return {
+          ...s,
+          results: out.results,
+          ...(out.facts !== undefined && { facts: out.facts }),
+          ...(out.source !== undefined && { sources: [...s.sources, out.source] }),
+        };
+      }),
     connectPortal: (returnPath) => services.portal.connect(returnPath),
     portalReturning: () => services.portal.isReturning(),
     async completePortal() {

@@ -7,6 +7,7 @@ import type { PrivacyMode } from './ports';
 import type { Reminder } from './reminders';
 import type { CrossroadsScenario, KeepDoorsOpenBrief } from '../crossroads/types';
 import type { VisitLoopState } from './visitLoop';
+import type { ResultsVault } from '../results/state';
 
 export interface TravelProfile {
   readonly zip: string;
@@ -113,6 +114,8 @@ export interface PatientState {
   readonly crossroadsBrief?: KeepDoorsOpenBrief;
   /** Visit Loop: upcoming visits, After-Visit Summaries and proactive Door Check alerts. */
   readonly visitLoop?: VisitLoopState;
+  /** Results Before the Call: the results inbox, its history and calm mode. */
+  readonly results?: ResultsVault;
 }
 
 export const EMPTY_PATIENT: PatientState = {

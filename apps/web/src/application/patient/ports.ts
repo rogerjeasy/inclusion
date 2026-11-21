@@ -39,7 +39,9 @@ export type LedgerPurpose =
   /** ECO-04: one public tally ("a screening ran"), opt-in. */
   | 'IMPACT_COUNT'
   /** PRV-04: a content-free check that the network is reachable. */
-  | 'CONNECTIVITY_PROBE';
+  | 'CONNECTIVITY_PROBE'
+  /** RBC-06: the public test explainer (a test's public name only; PREFER_IN_CLOUD). */
+  | 'MODEL_PUBLIC_EXPLAINER';
 
 export interface LedgerEntry {
   readonly id: string;

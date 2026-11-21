@@ -1,0 +1,38 @@
+// Ports Results Before the Call needs from infrastructure. The application decides; infra talks to
+// the portal and the models, and records every request in the privacy ledger (egress module).
+import type { PublicTestPrompt } from '../../domain';
+import type { InferenceSource } from '../patient/ports';
+
+/** A portal delivery: the resources as JSON text, and the token state to keep (sealed) for next time. */
+export interface PortalPull {
+  readonly resources: string;
+  readonly session: unknown;
+}
+
+/** Re-pulling the patient portal (SMART on FHIR), with its refresh token when it gave one. */
+export interface ResultsPortalPort {
+  /** Starts a sign-in at the portal (redirect); it returns to `returnPath`. */
+  connect(returnPath: string): Promise<void>;
+  /** The page was opened by the portal's redirect. */
+  isReturning(): boolean;
+  /** Finishes the sign-in and pulls the records. */
+  complete(): Promise<PortalPull>;
+  /** Pulls again with the kept token state (refreshing it if needed); RECONNECT when it can't. */
+  pull(session: unknown): Promise<PortalPull | 'RECONNECT'>;
+}
+
+export interface Explanation {
+  readonly text: string;
+  /** Where the SDK says the model ran. */
+  readonly source: InferenceSource;
+}
+
+/**
+ * The public test explainer: a model instance of its own that PREFERS THE CLOUD (public text only),
+ * falling back to the on-device model. Its only input type is a PublicTestPrompt, which can only be
+ * built from the public test table. Null when no model answered (the precompiled glossary entry is
+ * shown instead). Every call is on the privacy ledger with the source the SDK reports.
+ */
+export interface TestExplainerPort {
+  explain(prompt: PublicTestPrompt): Promise<Explanation | null>;
+}

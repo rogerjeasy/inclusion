@@ -39,3 +39,4 @@ export type {
   AvsProcedure,
   AvsNextVisit,
 } from '../records/afterVisit';
+export * from './results';
