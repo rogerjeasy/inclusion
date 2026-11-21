@@ -64,6 +64,8 @@ import {
   MessageSquareText,
   CloudUpload,
   Files,
+  Plus,
+  Signpost,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -135,6 +137,8 @@ const LUCIDE = {
   sms: MessageSquareText,
   upload: CloudUpload,
   files: Files,
+  plus: Plus,
+  signpost: Signpost,
 } satisfies Record<string, LucideIcon>;
 
 /** Sign-in provider marks, drawn to each provider's brand guidelines (their colours are part of the mark). */
