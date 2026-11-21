@@ -88,6 +88,8 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
                 t(R.string.home_lede),
             )
         }
+        // Daily Pulse: the twenty-second check-in, on the device.
+        item { Button(onClick = { nav.navigate(Routes.PULSE) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.pulse_dashboard_open) + " · " + t(R.string.pulse_nav)) } }
         if (view.programs.isNotEmpty()) item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { nav.navigate(Routes.BROWSE) }) { Text(t(R.string.browse_fromHome)) }

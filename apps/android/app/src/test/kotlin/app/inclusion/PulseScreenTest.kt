@@ -1,0 +1,89 @@
+package app.inclusion
+
+import android.os.Looper
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import app.inclusion.application.PulseJson
+import app.inclusion.domain.pulse.TriageLevel
+import app.inclusion.ui.InclusionApp
+import app.inclusion.ui.InclusionTheme
+import app.inclusion.ui.ThemeChoice
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Daily Pulse on Android: clinic number first, a temperature check-in triaged RED by the rules. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = TestApp::class, sdk = [35], qualifiers = "w360dp-h740dp-xxhdpi")
+class PulseScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val app: TestApp get() = ApplicationProvider.getApplicationContext()
+
+    private fun idle() { shadowOf(Looper.getMainLooper()).idle(); compose.waitForIdle() }
+
+    private fun scrollTo(text: String) {
+        compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(text, substring = true))
+        idle()
+    }
+
+    private fun field(label: String) = compose.onAllNodes(hasSetTextAction() and hasText(label))[0]
+
+    @Before
+    fun open() {
+        idle()
+        runBlocking { app.patient.loadSample("rosa") }
+        app.patient.confirmAllFacts()
+        idle()
+        compose.setContent { InclusionTheme(ThemeChoice.LIGHT) { InclusionApp(app) } }
+        idle()
+        compose.onAllNodesWithText(app.getString(R.string.pulse_nav), substring = true)[0].performClick()
+        idle()
+    }
+
+    @Test
+    fun `a fever is RED, with the after-hours number first and the CDC source`() {
+        field(app.getString(R.string.pulse_clinic_afterHours)).performTextInput("(555) 010-0142")
+        compose.onAllNodesWithText(app.getString(R.string.pulse_clinic_save))[0].performClick()
+        idle()
+        assertEquals("(555) 010-0142", app.pulse.view.value.state.clinic?.afterHours)
+
+        scrollTo(app.getString(R.string.pulse_form_temperatureHint))
+        field(app.getString(R.string.pulse_form_temperature)).performTextInput("101.2")
+        scrollTo(app.getString(R.string.pulse_form_save))
+        compose.onAllNodesWithText(app.getString(R.string.pulse_form_save))[0].performClick()
+        idle()
+
+        val saved = PulseJson.decode(app.patient.view.value.state.pulse).checkins.single()
+        assertEquals(38.4, saved.temperatureC)
+        assertEquals(TriageLevel.RED, saved.triage?.level)
+        scrollTo(app.getString(R.string.pulse_result_redTitle))
+        compose.onAllNodesWithText(app.getString(R.string.pulse_result_redTitle))[0].assertExists()
+        compose.onAllNodesWithText("(555) 010-0142", substring = true)[0].assertExists()
+        assertTrue(compose.onAllNodesWithText("CDC: ", substring = true).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun `a quiet day says keep logging, never that the patient is fine`() {
+        scrollTo(app.getString(R.string.pulse_form_save))
+        compose.onAllNodesWithText(app.getString(R.string.pulse_form_save))[0].performClick()
+        idle()
+        scrollTo(app.getString(R.string.pulse_result_greenTitle))
+        compose.onAllNodesWithText(app.getString(R.string.pulse_result_greenTitle))[0].assertExists()
+        assertTrue(compose.onAllNodesWithText("fine", substring = true, ignoreCase = true).fetchSemanticsNodes().isEmpty())
+    }
+}

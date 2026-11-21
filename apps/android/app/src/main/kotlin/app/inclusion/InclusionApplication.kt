@@ -11,6 +11,10 @@ import android.os.LocaleList
 import androidx.activity.result.contract.ActivityResultContract
 import app.inclusion.application.AuthPort
 import app.inclusion.application.Clock
+import app.inclusion.application.DeviceModelPort
+import app.inclusion.application.ModelAvailability
+import app.inclusion.application.Phi
+import app.inclusion.application.PulseController
 import app.inclusion.application.MedicalRecordsPort
 import app.inclusion.application.PatientController
 import app.inclusion.application.PatientServices
@@ -30,7 +34,10 @@ import app.inclusion.system.Notifications
 import app.inclusion.system.ScreeningService
 import app.inclusion.system.SharedPrefsPreferences
 import app.inclusion.system.Watch
+import app.inclusion.system.WorkPulseReminders
 import app.inclusion.system.WorkReminders
+import app.inclusion.domain.pulse.TriageProgramJson
+import kotlinx.serialization.json.Json
 import app.inclusion.ui.ThemeChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +56,10 @@ open class InclusionApplication : Application() {
     lateinit var visits: app.inclusion.application.VisitLoopController
     /** Results Before the Call: the new-results inbox on top of the patient workspace. */
     lateinit var results: ResultsController
+    /** Daily Pulse, on the same workspace as [patient]. */
+    lateinit var pulse: PulseController
+    /** The device-only model for Daily Pulse (wire() sets it; tests may leave it unavailable). */
+    protected var pulseDevice: DeviceModelPort? = null
     lateinit var preferences: Preferences
     /** Opt-ins and the app lock, on this device (not health data). */
     lateinit var devicePrefs: SharedPrefsPreferences
@@ -76,6 +87,15 @@ open class InclusionApplication : Application() {
         Notifications.setUp(this)
         wire()
         visits = app.inclusion.application.VisitLoopController(patient, patient.services)
+        pulse = PulseController(
+            patient,
+            pulseDevice ?: NoDeviceModel,
+            systemClock,
+            requireNotNull(TriageProgramJson.parse(Json.parseToJsonElement(assets.open("triage-program-1.json").use { String(it.readBytes()) }))),
+            scope,
+            WorkPulseReminders(this),
+            bundledSource = pulseProgram,
+        )
         patient.start()
         auth.observe { user -> patient.bindSession(user) }
         auth.setLanguage(resources.configuration.locales[0].language)
@@ -88,6 +108,8 @@ open class InclusionApplication : Application() {
         medicalPermissionContract = infra.medicalPermissionContract
         medicalRecords = infra.medical
         auth = infra.auth
+        pulseDevice = infra.device
+        pulseProgram = { infra.trials.triageProgram() }
         // A topic ping (Amendment Watch) wakes a background sync; nothing else is in the message.
         infra.onBundlePing { Watch.enqueue(this) }
         patient = PatientController(
@@ -131,6 +153,9 @@ open class InclusionApplication : Application() {
         )
     }
 
+    /** Daily Pulse: the bundle's triage program, when wire() connects one. */
+    protected var pulseProgram: (suspend () -> kotlinx.serialization.json.JsonElement?)? = null
+
     /** PLT-02: while a screening runs and the app is visible, a foreground service keeps it alive. */
     private fun keepScreeningInForeground() {
         scope.launch {
@@ -146,6 +171,14 @@ open class InclusionApplication : Application() {
             override fun today() = LocalDate.now().toString()
         }
     }
+}
+
+/** Where no on-device model is wired (tests): Daily Pulse still reads temperatures by rule. */
+object NoDeviceModel : DeviceModelPort {
+    override suspend fun availability() = ModelAvailability.UNAVAILABLE
+    override suspend fun download(onProgress: (Long) -> Unit) = ModelAvailability.UNAVAILABLE
+    override suspend fun readText(prompt: Phi<String>): String = error("no on-device model")
+    override suspend fun readImage(prompt: String, image: Phi<Any>): String = error("no on-device model")
 }
 
 /** Shared records data, read from the assets that come from packages/conformance/records. */
