@@ -8,6 +8,7 @@ import { enTools } from './enTools';
 import { enGlossary } from './enGlossary';
 import { enSite } from './enSite';
 import { enFeatures } from './enFeatures';
+import { enCrossroads } from './enCrossroads';
 
 export const en = {
   ...enFacts,
@@ -16,6 +17,7 @@ export const en = {
   ...enGlossary,
   ...enSite,
   ...enFeatures,
+  ...enCrossroads,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',

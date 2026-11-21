@@ -7,6 +7,7 @@ import { esTools } from './esTools';
 import { esGlossary } from './esGlossary';
 import { esSite } from './esSite';
 import { esFeatures } from './esFeatures';
+import { esCrossroads } from './esCrossroads';
 
 export const es: Translation = {
   ...esFacts,
@@ -15,6 +16,7 @@ export const es: Translation = {
   ...esGlossary,
   ...esSite,
   ...esFeatures,
+  ...esCrossroads,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',
