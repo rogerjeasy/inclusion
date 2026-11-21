@@ -162,6 +162,12 @@ public protocol TrialsPort: Sendable {
     func programs() async -> [CriteriaProgram]
     /// The public demo pack for a bundle version (unvalidated JSON), or nil. Never throws.
     func demoPack(_ bundleVersion: Int) async -> JSONValue?
+    /// Daily Pulse: the triage-program-1 in the loaded bundle (unvalidated), or nil. Never throws.
+    func triageProgram() async -> JSONValue?
+}
+
+extension TrialsPort {
+    public func triageProgram() async -> JSONValue? { nil }
 }
 
 public struct SealedBriefRef: Sendable { public let id: String, key: String, expiresAt: String
