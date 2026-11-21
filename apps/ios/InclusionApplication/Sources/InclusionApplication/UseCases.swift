@@ -41,6 +41,10 @@ public struct PatientState: Sendable, Equatable {
     public var screeningPending = false
     /// Groups before the latest bundle (TRI-06), to say whether an amended trial's group changed.
     public var previousGroups: [String: MatchGroup]?
+    /// Saved Crossroads scenarios (paths only, never results).
+    public var crossroads: [CrossroadsScenario] = []
+    /// The Crossroads table chosen for the brief (Keep-doors-open section), same JSON as the web.
+    public var crossroadsBrief: JSONValue?
     public init() {}
 }
 
@@ -95,6 +99,8 @@ public enum PatientJSON {
         if s.airplaneOffered { o["airplaneOffered"] = true }
         if let v = s.lastUsedAt { o["lastUsedAt"] = .string(v) }
         if let v = s.sampleId { o["sampleId"] = .string(v) }
+        if !s.crossroads.isEmpty { o["crossroads"] = .array(s.crossroads.map(scenarioJSON)) }
+        if let b = s.crossroadsBrief { o["crossroadsBrief"] = b }
         if s.pressureOptIn { o["pressureOptIn"] = true }
         if let v = s.pressureSentAt { o["pressureSentAt"] = .string(v) }
         if !s.pressureMemo.isEmpty { o["pressureMemo"] = .object(s.pressureMemo.mapValues { .string($0) }) }
@@ -137,6 +143,8 @@ public enum PatientJSON {
         s.autoWipeDays = int(o["autoWipeDays"])
         s.lastUsedAt = o["lastUsedAt"]?.stringValue
         s.sampleId = o["sampleId"]?.stringValue
+        s.crossroads = parseScenarios(o["crossroads"])
+        if case .object? = o["crossroadsBrief"] { s.crossroadsBrief = o["crossroadsBrief"] }
         s.pressureOptIn = o["pressureOptIn"] == true
         s.pressureSentAt = o["pressureSentAt"]?.stringValue
         s.pressureMemo = (o["pressureMemo"]?.objectValue ?? [:]).compactMapValues { $0.stringValue.flatMap { PressureCategory(rawValue: $0)?.rawValue } }
@@ -273,7 +281,7 @@ public func careTeamQuestions(_ results: ScreeningResults, _ impacts: [FactImpac
 }
 
 public func buildBrief(facts: FactStore, results: ScreeningResults, programs: [CriteriaProgram], impacts: [FactImpact], calendar: [CalendarEntry],
-                       doorChecks: [DoorCheckSummary], createdAt: String, bundleVersion: Int?) -> JSONValue {
+                       doorChecks: [DoorCheckSummary], createdAt: String, bundleVersion: Int?, crossroads: JSONValue? = nil) -> JSONValue {
     let byId = Dictionary(programs.map { ($0.nctId, $0) }, uniquingKeysWith: { a, _ in a })
     let confirmed = facts.values.filter { $0.status == .CONFIRMED }.sorted { (FactCatalog.def($0.id)?.n ?? 0) < (FactCatalog.def($1.id)?.n ?? 0) }
     let factJSON: [JSONValue] = confirmed.map { f in
@@ -306,13 +314,16 @@ public func buildBrief(facts: FactStore, results: ScreeningResults, programs: [C
         return .object(o)
     }
     func items(_ xs: [DoorCheckItem]) -> JSONValue { .array(xs.map { .object(["nctId": .string($0.nctId), "title": .string($0.title), "spans": .array($0.spans.map { .string($0) })]) }) }
-    return .object([
+    var brief: [String: JSONValue] = [
         "v": 1, "createdAt": .string(createdAt), "facts": .array(factJSON), "trials": .array(trials), "questions": .array(questions),
         "calendar": .array(calendar.prefix(10).map { .object(["nctId": .string($0.nctId), "date": .string($0.date)]) }),
         "doorChecks": .array(doorChecks.prefix(3).map { .object(["label": .string($0.label), "therapyClass": .string($0.therapyClass), "closes": items($0.closes),
                                                                  "opens": items($0.opens), "shifts": .number(Double($0.shifts)), "before": .number(Double($0.before))]) }),
         "bundleVersion": bundleVersion.map { .number(Double($0)) } ?? .null,
-    ])
+    ]
+    // Crossroads: the Keep-doors-open section, when the patient added it.
+    if let crossroads { brief["crossroads"] = crossroads }
+    return .object(brief)
 }
 
 public struct CareTeamAnswer: Sendable, Equatable { public let fact: String; public let value: JSONValue; public let observedAt: String? }

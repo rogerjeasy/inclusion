@@ -677,6 +677,45 @@ public final class PatientController {
 
     public func rememberDoorCheck(_ s: DoorCheckSummary) { doorChecks = Array(([s] + doorChecks.filter { $0.therapyClass != s.therapyClass }).prefix(3)) }
 
+    // MARK: Crossroads
+
+    /// Starting paths from today's possible matches and calendar doors (never a suggestion).
+    public func crossroadsDefaults() -> [PathSpec] {
+        guard let insights else { return [] }
+        let therapy = isDemo ? state.sampleId.flatMap { demoTherapy[$0] } : nil
+        return defaultPaths(insights.results, insights.calendar, therapy: therapy)
+    }
+
+    /// The comparison for these paths, computed on the device; nil until they can be compared.
+    public func crossroadsCompare(_ paths: [PathSpec], stopAfterMonths: Int) -> ComparisonTable? {
+        guard insights != nil, canCompare(paths),
+              let r = try? crossroads(screenInput(), toEnginePaths(paths), stopAfterMonths: Double(stopAfterMonths)) else { return nil }
+        return buildTable(r, paths, programsById)
+    }
+
+    /// The drug the patient typed, as (name, class) from the bundled RxNorm-based table (as Door Check).
+    public func crossroadsDrug(_ text: String) -> (name: String, therapyClass: String)? {
+        guard let d = services.data.drugs.find(text) else { return nil }
+        return (d.name, d.primaryClass)
+    }
+
+    public func saveCrossroads(_ s: CrossroadsScenario) { update { $0.crossroads = saveScenario($0.crossroads, s) } }
+
+    public func removeCrossroads(_ id: String) { update { $0.crossroads.removeAll { $0.id == id } } }
+
+    public func setCrossroadsBrief(_ t: ComparisonTable?) {
+        let now = services.clock.nowIso()
+        update { $0.crossroadsBrief = t.map { keepDoorsOpen($0, createdAt: now) } }
+    }
+
+    /// The narrative on the device only: validated sentences, [] when none survived, .unavailable without a model.
+    public func narrateCrossroads(_ t: ComparisonTable, language: String) async -> DeviceAnswer<[NarrativeSentence]> {
+        guard await services.device.availability() == .available else { return .unavailable }
+        // The device-only port: the table never goes to the cloud.
+        guard let reply = await callDevice(.crossroads, narrativePrompt(t, language: language)).reply else { return .ok([]) }
+        return .ok(validateNarrative(reply, t))
+    }
+
     public func toggleSaved(_ id: String) { update { s in if let i = s.saved.firstIndex(of: id) { s.saved.remove(at: i) } else { s.saved.append(id) } } }
 
     public func setTrialNote(_ id: String, _ note: String) {
@@ -691,7 +730,7 @@ public final class PatientController {
     public func buildBriefJSON() -> JSONValue? {
         guard let insights else { return nil }
         return buildBrief(facts: state.facts, results: insights.results, programs: programs, impacts: insights.impacts, calendar: insights.calendar,
-                          doorChecks: doorChecks, createdAt: services.clock.nowIso(), bundleVersion: bundleVersion)
+                          doorChecks: doorChecks, createdAt: services.clock.nowIso(), bundleVersion: bundleVersion, crossroads: state.crossroadsBrief)
     }
 
     /// The Oncologist Brief for the PDF (CARE-01).
