@@ -34,7 +34,7 @@ import type {
 const programsOf = (input: ScreenInput): Map<string, CriteriaProgram> => indexTrials(input.trials);
 
 /** Drops cached verdicts for soft questions that read any of the changed facts. */
-function invalidateVerdicts(
+export function invalidateVerdicts(
   trials: readonly CriteriaProgram[],
   verdicts: Verdicts,
   changed: ReadonlySet<string>,
