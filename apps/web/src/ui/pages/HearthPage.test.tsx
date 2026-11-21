@@ -1,16 +1,27 @@
 // Hearth, the family circle (PRV-14), through the UI with fakes: the real circle protocol and Web
 // Crypto over an in-memory mailbox.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { HEARTH_KEY, parseHearth } from '../../application';
+import {
+  admit,
+  announce,
+  createCircle,
+  HEARTH_KEY,
+  parseHearth,
+  PROFILES_KEY,
+  readAnswer,
+  startInvite,
+  type MailItem,
+  type ProfilesIndex,
+} from '../../application';
 import { en } from '../../application/i18n/catalogs/en';
 import { renderPatient } from '../../test/renderPatient';
 
 // Key generation and sealing in jsdom are slow: allow a few seconds for each step.
-const SLOW = { timeout: 8000 };
+const SLOW = { timeout: 15_000 };
 
 const h = en.hearth;
 
-describe('Hearth page', { timeout: 30_000 }, () => {
+describe('Hearth page', { timeout: 60_000 }, () => {
   it('starts a circle stored encrypted in this profile’s vault, and invites with a code and QR', async () => {
     const { patient } = await renderPatient('/circle', { account: true, uid: 'u1' });
     fireEvent.change(await screen.findByLabelText(h.createName), { target: { value: 'Rosa' } });
@@ -31,6 +42,40 @@ describe('Hearth page', { timeout: 30_000 }, () => {
     ).toBeInTheDocument();
     // The ladder is on the page, with nothing sent to a cloud model.
     expect(screen.getByText(h.zeroCloud)).toBeInTheDocument();
+  });
+
+  it('a profile switch in the middle of pairing saves the circle into neither workspace', async () => {
+    const { patient, hearth } = await renderPatient('/circle', { account: true, uid: 'u3' });
+    // The owner's device, on the same (fake) mailbox.
+    const deps = { crypto: hearth.port.crypto, mailbox: hearth.mailbox, now: () => new Date() };
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Rosa’s phone'));
+    const invite = await startInvite(deps, owner, 'caregiver');
+    fireEvent.change(await screen.findByLabelText(h.joinCode), { target: { value: invite.code } });
+    fireEvent.change(screen.getAllByLabelText(h.createDevice)[1] as HTMLElement, {
+      target: { value: 'Ana’s laptop' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: h.join }));
+    fireEvent.click(await screen.findByRole('button', { name: h.sasMatch }, SLOW));
+    // Before the owner lets this device in, the person opens another profile.
+    fireEvent.click(screen.getByRole('link', { name: en.shell.people }));
+    fireEvent.change(await screen.findByLabelText('What do you call them?'), {
+      target: { value: 'Mom' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add and open' }));
+    await screen.findByText('You’re looking at Mom’s workspace.', {}, SLOW);
+    const items = await new Promise<readonly MailItem[]>((resolve) => {
+      const stop = hearth.mailbox.watch(invite.pairId, 'hearthPair', null, (x) => {
+        stop();
+        resolve(x);
+      });
+    });
+    const joiner = await readAnswer(deps, owner, invite, items);
+    owner = await admit(deps, owner, invite, joiner as NonNullable<typeof joiner>);
+    await new Promise((r) => setTimeout(r, 1500));
+    const idx = (await patient.port.openVault('u3').get(PROFILES_KEY)) as ProfilesIndex;
+    expect(await patient.port.openVault('u3').get(HEARTH_KEY)).toBeUndefined();
+    expect(await patient.port.openVault(`u3.p.${idx.active}`).get(HEARTH_KEY)).toBeUndefined();
+    expect(owner.roster).toBeDefined();
   });
 
   it('refuses a code that is not one', async () => {

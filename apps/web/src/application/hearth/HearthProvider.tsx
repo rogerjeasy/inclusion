@@ -179,7 +179,12 @@ export function HearthProvider({
   const sessionRef = useRef<CircleSession | null>(null);
   const simRef = useRef<CircleSession | null>(null);
   const demoMailbox = useRef<CircleMailboxPort | null>(null);
-  const vaultRef = useRef<VaultPort | null>(null);
+  /**
+   * The open workspace: a new object for every profile or user that opens (the guard). Each async
+   * step captures it when it starts and saves only into that same, still-open workspace, so a late
+   * pairing, sync or relay result never lands in another profile's vault.
+   */
+  const wsRef = useRef<{ readonly vault: VaultPort } | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
   const membership = hearth.membership;
@@ -201,7 +206,8 @@ export function HearthProvider({
     if (!owner || !patientReady) return;
     let live = true;
     const v = services.openVault(profileOwner(owner, active));
-    vaultRef.current = v;
+    const ws = { vault: v };
+    wsRef.current = ws;
     void v
       .get(HEARTH_KEY)
       .catch(() => undefined)
@@ -212,7 +218,7 @@ export function HearthProvider({
       });
     return () => {
       live = false;
-      vaultRef.current = null;
+      if (wsRef.current === ws) wsRef.current = null;
       setLoaded(false);
       setHearth(EMPTY_HEARTH);
       setView(EMPTY_VIEW);
@@ -223,20 +229,27 @@ export function HearthProvider({
     };
   }, [owner, active, patientReady, services]);
 
-  const save = useCallback((m: HearthMembership | null) => {
-    setHearth({ v: 1, membership: m });
-    // The demo's simulated laptop lives in this tab only: its circle is never stored.
-    if (m?.transport !== 'DEMO')
-      void vaultRef.current?.set(HEARTH_KEY, { v: 1, membership: m }).catch(() => undefined);
-  }, []);
+  const save = useCallback(
+    (m: HearthMembership | null, ws: { readonly vault: VaultPort } | null): boolean => {
+      // Started in another (or a closed) workspace: drop it.
+      if (ws === null || ws !== wsRef.current) return false;
+      setHearth({ v: 1, membership: m });
+      // The demo's simulated laptop lives in this tab only: its circle is never stored.
+      if (m?.transport !== 'DEMO')
+        void ws.vault.set(HEARTH_KEY, { v: 1, membership: m }).catch(() => undefined);
+      return true;
+    },
+    [],
+  );
 
   // ---- the open circle: watch it, keep the view, answer relay requests ----
   const circleKey = membership ? `${membership.transport}:${membership.deviceId}` : null;
   useEffect(() => {
     const m = mRef.current;
     if (!circleKey || !m) return;
+    const ws = wsRef.current;
     const s = new CircleSession(depsFor(m.transport), m, {
-      onMembership: (next) => save(next),
+      onMembership: (next) => save(next, ws),
       onView: setView,
       onRequest: (r) => setRequests((q) => (q.some((x) => x.id === r.id) ? q : [...q, r])),
     });
@@ -434,12 +447,13 @@ export function HearthProvider({
   useEffect(() => {
     if (!joining || !joinConfirmed) return;
     const deps = depsFor('CLOUD');
+    const ws = wsRef.current;
     return deps.mailbox.watch(joining.pairId, 'hearthPair', null, (items) => {
       void readWelcome(deps, joining, items).then((m) => {
-        if (!m) return;
+        if (!m || ws !== wsRef.current) return;
         setJoining(null);
         setJoinConfirmed(false);
-        save(m);
+        save(m, ws);
       });
     });
   }, [joining, joinConfirmed, depsFor, save]);
@@ -451,7 +465,8 @@ export function HearthProvider({
       const n = cleanName(name);
       const d = cleanName(deviceName);
       if (!n || !d) return;
-      save(await announce(deps, await createCircle(deps, n, d)));
+      const ws = wsRef.current;
+      save(await announce(deps, await createCircle(deps, n, d)), ws);
     },
     async invite(r) {
       const m = mRef.current;
@@ -490,12 +505,13 @@ export function HearthProvider({
       setJoinConfirmed(false);
     },
     async leave() {
+      const ws = wsRef.current;
       const m = mRef.current;
       if (!m) return;
       await leave(depsFor(m.transport), m).catch(() => undefined);
       simRef.current?.close();
       simRef.current = null;
-      save(null);
+      save(null, ws);
     },
     async revoke(deviceId) {
       await sessionRef.current?.revoke(deviceId);
@@ -553,6 +569,7 @@ export function HearthProvider({
     },
     async simulateLaptop(patientName, phoneName, laptopName) {
       if (!isDemo) return;
+      const ws = wsRef.current;
       simRef.current?.close();
       demoMailbox.current = services.demoMailbox();
       const deps = depsFor('DEMO');
@@ -606,8 +623,11 @@ export function HearthProvider({
       await sim.publish('caps', {
         device: { name: laptop.deviceName, pub: laptop.device.pub, canHost: true, autoServe: true },
       });
+      if (!save(m, ws)) {
+        sim.close();
+        return;
+      }
       simRef.current = sim;
-      save(m);
     },
   };
 
