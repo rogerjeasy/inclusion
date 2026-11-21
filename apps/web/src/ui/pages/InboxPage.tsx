@@ -84,7 +84,9 @@ const OUTCOME_TEXT = {
   MODEL_UNAVAILABLE: 'modelUnavailable',
   UNREADABLE: 'unreadable',
   FAILED: 'failed',
-} as const satisfies Readonly<Record<Exclude<CheckOutcome['kind'], 'NEW' | 'NOTHING_NEW'>, string>>;
+} as const satisfies Readonly<
+  Record<Exclude<CheckOutcome['kind'], 'NEW' | 'NOTHING_NEW' | 'CANCELLED'>, string>
+>;
 
 export function InboxPage() {
   const { t, language } = usePreferences();
@@ -126,7 +128,7 @@ export function InboxPage() {
 
   const shown = results.deliveries.filter((d) => d.status !== 'HELD');
   const message = (() => {
-    if (!outcome) return null;
+    if (!outcome || outcome.kind === 'CANCELLED') return null;
     if (outcome.kind === 'NEW') return { tone: 'info' as const, text: t('inbox.outcome.new') };
     if (outcome.kind === 'NOTHING_NEW')
       return {

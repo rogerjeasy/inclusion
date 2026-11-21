@@ -381,6 +381,12 @@ export interface PatientActions {
    * Results Before the Call: one atomic change to the results inbox and, when the patient adds a
    * delivery's values, to their facts (and the list of sources).
    */
+  /**
+   * A check that the workspace open now is still the one open when it was taken (another profile,
+   * user, demo or a wipe makes it false). Async work captures it before its first await and drops
+   * its result when it turns false, so nothing lands in someone else's vault.
+   */
+  workspaceGuard(): () => boolean;
   updateResults(
     f: (
       results: ResultsVault | undefined,
@@ -1201,6 +1207,7 @@ export function PatientProvider({
     setAutoWipe: (days) => update((s) => ({ ...s, autoWipeDays: days })),
     markAirplaneOffered: () => update((s) => ({ ...s, airplaneOffered: true })),
     dismissChanges: () => update((s) => ({ ...s, changes: [] })),
+    workspaceGuard: () => current(),
     updateResults: (f) =>
       update((s) => {
         const out = f(s.results, s.facts);

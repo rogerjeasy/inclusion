@@ -6,6 +6,8 @@
 import type { FhirResource } from 'fhir/r4';
 import {
   diffResults,
+  labKey,
+  reportKey,
   resultDoorChanges,
   testForFact,
   type HeldResults,
@@ -182,6 +184,40 @@ export async function ingest(
       deliveries: [delivery, ...history.deliveries].slice(0, MAX_DELIVERIES),
       ...(remindAt !== undefined && { remindAt }),
     },
+  };
+}
+
+/**
+ * Folds an ingest outcome into the vault's latest results (not the snapshot it was read from): new
+ * history is appended without repeats, the delivery is added once, and settings that changed in the
+ * meantime (calm mode, the portal session) are kept unless the outcome brings a newer session.
+ */
+export function mergeOutcome(
+  latest: ResultsVault,
+  snapshot: ResultsVault,
+  outcome: IngestOutcome,
+): ResultsVault {
+  const added = <T>(after: readonly T[], before: readonly T[]) => after.slice(before.length);
+  const labKeys = new Set(latest.labs.map(labKey));
+  const repKeys = new Set(latest.reports.map(reportKey));
+  const labs = added(outcome.results.labs, snapshot.labs).filter((l) => !labKeys.has(labKey(l)));
+  const reports = added(outcome.results.reports, snapshot.reports).filter(
+    (r) => !repKeys.has(reportKey(r)),
+  );
+  const delivery = outcome.kind === 'NEW' ? outcome.delivery : null;
+  const remindAt = latest.remindAt ?? outcome.results.remindAt;
+  const portal =
+    outcome.results.portal !== snapshot.portal ? outcome.results.portal : latest.portal;
+  return {
+    ...latest,
+    labs: [...latest.labs, ...labs].slice(-MAX_HISTORY),
+    reports: [...latest.reports, ...reports].slice(-MAX_HISTORY),
+    deliveries:
+      delivery && !latest.deliveries.some((d) => d.id === delivery.id)
+        ? [delivery, ...latest.deliveries].slice(0, MAX_DELIVERIES)
+        : latest.deliveries,
+    ...(remindAt !== undefined && delivery?.status === 'HELD' && { remindAt }),
+    ...(portal !== undefined && { portal }),
   };
 }
 

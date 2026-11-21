@@ -25,7 +25,14 @@ import type {
   TextLocatorPort,
 } from '../patient/ports';
 import type { SourceKind } from '../patient/state';
-import { doorsFor, factsWith, ingest, seedResults, type IngestOutcome } from './inbox';
+import {
+  doorsFor,
+  factsWith,
+  ingest,
+  mergeOutcome,
+  seedResults,
+  type IngestOutcome,
+} from './inbox';
 import type { ResultsPortalPort, TestExplainerPort } from './ports';
 import {
   markSeen,
@@ -68,6 +75,8 @@ export interface ResultsDeviceServices {
 export type CheckOutcome =
   | { readonly kind: 'NEW'; readonly id: string }
   | { readonly kind: 'NOTHING_NEW'; readonly backfill: number }
+  /** The workspace changed (another profile, user or demo) while it ran: nothing was written. */
+  | { readonly kind: 'CANCELLED' }
   | {
       readonly kind:
         | 'NO_SOURCE'
@@ -164,19 +173,16 @@ export function ResultsProvider({
     };
   };
 
-  const apply = (outcome: IngestOutcome): CheckOutcome => {
-    p.updateResults((r) => {
-      const base = parseResults(r) ?? ref.current.results;
-      // Keep anything that changed while the delivery was read (calm mode, the portal session).
-      return {
-        results: {
-          ...outcome.results,
-          ...(base.calm !== undefined && { calm: base.calm }),
-          ...(base.portal !== undefined &&
-            outcome.results.portal === undefined && { portal: base.portal }),
-        },
-      };
-    });
+  /** Writes an outcome into the vault that is open now, only if it is the one the work started in. */
+  const apply = (
+    still: () => boolean,
+    snapshot: ResultsVault,
+    outcome: IngestOutcome,
+  ): CheckOutcome => {
+    if (!still()) return { kind: 'CANCELLED' };
+    p.updateResults((r) => ({
+      results: mergeOutcome(parseResults(r) ?? snapshot, snapshot, outcome),
+    }));
     return outcome.kind === 'NEW'
       ? { kind: 'NEW', id: outcome.delivery.id }
       : { kind: 'NOTHING_NEW', backfill: outcome.backfill };
@@ -189,13 +195,16 @@ export function ResultsProvider({
   };
 
   const run = async (
+    still: () => boolean,
     resources: readonly FhirResource[],
     source: DeliverySource,
     label: string,
     extra: Partial<{ portal: unknown; dropped: number }> = {},
   ): Promise<CheckOutcome> => {
+    if (!still()) return { kind: 'CANCELLED' };
     const { results: r, state: s } = ref.current;
     const at = device.now();
+    const snapshot = r;
     const outcome = await ingest(
       extra.portal !== undefined ? { ...r, portal: extra.portal } : r,
       s.facts,
@@ -211,7 +220,7 @@ export function ResultsProvider({
         ...(extra.dropped !== undefined && { dropped: extra.dropped }),
       },
     );
-    return apply(outcome);
+    return apply(still, snapshot, outcome);
   };
 
   const parse = (text: string): FhirResource[] | null => {
@@ -222,7 +231,7 @@ export function ResultsProvider({
     }
   };
 
-  const checkDemo = async (): Promise<CheckOutcome> => {
+  const checkDemo = async (still: () => boolean): Promise<CheckOutcome> => {
     const feed = demoFeed(ref.current.state.sampleId ?? '');
     const cursor = ref.current.results.demoCursor ?? 0;
     const next = feed[cursor];
@@ -230,7 +239,8 @@ export function ResultsProvider({
     const resources = (next.bundle.entry ?? []).flatMap((e) =>
       e.resource ? [e.resource as FhirResource] : [],
     );
-    const out = await run(resources, 'DEMO', next.label);
+    const out = await run(still, resources, 'DEMO', next.label);
+    if (out.kind === 'CANCELLED') return out;
     p.updateResults((r) => ({
       results: { ...(parseResults(r) ?? ref.current.results), demoCursor: cursor + 1 },
     }));
@@ -239,15 +249,19 @@ export function ResultsProvider({
 
   const actions: ResultsContextValue['actions'] = {
     async check() {
-      if (isDemo) return checkDemo();
+      const still = p.workspaceGuard();
+      if (isDemo) return checkDemo(still);
       const session = ref.current.results.portal;
       if (session === undefined) return { kind: 'NO_SOURCE' };
       try {
         const pulled = await services.portal.pull(session);
+        if (!still()) return { kind: 'CANCELLED' };
         if (pulled === 'RECONNECT') return { kind: 'RECONNECT' };
         const resources = parse(pulled.resources);
         if (!resources) return { kind: 'NOTHING_NEW', backfill: 0 };
-        return await run(resources, 'PORTAL', t('inbox.portalLabel'), { portal: pulled.session });
+        return await run(still, resources, 'PORTAL', t('inbox.portalLabel'), {
+          portal: pulled.session,
+        });
       } catch {
         return { kind: 'FAILED' };
       }
@@ -255,8 +269,10 @@ export function ResultsProvider({
     connectPortal: (returnPath) => services.portal.connect(returnPath),
     portalReturning: () => services.portal.isReturning(),
     async completePortal() {
+      const still = p.workspaceGuard();
       try {
         const pulled = await services.portal.complete();
+        if (!still()) return { kind: 'CANCELLED' };
         const resources = parse(pulled.resources);
         if (!resources) {
           p.updateResults((r) => ({
@@ -264,7 +280,9 @@ export function ResultsProvider({
           }));
           return { kind: 'NOTHING_NEW', backfill: 0 };
         }
-        return await run(resources, 'PORTAL', t('inbox.portalLabel'), { portal: pulled.session });
+        return await run(still, resources, 'PORTAL', t('inbox.portalLabel'), {
+          portal: pulled.session,
+        });
       } catch {
         return { kind: 'FAILED' };
       }
@@ -273,13 +291,14 @@ export function ResultsProvider({
       if (isDemo) return { kind: 'DEMO_ONLY' };
       const resources = parse(text);
       if (!resources) return { kind: 'NOT_FHIR' };
-      return run(resources, 'FILE', name);
+      return run(p.workspaceGuard(), resources, 'FILE', name);
     },
     async importResources(resources, label, source) {
       if (isDemo) return { kind: 'DEMO_ONLY' };
-      return run(resources, source, label);
+      return run(p.workspaceGuard(), resources, source, label);
     },
     async snapPhoto(image, name) {
+      const still = p.workspaceGuard();
       if (isDemo) return { kind: 'DEMO_ONLY' };
       if (!snapEnabled) return { kind: 'DISABLED' };
       if (!/^image\/(?:jpeg|png)$/.test(image.type)) return { kind: 'NOT_AN_IMAGE' };
@@ -298,11 +317,12 @@ export function ResultsProvider({
         return { kind: 'UNREADABLE' };
       }
       const words = await device.textLocator.read(image).catch(() => null);
+      if (!still()) return { kind: 'CANCELLED' };
       const text = words ? words.words.map((w) => w.text).join(' ') : null;
       const at = device.now();
       const photo = validatePhoto(reply, text, localIsoDate(at), randomId());
       if (photo.resources.length === 0) return { kind: 'UNREADABLE' };
-      return run(photo.resources, 'PHOTO', name, { dropped: photo.dropped });
+      return run(still, photo.resources, 'PHOTO', name, { dropped: photo.dropped });
     },
     addToFacts(id) {
       const { results: r, state: s } = ref.current;
@@ -342,7 +362,10 @@ export function ResultsProvider({
     async explain(testId) {
       const prompt = publicTestPrompt(testId, language as ExplainerLanguage);
       if (!prompt) return { kind: 'GLOSSARY' };
+      const still = p.workspaceGuard();
       const r = await services.explainer.explain(prompt).catch(() => null);
+      // Public text only, and nothing is written; still, an answer is not shown in another workspace.
+      if (!still()) return { kind: 'GLOSSARY' };
       return r ? { kind: 'MODEL', source: r.source, text: r.text } : { kind: 'GLOSSARY' };
     },
   };
