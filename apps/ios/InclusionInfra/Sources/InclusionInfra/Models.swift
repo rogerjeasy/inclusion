@@ -100,6 +100,19 @@ func judgeTools(_ summary: DeidentifiedSummary, today: String, sink: VerdictSink
     @Guide(description: "The ids of the sentences used, like S3") var cites: [String]
 }
 
+/// Crossroads narrative: sentences written from the comparison table, each citing its cells.
+@Generable struct NarrativeReply {
+    @Generable struct Sentence {
+        @Guide(description: "One short, plain sentence about the table") var text: String
+        @Guide(description: "The ids of the table cells used, like A.closed") var cites: [String]
+    }
+    @Guide(description: "Two to five sentences") var sentences: [Sentence]
+}
+
+extension NarrativeReply {
+    var json: JSONValue { ["sentences": .array(sentences.map { ["text": .string($0.text), "cites": .array($0.cites.map(JSONValue.string))] })] }
+}
+
 extension LensReading {
     var json: JSONValue { ["facts": .array(facts.map { ["id": .string($0.id), "value": .string($0.value), "quote": .string($0.quote)] })] }
 }
@@ -237,6 +250,7 @@ struct AppleDeviceModel: DeviceModelPort {
         case .lens: out = try await session.respond(to: prompt, generating: LensReading.self).content.json
         case .interview: out = try await session.respond(to: prompt, generating: InterviewReply.self).content.json
         case .qa: out = try await session.respond(to: prompt, generating: QaReply.self).content.json
+        case .crossroads: out = try await session.respond(to: prompt, generating: NarrativeReply.self).content.json
         }
         await ledger.append(NewLedgerEntry(host: "this device", purpose: .MODEL_ON_DEVICE, bytesOut: 0, bytesIn: 0, dataClass: .NONE, carriesPatientData: false))
         return out
