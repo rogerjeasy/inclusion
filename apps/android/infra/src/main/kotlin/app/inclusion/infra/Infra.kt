@@ -27,6 +27,7 @@ import app.inclusion.infra.device.PageReader
 import app.inclusion.infra.egress.BundlePing
 import app.inclusion.infra.egress.DEFAULT_JUDGE_CLOUD_MODEL
 import app.inclusion.infra.egress.Egress
+import app.inclusion.infra.egress.FirestoreMailbox
 import com.google.firebase.FirebaseApp
 import java.security.SecureRandom
 
@@ -55,6 +56,9 @@ class Infra(
     /** Results Before the Call: the public test explainer (PREFER_IN_CLOUD) and the portal re-pull. */
     val explainer: TestExplainerPort,
     val resultsPortal: ResultsPortalPort,
+    /** Hearth (PRV-14): circle cryptography and the Firestore capability mailboxes. */
+    val hearthCrypto: app.inclusion.application.HearthCryptoPort = HearthCrypto(),
+    val hearthMailbox: app.inclusion.application.CircleMailboxPort? = null,
 ) {
     /** Called when the Amendment Watch topic pings (a new trial list exists). */
     fun onBundlePing(listener: () -> Unit) { BundlePing.listener = listener }
@@ -111,5 +115,6 @@ fun createInfra(
             cloudAllowed = { BuildConfig.ALLOW_CLOUD_EXPLAINER && config.cloudBackupEnabled() },
         ),
         resultsPortal = egress.resultsPortal,
+        hearthMailbox = FirestoreMailbox(egress.firestore, ledger),
     )
 }

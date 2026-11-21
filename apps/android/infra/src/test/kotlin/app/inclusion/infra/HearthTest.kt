@@ -121,6 +121,27 @@ class HearthTest {
     }
 
     @Test
+    fun `a viewer never hosts, and a future-dated note can't pin a host`() = runBlocking {
+        val mailbox = MemoryMailbox()
+        val c = circle(mailbox)
+        var owner = c.announce(c.create("Rosa", "Rosa's phone"))
+        val (o2, dad) = pair(c, mailbox, owner, CircleRole.viewer, "Dad")
+        owner = o2
+        c.publish(dad, DocKind.caps, mapOf("device" to buildJsonObject {
+            put("name", "Dad"); put("pub", dad.device.pub); put("canHost", true); put("autoServe", true)
+        }))
+        val view = c.readView(owner, mailbox.list(owner.keys.circle, "hearthDocs"))
+        assertNull(c.pickHost(view, owner.deviceId))
+        // A caregiver's note dated far in the future is not "the freshest" host.
+        val (o3, ana) = pair(c, mailbox, owner, CircleRole.caregiver, "Ana")
+        val future = HearthCircle(crypto, mailbox) { Instant.parse("2099-01-01T00:00:00Z") }
+        future.publish(ana, DocKind.caps, mapOf("device" to buildJsonObject {
+            put("name", "Ana"); put("pub", ana.device.pub); put("canHost", true); put("autoServe", true)
+        }))
+        assertNull(c.pickHost(c.readView(o3, mailbox.list(owner.keys.circle, "hearthDocs")), o3.deviceId))
+    }
+
+    @Test
     fun `relays a judge batch to the roster key of a family host`() = runBlocking {
         val mailbox = MemoryMailbox()
         val c = circle(mailbox)

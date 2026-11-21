@@ -42,6 +42,8 @@ class Egress(context: Context, app: FirebaseApp, val ledger: LedgerPort, publicA
 
     /** Firestore documents: sealed briefs and answers, problem reports, public Pressure Map totals. */
     val store = CloudStore(db, ledger)
+    /** Hearth circle mailboxes (ciphertext only; each write is ledgered by the mailbox). */
+    val firestore: FirebaseFirestore get() = db
 
     /** Cloud Functions callables (content-free counters, the randomized Pressure Map word). */
     val callables = Callables(app, ledger)
