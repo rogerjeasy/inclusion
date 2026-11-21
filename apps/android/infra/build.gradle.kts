@@ -14,8 +14,15 @@ android {
     buildFeatures { buildConfig = true }
     buildTypes {
         // TRI-11: the sha256-only fallback (no signing key yet) exists only in debug builds.
-        debug { buildConfigField("boolean", "ALLOW_UNSIGNED_BUNDLE", "true") }
-        release { buildConfigField("boolean", "ALLOW_UNSIGNED_BUNDLE", "false") }
+        debug {
+            buildConfigField("boolean", "ALLOW_UNSIGNED_BUNDLE", "true")
+            // Cost control: debug builds never reach the paid cloud explainer (as on the web).
+            buildConfigField("boolean", "ALLOW_CLOUD_EXPLAINER", "false")
+        }
+        release {
+            buildConfigField("boolean", "ALLOW_UNSIGNED_BUNDLE", "false")
+            buildConfigField("boolean", "ALLOW_CLOUD_EXPLAINER", "true")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
