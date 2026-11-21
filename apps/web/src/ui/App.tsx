@@ -3,9 +3,11 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom
 import {
   AppUpdateProvider,
   ConfigProvider,
+  NO_RESULTS_SERVICES,
   PatientProvider,
   PreferencesProvider,
   RelayProvider,
+  ResultsProvider,
   SessionProvider,
   ShowcaseProvider,
   TrialsProvider,
@@ -13,6 +15,7 @@ import {
   type AppUpdatePort,
   type ConfigPort,
   type PatientServices,
+  type ResultsServices,
   type AuthPort,
   type Language,
   type PreferencesPort,
@@ -42,6 +45,7 @@ import { FactsPage } from './pages/FactsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RecordsPage } from './pages/RecordsPage';
 import { ResultsPage } from './pages/ResultsPage';
+import { InboxPage } from './pages/InboxPage';
 import { TimelinePage } from './pages/TimelinePage';
 import { TrialPage } from './pages/TrialPage';
 import { AudiencePage } from './pages/site/AudiencePage';
@@ -69,11 +73,13 @@ export interface AppServices {
   showcase: ShowcasePort;
   trials: TrialsPort;
   patient: PatientServices;
+  /** Results Before the Call: portal re-pull and the public test explainer (optional in tests). */
+  results?: ResultsServices;
 }
 
 /** Routes without the router, so tests can mount them in a MemoryRouter. */
 export function AppRoutes({
-  services: { auth, updates, config, preferences, showcase, trials, patient },
+  services: { auth, updates, config, preferences, showcase, trials, patient, results },
 }: {
   services: AppServices;
 }) {
@@ -136,6 +142,12 @@ export function AppRoutes({
                                 <VisitLoopProvider services={patient}>
                                   <WorkspaceLayout />
                                 </VisitLoopProvider>
+                                <ResultsProvider
+                                  services={results ?? NO_RESULTS_SERVICES}
+                                  device={patient}
+                                >
+                                  <WorkspaceLayout />
+                                </ResultsProvider>
                               </PatientProvider>
                             </TrialsProvider>
                           }
@@ -145,6 +157,7 @@ export function AppRoutes({
                           <Route path={PATHS.facts} element={<FactsPage />} />
                           <Route path={PATHS.timeline} element={<TimelinePage />} />
                           <Route path={PATHS.results} element={<ResultsPage />} />
+                          <Route path={PATHS.inbox} element={<InboxPage />} />
                           <Route path={PATHS.trial} element={<TrialPage />} />
                           <Route path={PATHS.doorCheck} element={<DoorCheckPage />} />
                           <Route path={PATHS.crossroads} element={<CrossroadsPage />} />

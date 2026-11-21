@@ -25,6 +25,7 @@ export const WORKSPACE_NAV: readonly WorkspaceNavGroup[] = [
     label: 'shell.groupHealth',
     items: [
       { to: PATHS.records, label: 'appNav.records', icon: 'file' },
+      { to: PATHS.inbox, label: 'inbox.nav', icon: 'trend' },
       { to: PATHS.facts, label: 'appNav.facts', icon: 'checklist' },
       { to: PATHS.timeline, label: 'shell.timeline', icon: 'route' },
       { to: PATHS.interview, label: 'shell.interview', icon: 'interview' },

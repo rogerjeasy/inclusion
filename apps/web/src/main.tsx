@@ -7,8 +7,8 @@ import { createConnectivity, createCounts, createEgress } from './infra/counts';
 import { createFirebaseAuth, initFirebase, recordAppCheckRefreshes } from './infra/firebase';
 import { loadZipLookup } from './infra/geo';
 import { createLedger } from './infra/ledger';
-import { createAiLogicModels } from './infra/model';
-import { createSmartPortal } from './infra/portal';
+import { createAiLogicModels, createTestExplainer } from './infra/model';
+import { createResultsPortal, createSmartPortal } from './infra/portal';
 import { createFirestoreReports } from './infra/reports';
 import { createPressure, secureRandom } from './infra/pressure';
 import { createIndexedDbVault } from './infra/vault';
@@ -50,6 +50,11 @@ createRoot(document.getElementById('root')!).render(
         preferences: createBrowserPreferences(),
         showcase: createHostedShowcase(ledger),
         trials: createFirestoreTrials(app, ledger, () => config.settings().bundleMaxAgeDays),
+        results: {
+          portal: createResultsPortal(egress),
+          // Public text only (PublicTestPrompt): PREFER_IN_CLOUD, on-device fallback, then the glossary.
+          explainer: createTestExplainer(app, ledger, { cloudAllowed: () => cloudModelAllowed }),
+        },
         patient: {
           openVault: createIndexedDbVault,
           demoPack: createDemoPackFetcher(ledger),

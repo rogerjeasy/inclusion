@@ -17,6 +17,8 @@ export const PATHS = {
   facts: '/facts',
   timeline: '/timeline',
   results: '/results',
+  /** Results Before the Call: new lab values and reports. */
+  inbox: '/new-results',
   trial: '/trials/:nctId',
   doorCheck: '/door-check',
   crossroads: '/crossroads',
