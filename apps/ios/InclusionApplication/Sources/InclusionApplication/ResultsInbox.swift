@@ -325,29 +325,29 @@ public func resultsAgendaItems(_ results: ResultsVault?, now: Date, terms: Repor
     let held = recent.filter { $0.status == .HELD }
     if !held.isEmpty {
         out.append(AgendaContribution(
-            id: "results:held", kind: .result, urgency: 1, messageKey: "inbox.agenda.held", params: ["count": String(held.count)],
+            id: "results:held", kind: .result, urgency: 1, messageKey: "inbox.agenda.held", params: agendaParams(["count": String(held.count)]),
             sourceRef: held.map(\.id).joined(separator: ",")))
     }
     for d in recent where d.status != .HELD {
         for q in deliveryQuestions(d, history: results.labs, terms: terms) {
             out.append(AgendaContribution(
                 id: "results:\(q.id)", kind: q.key == "inbox.q.labTrials" ? .door : .result, urgency: agendaUrgency[q.key] ?? 1,
-                messageKey: q.key, params: q.params, sourceRef: d.id))
+                messageKey: q.key, params: agendaParams(q.params), sourceRef: d.id))
         }
         for r in d.reports where r.reading.method == .none {
             out.append(AgendaContribution(
                 id: "results:unread:\(r.report.ref ?? "\(r.report.code):\(r.report.date)")", kind: .unknown, urgency: 1,
-                messageKey: "inbox.agenda.unread", params: ["date": r.report.date], sourceRef: d.id))
+                messageKey: "inbox.agenda.unread", params: agendaParams(["date": r.report.date]), sourceRef: d.id))
         }
         if let doors = d.doors, !doors.closed.isEmpty {
             out.append(AgendaContribution(
                 id: "results:closed:\(d.id)", kind: .door, urgency: 2, messageKey: "inbox.agenda.doorsClosed",
-                params: ["count": String(doors.closed.count)], sourceRef: doors.closed.map(\.nctId).joined(separator: ",")))
+                params: agendaParams(["count": String(doors.closed.count)]), sourceRef: doors.closed.map(\.nctId).joined(separator: ",")))
         }
         if let doors = d.doors, !doors.opened.isEmpty {
             out.append(AgendaContribution(
                 id: "results:opened:\(d.id)", kind: .door, urgency: 1, messageKey: "inbox.agenda.doorsOpened",
-                params: ["count": String(doors.opened.count)], sourceRef: doors.opened.map(\.nctId).joined(separator: ",")))
+                params: agendaParams(["count": String(doors.opened.count)]), sourceRef: doors.opened.map(\.nctId).joined(separator: ",")))
         }
     }
     var seen = Set<String>()
@@ -357,4 +357,9 @@ public func resultsAgendaItems(_ results: ResultsVault?, now: Date, terms: Repor
         let c = compareText(a.element.id, b.element.id)
         return c != 0 ? c < 0 : a.offset < b.offset
     }.map(\.element)
+}
+
+/// The shared agenda params: a count as a number, everything else as text (web convention).
+func agendaParams(_ p: [String: String]) -> [String: JSONValue] {
+    p.reduce(into: [:]) { o, kv in o[kv.key] = kv.key == "count" ? (Double(kv.value).map(JSONValue.number) ?? .string(kv.value)) : .string(kv.value) }
 }

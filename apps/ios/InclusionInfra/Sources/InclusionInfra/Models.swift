@@ -149,12 +149,15 @@ extension AvsReply {
         if !nextVisitDate.isEmpty { o["nextVisit"] = ["date": .string(nextVisitDate), "quote": .string(nextVisitQuote)] }
         return .object(o)
     }
-@Generable struct NarrativeReply {
+}
+
+// Results Before the Call: a report's impression and comparison sentences, copied word for word.
+@Generable struct ReportNarrativeReply {
     @Guide(description: "Sentences copied word for word from the report's impression, conclusion or diagnosis") var impression: [String]
     @Guide(description: "Sentences copied word for word that compare with an earlier study or say what changed") var comparison: [String]
 }
 
-extension NarrativeReply {
+extension ReportNarrativeReply {
     var json: JSONValue { ["impression": .array(impression.map(JSONValue.string)), "comparison": .array(comparison.map(JSONValue.string))] }
 }
 
@@ -298,7 +301,7 @@ struct AppleDeviceModel: DeviceModelPort {
         case .crossroads: out = try await session.respond(to: prompt, generating: NarrativeReply.self).content.json
         case .afterVisit: out = try await session.respond(to: prompt, generating: AvsReply.self).content.json
         // Results Before the Call: a report's sentences, copied; the caller quote-checks every one.
-        case .narrative: out = try await session.respond(to: prompt, generating: NarrativeReply.self).content.json
+        case .narrative: out = try await session.respond(to: prompt, generating: ReportNarrativeReply.self).content.json
         }
         await ledger.append(NewLedgerEntry(host: "this device", purpose: .MODEL_ON_DEVICE, bytesOut: 0, bytesIn: 0, dataClass: .NONE, carriesPatientData: false))
         return out

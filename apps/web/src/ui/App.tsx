@@ -139,14 +139,13 @@ export function AppRoutes({
                           element={
                             <TrialsProvider trials={trials}>
                               <PatientProvider services={patient}>
-                                <VisitLoopProvider services={patient}>
-                                  <WorkspaceLayout />
-                                </VisitLoopProvider>
                                 <ResultsProvider
                                   services={results ?? NO_RESULTS_SERVICES}
                                   device={patient}
                                 >
-                                  <WorkspaceLayout />
+                                  <VisitLoopProvider services={patient}>
+                                    <WorkspaceLayout />
+                                  </VisitLoopProvider>
                                 </ResultsProvider>
                               </PatientProvider>
                             </TrialsProvider>

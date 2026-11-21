@@ -310,19 +310,23 @@ fun resultsAgendaItems(results: ResultsVault?, nowIso: String, terms: ReportGlos
     val recent = results.deliveries.filter { d -> runCatching { !Instant.parse(d.at).isBefore(since) }.getOrDefault(false) }
     val out = ArrayList<AgendaContribution>()
     val held = recent.filter { it.status == DeliveryStatus.HELD }
-    if (held.isNotEmpty()) out += AgendaContribution("results:held", AgendaKind.result, 1, "inbox.agenda.held", mapOf("count" to "${held.size}"), held.joinToString(",") { it.id })
+    if (held.isNotEmpty()) out += AgendaContribution("results:held", AgendaKind.RESULT, 1, "inbox.agenda.held", agendaParams(mapOf("count" to "${held.size}")), held.joinToString(",") { it.id })
     for (d in recent) {
         if (d.status == DeliveryStatus.HELD) continue
         for (q in deliveryQuestions(d, results.labs, terms)) {
-            out += AgendaContribution("results:${q.id}", if (q.key == "inbox.q.labTrials") AgendaKind.door else AgendaKind.result, URGENCY[q.key] ?: 1, q.key, q.params, d.id)
+            out += AgendaContribution("results:${q.id}", if (q.key == "inbox.q.labTrials") AgendaKind.DOOR else AgendaKind.RESULT, URGENCY[q.key] ?: 1, q.key, agendaParams(q.params), d.id)
         }
         for (r in d.reports) if (r.reading.method == app.inclusion.records.ReadingMethod.NONE) {
-            out += AgendaContribution("results:unread:${r.report.ref ?: "${r.report.code}:${r.report.date}"}", AgendaKind.unknown, 1, "inbox.agenda.unread", mapOf("date" to r.report.date), d.id)
+            out += AgendaContribution("results:unread:${r.report.ref ?: "${r.report.code}:${r.report.date}"}", AgendaKind.UNKNOWN, 1, "inbox.agenda.unread", agendaParams(mapOf("date" to r.report.date)), d.id)
         }
         d.doors?.let { doors ->
-            if (doors.closed.isNotEmpty()) out += AgendaContribution("results:closed:${d.id}", AgendaKind.door, 2, "inbox.agenda.doorsClosed", mapOf("count" to "${doors.closed.size}"), doors.closed.joinToString(",") { it.nctId })
-            if (doors.opened.isNotEmpty()) out += AgendaContribution("results:opened:${d.id}", AgendaKind.door, 1, "inbox.agenda.doorsOpened", mapOf("count" to "${doors.opened.size}"), doors.opened.joinToString(",") { it.nctId })
+            if (doors.closed.isNotEmpty()) out += AgendaContribution("results:closed:${d.id}", AgendaKind.DOOR, 2, "inbox.agenda.doorsClosed", agendaParams(mapOf("count" to "${doors.closed.size}")), doors.closed.joinToString(",") { it.nctId })
+            if (doors.opened.isNotEmpty()) out += AgendaContribution("results:opened:${d.id}", AgendaKind.DOOR, 1, "inbox.agenda.doorsOpened", agendaParams(mapOf("count" to "${doors.opened.size}")), doors.opened.joinToString(",") { it.nctId })
         }
     }
     return out.distinctBy { it.id }.sortedWith(compareByDescending<AgendaContribution> { it.urgency }.thenBy { it.id })
 }
+
+/** The shared agenda params: a count as a number, everything else as text (web convention). */
+internal fun agendaParams(p: Map<String, String>): Map<String, kotlinx.serialization.json.JsonPrimitive> =
+    p.mapValues { (k, v) -> if (k == "count") v.toIntOrNull()?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonPrimitive(v) else kotlinx.serialization.json.JsonPrimitive(v) }
