@@ -16,6 +16,7 @@ import app.inclusion.domain.pulse.PulseItem
 import app.inclusion.domain.pulse.Ratings
 import app.inclusion.domain.pulse.StoredTriage
 import app.inclusion.domain.pulse.SymptomStory
+import app.inclusion.domain.pulse.TriageLevel
 import app.inclusion.domain.pulse.TriageProgram
 import app.inclusion.domain.pulse.TriageProgramJson
 import app.inclusion.domain.pulse.TriageResult
@@ -149,8 +150,15 @@ class PulseController(
         val others = PulseJson.decode(patient.view.value.state.pulse).checkins.filter { it.date != today }
         val r = triage(program, others + base, today)
         change { upsertCheckIn(it, base.copy(triage = StoredTriage(r.level, r.fired.map { f -> f.id }, r.revision))) }
+        if (r.level == TriageLevel.RED) onRedFlag?.invoke()
         return r
     }
+
+    /**
+     * Called once when a newly saved check-in triages RED (Hearth wires it to one quiet circle alert).
+     * It carries nothing about the check-in: the circle shows only "{name} may need a call".
+     */
+    var onRedFlag: (() -> Unit)? = null
 
     fun setClinic(name: String, afterHours: String, daytime: String): Boolean {
         val after = cleanPhone(afterHours) ?: return false

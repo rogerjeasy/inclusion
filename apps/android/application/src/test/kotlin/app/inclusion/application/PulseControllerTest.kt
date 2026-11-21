@@ -88,6 +88,18 @@ class PulseControllerTest {
     }
 
     @Test
+    fun `a red check-in calls the red-flag hook once, an ordinary one does not`() = runTest(StandardTestDispatcher()) {
+        val (patient, pulse) = pair(this, Device(null))
+        patient.start(); patient.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        var flags = 0
+        pulse.onRedFlag = { flags++ }
+        pulse.save(CheckInDraft(emptyMap(), 36.8, null, emptyList()))
+        assertEquals(0, flags)
+        pulse.save(CheckInDraft(emptyMap(), 38.4, null, emptyList()))
+        assertEquals(1, flags)
+    }
+
+    @Test
     fun `without a model only the temperature rule reads the words`() = runTest(StandardTestDispatcher()) {
         val (patient, pulse) = pair(this, Device(null))
         patient.start(); patient.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()

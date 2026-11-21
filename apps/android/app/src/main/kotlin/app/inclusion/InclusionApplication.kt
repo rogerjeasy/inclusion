@@ -170,6 +170,8 @@ open class InclusionApplication : Application() {
             scope,
         )
         hearth = circle
+        // Daily Pulse → Hearth: a red check-in sends the family circle one quiet alert.
+        pulse.onRedFlag = { scope.launch { circle.publishCircleAlert("RED_FLAG", "hearth.alertMsg.redFlag", emptyMap()) } }
         patient.judgeRouter = circle
         patient.onWorkspace = { v -> scope.launch { circle.bind(v) } }
     }
