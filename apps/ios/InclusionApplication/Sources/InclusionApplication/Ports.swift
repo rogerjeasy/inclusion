@@ -129,6 +129,7 @@ public protocol JudgePort: Sendable {
 
 /// What a device-only model call is for; each has its own structured (@Generable) reading.
 public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, crossroads, afterVisit, narrative }
+public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, pulse }
 
 /// Always on-device, whatever the Privacy Dial says (Pathology Lens, interview, Trial Q&A). It can
 /// never fall back to the cloud. Text only on iOS.
@@ -227,6 +228,13 @@ public protocol NotificationsPort: Sendable {
     func removeAll() async
     /// Amendment Watch: the quiet copy only, never a trial or a group.
     func postQuietUpdate(_ body: String) async
+    func scheduleDaily(id: String, hour: Int, minute: Int, body: String) async -> Bool
+}
+
+extension NotificationsPort {
+    /// Daily Pulse: one repeating local reminder at `hour`:`minute` with quiet text. False when the
+    /// adapter has no repeating reminders.
+    public func scheduleDaily(id: String, hour: Int, minute: Int, body: String) async -> Bool { false }
 }
 
 /// The Cloud Messaging topic every device shares (`bundle-oncology-us`): data-only, no content.

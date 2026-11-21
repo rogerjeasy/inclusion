@@ -49,6 +49,8 @@ public struct PatientState: Sendable, Equatable {
     public var visitLoop = VisitLoopState()
     /// Results Before the Call: the results inbox, its history and calm mode.
     public var results: ResultsVault?
+    /// Daily Pulse, in the web's JSON shape (read and written through PulseJSON).
+    public var pulse: JSONValue?
     public init() {}
 }
 
@@ -113,6 +115,7 @@ public enum PatientJSON {
         if let g = s.previousGroups { o["previousGroups"] = .object(g.mapValues { .string($0.rawValue) }) }
         if s.visitLoop != VisitLoopState() { o["visitLoop"] = VisitLoopJSON.encode(s.visitLoop) }
         if let r = s.results, let j = ResultsJSON.encode(r) { o["results"] = j }
+        if let p = s.pulse { o["pulse"] = p }
         return .object(o)
     }
 
@@ -159,6 +162,7 @@ public enum PatientJSON {
         s.previousGroups = o["previousGroups"]?.objectValue?.compactMapValues { $0.stringValue.flatMap(MatchGroup.init(rawValue:)) }
         s.visitLoop = VisitLoopJSON.decode(o["visitLoop"])
         s.results = ResultsJSON.decode(o["results"])
+        if let p = o["pulse"], p.objectValue != nil { s.pulse = p }
         return s
     }
 }

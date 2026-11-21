@@ -494,6 +494,11 @@ public final class PatientController {
         }
     }
 
+    // MARK: Daily Pulse (PulseController)
+
+    /// Changes the Daily Pulse part of the encrypted workspace.
+    public func updatePulse(_ f: (JSONValue?) -> JSONValue) { update { $0.pulse = f($0.pulse) } }
+
     // MARK: Guided Fact Interview (REC-12)
 
     /// Saves one answer the person confirmed, as their own fact.
