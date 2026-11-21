@@ -28,6 +28,9 @@ final class AppModel {
     /// Google and Apple sign-in for the sign-in screen (busy state and the last message).
     let providerSignIn: ProviderSignIn
     let patient: PatientController
+    /// Daily Pulse, on the same workspace as `patient`.
+    let pulse: PulseController
+    private let trials: TrialsPort
     let push: MessagingPush
     private let lockPort: DeviceLockPort
     private let connectivity: ConnectivityPort
@@ -56,7 +59,11 @@ final class AppModel {
         let policy = LockPolicy(enabled: infra.preferences.bool("pref.lock") ?? false, timeout: Int(infra.preferences.string("pref.lockTimeout") ?? "") ?? 60)
         lockPolicy = policy
         locked = policy.enabled
-        patient = PatientController(services: infra.services(BundleRecords()))
+        let services = infra.services(BundleRecords())
+        patient = PatientController(services: services)
+        trials = services.trials
+        pulse = PulseController(patient: patient, device: services.device, clock: services.clock, notifications: services.notifications,
+                                shipped: Self.shippedTriageProgram(), reminderBody: t("pulse_notify_body"))
         user = auth.current()
         patient.start()
         patient.bindSession(user)
@@ -67,6 +74,17 @@ final class AppModel {
         let updates = connectivity.updates()
         Task { [weak self] in for await up in updates { self?.online = up } }
     }
+
+    /// The triage program this build ships (packages/conformance/records/triage-program-1.json).
+    private static func shippedTriageProgram() -> TriageProgram {
+        let url = Bundle.main.url(forResource: "records", withExtension: nil)?.appendingPathComponent("triage-program-1.json")
+        let raw = url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0) }
+        guard let p = TriageProgram.parse(raw) else { fatalError("The shipped triage program is missing or invalid.") }
+        return p
+    }
+
+    /// Daily Pulse: a newer triage program from the loaded trial bundle, if one is published.
+    func triageProgram() async -> JSONValue? { await trials.triageProgram() }
 
     // MARK: Minimum version (OPS-05)
 

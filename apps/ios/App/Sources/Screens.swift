@@ -309,6 +309,7 @@ struct HomeView: View {
                 }
                 NextVisitCard()
                 ButtonRow {
+                    NavigationLink(t("pulse_nav")) { PulseView() }.buttonStyle(.borderedProminent).tapTarget()
                     NavigationLink(t("appNav_records")) { RecordsView() }.buttonStyle(.bordered).tapTarget()
                     NavigationLink(t("appNav_brief")) { BriefView() }.buttonStyle(.bordered).tapTarget()
                     NavigationLink(t("crossroads_nav")) { CrossroadsView() }.buttonStyle(.bordered).tapTarget()
