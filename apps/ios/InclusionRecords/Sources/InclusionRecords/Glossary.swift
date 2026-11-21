@@ -14,6 +14,8 @@ public struct GlossarySegment: Sendable, Equatable {
 public struct Glossary: @unchecked Sendable {
     private let terms: [(id: String, patterns: [NSRegularExpression])]
     public var ids: [String] { terms.map(\.id) }
+    /// Every term with its compiled patterns, in order (the report glossary builds on them).
+    public var entries: [(id: String, patterns: [NSRegularExpression])] { terms }
 
     private static let maxText = 20_000
 
