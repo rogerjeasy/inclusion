@@ -53,6 +53,7 @@ object Routes {
     const val RESULTS = "results"
     const val TRIAL = "trial/{id}"
     const val DOOR = "door"
+    const val CROSSROADS = "crossroads"
     const val BRIEF = "brief"
     const val PRIVACY = "privacy"
     const val SETTINGS = "settings"
@@ -145,6 +146,7 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
                 composable(Routes.RESULTS) { ResultsScreen(app, nav, view) }
                 composable(Routes.TRIAL) { e -> TrialScreen(app, nav, view, e.arguments?.getString("id") ?: "") }
                 composable(Routes.DOOR) { DoorCheckScreen(app, view) }
+                composable(Routes.CROSSROADS) { CrossroadsScreen(app, view) { nav.navigate(Routes.BRIEF) } }
                 composable(Routes.BRIEF) { BriefScreen(app, view) }
                 composable(Routes.PRIVACY) { PrivacyScreen(app, view) { nav.navigate(it) } }
                 composable(Routes.SETTINGS) { SettingsScreen(app, user) { nav.navigate(it) } }

@@ -172,6 +172,7 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { nav.navigate(Routes.RECORDS) }) { Text(t(R.string.appNav_records)) }
                 OutlinedButton(onClick = { nav.navigate(Routes.BRIEF) }) { Text(t(R.string.appNav_brief)) }
+                OutlinedButton(onClick = { nav.navigate(Routes.CROSSROADS) }) { Text(t(R.string.crossroads_nav)) }
             }
         }
         if (!s.airplaneOffered && s.facts.isNotEmpty()) item {
