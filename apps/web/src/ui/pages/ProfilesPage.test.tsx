@@ -86,8 +86,9 @@ describe('Caregiver profiles', () => {
   it('keeps a person added while another is being removed', async () => {
     const { patient } = await renderPatient('/people', { account: true, uid: 'u1' });
     await addPerson('Dad');
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Yes, erase' }));
+    // The new workspace's providers (Results, Visit Loop, Pulse, Hearth) load before the list does.
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, erase' }));
     // Add Mom at once, while Dad's vault is still being erased.
     fireEvent.change(screen.getByLabelText('What do you call them?'), { target: { value: 'Mom' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add and open' }));
