@@ -89,7 +89,14 @@ open class InclusionApplication : Application() {
         lock.install()
         Notifications.setUp(this)
         wire()
-        visits = app.inclusion.application.VisitLoopController(patient, patient.services)
+        visits = app.inclusion.application.VisitLoopController(
+            patient,
+            patient.services,
+            contributors = listOf(
+                app.inclusion.application.dailyPulseAgenda,
+                app.inclusion.application.resultsAgenda { results },
+            ),
+        )
         pulse = PulseController(
             patient,
             pulseDevice ?: NoDeviceModel,

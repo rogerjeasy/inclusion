@@ -52,10 +52,8 @@ data class AgendaContext(val state: PatientState, val insights: PatientInsights?
 typealias AgendaContributor = (AgendaContext) -> List<AgendaContribution>
 
 object AgendaContributors {
-    val all: MutableList<AgendaContributor> = mutableListOf(
-        // dailyPulseAgenda,     ← Daily Pulse plugs in here
-        // resultsAgenda,        ← Results Before the Call plugs in here
-    )
+    /** Contributors that need no services. Results needs its glossary, so the app wires it in. */
+    val all: List<AgendaContributor> get() = listOf(dailyPulseAgenda)
 }
 
 fun settlesOf(c: AgendaContribution): Double = c.params["settles"]?.takeIf { !it.isString }?.doubleOrNull ?: 0.0
