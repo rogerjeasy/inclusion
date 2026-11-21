@@ -69,6 +69,8 @@ public enum LedgerPurpose: String, Sendable, CaseIterable {
     case ROUTING_TELEMETRY, IMPACT_COUNT, PUSH_REGISTRATION
     /// RBC-06: the public test explainer (a test's public name only; prefers the cloud).
     case MODEL_PUBLIC_EXPLAINER
+    /// Hearth (PRV-14): pairing, encrypted shared updates, the relay to and from a family device.
+    case HEARTH_PAIRING, HEARTH_SYNC, HEARTH_RELAY_REQUEST, HEARTH_RELAY_VERDICTS, HEARTH_RELAY_SERVE
 }
 
 public struct NewLedgerEntry: Sendable {
