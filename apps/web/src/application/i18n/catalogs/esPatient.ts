@@ -578,7 +578,8 @@ export const esPatient = {
       MODEL_PUBLIC_EXPLAINER: 'Explicar una prueba: solo la pregunta pública, sin resultados',
       HEARTH_PAIRING: 'Círculo familiar: vincular un dispositivo (cifrado)',
       HEARTH_SYNC: 'Círculo familiar: novedades compartidas (cifradas)',
-      HEARTH_RELAY_REQUEST: 'Preguntas sobre ensayos a un dispositivo familiar (cifradas, sin modelo en la nube)',
+      HEARTH_RELAY_REQUEST:
+        'Preguntas sobre ensayos a un dispositivo familiar (cifradas, sin modelo en la nube)',
       HEARTH_RELAY_VERDICTS: 'Respuestas de un dispositivo familiar (cifradas)',
       HEARTH_RELAY_SERVE: 'Respuesta en este dispositivo a las preguntas de un familiar (cifrada)',
     },

@@ -592,7 +592,8 @@ export const dePatient = {
       HEARTH_SYNC: 'Familienkreis: geteilte Neuigkeiten (verschlüsselt)',
       HEARTH_RELAY_REQUEST: 'Studienfragen an ein Familiengerät (verschlüsselt, kein Cloud-Modell)',
       HEARTH_RELAY_VERDICTS: 'Antworten von einem Familiengerät (verschlüsselt)',
-      HEARTH_RELAY_SERVE: 'Studienfragen eines Angehörigen auf diesem Gerät beantwortet (verschlüsselt)',
+      HEARTH_RELAY_SERVE:
+        'Studienfragen eines Angehörigen auf diesem Gerät beantwortet (verschlüsselt)',
     },
     classes: {
       PUBLIC: 'Öffentlich (für alle gleich)',

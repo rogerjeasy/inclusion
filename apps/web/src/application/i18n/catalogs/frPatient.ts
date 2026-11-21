@@ -592,7 +592,8 @@ export const frPatient = {
       MODEL_PUBLIC_EXPLAINER: 'Expliquer un test : question publique uniquement, sans résultats',
       HEARTH_PAIRING: 'Cercle familial : appairage d’un appareil (chiffré)',
       HEARTH_SYNC: 'Cercle familial : mises à jour partagées (chiffrées)',
-      HEARTH_RELAY_REQUEST: 'Questions sur les essais vers un appareil familial (chiffrées, sans modèle cloud)',
+      HEARTH_RELAY_REQUEST:
+        'Questions sur les essais vers un appareil familial (chiffrées, sans modèle cloud)',
       HEARTH_RELAY_VERDICTS: 'Réponses d’un appareil familial (chiffrées)',
       HEARTH_RELAY_SERVE: 'Réponse sur cet appareil aux questions d’un proche (chiffrée)',
     },

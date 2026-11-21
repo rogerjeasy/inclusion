@@ -41,7 +41,7 @@ export type LedgerPurpose =
   /** PRV-04: a content-free check that the network is reachable. */
   | 'CONNECTIVITY_PROBE'
   /** RBC-06: the public test explainer (a test's public name only; PREFER_IN_CLOUD). */
-  | 'MODEL_PUBLIC_EXPLAINER';
+  | 'MODEL_PUBLIC_EXPLAINER'
   /** Hearth (PRV-14): pairing a family device, end-to-end encrypted. */
   | 'HEARTH_PAIRING'
   /** Hearth: the circle's shared, end-to-end-encrypted documents (facts, results, alerts). */

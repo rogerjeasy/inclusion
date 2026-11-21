@@ -88,8 +88,7 @@ export interface AppServices {
 
 /** Routes without the router, so tests can mount them in a MemoryRouter. */
 export function AppRoutes({
-  services: { auth, updates, config, preferences, showcase, trials, patient, results },
-  services: { auth, updates, config, preferences, showcase, trials, patient, hearth },
+  services: { auth, updates, config, preferences, showcase, trials, patient, results, hearth },
 }: {
   services: AppServices;
 }) {
@@ -167,17 +166,16 @@ export function AppRoutes({
                                 >
                                   <VisitLoopProvider services={patient}>
                                     <PulseProvider services={pulse}>
-                                      <WorkspaceLayout />
+                                      {hearth ? (
+                                        <HearthProvider services={hearth}>
+                                          <WorkspaceLayout />
+                                        </HearthProvider>
+                                      ) : (
+                                        <WorkspaceLayout />
+                                      )}
                                     </PulseProvider>
                                   </VisitLoopProvider>
                                 </ResultsProvider>
-                                {hearth ? (
-                                  <HearthProvider services={hearth}>
-                                    <WorkspaceLayout />
-                                  </HearthProvider>
-                                ) : (
-                                  <WorkspaceLayout />
-                                )}
                               </PatientProvider>
                             </TrialsProvider>
                           }

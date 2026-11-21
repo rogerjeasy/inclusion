@@ -584,7 +584,8 @@ export const itPatient = {
       MODEL_PUBLIC_EXPLAINER: 'Spiegare un esame: solo la domanda pubblica, nessun risultato',
       HEARTH_PAIRING: 'Cerchia familiare: abbinamento di un dispositivo (cifrato)',
       HEARTH_SYNC: 'Cerchia familiare: aggiornamenti condivisi (cifrati)',
-      HEARTH_RELAY_REQUEST: 'Domande sugli studi a un dispositivo di famiglia (cifrate, nessun modello cloud)',
+      HEARTH_RELAY_REQUEST:
+        'Domande sugli studi a un dispositivo di famiglia (cifrate, nessun modello cloud)',
       HEARTH_RELAY_VERDICTS: 'Risposte da un dispositivo di famiglia (cifrate)',
       HEARTH_RELAY_SERVE: 'Risposto su questo dispositivo alle domande di un familiare (cifrato)',
     },
