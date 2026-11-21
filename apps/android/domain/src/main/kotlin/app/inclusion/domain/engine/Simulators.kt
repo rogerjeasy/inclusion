@@ -9,7 +9,7 @@ import app.inclusion.domain.generated.FactKind
 private fun programsOf(input: ScreenInput): Map<String, CriteriaProgram> = indexTrials(input.trials)
 
 /** Drops cached verdicts for soft questions that read any of the changed facts. */
-private fun invalidateVerdicts(trials: List<CriteriaProgram>, verdicts: Verdicts, changed: Set<String>): Verdicts {
+internal fun invalidateVerdicts(trials: List<CriteriaProgram>, verdicts: Verdicts, changed: Set<String>): Verdicts {
     val stale = HashSet<String>()
     for (t in trials) for (q in t.soft) if (q.facts.any { it in changed }) stale += q.qhash
     return verdicts.filterKeys { it !in stale }
