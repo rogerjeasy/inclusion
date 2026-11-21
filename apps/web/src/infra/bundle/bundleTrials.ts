@@ -121,5 +121,23 @@ export function createBundleTrials(io: BundleIO): TrialsPort {
         )
         .filter(looksLikeProgram);
     },
+
+    // Daily Pulse: the newest published triage-program-1 rides in the same bundle (named query
+    // TRIAGE_QUERY in functions/src/bundle/paths.ts). Unvalidated here; the application checks it.
+    async triageProgram(): Promise<unknown> {
+      if (installed() === undefined) return null;
+      try {
+        const docs = await io.read(TRIAGE_QUERY);
+        const first = docs[0];
+        return typeof first === 'object' && first !== null
+          ? ((first as { program?: unknown }).program ?? null)
+          : null;
+      } catch {
+        return null;
+      }
+    },
   };
 }
+
+/** The bundle's named query for the triage program (functions/src/bundle/paths.ts). */
+export const TRIAGE_QUERY = 'oncology-us-triage';

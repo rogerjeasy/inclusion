@@ -186,4 +186,16 @@ describe('programs', () => {
   it('is empty before any bundle is installed', async () => {
     expect(await createBundleTrials(io().port).programs()).toEqual([]);
   });
+
+  it('reads the Daily Pulse triage program from the installed bundle, or null', async () => {
+    const program = { programVersion: 'triage-program-1', revision: 2 };
+    expect(await createBundleTrials(io({ docs: [{ program }] }).port).triageProgram?.()).toBeNull();
+    const x = io({ installed, docs: [{ program }] });
+    expect(await createBundleTrials(x.port).triageProgram?.()).toEqual(program);
+    const failing = io({ installed });
+    failing.port.read = async () => {
+      throw new Error('cache');
+    };
+    expect(await createBundleTrials(failing.port).triageProgram?.()).toBeNull();
+  });
 });
