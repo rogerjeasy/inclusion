@@ -66,6 +66,8 @@ import {
   Files,
   Plus,
   Signpost,
+  Phone,
+  Thermometer,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -139,6 +141,8 @@ const LUCIDE = {
   files: Files,
   plus: Plus,
   signpost: Signpost,
+  phone: Phone,
+  thermometer: Thermometer,
 } satisfies Record<string, LucideIcon>;
 
 /** Sign-in provider marks, drawn to each provider's brand guidelines (their colours are part of the mark). */

@@ -12,3 +12,4 @@
 @import './crossroads.css' layer(components);
 @import './visitLoop.css' layer(components);
 @import './results.css' layer(components);
+@import './pulse.css' layer(components);

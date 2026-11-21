@@ -1,0 +1,167 @@
+/* Daily Pulse: triage cards, the tap scale, trend charts and the weekly Symptom Story.
+   Tokens only (theme.css); every status also has a word and an icon, never colour alone. */
+
+.pulse-result {
+  border-inline-start: var(--space-2) solid var(--color-border-strong);
+}
+.pulse-result--red {
+  border-inline-start-color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+.pulse-result--amber {
+  border-inline-start-color: var(--color-accent);
+  background: var(--color-warm-bg);
+}
+.pulse-result--green {
+  border-inline-start-color: var(--color-primary);
+  background: var(--color-success-bg);
+}
+.pulse-result__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pulse-result--red .pulse-result__title {
+  color: var(--color-danger);
+}
+.pulse-result--amber .pulse-result__title {
+  color: var(--color-accent-text);
+}
+.pulse-call {
+  font-size: var(--text-lg);
+}
+.pulse-cite {
+  border-inline-start: 2px solid var(--color-border-strong);
+  padding-inline-start: var(--space-3);
+}
+
+/* The tap scale: one segmented row per attribute; options wrap on narrow screens. */
+.pulse-symptom {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+.pulse-symptom > legend {
+  font-weight: 700;
+  padding-inline: var(--space-1);
+}
+.pulse-scale .segmented__options {
+  flex-wrap: wrap;
+}
+.pulse-scale .segmented__option {
+  flex: 1 1 5.5rem;
+}
+.pulse-temp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+.pulse-temp .field {
+  flex: 1 1 8rem;
+  max-width: 14rem;
+}
+
+/* Trend charts: one bar per day; the bar's height is the rating (0-4) or the temperature. */
+.trend-grid {
+  --grid-min: 15rem;
+}
+.trend-chart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 2px;
+  block-size: 4.5rem;
+  padding-block-end: var(--space-1);
+  border-block-end: 1px solid var(--color-border-strong);
+  position: relative;
+}
+.trend-bar {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--color-mark-possible);
+}
+.trend-bar--gap {
+  background: transparent;
+  border: 1px dashed var(--color-border);
+  block-size: 2px;
+}
+.trend-bar--high {
+  background: var(--color-mark-needs);
+}
+.trend-bar--fever {
+  background: var(--color-danger);
+}
+.trend-bar--h0 {
+  block-size: 2px;
+}
+.trend-bar--h1 {
+  block-size: 25%;
+}
+.trend-bar--h2 {
+  block-size: 50%;
+}
+.trend-bar--h3 {
+  block-size: 75%;
+}
+.trend-bar--h4 {
+  block-size: 100%;
+}
+.trend-fever-line {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 2px dashed var(--color-danger);
+  pointer-events: none;
+}
+.trend-fever-line--1 {
+  inset-block-end: 25%;
+}
+.trend-fever-line--2 {
+  inset-block-end: 50%;
+}
+.trend-fever-line--3 {
+  inset-block-end: 75%;
+}
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* The weekly Symptom Story: one printable page. */
+.story-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.story-table th,
+.story-table td {
+  border-block-end: 1px solid var(--color-border);
+  padding: var(--space-1) var(--space-2);
+  text-align: center;
+}
+.story-table th:first-child,
+.story-table td:first-child {
+  text-align: start;
+}
+.story-cell--2 {
+  background: var(--color-warm-bg);
+  font-weight: 700;
+}
+.story-cell--3,
+.story-cell--4 {
+  background: var(--color-danger-bg);
+  font-weight: 700;
+}
+
+@media print {
+  .pulse-print-hide {
+    display: none !important;
+  }
+}
