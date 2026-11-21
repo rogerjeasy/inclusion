@@ -37,6 +37,14 @@ export interface Vector {
   /** Replies for the planned judge batches, in order. Validated, merged, then re-screened. */
   readonly judgeReplies?: readonly VectorReply[];
   readonly doorCheckPlan?: { readonly therapyClass: string; readonly newMetastaticLine: boolean };
+  /** Crossroads paths, simulated against the screening after the judge round. */
+  readonly crossroadsPaths?: readonly {
+    readonly id: string;
+    readonly kind: 'THERAPY' | 'TRIAL' | 'TRIAL_ON_DATE' | 'WATCH';
+    readonly therapyClass?: string;
+    readonly nctId?: string;
+  }[];
+  readonly crossroadsStopMonths?: number;
   readonly expect: Readonly<Record<string, Json>>;
 }
 
