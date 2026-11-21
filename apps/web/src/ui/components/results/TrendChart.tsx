@@ -80,25 +80,27 @@ export function TrendChart({ trend, label }: { trend: Trend; label: string }) {
           </text>
         )}
       </svg>
-      <table className="visually-hidden">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('inbox.labs.date')}</th>
-            <th scope="col">{t('inbox.labs.value')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pts.map((p) => (
-            <tr key={p.date}>
-              <td>{d(p.date)}</td>
-              <td>
-                {n(p.value)} {trend.unit} ({t(`inbox.labs.flag.${p.flag}`)})
-              </td>
+      <div className="visually-hidden">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('inbox.labs.date')}</th>
+              <th scope="col">{t('inbox.labs.value')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {pts.map((p) => (
+              <tr key={p.date}>
+                <td>{d(p.date)}</td>
+                <td>
+                  {n(p.value)} {trend.unit} ({t(`inbox.labs.flag.${p.flag}`)})
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
