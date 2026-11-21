@@ -727,10 +727,43 @@ public final class PatientController {
         await refreshLedger()
     }
 
-    public func buildBriefJSON() -> JSONValue? {
+    /// `extra`: what Visit Loop adds to the brief (its agenda and the visit date).
+    public func buildBriefJSON(extra: [String: JSONValue] = [:]) -> JSONValue? {
         guard let insights else { return nil }
         return buildBrief(facts: state.facts, results: insights.results, programs: programs, impacts: insights.impacts, calendar: insights.calendar,
                           doorChecks: doorChecks, createdAt: services.clock.nowIso(), bundleVersion: bundleVersion, crossroads: state.crossroadsBrief)
+        let brief = buildBrief(facts: state.facts, results: insights.results, programs: programs, impacts: insights.impacts, calendar: insights.calendar,
+                               doorChecks: doorChecks, createdAt: services.clock.nowIso(), bundleVersion: bundleVersion)
+        guard !extra.isEmpty, case .object(var o) = brief else { return brief }
+        for (k, v) in extra { o[k] = v }
+        return .object(o)
+    }
+
+    // MARK: Visit Loop
+
+    /// The ports, for feature controllers built on this one (Visit Loop).
+    public var sharedServices: PatientServices { services }
+
+    /// Visit Loop's part of the vault state (visits, summaries, alerts).
+    public func updateVisitLoop(_ f: (inout VisitLoopState) -> Void) { update { f(&$0.visitLoop) } }
+
+    /// Values the patient confirmed one by one (After-Visit Summary): theirs now, with their quotes.
+    public func saveConfirmedFacts(_ cands: [Candidate], kind: SourceKind, label: String) {
+        guard !cands.isEmpty else { return }
+        let at = services.clock.nowIso()
+        update { s in
+            for c in cands {
+                s.facts = setFact(s.facts, c.id, FactInput(value: c.value, observedAt: c.observedAt, complete: c.complete == true, qualifier: c.qualifier), by: .PATIENT, at: at, source: c.source)
+            }
+            s.sources.append(SourceRecord(kind: kind, label: label, at: at, facts: Set(cands.map(\.id)).count))
+        }
+    }
+
+    /// A device-model call for Visit Loop (always on the device, never the cloud), or nil.
+    public func deviceReading(_ task: DeviceTask, _ prompt: String) async -> JSONValue? {
+        let call = await callDevice(task, prompt)
+        await refreshLedger()
+        return call.reply
     }
 
     /// The Oncologist Brief for the PDF (CARE-01).
@@ -743,9 +776,9 @@ public final class PatientController {
         return doc
     }
 
-    public func shareBrief() async throws -> SharedBrief {
+    public func shareBrief(extra: [String: JSONValue] = [:]) async throws -> SharedBrief {
         guard settings.featureShareLink else { throw ImportError.NOTHING_FOUND }
-        guard let brief = buildBriefJSON() else { throw ImportError.NOTHING_FOUND }
+        guard let brief = buildBriefJSON(extra: extra) else { throw ImportError.NOTHING_FOUND }
         let gen = generation
         let ref = try await services.relay.share(brief, ttlDays: BRIEF_TTL_DAYS)
         guard gen == generation else { throw CancellationError() }

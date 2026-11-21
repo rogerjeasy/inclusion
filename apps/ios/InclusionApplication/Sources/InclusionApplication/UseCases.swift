@@ -45,6 +45,8 @@ public struct PatientState: Sendable, Equatable {
     public var crossroads: [CrossroadsScenario] = []
     /// The Crossroads table chosen for the brief (Keep-doors-open section), same JSON as the web.
     public var crossroadsBrief: JSONValue?
+    /// Visit Loop: visits, After-Visit Summaries and proactive Door Check alerts.
+    public var visitLoop = VisitLoopState()
     public init() {}
 }
 
@@ -107,6 +109,7 @@ public enum PatientJSON {
         if !s.reminders.isEmpty { o["reminders"] = .object(s.reminders.mapValues { .string($0) }) }
         if s.screeningPending { o["screeningPending"] = true }
         if let g = s.previousGroups { o["previousGroups"] = .object(g.mapValues { .string($0.rawValue) }) }
+        if s.visitLoop != VisitLoopState() { o["visitLoop"] = VisitLoopJSON.encode(s.visitLoop) }
         return .object(o)
     }
 
@@ -151,6 +154,7 @@ public enum PatientJSON {
         s.reminders = (o["reminders"]?.objectValue ?? [:]).compactMapValues(\.stringValue)
         s.screeningPending = o["screeningPending"] == true
         s.previousGroups = o["previousGroups"]?.objectValue?.compactMapValues { $0.stringValue.flatMap(MatchGroup.init(rawValue:)) }
+        s.visitLoop = VisitLoopJSON.decode(o["visitLoop"])
         return s
     }
 }
