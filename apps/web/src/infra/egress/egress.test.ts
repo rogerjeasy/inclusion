@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createLedger } from '../ledger';
 import { routingPayload } from '../counts';
-import { createEgress } from '.';
+import type { Sealed } from '../../domain';
+import { createEgress, type EncryptedPayload } from '.';
 
 describe('egress module (PRV-05)', () => {
   it('records the request in the ledger before it is sent', async () => {
@@ -43,6 +44,51 @@ describe('egress module (PRV-05)', () => {
       ),
     ).rejects.toThrow('offline');
     expect((await ledger.list()).map((e) => e.purpose)).toEqual(['IMPACT_COUNT']);
+  });
+});
+
+describe('encrypted payloads (Hearth, PRV-14)', () => {
+  it('ledgers the real ciphertext size as ENCRYPTED, with the rung, before sending', async () => {
+    const ledger = createLedger();
+    const egress = createEgress(ledger);
+    const ct = new Uint8Array(100) as Sealed<Uint8Array>;
+    const sent = await egress.sendEncrypted(
+      {
+        kind: 'CIRCLE',
+        host: 'firestore.googleapis.com',
+        purpose: 'HEARTH_RELAY_REQUEST',
+        ct,
+        iv: new Uint8Array(12),
+        carriesPatientData: true,
+        rung: 'FAMILY_DEVICE',
+      },
+      async (p) => {
+        expect((await ledger.list()).length).toBe(1);
+        return p.ct.byteLength;
+      },
+    );
+    expect(sent).toBe(100);
+    expect(await ledger.list()).toMatchObject([
+      {
+        purpose: 'HEARTH_RELAY_REQUEST',
+        bytesOut: 112,
+        dataClass: 'ENCRYPTED',
+        rung: 'FAMILY_DEVICE',
+      },
+    ]);
+  });
+
+  it('accepts only sealed bytes (compile-time)', () => {
+    const payload: EncryptedPayload = {
+      kind: 'CIRCLE',
+      host: 'h',
+      purpose: 'HEARTH_SYNC',
+      // @ts-expect-error plain bytes are not Sealed: only the device's sealing makes them
+      ct: new Uint8Array(1),
+      iv: new Uint8Array(12),
+      carriesPatientData: false,
+    };
+    expect(payload.kind).toBe('CIRCLE');
   });
 });
 

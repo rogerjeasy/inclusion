@@ -1,6 +1,6 @@
 // Ports the patient side needs from infrastructure (architecture §6.3). The application decides;
 // infra stores, encrypts, talks to the model and records every network request.
-import type { DeidentifiedSummary, JudgeBatch, JudgeReply } from '../../domain';
+import type { DeidentifiedSummary, JudgeBatch, JudgeReply, JudgeRung } from '../../domain';
 import type { OcrWord } from '../../records/notes/locate';
 
 // ---------- Vault (PRV-09) ----------
@@ -42,6 +42,16 @@ export type LedgerPurpose =
   | 'CONNECTIVITY_PROBE'
   /** RBC-06: the public test explainer (a test's public name only; PREFER_IN_CLOUD). */
   | 'MODEL_PUBLIC_EXPLAINER';
+  /** Hearth (PRV-14): pairing a family device, end-to-end encrypted. */
+  | 'HEARTH_PAIRING'
+  /** Hearth: the circle's shared, end-to-end-encrypted documents (facts, results, alerts). */
+  | 'HEARTH_SYNC'
+  /** Hearth: the de-identified judge batch, encrypted to a family device's key. */
+  | 'HEARTH_RELAY_REQUEST'
+  /** Hearth: verdicts coming back from the family device (encrypted). */
+  | 'HEARTH_RELAY_VERDICTS'
+  /** Hearth: this device answered a family member's judge batch with its own on-device model. */
+  | 'HEARTH_RELAY_SERVE';
 
 export interface LedgerEntry {
   readonly id: string;
@@ -56,6 +66,8 @@ export interface LedgerEntry {
   readonly dataClass: DataClass;
   /** Whether the request carried anything derived from the patient. */
   readonly carriesPatientData: boolean;
+  /** Hearth privacy ladder: which rung a judge call used, when it is a judge call. */
+  readonly rung?: JudgeRung;
 }
 
 export type NewLedgerEntry = Omit<LedgerEntry, 'id' | 'at'>;
@@ -86,6 +98,8 @@ export interface JudgeResult {
   readonly reply: JudgeReply;
   /** null when the call failed before any model answered. */
   readonly source: InferenceSource | null;
+  /** Hearth: the ladder rung that answered (absent = this device or the cloud, as before). */
+  readonly rung?: JudgeRung;
 }
 
 /**
