@@ -111,6 +111,42 @@ func judgeTools(_ summary: DeidentifiedSummary, today: String, sink: VerdictSink
 
 extension NarrativeReply {
     var json: JSONValue { ["sentences": .array(sentences.map { ["text": .string($0.text), "cites": .array($0.cites.map(JSONValue.string))] })] }
+// Visit Loop: an After-Visit Summary in three fact groups, each item with its exact words.
+@Generable struct AvsAnswerReading {
+    @Guide(description: "The fact id from the allowed list") var id: String
+    @Guide(description: "The value, exactly as allowed for that fact") var value: String
+    @Guide(description: "The exact words from the summary that state it") var quote: String
+}
+
+@Generable struct AvsMedicationReading {
+    @Guide(description: "The medicine's name as written") var name: String
+    @Guide(description: "Whether it is to start, started today, continuing or stopped", .anyOf(["PLANNED", "NEW", "CURRENT", "STOPPED"])) var status: String
+    @Guide(description: "The exact words from the summary that state it") var quote: String
+}
+
+@Generable struct AvsProcedureReading {
+    @Guide(description: "The kind of test or procedure", .anyOf(PROCEDURE_KINDS)) var kind: String
+    @Guide(description: "The exact words from the summary that plan it") var quote: String
+}
+
+@Generable struct AvsReply {
+    @Guide(description: "Answers to the allowed facts; empty if none") var answers: [AvsAnswerReading]
+    @Guide(description: "Every medicine it names; empty if none") var medications: [AvsMedicationReading]
+    @Guide(description: "Planned tests or procedures; empty if none") var procedures: [AvsProcedureReading]
+    @Guide(description: "The next visit date as YYYY-MM-DD, or an empty string") var nextVisitDate: String
+    @Guide(description: "The exact words that state the next visit, or an empty string") var nextVisitQuote: String
+}
+
+extension AvsReply {
+    var json: JSONValue {
+        var o: [String: JSONValue] = [
+            "answers": .array(answers.map { ["id": .string($0.id), "value": .string($0.value), "quote": .string($0.quote)] }),
+            "medications": .array(medications.map { ["name": .string($0.name), "status": .string($0.status), "quote": .string($0.quote)] }),
+            "procedures": .array(procedures.map { ["kind": .string($0.kind), "quote": .string($0.quote)] }),
+        ]
+        if !nextVisitDate.isEmpty { o["nextVisit"] = ["date": .string(nextVisitDate), "quote": .string(nextVisitQuote)] }
+        return .object(o)
+    }
 }
 
 extension LensReading {
@@ -251,6 +287,7 @@ struct AppleDeviceModel: DeviceModelPort {
         case .interview: out = try await session.respond(to: prompt, generating: InterviewReply.self).content.json
         case .qa: out = try await session.respond(to: prompt, generating: QaReply.self).content.json
         case .crossroads: out = try await session.respond(to: prompt, generating: NarrativeReply.self).content.json
+        case .afterVisit: out = try await session.respond(to: prompt, generating: AvsReply.self).content.json
         }
         await ledger.append(NewLedgerEntry(host: "this device", purpose: .MODEL_ON_DEVICE, bytesOut: 0, bytesIn: 0, dataClass: .NONE, carriesPatientData: false))
         return out
