@@ -10,6 +10,7 @@ import { enSite } from './enSite';
 import { enFeatures } from './enFeatures';
 import { enCrossroads } from './enCrossroads';
 import { enVisitLoop } from './enVisitLoop';
+import { enInbox } from './enInbox';
 
 export const en = {
   ...enFacts,
@@ -20,6 +21,7 @@ export const en = {
   ...enFeatures,
   ...enCrossroads,
   ...enVisitLoop,
+  ...enInbox,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',

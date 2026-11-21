@@ -569,6 +569,7 @@ export const enPatient = {
       USAGE_COUNTS: 'Anonymous usage counts (no content)',
       IMPACT_COUNT: 'Public total: one more count (no content)',
       CONNECTIVITY_PROBE: 'Internet check (no content)',
+      MODEL_PUBLIC_EXPLAINER: 'Explain a test: public question only, no results',
     },
     classes: {
       PUBLIC: 'Public (same for everyone)',
