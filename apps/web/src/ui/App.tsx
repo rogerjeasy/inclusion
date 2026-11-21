@@ -9,6 +9,7 @@ import {
   SessionProvider,
   ShowcaseProvider,
   TrialsProvider,
+  VisitLoopProvider,
   type AppUpdatePort,
   type ConfigPort,
   type PatientServices,
@@ -35,7 +36,11 @@ import { InterviewPage } from './pages/InterviewPage';
 import { PressurePage } from './pages/PressurePage';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { DoorCheckPage } from './pages/DoorCheckPage';
+<<<<<<< HEAD
 import { CrossroadsPage } from './pages/CrossroadsPage';
+=======
+import { VisitsPage } from './pages/VisitsPage';
+>>>>>>> ae75f4d (feat(web): Visits page with the agenda, the After-Visit Summary review and the door alert)
 import { FactsPage } from './pages/FactsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RecordsPage } from './pages/RecordsPage';
@@ -131,7 +136,9 @@ export function AppRoutes({
                           element={
                             <TrialsProvider trials={trials}>
                               <PatientProvider services={patient}>
-                                <WorkspaceLayout />
+                                <VisitLoopProvider services={patient}>
+                                  <WorkspaceLayout />
+                                </VisitLoopProvider>
                               </PatientProvider>
                             </TrialsProvider>
                           }
@@ -150,6 +157,7 @@ export function AppRoutes({
                           <Route path={PATHS.interview} element={<InterviewPage />} />
                           <Route path={PATHS.profiles} element={<ProfilesPage />} />
                           <Route path={PATHS.careBrief} element={<BriefPage />} />
+                          <Route path={PATHS.visits} element={<VisitsPage />} />
                           <Route path={PATHS.privacy} element={<PrivacyPage />} />
                         </Route>
                       </Route>

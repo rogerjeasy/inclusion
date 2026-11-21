@@ -27,6 +27,7 @@ export const PATHS = {
   pressure: '/pressure',
   profiles: '/people',
   careBrief: '/brief',
+  visits: '/visits',
   privacy: '/privacy',
   brief: '/b/:id',
   // Browse without records, no session needed (TRI-09).

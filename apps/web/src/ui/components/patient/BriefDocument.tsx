@@ -11,7 +11,11 @@ import { briefSourceLabel, factLabel, formatFactValue, tDynamic } from '../../li
 import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 import { enumLabel } from '../../lib/facts';
 import { criteriaLine } from '../../lib/briefPdf';
+<<<<<<< HEAD
 import { KeepDoorsOpenSection } from '../crossroads/KeepDoorsOpenSection';
+=======
+import { AgendaList } from './AgendaList';
+>>>>>>> ae75f4d (feat(web): Visits page with the agenda, the After-Visit Summary review and the door alert)
 
 /** Why a question is on the list: the trials it would settle, or that the records disagree. */
 export function questionNote(t: Translate, language: Language, q: BriefQuestion): string {
@@ -59,6 +63,23 @@ export function BriefDocument({ brief }: { brief: Brief }) {
           </table>
         </div>
       </section>
+      {(brief.agenda?.length ?? 0) > 0 && (
+        <section className="stack stack--sm" aria-label={t('visitLoop.briefAgendaTitle')}>
+          <h3 className="title-md">{t('visitLoop.briefAgendaTitle')}</h3>
+          {brief.visitDate !== undefined && (
+            <p className="fine-print muted">
+              {t('visitLoop.briefVisitOn', {
+                date: formatDate(language, brief.visitDate, {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                }),
+              })}
+            </p>
+          )}
+          <AgendaList items={brief.agenda ?? []} />
+        </section>
+      )}
       {brief.questions.length > 0 && (
         <section className="stack stack--sm">
           <h3 className="title-md">{t('brief.questions')}</h3>

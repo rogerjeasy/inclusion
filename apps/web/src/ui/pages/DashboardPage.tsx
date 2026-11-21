@@ -11,6 +11,7 @@ import {
 import { Alert, Button, ButtonLink, EmptyState, Icon, TrialListStatus } from '../components';
 import { ChangeSummary } from '../components/patient/Amendment';
 import { ArrivedReminders } from '../components/patient/Reminders';
+import { VisitLoopToday } from '../components/patient/VisitLoopCards';
 import { CalendarList, ImpactList } from '../components/patient/insights';
 import { PatientShell } from '../components/patient/PatientShell';
 import { groupCounts, journeySteps } from '../lib/dashboard';
@@ -138,6 +139,7 @@ export function DashboardPage() {
       )}
 
       <ArrivedReminders />
+      <VisitLoopToday />
 
       {answers > 0 && (
         <Alert>

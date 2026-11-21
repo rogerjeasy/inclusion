@@ -9,4 +9,8 @@
 @import './home.css' layer(components);
 @import './home3.css' layer(components);
 @import './auth.css' layer(components);
+<<<<<<< HEAD
 @import './crossroads.css' layer(components);
+=======
+@import './visitLoop.css' layer(components);
+>>>>>>> ae75f4d (feat(web): Visits page with the agenda, the After-Visit Summary review and the door alert)
