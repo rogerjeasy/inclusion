@@ -11,6 +11,7 @@ export * from './demoPack';
 export * from './telemetry';
 export * from './reminders';
 export * from './airplane';
+export * from './agendaContribution';
 export {
   PatientProvider,
   usePatient,
