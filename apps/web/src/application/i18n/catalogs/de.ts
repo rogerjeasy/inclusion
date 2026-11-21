@@ -10,6 +10,7 @@ import { deFeatures } from './deFeatures';
 import { deCrossroads } from './deCrossroads';
 import { deVisitLoop } from './deVisitLoop';
 import { deInbox } from './deInbox';
+import { dePulse } from './dePulse';
 
 export const de: Translation = {
   ...deFacts,
@@ -21,6 +22,7 @@ export const de: Translation = {
   ...deCrossroads,
   ...deVisitLoop,
   ...deInbox,
+  ...dePulse,
   app: {
     name: 'Inclusion',
     loading: 'Wird geladen…',

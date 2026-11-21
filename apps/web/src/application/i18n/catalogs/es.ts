@@ -10,6 +10,7 @@ import { esFeatures } from './esFeatures';
 import { esCrossroads } from './esCrossroads';
 import { esVisitLoop } from './esVisitLoop';
 import { esInbox } from './esInbox';
+import { esPulse } from './esPulse';
 
 export const es: Translation = {
   ...esFacts,
@@ -21,6 +22,7 @@ export const es: Translation = {
   ...esCrossroads,
   ...esVisitLoop,
   ...esInbox,
+  ...esPulse,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',

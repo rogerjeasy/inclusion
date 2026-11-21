@@ -10,6 +10,7 @@ import { itFeatures } from './itFeatures';
 import { itCrossroads } from './itCrossroads';
 import { itVisitLoop } from './itVisitLoop';
 import { itInbox } from './itInbox';
+import { itPulse } from './itPulse';
 
 export const it: Translation = {
   ...itFacts,
@@ -21,6 +22,7 @@ export const it: Translation = {
   ...itCrossroads,
   ...itVisitLoop,
   ...itInbox,
+  ...itPulse,
   app: {
     name: 'Inclusion',
     loading: 'Caricamento…',
