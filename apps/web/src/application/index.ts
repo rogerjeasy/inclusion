@@ -6,6 +6,7 @@ export * from './preferences';
 export * from './showcase';
 export * from './trials';
 export * from './patient';
+export * from './hearth';
 export * from './glossary';
 export * from './config';
 export * from './reportCard';
