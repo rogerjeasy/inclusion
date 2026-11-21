@@ -69,6 +69,14 @@ public final class LocalNotifications: NotificationsPort, @unchecked Sendable {
         center.removeAllDeliveredNotifications()
     }
 
+    /// Daily Pulse: one repeating reminder at the chosen local time, quiet text only.
+    public func scheduleDaily(id: String, hour: Int, minute: Int, body: String) async -> Bool {
+        let when = DateComponents(hour: hour, minute: minute)
+        let request = UNNotificationRequest(identifier: id, content: content(body, passive: false),
+                                            trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: true))
+        return (try? await center.add(request)) != nil
+    }
+
     public func postQuietUpdate(_ body: String) async {
         let request = UNNotificationRequest(identifier: "amendment-watch", content: content(body, passive: true), trigger: nil)
         try? await center.add(request)

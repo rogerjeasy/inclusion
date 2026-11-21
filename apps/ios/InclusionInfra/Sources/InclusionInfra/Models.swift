@@ -161,6 +161,24 @@ extension ReportNarrativeReply {
     var json: JSONValue { ["impression": .array(impression.map(JSONValue.string)), "comparison": .array(comparison.map(JSONValue.string))] }
 }
 
+@Generable struct PulseItemReading {
+    @Guide(description: "The symptom id", .anyOf(pulseSymptoms)) var symptom: String
+    @Guide(description: "frequency, severity or interference", .anyOf(pulseAttributes)) var attribute: String
+    @Guide(description: "The grade, 1 to 4", .range(1...4)) var value: Int
+    @Guide(description: "The exact words from the entry that state it") var quote: String
+}
+
+/// Daily Pulse: symptoms graded from the person's own words (each quoted).
+@Generable struct PulseTextReading {
+    @Guide(description: "Each symptom the entry states; empty if none") var items: [PulseItemReading]
+}
+
+extension PulseTextReading {
+    var json: JSONValue {
+        ["items": .array(items.map { ["symptom": .string($0.symptom), "attribute": .string($0.attribute), "value": .number(Double($0.value)), "quote": .string($0.quote)] })]
+    }
+}
+
 extension LensReading {
     var json: JSONValue { ["facts": .array(facts.map { ["id": .string($0.id), "value": .string($0.value), "quote": .string($0.quote)] })] }
 }
@@ -302,6 +320,7 @@ struct AppleDeviceModel: DeviceModelPort {
         case .afterVisit: out = try await session.respond(to: prompt, generating: AvsReply.self).content.json
         // Results Before the Call: a report's sentences, copied; the caller quote-checks every one.
         case .narrative: out = try await session.respond(to: prompt, generating: ReportNarrativeReply.self).content.json
+        case .pulse: out = try await session.respond(to: prompt, generating: PulseTextReading.self).content.json
         }
         await ledger.append(NewLedgerEntry(host: "this device", purpose: .MODEL_ON_DEVICE, bytesOut: 0, bytesIn: 0, dataClass: .NONE, carriesPatientData: false))
         return out
