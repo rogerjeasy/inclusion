@@ -5,6 +5,7 @@ import type { FactStore } from '../../records/facts';
 import type { Timeline } from '../../records/lines';
 import type { PrivacyMode } from './ports';
 import type { Reminder } from './reminders';
+import type { CrossroadsScenario, KeepDoorsOpenBrief } from '../crossroads/types';
 
 export interface TravelProfile {
   readonly zip: string;
@@ -105,6 +106,10 @@ export interface PatientState {
   readonly impactOptIn?: boolean;
   /** Eligibility Calendar reminders (MAT-07). */
   readonly reminders?: readonly Reminder[];
+  /** Saved Crossroads scenarios (read back through parseScenarios). */
+  readonly crossroads?: readonly CrossroadsScenario[];
+  /** The Crossroads table chosen for the brief ("Keep-doors-open brief"). */
+  readonly crossroadsBrief?: KeepDoorsOpenBrief;
 }
 
 export const EMPTY_PATIENT: PatientState = {

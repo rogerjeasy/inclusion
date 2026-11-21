@@ -9,6 +9,7 @@ export * from './patient';
 export * from './glossary';
 export * from './config';
 export * from './reportCard';
+export * from './crossroads';
 // The UI reads domain types and the fact catalog through the application layer (AGENTS.md §4.1).
 export * from '../domain';
 export type {

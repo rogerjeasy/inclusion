@@ -76,6 +76,18 @@ import {
   type CareTeamReply,
 } from './brief';
 import { runDoorCheck, type DoorCheckQuery, type DoorCheckSummary } from './doorCheck';
+import {
+  narrativePrompt,
+  narrativeSchema,
+  parseScenarios,
+  saveScenario,
+  validateNarrative,
+  type ComparisonTable,
+  type CrossroadsScenario,
+  type KeepDoorsOpenBrief,
+  type NarrativeSentence,
+} from '../crossroads/core';
+import type { Language } from '../i18n';
 import { pressureDue, pressureReport } from './pressure';
 import {
   addProfile as addToProfiles,
@@ -341,6 +353,19 @@ export interface PatientActions {
    * with this quiet text. Returns how many were due.
    */
   notifyDueReminders(title: string, body: string): number;
+  /** Crossroads: saves a scenario (its paths, not its results) in the encrypted vault. */
+  saveCrossroads(s: CrossroadsScenario): void;
+  removeCrossroads(id: string): void;
+  /** Crossroads: the table that goes into the brief as the Keep-doors-open section, or none. */
+  setCrossroadsBrief(b: KeepDoorsOpenBrief | null): void;
+  /**
+   * Crossroads narrative on the device only (ONLY_ON_DEVICE): validated sentences, [] when none
+   * survived, or UNAVAILABLE without a device model (the screen then shows the template).
+   */
+  narrateCrossroads(
+    table: ComparisonTable,
+    language: Language,
+  ): Promise<readonly NarrativeSentence[] | 'UNAVAILABLE'>;
 }
 
 const PatientContext = createContext<PatientContextValue | null>(null);
@@ -1072,6 +1097,7 @@ export function PatientProvider({
             createdAt: nowIso(),
             bundleVersion,
             near: state.travel ? { lat: state.travel.lat, lon: state.travel.lon } : null,
+            crossroads: state.crossroadsBrief,
           })
         : null,
     async shareBrief() {
@@ -1201,6 +1227,33 @@ export function PatientProvider({
       } catch {
         deviceEvent('qa', started, 'error', availability);
         return { kind: 'NOT_FOUND' };
+      }
+    },
+    saveCrossroads: (sc) =>
+      update((s) => ({ ...s, crossroads: saveScenario(parseScenarios(s.crossroads), sc) })),
+    removeCrossroads: (id) =>
+      update((s) => ({
+        ...s,
+        crossroads: parseScenarios(s.crossroads).filter((x) => x.id !== id),
+      })),
+    setCrossroadsBrief: (b) =>
+      update((s) => {
+        const next: PatientState = { ...s };
+        delete (next as { crossroadsBrief?: KeepDoorsOpenBrief }).crossroadsBrief;
+        return b ? { ...next, crossroadsBrief: b } : next;
+      }),
+    async narrateCrossroads(table, language) {
+      const availability = await services.device.availability();
+      if (availability !== 'available') return 'UNAVAILABLE';
+      try {
+        // readText is the device-only port: the table never goes to the cloud.
+        const reply = await services.device.readText(
+          narrativePrompt(table, language),
+          narrativeSchema(),
+        );
+        return validateNarrative(reply, table);
+      } catch {
+        return [];
       }
     },
     setTelemetryOptIn: (on) => {
