@@ -310,3 +310,27 @@ object Lww {
     fun values(map: Map<String, Envelope.Field>): Map<String, JsonElement> =
         map.filterValues { it.v !is JsonNull }.mapValues { it.value.v }
 }
+
+// ---------- host selection (packages/conformance/hearth/hosts.json) ----------
+
+/** A device that may answer a relayed judge batch, as the verified roster knows it. */
+data class HostCandidate(val deviceId: String, val role: CircleRole, val canHost: Boolean, val at: String)
+
+object Hosts {
+    const val FRESH_MS = 15 * 60_000L
+    const val SKEW_MS = 5 * 60_000L
+
+    /** Owner or caregiver only (never a viewer); recent and not from the future; compared as instants. */
+    fun select(candidates: List<HostCandidate>, self: String, nowMs: Long): String? {
+        var best: Pair<String, Long>? = null
+        for (c in candidates) {
+            if (c.deviceId == self || !c.canHost) continue
+            if (c.role != CircleRole.owner && c.role != CircleRole.caregiver) continue
+            val t = runCatching { java.time.Instant.parse(c.at).toEpochMilli() }.getOrNull() ?: continue
+            if (t > nowMs + SKEW_MS || nowMs - t > FRESH_MS) continue
+            val b = best
+            if (b == null || t > b.second || (t == b.second && c.deviceId > b.first)) best = c.deviceId to t
+        }
+        return best?.first
+    }
+}

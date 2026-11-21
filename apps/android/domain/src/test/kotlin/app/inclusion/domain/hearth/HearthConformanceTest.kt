@@ -35,6 +35,20 @@ class HearthConformanceTest {
     }
 
     @Test
+    fun hosts() {
+        val v = load("hosts")
+        val now = java.time.Instant.parse(v["now"]!!.jsonPrimitive.content).toEpochMilli()
+        for (c in v["cases"]!!.jsonArray.map { it.jsonObject }) {
+            val cands = c["candidates"]!!.jsonArray.map { it.jsonObject }.map {
+                HostCandidate(it["deviceId"]!!.jsonPrimitive.content, CircleRole.valueOf(it["role"]!!.jsonPrimitive.content),
+                    it["canHost"]!!.jsonPrimitive.boolean, it["at"]!!.jsonPrimitive.content)
+            }
+            val want = c["expect"]!!.let { if (it is kotlinx.serialization.json.JsonNull) null else it.jsonPrimitive.content }
+            assertEquals(want, Hosts.select(cands, v["self"]!!.jsonPrimitive.content, now), c["name"].toString())
+        }
+    }
+
+    @Test
     fun envelope() {
         val v = load("envelope")
         for (c in v["cases"]!!.jsonArray.map { it.jsonObject }) {
