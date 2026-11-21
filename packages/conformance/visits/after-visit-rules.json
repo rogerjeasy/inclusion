@@ -1,0 +1,168 @@
+{
+  "id": "visits-after-visit-rules",
+  "description": "The deterministic After-Visit Summary reader (rules only, no model) on the synthetic summaries the demo uses. Every quote is a verbatim substring of the text.",
+  "sampleVisit": {
+    "clinician": "Dr. Patel (synthetic)",
+    "place": "Oncology clinic (synthetic)",
+    "time": "10:30"
+  },
+  "cases": [
+    {
+      "id": "rosa",
+      "date": "2026-11-20",
+      "openFacts": [
+        "lvef_percent",
+        "ecog",
+        "anc"
+      ],
+      "title": "After-Visit Summary (synthetic)",
+      "text": "AFTER-VISIT SUMMARY (synthetic)\nPatient: Rosa (synthetic) · Breast oncology clinic (synthetic)\nResults reviewed today:\nEcho 2026-10: LVEF 58%.\nPlatelets and blood counts were reviewed and are stable.\nPlan: start capecitabine 1000 mg/m2 twice daily, days 1-14 every 21 days.\nPlan: repeat CT chest, abdomen and pelvis in 9 weeks.\nNext visit: 2026-12-15 with blood work before.",
+      "expect": {
+        "answers": [
+          {
+            "id": "lvef_percent",
+            "value": 58,
+            "quote": "LVEF 58%",
+            "open": true,
+            "observedAt": "2026-10-01"
+          }
+        ],
+        "medications": [
+          {
+            "drug": "capecitabine",
+            "therapyClass": "ANTIMETABOLITE",
+            "status": "PLANNED",
+            "quote": "Plan: start capecitabine 1000 mg/m2 twice daily, days 1-14 every 21 days"
+          }
+        ],
+        "procedures": [
+          {
+            "kind": "CT",
+            "quote": "Plan: repeat CT chest, abdomen and pelvis in 9 weeks"
+          }
+        ],
+        "nextVisit": {
+          "date": "2026-12-15",
+          "quote": "Next visit: 2026-12-15 with blood work before"
+        }
+      }
+    },
+    {
+      "id": "daniel",
+      "date": "2026-11-20",
+      "openFacts": [
+        "lvef_percent",
+        "ecog",
+        "anc"
+      ],
+      "title": "After-Visit Summary (synthetic)",
+      "text": "AFTER-VISIT SUMMARY (synthetic)\nPatient: Daniel (synthetic) · Thoracic oncology clinic (synthetic)\nECOG performance status: 1.\nContinue osimertinib 80 mg daily.\nPlan: repeat MRI brain in 3 months.\nNext visit: 2027-01-12.",
+      "expect": {
+        "answers": [
+          {
+            "id": "ecog",
+            "value": 1,
+            "quote": "ECOG performance status: 1",
+            "open": true,
+            "observedAt": "2026-11-20"
+          }
+        ],
+        "medications": [
+          {
+            "drug": "osimertinib",
+            "therapyClass": "EGFR_TKI",
+            "status": "CURRENT",
+            "quote": "Continue osimertinib 80 mg daily"
+          }
+        ],
+        "procedures": [
+          {
+            "kind": "MRI",
+            "quote": "Plan: repeat MRI brain in 3 months"
+          }
+        ],
+        "nextVisit": {
+          "date": "2027-01-12",
+          "quote": "Next visit: 2027-01-12"
+        }
+      }
+    },
+    {
+      "id": "mei",
+      "date": "2026-11-20",
+      "openFacts": [
+        "lvef_percent",
+        "ecog",
+        "anc"
+      ],
+      "title": "After-Visit Summary (synthetic)",
+      "text": "AFTER-VISIT SUMMARY (synthetic)\nPatient: Mei (synthetic) · Oncology clinic (synthetic)\nPlan: start carboplatin and pemetrexed.\nNext visit: 2026-12-08.",
+      "expect": {
+        "answers": [],
+        "medications": [
+          {
+            "drug": "carboplatin",
+            "therapyClass": "PLATINUM",
+            "status": "PLANNED",
+            "quote": "Plan: start carboplatin and pemetrexed"
+          },
+          {
+            "drug": "pemetrexed",
+            "therapyClass": "ANTIMETABOLITE",
+            "status": "PLANNED",
+            "quote": "Plan: start carboplatin and pemetrexed"
+          }
+        ],
+        "procedures": [],
+        "nextVisit": {
+          "date": "2026-12-08",
+          "quote": "Next visit: 2026-12-08"
+        }
+      }
+    },
+    {
+      "id": "typed-notes",
+      "date": "2026-11-20",
+      "openFacts": [
+        "lvef_percent"
+      ],
+      "title": "After-Visit Summary",
+      "text": "Echo: LVEF 61%. Started letrozole today; stop tamoxifen.\nRepeat echo before 12/01/2026.\nFollow-up 12/18/2026",
+      "expect": {
+        "answers": [
+          {
+            "id": "lvef_percent",
+            "value": 61,
+            "quote": "LVEF 61%",
+            "open": true,
+            "observedAt": "2026-11-20"
+          }
+        ],
+        "medications": [
+          {
+            "drug": "letrozole",
+            "therapyClass": "AROMATASE_INHIBITOR",
+            "status": "NEW",
+            "quote": "Started letrozole today"
+          },
+          {
+            "drug": "tamoxifen",
+            "therapyClass": "ENDOCRINE",
+            "status": "STOPPED",
+            "quote": "stop tamoxifen"
+          }
+        ],
+        "procedures": [
+          {
+            "kind": "ECHO",
+            "quote": "Repeat echo before 12/01/2026"
+          }
+        ],
+        "nextVisit": {
+          "date": "2026-12-18",
+          "quote": "Follow-up 12/18/2026"
+        }
+      }
+    }
+  ]
+}
