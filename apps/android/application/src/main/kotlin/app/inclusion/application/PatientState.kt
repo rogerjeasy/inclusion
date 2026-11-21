@@ -77,6 +77,8 @@ data class PatientState(
     val visitLoop: VisitLoopState = VisitLoopState(),
     /** Results Before the Call: the results inbox (ResultsJson), sealed in the vault with the rest. */
     val results: JsonObject? = null,
+    /** Daily Pulse, in the web's JSON shape (read and written through PulseJson). */
+    val pulse: JsonObject? = null,
 )
 
 const val PATIENT_KEY = "patient"
@@ -169,6 +171,7 @@ object PatientJson {
         if (s.pressureMemo.isNotEmpty()) put("pressureMemo", JsonObject(s.pressureMemo.mapValues { JsonPrimitive(it.value) }))
         if (s.visitLoop != VisitLoopState()) put("visitLoop", VisitLoopJson.encode(s.visitLoop))
         s.results?.let { put("results", it) }
+        s.pulse?.let { put("pulse", it) }
     }
 
     /** Narrows what came out of the vault; an older or damaged record becomes a fresh start. */
@@ -215,6 +218,7 @@ object PatientJson {
                 pressureMemo = o.obj("pressureMemo").orEmpty().mapNotNull { (k, v) -> (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { k to it } }.toMap(),
                 visitLoop = VisitLoopJson.decode(o["visitLoop"]),
                 results = o.obj("results"),
+                pulse = o.obj("pulse"),
             )
         }.getOrElse { PatientState() }
     }

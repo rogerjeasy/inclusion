@@ -711,6 +711,9 @@ class PatientController(
 
     // ---------- facts ----------
 
+    /** Daily Pulse (PulseController): changes its part of the encrypted workspace. */
+    fun updatePulse(f: (kotlinx.serialization.json.JsonObject?) -> kotlinx.serialization.json.JsonObject) = update { it.copy(pulse = f(it.pulse)) }
+
     fun confirm(id: String) = update { it.copy(facts = confirmFact(it.facts, id, nowIso())) }
     fun confirmAllFacts() = update { it.copy(facts = confirmAll(it.facts, nowIso())) }
     fun setFactValue(id: String, input: FactInput) = update { it.copy(facts = setFact(it.facts, id, input, FactMethod.PATIENT, nowIso())) }
