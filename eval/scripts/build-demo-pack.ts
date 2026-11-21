@@ -128,14 +128,14 @@ async function deviceJudge(): Promise<{ model: string; ask: Ask; close: () => Pr
   const page = context.pages()[0] ?? (await context.newPage());
   page.setDefaultTimeout(0);
   await page.goto(process.env.RUNNER_URL ?? 'http://localhost:5173/demo-pack-runner.html');
-  try {
-    await page.waitForFunction(
+  const ready = () =>
+    page.waitForFunction(
       () => (globalThis as unknown as RunnerGlobals).inclusionDemoPackJudge !== undefined,
       null,
-      {
-        timeout: 120_000,
-      },
+      { timeout: 120_000 },
     );
+  try {
+    await ready();
   } catch {
     const status = await page.locator('#status').innerText();
     await context.close();
@@ -149,14 +149,24 @@ async function deviceJudge(): Promise<{ model: string; ask: Ask; close: () => Pr
     close: () => context.close(),
     ask: async (_prompt, summary, batch) => {
       deviceCalls++;
-      const { reply, source } = await page.evaluate(
-        ([s, b]) => {
-          const judge = (globalThis as unknown as RunnerGlobals).inclusionDemoPackJudge;
-          if (!judge) throw new Error('the on-device judge went away');
-          return judge(s, b);
-        },
-        [summary, batch] as const,
-      );
+      const once = () =>
+        page.evaluate(
+          ([s, b]) => {
+            const judge = (globalThis as unknown as RunnerGlobals).inclusionDemoPackJudge;
+            if (!judge) throw new Error('the on-device judge went away');
+            return judge(s, b);
+          },
+          [summary, batch] as const,
+        );
+      let result: JudgeResult;
+      try {
+        result = await once();
+      } catch {
+        // The dev server reloaded the page (a source file changed): wait for the judge, ask again.
+        await ready().catch(() => page.reload().then(ready));
+        result = await once();
+      }
+      const { reply, source } = result;
       if (source !== 'ON_DEVICE') return { error: `answered by ${source ?? 'nothing'}` };
       if (reply.kind === 'TEXT') return { text: reply.text };
       return { error: reply.kind === 'ERROR' ? reply.error : 'unexpected tool reply' };
