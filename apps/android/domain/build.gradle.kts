@@ -11,6 +11,7 @@ kotlin { jvmToolchain(17) }
 tasks.test {
     inputs.dir(rootProject.file("../../packages/conformance/vectors")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootProject.file("../../packages/conformance/fixtures")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file("../../packages/conformance/results")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {
