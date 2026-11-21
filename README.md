@@ -60,6 +60,47 @@ which a topoisomerase-I ADC closes every open door and waiting keeps them all op
 | Web      | Full: paths, side-by-side cards (stacked below 640 px), table, on-device summary, vault, brief, PDF, link    |
 | Android  | Full (Compose); summary through `firebase-ai-ondevice` (Gemini Nano)                                         |
 | iOS      | Full (SwiftUI); summary through Apple Foundation Models guided generation, like the other on-device features |
+### Daily Pulse
+
+Twenty seconds a day (`/pulse`): a PRO-CTCAE tap scale for 11 core symptoms (frequency, severity and
+interference where PRO-CTCAE rates them), a temperature, and optional words in the patient's own voice.
+
+| Step                                              | Where it runs                                                                                                                                                                                                                                   |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Free text → graded PRO-CTCAE items                | `ONLY_ON_DEVICE` (Firebase AI Logic on web and Android; on iOS the same on-device path as the Lens). Every item must quote the words verbatim (the Pathology Lens check): no quote, no item. The patient keeps or drops each one before saving. |
+| Temperature in the words ("38.4", "101.2F")       | A deterministic rule, never the model                                                                                                                                                                                                           |
+| Red / amber / green                               | No model: a deterministic engine over `triage-program-1`                                                                                                                                                                                        |
+| Compiling the triage program from public guidance | `ONLY_IN_CLOUD`, once, in the console; then `validateTriage` gates it and the next bundle ships it                                                                                                                                              |
+
+- **The program.** `packages/schema/schemas/triage-program-1.schema.json`; the hand-curated revision 1 is
+  `packages/conformance/records/triage-program-1.json`, with 14 rules citing verbatim spans of CDC
+  "Preventing Infections in Cancer Patients" (fever ≥100.4 °F / 38.0 °C), NCI side-effect pages and NCI
+  PRO-CTCAE. Gates (`packages/trials/src/triage.ts`): schema, public-domain US-government sources only,
+  every span verbatim in its source, symptom/attribute references, and a fever floor no compiled program
+  can drop or loosen. Apps take a newer bundled revision only if it parses; otherwise they keep the one
+  they ship.
+- **Safety copy.** RED shows the clinic's after-hours number first (set at first use, kept in the
+  encrypted vault). GREEN never says "you're fine": "Keep logging. Call if anything changes." Every card
+  says the app doesn't replace the clinic's instructions.
+- **Trends and drift.** Two weeks of bars per symptom and temperature; five of seven days limited "quite a
+  bit" propose ECOG 2 (or 3), which the patient may confirm into the fact base (trials re-screen on the
+  device). The weekly **Symptom Story** prints on its own page and is a section of the Oncologist Brief
+  (ratings only, never the patient's words).
+- **Visit Loop contract.** `pulseAgendaItems(checkins, now)` returns `AgendaContribution` items
+  (`apps/web/src/application/patient/agendaContribution.ts`, mirrored in Kotlin and Swift).
+- **Reminder.** One quiet daily notification ("Time for your daily check-in"): a notification while the
+  web app is open plus a daily calendar file; WorkManager on Android; a repeating local notification on iOS.
+- **Demo.** Rosa, Daniel and Mei bring a synthetic week (Rosa: tiring days, mouth sores and last night's
+  38.4 °C fever, RED) and a synthetic clinic number; "Use Rosa's words" fills today's entry.
+- **Conformance.** `packages/conformance/triage` (triage, °F conversion, streaks, drift, agenda, story) runs
+  on web (`application/pulse/conformance.test.ts`), Android (`:domain:test`) and iOS (`swift test` in
+  `InclusionDomain`).
+
+| Platform | Daily Pulse                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------ |
+| Web      | Everything above                                                                                             |
+| Android  | Everything above except the printable story page and the brief section (the story shows on the Pulse screen) |
+| iOS      | Everything above except the printable story page and the brief section (the story shows on the Pulse screen) |
 
 All five languages (English, French, Spanish, German, Italian) are complete. The web catalogs are the
 single source: the Android string resources and the iOS string catalog are generated from them and
