@@ -6,6 +6,7 @@ import { DemoButton } from '../DemoButton';
 import { Icon } from '../Icon';
 import { LockScreen } from './AppLock';
 import { ReminderWatcher } from './Reminders';
+import { HearthPrompts } from '../hearth/HearthPrompts';
 
 /**
  * The top of every signed-in screen, inside the workspace frame (WorkspaceLayout): whose
@@ -41,6 +42,7 @@ export function PatientShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
+      {!patient.lock.locked && <HearthPrompts />}
       {!patient.lock.locked && <ReminderWatcher />}
       {patient.lock.locked ? (
         <LockScreen />

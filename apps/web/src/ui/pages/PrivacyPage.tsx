@@ -14,6 +14,7 @@ import { LockSettings } from '../components/patient/AppLock';
 import { CountsOptIn } from '../components/patient/CountsOptIn';
 import { PressureOptIn } from '../components/patient/PressureOptIn';
 import { ReportCard } from '../components/patient/ReportCard';
+import { PrivacyLadder } from '../components/hearth/PrivacyLadder';
 import { useScrollToHash } from '../hooks/useScrollToHash';
 import { formatBytes, formatDate, formatNumber, pluralOf } from '../lib/format';
 
@@ -131,6 +132,8 @@ export function PrivacyPage() {
           </div>
         )}
       </section>
+
+      <PrivacyLadder />
 
       <section className="card stack stack--sm" aria-labelledby="model-title">
         <h2 id="model-title" className="title-lg cluster cluster--sm">

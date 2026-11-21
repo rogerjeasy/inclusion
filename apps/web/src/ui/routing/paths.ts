@@ -33,6 +33,9 @@ export const PATHS = {
   careBrief: '/brief',
   visits: '/visits',
   privacy: '/privacy',
+  // Hearth, the family circle (PRV-14); the join link carries the pairing code in its #fragment.
+  circle: '/circle',
+  circleJoin: '/circle/join',
   brief: '/b/:id',
   // Browse without records, no session needed (TRI-09).
   exploreTrials: '/explore/trials',

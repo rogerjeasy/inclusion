@@ -18,6 +18,7 @@ import { createTextLocator } from './infra/textDetect';
 import { createBrowserPreferences } from './infra/preferences';
 import { createPwaUpdates } from './infra/pwa';
 import { createHostedShowcase } from './infra/showcase';
+import { createFirestoreMailbox, createHearthCrypto, createMemoryMailbox } from './infra/hearth';
 import { App } from './ui/App';
 
 // Composition root: Firebase and App Check come up before any UI that could call a Firebase service.
@@ -33,6 +34,9 @@ void config.refresh();
 // Cost control: development and test builds never reach the paid cloud model unless explicitly
 // asked to (VITE_AI_LIVE=true); the on-device model and the demo pack cost nothing.
 const cloudModelAllowed = import.meta.env.PROD || import.meta.env.VITE_AI_LIVE === 'true';
+const vaults = createIndexedDbVault;
+const notifier = createNotifier();
+const demoPack = createDemoPackFetcher(ledger);
 const models = createAiLogicModels(app, ledger, {
   judgeCloudModel: () => config.settings().judgeCloudModel,
   judgeTimeoutMs: () => config.settings().judgeTimeoutMs,
@@ -56,8 +60,8 @@ createRoot(document.getElementById('root')!).render(
           explainer: createTestExplainer(app, ledger, { cloudAllowed: () => cloudModelAllowed }),
         },
         patient: {
-          openVault: createIndexedDbVault,
-          demoPack: createDemoPackFetcher(ledger),
+          openVault: vaults,
+          demoPack,
           ledger,
           judge: models.judge,
           device: models.device,
@@ -67,11 +71,22 @@ createRoot(document.getElementById('root')!).render(
           pressure: createPressure(app, ledger),
           counts: createCounts(app, egress),
           connectivity: createConnectivity(egress),
-          notifier: createNotifier(),
+          notifier,
           lock: createWebAuthnLock(),
           textLocator: createTextLocator(),
           random: secureRandom,
           zip: loadZipLookup,
+          now: () => new Date(),
+        },
+        // Hearth (PRV-14): capability mailboxes on Firestore, keys and sealing on Web Crypto.
+        hearth: {
+          crypto: createHearthCrypto(),
+          mailbox: createFirestoreMailbox(app, egress, ledger),
+          demoMailbox: () => createMemoryMailbox(ledger),
+          openVault: vaults,
+          device: models.device,
+          notifier,
+          demoPack,
           now: () => new Date(),
         },
       }}

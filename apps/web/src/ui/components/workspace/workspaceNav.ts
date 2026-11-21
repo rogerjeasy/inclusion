@@ -50,6 +50,7 @@ export const WORKSPACE_NAV: readonly WorkspaceNavGroup[] = [
       { to: PATHS.careBrief, label: 'appNav.brief', icon: 'stethoscope' },
       { to: PATHS.visits, label: 'visitLoop.nav', icon: 'calendar' },
       { to: PATHS.profiles, label: 'shell.people', icon: 'people' },
+      { to: PATHS.circle, label: 'hearth.nav', icon: 'heart', also: [PATHS.circleJoin] },
       { to: PATHS.glossary, label: 'glossary.nav', icon: 'book' },
     ],
   },

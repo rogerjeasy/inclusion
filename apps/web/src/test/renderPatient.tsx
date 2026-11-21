@@ -19,6 +19,7 @@ import { fakeTrials } from './fakeTrials';
 import { fakeUpdates } from './fakeUpdates';
 import { fakeConfig, type FakeConfigOptions } from './fakeConfig';
 import { FAKE_PROGRAMS } from './fakePrograms';
+import { fakeHearth } from './fakeHearth';
 
 export interface RenderPatientOptions {
   readonly state?: Partial<PatientState>;
@@ -44,6 +45,7 @@ export async function renderPatient(path: string, options: RenderPatientOptions 
   for (const [k, v] of Object.entries(options.seed ?? {}))
     await patient.port.openVault(uid).set(k, v);
   const config = fakeConfig(options.config);
+  const hearth = fakeHearth(patient.port);
   const trials = fakeTrials(undefined, options.programs ?? FAKE_PROGRAMS);
   const auth = fakeAuth(
     options.guest
@@ -71,9 +73,10 @@ export async function renderPatient(path: string, options: RenderPatientOptions 
           trials: trials.port,
           patient: patient.port,
           ...(options.results && { results: options.results }),
+          hearth: hearth.port,
         }}
       />
     </MemoryRouter>,
   );
-  return { patient, auth, trials, config };
+  return { patient, auth, trials, config, hearth };
 }

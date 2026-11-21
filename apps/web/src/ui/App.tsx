@@ -4,6 +4,7 @@ import {
   AppUpdateProvider,
   ConfigProvider,
   NO_RESULTS_SERVICES,
+  HearthProvider,
   PatientProvider,
   PreferencesProvider,
   PulseProvider,
@@ -15,6 +16,7 @@ import {
   VisitLoopProvider,
   type AppUpdatePort,
   type ConfigPort,
+  type HearthServices,
   type PatientServices,
   type ResultsServices,
   type PulseServices,
@@ -40,6 +42,7 @@ import { PublicTrialPage } from './pages/PublicTrialPage';
 import { InterviewPage } from './pages/InterviewPage';
 import { PressurePage } from './pages/PressurePage';
 import { ProfilesPage } from './pages/ProfilesPage';
+import { HearthPage } from './pages/HearthPage';
 import { DoorCheckPage } from './pages/DoorCheckPage';
 import { CrossroadsPage } from './pages/CrossroadsPage';
 import { VisitsPage } from './pages/VisitsPage';
@@ -79,11 +82,14 @@ export interface AppServices {
   patient: PatientServices;
   /** Results Before the Call: portal re-pull and the public test explainer (optional in tests). */
   results?: ResultsServices;
+  /** Hearth, the family circle (PRV-14). Without it, the workspace has no circle. */
+  hearth?: HearthServices;
 }
 
 /** Routes without the router, so tests can mount them in a MemoryRouter. */
 export function AppRoutes({
   services: { auth, updates, config, preferences, showcase, trials, patient, results },
+  services: { auth, updates, config, preferences, showcase, trials, patient, hearth },
 }: {
   services: AppServices;
 }) {
@@ -165,6 +171,13 @@ export function AppRoutes({
                                     </PulseProvider>
                                   </VisitLoopProvider>
                                 </ResultsProvider>
+                                {hearth ? (
+                                  <HearthProvider services={hearth}>
+                                    <WorkspaceLayout />
+                                  </HearthProvider>
+                                ) : (
+                                  <WorkspaceLayout />
+                                )}
                               </PatientProvider>
                             </TrialsProvider>
                           }
@@ -188,6 +201,8 @@ export function AppRoutes({
                           <Route path={PATHS.careBrief} element={<BriefPage />} />
                           <Route path={PATHS.visits} element={<VisitsPage />} />
                           <Route path={PATHS.privacy} element={<PrivacyPage />} />
+                          {hearth && <Route path={PATHS.circle} element={<HearthPage />} />}
+                          {hearth && <Route path={PATHS.circleJoin} element={<HearthPage />} />}
                         </Route>
                       </Route>
                       <Route path="*" element={<Navigate to={PATHS.home} replace />} />

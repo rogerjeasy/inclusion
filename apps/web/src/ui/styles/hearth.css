@@ -1,0 +1,74 @@
+/* Hearth, the family circle (PRV-14): the badge, the privacy ladder, the pairing code and QR. */
+
+.capability--family {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.ladder {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ladder__rung {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.ladder__rung > .icon {
+  flex: none;
+  margin-top: 0.15rem;
+}
+.ladder__rung--on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.hearth-invite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+/* The QR code keeps its own light background in both themes (scanners need dark on light). */
+.qr {
+  width: min(100%, 14rem);
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+.qr__light {
+  fill: var(--color-white);
+}
+.qr__dark {
+  fill: var(--color-figure);
+}
+.pair-code,
+.sas {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+.pair-code {
+  font-size: var(--text-lg);
+}
+.sas {
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 3rem);
+  color: var(--color-primary);
+}
+.hearth-member {
+  min-width: 0;
+}
+.hearth-phone {
+  align-items: flex-end;
+}
