@@ -133,6 +133,64 @@ object Conformance {
                 JsonArray(xs.map { jsonObj("nctId" to json(it.nctId), "from" to json(it.from.name), "to" to json(it.to.name), "criteria" to jsonList(it.criteria)) })
             out["doorCheck"] = jsonObj("closes" to strip(d.closes), "opens" to strip(d.opens), "shifts" to strip(d.shifts))
         }
+        (v["crossroadsPaths"] as? JsonArray)?.let { list ->
+            val paths =
+                list.map { el ->
+                    val p = el.jsonObject
+                    CrossroadsPath(
+                        id = p.getValue("id").jsonPrimitive.content,
+                        kind = CrossroadsPathKind.valueOf(p.getValue("kind").jsonPrimitive.content),
+                        therapyClass = (p["therapyClass"] as? JsonPrimitive)?.content,
+                        nctId = (p["nctId"] as? JsonPrimitive)?.content,
+                    )
+                }
+            val months = (v["crossroadsStopMonths"] as? JsonPrimitive)?.double ?: 6.0
+            val c = crossroads(input, paths, months)
+            fun doors(xs: List<CrossroadsDoor>) = JsonArray(xs.map { jsonObj("nctId" to json(it.nctId), "criteria" to jsonList(it.criteria)) })
+            fun opt(s: String?): JsonElement = if (s == null) JsonNull else json(s)
+            out["crossroads"] =
+                jsonObj(
+                    "openNow" to jsonList(c.openNow),
+                    "stopAfterMonths" to json(c.stopAfterMonths),
+                    "paths" to
+                        JsonArray(
+                            c.paths.map { o ->
+                                jsonObj(
+                                    "pathId" to json(o.pathId),
+                                    "status" to json(o.status.name),
+                                    "therapyClass" to opt(o.therapyClass),
+                                    "startDate" to opt(o.startDate),
+                                    "stopDate" to opt(o.stopDate),
+                                    "ownGroup" to opt(o.ownGroup?.name),
+                                    "openNow" to jsonList(o.openNow),
+                                    "closed" to doors(o.closed),
+                                    "stillOpen" to jsonList(o.stillOpen),
+                                    "opened" to doors(o.opened),
+                                    "opensOn" to JsonArray(o.opensOn.map { jsonObj("nctId" to json(it.nctId), "date" to json(it.date)) }),
+                                    "travel" to
+                                        (
+                                            o.travel?.let {
+                                                jsonObj(
+                                                    "km" to json(it.km),
+                                                    "roundTripMinutes" to json(it.roundTripMinutes),
+                                                    "visitsPerMonthTenths" to json(it.visitsPerMonthTenths),
+                                                    "monthlyMinutes" to json(it.monthlyMinutes),
+                                                )
+                                            } ?: JsonNull
+                                        ),
+                                    "timeline" to
+                                        JsonArray(
+                                            o.timeline.map { e ->
+                                                val pairs = arrayListOf("kind" to json(e.kind.name), "date" to json(e.date), "day" to json(e.day))
+                                                e.nctId?.let { pairs += "nctId" to json(it) }
+                                                jsonObj(*pairs.toTypedArray())
+                                            },
+                                        ),
+                                )
+                            },
+                        ),
+                )
+        }
         return out
     }
 
