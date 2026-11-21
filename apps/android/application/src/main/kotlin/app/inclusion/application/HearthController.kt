@@ -1,0 +1,306 @@
+// Hearth on Android (PRV-14): the open workspace's family circle. It keeps the membership in that
+// workspace's encrypted vault, watches the circle, pairs devices with a code and a six-number
+// check, shares facts and the screening summary, raises and shows alerts, lends this device's
+// Gemini Nano as a host and routes judge calls down the privacy ladder (JudgeRouter).
+package app.inclusion.application
+
+import app.inclusion.domain.DeidentifiedSummary
+import app.inclusion.domain.engine.JudgeBatch
+import app.inclusion.domain.engine.JudgeError
+import app.inclusion.domain.engine.JudgeReply
+import app.inclusion.domain.engine.buildJudgePrompt
+import app.inclusion.domain.hearth.CircleRole
+import app.inclusion.domain.hearth.DocKind
+import app.inclusion.domain.hearth.Envelope
+import app.inclusion.domain.hearth.JudgeRung
+import app.inclusion.domain.hearth.Lww
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import java.time.Instant
+
+/** Routes each judge call down the Hearth privacy ladder (set on PatientController). */
+fun interface JudgeRouter {
+    suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode, local: JudgePort): Pair<JudgeResult, JudgeRung>
+}
+
+data class HearthAlert(val id: String, val key: String, val name: String, val at: String, val from: String)
+
+data class HearthUi(
+    val membership: HearthMembership? = null,
+    val view: CircleView = CircleView(),
+    val invite: HearthCircle.Invite? = null,
+    val pending: HearthCircle.PendingJoiner? = null,
+    val joining: HearthCircle.Joining? = null,
+    val joinConfirmed: Boolean = false,
+    val host: HostInfo? = null,
+    val requests: List<JsonObject> = emptyList(),
+    val alerts: List<HearthAlert> = emptyList(),
+    val clinicPhone: String? = null,
+    val lastRung: JudgeRung? = null,
+)
+
+class HearthController(
+    private val crypto: HearthCryptoPort,
+    private val mailbox: CircleMailboxPort,
+    private val device: DeviceModelPort,
+    private val scope: CoroutineScope,
+    private val now: () -> Instant = Instant::now,
+) : JudgeRouter {
+    private val circle = HearthCircle(crypto, mailbox, now)
+    private val _ui = MutableStateFlow(HearthUi())
+    val ui: StateFlow<HearthUi> = _ui.asStateFlow()
+    private var vault: VaultPort? = null
+    private val lock = Mutex()
+    private var unsubs = emptyList<() -> Unit>()
+    private var docs = emptyList<MailItem>()
+    private var inbox = emptyList<MailItem>()
+    private val seenRequests = mutableSetOf<String>()
+
+    // ---- the workspace ----
+
+    /** Opens the circle stored in this workspace's vault (null on sign-out). */
+    suspend fun bind(v: VaultPort?) {
+        close()
+        vault = v
+        val m = v?.get(KEY)?.let { runCatching { decode(it.jsonObject) }.getOrNull() }
+        _ui.value = HearthUi(membership = m)
+        if (m != null) open(m)
+    }
+
+    private suspend fun save(m: HearthMembership?) {
+        _ui.update { it.copy(membership = m) }
+        vault?.let { v -> if (m == null) v.delete(KEY) else v.set(KEY, encode(m)) }
+    }
+
+    private fun close() {
+        unsubs.forEach { it() }
+        unsubs = emptyList()
+        docs = emptyList()
+        inbox = emptyList()
+    }
+
+    private fun open(m: HearthMembership) {
+        close()
+        val kid = crypto.keyId(m.device.pub)
+        unsubs = listOf(
+            mailbox.watch(m.keys.circle, "hearthDocs", null) { items -> docs = items; scope.launch { refresh() } },
+            mailbox.watch(m.keys.circle, "hearthKeys", kid) { items -> if (items.isNotEmpty()) scope.launch { rekey(items) } },
+            mailbox.watch(m.keys.circle, "hearthInbox", kid) { items -> inbox = items; scope.launch { readInbox() } },
+        )
+    }
+
+    private suspend fun refresh() = lock.withLock {
+        val m = _ui.value.membership ?: return@withLock
+        val v = circle.readView(m, docs)
+        val alerts = v.merged[DocKind.alerts].orEmpty().mapNotNull { (id, f) ->
+            if (!Envelope.parseAlert(f.v)) return@mapNotNull null
+            val o = f.v.jsonObject
+            HearthAlert(id, Envelope.str(o["key"])!!, Envelope.str(o["params"]?.jsonObject?.get("name")) ?: m.keys.name, Envelope.str(o["at"])!!, v.members[f.by]?.name ?: "")
+        }.sortedByDescending { it.at }
+        val phone = Envelope.str(v.merged[DocKind.circle]?.get("clinicPhone")?.v)
+        _ui.update { it.copy(view = v, host = circle.pickHost(v, m.deviceId), alerts = alerts, clinicPhone = phone) }
+        if (m.awaitingRoster && circle.rosterListsMe(m, v)) save(circle.resumeUploads(m))
+    }
+
+    private suspend fun rekey(items: List<MailItem>) = lock.withLock {
+        val m = _ui.value.membership ?: return@withLock
+        val next = circle.applyRekey(m, items) ?: return@withLock
+        save(next)
+        open(next)
+    }
+
+    private suspend fun readInbox() {
+        val m = _ui.value.membership ?: return
+        val fresh = circle.readInbox(m, inbox, _ui.value.view.members).filter { seenRequests.add(Envelope.str(it["id"])!!) }
+        for (r in fresh) {
+            if (m.host && m.autoServe) serve(r, true) else if (!m.host) circle.answerRelay(m, r, false) { "" }
+            else _ui.update { it.copy(requests = it.requests + r) }
+        }
+    }
+
+    private suspend fun serve(r: JsonObject, yes: Boolean) {
+        val m = _ui.value.membership ?: return
+        val ready = device.availability() == ModelAvailability.AVAILABLE
+        circle.answerRelay(m, r, yes && ready) { prompt -> device.readText(phi(prompt)) }
+    }
+
+    // ---- actions ----
+
+    suspend fun create(name: String, deviceName: String) {
+        val m = circle.announce(circle.create(name.trim().take(40), deviceName.trim().take(40)))
+        save(m)
+        open(m)
+    }
+
+    suspend fun invite(role: CircleRole) {
+        val m = _ui.value.membership ?: return
+        val inv = circle.startInvite(m, role)
+        _ui.update { it.copy(invite = inv, pending = null) }
+        unsubs = unsubs + mailbox.watch(inv.pairId, "hearthPair", null) { items ->
+            circle.readAnswer(m, inv, items)?.let { p -> _ui.update { it.copy(pending = p) } }
+        }
+    }
+
+    suspend fun admit() {
+        val s = _ui.value
+        val m = s.membership ?: return
+        val inv = s.invite ?: return
+        val p = s.pending ?: return
+        save(circle.admit(m, inv, p))
+        _ui.update { it.copy(invite = null, pending = null) }
+    }
+
+    fun cancelInvite() = _ui.update { it.copy(invite = null, pending = null) }
+
+    /** Null on success (compare the six numbers next); otherwise what went wrong. */
+    suspend fun join(code: String, deviceName: String): String? {
+        val c = app.inclusion.domain.hearth.Pairing.normalize(code) ?: return "NOT_FOUND"
+        return when (val r = circle.answerInvite(c, deviceName.trim().take(40))) {
+            is HearthCircle.JoinResult.Ok -> { _ui.update { it.copy(joining = r.joining) }; null }
+            HearthCircle.JoinResult.Expired -> "EXPIRED"
+            HearthCircle.JoinResult.NotFound -> "NOT_FOUND"
+        }
+    }
+
+    /** After the person said the numbers match: wait for the owner's signed welcome. */
+    fun confirmJoin() {
+        val j = _ui.value.joining ?: return
+        _ui.update { it.copy(joinConfirmed = true) }
+        unsubs = unsubs + mailbox.watch(j.pairId, "hearthPair", null) { items ->
+            scope.launch {
+                val m = circle.readWelcome(j, items) ?: return@launch
+                _ui.update { it.copy(joining = null, joinConfirmed = false) }
+                save(m)
+                open(m)
+            }
+        }
+    }
+
+    fun cancelJoin() = _ui.update { it.copy(joining = null, joinConfirmed = false) }
+
+    suspend fun revoke(deviceId: String) {
+        val m = _ui.value.membership ?: return
+        val next = circle.revoke(m, deviceId, docs)
+        save(next)
+        open(next)
+    }
+
+    suspend fun leave() {
+        close()
+        save(null)
+    }
+
+    suspend fun setSettings(familyRelay: Boolean? = null, host: Boolean? = null, autoServe: Boolean? = null) {
+        val m = _ui.value.membership ?: return
+        val next = m.copy(familyRelay = familyRelay ?: m.familyRelay, host = host ?: m.host, autoServe = autoServe ?: m.autoServe)
+        val canHost = next.host && device.availability() == ModelAvailability.AVAILABLE
+        save(circle.publish(next, DocKind.caps, mapOf("device" to buildJsonObject {
+            put("name", next.deviceName); put("pub", next.device.pub); put("canHost", canHost); put("autoServe", next.autoServe)
+        })))
+    }
+
+    suspend fun answerRequest(id: String, yes: Boolean) {
+        val r = _ui.value.requests.firstOrNull { Envelope.str(it["id"]) == id } ?: return
+        _ui.update { s -> s.copy(requests = s.requests - r) }
+        serve(r, yes)
+    }
+
+    /** The integration point for Daily Pulse's red flag: a generic alert, quiet on the lock screen. */
+    suspend fun publishCircleAlert(kind: String, messageKey: String, params: Map<String, String>): Boolean {
+        val m = _ui.value.membership ?: return false
+        val next = circle.publishAlert(m, kind, messageKey, params) ?: return false
+        save(next)
+        return true
+    }
+
+    suspend fun setClinicPhone(phone: String) {
+        val m = _ui.value.membership ?: return
+        save(circle.publish(m, DocKind.circle, mapOf("clinicPhone" to phone.trim().takeIf { it.isNotEmpty() }?.let(::JsonPrimitive))))
+    }
+
+    /** Owner: share the confirmed facts (as the engine reads them) with caregivers. */
+    suspend fun shareFacts(facts: Map<String, JsonElement>) {
+        val m = _ui.value.membership ?: return
+        if (m.keys.role != CircleRole.owner) return
+        val current = Lww.values(m.own[DocKind.facts].orEmpty())
+        if (current == facts) return
+        val fields = facts.mapValues<String, JsonElement, JsonElement?> { it.value } + current.keys.filter { it !in facts }.associateWith { null }
+        save(circle.publish(m, DocKind.facts, fields))
+    }
+
+    // ---- the ladder ----
+
+    override suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode, local: JudgePort): Pair<JudgeResult, JudgeRung> {
+        val m = _ui.value.membership
+        val deviceReady = device.availability() == ModelAvailability.AVAILABLE
+        val host = _ui.value.host
+        val rung = HearthCircle.rung(deviceReady, m?.familyRelay != false, host, mode == PrivacyMode.CLOUD_BACKUP, true)
+        _ui.update { it.copy(lastRung = rung) }
+        return when (rung) {
+            JudgeRung.THIS_DEVICE -> local.judge(summary, batch, PrivacyMode.DEVICE_ONLY) to rung
+            JudgeRung.FAMILY_DEVICE -> {
+                val out = circle.sendRelay(m!!, host!!, buildJudgePrompt(summary, batch), batch.questions.map { it.label to it.qhash })
+                when (out) {
+                    is HearthCircle.RelayOutcome.Ok -> JudgeResult(JudgeReply.Text(out.text), InferenceSource.ON_DEVICE) to rung
+                    HearthCircle.RelayOutcome.Timeout -> JudgeResult(JudgeReply.Error(JudgeError.TIMEOUT), null) to rung
+                    else -> JudgeResult(JudgeReply.Error(JudgeError.BUSY), null) to rung
+                }
+            }
+            JudgeRung.CLOUD -> local.judge(summary, batch, PrivacyMode.CLOUD_BACKUP) to rung
+            JudgeRung.RULES_ONLY -> JudgeResult(JudgeReply.Error(JudgeError.SDK), null) to rung
+        }
+    }
+
+    // ---- storage (inside the workspace's encrypted vault only) ----
+
+    companion object {
+        const val KEY = "hearth"
+
+        fun encode(m: HearthMembership): JsonObject = buildJsonObject {
+            put("v", 1)
+            put("device", buildJsonObject { put("pub", m.device.pub); put("priv", m.device.priv); put("sigPub", m.device.sigPub); put("sigPriv", m.device.sigPriv) })
+            put("deviceId", m.deviceId); put("deviceName", m.deviceName)
+            put("keys", buildJsonObject {
+                put("circle", m.keys.circle); put("epoch", m.keys.epoch); put("role", m.keys.role.name); put("alertKey", m.keys.alertKey)
+                m.keys.fullKey?.let { put("fullKey", it) }; put("owner", m.keys.owner); put("ownerSig", m.keys.ownerSig); put("name", m.keys.name)
+            })
+            put("roster", buildJsonObject { m.roster.forEach { (k, v) -> put(k, v.json()) } })
+            put("own", buildJsonObject {
+                m.own.forEach { (kind, map) -> put(kind.name, buildJsonObject { map.forEach { (k, f) -> put(k, buildJsonObject { put("v", f.v); put("at", f.at); put("by", f.by) }) } }) }
+            })
+            put("familyRelay", m.familyRelay); put("host", m.host); put("autoServe", m.autoServe); put("awaitingRoster", m.awaitingRoster)
+        }
+
+        fun decode(o: JsonObject): HearthMembership {
+            val d = o["device"]!!.jsonObject
+            return HearthMembership(
+                device = DeviceKey(Envelope.str(d["pub"])!!, d["priv"]!!.jsonObject, Envelope.str(d["sigPub"])!!, d["sigPriv"]!!.jsonObject),
+                deviceId = Envelope.str(o["deviceId"])!!,
+                deviceName = Envelope.str(o["deviceName"])!!,
+                keys = CircleKeys.of(o["keys"]!!.jsonObject),
+                roster = o["roster"]?.jsonObject?.mapNotNull { (k, v) -> MemberInfo.of(v)?.let { k to it } }?.toMap().orEmpty(),
+                own = o["own"]?.jsonObject?.mapNotNull { (kind, map) ->
+                    DocKind.entries.firstOrNull { it.name == kind }?.let { k ->
+                        k to map.jsonObject.mapValues { (_, f) -> f.jsonObject.let { Envelope.Field(it["v"]!!, Envelope.str(it["at"])!!, Envelope.str(it["by"])!!) } }
+                    }
+                }?.toMap().orEmpty(),
+                familyRelay = Envelope.bool(o["familyRelay"]) ?: true,
+                host = Envelope.bool(o["host"]) ?: false,
+                autoServe = Envelope.bool(o["autoServe"]) ?: false,
+                awaitingRoster = Envelope.bool(o["awaitingRoster"]) ?: false,
+            )
+        }
+    }
+}

@@ -200,6 +200,16 @@ class PatientController(
     val view: StateFlow<PatientView> = _view.asStateFlow()
 
     private var vault: VaultPort? = null
+        set(value) {
+            field = value
+            onWorkspace?.invoke(value)
+        }
+
+    /** Hearth (PRV-14): routes judge calls down the privacy ladder (a family device before the cloud). */
+    var judgeRouter: JudgeRouter? = null
+
+    /** Hearth: told about each workspace (vault) that opens or closes, so its circle follows it. */
+    var onWorkspace: ((VaultPort?) -> Unit)? = null
     /** The account's own vault: the ledger and the profile list live here. */
     private var mainVault: VaultPort? = null
     private var owner: String? = null
@@ -792,7 +802,7 @@ class PatientController(
                     // The dial is re-read on every call, so switching it off stops the cloud at once.
                     judge = object : JudgePort {
                         override suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode) =
-                            services.judge.judge(summary, batch, mode())
+                            judgeRouter?.judge(summary, batch, mode(), services.judge)?.first ?: services.judge.judge(summary, batch, mode())
                         override suspend fun warmUp() = services.judge.warmUp()
                     },
                     config = input.config,

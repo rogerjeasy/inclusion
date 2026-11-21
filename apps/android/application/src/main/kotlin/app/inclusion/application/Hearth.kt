@@ -7,6 +7,8 @@ package app.inclusion.application
 import app.inclusion.domain.hearth.CircleRole
 import app.inclusion.domain.hearth.DocKind
 import app.inclusion.domain.hearth.Envelope
+import app.inclusion.domain.hearth.HostCandidate
+import app.inclusion.domain.hearth.Hosts
 import app.inclusion.domain.hearth.JudgeRung
 import app.inclusion.domain.hearth.Ladder
 import app.inclusion.domain.hearth.LadderInput
@@ -220,6 +222,8 @@ class HearthCircle(private val crypto: HearthCryptoPort, private val mailbox: Ci
             val c = f.v.jsonObject
             // A host is reachable only under the key the owner put in the roster.
             if (Envelope.str(c["pub"]) != member.pub || Envelope.bool(c["canHost"]) != true) continue
+            // A viewer gets alerts only: it never receives a judge batch.
+            if (member.role == CircleRole.viewer) continue
             hosts[id] = HostInfo(id, Envelope.str(c["name"])!!, member.pub, member.sig, f.at)
         }
         return CircleView(members, hosts, merged)
@@ -356,9 +360,10 @@ class HearthCircle(private val crypto: HearthCryptoPort, private val mailbox: Ci
 
     private val waiters = ConcurrentHashMap<String, Pair<String, CompletableDeferred<JsonObject>>>()
 
+    /** The shared selection rules (owner or caregiver only, recent, not from the future). */
     fun pickHost(v: CircleView, self: String): HostInfo? {
-        val fresh = now().minusSeconds(15 * 60).toString()
-        return v.hosts.values.filter { it.deviceId != self && it.at >= fresh.substring(0, 19) }.maxByOrNull { it.at }
+        val candidates = v.hosts.values.mapNotNull { h -> v.members[h.deviceId]?.let { HostCandidate(h.deviceId, it.role, true, h.at) } }
+        return Hosts.select(candidates, self, now().toEpochMilli())?.let { v.hosts[it] }
     }
 
     sealed interface RelayOutcome {
