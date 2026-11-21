@@ -4,7 +4,7 @@
 
 Private clinical-trial screening that runs on the patient's device. Apache-2.0.
 
-**Conformance (OPS-04):** the 20 shared engine vectors in `packages/conformance/vectors` run on
+**Conformance (OPS-04):** the 22 shared engine vectors in `packages/conformance/vectors` run on
 every push against all three engines: web (`apps/web/src/domain/engine/conformance.test.ts`),
 Android (`:domain:test`) and iOS (`swift test` in `InclusionDomain`). The badge is green only when
 every platform gives the same answers.
@@ -33,6 +33,33 @@ cloud call is listed in the Privacy Ledger with the exact de-identified summary 
 | Care team  | Printable Oncologist Brief and questions, encrypted share link (key only in the `#fragment`), clinician viewer with encrypted answers the patient approves one by one, Contact Kit with selective disclosure                                                                                                                                                             |
 | Open data  | Criteria Pressure Map (`/pressure`): opt-in, one category per week randomized on the device (k-ary randomized response, ε = ln 4), server keeps only totals, debiased and suppressed estimates; method in `packages/schema/src/pressure.ts`                                                                                                                              |
 | Privacy    | Encrypted IndexedDB vault per user or demo (non-extractable AES-GCM key), append-only Privacy Ledger, Privacy Dial, model readiness and download, capability badge, Panic Wipe and auto-expire, Remote Config kill switch                                                                                                                                                |
+
+### Crossroads: what each path leaves open
+
+`/crossroads` (web), the Crossroads button on Home (Android) and Home or Door Check (iOS). The patient
+builds two to four paths: a standard treatment now (drug or drug type, mapped by the same RxNorm-based
+table as Door Check), a trial now, a trial from its Eligibility Calendar date, or wait and watch. Paths
+start from today's top possible match and first calendar door; outside a demo the app never picks a
+treatment. The simulator (`apps/web/src/domain/engine/crossroads.ts`, ported to Kotlin and Swift) is
+deterministic and uses no model: it applies each path to a copy of the confirmed facts with Door Check's
+`applyPlan` (class added, one more metastatic line, washout dates reset), re-runs the three-valued engine
+on the day the path is assumed to stop working (3, 6 or 12 months), and asks the Eligibility Calendar
+which doors then open on a date. Each path shows the doors open today, closed, still open and opening on
+dates, the trial's Burden Profile, and travel from site coordinates (straight-line distance at 60 km/h
+times the listing's visit schedule), with a horizontal timeline and an accessible table whose cells have
+IDs. An optional summary is written `ONLY_ON_DEVICE` from the table alone; each sentence must cite a cell
+and quote only its numbers, or it is dropped (fail closed to the template wording). The header says _For a
+conversation with your oncologist_; there is no ranking, recommendation, survival or efficacy figure.
+Scenarios are saved in the encrypted vault, and _Add to the brief_ puts a Keep-doors-open section in the
+printed brief, its PDF and the encrypted share link (same JSON on all three platforms). Conformance:
+`packages/conformance/vectors/crossroads-*.json`, with five synthetic fixtures for Rosa's progression in
+which a topoisomerase-I ADC closes every open door and waiting keeps them all open.
+
+| Platform | Crossroads                                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------ |
+| Web      | Full: paths, side-by-side cards (stacked below 640 px), table, on-device summary, vault, brief, PDF, link    |
+| Android  | Full (Compose); summary through `firebase-ai-ondevice` (Gemini Nano)                                         |
+| iOS      | Full (SwiftUI); summary through Apple Foundation Models guided generation, like the other on-device features |
 
 All five languages (English, French, Spanish, German, Italian) are complete. The web catalogs are the
 single source: the Android string resources and the iOS string catalog are generated from them and
