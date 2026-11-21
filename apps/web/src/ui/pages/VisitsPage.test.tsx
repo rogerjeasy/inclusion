@@ -106,11 +106,18 @@ describe('Visit Loop', () => {
     expect(
       within(alert).getByRole('link', { name: 'Study before any antimetabolite' }),
     ).toBeInTheDocument();
-    // The question joins the agenda, first, and the LVEF question is answered.
+    // The question joins the agenda among the most urgent items: only Daily Pulse symptoms at the
+    // same or a higher urgency rank above it (Rosa's synthetic week has a fever and five tiring
+    // days; at equal urgency symptoms come before doors). The LVEF question is answered.
     const items2 = within(
       screen.getByRole('region', { name: 'Questions for your visit' }),
     ).getAllByRole('listitem');
-    expect(items2[0]?.textContent).toMatch(/Starting capecitabine would close 1 trial/);
+    const texts = items2.map((li) => li.textContent ?? '');
+    const door = texts.findIndex((x) => /Starting capecitabine would close 1 trial/.test(x));
+    expect(door).toBeGreaterThanOrEqual(0);
+    const urgentLabel = /^(Call now|Before it is too late)/;
+    expect(texts.slice(0, door + 1).every((x) => urgentLabel.test(x))).toBe(true);
+    expect(texts.some((x) => x.startsWith('Call now') && /fever/.test(x))).toBe(true);
     expect(screen.queryByText(/It decides 1 trial\./)).toBeNull();
 
     // The agenda goes to the care team through the encrypted Round-Trip link.
