@@ -1,0 +1,17 @@
+{
+  "id": "pulse-005-diarrhea-gap",
+  "description": "A day without a check-in breaks 'sustained': the rule needs a check-in on every day it counts.",
+  "today": "2026-11-21",
+  "checkins": [
+    { "date": "2026-11-19", "ratings": { "diarrhea": { "frequency": 1 } } },
+    { "date": "2026-11-21", "ratings": { "diarrhea": { "frequency": 1 } } }
+  ],
+  "expect": {
+    "level": "AMBER",
+    "rules": ["diarrhea"],
+    "fatigueStreak": 0,
+    "drift": [],
+    "agenda": [],
+    "story": { "logged": 2, "feverDays": 0, "maxTemperature": null, "symptoms": ["diarrhea"] }
+  }
+}

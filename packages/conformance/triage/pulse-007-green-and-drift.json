@@ -1,0 +1,39 @@
+{
+  "id": "pulse-007-green-and-drift",
+  "description": "No rule fires (GREEN), but daily activities were limited 'very much' on five of seven days: ECOG 3 is proposed over the ECOG 2 on file. There is no check-in today, so the fatigue streak counts from yesterday.",
+  "today": "2026-11-21",
+  "currentEcog": 2,
+  "checkins": [
+    { "date": "2026-11-15", "ratings": { "fatigue": { "severity": 1, "interference": 4 } } },
+    { "date": "2026-11-16", "ratings": { "pain": { "severity": 2, "interference": 4 } } },
+    { "date": "2026-11-17", "ratings": { "fatigue": { "severity": 2, "interference": 4 } } },
+    { "date": "2026-11-18", "ratings": { "fatigue": { "severity": 2, "interference": 4 } } },
+    { "date": "2026-11-20", "ratings": { "fatigue": { "severity": 2, "interference": 4 } } }
+  ],
+  "expect": {
+    "level": "GREEN",
+    "rules": [],
+    "fatigueStreak": 1,
+    "drift": [{ "fact": "ecog", "value": 3, "days": 5 }],
+    "agenda": [
+      {
+        "id": "pulse-symptom-fatigue",
+        "kind": "symptom",
+        "urgency": 2,
+        "messageKey": "pulse.agenda.symptoms.fatigue"
+      },
+      {
+        "id": "pulse-symptom-pain",
+        "kind": "symptom",
+        "urgency": 2,
+        "messageKey": "pulse.agenda.symptoms.pain"
+      }
+    ],
+    "story": {
+      "logged": 5,
+      "feverDays": 0,
+      "maxTemperature": null,
+      "symptoms": ["fatigue", "pain"]
+    }
+  }
+}

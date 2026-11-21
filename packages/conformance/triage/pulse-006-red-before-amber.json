@@ -1,0 +1,48 @@
+{
+  "id": "pulse-006-red-before-amber",
+  "description": "Several rules at once: RED rules come first, then AMBER, each in program order. Mild chills are AMBER, severe shortness of breath and frequent vomiting are RED.",
+  "today": "2026-11-21",
+  "checkins": [
+    {
+      "date": "2026-11-21",
+      "ratings": {
+        "shortness_of_breath": { "severity": 3, "interference": 2 },
+        "chills": { "frequency": 1 },
+        "vomiting": { "frequency": 3, "severity": 2 },
+        "nausea": { "frequency": 3, "severity": 3 }
+      }
+    }
+  ],
+  "expect": {
+    "level": "RED",
+    "rules": ["breath-severe", "vomiting-severe", "chills-mild", "breath", "vomiting", "nausea"],
+    "fatigueStreak": 0,
+    "drift": [],
+    "agenda": [
+      {
+        "id": "pulse-symptom-nausea",
+        "kind": "symptom",
+        "urgency": 2,
+        "messageKey": "pulse.agenda.symptoms.nausea"
+      },
+      {
+        "id": "pulse-symptom-vomiting",
+        "kind": "symptom",
+        "urgency": 2,
+        "messageKey": "pulse.agenda.symptoms.vomiting"
+      },
+      {
+        "id": "pulse-symptom-shortness_of_breath",
+        "kind": "symptom",
+        "urgency": 2,
+        "messageKey": "pulse.agenda.symptoms.shortness_of_breath"
+      }
+    ],
+    "story": {
+      "logged": 1,
+      "feverDays": 0,
+      "maxTemperature": null,
+      "symptoms": ["nausea", "vomiting", "shortness_of_breath", "chills"]
+    }
+  }
+}

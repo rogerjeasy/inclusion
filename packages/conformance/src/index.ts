@@ -70,3 +70,57 @@ export function listFixtures(): string[] {
     .filter((f) => f.endsWith('.json'))
     .sort();
 }
+
+// ---------- Daily Pulse triage (triage-program-1) ----------
+
+export const triageDir = join(here, '..', 'triage');
+export const triageProgramPath = join(here, '..', 'records', 'triage-program-1.json');
+
+/** One Daily Pulse vector: check-ins in, the triage decision and its trends out. */
+export interface TriageVector {
+  readonly id: string;
+  readonly description: string;
+  /** The device's local date. */
+  readonly today: string;
+  readonly currentEcog?: number;
+  readonly checkins: readonly {
+    readonly date: string;
+    readonly ratings: Readonly<Record<string, Readonly<Record<string, number>>>>;
+    readonly temperatureC?: number;
+  }[];
+  /** [°F, expected °C] pairs for the converter. */
+  readonly fahrenheit?: readonly (readonly [number, number])[];
+  readonly expect: {
+    readonly level: 'RED' | 'AMBER' | 'GREEN';
+    readonly rules: readonly string[];
+    readonly fatigueStreak: number;
+    readonly drift: readonly {
+      readonly fact: string;
+      readonly value: number;
+      readonly days: number;
+    }[];
+    readonly agenda: readonly {
+      readonly id: string;
+      readonly kind: string;
+      readonly urgency: number;
+      readonly messageKey: string;
+    }[];
+    readonly story: {
+      readonly logged: number;
+      readonly feverDays: number;
+      readonly maxTemperature: number | null;
+      readonly symptoms: readonly string[];
+    };
+  };
+}
+
+export function loadTriageVectors(): TriageVector[] {
+  return readdirSync(triageDir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => JSON.parse(readFileSync(join(triageDir, f), 'utf8')) as TriageVector);
+}
+
+export function loadTriageProgram(): unknown {
+  return JSON.parse(readFileSync(triageProgramPath, 'utf8'));
+}

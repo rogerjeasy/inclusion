@@ -1,0 +1,16 @@
+{
+  "id": "pulse-003-fever-exactly-38",
+  "description": "38.0 °C (100.4 °F) is RED: the CDC threshold is 'or higher'.",
+  "today": "2026-11-21",
+  "checkins": [{ "date": "2026-11-21", "ratings": {}, "temperatureC": 38.0 }],
+  "expect": {
+    "level": "RED",
+    "rules": ["fever"],
+    "fatigueStreak": 0,
+    "drift": [],
+    "agenda": [
+      { "id": "pulse-fever", "kind": "symptom", "urgency": 3, "messageKey": "pulse.agenda.fever" }
+    ],
+    "story": { "logged": 1, "feverDays": 1, "maxTemperature": 38.0, "symptoms": [] }
+  }
+}

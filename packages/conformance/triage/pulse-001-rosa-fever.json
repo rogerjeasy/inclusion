@@ -1,0 +1,76 @@
+{
+  "id": "pulse-001-rosa-fever",
+  "description": "Rosa: mouth sores that make eating hard, five days of fatigue and a fever of 38.4 °C. Fever is RED; the mouth rules are AMBER; five days limited 'quite a bit' propose ECOG 2.",
+  "today": "2026-11-21",
+  "currentEcog": 1,
+  "checkins": [
+    { "date": "2026-11-17", "ratings": { "fatigue": { "severity": 2, "interference": 3 } } },
+    {
+      "date": "2026-11-18",
+      "ratings": { "fatigue": { "severity": 2, "interference": 3 } },
+      "temperatureC": 37.2
+    },
+    {
+      "date": "2026-11-19",
+      "ratings": {
+        "fatigue": { "severity": 3, "interference": 3 },
+        "decreased_appetite": { "severity": 1 }
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "ratings": {
+        "fatigue": { "severity": 3, "interference": 3 },
+        "decreased_appetite": { "severity": 2, "interference": 1 }
+      }
+    },
+    {
+      "date": "2026-11-21",
+      "ratings": {
+        "fatigue": { "severity": 3, "interference": 3 },
+        "mouth_sores": { "severity": 2, "interference": 2 },
+        "decreased_appetite": { "severity": 2, "interference": 2 }
+      },
+      "temperatureC": 38.4
+    }
+  ],
+  "expect": {
+    "level": "RED",
+    "rules": ["fever", "mouth-eating", "mouth-sore"],
+    "fatigueStreak": 5,
+    "drift": [{ "fact": "ecog", "value": 2, "days": 5 }],
+    "agenda": [
+      { "id": "pulse-fever", "kind": "symptom", "urgency": 3, "messageKey": "pulse.agenda.fever" },
+      {
+        "id": "pulse-symptom-fatigue",
+        "kind": "symptom",
+        "urgency": 2,
+        "messageKey": "pulse.agenda.symptoms.fatigue"
+      },
+      {
+        "id": "pulse-symptom-decreased_appetite",
+        "kind": "symptom",
+        "urgency": 1,
+        "messageKey": "pulse.agenda.symptoms.decreased_appetite"
+      },
+      {
+        "id": "pulse-symptom-mouth_sores",
+        "kind": "symptom",
+        "urgency": 1,
+        "messageKey": "pulse.agenda.symptoms.mouth_sores"
+      },
+      {
+        "id": "pulse-activity",
+        "kind": "unknown",
+        "urgency": 1,
+        "messageKey": "pulse.agenda.activity"
+      }
+    ],
+    "story": {
+      "logged": 5,
+      "feverDays": 1,
+      "maxTemperature": 38.4,
+      "symptoms": ["fatigue", "decreased_appetite", "mouth_sores"]
+    }
+  }
+}

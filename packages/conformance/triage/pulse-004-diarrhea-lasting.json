@@ -1,0 +1,24 @@
+{
+  "id": "pulse-004-diarrhea-lasting",
+  "description": "Diarrhea two days in a row fires the 'sustained' rule as well as the one-day rule.",
+  "today": "2026-11-21",
+  "checkins": [
+    { "date": "2026-11-20", "ratings": { "diarrhea": { "frequency": 1 } } },
+    { "date": "2026-11-21", "ratings": { "diarrhea": { "frequency": 2 } } }
+  ],
+  "expect": {
+    "level": "AMBER",
+    "rules": ["diarrhea-lasting", "diarrhea"],
+    "fatigueStreak": 0,
+    "drift": [],
+    "agenda": [
+      {
+        "id": "pulse-symptom-diarrhea",
+        "kind": "symptom",
+        "urgency": 1,
+        "messageKey": "pulse.agenda.symptoms.diarrhea"
+      }
+    ],
+    "story": { "logged": 2, "feverDays": 0, "maxTemperature": null, "symptoms": ["diarrhea"] }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "pulse-002-temperature-boundaries",
+  "description": "37.9 °C is not a fever; 100.4 °F converts to exactly 38.0 °C. Fahrenheit is converted to Celsius with one decimal, half away from zero.",
+  "today": "2026-11-21",
+  "checkins": [{ "date": "2026-11-21", "ratings": {}, "temperatureC": 37.9 }],
+  "fahrenheit": [
+    [100.4, 38.0],
+    [100.3, 37.9],
+    [98.6, 37.0],
+    [101.2, 38.4],
+    [104.0, 40.0]
+  ],
+  "expect": {
+    "level": "GREEN",
+    "rules": [],
+    "fatigueStreak": 0,
+    "drift": [],
+    "agenda": [],
+    "story": { "logged": 1, "feverDays": 0, "maxTemperature": 37.9, "symptoms": [] }
+  }
+}
