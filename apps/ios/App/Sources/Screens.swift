@@ -306,6 +306,7 @@ struct HomeView: View {
                 ButtonRow {
                     NavigationLink(t("appNav_records")) { RecordsView() }.buttonStyle(.bordered).tapTarget()
                     NavigationLink(t("appNav_brief")) { BriefView() }.buttonStyle(.bordered).tapTarget()
+                    NavigationLink(t("crossroads_nav")) { CrossroadsView() }.buttonStyle(.bordered).tapTarget()
                     NavigationLink(t("preferences_label")) { SettingsView() }.buttonStyle(.bordered).tapTarget()
                 }
                 if !s.airplaneOffered && !s.facts.isEmpty {

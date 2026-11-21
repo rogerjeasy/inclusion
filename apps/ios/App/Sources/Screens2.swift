@@ -400,7 +400,10 @@ struct DoorCheckView: View {
     var body: some View {
         List {
             if patient.isDemo { Section { Synthetic() } }
-            Section { Header(eyebrow: t("door_eyebrow"), title: t("door_title"), lede: t("door_lede")) }
+            Section {
+                Header(eyebrow: t("door_eyebrow"), title: t("door_title"), lede: t("door_lede"))
+                NavigationLink(t("crossroads_nav")) { CrossroadsView() }.tapTarget()
+            }
             if patient.insights == nil {
                 Section { Text(t("empty_doorTitle")).font(.headline); Muted(t("empty_doorBody")) }
             } else {
