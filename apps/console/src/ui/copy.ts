@@ -219,4 +219,16 @@ export const copy = {
       FAILED: (code: string) => `Failed (${code}); it will be retried later`,
     },
   },
+  triage: {
+    heading: 'Daily Pulse triage program',
+    lede: (revision: number, sources: number) =>
+      `The apps ship triage-program-1 revision ${revision}. Compiling sends only the ${sources} public CDC and NCI excerpts to the model (ONLY_IN_CLOUD); every rule must quote them word for word, and validateTriage runs the same gates again before the next bundle ships it.`,
+    run: 'Compile a new revision',
+    running: 'Compiling…',
+    written: (revision: number, rules: number) =>
+      `Revision ${revision} (${rules} rules) passed the gates here and was written; validateTriage publishes it.`,
+    rejected: 'The compiled program failed a gate and was not written:',
+    failed: (code: string) =>
+      `The model did not answer (${code}). Nothing was written; the apps keep the program they ship.`,
+  },
 } as const;

@@ -9,6 +9,10 @@ import { initFirebase } from './firebase/app';
 import { consoleAuth } from './infra/auth';
 import { driftEnabled, driftSampleNow, firestoreDriftQueue, loadDriftReports } from './infra/drift';
 import { aiLogicCompiler } from './infra/model';
+import { aiLogicTriageCompiler, firestoreTriageStore } from './infra/triage';
+import { compileTriage } from './compile/triage';
+import shippedTriageJson from '../../../packages/conformance/records/triage-program-1.json';
+import type { TriageProgram1 } from '@inclusion/trials/triage';
 import { firestoreQueue, firestoreRegistry } from './infra/queue';
 import { firestoreReports, firestoreReview } from './infra/review';
 import { loadSettings } from './infra/settings';
@@ -19,6 +23,8 @@ import './ui/styles.css';
 
 const { app } = initFirebase();
 const db = getFirestore(app);
+/** The triage program the apps ship (its public sources seed every new compile). */
+const shippedTriage = shippedTriageJson as unknown as TriageProgram1;
 
 const review = firestoreReview(db, app);
 const reports = firestoreReports(db, app);
@@ -76,6 +82,28 @@ const deps: AppDeps = {
         signal,
         onOutcome,
       ),
+    // Daily Pulse: public CDC and NCI excerpts in, a gated triage-program-1 candidate out.
+    triage: {
+      shippedRevision: shippedTriage.revision,
+      sources: shippedTriage.sources.length,
+      compile: async () => {
+        const settings = await loadSettings(app);
+        return compileTriage(
+          {
+            model: aiLogicTriageCompiler(app, settings.model),
+            store: firestoreTriageStore(db, uid),
+          },
+          {
+            compiledAt: new Date().toISOString().slice(0, 10),
+            scale: shippedTriage.scale,
+            symptoms: shippedTriage.symptoms,
+            sources: shippedTriage.sources,
+          },
+          settings.model,
+          shippedTriage.revision,
+        );
+      },
+    },
   }),
 };
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CompilerSettings, Outcome } from '../compile/worker';
 import type { PipelineStats } from '../infra/stats';
 import { copy } from './copy';
+import { TriageCompileCard, type TriageCompileDeps } from './TriageCompileCard';
 
 export interface CompilerPageDeps {
   readonly loadStats: () => Promise<PipelineStats>;
@@ -14,6 +15,8 @@ export interface CompilerPageDeps {
     signal: AbortSignal,
     onOutcome: (o: Outcome) => void,
   ) => Promise<void>;
+  /** Daily Pulse: compile the triage program (absent in older wiring and tests). */
+  readonly triage?: TriageCompileDeps;
 }
 
 type RunState = 'idle' | 'running' | 'stopping' | 'finished' | 'crashed';
@@ -215,6 +218,7 @@ export function CompilerPage({ deps }: { deps: CompilerPageDeps }) {
           </>
         )}
       </section>
+      {deps.triage && <TriageCompileCard deps={deps.triage} />}
     </>
   );
 }
