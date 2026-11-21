@@ -175,6 +175,45 @@ ported and checked against `packages/conformance/records`, generated from the we
 | Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                            | Photo needs Chrome's on-device model; sentences need the text detector       |
 | Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                     | No Health Connect change token for medical records; reminder in the app only |
 | iOS      | HealthKit anchored and observer queries, FHIR file                                    | Cloud first (iOS 27+), then the on-device model, then the glossary (the iOS SDK has no hybrid mode) | No photo (Report Snap is text-only), no portal, no background delivery       |
+## Hearth: the family circle that lends its intelligence (PRV-14)
+
+A patient's circle (Family circle in the app, `/circle`) shares facts, results, screening summaries
+and alerts with the people who help, end to end encrypted, and lets a family device with Gemini Nano
+answer the patient's trial questions when the patient's own device has no model.
+
+- **Capability mailboxes, ciphertext only.** `circles/{128-bit id}/{hearthDocs|hearthInbox|hearthKeys|hearthPair}/{doc}`
+  hold `{ ct, iv, v, updatedAt, expireAt, rk? }` and nothing readable; knowing the circle id is the
+  capability, as with brief links. No rule reaches `users/{uid}`. The rules check shape, size, the
+  server clock and each box's expiry; TTL policies are in `firebase/terraform/hearth.tf` (not applied).
+- **Pairing.** The owner shows a QR code (drawn on the device) or a 16-character code (80 bits, 15
+  minutes). Both devices then show the same six digits (a SAS over both devices' public keys); the
+  people compare them before the owner admits the new device.
+- **Keys.** ECDH P-256 boxes (HKDF-SHA256, AES-256-GCM) and ECDSA P-256 signatures: Web Crypto,
+  java.security on Android, CryptoKit on iOS, byte-compatible (`packages/conformance/hearth/crypto.json`).
+  Every message is signed by its writer; the roster must verify under the owner key pinned at pairing.
+- **Roles.** Owner; caregiver (sees facts and results, suggests changes the patient approves one by
+  one); viewer (alerts only: viewers never receive the full key and never host). Removing a member
+  rotates every key to a new circle id at once.
+- **The privacy ladder.** This device, then a trusted family device (the same de-identified
+  `buildJudgePrompt` batch, sealed to the host's roster key; the host runs it with `ONLY_ON_DEVICE`;
+  the requester runs the same fail-closed validator; a timeout or refusal stays Unknown), then the
+  opt-in de-identified cloud, then rules only. The capability badge says "AI on Ana's laptop:
+  end-to-end encrypted, never the cloud"; the ledger records the rung and shows "0 bytes sent to any
+  cloud model". Routing and host selection are conformance vectors (`ladder.json`, `hosts.json`).
+- **Alerts.** `publishCircleAlert(kind, messageKey, params)` (web `useCircleAlerts()`, Android
+  `HearthController.publishCircleAlert`, iOS `HearthCircle.publishAlert`) is the integration point for
+  Daily Pulse's red flag. Alerts carry message keys only, so the lock screen says just "Inclusion:
+  Rosa may need a call."; the alert opens with a "Call the clinic" button.
+- **Demo.** "Pair a simulated family laptop" pairs, for real, a second device that lives in the same
+  browser tab (the browser plays Rosa's phone without a model; the laptop answers with this browser's
+  model, or the prepared demo pack). Two demo tabs can also pair over Firestore: they are separate
+  anonymous users, which capability mailboxes allow.
+
+| Platform | Circle and sync                                   | Relay client | Relay host                                                                   | Not yet                                                                |
+| -------- | ------------------------------------------------- | ------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Web      | Create, pair (QR, code, SAS), roles, revoke, sync | Yes          | Yes (Gemini Nano in Chrome)                                                  | WebRTC data channel (the mailbox carries everything); push when closed |
+| Android  | Create, pair (code, SAS), roles, revoke, alerts   | Yes          | Yes (Gemini Nano, with consent)                                              | QR drawing (the code is shown); caregiver fact review UI               |
+| iOS      | Join, owner-signed sync, rekeys, alerts (client)  | Yes          | No (Foundation Models can't serve through Firebase AI Logic as a relay host) | The SwiftUI screen; owner functions (create, invite, revoke)           |
 
 ## AI cost control
 
