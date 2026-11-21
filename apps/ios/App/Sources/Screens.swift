@@ -244,6 +244,10 @@ struct HomeView: View {
                 if patient.isDemo { Synthetic() }
                 Header(eyebrow: t("home_eyebrow"), title: s.sources.first { $0.kind == .SAMPLE }.map { t("home_titleSample", ["name": $0.label]) } ?? t("home_title"), lede: t("home_lede"))
                 if let p = patient.activeProfile { Banner(text: t("profiles_active", ["name": p.label])) }
+                // Results Before the Call: new lab values and reports.
+                NavigationLink { NewResultsView() } label: {
+                    Label(t("inbox_nav") + (patient.resultsUnread > 0 ? " (\(patient.resultsUnread))" : ""), systemImage: "chart.line.uptrend.xyaxis")
+                }.buttonStyle(.bordered).tapTarget()
                 if !patient.alerts.isEmpty {
                     Card(title: t("ios_amend_homeTitle")) {
                         Muted(t("ios_amend_homeBody"))
