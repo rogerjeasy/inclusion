@@ -346,6 +346,7 @@ fun SettingsScreen(app: InclusionApplication, user: SessionUser, onOpen: (String
             SectionCard(t(R.string.profiles_eyebrow)) {
                 Muted(t(R.string.profiles_cta))
                 OutlinedButton(onClick = { onOpen(Routes.PROFILES) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.profiles_manage)) }
+                OutlinedButton(onClick = { onOpen(Routes.CIRCLE) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_nav)) }
             }
         }
         item {

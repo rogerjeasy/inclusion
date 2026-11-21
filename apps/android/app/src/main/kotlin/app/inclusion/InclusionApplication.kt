@@ -60,6 +60,9 @@ open class InclusionApplication : Application() {
     lateinit var pulse: PulseController
     /** The device-only model for Daily Pulse (wire() sets it; tests may leave it unavailable). */
     protected var pulseDevice: DeviceModelPort? = null
+
+    /** Hearth, the family circle (PRV-14); null where the platform services don't provide one. */
+    var hearth: app.inclusion.application.HearthController? = null
     lateinit var preferences: Preferences
     /** Opt-ins and the app lock, on this device (not health data). */
     lateinit var devicePrefs: SharedPrefsPreferences
@@ -151,6 +154,17 @@ open class InclusionApplication : Application() {
                 terms = { reportGlossary },
             ),
         )
+        // Hearth: the open workspace's circle follows the patient's vault, and judge calls go down
+        // the privacy ladder (a family device before any cloud).
+        val circle = app.inclusion.application.HearthController(
+            infra.hearthCrypto,
+            infra.hearthMailbox ?: app.inclusion.infra.MemoryMailbox(infra.ledger),
+            infra.device,
+            scope,
+        )
+        hearth = circle
+        patient.judgeRouter = circle
+        patient.onWorkspace = { v -> scope.launch { circle.bind(v) } }
     }
 
     /** Daily Pulse: the bundle's triage program, when wire() connects one. */

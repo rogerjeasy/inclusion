@@ -1,0 +1,209 @@
+// Hearth, the family circle (PRV-14) on Android: start or join a circle with a pairing code and the
+// six-number check, see who is in it, alerts with "Call the clinic", lend this phone's Gemini Nano
+// or borrow a family device's, and the privacy ladder. Everything shared is end-to-end encrypted.
+package app.inclusion.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import app.inclusion.InclusionApplication
+import app.inclusion.R
+import app.inclusion.application.ModelAvailability
+import app.inclusion.application.PatientView
+import app.inclusion.domain.hearth.CircleRole
+import app.inclusion.domain.hearth.JudgeRung
+import app.inclusion.domain.hearth.Ladder
+import app.inclusion.domain.hearth.LadderInput
+import app.inclusion.domain.hearth.Pairing
+import kotlinx.coroutines.launch
+
+@Composable
+fun HearthScreen(app: InclusionApplication, view: PatientView) {
+    val hearth = app.hearth ?: return
+    val ui by hearth.ui.collectAsState()
+    val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
+    val m = ui.membership
+    Screen {
+        item { PageHeader(t(R.string.hearth_eyebrow), t(R.string.hearth_title), t(R.string.hearth_lede)) }
+        item { Muted(t(R.string.hearth_profileNote, "name" to (view.activeProfile?.label ?: t(R.string.hearth_profileSelf)))) }
+        val joining = ui.joining
+        if (joining != null) {
+            item {
+                SectionCard(t(R.string.hearth_sasTitle)) {
+                    Text(t(R.string.hearth_sasBody))
+                    Sas(joining.sas)
+                    if (ui.joinConfirmed) Muted(t(R.string.hearth_joinWaiting)) else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { hearth.confirmJoin() }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_sasMatch)) }
+                        TextButton(onClick = { hearth.cancelJoin() }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_sasNoMatch)) }
+                    }
+                }
+            }
+        } else if (m == null) {
+            item {
+                var name by remember { mutableStateOf("") }
+                var device by remember { mutableStateOf("") }
+                SectionCard(t(R.string.hearth_startTitle)) {
+                    Muted(t(R.string.hearth_startBody))
+                    OutlinedTextField(name, { name = it.take(40) }, label = { Text(t(R.string.hearth_createName)) }, singleLine = true)
+                    OutlinedTextField(device, { device = it.take(40) }, label = { Text(t(R.string.hearth_createDevice)) }, singleLine = true)
+                    Button(enabled = name.isNotBlank() && device.isNotBlank(), onClick = { scope.launch { hearth.create(name, device) } }, modifier = Modifier.heightIn(min = Tap)) {
+                        Text(t(R.string.hearth_create))
+                    }
+                }
+            }
+            item {
+                var code by remember { mutableStateOf("") }
+                var device by remember { mutableStateOf("") }
+                var error by remember { mutableStateOf<String?>(null) }
+                SectionCard(t(R.string.hearth_joinTitle)) {
+                    Muted(t(R.string.hearth_joinBody))
+                    OutlinedTextField(code, { code = it.take(24) }, label = { Text(t(R.string.hearth_joinCode)) }, singleLine = true, isError = error != null)
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    OutlinedTextField(device, { device = it.take(40) }, label = { Text(t(R.string.hearth_createDevice)) }, singleLine = true)
+                    val notFound = t(R.string.hearth_joinNotFound)
+                    val expired = t(R.string.hearth_joinExpired)
+                    Button(enabled = device.isNotBlank(), onClick = {
+                        scope.launch { error = when (hearth.join(code, device)) { null -> null; "EXPIRED" -> expired; else -> notFound } }
+                    }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_join)) }
+                }
+            }
+        } else {
+            item {
+                SectionCard(t(R.string.hearth_circleOf, "name" to m.keys.name)) {
+                    Text(t(R.string.hearth_yourRole, "role" to roleLabel(m.keys.role)))
+                    Text(t(R.string.hearth_membersTitle), fontWeight = FontWeight.SemiBold)
+                    for ((id, member) in ui.view.members) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("${member.name} · ${roleLabel(member.role)}" + if (id == m.deviceId) " · ${t(R.string.hearth_thisDevice)}" else "")
+                        if (m.keys.role == CircleRole.owner && id != m.deviceId) {
+                            TextButton(onClick = { scope.launch { hearth.revoke(id) } }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_revoke)) }
+                        }
+                    }
+                }
+            }
+            if (m.keys.role == CircleRole.owner) item {
+                SectionCard(t(R.string.hearth_inviteTitle)) {
+                    val inv = ui.invite
+                    val pending = ui.pending
+                    when {
+                        inv == null -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { scope.launch { hearth.invite(CircleRole.caregiver) } }, modifier = Modifier.heightIn(min = Tap)) { Text("${t(R.string.hearth_invite)}: ${t(R.string.hearth_roles_caregiver)}") }
+                            OutlinedButton(onClick = { scope.launch { hearth.invite(CircleRole.viewer) } }, modifier = Modifier.heightIn(min = Tap)) { Text("${t(R.string.hearth_invite)}: ${t(R.string.hearth_roles_viewer)}") }
+                        }
+                        pending != null -> {
+                            Text(t(R.string.hearth_sasOwnerBody, "name" to pending.name))
+                            Sas(pending.sas)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { scope.launch { hearth.admit() } }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_sasMatch)) }
+                                TextButton(onClick = { hearth.cancelInvite() }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_sasNoMatch)) }
+                            }
+                        }
+                        else -> {
+                            Text(t(R.string.hearth_inviteHow))
+                            Text(Pairing.format(inv.code), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.headlineSmall,
+                                modifier = Modifier.semantics { contentDescription = inv.code.toList().joinToString(" ") })
+                            TextButton(onClick = { hearth.cancelInvite() }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_inviteCancel)) }
+                        }
+                    }
+                }
+            }
+            item {
+                SectionCard(t(R.string.hearth_alertsTitle)) {
+                    if (ui.alerts.isEmpty()) Muted(t(R.string.hearth_alertsEmpty))
+                    for (a in ui.alerts.take(5)) {
+                        Text(t(if (a.key == "hearth.alertMsg.redFlag") R.string.hearth_alertMsg_redFlag else R.string.hearth_alertMsg_test, "name" to a.name), fontWeight = FontWeight.SemiBold)
+                        val phone = ui.clinicPhone
+                        if (phone != null) Button(onClick = {
+                            ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.filter { it.isDigit() || it == '+' })))
+                        }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_callClinic)) } else Muted(t(R.string.hearth_noClinicPhone))
+                    }
+                    if (m.keys.role != CircleRole.viewer) OutlinedButton(onClick = {
+                        scope.launch { hearth.publishCircleAlert("TEST", "hearth.alertMsg.test", mapOf("name" to m.keys.name)) }
+                    }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_sendTest)) }
+                }
+            }
+            item {
+                SectionCard(t(R.string.hearth_relayTitle)) {
+                    Toggle(t(R.string.hearth_familyToggle), m.familyRelay) { v -> scope.launch { hearth.setSettings(familyRelay = v) } }
+                    Muted(t(R.string.hearth_familyToggleBody))
+                    if (view.modelAvailability == ModelAvailability.AVAILABLE) {
+                        Toggle(t(R.string.hearth_hostToggle), m.host) { v -> scope.launch { hearth.setSettings(host = v) } }
+                        if (m.host) Toggle(t(R.string.hearth_autoServe), m.autoServe) { v -> scope.launch { hearth.setSettings(autoServe = v) } }
+                    } else Muted(t(R.string.hearth_hostNoModel))
+                    for (r in ui.requests) {
+                        val id = r["id"].toString().trim('"')
+                        Text(t(R.string.hearth_requestTitle, "name" to r["name"].toString().trim('"')), fontWeight = FontWeight.SemiBold)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { scope.launch { hearth.answerRequest(id, true) } }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_requestYes)) }
+                            TextButton(onClick = { scope.launch { hearth.answerRequest(id, false) } }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_requestNo)) }
+                        }
+                    }
+                }
+            }
+            item {
+                val rung = Ladder.choose(LadderInput(view.modelAvailability == ModelAvailability.AVAILABLE, m.familyRelay, ui.host != null,
+                    view.state.privacy.name == "CLOUD_BACKUP", view.config.cloudBackupEnabled)).rung
+                SectionCard(t(R.string.hearth_ladderTitle)) {
+                    Muted(t(R.string.hearth_ladderLede))
+                    for (r in Ladder.ORDER) Text((if (r == rung) "● " else "○ ") + rungLabel(r) + if (r == rung) " · ${t(R.string.hearth_rungInUse)}" else "",
+                        fontWeight = if (r == rung) FontWeight.SemiBold else FontWeight.Normal)
+                    ui.host?.let { if (rung == JudgeRung.FAMILY_DEVICE) Text(t(R.string.hearth_badge, "name" to it.name)) }
+                    Text(t(R.string.hearth_zeroCloud).takeIf { view.ledger.none { it.purpose.name == "MODEL_CLOUD_BACKUP" } } ?: "")
+                }
+            }
+            item { TextButton(onClick = { scope.launch { hearth.leave() } }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_leave)) } }
+        }
+        item { Muted(t(R.string.hearth_careTeam)) }
+    }
+}
+
+@Composable
+private fun Sas(digits: String) = Text(digits, style = MaterialTheme.typography.displaySmall, fontFamily = FontFamily.Monospace,
+    color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { contentDescription = digits.filter { it.isDigit() }.toList().joinToString(" ") })
+
+@Composable
+private fun Toggle(label: String, value: Boolean, onChange: (Boolean) -> Unit) =
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.heightIn(min = Tap)) {
+        Switch(checked = value, onCheckedChange = onChange)
+        Text(label)
+    }
+
+@Composable
+private fun roleLabel(r: CircleRole) = t(when (r) {
+    CircleRole.owner -> R.string.hearth_roles_owner
+    CircleRole.caregiver -> R.string.hearth_roles_caregiver
+    CircleRole.viewer -> R.string.hearth_roles_viewer
+})
+
+@Composable
+private fun rungLabel(r: JudgeRung) = t(when (r) {
+    JudgeRung.THIS_DEVICE -> R.string.hearth_rung_THIS_DEVICE
+    JudgeRung.FAMILY_DEVICE -> R.string.hearth_rung_FAMILY_DEVICE
+    JudgeRung.CLOUD -> R.string.hearth_rung_CLOUD
+    JudgeRung.RULES_ONLY -> R.string.hearth_rung_RULES_ONLY
+})
