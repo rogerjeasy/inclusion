@@ -67,7 +67,10 @@
     },
     {
       "id": "metastatic_sites",
-      "value": ["BONE", "LUNG"],
+      "value": [
+        "BONE",
+        "LUNG"
+      ],
       "method": "DETERMINISTIC",
       "complete": false,
       "source": {
@@ -185,7 +188,13 @@
     },
     {
       "id": "prior_therapy_classes",
-      "value": ["CHEMOTHERAPY", "ANTHRACYCLINE", "TAXANE", "PLATINUM", "ANTIMETABOLITE"],
+      "value": [
+        "CHEMOTHERAPY",
+        "ANTHRACYCLINE",
+        "TAXANE",
+        "PLATINUM",
+        "ANTIMETABOLITE"
+      ],
       "method": "DETERMINISTIC",
       "source": {
         "document": "TREATMENT_TIMELINE",
@@ -359,8 +368,12 @@
           {
             "drug": {
               "name": "cyclophosphamide",
-              "classes": ["CHEMOTHERAPY"],
-              "aliases": ["cytoxan"],
+              "classes": [
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "cytoxan"
+              ],
               "rxcui": "3002"
             },
             "label": "Cyclophosphamide 600 mg/m2 IV",
@@ -371,8 +384,13 @@
           {
             "drug": {
               "name": "doxorubicin",
-              "classes": ["ANTHRACYCLINE", "CHEMOTHERAPY"],
-              "aliases": ["adriamycin"],
+              "classes": [
+                "ANTHRACYCLINE",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "adriamycin"
+              ],
               "rxcui": "3639"
             },
             "label": "Doxorubicin 60 mg/m2 IV",
@@ -381,7 +399,10 @@
             "ref": "MedicationStatement/med-5"
           }
         ],
-        "classes": ["CHEMOTHERAPY", "ANTHRACYCLINE"],
+        "classes": [
+          "CHEMOTHERAPY",
+          "ANTHRACYCLINE"
+        ],
         "setting": "EARLY",
         "uncertain": false
       },
@@ -393,8 +414,13 @@
           {
             "drug": {
               "name": "paclitaxel",
-              "classes": ["TAXANE", "CHEMOTHERAPY"],
-              "aliases": ["taxol"],
+              "classes": [
+                "TAXANE",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "taxol"
+              ],
               "rxcui": "56946"
             },
             "label": "Paclitaxel 80 mg/m2 IV weekly",
@@ -403,7 +429,10 @@
             "ref": "MedicationStatement/med-7"
           }
         ],
-        "classes": ["TAXANE", "CHEMOTHERAPY"],
+        "classes": [
+          "TAXANE",
+          "CHEMOTHERAPY"
+        ],
         "setting": "EARLY",
         "uncertain": false
       },
@@ -415,8 +444,13 @@
           {
             "drug": {
               "name": "carboplatin",
-              "classes": ["PLATINUM", "CHEMOTHERAPY"],
-              "aliases": ["paraplatin"],
+              "classes": [
+                "PLATINUM",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "paraplatin"
+              ],
               "rxcui": "40048"
             },
             "label": "Carboplatin AUC 2 IV",
@@ -427,8 +461,13 @@
           {
             "drug": {
               "name": "gemcitabine",
-              "classes": ["ANTIMETABOLITE", "CHEMOTHERAPY"],
-              "aliases": ["gemzar"],
+              "classes": [
+                "ANTIMETABOLITE",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "gemzar"
+              ],
               "rxcui": "12574"
             },
             "label": "Gemcitabine 1000 mg/m2 IV",
@@ -437,7 +476,11 @@
             "ref": "MedicationStatement/med-9"
           }
         ],
-        "classes": ["PLATINUM", "CHEMOTHERAPY", "ANTIMETABOLITE"],
+        "classes": [
+          "PLATINUM",
+          "CHEMOTHERAPY",
+          "ANTIMETABOLITE"
+        ],
         "setting": "METASTATIC",
         "uncertain": false
       },
@@ -449,8 +492,12 @@
           {
             "drug": {
               "name": "eribulin",
-              "classes": ["CHEMOTHERAPY"],
-              "aliases": ["halaven"],
+              "classes": [
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "halaven"
+              ],
               "rxcui": "1045453"
             },
             "label": "Eribulin 1.4 mg/m2 IV",
@@ -459,7 +506,9 @@
             "ref": "MedicationStatement/med-10"
           }
         ],
-        "classes": ["CHEMOTHERAPY"],
+        "classes": [
+          "CHEMOTHERAPY"
+        ],
         "setting": "METASTATIC",
         "uncertain": false
       }

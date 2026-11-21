@@ -67,7 +67,11 @@
     },
     {
       "id": "metastatic_sites",
-      "value": ["BONE", "PLEURA", "BRAIN"],
+      "value": [
+        "BONE",
+        "PLEURA",
+        "BRAIN"
+      ],
       "method": "DETERMINISTIC",
       "complete": false,
       "source": {
@@ -147,7 +151,9 @@
     },
     {
       "id": "prior_therapy_classes",
-      "value": ["EGFR_TKI"],
+      "value": [
+        "EGFR_TKI"
+      ],
       "method": "DETERMINISTIC",
       "source": {
         "document": "TREATMENT_TIMELINE",
@@ -271,8 +277,12 @@
           {
             "drug": {
               "name": "osimertinib",
-              "classes": ["EGFR_TKI"],
-              "aliases": ["tagrisso"],
+              "classes": [
+                "EGFR_TKI"
+              ],
+              "aliases": [
+                "tagrisso"
+              ],
               "rxcui": "1721560"
             },
             "label": "Osimertinib 80 mg oral daily",
@@ -281,7 +291,9 @@
             "ref": "MedicationStatement/med-29"
           }
         ],
-        "classes": ["EGFR_TKI"],
+        "classes": [
+          "EGFR_TKI"
+        ],
         "setting": "METASTATIC",
         "uncertain": false
       }

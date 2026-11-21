@@ -56,7 +56,10 @@
     },
     {
       "id": "metastatic_sites",
-      "value": ["LIVER", "BRAIN"],
+      "value": [
+        "LIVER",
+        "BRAIN"
+      ],
       "method": "DETERMINISTIC",
       "complete": false,
       "source": {
@@ -124,7 +127,12 @@
     },
     {
       "id": "prior_therapy_classes",
-      "value": ["TAXANE", "CHEMOTHERAPY", "ANTI_HER2_ANTIBODY", "ANTI_HER2"],
+      "value": [
+        "TAXANE",
+        "CHEMOTHERAPY",
+        "ANTI_HER2_ANTIBODY",
+        "ANTI_HER2"
+      ],
       "method": "DETERMINISTIC",
       "source": {
         "document": "TREATMENT_TIMELINE",
@@ -224,8 +232,13 @@
           {
             "drug": {
               "name": "docetaxel",
-              "classes": ["TAXANE", "CHEMOTHERAPY"],
-              "aliases": ["taxotere"],
+              "classes": [
+                "TAXANE",
+                "CHEMOTHERAPY"
+              ],
+              "aliases": [
+                "taxotere"
+              ],
               "rxcui": "72962"
             },
             "label": "Docetaxel 75 mg/m2 IV",
@@ -236,8 +249,13 @@
           {
             "drug": {
               "name": "pertuzumab",
-              "classes": ["ANTI_HER2_ANTIBODY", "ANTI_HER2"],
-              "aliases": ["perjeta"],
+              "classes": [
+                "ANTI_HER2_ANTIBODY",
+                "ANTI_HER2"
+              ],
+              "aliases": [
+                "perjeta"
+              ],
               "rxcui": "1298944"
             },
             "label": "Pertuzumab 420 mg IV every 3 weeks",
@@ -248,8 +266,16 @@
           {
             "drug": {
               "name": "trastuzumab",
-              "classes": ["ANTI_HER2_ANTIBODY", "ANTI_HER2"],
-              "aliases": ["herceptin", "herzuma", "ogivri", "kanjinti"],
+              "classes": [
+                "ANTI_HER2_ANTIBODY",
+                "ANTI_HER2"
+              ],
+              "aliases": [
+                "herceptin",
+                "herzuma",
+                "ogivri",
+                "kanjinti"
+              ],
               "rxcui": "224905"
             },
             "label": "Trastuzumab 6 mg/kg IV every 3 weeks",
@@ -258,7 +284,12 @@
             "ref": "MedicationStatement/med-41"
           }
         ],
-        "classes": ["TAXANE", "CHEMOTHERAPY", "ANTI_HER2_ANTIBODY", "ANTI_HER2"],
+        "classes": [
+          "TAXANE",
+          "CHEMOTHERAPY",
+          "ANTI_HER2_ANTIBODY",
+          "ANTI_HER2"
+        ],
         "setting": "METASTATIC",
         "uncertain": false
       }
