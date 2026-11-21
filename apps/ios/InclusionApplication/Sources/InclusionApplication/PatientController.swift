@@ -736,9 +736,11 @@ public final class PatientController {
     /// The Oncologist Brief for the PDF (CARE-01).
     public func briefDocument() -> BriefDocument? {
         guard let insights else { return nil }
-        return InclusionApplication.briefDocument(facts: state.facts, results: insights.results, programs: programsById, impacts: insights.impacts,
-                                                  calendar: insights.calendar, doorChecks: doorChecks, createdAt: services.clock.nowIso(),
-                                                  bundleVersion: bundleVersion, today: today)
+        var doc = InclusionApplication.briefDocument(facts: state.facts, results: insights.results, programs: programsById, impacts: insights.impacts,
+                                                     calendar: insights.calendar, doorChecks: doorChecks, createdAt: services.clock.nowIso(),
+                                                     bundleVersion: bundleVersion, today: today)
+        doc.crossroads = state.crossroadsBrief
+        return doc
     }
 
     public func shareBrief() async throws -> SharedBrief {

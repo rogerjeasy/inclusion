@@ -141,6 +141,12 @@ enum BriefPDF {
             }
         }
 
+        let crossroads = crossroadsBriefLines(doc.crossroads)
+        if !crossroads.isEmpty {
+            add(t("crossroads_briefTitle"), .heading)
+            for line in crossroads { add(line.text, line.strong ? .strong : .caption) }
+        }
+
         if !doc.calendar.isEmpty {
             add(t("brief_briefCalendar"), .heading)
             for c in doc.calendar { add(t("ios_pdf_calendarLine", ["title": c.title, "id": c.nctId, "date": formatDate(c.date)])) }
