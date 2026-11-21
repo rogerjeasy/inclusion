@@ -19,7 +19,10 @@ export interface WorkspaceNavGroup {
 export const WORKSPACE_NAV: readonly WorkspaceNavGroup[] = [
   {
     label: 'shell.groupOverview',
-    items: [{ to: PATHS.dashboard, label: 'appNav.home', icon: 'dashboard' }],
+    items: [
+      { to: PATHS.dashboard, label: 'appNav.home', icon: 'dashboard' },
+      { to: PATHS.pulse, label: 'pulse.nav', icon: 'activity', also: ['/pulse/'] },
+    ],
   },
   {
     label: 'shell.groupHealth',

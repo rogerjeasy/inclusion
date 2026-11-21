@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback } from 'react';
+import { lazy, Suspense, useCallback, useMemo } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import {
   AppUpdateProvider,
@@ -6,6 +6,7 @@ import {
   NO_RESULTS_SERVICES,
   PatientProvider,
   PreferencesProvider,
+  PulseProvider,
   RelayProvider,
   ResultsProvider,
   SessionProvider,
@@ -16,6 +17,7 @@ import {
   type ConfigPort,
   type PatientServices,
   type ResultsServices,
+  type PulseServices,
   type AuthPort,
   type Language,
   type PreferencesPort,
@@ -43,6 +45,8 @@ import { CrossroadsPage } from './pages/CrossroadsPage';
 import { VisitsPage } from './pages/VisitsPage';
 import { FactsPage } from './pages/FactsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
+import { PulsePage } from './pages/PulsePage';
+import { SymptomStoryPage } from './pages/SymptomStoryPage';
 import { RecordsPage } from './pages/RecordsPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { InboxPage } from './pages/InboxPage';
@@ -85,6 +89,18 @@ export function AppRoutes({
 }) {
   // Firebase's emails and SMS (verification, reset, sign-in links, codes) follow the app language.
   const syncAuthLanguage = useCallback((language: Language) => auth.setLanguage(language), [auth]);
+  // Daily Pulse: the on-device model, local notifications and the bundle's triage program.
+  const pulse: PulseServices = useMemo(
+    () => ({
+      device: patient.device,
+      notifier: patient.notifier,
+      now: patient.now,
+      ...(trials.triageProgram && {
+        triageProgram: () => trials.triageProgram?.() ?? Promise.resolve(null),
+      }),
+    }),
+    [patient, trials],
+  );
   return (
     <PreferencesProvider preferences={preferences} onLanguageChange={syncAuthLanguage}>
       <ConfigProvider config={config}>
@@ -147,11 +163,16 @@ export function AppRoutes({
                                     <WorkspaceLayout />
                                   </VisitLoopProvider>
                                 </ResultsProvider>
+                                <PulseProvider services={pulse}>
+                                  <WorkspaceLayout />
+                                </PulseProvider>
                               </PatientProvider>
                             </TrialsProvider>
                           }
                         >
                           <Route path={PATHS.dashboard} element={<DashboardPage />} />
+                          <Route path={PATHS.pulse} element={<PulsePage />} />
+                          <Route path={PATHS.pulseStory} element={<SymptomStoryPage />} />
                           <Route path={PATHS.records} element={<RecordsPage />} />
                           <Route path={PATHS.facts} element={<FactsPage />} />
                           <Route path={PATHS.timeline} element={<TimelinePage />} />

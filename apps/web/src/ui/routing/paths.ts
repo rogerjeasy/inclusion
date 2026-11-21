@@ -13,6 +13,8 @@ export const PATHS = {
   finishEmailLink: '/finish-sign-in',
   createAccount: '/create-account',
   dashboard: '/dashboard',
+  pulse: '/pulse',
+  pulseStory: '/pulse/story',
   records: '/records',
   facts: '/facts',
   timeline: '/timeline',

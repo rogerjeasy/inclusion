@@ -50,4 +50,6 @@ export interface TrialsPort {
   sync(): Promise<TrialsSync>;
   /** The compiled trials of the loaded bundle, read from the local cache only. */
   programs(): Promise<readonly CriteriaProgram[]>;
+  /** Daily Pulse: the triage-program-1 in the loaded bundle (unvalidated), or null. Never throws. */
+  triageProgram?(): Promise<unknown>;
 }
