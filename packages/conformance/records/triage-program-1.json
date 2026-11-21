@@ -1,0 +1,446 @@
+{
+  "programVersion": "triage-program-1",
+  "revision": 1,
+  "compilerVersion": "hand-curated-1",
+  "compiledAt": "2026-11-21",
+  "scale": {
+    "name": "PRO-CTCAE",
+    "cite": {
+      "source": "nci-pro-ctcae",
+      "span": "the symptom attributes of frequency, severity, interference, amount, presence/absence"
+    }
+  },
+  "symptoms": [
+    {
+      "id": "mouth_sores",
+      "term": "Mouth or throat sores",
+      "attributes": ["severity", "interference"]
+    },
+    {
+      "id": "decreased_appetite",
+      "term": "Decreased appetite",
+      "attributes": ["severity", "interference"]
+    },
+    {
+      "id": "nausea",
+      "term": "Nausea",
+      "attributes": ["frequency", "severity"]
+    },
+    {
+      "id": "vomiting",
+      "term": "Vomiting",
+      "attributes": ["frequency", "severity"]
+    },
+    {
+      "id": "diarrhea",
+      "term": "Diarrhea",
+      "attributes": ["frequency"]
+    },
+    {
+      "id": "constipation",
+      "term": "Constipation",
+      "attributes": ["severity"]
+    },
+    {
+      "id": "shortness_of_breath",
+      "term": "Shortness of breath",
+      "attributes": ["severity", "interference"]
+    },
+    {
+      "id": "fatigue",
+      "term": "Fatigue, tiredness, or lack of energy",
+      "attributes": ["severity", "interference"]
+    },
+    {
+      "id": "pain",
+      "term": "Pain",
+      "attributes": ["frequency", "severity", "interference"]
+    },
+    {
+      "id": "numbness_tingling",
+      "term": "Numbness or tingling in hands or feet",
+      "attributes": ["severity", "interference"]
+    },
+    {
+      "id": "chills",
+      "term": "Shivering or shaking chills",
+      "attributes": ["frequency", "severity"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "cdc-fever",
+      "publisher": "CDC",
+      "title": "Watch Out for Fever | Preventing Infections in Cancer Patients",
+      "url": "https://www.cdc.gov/cancer-preventing-infections/patients/fever.html",
+      "retrievedOn": "2026-11-21",
+      "license": "US_GOVERNMENT_PUBLIC_DOMAIN",
+      "text": "If you get a fever during your chemotherapy treatment, it’s a medical emergency.\nFever may be the only sign that you have an infection, and an infection during chemotherapy can be life-threatening.\nYou should take your temperature any time you feel warm, flushed, chilled, or not well.\nCall your doctor immediately if you have a temperature of 100.4ºF (38ºC) or higher.\nAlways keep your doctor's phone number nearby.\nMake sure you know which number to call when their office is open and closed."
+    },
+    {
+      "id": "cdc-signs",
+      "publisher": "CDC",
+      "title": "Know the Signs and Symptoms of Infection | Preventing Infections in Cancer Patients",
+      "url": "https://www.cdc.gov/cancer-preventing-infections/patients/symptoms.html",
+      "retrievedOn": "2026-11-21",
+      "license": "US_GOVERNMENT_PUBLIC_DOMAIN",
+      "text": "Fever (this is sometimes the only sign of an infection).\nChills and sweats.\nChange in cough or a new cough.\nSore throat or new mouth sore.\nShortness of breath.\nDiarrhea.\nVomiting.\nPain in the abdomen or rectum.\nNew onset of pain.\nCall your doctor right away if you notice any of the signs and symptoms of an infection."
+    },
+    {
+      "id": "nci-infection",
+      "publisher": "NCI",
+      "title": "Infection and Neutropenia and Cancer Treatment - Side Effects",
+      "url": "https://www.cancer.gov/about-cancer/treatment/side-effects/infection",
+      "retrievedOn": "2026-11-21",
+      "license": "US_GOVERNMENT_PUBLIC_DOMAIN",
+      "text": "Call your health care team if you have signs of an infection.\nInfections during cancer treatment can be life threatening and require urgent medical attention."
+    },
+    {
+      "id": "nci-diarrhea",
+      "publisher": "NCI",
+      "title": "Diarrhea and Cancer - Side Effects",
+      "url": "https://www.cancer.gov/about-cancer/treatment/side-effects/diarrhea",
+      "retrievedOn": "2026-11-21",
+      "license": "US_GOVERNMENT_PUBLIC_DOMAIN",
+      "text": "Tell your doctor or nurse if you are having diarrhea.\nGrades 1 and 2 (having up to six bowel movements above your normal daily number) can usually be managed at home.\nseven or more bowel movements above your normal daily number\ncan be life-threatening and may require treatment in a hospital\nAsk the health care team about when you should call them if the diarrhea lasts or becomes more severe."
+    },
+    {
+      "id": "nci-nausea",
+      "publisher": "NCI",
+      "title": "Nausea and Vomiting and Cancer - Side Effects",
+      "url": "https://www.cancer.gov/about-cancer/treatment/side-effects/nausea",
+      "retrievedOn": "2026-11-21",
+      "license": "US_GOVERNMENT_PUBLIC_DOMAIN",
+      "text": "If you are experiencing nausea and vomiting or are worried about having these side effects, tell your health care team."
+    },
+    {
+      "id": "nci-mouth",
+      "publisher": "NCI",
+      "title": "Mouth and Throat Problems: Cancer Treatment Side Effects",
+      "url": "https://www.cancer.gov/about-cancer/treatment/side-effects/mouth-throat",
+      "retrievedOn": "2026-11-21",
+      "license": "US_GOVERNMENT_PUBLIC_DOMAIN",
+      "text": "It's important to call your doctor or nurse if you have pain in your mouth, lips, or throat\nthat makes it difficult to eat, drink, or sleep\nTell your doctor or nurse as soon as you notice any changes, such as pain or sensitivity."
+    },
+    {
+      "id": "nci-pro-ctcae",
+      "publisher": "NCI",
+      "title": "PRO-CTCAE Overview",
+      "url": "https://healthcaredelivery.cancer.gov/pro-ctcae/overview.html",
+      "retrievedOn": "2026-11-21",
+      "license": "US_GOVERNMENT_PUBLIC_DOMAIN",
+      "text": "a patient-reported outcome (PRO) measurement system developed to evaluate symptomatic toxicity\nthe symptom attributes of frequency, severity, interference, amount, presence/absence"
+    }
+  ],
+  "rules": [
+    {
+      "id": "fever",
+      "level": "RED",
+      "when": {
+        "op": "temperatureAtLeast",
+        "celsius": 38.0
+      },
+      "message": "fever",
+      "cites": [
+        {
+          "source": "cdc-fever",
+          "span": "Call your doctor immediately if you have a temperature of 100.4ºF (38ºC) or higher."
+        },
+        {
+          "source": "cdc-fever",
+          "span": "If you get a fever during your chemotherapy treatment, it’s a medical emergency."
+        }
+      ]
+    },
+    {
+      "id": "chills",
+      "level": "RED",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "scoreAtLeast",
+            "symptom": "chills",
+            "attribute": "frequency",
+            "value": 2
+          },
+          {
+            "op": "scoreAtLeast",
+            "symptom": "chills",
+            "attribute": "severity",
+            "value": 2
+          }
+        ]
+      },
+      "message": "chills",
+      "cites": [
+        {
+          "source": "cdc-signs",
+          "span": "Chills and sweats."
+        },
+        {
+          "source": "cdc-signs",
+          "span": "Call your doctor right away if you notice any of the signs and symptoms of an infection."
+        }
+      ]
+    },
+    {
+      "id": "breath-severe",
+      "level": "RED",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "shortness_of_breath",
+        "attribute": "severity",
+        "value": 3
+      },
+      "message": "breathSevere",
+      "cites": [
+        {
+          "source": "cdc-signs",
+          "span": "Shortness of breath."
+        },
+        {
+          "source": "cdc-signs",
+          "span": "Call your doctor right away if you notice any of the signs and symptoms of an infection."
+        },
+        {
+          "source": "nci-infection",
+          "span": "Infections during cancer treatment can be life threatening and require urgent medical attention."
+        }
+      ]
+    },
+    {
+      "id": "diarrhea-severe",
+      "level": "RED",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "diarrhea",
+        "attribute": "frequency",
+        "value": 3
+      },
+      "message": "diarrheaSevere",
+      "cites": [
+        {
+          "source": "nci-diarrhea",
+          "span": "seven or more bowel movements above your normal daily number"
+        },
+        {
+          "source": "nci-diarrhea",
+          "span": "can be life-threatening and may require treatment in a hospital"
+        }
+      ]
+    },
+    {
+      "id": "vomiting-severe",
+      "level": "RED",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "vomiting",
+        "attribute": "frequency",
+        "value": 3
+      },
+      "message": "vomitingSevere",
+      "cites": [
+        {
+          "source": "cdc-signs",
+          "span": "Vomiting."
+        },
+        {
+          "source": "cdc-signs",
+          "span": "Call your doctor right away if you notice any of the signs and symptoms of an infection."
+        }
+      ]
+    },
+    {
+      "id": "chills-mild",
+      "level": "AMBER",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "scoreAtLeast",
+            "symptom": "chills",
+            "attribute": "frequency",
+            "value": 1
+          },
+          {
+            "op": "scoreAtLeast",
+            "symptom": "chills",
+            "attribute": "severity",
+            "value": 1
+          }
+        ]
+      },
+      "message": "chillsMild",
+      "cites": [
+        {
+          "source": "cdc-signs",
+          "span": "Chills and sweats."
+        },
+        {
+          "source": "nci-infection",
+          "span": "Call your health care team if you have signs of an infection."
+        }
+      ]
+    },
+    {
+      "id": "breath",
+      "level": "AMBER",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "shortness_of_breath",
+        "attribute": "severity",
+        "value": 2
+      },
+      "message": "breath",
+      "cites": [
+        {
+          "source": "cdc-signs",
+          "span": "Shortness of breath."
+        },
+        {
+          "source": "nci-infection",
+          "span": "Call your health care team if you have signs of an infection."
+        }
+      ]
+    },
+    {
+      "id": "diarrhea-lasting",
+      "level": "AMBER",
+      "when": {
+        "op": "sustained",
+        "days": 2,
+        "when": {
+          "op": "scoreAtLeast",
+          "symptom": "diarrhea",
+          "attribute": "frequency",
+          "value": 1
+        }
+      },
+      "message": "diarrheaLasting",
+      "cites": [
+        {
+          "source": "nci-diarrhea",
+          "span": "Ask the health care team about when you should call them if the diarrhea lasts or becomes more severe."
+        }
+      ]
+    },
+    {
+      "id": "diarrhea",
+      "level": "AMBER",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "diarrhea",
+        "attribute": "frequency",
+        "value": 1
+      },
+      "message": "diarrhea",
+      "cites": [
+        {
+          "source": "nci-diarrhea",
+          "span": "Tell your doctor or nurse if you are having diarrhea."
+        }
+      ]
+    },
+    {
+      "id": "vomiting",
+      "level": "AMBER",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "vomiting",
+        "attribute": "frequency",
+        "value": 1
+      },
+      "message": "vomiting",
+      "cites": [
+        {
+          "source": "nci-nausea",
+          "span": "If you are experiencing nausea and vomiting or are worried about having these side effects, tell your health care team."
+        }
+      ]
+    },
+    {
+      "id": "nausea",
+      "level": "AMBER",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "nausea",
+        "attribute": "severity",
+        "value": 2
+      },
+      "message": "nausea",
+      "cites": [
+        {
+          "source": "nci-nausea",
+          "span": "If you are experiencing nausea and vomiting or are worried about having these side effects, tell your health care team."
+        }
+      ]
+    },
+    {
+      "id": "mouth-eating",
+      "level": "AMBER",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "mouth_sores",
+        "attribute": "interference",
+        "value": 2
+      },
+      "message": "mouthEating",
+      "cites": [
+        {
+          "source": "nci-mouth",
+          "span": "It's important to call your doctor or nurse if you have pain in your mouth, lips, or throat"
+        },
+        {
+          "source": "nci-mouth",
+          "span": "that makes it difficult to eat, drink, or sleep"
+        }
+      ]
+    },
+    {
+      "id": "mouth-sore",
+      "level": "AMBER",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "mouth_sores",
+        "attribute": "severity",
+        "value": 1
+      },
+      "message": "mouthSore",
+      "cites": [
+        {
+          "source": "cdc-signs",
+          "span": "Sore throat or new mouth sore."
+        },
+        {
+          "source": "nci-mouth",
+          "span": "Tell your doctor or nurse as soon as you notice any changes, such as pain or sensitivity."
+        }
+      ]
+    },
+    {
+      "id": "pain",
+      "level": "AMBER",
+      "when": {
+        "op": "scoreAtLeast",
+        "symptom": "pain",
+        "attribute": "severity",
+        "value": 3
+      },
+      "message": "pain",
+      "cites": [
+        {
+          "source": "cdc-signs",
+          "span": "New onset of pain."
+        },
+        {
+          "source": "nci-infection",
+          "span": "Call your health care team if you have signs of an infection."
+        }
+      ]
+    }
+  ],
+  "green": {
+    "message": "keepLogging"
+  }
+}
