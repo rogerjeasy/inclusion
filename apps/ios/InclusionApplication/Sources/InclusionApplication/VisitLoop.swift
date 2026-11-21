@@ -222,8 +222,10 @@ public func withAlerts(_ s: VisitLoopState, _ alerts: [DoorAlert]) -> VisitLoopS
 
 public let AGENDA_UNKNOWNS = 5
 public let AGENDA_DOORS = 3
+public let AGENDA_OPEN = 3
 
-public func visitContributions(impacts: [FactImpact], calendar: [CalendarEntry], nearMisses: [NearMiss], alerts: [DoorAlert], today: String) -> [AgendaContribution] {
+/// `openQuestions`: other unknown facts Needs-a-conversation trials rely on (fact, openIn).
+public func visitContributions(impacts: [FactImpact], calendar: [CalendarEntry], nearMisses: [NearMiss], alerts: [DoorAlert], today: String, openQuestions: [(String, Int)] = []) -> [AgendaContribution] {
     var out: [AgendaContribution] = []
     for a in alerts where a.expiresOn >= today && a.dismissedAt == nil {
         out.append(AgendaContribution(id: "door:alert:\(a.therapyClass)", kind: .door, urgency: 2, messageKey: "visitLoop.agenda.doorAlert",
@@ -232,6 +234,11 @@ public func visitContributions(impacts: [FactImpact], calendar: [CalendarEntry],
     for i in impacts.prefix(AGENDA_UNKNOWNS) {
         out.append(AgendaContribution(id: "unknown:\(i.fact)", kind: .unknown, urgency: 1, messageKey: "visitLoop.agenda.unknown",
                                       params: ["fact": .string(i.fact), "settles": .number(Double(i.settles))], sourceRef: "oneFactAway/\(i.fact)"))
+    }
+    let asked = Set(impacts.prefix(AGENDA_UNKNOWNS).map(\.fact))
+    for (fact, openIn) in openQuestions.filter({ !asked.contains($0.0) }).prefix(AGENDA_OPEN) {
+        out.append(AgendaContribution(id: "unknown:\(fact)", kind: .unknown, urgency: 1, messageKey: "visitLoop.agenda.openIn",
+                                      params: ["fact": .string(fact), "count": .number(Double(openIn))], sourceRef: "openQuestion/\(fact)"))
     }
     var dated = Set<String>()
     for c in calendar.prefix(AGENDA_DOORS) {
@@ -247,8 +254,8 @@ public func visitContributions(impacts: [FactImpact], calendar: [CalendarEntry],
     return out
 }
 
-public func buildAgenda(impacts: [FactImpact], calendar: [CalendarEntry], nearMisses: [NearMiss], alerts: [DoorAlert], today: String, extra: [AgendaContribution] = []) -> [AgendaContribution] {
-    rankAgenda(visitContributions(impacts: impacts, calendar: calendar, nearMisses: nearMisses, alerts: alerts, today: today) + extra)
+public func buildAgenda(impacts: [FactImpact], calendar: [CalendarEntry], nearMisses: [NearMiss], alerts: [DoorAlert], today: String, extra: [AgendaContribution] = [], openQuestions: [(String, Int)] = []) -> [AgendaContribution] {
+    rankAgenda(visitContributions(impacts: impacts, calendar: calendar, nearMisses: nearMisses, alerts: alerts, today: today, openQuestions: openQuestions) + extra)
 }
 
 public struct RescreenSummary: Sendable, Equatable { public let rescreened: Int, nowPossible: Int }

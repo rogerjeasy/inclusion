@@ -23,7 +23,8 @@ private func strings(_ j: JSONValue?, _ k: String) -> [String] { (j?[k]?.arrayVa
                           before: Int(a["before"]?.finiteNumber ?? 0), createdAt: str(a, "createdAt"), expiresOn: str(a, "expiresOn"))
             }
             let extra = (i["extra"]?.arrayValue ?? []).compactMap(VisitLoopJSON.contribution(of:))
-            let got = JSONValue.array(buildAgenda(impacts: impacts, calendar: calendar, nearMisses: near, alerts: alerts, today: str(i, "today"), extra: extra).map { VisitLoopJSON.contribution($0) })
+            let open = (i["openQuestions"]?.arrayValue ?? []).map { (str($0, "fact"), Int($0["openIn"]?.finiteNumber ?? 0)) }
+            let got = JSONValue.array(buildAgenda(impacts: impacts, calendar: calendar, nearMisses: near, alerts: alerts, today: str(i, "today"), extra: extra, openQuestions: open).map { VisitLoopJSON.contribution($0) })
             #expect(got == c["expect"]!, "\(str(c, "id"))")
         }
     }

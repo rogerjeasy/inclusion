@@ -56,7 +56,13 @@ public final class VisitLoopController {
         let i = patient.insights
         let ctx = AgendaContext(state: patient.state, insights: i, today: today)
         return buildAgenda(impacts: i?.impacts ?? [], calendar: i?.calendar ?? [], nearMisses: i?.nearMisses ?? [], alerts: loop.alerts, today: today,
-                           extra: contributors.flatMap { $0(ctx) })
+                           extra: contributors.flatMap { $0(ctx) }, openQuestions: openQuestions)
+    }
+
+    private var openQuestions: [(String, Int)] {
+        guard let i = patient.insights else { return [] }
+        let known = Set(patient.state.facts.values.filter { $0.status == .CONFIRMED }.map(\.id))
+        return careTeamQuestions(i.results, i.impacts, known: known, max: 20).compactMap { q in q.settles == 0 ? q.openIn.map { (q.fact, $0) } : nil }
     }
 
     /// Facts the agenda asks about: One Fact Away first, then the brief's other open questions.
