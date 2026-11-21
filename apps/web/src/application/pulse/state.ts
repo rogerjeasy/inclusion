@@ -120,6 +120,3 @@ export function cleanPhone(raw: string): string | null {
   return /^[+\d\s().-]+$/.test(t) && digits.length >= 3 && digits.length <= 15 ? t : null;
 }
 
-/** The `tel:` link for a number (digits and a leading + only). */
-export const telHref = (phone: string): string =>
-  `tel:${phone.trim().startsWith('+') ? '+' : ''}${phone.replace(/\D/g, '')}`;

@@ -3,7 +3,7 @@ import { driftProposals, triage } from '../../domain';
 import { SHIPPED_TRIAGE_PROGRAM } from './PulseProvider';
 import { dailyReminderIcs, reminderDue } from './reminder';
 import { samplePulse } from './samples';
-import { cleanPhone, EMPTY_PULSE, parsePulse, telHref, upsertCheckIn } from './state';
+import { cleanPhone, EMPTY_PULSE, parsePulse, upsertCheckIn } from './state';
 
 describe('Daily Pulse state', () => {
   it('drops damaged check-ins and ratings instead of guessing', () => {
@@ -41,13 +41,11 @@ describe('Daily Pulse state', () => {
     expect(two.checkins[0]?.at).toBe('b');
   });
 
-  it('accepts phone numbers people type and links them as tel:', () => {
+  it('accepts phone numbers people type', () => {
     expect(cleanPhone(' (555) 010-0142 ')).toBe('(555) 010-0142');
     expect(cleanPhone('+1 555.010.0142')).toBe('+1 555.010.0142');
     expect(cleanPhone('call me')).toBeNull();
     expect(cleanPhone('12')).toBeNull();
-    expect(telHref('+1 (555) 010-0142')).toBe('tel:+15550100142');
-    expect(telHref('(555) 010-0142')).toBe('tel:5550100142');
   });
 });
 
