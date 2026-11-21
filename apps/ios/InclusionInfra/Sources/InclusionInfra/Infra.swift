@@ -7,6 +7,7 @@ import FirebaseFirestore
 import Foundation
 import InclusionApplication
 import InclusionDomain
+import InclusionRecords
 
 /// The engine's JSON everywhere in this module (FirebaseAILogic has a type of the same name).
 typealias JSONValue = InclusionDomain.JSONValue
@@ -40,6 +41,10 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?, copy: No
     let config = RemoteConfigAdapter(egress: egress)
     let judge = JudgeRouter(backend: AppleJudgeBackend(egress: egress), config: config, clock: SystemClock())
     let device = AppleDeviceModel(ledger: ledger)
+    // Results Before the Call: the public test explainer (cloud first, then the device, then the glossary).
+    let explainer = ExplainerRouter(backend: AppleExplainerBackend(egress: egress), ledger: ledger, config: config, cloudAllowed: { cloudModelAllowed() })
+    let healthResults = makeHealthResults()
+    let glossary = bundledGlossary()
     let trials = BundleTrials(egress: egress, keys: loadSigningKeys(signingKeys))
     let relay = FirestoreRelay(egress: egress)
     let reports = FirestoreReports(egress: egress)
@@ -52,8 +57,25 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?, copy: No
         PatientServices(openVault: { KeychainVault(owner: $0) }, ledger: ledger, trials: trials, judge: judge, device: device,
                         relay: relay, reports: reports, config: config, data: data, clock: SystemClock(),
                         medical: makeMedicalRecords(), telemetry: telemetry, pressure: pressure, notifications: notifications,
-                        push: push, preferences: preferences, copy: copy, random: secureRandom)
+                        push: push, preferences: preferences, copy: copy, random: secureRandom,
+                        explainer: explainer, healthResults: healthResults, glossary: glossary)
     }
+}
+
+/// Cost control, as on the web: debug builds never reach the paid cloud model unless AI_LIVE=true.
+func cloudModelAllowed() -> Bool {
+    #if DEBUG
+    return ProcessInfo.processInfo.environment["AI_LIVE"] == "true"
+    #else
+    return true
+    #endif
+}
+
+/// The trial glossary's shared patterns, bundled with the app (packages/conformance/records).
+func bundledGlossary() -> Glossary? {
+    guard let url = Bundle.main.url(forResource: "records", withExtension: nil)?.appendingPathComponent("glossary.json"),
+          let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+    return Glossary(json: text)
 }
 
 /// Uniform [0, 1) from the system CSPRNG (randomized response, profile ids).
