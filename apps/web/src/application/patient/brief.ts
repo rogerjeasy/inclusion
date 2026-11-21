@@ -11,6 +11,7 @@ import {
   type ScreeningResults,
 } from '../../domain';
 import type { DocumentKind, FactMethod, FactStore } from '../../records/facts';
+import type { AgendaContribution } from './agendaContribution';
 import type { DoorCheckSummary } from './doorCheck';
 import { parseKeepDoorsOpen, type KeepDoorsOpenBrief } from '../crossroads/briefSection';
 
@@ -122,6 +123,77 @@ export interface Brief {
   readonly disputes?: readonly BriefDispute[];
   /** Crossroads: the Keep-doors-open brief. Optional: older briefs have none. */
   readonly crossroads?: KeepDoorsOpenBrief;
+  /** Visit Loop: the pre-visit agenda, ranked on the device. Optional: older briefs have none. */
+  readonly agenda?: readonly BriefAgendaItem[];
+  /** Visit Loop: the date of the visit the agenda is for. */
+  readonly visitDate?: string;
+}
+
+/** One agenda line as the care team reads it: a catalog key and its values (no free text). */
+export type BriefAgendaItem = Pick<
+  AgendaContribution,
+  'id' | 'kind' | 'urgency' | 'messageKey' | 'params'
+>;
+
+/** What Visit Loop adds to a shared brief. */
+export interface BriefExtras {
+  readonly agenda?: readonly AgendaContribution[];
+  readonly visitDate?: string;
+}
+
+export function withAgenda(brief: Brief, extra: BriefExtras | undefined): Brief {
+  if (!extra) return brief;
+  const agenda = (extra.agenda ?? [])
+    .slice(0, 20)
+    .map(({ id, kind, urgency, messageKey, params }) => ({
+      id,
+      kind,
+      urgency,
+      messageKey,
+      params,
+    }));
+  return {
+    ...brief,
+    ...(agenda.length > 0 && { agenda }),
+    ...(extra.visitDate !== undefined && { visitDate: extra.visitDate }),
+  };
+}
+
+const AGENDA_KINDS: readonly string[] = ['symptom', 'result', 'unknown', 'door'];
+
+/** Narrows decrypted agenda items: catalog-shaped keys, short scalar values, nothing else. */
+export function parseAgenda(raw: unknown): BriefAgendaItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: BriefAgendaItem[] = [];
+  for (const x of raw.slice(0, 20)) {
+    if (typeof x !== 'object' || x === null) continue;
+    const { id, kind, urgency, messageKey, params } = x as Record<string, unknown>;
+    if (
+      typeof id !== 'string' ||
+      typeof kind !== 'string' ||
+      !AGENDA_KINDS.includes(kind) ||
+      (urgency !== 0 && urgency !== 1 && urgency !== 2 && urgency !== 3) ||
+      typeof messageKey !== 'string' ||
+      !/^[A-Za-z][A-Za-z0-9_.]{0,80}$/.test(messageKey) ||
+      typeof params !== 'object' ||
+      params === null
+    )
+      continue;
+    const p: Record<string, string | number> = {};
+    for (const [k, v] of Object.entries(params).slice(0, 8)) {
+      if (!/^\w{1,20}$/.test(k)) continue;
+      if (typeof v === 'number' && Number.isFinite(v)) p[k] = v;
+      else if (typeof v === 'string') p[k] = v.slice(0, 80);
+    }
+    out.push({
+      id: id.slice(0, 80),
+      kind: kind as BriefAgendaItem['kind'],
+      urgency,
+      messageKey: messageKey as BriefAgendaItem['messageKey'],
+      params: p,
+    });
+  }
+  return out;
 }
 
 export interface BriefInput {
@@ -273,6 +345,9 @@ export function parseBrief(raw: unknown): Brief | null {
     bundleVersion: typeof b.bundleVersion === 'number' ? b.bundleVersion : null,
     ...(Array.isArray(b.disputes) && { disputes: b.disputes }),
     ...withCrossroads(b.crossroads),
+    ...(Array.isArray(b.agenda) && { agenda: parseAgenda(b.agenda) }),
+    ...(typeof b.visitDate === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(b.visitDate) && { visitDate: b.visitDate }),
   };
 }
 
