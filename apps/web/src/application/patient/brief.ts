@@ -9,6 +9,9 @@ import {
   type FactImpact,
   type Group,
   type ScreeningResults,
+  symptomStory,
+  type CheckIn,
+  type SymptomStory,
 } from '../../domain';
 import type { DocumentKind, FactMethod, FactStore } from '../../records/facts';
 import type { AgendaContribution } from './agendaContribution';
@@ -194,6 +197,8 @@ export function parseAgenda(raw: unknown): BriefAgendaItem[] {
     });
   }
   return out;
+  /** Daily Pulse: the last seven days of check-ins (the weekly Symptom Story), when there are any. */
+  readonly symptomStory?: SymptomStory;
 }
 
 export interface BriefInput {
@@ -211,6 +216,8 @@ export interface BriefInput {
   readonly near?: { readonly lat: number; readonly lon: number } | null;
   /** The Crossroads table the patient added to the brief. */
   readonly crossroads?: KeepDoorsOpenBrief | undefined;
+  /** Daily Pulse check-ins and the device's local date, for the Symptom Story section. */
+  readonly pulse?: { readonly checkins: readonly CheckIn[]; readonly today: string };
 }
 
 /** Facts the records disagree about, open or already chosen (REC-10). */
@@ -320,7 +327,32 @@ export function buildBrief(input: BriefInput): Brief {
     bundleVersion: input.bundleVersion,
     ...(disputes.length > 0 && { disputes }),
     ...(input.crossroads !== undefined && { crossroads: input.crossroads }),
+    ...storyOf(input.pulse),
   };
+}
+
+function storyOf(pulse: BriefInput['pulse']): { symptomStory?: SymptomStory } {
+  if (!pulse || pulse.checkins.length === 0) return {};
+  const story = symptomStory(pulse.checkins, pulse.today);
+  return story.logged > 0 ? { symptomStory: story } : {};
+}
+
+/** A decrypted Symptom Story, or undefined when it doesn't have the expected shape. */
+function parseStory(raw: unknown): SymptomStory | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const s = raw as Partial<SymptomStory>;
+  return typeof s.from === 'string' &&
+    typeof s.to === 'string' &&
+    Array.isArray(s.days) &&
+    Array.isArray(s.symptoms) &&
+    typeof s.logged === 'number' &&
+    typeof s.red === 'number' &&
+    typeof s.amber === 'number' &&
+    typeof s.temperature === 'object' &&
+    s.temperature !== null &&
+    Array.isArray(s.temperature.values)
+    ? (s as SymptomStory)
+    : undefined;
 }
 
 /** Narrows a decrypted brief (the viewer trusts nothing it decrypts). */
@@ -348,6 +380,9 @@ export function parseBrief(raw: unknown): Brief | null {
     ...(Array.isArray(b.agenda) && { agenda: parseAgenda(b.agenda) }),
     ...(typeof b.visitDate === 'string' &&
       /^\d{4}-\d{2}-\d{2}$/.test(b.visitDate) && { visitDate: b.visitDate }),
+    ...(parseStory(b.symptomStory) !== undefined && {
+      symptomStory: parseStory(b.symptomStory) as SymptomStory,
+    }),
   };
 }
 

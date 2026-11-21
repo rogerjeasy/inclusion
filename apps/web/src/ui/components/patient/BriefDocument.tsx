@@ -13,6 +13,7 @@ import { enumLabel } from '../../lib/facts';
 import { criteriaLine } from '../../lib/briefPdf';
 import { KeepDoorsOpenSection } from '../crossroads/KeepDoorsOpenSection';
 import { AgendaList } from './AgendaList';
+import { SymptomStoryDocument } from '../pulse/SymptomStoryDocument';
 
 /** Why a question is on the list: the trials it would settle, or that the records disagree. */
 export function questionNote(t: Translate, language: Language, q: BriefQuestion): string {
@@ -209,6 +210,7 @@ export function BriefDocument({ brief }: { brief: Brief }) {
         </section>
       )}
       {brief.crossroads && <KeepDoorsOpenSection section={brief.crossroads} />}
+      {brief.symptomStory && <SymptomStoryDocument story={brief.symptomStory} heading="h3" />}
       <p className="fine-print muted">{t('brief.briefDisclaimer')}</p>
     </article>
   );
