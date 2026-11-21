@@ -64,6 +64,9 @@ export const enVisitLoop = {
       '0': 'Good to know',
     },
     agenda: {
+      openIn: 'Ask for your {fact} result. It comes up in {count} trials that need a conversation.',
+      openInOne:
+        'Ask for your {fact} result. It comes up in {count} trial that needs a conversation.',
       unknown: 'Ask for your {fact} result. It decides {settles} trials.',
       unknownOne: 'Ask for your {fact} result. It decides {settles} trial.',
       doorAlert:

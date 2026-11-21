@@ -1608,6 +1608,8 @@
     <string name="visitLoop_urgency_1">Nachfragen</string>
     <string name="visitLoop_urgency_2">Bevor es zu spät ist</string>
     <string name="visitLoop_urgency_3">Jetzt anrufen</string>
+    <string name="visitLoop_agenda_openIn">Fragen Sie nach Ihrem Wert für {fact}. Er zählt bei {count} Studien, die ein Gespräch brauchen.</string>
+    <string name="visitLoop_agenda_openInOne">Fragen Sie nach Ihrem Wert für {fact}. Er zählt bei {count} Studie, die ein Gespräch braucht.</string>
     <string name="visitLoop_agenda_unknown">Fragen Sie nach Ihrem Wert für {fact}. Er klärt {settles} Studien.</string>
     <string name="visitLoop_agenda_unknownOne">Fragen Sie nach Ihrem Wert für {fact}. Er klärt {settles} Studie.</string>
     <string name="visitLoop_agenda_doorAlert">Der Beginn mit {drug} würde {count} Studien schließen, die heute zu Ihnen passen. Fragen Sie vor der ersten Dosis danach.</string>

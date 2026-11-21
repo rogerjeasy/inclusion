@@ -1608,6 +1608,8 @@
     <string name="visitLoop_urgency_1">Ask</string>
     <string name="visitLoop_urgency_2">Before it is too late</string>
     <string name="visitLoop_urgency_3">Call now</string>
+    <string name="visitLoop_agenda_openIn">Ask for your {fact} result. It comes up in {count} trials that need a conversation.</string>
+    <string name="visitLoop_agenda_openInOne">Ask for your {fact} result. It comes up in {count} trial that needs a conversation.</string>
     <string name="visitLoop_agenda_unknown">Ask for your {fact} result. It decides {settles} trials.</string>
     <string name="visitLoop_agenda_unknownOne">Ask for your {fact} result. It decides {settles} trial.</string>
     <string name="visitLoop_agenda_doorAlert">Starting {drug} would close {count} trials you match today. Ask about them before the first dose.</string>

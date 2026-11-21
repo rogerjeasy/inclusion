@@ -64,6 +64,10 @@ export const deVisitLoop = {
       '0': 'Gut zu wissen',
     },
     agenda: {
+      openIn:
+        'Fragen Sie nach Ihrem Wert f\u00fcr {fact}. Er z\u00e4hlt bei {count} Studien, die ein Gespr\u00e4ch brauchen.',
+      openInOne:
+        'Fragen Sie nach Ihrem Wert f\u00fcr {fact}. Er z\u00e4hlt bei {count} Studie, die ein Gespr\u00e4ch braucht.',
       unknown: 'Fragen Sie nach Ihrem Wert für {fact}. Er klärt {settles} Studien.',
       unknownOne: 'Fragen Sie nach Ihrem Wert für {fact}. Er klärt {settles} Studie.',
       doorAlert:

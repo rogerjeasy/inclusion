@@ -1,6 +1,6 @@
 {
   "id": "visits-agenda-ranking",
-  "description": "Visit Loop pre-visit agenda: Visit Loop's own contributions (One Fact Away unknowns, Eligibility Calendar and near-miss doors, proactive Door Check alerts) plus other features' items, ranked by urgency, then trials settled, then kind (symptom, unknown, result, door), then ID. Duplicate IDs keep the most urgent item; invalid items are dropped.",
+  "description": "Visit Loop pre-visit agenda: Visit Loop's own contributions (One Fact Away unknowns, then other open questions, Eligibility Calendar and near-miss doors, proactive Door Check alerts) plus other features' items, ranked by urgency, then trials settled, then kind (symptom, unknown, result, door), then ID. Duplicate IDs keep the most urgent item; invalid items are dropped.",
   "cases": [
     {
       "id": "rosa-before-visit",
@@ -124,6 +124,20 @@
             "params": {},
             "sourceRef": "pulse/3"
           }
+        ],
+        "openQuestions": [
+          {
+            "fact": "lvef_percent",
+            "openIn": 7
+          },
+          {
+            "fact": "pdl1_tps_percent",
+            "openIn": 3
+          },
+          {
+            "fact": "platelets",
+            "openIn": 1
+          }
         ]
       },
       "expect": [
@@ -196,6 +210,28 @@
           "messageKey": "visitLoop.agenda.unknown",
           "params": {},
           "sourceRef": "pulse/2"
+        },
+        {
+          "id": "unknown:pdl1_tps_percent",
+          "kind": "unknown",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.openIn",
+          "params": {
+            "fact": "pdl1_tps_percent",
+            "count": 3
+          },
+          "sourceRef": "openQuestion/pdl1_tps_percent"
+        },
+        {
+          "id": "unknown:platelets",
+          "kind": "unknown",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.openIn",
+          "params": {
+            "fact": "platelets",
+            "count": 1
+          },
+          "sourceRef": "openQuestion/platelets"
         },
         {
           "id": "result:ct-nodule",

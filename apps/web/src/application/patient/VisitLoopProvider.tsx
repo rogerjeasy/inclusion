@@ -13,7 +13,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { Group, IsoDate } from '../../domain';
+import { dependencyIndex, type Group, type IsoDate } from '../../domain';
 import {
   avsPrompt,
   avsSchema,
@@ -148,6 +148,8 @@ interface PendingSave {
   readonly before: Readonly<Record<string, Group>>;
   readonly meds: readonly PlannedMedication[];
   readonly facts: number;
+  /** The fact IDs saved: a trial is re-screened when its rules read one of them (MAT-11). */
+  readonly saved: readonly string[];
   readonly startOn?: IsoDate;
 }
 
@@ -186,6 +188,23 @@ export function VisitLoopProvider({
     }
     return out;
   }, [contributors, state, insights, today]);
+  const questions = useMemo(() => {
+    if (!insights) return [];
+    const known = new Set(
+      Object.values(state.facts)
+        .filter((f) => f.status === 'CONFIRMED')
+        .map((f) => f.id),
+    );
+    return careTeamQuestions(insights.results, insights.impacts, known, 20);
+  }, [insights, state.facts]);
+  const openFacts = useMemo(() => questions.map((q) => q.fact), [questions]);
+  const openQuestions = useMemo(
+    () =>
+      questions.flatMap((q) =>
+        q.settles === 0 && q.openIn !== undefined ? [{ fact: q.fact, openIn: q.openIn }] : [],
+      ),
+    [questions],
+  );
   const agenda = useMemo(
     () =>
       buildAgenda(
@@ -195,20 +214,12 @@ export function VisitLoopProvider({
           nearMisses: insights?.nearMisses ?? [],
           alerts: loop.alerts,
           today,
+          openQuestions,
         },
         extra,
       ),
-    [insights, loop.alerts, today, extra],
+    [insights, loop.alerts, today, extra, openQuestions],
   );
-  const openFacts = useMemo(() => {
-    if (!insights) return [];
-    const known = new Set(
-      Object.values(state.facts)
-        .filter((f) => f.status === 'CONFIRMED')
-        .map((f) => f.id),
-    );
-    return careTeamQuestions(insights.results, insights.impacts, known, 20).map((q) => q.fact);
-  }, [insights, state.facts]);
 
   // ---- the morning-of reminder: one quiet notification, no medical detail (PRV-11) ----
   const dueCount = dueVisitReminders(loop, today, services.now().getHours()).length;
@@ -257,7 +268,8 @@ export function VisitLoopProvider({
       ? rescreenSummary(
           pending.before,
           results,
-          pending.facts > 0 ? (insights?.rechecked.count ?? 0) : 0,
+          patient.programs.filter((p) => pending.saved.some((f) => dependencyIndex(p).has(f)))
+            .length,
         )
       : { rescreened: 0, nowPossible: 0 };
     setLastSave({ ...rs, facts: pending.facts, medications: pending.meds.length, alerts });
@@ -420,7 +432,12 @@ export function VisitLoopProvider({
           return s;
         });
         setLastSave(null);
-        setPending({ before, meds: choice.medications, facts: choice.answers.length });
+        setPending({
+          before,
+          meds: choice.medications,
+          facts: choice.answers.length,
+          saved: choice.answers.map((a) => a.id),
+        });
       },
       dismissAlert: (therapyClass) =>
         pa.updateVisitLoop((v) => dismissAlert(v, therapyClass, nowIso())),

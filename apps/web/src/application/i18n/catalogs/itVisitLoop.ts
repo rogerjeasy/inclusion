@@ -63,6 +63,8 @@ export const itVisitLoop = {
       '0': 'Buono a sapersi',
     },
     agenda: {
+      openIn: 'Chiedi il tuo risultato di {fact}. Conta in {count} studi da discutere.',
+      openInOne: 'Chiedi il tuo risultato di {fact}. Conta in {count} studio da discutere.',
       unknown: 'Chiedi il tuo risultato di {fact}. Decide {settles} studi.',
       unknownOne: 'Chiedi il tuo risultato di {fact}. Decide {settles} studio.',
       doorAlert:

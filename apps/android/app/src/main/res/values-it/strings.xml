@@ -1608,6 +1608,8 @@
     <string name="visitLoop_urgency_1">Da chiedere</string>
     <string name="visitLoop_urgency_2">Prima che sia tardi</string>
     <string name="visitLoop_urgency_3">Chiama ora</string>
+    <string name="visitLoop_agenda_openIn">Chiedi il tuo risultato di {fact}. Conta in {count} studi da discutere.</string>
+    <string name="visitLoop_agenda_openInOne">Chiedi il tuo risultato di {fact}. Conta in {count} studio da discutere.</string>
     <string name="visitLoop_agenda_unknown">Chiedi il tuo risultato di {fact}. Decide {settles} studi.</string>
     <string name="visitLoop_agenda_unknownOne">Chiedi il tuo risultato di {fact}. Decide {settles} studio.</string>
     <string name="visitLoop_agenda_doorAlert">Iniziare {drug} chiuderebbe {count} studi adatti a te oggi. Chiedi informazioni prima della prima dose.</string>

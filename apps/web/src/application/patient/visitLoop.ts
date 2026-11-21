@@ -291,9 +291,15 @@ export interface VisitAgendaInput {
   readonly nearMisses: readonly NearMiss[];
   readonly alerts: readonly DoorAlert[];
   readonly today: IsoDate;
+  /**
+   * Other unknown facts that open criteria of Needs-a-conversation trials rely on (the brief's
+   * questions with `openIn`), for when no single answer settles a trial yet. Optional.
+   */
+  readonly openQuestions?: readonly { readonly fact: string; readonly openIn: number }[];
 }
 
 export const AGENDA_UNKNOWNS = 5;
+export const AGENDA_OPEN = 3;
 export const AGENDA_DOORS = 3;
 
 /**
@@ -321,6 +327,19 @@ export function visitContributions(input: VisitAgendaInput): AgendaContribution[
       messageKey: 'visitLoop.agenda.unknown',
       params: { fact: i.fact, settles: i.settles },
       sourceRef: `oneFactAway/${i.fact}`,
+    });
+  }
+  const asked = new Set(input.impacts.slice(0, AGENDA_UNKNOWNS).map((i) => i.fact));
+  for (const q of (input.openQuestions ?? [])
+    .filter((x) => !asked.has(x.fact))
+    .slice(0, AGENDA_OPEN)) {
+    out.push({
+      id: `unknown:${q.fact}`,
+      kind: 'unknown',
+      urgency: 1,
+      messageKey: 'visitLoop.agenda.openIn',
+      params: { fact: q.fact, count: q.openIn },
+      sourceRef: `openQuestion/${q.fact}`,
     });
   }
   const dated = new Set<string>();

@@ -56246,6 +56246,76 @@
         }
       }
     },
+    "visitLoop_agenda_openIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for your {fact} result. It comes up in {count} trials that need a conversation."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez votre résultat de {fact}. Il compte dans {count} essais à discuter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pida su resultado de {fact}. Cuenta en {count} ensayos que requieren una conversación."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen Sie nach Ihrem Wert für {fact}. Er zählt bei {count} Studien, die ein Gespräch brauchen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi il tuo risultato di {fact}. Conta in {count} studi da discutere."
+          }
+        }
+      }
+    },
+    "visitLoop_agenda_openInOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for your {fact} result. It comes up in {count} trial that needs a conversation."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez votre résultat de {fact}. Il compte dans {count} essai à discuter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pida su resultado de {fact}. Cuenta en {count} ensayo que requiere una conversación."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen Sie nach Ihrem Wert für {fact}. Er zählt bei {count} Studie, die ein Gespräch braucht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi il tuo risultato di {fact}. Conta in {count} studio da discutere."
+          }
+        }
+      }
+    },
     "visitLoop_agenda_unknown": {
       "extractionState": "manual",
       "localizations": {

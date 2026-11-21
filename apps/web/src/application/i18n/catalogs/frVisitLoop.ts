@@ -65,6 +65,10 @@ export const frVisitLoop = {
       '0': 'Bon à savoir',
     },
     agenda: {
+      openIn:
+        'Demandez votre r\u00e9sultat de {fact}. Il compte dans {count} essais \u00e0 discuter.',
+      openInOne:
+        'Demandez votre r\u00e9sultat de {fact}. Il compte dans {count} essai \u00e0 discuter.',
       unknown: 'Demandez votre résultat de {fact}. Il tranche {settles} essais.',
       unknownOne: 'Demandez votre résultat de {fact}. Il tranche {settles} essai.',
       doorAlert:
