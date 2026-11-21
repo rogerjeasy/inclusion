@@ -52,7 +52,7 @@ export {
   simulatePath,
   stopMonths,
   travelTo,
-  visitWeeks,
+  visitRate,
   INVESTIGATIONAL_CLASS,
   MAX_STOP_MONTHS,
   MIN_STOP_MONTHS,

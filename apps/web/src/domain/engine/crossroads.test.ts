@@ -1,5 +1,5 @@
 import { loadFixture, loadPersona } from '@inclusion/conformance';
-import { crossroads, simulatePath, stopMonths, travelTo, visitWeeks } from './crossroads';
+import { crossroads, simulatePath, stopMonths, travelTo, visitRate } from './crossroads';
 import type { CriteriaProgram, Facts, ScreenInput } from './types';
 
 const trials = ['401', '402', '403', '404', '405'].map(
@@ -64,8 +64,11 @@ describe('crossroads', () => {
 
   it('reads visit frequency and travel from the listing and site coordinates', () => {
     const t401 = trials[0] as CriteriaProgram;
-    expect(visitWeeks(t401)).toBe(3);
-    expect(visitWeeks({ ...t401, burden: [] })).toBeNull();
+    expect(visitRate(t401)).toEqual({ num: 30, den: 21 });
+    expect(
+      visitRate({ ...t401, burden: [{ item: 'VISIT_FREQUENCY', value: 'MONTHLY', span: '' }] }),
+    ).toEqual({ num: 1, den: 1 });
+    expect(visitRate({ ...t401, burden: [] })).toBeNull();
     expect(travelTo(t401, { ...input, profile: null })).toBeNull();
     expect(travelTo(t401, input)).toEqual({
       km: 104.14,

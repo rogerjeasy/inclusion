@@ -121,12 +121,17 @@ export function stopMonths(n: number): number {
 
 const isOpen = (g: Group): boolean => g !== 'NOT_A_MATCH';
 
-/** "EVERY_3_WEEKS" → 3; anything else → null. */
-export function visitWeeks(program: CriteriaProgram): number | null {
+/**
+ * Study visits per 30 days from the Burden Profile, as a fraction (numerator, denominator) so every
+ * platform rounds the same: EVERY_N_WEEKS → 30 / 7N, WEEKLY → 30 / 7, MONTHLY → 1. Else null.
+ */
+export function visitRate(program: CriteriaProgram): { num: number; den: number } | null {
   const v = program.burden.find((b) => b.item === 'VISIT_FREQUENCY')?.value;
+  if (v === 'WEEKLY') return { num: 30, den: 7 };
+  if (v === 'MONTHLY') return { num: 1, den: 1 };
   const m = v === undefined ? null : /^EVERY_(\d+)_WEEKS$/.exec(v);
   const w = m ? Number(m[1]) : NaN;
-  return Number.isInteger(w) && w > 0 ? w : null;
+  return Number.isInteger(w) && w > 0 ? { num: 30, den: 7 * w } : null;
 }
 
 /** Travel to the nearest recruiting site in range, from site coordinates, on the device. */
@@ -135,12 +140,12 @@ export function travelTo(program: CriteriaProgram, input: ScreenInput): Crossroa
   const km = reach(program, input.profile).distanceKm;
   if (km === null) return null;
   const roundTripMinutes = Math.round((km * 2 * 60) / TRAVEL_KMH);
-  const weeks = visitWeeks(program);
+  const rate = visitRate(program);
   return {
     km,
     roundTripMinutes,
-    visitsPerMonthTenths: weeks === null ? null : Math.round(300 / (7 * weeks)),
-    monthlyMinutes: weeks === null ? null : Math.round((roundTripMinutes * 30) / (7 * weeks)),
+    visitsPerMonthTenths: rate === null ? null : Math.round((rate.num * 10) / rate.den),
+    monthlyMinutes: rate === null ? null : Math.round((roundTripMinutes * rate.num) / rate.den),
   };
 }
 
