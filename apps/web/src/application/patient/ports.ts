@@ -110,6 +110,21 @@ export interface JudgePort {
   judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): Promise<JudgeResult>;
 }
 
+/**
+ * Hearth privacy ladder (PRV-14): when set, every judge call goes through it, so it can use a
+ * trusted family device before the cloud. It calls `local` for this device and the cloud rungs.
+ */
+export interface JudgeRouter {
+  /** Demo: the simulated family laptop answers the prepared demo questions itself. */
+  readonly handlesDemoPack: boolean;
+  judge(
+    summary: DeidentifiedSummary,
+    batch: JudgeBatch,
+    mode: PrivacyMode,
+    local: JudgePort,
+  ): Promise<JudgeResult>;
+}
+
 /** Always ONLY_ON_DEVICE, whatever the Privacy Dial says (Pathology Lens, Report Snap). */
 export interface DeviceModelPort {
   availability(): Promise<ModelAvailability>;

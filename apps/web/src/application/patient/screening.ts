@@ -24,6 +24,8 @@ export interface ScreeningStats {
   readonly questions: number;
   readonly judgedOnDevice: number;
   readonly judgedInCloud: number;
+  /** Hearth: questions answered on a trusted family device (end to end encrypted). */
+  readonly judgedOnFamily?: number;
   /** Answers the validator turned into Unknown, or that the model could not answer. */
   readonly unknown: number;
   /** The judge was not available (no on-device model and no cloud backup). */
@@ -91,6 +93,7 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
   let questions = 0;
   let onDevice = 0;
   let inCloud = 0;
+  let onFamily = 0;
   let unknown = 0;
   let rulesOnly = false;
 
@@ -106,7 +109,8 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     let done = 0;
     for (const batch of batches) {
       if (input.signal?.aborted) break;
-      const { reply, source } = await input.judge.judge(summary, batch, input.mode);
+      const r = await input.judge.judge(summary, batch, input.mode);
+      const { reply, source } = r;
       if (
         reply.kind === 'ERROR' &&
         source === null &&
@@ -122,7 +126,9 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
       verdicts = mergeVerdicts(verdicts, validated);
       questions += batch.questions.length;
       done += batch.questions.length;
-      if (source === 'ON_DEVICE') onDevice += batch.questions.length;
+      const viaFamily = r.rung === 'FAMILY_DEVICE';
+      if (viaFamily && reply.kind !== 'ERROR') onFamily += batch.questions.length;
+      else if (source === 'ON_DEVICE') onDevice += batch.questions.length;
       if (source === 'IN_CLOUD') inCloud += batch.questions.length;
       unknown += validated.filter((v) => v.verdict === 'UNKNOWN').length;
       await input.onCheckpoint?.(verdicts);
@@ -140,6 +146,7 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     questions,
     judgedOnDevice: onDevice,
     judgedInCloud: inCloud,
+    ...(onFamily > 0 && { judgedOnFamily: onFamily }),
     unknown,
     rulesOnly,
   };

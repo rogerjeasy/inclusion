@@ -132,6 +132,7 @@ import type {
   NotifierPort,
   RoutingEvent,
   JudgePort,
+  JudgeRouter,
   LedgerEntry,
   LedgerPort,
   ModelAvailability,
@@ -395,6 +396,8 @@ export interface PatientActions {
   ): void;
   /** Daily Pulse (application/pulse): changes its part of the encrypted workspace. */
   updatePulse(f: (pulse: PatientState['pulse']) => NonNullable<PatientState['pulse']>): void;
+  /** Hearth (PRV-14): routes judge calls down the privacy ladder; null restores the default. */
+  setJudgeRouter(router: JudgeRouter | null): void;
 }
 
 const PatientContext = createContext<PatientContextValue | null>(null);
@@ -477,6 +480,7 @@ export function PatientProvider({
   const [lockCred, setLockCred] = useState<LockCredential | null>(null);
   const [locked, setLocked] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const judgeRouter = useRef<JudgeRouter | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
   /**
@@ -988,7 +992,7 @@ export function PatientProvider({
         let verdicts = stateRef.current.verdicts;
         let prepared = 0;
         let packMissing = false;
-        if (isDemo && bundleVersion !== null) {
+        if (isDemo && bundleVersion !== null && !judgeRouter.current?.handlesDemoPack) {
           const pack = parseDemoPack(await services.demoPack(bundleVersion).catch(() => null));
           packMissing = !packAvailable(
             pack,
@@ -1022,11 +1026,11 @@ export function PatientProvider({
             // The dial is re-read on every call, so switching it off stops the cloud at once.
             judge: async (sum, batch) => {
               const t0 = services.now().getTime();
-              const r = await services.judge.judge(
-                sum,
-                batch,
-                isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy,
-              );
+              const mode = isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy;
+              const router = judgeRouter.current;
+              const r = router
+                ? await router.judge(sum, batch, mode, services.judge)
+                : await services.judge.judge(sum, batch, mode);
               recordRouting({
                 feature: 'judge',
                 ...judgeOutcome(r.reply, r.source),
@@ -1052,6 +1056,9 @@ export function PatientProvider({
             trials: out.stats.trials,
             judgedOnDevice: out.stats.judgedOnDevice,
             judgedInCloud: out.stats.judgedInCloud,
+            ...(out.stats.judgedOnFamily !== undefined && {
+              judgedOnFamily: out.stats.judgedOnFamily,
+            }),
             unknown: out.stats.unknown,
             bundleVersion,
           },
@@ -1387,6 +1394,9 @@ export function PatientProvider({
       const ids = due.map((r) => r.nctId);
       update((s) => ({ ...s, reminders: markNotified(s.reminders ?? [], ids, nowIso()) }));
       return due.length;
+    },
+    setJudgeRouter: (router) => {
+      judgeRouter.current = router;
     },
     recordImpact: (event) => {
       if (!impactOn()) return;

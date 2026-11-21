@@ -68,6 +68,8 @@ export interface ScreeningRecord {
   readonly trials: number;
   readonly judgedOnDevice: number;
   readonly judgedInCloud: number;
+  /** Hearth: answered on a trusted family device. */
+  readonly judgedOnFamily?: number;
   readonly unknown: number;
   readonly bundleVersion: number | null;
 }
