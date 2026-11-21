@@ -22,7 +22,9 @@ async function saved(
 const deviceModel = (reply: object) => ({
   availability: vi.fn(async () => 'available' as const),
   download: vi.fn(async () => 'available' as const),
-  readText: vi.fn(async () => JSON.stringify(reply)),
+  readText: vi.fn<(prompt: string, schema: object) => Promise<string>>(async () =>
+    JSON.stringify(reply),
+  ),
   readImage: vi.fn(async () => '{}'),
 });
 
