@@ -1,0 +1,60 @@
+{
+  "nctId": "NCT99000404",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:554cac97a3fe09b90746b57ed5d4ca223013142406769aa10bee34b2c36d5ed5",
+  "scope": ["BREAST"],
+  "phase": ["PHASE1", "PHASE2"],
+  "startDate": "2026-06",
+  "lastUpdated": "2026-10-01",
+  "title": "Crossroads fixture: a study after a topoisomerase-I ADC (not a real study)",
+  "plainSummary": "A test fixture for Crossroads. It is not a real study.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Metastatic or unresectable breast cancer",
+      "op": "eq",
+      "fact": "primary_cancer",
+      "value": "BREAST"
+    },
+    {
+      "id": "h2",
+      "kind": "INCLUSION",
+      "span": "Prior treatment with a topoisomerase-I inhibitor antibody–drug conjugate",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["ADC_TOPO1"]
+    }
+  ],
+  "soft": [],
+  "burden": [
+    {
+      "item": "VISIT_FREQUENCY",
+      "value": "EVERY_3_WEEKS",
+      "span": "Visits every 3 weeks"
+    }
+  ],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

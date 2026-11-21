@@ -1,0 +1,75 @@
+{
+  "nctId": "NCT99000402",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:4a95876f8843bf4a0d458b96437c14e301335ba7464bb3c084973826b7f29fc8",
+  "scope": ["BREAST"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-06",
+  "lastUpdated": "2026-10-01",
+  "title": "Crossroads fixture: a study closed by any prior ADC (not a real study)",
+  "plainSummary": "A test fixture for Crossroads. It is not a real study.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING",
+      "contact": {
+        "name": "Study coordinator",
+        "phone": "+1-555-0100",
+        "email": "trials@example.org"
+      }
+    }
+  ],
+  "hard": [
+    {
+      "id": "h1",
+      "kind": "INCLUSION",
+      "span": "Metastatic or unresectable breast cancer",
+      "op": "eq",
+      "fact": "primary_cancer",
+      "value": "BREAST"
+    },
+    {
+      "id": "h2",
+      "kind": "EXCLUSION",
+      "span": "Prior treatment with any antibody–drug conjugate",
+      "op": "exists",
+      "fact": "prior_therapy_classes",
+      "value": ["ADC"]
+    },
+    {
+      "id": "h3",
+      "kind": "INCLUSION",
+      "span": "At least 21 days since last systemic therapy",
+      "op": "elapsedAtLeast",
+      "fact": "last_systemic_therapy_date",
+      "value": {
+        "days": 21
+      }
+    }
+  ],
+  "soft": [],
+  "burden": [
+    {
+      "item": "VISIT_FREQUENCY",
+      "value": "EVERY_2_WEEKS",
+      "span": "Visits every 2 weeks"
+    },
+    {
+      "item": "PLACEBO",
+      "value": "YES",
+      "span": "Some participants receive a placebo"
+    }
+  ],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}
