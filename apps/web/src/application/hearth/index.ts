@@ -4,3 +4,4 @@ export * from './state';
 export * from './circle';
 export * from './relay';
 export * from './session';
+export * from './HearthProvider';

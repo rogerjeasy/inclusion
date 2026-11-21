@@ -63,7 +63,10 @@ export interface HearthMembership {
   readonly roster: Readonly<Record<string, MemberInfo>>;
   readonly own: Partial<Record<DocKind, LwwMap<unknown>>>;
   readonly settings: HearthSettings;
+  /** Alerts already notified on this device. */
   readonly seenAlerts: readonly string[];
+  /** Alerts the person dismissed on this device. */
+  readonly dismissedAlerts?: readonly string[];
   readonly relayLog: readonly RelayLogEntry[];
   readonly joinedAt: string;
   /** After a rekey: nothing is uploaded until an owner-signed roster in the new circle lists us. */
@@ -142,6 +145,11 @@ export function parseHearth(raw: unknown): HearthState {
         : [],
       joinedAt: typeof m.joinedAt === 'string' ? m.joinedAt : new Date(0).toISOString(),
       ...(m.awaitingRoster === true && { awaitingRoster: true }),
+      ...(Array.isArray(m.dismissedAlerts) && {
+        dismissedAlerts: m.dismissedAlerts
+          .filter((x): x is string => typeof x === 'string')
+          .slice(-SEEN_ALERTS_MAX),
+      }),
     },
   };
 }

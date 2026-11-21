@@ -146,6 +146,11 @@ export class CircleSession {
     return this.run(async () => this.set(await publish(this.deps, this.m, kind, fields)));
   }
 
+  /** Runs an async change of the membership in turn (admitting a joiner, for example). */
+  mutate(f: (m: HearthMembership) => Promise<HearthMembership>): Promise<void> {
+    return this.run(async () => this.set(await f(this.m)));
+  }
+
   update(f: (m: HearthMembership) => HearthMembership): Promise<void> {
     return this.run(async () => this.set(f(this.m)));
   }
