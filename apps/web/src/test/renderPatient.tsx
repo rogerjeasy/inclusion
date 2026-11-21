@@ -8,6 +8,7 @@ import {
   type CriteriaProgram,
   type PatientServices,
   type PatientState,
+  type ResultsServices,
 } from '../application';
 import { AppRoutes } from '../ui/App';
 import { fakeAuth } from './fakeAuth';
@@ -32,6 +33,8 @@ export interface RenderPatientOptions {
   readonly seed?: Readonly<Record<string, unknown>>;
   /** Remote Config overrides (kill switches, sizes, minimum version). */
   readonly config?: FakeConfigOptions;
+  /** Results Before the Call: portal and explainer fakes. */
+  readonly results?: ResultsServices;
 }
 
 export async function renderPatient(path: string, options: RenderPatientOptions = {}) {
@@ -67,6 +70,7 @@ export async function renderPatient(path: string, options: RenderPatientOptions 
           showcase: fakeShowcase().port,
           trials: trials.port,
           patient: patient.port,
+          ...(options.results && { results: options.results }),
         }}
       />
     </MemoryRouter>,
