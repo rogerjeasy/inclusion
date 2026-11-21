@@ -67,6 +67,8 @@ public enum LedgerPurpose: String, Sendable, CaseIterable {
     case PRESSURE_REPORT, PRESSURE_MAP
     /// Content-free counters (PRV-13, ECO-04) and the trial-list alert topic (TRI-06).
     case ROUTING_TELEMETRY, IMPACT_COUNT, PUSH_REGISTRATION
+    /// RBC-06: the public test explainer (a test's public name only; prefers the cloud).
+    case MODEL_PUBLIC_EXPLAINER
 }
 
 public struct NewLedgerEntry: Sendable {
@@ -127,6 +129,7 @@ public protocol JudgePort: Sendable {
 
 /// What a device-only model call is for; each has its own structured (@Generable) reading.
 public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, crossroads, afterVisit }
+public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, narrative }
 
 /// Always on-device, whatever the Privacy Dial says (Pathology Lens, interview, Trial Q&A). It can
 /// never fall back to the cloud. Text only on iOS.
