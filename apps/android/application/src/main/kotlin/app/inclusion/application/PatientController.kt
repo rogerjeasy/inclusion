@@ -18,6 +18,7 @@ import app.inclusion.domain.engine.LocationProfile
 import app.inclusion.domain.engine.NearMiss
 import app.inclusion.domain.engine.ScreenInput
 import app.inclusion.domain.engine.ScreeningResults
+import app.inclusion.domain.engine.crossroads
 import app.inclusion.domain.engine.eligibilityCalendar
 import app.inclusion.domain.engine.nearMisses
 import app.inclusion.domain.engine.oneFactAway
@@ -947,6 +948,42 @@ class PatientController(private val services: PatientServices, private val scope
     fun rememberDoorCheck(s: DoorCheckSummary) =
         _view.update { v -> v.copy(doorChecks = (listOf(s) + v.doorChecks.filter { it.therapyClass != s.therapyClass }).take(3)) }
 
+    // ---------- Crossroads ----------
+
+    /** Starting paths from today's possible matches and calendar doors (never a suggestion). */
+    fun crossroadsDefaults(): List<PathSpec> {
+        val v = _view.value
+        val insights = v.insights ?: return emptyList()
+        val therapy = if (v.isDemo) v.state.sampleId?.let { DEMO_THERAPY[it] } else null
+        return defaultPaths(insights.results, insights.calendar, therapy)
+    }
+
+    /** The comparison for these paths, computed on the device; null until they can be compared. */
+    fun crossroadsCompare(paths: List<PathSpec>, stopAfterMonths: Int): ComparisonTable? {
+        val v = _view.value
+        if (v.insights == null || !canCompare(paths)) return null
+        return runCatching {
+            buildTable(crossroads(screenInput(), toEnginePaths(paths), stopAfterMonths.toDouble()), paths, v.programsById)
+        }.getOrNull()
+    }
+
+    /** The drug the patient typed, as (name, class) from the bundled RxNorm-based table (as Door Check). */
+    fun crossroadsDrug(text: String): Pair<String, String>? = resolveTherapyClass(DoorCheckQuery.Drug(text), services.data.drugs)
+
+    fun saveCrossroads(s: CrossroadsScenario) = update { it.copy(crossroads = saveScenario(it.crossroads, s)) }
+
+    fun removeCrossroads(id: String) = update { it.copy(crossroads = it.crossroads.filter { s -> s.id != id }) }
+
+    fun setCrossroadsBrief(t: ComparisonTable?) = update { it.copy(crossroadsBrief = t?.let { table -> keepDoorsOpen(table, nowIso()) }) }
+
+    /** The narrative on the device only: validated sentences, [] when none survived, null without a model. */
+    suspend fun narrateCrossroads(t: ComparisonTable, language: String): List<NarrativeSentence>? {
+        if (services.device.availability() != ModelAvailability.AVAILABLE) return null
+        // readText is the device-only port: the table never goes to the cloud.
+        val reply = runCatching { services.device.readText(phi(narrativePrompt(t, language))) }.getOrNull() ?: return emptyList()
+        return validateNarrative(reply, t)
+    }
+
     // ---------- trials ----------
 
     fun toggleSaved(nctId: String) = update { toggleSaved(it, nctId) }
@@ -975,7 +1012,7 @@ class PatientController(private val services: PatientServices, private val scope
     fun buildBrief(): kotlinx.serialization.json.JsonObject? {
         val v = _view.value
         val insights = v.insights ?: return null
-        return buildBrief(v.state.facts, insights.results, v.programs, insights.impacts, insights.calendar, v.doorChecks, nowIso(), v.bundleVersion)
+        return buildBrief(v.state.facts, insights.results, v.programs, insights.impacts, insights.calendar, v.doorChecks, nowIso(), v.bundleVersion, crossroads = v.state.crossroadsBrief)
     }
 
     suspend fun shareBrief(): SharedBrief {

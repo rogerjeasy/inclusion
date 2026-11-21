@@ -64,6 +64,10 @@ data class PatientState(
     /** A screening was started and hasn't finished: it resumes on its own (MAT-13). */
     val screeningPending: Boolean = false,
     val reminders: List<Reminder> = emptyList(),
+    /** Saved Crossroads scenarios (paths only, never results). */
+    val crossroads: List<CrossroadsScenario> = emptyList(),
+    /** The Crossroads table chosen for the brief (Keep-doors-open section), same JSON as the web. */
+    val crossroadsBrief: JsonObject? = null,
     /** Criteria Pressure Map opt-in (ECO-02); off unless the person turns it on. */
     val pressureOptIn: Boolean = false,
     val pressureSentAt: String? = null,
@@ -154,6 +158,8 @@ object PatientJson {
         s.previousGroups?.let { g -> put("previousGroups", JsonObject(g.mapValues { JsonPrimitive(it.value.name) })) }
         if (s.screeningPending) put("screeningPending", true)
         if (s.reminders.isNotEmpty()) put("reminders", JsonArray(s.reminders.map { r -> buildJsonObject { put("nctId", r.nctId); put("date", r.date) } }))
+        if (s.crossroads.isNotEmpty()) put("crossroads", JsonArray(s.crossroads.map(::scenarioJson)))
+        s.crossroadsBrief?.let { put("crossroadsBrief", it) }
         if (s.pressureOptIn) put("pressureOptIn", true)
         s.pressureSentAt?.let { put("pressureSentAt", it) }
         if (s.pressureMemo.isNotEmpty()) put("pressureMemo", JsonObject(s.pressureMemo.mapValues { JsonPrimitive(it.value) }))
@@ -196,6 +202,8 @@ object PatientJson {
                 previousGroups = o.obj("previousGroups")?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.content?.let { runCatching { k to Group.valueOf(it) }.getOrNull() } }?.toMap(),
                 screeningPending = (o["screeningPending"] as? JsonPrimitive)?.booleanOrNull == true,
                 reminders = o.arr("reminders").mapNotNull { r -> Reminder(r.str("nctId") ?: return@mapNotNull null, r.str("date") ?: return@mapNotNull null) },
+                crossroads = parseScenarios(o["crossroads"]),
+                crossroadsBrief = o.obj("crossroadsBrief"),
                 pressureOptIn = (o["pressureOptIn"] as? JsonPrimitive)?.booleanOrNull == true,
                 pressureSentAt = o.str("pressureSentAt"),
                 pressureMemo = o.obj("pressureMemo").orEmpty().mapNotNull { (k, v) -> (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { k to it } }.toMap(),

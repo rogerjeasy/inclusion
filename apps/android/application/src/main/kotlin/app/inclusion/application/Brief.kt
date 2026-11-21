@@ -60,6 +60,8 @@ fun buildBrief(
     createdAt: String,
     bundleVersion: Int?,
     maxTrials: Int = 15,
+    /** Crossroads: the Keep-doors-open section, when the patient added it. */
+    crossroads: JsonObject? = null,
 ): JsonObject {
     val byId = programs.associateBy { it.nctId }
     val confirmed = facts.values.filter { it.status == FactStatus.CONFIRMED }.sortedBy { factDef(it.id)?.n ?: 0 }
@@ -117,6 +119,7 @@ fun buildBrief(
             }
         }))
         put("bundleVersion", bundleVersion?.let(::JsonPrimitive) ?: JsonNull)
+        crossroads?.let { put("crossroads", it) }
     }
 }
 
