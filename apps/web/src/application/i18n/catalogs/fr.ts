@@ -11,6 +11,7 @@ import { frCrossroads } from './frCrossroads';
 import { frVisitLoop } from './frVisitLoop';
 import { frInbox } from './frInbox';
 import { frPulse } from './frPulse';
+import { frHearth } from './frHearth';
 
 export const fr: Translation = {
   ...frFacts,
@@ -23,6 +24,7 @@ export const fr: Translation = {
   ...frVisitLoop,
   ...frInbox,
   ...frPulse,
+  ...frHearth,
   app: {
     name: 'Inclusion',
     loading: 'Chargement…',

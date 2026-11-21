@@ -12,6 +12,7 @@ import { enCrossroads } from './enCrossroads';
 import { enVisitLoop } from './enVisitLoop';
 import { enInbox } from './enInbox';
 import { enPulse } from './enPulse';
+import { enHearth } from './enHearth';
 
 export const en = {
   ...enFacts,
@@ -24,6 +25,7 @@ export const en = {
   ...enVisitLoop,
   ...enInbox,
   ...enPulse,
+  ...enHearth,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',

@@ -11,6 +11,7 @@ import { esCrossroads } from './esCrossroads';
 import { esVisitLoop } from './esVisitLoop';
 import { esInbox } from './esInbox';
 import { esPulse } from './esPulse';
+import { esHearth } from './esHearth';
 
 export const es: Translation = {
   ...esFacts,
@@ -23,6 +24,7 @@ export const es: Translation = {
   ...esVisitLoop,
   ...esInbox,
   ...esPulse,
+  ...esHearth,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',

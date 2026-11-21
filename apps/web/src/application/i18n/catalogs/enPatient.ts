@@ -570,6 +570,11 @@ export const enPatient = {
       IMPACT_COUNT: 'Public total: one more count (no content)',
       CONNECTIVITY_PROBE: 'Internet check (no content)',
       MODEL_PUBLIC_EXPLAINER: 'Explain a test: public question only, no results',
+      HEARTH_PAIRING: 'Family circle: pairing a device (encrypted)',
+      HEARTH_SYNC: 'Family circle: shared updates (encrypted)',
+      HEARTH_RELAY_REQUEST: 'Trial questions to a family device (encrypted, no cloud model)',
+      HEARTH_RELAY_VERDICTS: 'Answers from a family device (encrypted)',
+      HEARTH_RELAY_SERVE: 'Answered a family member’s trial questions on this device (encrypted)',
     },
     classes: {
       PUBLIC: 'Public (same for everyone)',

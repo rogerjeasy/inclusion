@@ -11,6 +11,7 @@ import { deCrossroads } from './deCrossroads';
 import { deVisitLoop } from './deVisitLoop';
 import { deInbox } from './deInbox';
 import { dePulse } from './dePulse';
+import { deHearth } from './deHearth';
 
 export const de: Translation = {
   ...deFacts,
@@ -23,6 +24,7 @@ export const de: Translation = {
   ...deVisitLoop,
   ...deInbox,
   ...dePulse,
+  ...deHearth,
   app: {
     name: 'Inclusion',
     loading: 'Wird geladen…',
