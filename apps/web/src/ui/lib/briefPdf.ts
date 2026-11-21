@@ -4,6 +4,7 @@
 import type { Brief, Language, Translate } from '../../application';
 import { briefSourceLabel, enumLabel, factLabel, formatFactValue, tDynamic } from './facts';
 import { formatDate, formatNumber, pluralOf } from './format';
+import { crossroadsPdfBlocks } from './crossroads';
 
 export type PdfBlock =
   | { readonly kind: 'title' | 'heading' | 'text' | 'small' | 'bullet'; readonly text: string }
@@ -150,6 +151,8 @@ export function briefPdfBlocks(
       });
     out.push({ kind: 'gap' });
   }
+
+  if (brief.crossroads) out.push(...crossroadsPdfBlocks(brief.crossroads, t, language));
 
   out.push({ kind: 'small', text: t('brief.briefDisclaimer') });
   return out;

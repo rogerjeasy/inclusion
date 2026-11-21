@@ -11,6 +11,7 @@ import { briefSourceLabel, factLabel, formatFactValue, tDynamic } from '../../li
 import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 import { enumLabel } from '../../lib/facts';
 import { criteriaLine } from '../../lib/briefPdf';
+import { KeepDoorsOpenSection } from '../crossroads/KeepDoorsOpenSection';
 
 /** Why a question is on the list: the trials it would settle, or that the records disagree. */
 export function questionNote(t: Translate, language: Language, q: BriefQuestion): string {
@@ -189,6 +190,7 @@ export function BriefDocument({ brief }: { brief: Brief }) {
           </ul>
         </section>
       )}
+      {brief.crossroads && <KeepDoorsOpenSection section={brief.crossroads} />}
       <p className="fine-print muted">{t('brief.briefDisclaimer')}</p>
     </article>
   );
