@@ -117,6 +117,27 @@ service cloud.firestore {
     // buildBundle writes; staff may read it to explain an amendment.
     match /publishedPrograms/{id} { allow read: if isStaff(); allow write: if false; }
 
+    // Daily Pulse triage program (triage-program-1): public guidance compiled once in the console
+    // (ONLY_IN_CLOUD). An admin's console writes one candidate per revision; validateTriage runs the
+    // gates and only it (Admin SDK) writes the published program and the review items.
+    function validTriageCandidate(id, d) {
+      let fields = ['revision', 'compilerVersion', 'model', 'program', 'createdBy', 'createdAt'];
+      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && d.revision is int && d.revision >= 1 && id == 'r' + string(d.revision)
+        && d.compilerVersion is string && d.compilerVersion.size() <= 32
+        && d.model is string && d.model.size() <= 64
+        && d.program is map && d.program.revision == d.revision
+        && d.createdBy == request.auth.uid
+        && d.createdAt == request.time;
+    }
+    match /triageCandidates/{id} {
+      allow read: if isStaff();
+      allow create: if isAdmin() && validTriageCandidate(id, request.resource.data);
+      allow update, delete: if false;
+    }
+    match /triagePrograms/{id} { allow read: if isStaff(); allow write: if false; }
+    match /triageReview/{id}   { allow read: if isStaff(); allow write: if false; }
+
     // Compiler drift monitor (OPS-07). driftSample queues at most a capped number of probes a day;
     // an admin's console may write exactly one recompile per probe, for the probe's own day, record
     // version and prompt version (that is the hard cap on AI calls). checkDrift writes the reports.
