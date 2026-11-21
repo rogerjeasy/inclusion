@@ -65,6 +65,36 @@ All five languages (English, French, Spanish, German, Italian) are complete. The
 single source: the Android string resources and the iOS string catalog are generated from them and
 checked by `apps/web/src/application/i18n/nativeCatalogs.test.ts`.
 
+## Visit Loop: walk in with the right questions, walk out with the doors updated
+
+Open **Visits** (web `/visits`, Android and iOS from Home).
+
+- **Visits.** Add, change and delete visits (date, optional time, clinician, place). They are kept in the encrypted vault. On the morning of a visit there is a quiet local reminder that never says what it is about. On the web it shows when the app is open and comes with a calendar file with a 9:00 alert.
+- **Agenda.** A deterministic ranking of `AgendaContribution` items (`application/patient/agendaContribution.ts`):
+  - order: urgency, then the trials an answer settles (One Fact Away), then kind (symptom, unknown, result, door), then ID;
+  - Visit Loop contributes the open unknowns, Eligibility Calendar and near-miss doors, and running door alerts;
+  - other features plug in at `application/patient/agendaContributors.ts` (and `AgendaContributors` on Android and iOS).
+
+  The agenda prints, and it is shared inside the encrypted Round-Trip Brief link as catalog keys and values only, so the clinician reads it in their own language. Answers come back through the existing viewer and are approved one by one in the brief.
+
+- **After the visit.** A photo of the printed After-Visit Summary or typed notes, read on the device only (Firebase AI Logic `ONLY_ON_DEVICE`; the rules run first and the model only adds). Three fact groups:
+  - answers to open unknowns;
+  - new or planned medicines, mapped to classes with the RxNorm table;
+  - planned procedures and the next visit.
+
+  Every value carries a verbatim quote that is checked against the text (a number must appear in its quote, and a medicine's quote must name it). Each item is confirmed before saving. Saving re-screens incrementally: "Trials re-screened: X. Now a possible match: Y."
+
+- **Proactive Door Check.** A confirmed planned or started medicine runs Door Check for its class. When trials would close, a time-boxed alert ("Starting capecitabine would close 3 trials you match today…") runs until the first dose (or for 14 days), links the trials and tops the agenda.
+- **Demo.** Rosa's synthetic After-Visit Summary ("Echo 2026-10: LVEF 58%", "Plan: start capecitabine") plays the whole loop without a model. A demo reads only its synthetic summary.
+
+Conformance: `packages/conformance/visits` (agenda ranking, proactive Door Check trigger, After-Visit Summary rules) runs on all three platforms.
+
+| Platform | After-Visit Summary                                                         | Reminder                             | Print / share                 |
+| -------- | --------------------------------------------------------------------------- | ------------------------------------ | ----------------------------- |
+| Web      | Photo (Gemini Nano, image input) or text                                    | In-app on the day + `.ics`           | Browser print, encrypted link |
+| Android  | Photo (Gemini Nano via `firebase-ai-ondevice`) or text                      | WorkManager local notification, 8:00 | Print service, encrypted link |
+| iOS      | Text only (the on-device model has no image input; same gap as Report Snap) | Local notification, 8:00             | Share sheet, encrypted link   |
+
 ## Android and iOS
 
 Both apps implement the patient workspace natively (Compose / SwiftUI) on the same engine. iOS reads Apple Health Records through HealthKit (FHIR R4, clinical notes included; never in a demo). Android also reads FHIR medical records from Health Connect (read-only, on the device; a demo reads only Inclusion's synthetic source, and debug builds can add a synthetic patient to try it) and connects a patient portal (SMART on FHIR with PKCE in a Custom Tab, the SMART Health IT sandbox as on the web), and both have browse, saved and compare, and the glossary (its patterns shared through `packages/conformance/records/glossary.json`). Both are checked
