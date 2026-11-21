@@ -15,6 +15,8 @@ import app.inclusion.application.MedicalRecordsPort
 import app.inclusion.application.PortalPort
 import app.inclusion.application.PressurePort
 import app.inclusion.application.PushPort
+import app.inclusion.application.ResultsPortalPort
+import app.inclusion.application.TestExplainerPort
 import app.inclusion.application.ReportsPort
 import app.inclusion.application.TelemetryPort
 import app.inclusion.application.TextRecognitionPort
@@ -50,6 +52,9 @@ class Infra(
     val random: () -> Double,
     /** Health Connect's permission request, for the screen that asks. */
     val medicalPermissionContract: ActivityResultContract<Set<String>, Set<String>>,
+    /** Results Before the Call: the public test explainer (PREFER_IN_CLOUD) and the portal re-pull. */
+    val explainer: TestExplainerPort,
+    val resultsPortal: ResultsPortalPort,
 ) {
     /** Called when the Amendment Watch topic pings (a new trial list exists). */
     fun onBundlePing(listener: () -> Unit) { BundlePing.listener = listener }
@@ -101,5 +106,10 @@ fun createInfra(
         ocr = PageReader(),
         random = { secure.nextDouble() },
         medicalPermissionContract = PermissionController.createRequestPermissionResultContract(),
+        explainer = PublicExplainer(
+            egress.explainer, ledger, deviceStatus = { models.device.availability() },
+            cloudAllowed = { BuildConfig.ALLOW_CLOUD_EXPLAINER && config.cloudBackupEnabled() },
+        ),
+        resultsPortal = egress.resultsPortal,
     )
 }

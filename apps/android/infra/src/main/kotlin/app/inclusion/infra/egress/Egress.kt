@@ -58,6 +58,10 @@ class Egress(context: Context, app: FirebaseApp, val ledger: LedgerPort, publicA
     /** Firebase AI Logic for the judge (may use the cloud, with consent, for the summary only). */
     val judge = AiLogicGateway(app, ledger)
 
+    /** Results Before the Call: the portal re-pull (refresh token) and the public test explainer. */
+    val resultsPortal = ResultsPortal(ledger)
+    val explainer = ExplainerGateway(app)
+
     /** Health data never leaves the device: handing Phi to the egress module doesn't compile. */
     @Deprecated("Health data never leaves the device (PRV-05). Seal it first or keep it on the device.", level = DeprecationLevel.ERROR)
     fun send(@Suppress("UNUSED_PARAMETER") data: Phi<*>): Nothing = error("Health data never leaves the device")
