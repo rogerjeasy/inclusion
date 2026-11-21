@@ -280,7 +280,7 @@ public func symptomStory(_ checkins: [CheckIn], _ end: String, _ n: Int = driftW
 // MARK: - Visit agenda (Visit Loop contract)
 
 /// One item for the visit agenda (mirror apps/web/src/application/patient/agendaContribution.ts).
-public struct AgendaContribution: Sendable, Equatable {
+public struct PulseAgendaItem: Sendable, Equatable {
     public enum Kind: String, Sendable { case symptom, result, unknown, door }
     public enum Param: Sendable, Equatable { case number(Double), text(String) }
     public let id: String
@@ -296,14 +296,14 @@ public struct AgendaContribution: Sendable, Equatable {
 public let agendaWindowDays = 14
 public let activityStreakDays = 3
 
-public func pulseAgendaItems(_ checkins: [CheckIn], _ now: String) -> [AgendaContribution] {
+public func pulseAgendaItems(_ checkins: [CheckIn], _ now: String) -> [PulseAgendaItem] {
     let today = String(now.prefix(10))
     let window = Set(lastDays(today, agendaWindowDays))
     let recent = checkins.filter { window.contains($0.date) }.sorted { $0.date < $1.date }
-    var out: [AgendaContribution] = []
+    var out: [PulseAgendaItem] = []
     let fevers = recent.filter { c in c.temperatureC.map { jsRound($0 * 10) >= feverC * 10 } ?? false }
     if let last = fevers.last {
-        out.append(AgendaContribution(id: "pulse-fever", kind: .symptom, urgency: 3, messageKey: "pulse.agenda.fever",
+        out.append(PulseAgendaItem(id: "pulse-fever", kind: .symptom, urgency: 3, messageKey: "pulse.agenda.fever",
                                       params: ["days": .number(Double(fevers.count)), "max": .number(fevers.compactMap(\.temperatureC).max() ?? 0), "date": .text(last.date)],
                                       sourceRef: "pulse:checkin:\(last.date)"))
     }
@@ -311,13 +311,13 @@ public func pulseAgendaItems(_ checkins: [CheckIn], _ now: String) -> [AgendaCon
         let rated = recent.map { pulseWorst($0, s) }
         let days = rated.filter { $0 >= 2 }.count
         if days == 0 { continue }
-        out.append(AgendaContribution(id: "pulse-symptom-\(s)", kind: .symptom, urgency: (rated.max() ?? 0) >= 3 ? 2 : 1,
+        out.append(PulseAgendaItem(id: "pulse-symptom-\(s)", kind: .symptom, urgency: (rated.max() ?? 0) >= 3 ? 2 : 1,
                                       messageKey: "pulse.agenda.symptoms.\(s)", params: ["days": .number(Double(days)), "window": .number(Double(agendaWindowDays))],
                                       sourceRef: "pulse:symptom:\(s)"))
     }
     let streak = fatigueStreak(checkins, today)
     if streak >= activityStreakDays {
-        out.append(AgendaContribution(id: "pulse-activity", kind: .unknown, urgency: 1, messageKey: "pulse.agenda.activity",
+        out.append(PulseAgendaItem(id: "pulse-activity", kind: .unknown, urgency: 1, messageKey: "pulse.agenda.activity",
                                       params: ["days": .number(Double(streak))], sourceRef: "pulse:trend:activity"))
     }
     // Stable: equal urgency keeps the order above.

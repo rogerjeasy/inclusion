@@ -9,20 +9,6 @@ private let trendDays = 14
 
 private func levelLabel(_ attribute: String, _ v: Int) -> String { key("pulse_scale_\(attribute)\(v)", "\(v)") }
 
-func agendaText(_ a: AgendaContribution) -> String {
-    var params: [String: Any] = [:]
-    for (k, v) in a.params {
-        switch v {
-        case .number(let n): params[k] = formatNumber(n)
-        case .text(let s): params[k] = k == "date" ? formatDate(s) : s
-        }
-    }
-    let template = key(a.messageKey.replacingOccurrences(of: ".", with: "_"), a.messageKey)
-    var out = template
-    for (k, v) in params { out = out.replacingOccurrences(of: "{\(k)}", with: "\(v)") }
-    return out
-}
-
 struct PulseView: View {
     @Environment(AppModel.self) private var app
     @Environment(PatientController.self) private var patient
@@ -60,7 +46,7 @@ struct PulseView: View {
                 if !pulse.agenda.isEmpty {
                     Card(title: t("pulse_agenda_title")) {
                         Muted(t("pulse_agenda_lede"))
-                        ForEach(pulse.agenda, id: \.id) { a in Text("• " + agendaText(a)) }
+                        ForEach(pulse.agenda, id: \.id) { a in Text("• " + (agendaText(a) ?? a.messageKey)) }
                     }
                 }
                 Trends(checkins: s.checkins, today: pulse.today)

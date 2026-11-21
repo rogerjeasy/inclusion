@@ -366,7 +366,7 @@ public final class PulseController {
 
 extension AgendaContribution {
     /// Daily Pulse's domain agenda item, in Visit Loop's shape (same fields, same JSON params).
-    init(pulse p: InclusionDomain.AgendaContribution) {
+    init(pulse p: PulseAgendaItem) {
         self.init(
             id: p.id, kind: AgendaKind(rawValue: p.kind.rawValue) ?? .symptom, urgency: p.urgency, messageKey: p.messageKey,
             params: p.params.mapValues { v in

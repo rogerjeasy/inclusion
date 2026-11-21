@@ -32,15 +32,28 @@ public struct AgendaContext: Sendable {
     public let today: String
 }
 
-/// INTEGRATION POINT: Daily Pulse (symptoms) and Results Before the Call (results flagged for
-/// questions) register a contributor here, exactly like the web's agendaContributors.ts.
+/// The agenda's contributors: Daily Pulse (symptoms) and Results Before the Call (results flagged
+/// for questions), the same as the web's agendaContributors.ts.
 public typealias AgendaContributor = @Sendable (AgendaContext) -> [AgendaContribution]
 
 public enum AgendaContributors {
-    public static let all: [AgendaContributor] = [
-        // dailyPulseAgenda,     ← Daily Pulse plugs in here
-        // resultsAgenda,        ← Results Before the Call plugs in here
-    ]
+    /// Contributors that need no services.
+    public static let all: [AgendaContributor] = [dailyPulseAgenda]
+
+    /// Everything the agenda hears from for this patient (Results needs its report glossary).
+    @MainActor public static func standard(_ patient: PatientController) -> [AgendaContributor] {
+        all + [resultsAgenda(terms: patient.reportGlossary)]
+    }
+}
+
+/// Daily Pulse: the last two weeks of check-ins (red flags, amber symptoms, activity drift).
+public let dailyPulseAgenda: AgendaContributor = { ctx in
+    pulseAgendaItems(PulseJSON.decode(ctx.state.pulse).checkins, ctx.today).map(AgendaContribution.init(pulse:))
+}
+
+/// Results Before the Call: held, unread and question-worthy results, and the doors they moved.
+public func resultsAgenda(terms: ReportGlossary) -> AgendaContributor {
+    { ctx in resultsAgendaItems(ctx.state.results, now: iso("\(ctx.today)T12:00:00Z") ?? Date(), terms: terms) }
 }
 
 public func settlesOf(_ c: AgendaContribution) -> Double { c.params["settles"]?.finiteNumber ?? 0 }

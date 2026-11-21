@@ -37,9 +37,9 @@ public final class VisitLoopController {
     private let hour: () -> Int
     private var services: PatientServices { patient.sharedServices }
 
-    public init(patient: PatientController, contributors: [AgendaContributor] = AgendaContributors.all,
+    public init(patient: PatientController, contributors: [AgendaContributor]? = nil,
                 hour: @escaping () -> Int = { Calendar.current.component(.hour, from: Date()) }) {
-        self.patient = patient; self.contributors = contributors; self.hour = hour
+        self.patient = patient; self.contributors = contributors ?? AgendaContributors.standard(patient); self.hour = hour
     }
 
     private var today: String { patient.today }

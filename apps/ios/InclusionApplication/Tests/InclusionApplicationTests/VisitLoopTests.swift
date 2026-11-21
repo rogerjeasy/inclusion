@@ -123,3 +123,18 @@ struct VisitLoopControllerTests {
         #expect(agenda.contains { $0["id"]?.stringValue == "door:alert:ANTIMETABOLITE" } && agenda.allSatisfy { $0["sourceRef"] == nil })
     }
 }
+
+@Suite struct AgendaFeedsTests {
+    @Test func rosasFeverRedFlagReachesTheAgenda() throws {
+        let raw = try JSONDecoder().decode(JSONValue.self, from: Data(Files.text("records/triage-program-1.json").utf8))
+        let program = try #require(TriageProgram.parse(raw))
+        var state = PatientState()
+        state.pulse = PulseJSON.encode(samplePulse("rosa", today: "2026-11-21", program: program))
+        let items = dailyPulseAgenda(AgendaContext(state: state, insights: nil, today: "2026-11-21"))
+        #expect(items.contains { $0.kind == .symptom && $0.urgency == 3 })
+    }
+
+    @Test func noCheckInsAddNothing() {
+        #expect(dailyPulseAgenda(AgendaContext(state: PatientState(), insights: nil, today: "2026-11-21")).isEmpty)
+    }
+}
