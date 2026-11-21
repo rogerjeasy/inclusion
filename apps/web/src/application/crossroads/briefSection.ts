@@ -13,6 +13,8 @@ export interface KeepDoorsOpenPath {
   readonly nctId: string | null;
   readonly startDate: string | null;
   readonly stopDate: string | null;
+  /** Trials open today, without the path's own trial. */
+  readonly openNow: number;
   readonly closed: readonly { readonly nctId: string; readonly spans: readonly string[] }[];
   readonly stillOpen: readonly string[];
   readonly opened: readonly string[];
@@ -45,6 +47,7 @@ export function keepDoorsOpen(table: ComparisonTable, createdAt: string): KeepDo
         nctId: c.nctId,
         startDate: c.outcome.startDate,
         stopDate: c.outcome.stopDate,
+        openNow: c.outcome.openNow.length,
         closed: c.closed
           .slice(0, MAX_LIST)
           .map((d) => ({ nctId: d.nctId, spans: d.spans.slice(0, 3) })),
@@ -93,6 +96,7 @@ function parsePath(raw: unknown): KeepDoorsOpenPath | null {
     nctId: str(r.nctId, 20),
     startDate: str(r.startDate, 10),
     stopDate: str(r.stopDate, 10),
+    openNow: num(r.openNow) ?? 0,
     closed: list(r.closed, (x) => {
       const id = str(x.nctId, 20);
       return id ? { nctId: id, spans: strings(x.spans).slice(0, 3) } : null;
