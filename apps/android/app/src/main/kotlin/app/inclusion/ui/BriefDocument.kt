@@ -73,6 +73,7 @@ fun briefDocument(ctx: Context, view: PatientView, nowIso: String = Instant.now(
     if (view.doorChecks.isNotEmpty()) sections += BriefSection(ctx.getString(R.string.brief_briefDoor), view.doorChecks.map { d ->
         BriefLine(ctx.t(R.string.brief_briefDoorLine, "drug" to ctx.key("values_${d.label}", d.label), "closes" to d.closes.size, "opens" to d.opens.size))
     })
+    ctx.crossroadsBriefSection(view.state.crossroadsBrief)?.let { sections += it }
     return BriefDocument(
         title = ctx.getString(R.string.brief_briefTitle) + if (view.isDemo) " · " + ctx.getString(R.string.common_synthetic) else "",
         subtitle = ctx.t(R.string.brief_briefFor, "date" to ctx.formatDate(nowIso)),
