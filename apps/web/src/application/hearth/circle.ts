@@ -1,6 +1,13 @@
 // The Hearth circle protocol (format hearth-1): create a circle, pair a device with a code and a
 // short authentication string, publish and merge the shared documents, and rotate the keys (to a
 // new circle id) to revoke a member. Everything crosses the network as ciphertext only.
+//
+// Authenticity, not just secrecy: every message is signed by its writer (signed.ts).
+//   - The owner's signing key is pinned at pairing (it travels in the offer and the SAS covers it).
+//   - The roster (members document) is accepted only when the pinned owner key signed it.
+//   - Every other document is accepted only when the roster key of its writer signed it.
+//   - A rekey is accepted only when the pinned owner key signed it; a device re-uploads its own
+//     documents into a new circle only after it sees an owner-signed roster there that lists it.
 import {
   canRead,
   canWrite,
@@ -11,10 +18,12 @@ import {
   HEARTH_FORMAT,
   keysAad,
   lwwSet,
+  memberOf,
   mergeLww,
   pairAad,
   PAIR_TTL_MINUTES,
   parseCircleDoc,
+  parseJson,
   parsePairAnswer,
   parsePairOffer,
   parsePairWelcome,
@@ -28,8 +37,10 @@ import {
   type LwwMap,
   type MemberInfo,
   type PairOffer,
+  type Signed,
 } from '../../domain';
 import type { CircleMailboxPort, DeviceKey, HearthCryptoPort, MailItem } from './ports';
+import { openSigned, openSignedWith, sealSigned, sealSignedTo, verified } from './signed';
 import { DEFAULT_HEARTH_SETTINGS, type HearthMembership } from './state';
 
 export interface CircleDeps {
@@ -39,6 +50,13 @@ export interface CircleDeps {
 }
 
 const iso = (d: Date) => d.toISOString();
+
+const selfInfo = (name: string, role: CircleRole, device: DeviceKey): MemberInfo => ({
+  name,
+  role,
+  pub: device.pub,
+  sig: device.sigPub,
+});
 
 // ---------- create ----------
 
@@ -57,6 +75,7 @@ export async function createCircle(
     alertKey: deps.crypto.newSecret(),
     fullKey: deps.crypto.newSecret(),
     owner: deviceId,
+    ownerSig: device.sigPub,
     name,
   };
   return {
@@ -66,7 +85,7 @@ export async function createCircle(
     deviceName,
     keys,
     transport,
-    roster: { [deviceId]: { name: deviceName, role: 'owner', pub: device.pub } },
+    roster: { [deviceId]: selfInfo(deviceName, 'owner', device) },
     own: {},
     settings: DEFAULT_HEARTH_SETTINGS,
     seenAlerts: [],
@@ -80,7 +99,7 @@ export async function createCircle(
 const keyFor = (m: HearthMembership, kind: DocKind): string | undefined =>
   sealedWithAlertKey(kind) ? m.keys.alertKey : m.keys.fullKey;
 
-/** Sets fields of this device's document of one kind and uploads it (sealed). */
+/** Sets fields of this device's document of one kind and uploads it (signed, then sealed). */
 export async function publish(
   deps: CircleDeps,
   m: HearthMembership,
@@ -93,7 +112,8 @@ export async function publish(
   let map: LwwMap<unknown> = m.own[kind] ?? {};
   for (const [k, v] of Object.entries(fields)) map = lwwSet(map, k, v ?? null, at, m.deviceId);
   const next = { ...m, own: { ...m.own, [kind]: map } };
-  await upload(deps, next, kind);
+  // Until the new circle's roster is verified, changes stay local (uploaded once it is).
+  if (!m.awaitingRoster) await upload(deps, next, kind);
   return next;
 }
 
@@ -101,16 +121,19 @@ export async function publish(
 export async function upload(deps: CircleDeps, m: HearthMembership, kind: DocKind): Promise<void> {
   const key = keyFor(m, kind);
   const map = m.own[kind];
-  if (!key || !map) return;
+  if (!key || !map || !canWrite(m.keys.role, kind)) return;
   const id = await deps.crypto.docId(m.keys.alertKey, docLabel(kind, m.deviceId));
   const doc: CircleDoc = { t: 'doc', kind, by: m.deviceId, fields: map };
-  const sealed = await deps.crypto.seal(key, docAad(m.keys.circle, id, m.keys.epoch), doc);
+  const aad = docAad(m.keys.circle, id, m.keys.epoch);
+  const sealed = await sealSigned(deps, m.device, key, aad, doc);
   await deps.mailbox.put(m.keys.circle, 'hearthDocs', id, sealed, { v: m.keys.epoch });
 }
 
-/** What every member sees, merged from all documents this device can open and trusts. */
+/** What every member sees, merged from all documents this device can open and verify. */
 export interface CircleView {
+  /** The owner-signed roster (for the owner: its own). */
   readonly members: Readonly<Record<string, MemberInfo>>;
+  /** Hosts, accepted only when the advertised key is the roster's key for that device. */
   readonly caps: Readonly<Record<string, CapsInfo & { readonly at: string }>>;
   /** Merged per kind (LWW over every trusted member's document). */
   readonly merged: Partial<Record<DocKind, LwwMap<unknown>>>;
@@ -120,55 +143,73 @@ export interface CircleView {
 
 export const EMPTY_VIEW: CircleView = { members: {}, caps: {}, merged: {}, byDevice: {} };
 
-/** Opens every document it can; trusts the owner's roster for who may write what. */
+interface Opened {
+  readonly doc: CircleDoc;
+  readonly signed: Signed;
+  readonly aad: string;
+}
+
+/**
+ * Opens every document it can, then trusts only what verifies: the roster against the pinned
+ * owner key, every other document against its writer's roster key.
+ */
 export async function readView(
   deps: CircleDeps,
   m: HearthMembership,
   items: readonly MailItem[],
 ): Promise<CircleView> {
-  const docs: CircleDoc[] = [];
+  const opened: Opened[] = [];
   for (const it of items) {
     if (it.v !== m.keys.epoch) continue;
     const aad = docAad(m.keys.circle, it.id, it.v);
-    let parsed: CircleDoc | null = null;
-    let openedWithAlert = false;
     for (const [key, isAlert] of [
       [m.keys.alertKey, true],
       [m.keys.fullKey, false],
     ] as const) {
-      if (!key || parsed) continue;
-      try {
-        parsed = parseCircleDoc(await deps.crypto.open(key, aad, it.box));
-        openedWithAlert = isAlert;
-      } catch {
-        // Not this key (or not ours): try the next one.
+      if (!key) continue;
+      const signed = await openSigned(deps, key, aad, it.box);
+      if (!signed) continue;
+      // Peek at the header to find its writer; nothing is trusted until the signature checks.
+      const doc = parseCircleDoc(parseJson(signed.m));
+      // A document sealed with the wrong key for its kind is refused (a viewer's alert key must
+      // never unlock facts), and its id must be the one its kind and writer map to.
+      if (
+        doc &&
+        isAlert === sealedWithAlertKey(doc.kind) &&
+        it.id === (await deps.crypto.docId(m.keys.alertKey, docLabel(doc.kind, doc.by)))
+      ) {
+        opened.push({ doc, signed, aad });
       }
+      break;
     }
-    // A document sealed with the wrong key for its kind is not accepted (a viewer's alert key
-    // must never unlock facts).
-    if (!parsed || openedWithAlert !== sealedWithAlertKey(parsed.kind)) continue;
-    // The id must be the one that kind and writer map to, so a member can't overwrite another's.
-    if (it.id === (await deps.crypto.docId(m.keys.alertKey, docLabel(parsed.kind, parsed.by))))
-      docs.push(parsed);
   }
-  // The roster: the owner's members document (or ours, if we are the owner).
-  const ownerDoc = docs.find((d) => d.kind === 'members' && d.by === m.keys.owner);
+
+  // The roster: the owner's own copy, or the members document only if the pinned owner key signed it.
   const members: Record<string, MemberInfo> = {};
-  const rosterSource = m.keys.role === 'owner' ? m.own.members : ownerDoc?.fields;
-  for (const [id, f] of Object.entries(rosterSource ?? {})) {
-    const info = f.v === null ? null : (f.v as MemberInfo);
-    if (info) members[id] = info;
+  if (m.keys.role === 'owner') {
+    Object.assign(members, m.roster);
+  } else {
+    const ownerDoc = opened.find((o) => o.doc.kind === 'members' && o.doc.by === m.keys.owner);
+    const ok = ownerDoc && (await verified(deps, ownerDoc.signed, ownerDoc.aad, m.keys.ownerSig));
+    const fields = ok ? parseCircleDoc(ok)?.fields : undefined;
+    for (const [id, f] of Object.entries(fields ?? {})) {
+      const info = memberOf(f.v);
+      if (info) members[id] = info;
+    }
   }
-  if (m.keys.role === 'owner')
-    for (const [id, info] of Object.entries(m.roster)) members[id] = info;
+  const signerOf = (id: string): string | undefined =>
+    id === m.keys.owner ? m.keys.ownerSig : members[id]?.sig;
   const roleOf = (id: string): CircleRole | null =>
     id === m.keys.owner ? 'owner' : (members[id]?.role ?? null);
 
   const byDevice: Record<string, Partial<Record<DocKind, LwwMap<unknown>>>> = {};
-  for (const d of docs) {
-    const role = roleOf(d.by);
-    if (!role || !canWrite(role, d.kind) || !canRead(m.keys.role, d.kind)) continue;
-    byDevice[d.by] = { ...byDevice[d.by], [d.kind]: d.fields };
+  for (const o of opened) {
+    const role = roleOf(o.doc.by);
+    if (!role || !canWrite(role, o.doc.kind) || !canRead(m.keys.role, o.doc.kind)) continue;
+    const ok = await verified(deps, o.signed, o.aad, signerOf(o.doc.by));
+    const doc = ok === undefined ? null : parseCircleDoc(ok);
+    if (!doc || doc.by !== o.doc.by || doc.kind !== o.doc.kind) continue;
+    byDevice[doc.by] = { ...byDevice[doc.by], [doc.kind]: doc.fields };
   }
   // Our own documents count as written, even before the server echoes them.
   byDevice[m.deviceId] = { ...byDevice[m.deviceId], ...m.own };
@@ -184,7 +225,8 @@ export async function readView(
   for (const [id, kinds] of Object.entries(byDevice)) {
     const f = kinds.caps?.device;
     const info = f ? capsOf(f.v) : null;
-    if (f && info && members[id]) caps[id] = { ...info, at: f.at };
+    // A host is reachable only under the key the owner put in the roster.
+    if (f && info && members[id] && info.pub === members[id].pub) caps[id] = { ...info, at: f.at };
   }
   return { members, caps, merged, byDevice };
 }
@@ -217,22 +259,25 @@ export async function startInvite(
     t: 'offer',
     v: HEARTH_FORMAT,
     owner: m.device.pub,
+    ownerSig: m.keys.ownerSig,
     ownerName: m.deviceName,
     role,
     exp,
   };
-  const sealed = await deps.crypto.seal(key, pairAad(pairId, 'offer'), offer);
+  const aad = pairAad(pairId, 'offer');
+  const sealed = await sealSigned(deps, m.device, key, aad, offer);
   await deps.mailbox.put(pairId, 'hearthPair', 'offer', sealed, { v: HEARTH_FORMAT });
   return { code, pairId, key, role, expiresAt: exp };
 }
 
 export interface PendingJoiner {
   readonly pub: string;
+  readonly sig: string;
   readonly name: string;
   readonly sas: string;
 }
 
-/** Reads the joiner's answer, if it has arrived. */
+/** Reads the joiner's answer, if it has arrived (self-signed: it proves the signing key). */
 export async function readAnswer(
   deps: CircleDeps,
   m: HearthMembership,
@@ -241,22 +286,21 @@ export async function readAnswer(
 ): Promise<PendingJoiner | null> {
   const it = items.find((i) => i.id === 'answer');
   if (!it) return null;
-  try {
-    const a = parsePairAnswer(
-      await deps.crypto.open(invite.key, pairAad(invite.pairId, 'answer'), it.box),
-    );
-    if (!a) return null;
-    return {
-      pub: a.pub,
-      name: a.name,
-      sas: await deps.crypto.sas(invite.pairId, m.device.pub, a.pub),
-    };
-  } catch {
-    return null;
-  }
+  const aad = pairAad(invite.pairId, 'answer');
+  const signed = await openSigned(deps, invite.key, aad, it.box);
+  if (!signed) return null;
+  const peek = parsePairAnswer(parseJson(signed.m));
+  const a = peek && parsePairAnswer(await verified(deps, signed, aad, peek.sig));
+  if (!a) return null;
+  const sas = await deps.crypto.sas(
+    invite.pairId,
+    { pub: m.device.pub, sig: m.keys.ownerSig },
+    { pub: a.pub, sig: a.sig },
+  );
+  return { pub: a.pub, sig: a.sig, name: a.name, sas };
 }
 
-/** After both people said the numbers match: welcome the joiner (keys sealed to its key). */
+/** After both people said the numbers match: welcome the joiner (signed, sealed to its key). */
 export async function admit(
   deps: CircleDeps,
   m: HearthMembership,
@@ -273,12 +317,20 @@ export async function admit(
     alertKey: m.keys.alertKey,
     ...(invite.role === 'caregiver' && { fullKey: m.keys.fullKey }),
     owner: m.keys.owner,
+    ownerSig: m.keys.ownerSig,
     name: m.keys.name,
   };
-  const sealed = await deps.crypto.sealTo(joiner.pub, pairAad(invite.pairId, 'welcome'), welcome);
+  const aad = pairAad(invite.pairId, 'welcome');
+  const sealed = await sealSignedTo(deps, m.device, joiner.pub, aad, welcome);
   await deps.mailbox.put(invite.pairId, 'hearthPair', 'welcome', sealed, { v: HEARTH_FORMAT });
-  const roster = { ...m.roster, [id]: { name: joiner.name, role: invite.role, pub: joiner.pub } };
-  return publish(deps, { ...m, roster }, 'members', { [id]: roster[id] });
+  const info: MemberInfo = {
+    name: joiner.name,
+    role: invite.role,
+    pub: joiner.pub,
+    sig: joiner.sig,
+  };
+  const roster = { ...m.roster, [id]: info };
+  return publish(deps, { ...m, roster }, 'members', { [id]: info });
 }
 
 export async function cancelInvite(deps: CircleDeps, invite: Invite): Promise<void> {
@@ -300,7 +352,7 @@ export interface Joining {
 
 export type JoinError = 'NOT_FOUND' | 'EXPIRED';
 
-/** Reads the offer behind a code and answers it with this device's new public key. */
+/** Reads the offer behind a code, pins the owner's keys, and answers with this device's keys. */
 export async function answerInvite(
   deps: CircleDeps,
   code: string,
@@ -309,30 +361,33 @@ export async function answerInvite(
   const { pairId, key } = await deps.crypto.pairKeys(code);
   const it = await deps.mailbox.get(pairId, 'hearthPair', 'offer');
   if (!it) return 'NOT_FOUND';
-  let offer: PairOffer | null;
-  try {
-    offer = parsePairOffer(await deps.crypto.open(key, pairAad(pairId, 'offer'), it.box));
-  } catch {
-    offer = null;
-  }
+  const aad = pairAad(pairId, 'offer');
+  const signed = await openSigned(deps, key, aad, it.box);
+  const peek = signed ? parsePairOffer(parseJson(signed.m)) : null;
+  const offer =
+    signed && peek ? parsePairOffer(await verified(deps, signed, aad, peek.ownerSig)) : null;
   if (!offer) return 'NOT_FOUND';
   if (offer.exp <= iso(deps.now())) return 'EXPIRED';
   const device = await deps.crypto.newDeviceKey();
-  const answer = { t: 'answer', v: HEARTH_FORMAT, pub: device.pub, name: deviceName };
-  const sealed = await deps.crypto.seal(key, pairAad(pairId, 'answer'), answer);
-  await deps.mailbox.put(pairId, 'hearthPair', 'answer', sealed, { v: HEARTH_FORMAT });
-  return {
-    code,
-    pairId,
-    key,
-    offer,
-    device,
-    deviceName,
-    sas: await deps.crypto.sas(pairId, offer.owner, device.pub),
+  const answer = {
+    t: 'answer',
+    v: HEARTH_FORMAT,
+    pub: device.pub,
+    sig: device.sigPub,
+    name: deviceName,
   };
+  const answerAad = pairAad(pairId, 'answer');
+  const sealed = await sealSigned(deps, device, key, answerAad, answer);
+  await deps.mailbox.put(pairId, 'hearthPair', 'answer', sealed, { v: HEARTH_FORMAT });
+  const sas = await deps.crypto.sas(
+    pairId,
+    { pub: offer.owner, sig: offer.ownerSig },
+    { pub: device.pub, sig: device.sigPub },
+  );
+  return { code, pairId, key, offer, device, deviceName, sas };
 }
 
-/** The welcome, once the owner admitted this device. Cleans the pairing mailbox up. */
+/** The welcome, once the owner admitted this device: it must verify under the pinned owner key. */
 export async function readWelcome(
   deps: CircleDeps,
   joining: Joining,
@@ -341,16 +396,18 @@ export async function readWelcome(
 ): Promise<HearthMembership | null> {
   const it = items.find((i) => i.id === 'welcome');
   if (!it) return null;
-  let w;
-  try {
-    w = parsePairWelcome(
-      await deps.crypto.openWith(joining.device.priv, pairAad(joining.pairId, 'welcome'), it.box),
-    );
-  } catch {
+  const aad = pairAad(joining.pairId, 'welcome');
+  const signed = await openSignedWith(deps, joining.device.priv, aad, it.box);
+  const w = signed
+    ? parsePairWelcome(await verified(deps, signed, aad, joining.offer.ownerSig))
+    : null;
+  // The owner id and signing key must be those pinned from the offer.
+  if (
+    !w ||
+    w.ownerSig !== joining.offer.ownerSig ||
+    w.owner !== (await deps.crypto.keyId(joining.offer.owner))
+  )
     return null;
-  }
-  // The welcome must come from the device whose key was in the offer (its id is the owner id).
-  if (!w || w.owner !== (await deps.crypto.keyId(joining.offer.owner))) return null;
   for (const slot of ['offer', 'answer', 'welcome'] as const)
     await deps.mailbox.remove(joining.pairId, 'hearthPair', slot);
   const { t: _t, ...keys } = w;
@@ -374,9 +431,9 @@ export async function readWelcome(
 // ---------- revocation: rotate to a new circle id and new keys ----------
 
 /**
- * Removes a member at once: new keys under a NEW circle id, sealed to each remaining member in
- * the old circle's key box. The removed device keeps nothing it can open, and loses even the
- * mailbox (the capability) it knew. The old shared documents are deleted.
+ * Removes a member at once: new keys under a NEW circle id, signed by the owner and sealed to each
+ * remaining member in the old circle's key box. The removed device keeps nothing it can open, and
+ * loses even the mailbox (the capability) it knew. The old shared documents are deleted.
  */
 export async function revoke(
   deps: CircleDeps,
@@ -394,6 +451,10 @@ export async function revoke(
     alertKey: deps.crypto.newSecret(),
     fullKey: deps.crypto.newSecret(),
   };
+  // The new roster goes up first, so members find a verifiable roster when they move.
+  let next: HearthMembership = { ...m, keys, roster, own: { ...m.own, members: {} } };
+  next = await publish(deps, next, 'members', roster);
+  for (const kind of DOC_KINDS) if (kind !== 'members') await upload(deps, next, kind);
   for (const [id, info] of Object.entries(roster)) {
     if (id === m.deviceId) continue;
     const docId = deps.crypto.randomId();
@@ -407,50 +468,65 @@ export async function revoke(
       alertKey: keys.alertKey,
       ...(info.role !== 'viewer' && { fullKey: keys.fullKey }),
       owner: keys.owner,
+      ownerSig: keys.ownerSig,
       name: keys.name,
     };
-    const sealed = await deps.crypto.sealTo(info.pub, keysAad(old, docId), rekey);
+    const aad = keysAad(old, docId);
+    const sealed = await sealSignedTo(deps, m.device, info.pub, aad, rekey);
     await deps.mailbox.put(old, 'hearthKeys', docId, sealed, {
       v: HEARTH_FORMAT,
       rk: await deps.crypto.keyId(info.pub),
     });
   }
   for (const it of oldItems) await deps.mailbox.remove(old, 'hearthDocs', it.id);
-  // Re-publish everything this device shares, under the new keys, with the roster minus one.
-  const members = Object.fromEntries(
-    Object.entries(roster).map(([id, info]) => [id, info as unknown]),
-  );
-  let next: HearthMembership = { ...m, keys, roster, own: { ...m.own, members: {} } };
-  next = await publish(deps, next, 'members', members);
-  for (const kind of DOC_KINDS) if (kind !== 'members') await upload(deps, next, kind);
   return next;
 }
 
-/** A member's side of a rotation: switches to the new circle when a rekey is for it. */
+/**
+ * A member's side of a rotation: switches to the new circle only when the pinned owner key signed
+ * the rekey. It uploads nothing yet (awaitingRoster): the session re-uploads this device's
+ * documents once an owner-signed roster in the new circle lists this device.
+ */
 export async function applyRekey(
   deps: CircleDeps,
   m: HearthMembership,
   items: readonly MailItem[],
 ): Promise<HearthMembership | null> {
   for (const it of items) {
-    try {
-      const r = parseRekey(
-        await deps.crypto.openWith(m.device.priv, keysAad(m.keys.circle, it.id), it.box),
-      );
-      if (!r || r.from !== m.keys.circle || r.owner !== m.keys.owner || r.epoch <= m.keys.epoch)
-        continue;
-      await deps.mailbox.remove(m.keys.circle, 'hearthKeys', it.id);
-      const { t: _t, from: _f, ...keys } = r;
-      void _t;
-      void _f;
-      const next: HearthMembership = { ...m, keys };
-      for (const kind of DOC_KINDS) await upload(deps, next, kind);
-      return next;
-    } catch {
-      // Not for this device.
-    }
+    const aad = keysAad(m.keys.circle, it.id);
+    const signed = await openSignedWith(deps, m.device.priv, aad, it.box);
+    const r = signed ? parseRekey(await verified(deps, signed, aad, m.keys.ownerSig)) : null;
+    if (
+      !r ||
+      r.from !== m.keys.circle ||
+      r.owner !== m.keys.owner ||
+      r.ownerSig !== m.keys.ownerSig ||
+      r.epoch <= m.keys.epoch
+    )
+      continue;
+    await deps.mailbox.remove(m.keys.circle, 'hearthKeys', it.id);
+    const { t: _t, from: _f, ...keys } = r;
+    void _t;
+    void _f;
+    return { ...m, keys, awaitingRoster: true };
   }
   return null;
+}
+
+/** Whether the verified roster lists this device under its own keys (safe to upload again). */
+export const rosterListsMe = (m: HearthMembership, view: CircleView): boolean => {
+  const me = view.members[m.deviceId];
+  return me !== undefined && me.pub === m.device.pub && me.sig === m.device.sigPub;
+};
+
+/** After a verified roster lists this device: re-upload its own documents into the new circle. */
+export async function resumeUploads(
+  deps: CircleDeps,
+  m: HearthMembership,
+): Promise<HearthMembership> {
+  const next: HearthMembership = { ...m, awaitingRoster: false };
+  for (const kind of DOC_KINDS) await upload(deps, next, kind);
+  return next;
 }
 
 /** Leaving: deletes this device's own documents. */

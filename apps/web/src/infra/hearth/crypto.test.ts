@@ -1,14 +1,20 @@
 // Hearth cryptography against the shared vectors: what Android and iOS seal, the web must open,
 // and every derived value must match byte for byte.
 import { loadHearth } from '@inclusion/conformance';
-import type { Sealed } from '../../domain';
+import { signingInput, type Sealed } from '../../domain';
 import { b64url } from '../brief/sealing';
 import { createHearthCrypto } from './crypto';
 
 const v = loadHearth('crypto') as {
   pairKeys: { code: string; pairId: string; key: string };
   keyId: { pub: string; keyId: string };
-  sas: { pairId: string; ownerPub: string; joinerPub: string; sas: string };
+  sas: {
+    pairId: string;
+    owner: { pub: string; sig: string };
+    joiner: { pub: string; sig: string };
+    sas: string;
+  };
+  signatures: { name: string; sigPub: string; aad: string; m: string; s: string; valid: boolean }[];
   docId: { alertKey: string; label: string; docId: string };
   seal: { key: string; aad: string; ct: string; iv: string; plaintext: unknown };
   sealTo: {
@@ -25,6 +31,21 @@ const box = (ct: string, iv: string) => ({
   iv: b64url.decode(iv),
 });
 
+describe('Hearth signatures (conformance)', () => {
+  for (const sig of v.signatures) {
+    it(sig.name, async () => {
+      expect(await c.verify(sig.sigPub, signingInput(sig.aad, sig.m), sig.s)).toBe(sig.valid);
+    });
+  }
+  it('signs so that the other platforms can verify (64-byte r‖s)', async () => {
+    const k = await c.newDeviceKey();
+    const s = await c.sign(k.sigPriv, 'x');
+    expect(s).toMatch(/^[A-Za-z0-9_-]{86}$/);
+    expect(await c.verify(k.sigPub, 'x', s)).toBe(true);
+    expect(await c.verify(k.pub, 'x', s)).toBe(false);
+  });
+});
+
 describe('Hearth crypto (conformance)', () => {
   it('derives the pairing mailbox and key from the code', async () => {
     expect(await c.pairKeys(v.pairKeys.code)).toEqual({
@@ -34,7 +55,7 @@ describe('Hearth crypto (conformance)', () => {
   });
   it('key ids, SAS and document ids', async () => {
     expect(await c.keyId(v.keyId.pub)).toBe(v.keyId.keyId);
-    expect(await c.sas(v.sas.pairId, v.sas.ownerPub, v.sas.joinerPub)).toBe(v.sas.sas);
+    expect(await c.sas(v.sas.pairId, v.sas.owner, v.sas.joiner)).toBe(v.sas.sas);
     expect(await c.docId(v.docId.alertKey, v.docId.label)).toBe(v.docId.docId);
   });
   it('opens a shared-key box and a box sealed to a device', async () => {

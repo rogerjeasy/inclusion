@@ -66,6 +66,8 @@ export interface HearthMembership {
   readonly seenAlerts: readonly string[];
   readonly relayLog: readonly RelayLogEntry[];
   readonly joinedAt: string;
+  /** After a rekey: nothing is uploaded until an owner-signed roster in the new circle lists us. */
+  readonly awaitingRoster?: boolean;
 }
 
 export interface HearthState {
@@ -93,6 +95,8 @@ export function parseHearth(raw: unknown): HearthState {
   if (!ROLES.includes(keys.role as CircleRole) || !Number.isInteger(keys.epoch))
     return EMPTY_HEARTH;
   if (keys.fullKey !== undefined && !isSecret(keys.fullKey)) return EMPTY_HEARTH;
+  if (!isPublicKey(keys.ownerSig) || !isPublicKey(device.sigPub) || !obj(device.sigPriv))
+    return EMPTY_HEARTH;
   if (!isDeviceId(m.deviceId) || typeof m.deviceName !== 'string' || typeof keys.name !== 'string')
     return EMPTY_HEARTH;
   const roster: Record<string, MemberInfo> = {};
@@ -115,7 +119,12 @@ export function parseHearth(raw: unknown): HearthState {
     v: 1,
     membership: {
       v: 1,
-      device: { pub: device.pub, priv: device.priv as JsonWebKey },
+      device: {
+        pub: device.pub,
+        priv: device.priv as JsonWebKey,
+        sigPub: device.sigPub,
+        sigPriv: device.sigPriv as JsonWebKey,
+      },
       deviceId: m.deviceId,
       deviceName: cleanName(m.deviceName) ?? 'Device',
       keys: keys as unknown as CircleKeys,
@@ -132,6 +141,7 @@ export function parseHearth(raw: unknown): HearthState {
           )
         : [],
       joinedAt: typeof m.joinedAt === 'string' ? m.joinedAt : new Date(0).toISOString(),
+      ...(m.awaitingRoster === true && { awaitingRoster: true }),
     },
   };
 }

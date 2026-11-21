@@ -5,7 +5,9 @@
 //   - boxes to one device: ephemeral ECDH P-256 → HKDF-SHA256(salt = ephemeral public key,
 //     info = "hearth-box-v1") → AES-256-GCM; ct = ephemeral public key (65 bytes) ‖ ciphertext;
 //   - pairing: mailbox id = SHA-256("hearth-pair-id:" + code)[0..16], key = HKDF(code);
-//   - SAS: SHA-256 of both public keys → six digits; document ids: HMAC-SHA256 under the alert key.
+//   - signatures: ECDSA P-256 / SHA-256, 64 bytes r‖s (a separate key from the ECDH one);
+//   - SAS: SHA-256 of both devices' box and signing keys → six digits; document ids: HMAC-SHA256
+//     under the alert key.
 import type { DeviceKey, HearthCryptoPort, SealedBox } from '../../application';
 import {
   BOX_INFO,
@@ -23,6 +25,7 @@ import { b64url } from '../brief/sealing';
 type Bytes = Uint8Array<ArrayBuffer>;
 const utf8 = (s: string): Bytes => new TextEncoder().encode(s) as Bytes;
 const EC = { name: 'ECDH', namedCurve: 'P-256' } as const;
+const DSA = { name: 'ECDSA', namedCurve: 'P-256' } as const;
 
 export function createHearthCrypto(crypto: Crypto = globalThis.crypto): HearthCryptoPort {
   const subtle = crypto.subtle;
@@ -78,8 +81,33 @@ export function createHearthCrypto(crypto: Crypto = globalThis.crypto): HearthCr
   return {
     async newDeviceKey(): Promise<DeviceKey> {
       const kp = await subtle.generateKey(EC, true, ['deriveBits']);
-      const pub = new Uint8Array(await subtle.exportKey('raw', kp.publicKey));
-      return { pub: b64url.encode(pub), priv: await subtle.exportKey('jwk', kp.privateKey) };
+      const sp = await subtle.generateKey(DSA, true, ['sign', 'verify']);
+      const raw = async (k: CryptoKey) =>
+        b64url.encode(new Uint8Array(await subtle.exportKey('raw', k)));
+      return {
+        pub: await raw(kp.publicKey),
+        priv: await subtle.exportKey('jwk', kp.privateKey),
+        sigPub: await raw(sp.publicKey),
+        sigPriv: await subtle.exportKey('jwk', sp.privateKey),
+      };
+    },
+    async sign(sigPriv, text) {
+      const k = await subtle.importKey('jwk', sigPriv, DSA, false, ['sign']);
+      return b64url.encode(
+        new Uint8Array(await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, utf8(text))),
+      );
+    },
+    async verify(sigPub, text, sig) {
+      try {
+        const k = await subtle.importKey('raw', b64url.decode(sigPub), DSA, false, ['verify']);
+        const s = b64url.decode(sig);
+        return (
+          s.length === 64 &&
+          (await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, s, utf8(text)))
+        );
+      } catch {
+        return false;
+      }
     },
     async keyId(pub) {
       return b64url.encode((await sha256(utf8(keyIdMaterial(pub)))).slice(0, 8));
@@ -92,8 +120,8 @@ export function createHearthCrypto(crypto: Crypto = globalThis.crypto): HearthCr
       const key = b64url.encode(await hkdf(utf8(code), utf8(PAIR_KEY_SALT), PAIR_KEY_INFO));
       return { pairId, key };
     },
-    async sas(pairId, ownerPub, joinerPub) {
-      return sasFromDigest(await sha256(utf8(sasMaterial(pairId, ownerPub, joinerPub))));
+    async sas(pairId, owner, joiner) {
+      return sasFromDigest(await sha256(utf8(sasMaterial(pairId, owner, joiner))));
     },
     async docId(alertKey, label) {
       const k = await subtle.importKey(

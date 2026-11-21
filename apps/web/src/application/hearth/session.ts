@@ -7,7 +7,9 @@ import {
   EMPTY_VIEW,
   publish,
   readView,
+  resumeUploads,
   revoke,
+  rosterListsMe,
   type CircleDeps,
   type CircleView,
 } from './circle';
@@ -36,6 +38,7 @@ export class CircleSession {
   private m: HearthMembership;
   private view: CircleView = EMPTY_VIEW;
   private docs: readonly MailItem[] = [];
+  private inbox: readonly MailItem[] = [];
   private unsubs: (() => void)[] = [];
   private readonly waiters = new RelayWaiters();
   private chain: Promise<unknown> = Promise.resolve();
@@ -78,6 +81,8 @@ export class CircleSession {
   private subscribe() {
     this.unsubs.forEach((u) => u());
     this.unsubs = [];
+    this.docs = [];
+    this.inbox = [];
     if (this.closed) return;
     const { circle } = this.m.keys;
     this.unsubs.push(
@@ -98,17 +103,28 @@ export class CircleSession {
         }),
         this.deps.mailbox.watch(circle, 'hearthInbox', kid, (items) => {
           if (items.length === 0) return;
-          void readInbox(this.deps, this.m, items).then(({ requests, responses }) => {
-            responses.forEach((r) => this.waiters.resolve(r));
-            for (const r of requests) {
-              if (this.seen.has(r.id)) continue;
-              this.seen.add(r.id);
-              this.handlers.onRequest?.(r);
-            }
-          });
+          this.inbox = items;
+          void this.processInbox();
         }),
       );
     });
+  }
+
+  private async processInbox() {
+    if (this.inbox.length === 0) return;
+    const { requests, responses } = await readInbox(
+      this.deps,
+      this.m,
+      this.inbox,
+      this.view.members,
+      this.waiters,
+    );
+    responses.forEach((r) => this.waiters.resolve(r));
+    for (const r of requests) {
+      if (this.seen.has(r.id)) continue;
+      this.seen.add(r.id);
+      this.handlers.onRequest?.(r);
+    }
   }
 
   private async refreshView() {
@@ -117,6 +133,13 @@ export class CircleSession {
     if (this.closed || circle !== this.m.keys.circle) return;
     this.view = v;
     this.handlers.onView(v);
+    // After a rotation: upload again only once the new circle's owner-signed roster lists us.
+    if (this.m.awaitingRoster && rosterListsMe(this.m, v)) {
+      void this.run(async () => {
+        if (this.m.awaitingRoster) this.set(await resumeUploads(this.deps, this.m));
+      });
+    }
+    void this.processInbox();
   }
 
   publish(kind: DocKind, fields: Readonly<Record<string, unknown>>): Promise<void> {

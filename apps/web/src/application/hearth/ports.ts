@@ -1,6 +1,6 @@
 // Ports the Hearth circle needs from infrastructure. The application decides what to share, with
 // whom and when; infra does the cryptography (Web Crypto) and moves ciphertext (Firestore).
-import type { CircleBox, JudgeRung, Sealed } from '../../domain';
+import type { CircleBox, JudgeRung, SasKeys, Sealed } from '../../domain';
 import type { LedgerPurpose } from '../patient/ports';
 
 /** One AES-GCM ciphertext and its IV, made on this device. The only thing a mailbox carries. */
@@ -10,15 +10,22 @@ export interface SealedBox {
 }
 
 export interface DeviceKey {
-  /** Uncompressed P-256 point, base64url (87 characters). */
+  /** ECDH P-256 public key (boxes to this device), uncompressed point, base64url (87 characters). */
   readonly pub: string;
-  /** The private key as a JWK, kept only in this workspace's encrypted vault. */
+  /** The private keys as JWKs, kept only in this workspace's encrypted vault. */
   readonly priv: JsonWebKey;
+  /** ECDSA P-256 public key (this device's signatures), same encoding. */
+  readonly sigPub: string;
+  readonly sigPriv: JsonWebKey;
 }
 
 export interface HearthCryptoPort {
-  /** A new ECDH P-256 key pair for this device in one circle. */
+  /** New ECDH P-256 (boxes) and ECDSA P-256 (signatures) key pairs for this device in one circle. */
   newDeviceKey(): Promise<DeviceKey>;
+  /** ECDSA P-256 / SHA-256 over the UTF-8 text; 64 bytes r‖s, base64url. */
+  sign(sigPriv: JsonWebKey, text: string): Promise<string>;
+  /** False for any bad key, signature or text (never throws). */
+  verify(sigPub: string, text: string, sig: string): Promise<boolean>;
   /** Opaque 11-character id of a public key (the mailbox's recipient id `rk`). */
   keyId(pub: string): Promise<string>;
   /** 32 random bytes, base64url: a circle key. */
@@ -30,7 +37,7 @@ export interface HearthCryptoPort {
   /** The pairing mailbox id and key derived from a code. */
   pairKeys(code: string): Promise<{ readonly pairId: string; readonly key: string }>;
   /** The six-digit short authentication string both screens show. */
-  sas(pairId: string, ownerPub: string, joinerPub: string): Promise<string>;
+  sas(pairId: string, owner: SasKeys, joiner: SasKeys): Promise<string>;
   /** The opaque id of a member's document of one kind (HMAC under the alert key). */
   docId(alertKey: string, label: string): Promise<string>;
   /** AES-256-GCM with a shared key; `aad` binds the ciphertext to its mailbox slot. */

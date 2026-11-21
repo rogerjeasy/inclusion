@@ -4,9 +4,22 @@ import { describe, expect, it, vi } from 'vitest';
 import { createHearthCrypto } from '../../infra/hearth/crypto';
 import { createMemoryMailbox } from '../../infra/hearth/memoryMailbox';
 import { createLedger } from '../../infra/ledger';
-import { docAad, docLabel, type JudgeBatch, type RelayRequest } from '../../domain';
+import {
+  docAad,
+  docLabel,
+  inboxAad,
+  keysAad,
+  signingInput,
+  type JudgeBatch,
+  type RelayRequest,
+  type RelayResponse,
+} from '../../domain';
 import {
   admit,
+  applyRekey,
+  resumeUploads,
+  revoke,
+  rosterListsMe,
   announce,
   answerInvite,
   createCircle,
@@ -20,7 +33,7 @@ import {
 } from './circle';
 import type { MailItem } from './ports';
 import { CircleSession } from './session';
-import { ladderJudge, packReply, pickHost } from './relay';
+import { ladderJudge, packReply, pickHost, readInbox, RelayWaiters } from './relay';
 import type { HearthMembership } from './state';
 
 const all = (deps: CircleDeps, circle: string, box: 'hearthDocs' | 'hearthPair') =>
@@ -88,7 +101,13 @@ describe('Hearth circle', () => {
     const invite = await startInvite(deps, owner, 'caregiver');
     const joining = (await answerInvite(deps, invite.code, 'Laptop')) as Joining;
     const other = await deps.crypto.newDeviceKey();
-    expect(await deps.crypto.sas(invite.pairId, owner.device.pub, other.pub)).not.toBe(joining.sas);
+    expect(
+      await deps.crypto.sas(
+        invite.pairId,
+        { pub: owner.device.pub, sig: owner.keys.ownerSig },
+        { pub: other.pub, sig: other.sigPub },
+      ),
+    ).not.toBe(joining.sas);
   });
 
   it('rejects an unknown or expired code', async () => {
@@ -204,7 +223,7 @@ describe('Hearth circle', () => {
     let hostInfo: ReturnType<typeof pickHost> = null;
     const patient = new CircleSession(deps, owner, {
       onMembership: () => undefined,
-      onView: (v) => (hostInfo = pickHost(v.caps, owner.deviceId, new Date())),
+      onView: (v) => (hostInfo = pickHost(v.caps, v.members, owner.deviceId, new Date())),
     });
     await vi.waitFor(() => expect(hostInfo?.name).toBe("Ana's laptop"));
     const batch: JudgeBatch = {
@@ -252,6 +271,7 @@ describe('Hearth circle', () => {
           deviceId: 'x',
           name: 'Laptop',
           pub: ghost.pub,
+          sig: ghost.sigPub,
           canHost: true,
           autoServe: true,
           at: new Date().toISOString(),
@@ -267,6 +287,234 @@ describe('Hearth circle', () => {
       rung: 'FAMILY_DEVICE',
     });
     s.close();
+  });
+});
+
+describe('Hearth authenticity: signed writers, owner-signed roster and rekeys, roster-bound hosts', () => {
+  // Writes a document straight into the mailbox, as a malicious member (or anyone with a device
+  // box) could: under any slot, with any header, signed by any key (or not signed at all).
+  async function plant(
+    deps: CircleDeps,
+    circle: HearthMembership,
+    slotOwner: string,
+    kind: 'members' | 'facts' | 'caps',
+    doc: unknown,
+    signer: { sigPriv: JsonWebKey } | null,
+  ) {
+    const id = await deps.crypto.docId(circle.keys.alertKey, docLabel(kind, slotOwner));
+    const aad = docAad(circle.keys.circle, id, circle.keys.epoch);
+    const key = kind === 'facts' ? (circle.keys.fullKey as string) : circle.keys.alertKey;
+    const m = JSON.stringify(doc);
+    const body = signer
+      ? { m, s: await deps.crypto.sign(signer.sigPriv, signingInput(aad, m)) }
+      : doc;
+    await deps.mailbox.put(
+      circle.keys.circle,
+      'hearthDocs',
+      id,
+      await deps.crypto.seal(key, aad, body),
+      {
+        v: circle.keys.epoch,
+      },
+    );
+  }
+  const field = (v: unknown, by: string) => ({ v, at: '2999-01-01T00:00:00.000Z', by });
+
+  it('rejects a facts document in the owner’s slot signed by a caregiver (writer identity is bound)', async () => {
+    const { deps } = setup();
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Phone'));
+    const ana = await pair(deps, owner, 'caregiver', 'Ana');
+    owner = await publish(deps, ana.owner, 'facts', { ecog: { value: 0 } });
+    const forged = {
+      t: 'doc',
+      kind: 'facts',
+      by: owner.deviceId,
+      fields: { ecog: field({ value: 4 }, owner.deviceId) },
+    };
+    await plant(deps, owner, owner.deviceId, 'facts', forged, ana.member.device);
+    const view = await readView(deps, ana.member, await all(deps, owner.keys.circle, 'hearthDocs'));
+    // The forgery took the slot (a member can delete, never impersonate): nothing is accepted.
+    expect(view.merged.facts).toBeUndefined();
+  });
+
+  it('rejects an unsigned document, even in its writer’s own slot', async () => {
+    const { deps } = setup();
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Phone'));
+    const ana = await pair(deps, owner, 'caregiver', 'Ana');
+    owner = ana.owner;
+    const unsigned = {
+      t: 'doc',
+      kind: 'facts',
+      by: ana.member.deviceId,
+      fields: { ecog: field({ value: 3 }, ana.member.deviceId) },
+    };
+    await plant(deps, owner, ana.member.deviceId, 'facts', unsigned, null);
+    const view = await readView(deps, owner, await all(deps, owner.keys.circle, 'hearthDocs'));
+    expect(view.merged.facts).toBeUndefined();
+  });
+
+  it('rejects a roster not signed by the owner key pinned at pairing', async () => {
+    const { deps } = setup();
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Phone'));
+    const ana = await pair(deps, owner, 'caregiver', 'Ana');
+    owner = ana.owner;
+    expect(ana.member.keys.ownerSig).toBe(owner.device.sigPub);
+    // Ana rewrites the roster (owner's slot) to promote a stranger she controls.
+    const stranger = await deps.crypto.newDeviceKey();
+    const strangerId = await deps.crypto.keyId(stranger.pub);
+    const roster = {
+      t: 'doc',
+      kind: 'members',
+      by: owner.deviceId,
+      fields: {
+        [strangerId]: field(
+          { name: 'Mallory', role: 'caregiver', pub: stranger.pub, sig: stranger.sigPub },
+          owner.deviceId,
+        ),
+      },
+    };
+    await plant(deps, owner, owner.deviceId, 'members', roster, ana.member.device);
+    const view = await readView(deps, ana.member, await all(deps, owner.keys.circle, 'hearthDocs'));
+    // The forged roster replaced the real one in the mailbox, so nothing verifies: no one is trusted.
+    expect(view.members[strangerId]).toBeUndefined();
+    expect(Object.keys(view.members)).toEqual([]);
+  });
+
+  it('rejects a rekey signed by anyone but the pinned owner (no rotation forgery)', async () => {
+    const { deps } = setup();
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Phone'));
+    const ana = await pair(deps, owner, 'caregiver', 'Ana');
+    const bo = await pair(deps, ana.owner, 'caregiver', 'Bo');
+    owner = bo.owner;
+    // Bo, who knows the circle and Ana's box key, forges a rekey to a circle he controls.
+    const docId = deps.crypto.randomId();
+    const aad = keysAad(owner.keys.circle, docId);
+    const rekey = {
+      t: 'rekey',
+      v: 1,
+      from: owner.keys.circle,
+      circle: deps.crypto.randomId(),
+      epoch: 2,
+      role: 'caregiver',
+      alertKey: deps.crypto.newSecret(),
+      fullKey: deps.crypto.newSecret(),
+      owner: owner.deviceId,
+      ownerSig: owner.keys.ownerSig,
+      name: 'Rosa',
+    };
+    const m = JSON.stringify(rekey);
+    const forged = { m, s: await deps.crypto.sign(bo.member.device.sigPriv, signingInput(aad, m)) };
+    const item: MailItem = {
+      id: docId,
+      box: await deps.crypto.sealTo(ana.member.device.pub, aad, forged),
+      v: 1,
+      updatedAt: null,
+    };
+    expect(await applyRekey(deps, ana.member, [item])).toBeNull();
+    // Unsigned, too.
+    const bare: MailItem = {
+      ...item,
+      box: await deps.crypto.sealTo(ana.member.device.pub, aad, rekey),
+    };
+    expect(await applyRekey(deps, ana.member, [bare])).toBeNull();
+  });
+
+  it('a verified rekey uploads nothing until the new roster lists the device', async () => {
+    const { deps } = setup();
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Phone'));
+    const ana = await pair(deps, owner, 'caregiver', 'Ana');
+    owner = ana.owner;
+    const anaWithFacts = await publish(deps, ana.member, 'facts', { ecog: { value: 1 } });
+    const rotated = await revoke(deps, owner, 'nobody', []);
+    const keysBox = await new Promise<readonly MailItem[]>((resolve) => {
+      const stop = deps.mailbox.watch(owner.keys.circle, 'hearthKeys', null, (items) => {
+        stop();
+        resolve(items);
+      });
+    });
+    const moved = await applyRekey(deps, anaWithFacts, keysBox);
+    expect(moved?.awaitingRoster).toBe(true);
+    expect(moved?.keys.circle).toBe(rotated.keys.circle);
+    // Nothing from Ana in the new circle yet: only the owner's documents.
+    const before = await all(deps, rotated.keys.circle, 'hearthDocs');
+    const ownerOnly = await readView(deps, rotated, before);
+    expect(ownerOnly.byDevice[ana.member.deviceId]).toBeUndefined();
+    const view = await readView(deps, moved as HearthMembership, before);
+    expect(rosterListsMe(moved as HearthMembership, view)).toBe(true);
+    await resumeUploads(deps, moved as HearthMembership);
+    const after = await readView(deps, rotated, await all(deps, rotated.keys.circle, 'hearthDocs'));
+    expect(after.merged.facts?.ecog?.v).toEqual({ value: 1 });
+  });
+
+  it('ignores a host advertising a key that is not its roster key, and seals to the roster key', async () => {
+    const { deps } = setup();
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Phone'));
+    const ana = await pair(deps, owner, 'caregiver', 'Ana');
+    owner = ana.owner;
+    const evil = await deps.crypto.newDeviceKey();
+    const caps = {
+      t: 'doc',
+      kind: 'caps',
+      by: ana.member.deviceId,
+      fields: {
+        device: {
+          v: { name: 'Ana', pub: evil.pub, canHost: true, autoServe: true },
+          at: new Date().toISOString(),
+          by: ana.member.deviceId,
+        },
+      },
+    };
+    await plant(deps, owner, ana.member.deviceId, 'caps', caps, ana.member.device);
+    const view = await readView(deps, owner, await all(deps, owner.keys.circle, 'hearthDocs'));
+    expect(view.caps).toEqual({});
+    // And with an honest note, the host's key comes from the roster.
+    const honest = await publish(deps, ana.member, 'caps', {
+      device: { name: 'Ana', pub: ana.member.device.pub, canHost: true, autoServe: true },
+    });
+    const v2 = await readView(deps, owner, await all(deps, owner.keys.circle, 'hearthDocs'));
+    const host = pickHost(v2.caps, v2.members, owner.deviceId, new Date());
+    expect(host?.pub).toBe(honest.device.pub);
+    expect(host?.sig).toBe(honest.device.sigPub);
+  });
+
+  it('drops a relay answer not signed by the host it was sent to', async () => {
+    const { deps } = setup();
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Phone'));
+    const ana = await pair(deps, owner, 'caregiver', 'Ana');
+    owner = ana.owner;
+    const waiters = new RelayWaiters();
+    const pending = waiters.wait('M'.repeat(22), ana.member.device.sigPub, 5_000);
+    const stranger = await deps.crypto.newDeviceKey();
+    const id = deps.crypto.randomId();
+    const aad = inboxAad(owner.keys.circle, id);
+    const res = { t: 'judge-res', v: 1, id: 'M'.repeat(22), status: 'OK', text: '[]' };
+    const m = JSON.stringify(res);
+    const box = await deps.crypto.sealTo(owner.device.pub, aad, {
+      m,
+      s: await deps.crypto.sign(stranger.sigPriv, signingInput(aad, m)),
+    });
+    const out = await readInbox(
+      deps,
+      owner,
+      [{ id, box, v: 1, updatedAt: null }],
+      owner.roster,
+      waiters,
+    );
+    expect(out.responses).toEqual([]);
+    const goodBox = await deps.crypto.sealTo(owner.device.pub, aad, {
+      m,
+      s: await deps.crypto.sign(ana.member.device.sigPriv, signingInput(aad, m)),
+    });
+    const ok = await readInbox(
+      deps,
+      owner,
+      [{ id, box: goodBox, v: 1, updatedAt: null }],
+      owner.roster,
+      waiters,
+    );
+    expect(ok.responses).toHaveLength(1);
+    waiters.resolve(ok.responses[0] as RelayResponse);
+    expect(await pending).toMatchObject({ status: 'OK' });
   });
 });
 

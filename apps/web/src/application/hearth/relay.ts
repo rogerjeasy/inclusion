@@ -9,9 +9,11 @@ import {
   HEARTH_FORMAT,
   inboxAad,
   JUDGE_RESPONSE_SCHEMA,
+  parseJson,
   parseRelayRequest,
   parseRelayResponse,
   type CapsInfo,
+  type MemberInfo,
   type DeidentifiedSummary,
   type JudgeBatch,
   type JudgeRung,
@@ -23,6 +25,7 @@ import {
 import type { JudgePort, JudgeResult, PrivacyMode } from '../patient/ports';
 import type { CircleDeps } from './circle';
 import type { MailItem } from './ports';
+import { openSignedWith, sealSignedTo, verified } from './signed';
 import type { HearthMembership } from './state';
 
 /** The host may need a person to tap "Answer": wait this long, then the batch stays Unknown. */
@@ -32,19 +35,28 @@ export const HOST_FRESH_MS = 15 * 60_000;
 /** Hosts refresh their note this often while they are open. */
 export const HOST_HEARTBEAT_MS = 5 * 60_000;
 
-export type HostInfo = CapsInfo & { readonly deviceId: string; readonly at: string };
+/** A host, as the owner-signed roster knows it: requests are sealed to the roster key only. */
+export type HostInfo = CapsInfo & {
+  readonly deviceId: string;
+  readonly at: string;
+  /** The roster's signing key for this host: its answers must verify under it. */
+  readonly sig: string;
+};
 
-/** The freshest other member that lends a model, or null. */
+/** The freshest other member that lends a model, with its roster keys; or null. */
 export function pickHost(
   caps: Readonly<Record<string, CapsInfo & { readonly at: string }>>,
+  members: Readonly<Record<string, MemberInfo>>,
   self: string,
   now: Date,
 ): HostInfo | null {
   let best: HostInfo | null = null;
   for (const [deviceId, c] of Object.entries(caps)) {
-    if (deviceId === self || !c.canHost) continue;
+    const member = members[deviceId];
+    if (deviceId === self || !c.canHost || !member) continue;
     if (now.getTime() - Date.parse(c.at) > HOST_FRESH_MS) continue;
-    if (!best || c.at > best.at) best = { ...c, deviceId };
+    // Never the advertised key: the one the owner put in the roster.
+    if (!best || c.at > best.at) best = { ...c, pub: member.pub, sig: member.sig, deviceId };
   }
   return best;
 }
@@ -55,26 +67,36 @@ export type RelayOutcome =
   | { readonly status: 'OK'; readonly text: string }
   | { readonly status: 'TIMEOUT' | 'DECLINED' | 'UNAVAILABLE' };
 
-/** Waits for answers by request id; the inbox watcher resolves them. */
+/** Waits for answers by request id, each from one expected signer; the inbox watcher resolves. */
 export class RelayWaiters {
-  private readonly pending = new Map<string, (r: RelayResponse) => void>();
-  wait(id: string, timeoutMs: number): Promise<RelayResponse | null> {
+  private readonly pending = new Map<
+    string,
+    { readonly sig: string; readonly done: (r: RelayResponse) => void }
+  >();
+  wait(id: string, sig: string, timeoutMs: number): Promise<RelayResponse | null> {
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         resolve(null);
       }, timeoutMs);
-      this.pending.set(id, (r) => {
-        clearTimeout(timer);
-        this.pending.delete(id);
-        resolve(r);
+      this.pending.set(id, {
+        sig,
+        done: (r) => {
+          clearTimeout(timer);
+          this.pending.delete(id);
+          resolve(r);
+        },
       });
     });
   }
+  /** Who must have signed the answer to this request (undefined: nothing is waiting). */
+  expected(id: string): string | undefined {
+    return this.pending.get(id)?.sig;
+  }
   resolve(r: RelayResponse): boolean {
-    const f = this.pending.get(r.id);
-    if (!f) return false;
-    f(r);
+    const p = this.pending.get(r.id);
+    if (!p) return false;
+    p.done(r);
     return true;
   }
 }
@@ -99,8 +121,8 @@ export async function sendRelay(
     questions: batch.questions.map((q) => ({ label: q.label, qhash: q.qhash })),
     at: deps.now().toISOString(),
   };
-  const sealed = await deps.crypto.sealTo(host.pub, inboxAad(m.keys.circle, id), req);
-  const answer = waiters.wait(id, timeoutMs);
+  const sealed = await sealSignedTo(deps, m.device, host.pub, inboxAad(m.keys.circle, id), req);
+  const answer = waiters.wait(id, host.sig, timeoutMs);
   try {
     await deps.mailbox.put(m.keys.circle, 'hearthInbox', id, sealed, {
       v: HEARTH_FORMAT,
@@ -121,34 +143,46 @@ export async function sendRelay(
     : { status: res.status === 'DECLINED' ? 'DECLINED' : 'UNAVAILABLE' };
 }
 
-/** Opens inbox items addressed to this device: answers to resolve, requests to serve. */
+/**
+ * Opens inbox items addressed to this device. A request is kept only when a roster member signed
+ * it with the key that also receives the answer; an answer only when the host this device is
+ * waiting on signed it. Anything else is deleted unread.
+ */
 export async function readInbox(
   deps: CircleDeps,
   m: HearthMembership,
   items: readonly MailItem[],
+  members: Readonly<Record<string, MemberInfo>>,
+  waiters: RelayWaiters,
 ): Promise<{
   readonly requests: readonly RelayRequest[];
   readonly responses: readonly RelayResponse[];
 }> {
   const requests: RelayRequest[] = [];
   const responses: RelayResponse[] = [];
+  const remove = (id: string) => deps.mailbox.remove(m.keys.circle, 'hearthInbox', id);
   for (const it of items) {
-    let raw: unknown;
-    try {
-      raw = await deps.crypto.openWith(m.device.priv, inboxAad(m.keys.circle, it.id), it.box);
-    } catch {
+    const aad = inboxAad(m.keys.circle, it.id);
+    const signed = await openSignedWith(deps, m.device.priv, aad, it.box);
+    if (!signed) continue; // not for this key
+    const raw = parseJson(signed.m);
+    const peekRes = parseRelayResponse(raw);
+    if (peekRes) {
+      const expected = waiters.expected(peekRes.id);
+      const res = parseRelayResponse(await verified(deps, signed, aad, expected));
+      if (res) responses.push(res);
+      await remove(it.id);
       continue;
     }
-    const res = parseRelayResponse(raw);
-    if (res) {
-      responses.push(res);
-      await deps.mailbox.remove(m.keys.circle, 'hearthInbox', it.id);
-      continue;
-    }
-    const req = parseRelayRequest(raw);
+    const peekReq = parseRelayRequest(raw);
+    const sender = peekReq ? Object.values(members).find((x) => x.pub === peekReq.from) : undefined;
+    // Not (yet) in the verified roster: leave it; it is read again when the roster arrives, and
+    // the TTL policy deletes it otherwise.
+    if (peekReq && !sender) continue;
+    const req = sender ? parseRelayRequest(await verified(deps, signed, aad, sender.sig)) : null;
     // A request's id is its document id (so the host can delete it once answered).
     if (req && req.id === it.id) requests.push(req);
-    else await deps.mailbox.remove(m.keys.circle, 'hearthInbox', it.id);
+    else await remove(it.id);
   }
   return { requests, responses };
 }
@@ -182,7 +216,8 @@ export async function answerRelay(
     status: final,
     ...(final === 'OK' && text !== undefined && { text }),
   };
-  const sealed = await deps.crypto.sealTo(req.from, inboxAad(m.keys.circle, id), res);
+  // req.from was matched against the roster when the request was read.
+  const sealed = await sealSignedTo(deps, m.device, req.from, inboxAad(m.keys.circle, id), res);
   await deps.mailbox.put(m.keys.circle, 'hearthInbox', id, sealed, {
     v: HEARTH_FORMAT,
     rk: await deps.crypto.keyId(req.from),
