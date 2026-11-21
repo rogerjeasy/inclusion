@@ -281,7 +281,7 @@ public final class PulseController {
     public var todayCheckIn: CheckIn? { state.checkins.first { $0.date == today } }
     public var result: TriageResult? { todayCheckIn.map { _ in triage(program, state.checkins, today) } }
     public var story: SymptomStory { symptomStory(state.checkins, today) }
-    public var agenda: [AgendaContribution] { pulseAgendaItems(state.checkins, today) }
+    public var agenda: [AgendaContribution] { pulseAgendaItems(state.checkins, today).map(AgendaContribution.init(pulse:)) }
     public var drift: [DriftProposal] {
         let s = state
         var ecog: Int?
@@ -361,5 +361,20 @@ public final class PulseController {
         let until = parseIsoDate(today).map { formatIsoDate(addDays($0, 7)) } ?? today
         let t = today
         change { s in s.dismissed = s.dismissed.filter { $0.until >= t } + [DriftDismissal(fact: p.fact, value: p.value, until: until)] }
+    }
+}
+
+extension AgendaContribution {
+    /// Daily Pulse's domain agenda item, in Visit Loop's shape (same fields, same JSON params).
+    init(pulse p: InclusionDomain.AgendaContribution) {
+        self.init(
+            id: p.id, kind: AgendaKind(rawValue: p.kind.rawValue) ?? .symptom, urgency: p.urgency, messageKey: p.messageKey,
+            params: p.params.mapValues { v in
+                switch v {
+                case .number(let n): .number(n)
+                case .text(let t): .string(t)
+                }
+            },
+            sourceRef: p.sourceRef)
     }
 }

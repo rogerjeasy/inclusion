@@ -160,12 +160,11 @@ export function AppRoutes({
                                   device={patient}
                                 >
                                   <VisitLoopProvider services={patient}>
-                                    <WorkspaceLayout />
+                                    <PulseProvider services={pulse}>
+                                      <WorkspaceLayout />
+                                    </PulseProvider>
                                   </VisitLoopProvider>
                                 </ResultsProvider>
-                                <PulseProvider services={pulse}>
-                                  <WorkspaceLayout />
-                                </PulseProvider>
                               </PatientProvider>
                             </TrialsProvider>
                           }

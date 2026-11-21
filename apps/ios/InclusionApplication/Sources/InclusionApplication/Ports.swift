@@ -128,8 +128,7 @@ public protocol JudgePort: Sendable {
 }
 
 /// What a device-only model call is for; each has its own structured (@Generable) reading.
-public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, crossroads, afterVisit, narrative }
-public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, pulse }
+public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, crossroads, afterVisit, narrative, pulse }
 
 /// Always on-device, whatever the Privacy Dial says (Pathology Lens, interview, Trial Q&A). It can
 /// never fall back to the cloud. Text only on iOS.

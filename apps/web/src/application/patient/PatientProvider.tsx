@@ -1128,21 +1128,10 @@ export function PatientProvider({
               bundleVersion,
               near: state.travel ? { lat: state.travel.lat, lon: state.travel.lon } : null,
               crossroads: state.crossroadsBrief,
+              ...(state.pulse && { pulse: { checkins: state.pulse.checkins, today } }),
             }),
             extra,
           )
-        ? buildBrief({
-            facts: state.facts,
-            results: insights.results,
-            programs,
-            impacts: insights.impacts,
-            calendar: insights.calendar,
-            doorChecks,
-            createdAt: nowIso(),
-            bundleVersion,
-            near: state.travel ? { lat: state.travel.lat, lon: state.travel.lon } : null,
-            ...(state.pulse && { pulse: { checkins: state.pulse.checkins, today } }),
-          })
         : null,
     updateVisitLoop: (f) =>
       update((s) => ({ ...s, visitLoop: f(s.visitLoop ?? EMPTY_VISIT_LOOP) })),

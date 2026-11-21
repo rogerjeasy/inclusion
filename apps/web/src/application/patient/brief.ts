@@ -130,6 +130,8 @@ export interface Brief {
   readonly agenda?: readonly BriefAgendaItem[];
   /** Visit Loop: the date of the visit the agenda is for. */
   readonly visitDate?: string;
+  /** Daily Pulse: the last seven days of check-ins (the weekly Symptom Story), when there are any. */
+  readonly symptomStory?: SymptomStory;
 }
 
 /** One agenda line as the care team reads it: a catalog key and its values (no free text). */
@@ -197,8 +199,6 @@ export function parseAgenda(raw: unknown): BriefAgendaItem[] {
     });
   }
   return out;
-  /** Daily Pulse: the last seven days of check-ins (the weekly Symptom Story), when there are any. */
-  readonly symptomStory?: SymptomStory;
 }
 
 export interface BriefInput {
