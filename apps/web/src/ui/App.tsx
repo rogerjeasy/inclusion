@@ -36,11 +36,8 @@ import { InterviewPage } from './pages/InterviewPage';
 import { PressurePage } from './pages/PressurePage';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { DoorCheckPage } from './pages/DoorCheckPage';
-<<<<<<< HEAD
 import { CrossroadsPage } from './pages/CrossroadsPage';
-=======
 import { VisitsPage } from './pages/VisitsPage';
->>>>>>> ae75f4d (feat(web): Visits page with the agenda, the After-Visit Summary review and the door alert)
 import { FactsPage } from './pages/FactsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RecordsPage } from './pages/RecordsPage';

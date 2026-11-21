@@ -11,11 +11,8 @@ import { briefSourceLabel, factLabel, formatFactValue, tDynamic } from '../../li
 import { formatDate, formatNumber, pluralOf } from '../../lib/format';
 import { enumLabel } from '../../lib/facts';
 import { criteriaLine } from '../../lib/briefPdf';
-<<<<<<< HEAD
 import { KeepDoorsOpenSection } from '../crossroads/KeepDoorsOpenSection';
-=======
 import { AgendaList } from './AgendaList';
->>>>>>> ae75f4d (feat(web): Visits page with the agenda, the After-Visit Summary review and the door alert)
 
 /** Why a question is on the list: the trials it would settle, or that the records disagree. */
 export function questionNote(t: Translate, language: Language, q: BriefQuestion): string {

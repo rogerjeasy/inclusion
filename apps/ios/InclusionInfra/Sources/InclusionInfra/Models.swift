@@ -111,6 +111,8 @@ func judgeTools(_ summary: DeidentifiedSummary, today: String, sink: VerdictSink
 
 extension NarrativeReply {
     var json: JSONValue { ["sentences": .array(sentences.map { ["text": .string($0.text), "cites": .array($0.cites.map(JSONValue.string))] })] }
+}
+
 // Visit Loop: an After-Visit Summary in three fact groups, each item with its exact words.
 @Generable struct AvsAnswerReading {
     @Guide(description: "The fact id from the allowed list") var id: String

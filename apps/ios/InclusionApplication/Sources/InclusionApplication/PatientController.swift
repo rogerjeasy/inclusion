@@ -730,10 +730,8 @@ public final class PatientController {
     /// `extra`: what Visit Loop adds to the brief (its agenda and the visit date).
     public func buildBriefJSON(extra: [String: JSONValue] = [:]) -> JSONValue? {
         guard let insights else { return nil }
-        return buildBrief(facts: state.facts, results: insights.results, programs: programs, impacts: insights.impacts, calendar: insights.calendar,
-                          doorChecks: doorChecks, createdAt: services.clock.nowIso(), bundleVersion: bundleVersion, crossroads: state.crossroadsBrief)
         let brief = buildBrief(facts: state.facts, results: insights.results, programs: programs, impacts: insights.impacts, calendar: insights.calendar,
-                               doorChecks: doorChecks, createdAt: services.clock.nowIso(), bundleVersion: bundleVersion)
+                               doorChecks: doorChecks, createdAt: services.clock.nowIso(), bundleVersion: bundleVersion, crossroads: state.crossroadsBrief)
         guard !extra.isEmpty, case .object(var o) = brief else { return brief }
         for (k, v) in extra { o[k] = v }
         return .object(o)
