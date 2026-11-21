@@ -3,6 +3,7 @@
 import './options.js';
 export { ingestRegistry, runIngestNow } from './ingestRegistry.js';
 export { revalidateCandidates, validateCompiled } from './validateCompiled.js';
+export { validateTriage } from './validateTriage.js';
 export { buildBundle, buildBundleNow } from './buildBundle.js';
 export { reviewDecision } from './reviewDecision.js';
 export { problemReportDecision } from './problemReports.js';
