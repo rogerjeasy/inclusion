@@ -64,6 +64,7 @@ object Routes {
     const val PROFILES = "profiles"
     const val PRESSURE = "pressure"
     const val VISITS = "visits"
+    const val NEW_RESULTS = "new-results"
     fun trial(id: String) = "trial/$id"
 }
 
@@ -158,6 +159,7 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
                 composable(Routes.PROFILES) { ProfilesScreen(app, view) }
                 composable(Routes.PRESSURE) { PressureScreen(app, view) }
                 composable(Routes.VISITS) { VisitsScreen(app, nav, view) }
+                composable(Routes.NEW_RESULTS) { NewResultsScreen(app, nav, view) }
             }
         }
     }

@@ -95,6 +95,15 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
                 TextButton(onClick = { nav.navigate(Routes.GLOSSARY) }) { Text(t(R.string.glossary_nav)) }
             }
         }
+        // Results Before the Call: new lab values and reports, read on this device.
+        item {
+            val inbox = app.results.inbox(s)
+            SectionCard(t(R.string.inbox_title)) {
+                Muted(t(R.string.inbox_sources_body))
+                if (inbox.held > 0) Text(fill(key("inbox_held_body${if (inbox.held == 1) "One" else "Other"}"), arrayOf("count" to inbox.held)))
+                Button(onClick = { nav.navigate(Routes.NEW_RESULTS) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.inbox_nav)) }
+            }
+        }
         if (s.changes.isNotEmpty()) item {
             SectionCard(t(R.string.home_changesTitle)) {
                 Muted(t(R.string.home_changesBody))
