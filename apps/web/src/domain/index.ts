@@ -4,3 +4,4 @@ export * from './dataClasses';
 export * from './engine';
 export * from './results';
 export * from './pulse';
+export * from './hearth';

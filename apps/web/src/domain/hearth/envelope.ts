@@ -1,0 +1,460 @@
+// Hearth message envelope (format hearth-1), shared by web, Android and iOS and checked by the
+// conformance vectors in packages/conformance/hearth.
+//
+// Firestore holds capability mailboxes: circles/{128-bit id}/{box}/{doc} = { ct, iv, v, updatedAt,
+// expireAt, rk? }. Nothing readable. Everything below lives INSIDE the ciphertext, and every reader
+// parses it strictly: anything unexpected is dropped, never guessed at.
+import { isLwwTime, type LwwField, type LwwMap } from './lww';
+
+export const HEARTH_FORMAT = 1;
+
+/** The four mailboxes under a circle id (distinct collection names, for their TTL policies). */
+export type CircleBox = 'hearthDocs' | 'hearthInbox' | 'hearthKeys' | 'hearthPair';
+
+/** How long each kind of mailbox document lives before the TTL policy deletes it. */
+export const BOX_TTL_HOURS: Readonly<Record<CircleBox, number>> = {
+  hearthDocs: 30 * 24,
+  hearthInbox: 24,
+  hearthKeys: 30 * 24,
+  hearthPair: 1,
+};
+
+/** Ciphertext limit (the security rules enforce the same). */
+export const MAX_CT_BYTES = 65_536;
+
+// ---------- associated data: binds each ciphertext to where it is stored ----------
+
+export const docAad = (circle: string, docId: string, epoch: number): string =>
+  `hearth-doc:${circle}:${docId}:${epoch}`;
+export const inboxAad = (circle: string, docId: string): string =>
+  `hearth-inbox:${circle}:${docId}`;
+export const keysAad = (circle: string, docId: string): string => `hearth-keys:${circle}:${docId}`;
+export const pairAad = (pairId: string, slot: PairSlot): string => `hearth-pair:${pairId}:${slot}`;
+/** HMAC label of a member's document of one kind: the id itself reveals neither. */
+export const docLabel = (kind: DocKind, deviceId: string): string =>
+  `hearth-doc-id:${kind}:${deviceId}`;
+/** Text hashed into a key id (opaque recipient id `rk`). */
+export const keyIdMaterial = (pub: string): string => `hearth-kid:${pub}`;
+/** HKDF info for a box sealed to one recipient (ECDH P-256 + HKDF-SHA256 + AES-256-GCM). */
+export const BOX_INFO = 'hearth-box-v1';
+
+// ---------- roles ----------
+
+export type CircleRole = 'owner' | 'caregiver' | 'viewer';
+
+export type DocKind = 'members' | 'circle' | 'caps' | 'alerts' | 'facts' | 'results' | 'screening';
+
+export const DOC_KINDS: readonly DocKind[] = [
+  'members',
+  'circle',
+  'caps',
+  'alerts',
+  'facts',
+  'results',
+  'screening',
+];
+
+/** Kinds sealed with the alert key (every member); the rest use the full key (no viewers). */
+const ALERT_KEY_KINDS: ReadonlySet<DocKind> = new Set(['members', 'circle', 'caps', 'alerts']);
+export const sealedWithAlertKey = (kind: DocKind): boolean => ALERT_KEY_KINDS.has(kind);
+
+/** What a role can read: viewers see alerts only (plus who is in the circle and its hosts). */
+export const canRead = (role: CircleRole, kind: DocKind): boolean =>
+  role !== 'viewer' || sealedWithAlertKey(kind);
+
+/** Whose documents of a kind a reader trusts. Caregivers see and edit; viewers only lend a model. */
+export function canWrite(role: CircleRole, kind: DocKind): boolean {
+  if (role === 'owner') return true;
+  if (kind === 'caps') return true;
+  if (role === 'caregiver') return kind === 'facts' || kind === 'alerts';
+  return false;
+}
+
+// ---------- alerts: message keys only, so the lock screen stays generic ----------
+
+/** The only alert messages a circle can carry; the text itself is in each app's catalog. */
+export const ALERT_MESSAGE_KEYS = ['hearth.alertMsg.redFlag', 'hearth.alertMsg.test'] as const;
+export type AlertMessageKey = (typeof ALERT_MESSAGE_KEYS)[number];
+export const ALERT_KINDS = ['RED_FLAG', 'TEST'] as const;
+export type AlertKind = (typeof ALERT_KINDS)[number];
+
+export interface CircleAlert {
+  readonly kind: AlertKind;
+  readonly key: AlertMessageKey;
+  /** Short placeholders only (e.g. {name}); never free medical text. */
+  readonly params: Readonly<Record<string, string>>;
+  readonly at: string;
+}
+
+const PARAM_KEY = /^[a-z]{1,16}$/;
+export const MAX_ALERT_PARAM = 40;
+
+export function parseAlert(raw: unknown): CircleAlert | null {
+  if (!isObject(raw) || !onlyKeys(raw, ['kind', 'key', 'params', 'at'])) return null;
+  const { kind, key, params, at } = raw;
+  if (!ALERT_KINDS.includes(kind as AlertKind)) return null;
+  if (!ALERT_MESSAGE_KEYS.includes(key as AlertMessageKey)) return null;
+  if (!isLwwTime(at) || !isObject(params)) return null;
+  const p: Record<string, string> = {};
+  const entries = Object.entries(params);
+  if (entries.length > 4) return null;
+  for (const [k, v] of entries) {
+    if (!PARAM_KEY.test(k) || typeof v !== 'string' || v.length > MAX_ALERT_PARAM) return null;
+    p[k] = v;
+  }
+  return { kind: kind as AlertKind, key: key as AlertMessageKey, params: p, at };
+}
+
+// ---------- shared documents ----------
+
+export interface MemberInfo {
+  readonly name: string;
+  readonly role: CircleRole;
+  readonly pub: string;
+}
+
+export interface CapsInfo {
+  readonly name: string;
+  readonly pub: string;
+  /** This device has a ready on-device model and lends it to the circle. */
+  readonly canHost: boolean;
+  readonly autoServe: boolean;
+}
+
+export interface ScreeningInfo {
+  readonly at: string;
+  readonly trials: number;
+  readonly possible: number;
+  readonly conversation: number;
+  readonly unknown: number;
+  readonly rung: 'THIS_DEVICE' | 'FAMILY_DEVICE' | 'CLOUD' | 'RULES_ONLY';
+}
+
+export interface CircleDoc {
+  readonly t: 'doc';
+  readonly kind: DocKind;
+  readonly by: string;
+  readonly fields: LwwMap<unknown>;
+}
+
+const ROLES: readonly CircleRole[] = ['owner', 'caregiver', 'viewer'];
+const DEVICE_ID = /^[A-Za-z0-9_-]{11}$/;
+const PUB = /^[A-Za-z0-9_-]{87}$/; // 65-byte uncompressed P-256 point, base64url
+const CIRCLE_ID = /^[A-Za-z0-9_-]{22}$/;
+const KEY = /^[A-Za-z0-9_-]{43}$/; // 32 bytes, base64url
+const MAX_NAME = 40;
+const MAX_FIELDS = 400;
+
+export const isDeviceId = (s: unknown): s is string => typeof s === 'string' && DEVICE_ID.test(s);
+export const isPublicKey = (s: unknown): s is string => typeof s === 'string' && PUB.test(s);
+export const isCircleId = (s: unknown): s is string => typeof s === 'string' && CIRCLE_ID.test(s);
+export const isSecret = (s: unknown): s is string => typeof s === 'string' && KEY.test(s);
+const isName = (s: unknown): s is string =>
+  typeof s === 'string' && s.trim().length > 0 && s.length <= MAX_NAME;
+
+/** A plain display name: trimmed, single-spaced, at most 40 characters. */
+export const cleanName = (s: string): string | null => {
+  const n = s.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
+  return n.length > 0 ? n : null;
+};
+
+function parseMember(v: unknown): MemberInfo | null {
+  if (!isObject(v) || !onlyKeys(v, ['name', 'role', 'pub'])) return null;
+  return isName(v.name) && ROLES.includes(v.role as CircleRole) && isPublicKey(v.pub)
+    ? { name: v.name, role: v.role as CircleRole, pub: v.pub }
+    : null;
+}
+
+function parseCaps(v: unknown): CapsInfo | null {
+  if (!isObject(v) || !onlyKeys(v, ['name', 'pub', 'canHost', 'autoServe'])) return null;
+  return isName(v.name) &&
+    isPublicKey(v.pub) &&
+    typeof v.canHost === 'boolean' &&
+    typeof v.autoServe === 'boolean'
+    ? { name: v.name, pub: v.pub, canHost: v.canHost, autoServe: v.autoServe }
+    : null;
+}
+
+const RUNGS = ['THIS_DEVICE', 'FAMILY_DEVICE', 'CLOUD', 'RULES_ONLY'];
+const count = (n: unknown): n is number =>
+  Number.isInteger(n) && (n as number) >= 0 && (n as number) < 1e6;
+
+function parseScreening(v: unknown): ScreeningInfo | null {
+  if (!isObject(v) || !onlyKeys(v, ['at', 'trials', 'possible', 'conversation', 'unknown', 'rung']))
+    return null;
+  return isLwwTime(v.at) &&
+    count(v.trials) &&
+    count(v.possible) &&
+    count(v.conversation) &&
+    count(v.unknown) &&
+    RUNGS.includes(v.rung as string)
+    ? (v as unknown as ScreeningInfo)
+    : null;
+}
+
+const GROUPS = ['POSSIBLE_MATCH', 'NEEDS_CONVERSATION', 'NOT_A_MATCH'];
+const NCT = /^NCT\d{8}$/;
+const FACT_ID = /^[a-z][a-z0-9_]{1,63}$/;
+
+function parseFactValue(v: unknown): boolean {
+  if (!isObject(v) || !onlyKeys(v, ['value', 'observedAt', 'complete', 'qualifier'])) return false;
+  const val = v.value;
+  const scalar = (x: unknown) =>
+    (typeof x === 'string' && x.length <= 200) || typeof x === 'number' || typeof x === 'boolean';
+  const okValue =
+    scalar(val) ||
+    (Array.isArray(val) &&
+      val.length <= 50 &&
+      val.every((x) => typeof x === 'string' && x.length <= 100));
+  return (
+    okValue &&
+    (v.observedAt === undefined ||
+      (typeof v.observedAt === 'string' && v.observedAt.length <= 10)) &&
+    (v.complete === undefined || typeof v.complete === 'boolean') &&
+    (v.qualifier === undefined || (typeof v.qualifier === 'string' && v.qualifier.length <= 40))
+  );
+}
+
+/** Field keys and value shapes per kind. */
+function validField(kind: DocKind, key: string, v: unknown): boolean {
+  if (v === null) return true; // a tombstone
+  switch (kind) {
+    case 'members':
+      return isDeviceId(key) && parseMember(v) !== null;
+    case 'circle':
+      return (
+        (key === 'name' && isName(v)) ||
+        (key === 'clinicPhone' && typeof v === 'string' && /^[+0-9 ()-]{3,24}$/.test(v))
+      );
+    case 'caps':
+      return key === 'device' && parseCaps(v) !== null;
+    case 'alerts':
+      return /^[A-Za-z0-9_-]{8,22}$/.test(key) && parseAlert(v) !== null;
+    case 'facts':
+      return FACT_ID.test(key) && parseFactValue(v);
+    case 'results':
+      return NCT.test(key) && GROUPS.includes(v as string);
+    case 'screening':
+      return key === 'last' && parseScreening(v) !== null;
+  }
+}
+
+function parseField(kind: DocKind, key: string, raw: unknown): LwwField<unknown> | null {
+  if (!isObject(raw) || !onlyKeys(raw, ['v', 'at', 'by'])) return null;
+  if (!('v' in raw) || !isLwwTime(raw.at) || !isDeviceId(raw.by)) return null;
+  return validField(kind, key, raw.v) ? { v: raw.v, at: raw.at, by: raw.by } : null;
+}
+
+/** A member's shared document. Invalid fields are dropped one by one; a bad header drops it all. */
+export function parseCircleDoc(raw: unknown): CircleDoc | null {
+  if (!isObject(raw) || !onlyKeys(raw, ['t', 'kind', 'by', 'fields'])) return null;
+  if (raw.t !== 'doc' || !DOC_KINDS.includes(raw.kind as DocKind) || !isDeviceId(raw.by))
+    return null;
+  if (!isObject(raw.fields)) return null;
+  const kind = raw.kind as DocKind;
+  const fields: Record<string, LwwField<unknown>> = {};
+  for (const [k, f] of Object.entries(raw.fields).slice(0, MAX_FIELDS)) {
+    const parsed = parseField(kind, k, f);
+    // A writer can only speak for itself.
+    if (parsed && parsed.by === raw.by) fields[k] = parsed;
+  }
+  return { t: 'doc', kind, by: raw.by, fields };
+}
+
+export const memberOf = (v: unknown): MemberInfo | null => parseMember(v);
+export const capsOf = (v: unknown): CapsInfo | null => parseCaps(v);
+export const screeningOf = (v: unknown): ScreeningInfo | null => parseScreening(v);
+
+// ---------- pairing ----------
+
+export type PairSlot = 'offer' | 'answer' | 'welcome';
+
+export interface PairOffer {
+  readonly t: 'offer';
+  readonly owner: string;
+  readonly ownerName: string;
+  readonly role: Exclude<CircleRole, 'owner'>;
+  readonly exp: string;
+}
+export interface PairAnswer {
+  readonly t: 'answer';
+  readonly pub: string;
+  readonly name: string;
+}
+export interface CircleKeys {
+  readonly circle: string;
+  readonly epoch: number;
+  readonly role: CircleRole;
+  readonly alertKey: string;
+  /** Owner and caregivers only. */
+  readonly fullKey?: string;
+  readonly owner: string;
+  /** What the owner calls the circle (the patient's chosen name, e.g. "Rosa"). */
+  readonly name: string;
+}
+export interface PairWelcome extends CircleKeys {
+  readonly t: 'welcome';
+}
+export interface Rekey extends CircleKeys {
+  readonly t: 'rekey';
+  readonly from: string;
+}
+
+export function parsePairOffer(raw: unknown): PairOffer | null {
+  if (!isObject(raw) || !onlyKeys(raw, ['t', 'v', 'owner', 'ownerName', 'role', 'exp']))
+    return null;
+  return raw.t === 'offer' &&
+    raw.v === HEARTH_FORMAT &&
+    isPublicKey(raw.owner) &&
+    isName(raw.ownerName) &&
+    (raw.role === 'caregiver' || raw.role === 'viewer') &&
+    isLwwTime(raw.exp)
+    ? { t: 'offer', owner: raw.owner, ownerName: raw.ownerName, role: raw.role, exp: raw.exp }
+    : null;
+}
+
+export function parsePairAnswer(raw: unknown): PairAnswer | null {
+  if (!isObject(raw) || !onlyKeys(raw, ['t', 'v', 'pub', 'name'])) return null;
+  return raw.t === 'answer' && raw.v === HEARTH_FORMAT && isPublicKey(raw.pub) && isName(raw.name)
+    ? { t: 'answer', pub: raw.pub, name: raw.name }
+    : null;
+}
+
+function parseKeys(raw: Record<string, unknown>): CircleKeys | null {
+  const { circle, epoch, role, alertKey, fullKey, owner, name } = raw;
+  if (!isCircleId(circle) || !Number.isInteger(epoch) || (epoch as number) < 1) return null;
+  if (
+    !ROLES.includes(role as CircleRole) ||
+    !isSecret(alertKey) ||
+    !isDeviceId(owner) ||
+    !isName(name)
+  )
+    return null;
+  // Viewers never receive the full key; everyone else must.
+  if (role === 'viewer' ? fullKey !== undefined : !isSecret(fullKey)) return null;
+  return {
+    circle,
+    epoch: epoch as number,
+    role: role as CircleRole,
+    alertKey,
+    ...(typeof fullKey === 'string' && { fullKey }),
+    owner,
+    name,
+  };
+}
+
+const KEY_FIELDS = ['t', 'v', 'circle', 'epoch', 'role', 'alertKey', 'fullKey', 'owner', 'name'];
+
+export function parsePairWelcome(raw: unknown): PairWelcome | null {
+  if (
+    !isObject(raw) ||
+    !onlyKeys(raw, KEY_FIELDS) ||
+    raw.t !== 'welcome' ||
+    raw.v !== HEARTH_FORMAT
+  )
+    return null;
+  const k = parseKeys(raw);
+  return k ? { t: 'welcome', ...k } : null;
+}
+
+export function parseRekey(raw: unknown): Rekey | null {
+  if (
+    !isObject(raw) ||
+    !onlyKeys(raw, [...KEY_FIELDS, 'from']) ||
+    raw.t !== 'rekey' ||
+    raw.v !== HEARTH_FORMAT
+  )
+    return null;
+  if (!isCircleId(raw.from)) return null;
+  const k = parseKeys(raw);
+  return k ? { t: 'rekey', from: raw.from, ...k } : null;
+}
+
+// ---------- inference relay ----------
+
+/** The host runs only the judge prompt (buildJudgePrompt's fixed first line), never anything else. */
+export const JUDGE_PROMPT_PREFIX = "You check one patient's facts against clinical-trial criteria.";
+export const MAX_RELAY_PROMPT_CHARS = 12_000;
+export const MAX_RELAY_REPLY_CHARS = 4_000;
+
+export interface RelayRequest {
+  readonly t: 'judge-req';
+  readonly id: string;
+  /** Where to seal the answer: the requester's public key. */
+  readonly from: string;
+  readonly name: string;
+  readonly prompt: string;
+  /** Batch labels and their public question hashes (the demo's simulated host answers by them). */
+  readonly questions: readonly { readonly label: string; readonly qhash: string }[];
+  readonly at: string;
+}
+
+export type RelayStatus = 'OK' | 'DECLINED' | 'UNAVAILABLE';
+
+export interface RelayResponse {
+  readonly t: 'judge-res';
+  readonly id: string;
+  readonly status: RelayStatus;
+  readonly text?: string;
+}
+
+const MSG_ID = /^[A-Za-z0-9_-]{22}$/;
+
+export function parseRelayRequest(raw: unknown): RelayRequest | null {
+  if (
+    !isObject(raw) ||
+    !onlyKeys(raw, ['t', 'v', 'id', 'from', 'name', 'prompt', 'questions', 'at'])
+  )
+    return null;
+  const { id, from, name, prompt, questions, at } = raw;
+  if (
+    raw.t !== 'judge-req' ||
+    raw.v !== HEARTH_FORMAT ||
+    typeof id !== 'string' ||
+    !MSG_ID.test(id)
+  )
+    return null;
+  if (!isPublicKey(from) || !isName(name) || !isLwwTime(at)) return null;
+  if (
+    typeof prompt !== 'string' ||
+    prompt.length > MAX_RELAY_PROMPT_CHARS ||
+    !prompt.startsWith(JUDGE_PROMPT_PREFIX)
+  )
+    return null;
+  if (!Array.isArray(questions) || questions.length === 0 || questions.length > 5) return null;
+  const qs: { label: string; qhash: string }[] = [];
+  for (const q of questions) {
+    if (!isObject(q) || !onlyKeys(q, ['label', 'qhash'])) return null;
+    if (typeof q.label !== 'string' || !/^q[1-5]$/.test(q.label)) return null;
+    if (typeof q.qhash !== 'string' || !/^[A-Za-z0-9:_-]{1,80}$/.test(q.qhash)) return null;
+    qs.push({ label: q.label, qhash: q.qhash });
+  }
+  return { t: 'judge-req', id, from, name, prompt, questions: qs, at };
+}
+
+export function parseRelayResponse(raw: unknown): RelayResponse | null {
+  if (!isObject(raw) || !onlyKeys(raw, ['t', 'v', 'id', 'status', 'text'])) return null;
+  const { id, status, text } = raw;
+  if (
+    raw.t !== 'judge-res' ||
+    raw.v !== HEARTH_FORMAT ||
+    typeof id !== 'string' ||
+    !MSG_ID.test(id)
+  )
+    return null;
+  if (status !== 'OK' && status !== 'DECLINED' && status !== 'UNAVAILABLE') return null;
+  if (status === 'OK') {
+    return typeof text === 'string' && text.length <= MAX_RELAY_REPLY_CHARS
+      ? { t: 'judge-res', id, status, text }
+      : null;
+  }
+  return text === undefined ? { t: 'judge-res', id, status } : null;
+}
+
+// ---------- helpers ----------
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+const onlyKeys = (o: Record<string, unknown>, allowed: readonly string[]): boolean =>
+  Object.keys(o).every((k) => allowed.includes(k));
