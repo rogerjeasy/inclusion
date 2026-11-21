@@ -1,0 +1,100 @@
+{
+  "format": "hearth-1",
+  "description": "Last-writer-wins: per field, later 'at' wins, then the larger 'by'; tombstones (v null) win too. Merge is order-independent.",
+  "cases": [
+    {
+      "name": "later time wins",
+      "maps": [
+        {
+          "a": {
+            "v": 1,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "BBBBBBBBBBB"
+          }
+        },
+        {
+          "a": {
+            "v": 2,
+            "at": "2026-11-21T10:00:00.001Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      ],
+      "expect": {
+        "a": 2
+      }
+    },
+    {
+      "name": "tie broken by device id",
+      "maps": [
+        {
+          "a": {
+            "v": 1,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        },
+        {
+          "a": {
+            "v": 2,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "BBBBBBBBBBB"
+          }
+        }
+      ],
+      "expect": {
+        "a": 2
+      }
+    },
+    {
+      "name": "a newer tombstone removes",
+      "maps": [
+        {
+          "a": {
+            "v": 1,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "b": {
+            "v": 3,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        },
+        {
+          "a": {
+            "v": null,
+            "at": "2026-11-21T11:00:00.000Z",
+            "by": "BBBBBBBBBBB"
+          }
+        }
+      ],
+      "expect": {
+        "b": 3
+      }
+    },
+    {
+      "name": "disjoint fields union",
+      "maps": [
+        {
+          "a": {
+            "v": 1,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        },
+        {
+          "b": {
+            "v": 2,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "BBBBBBBBBBB"
+          }
+        }
+      ],
+      "expect": {
+        "a": 1,
+        "b": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,586 @@
+{
+  "format": "hearth-1",
+  "description": "chooseRung: every combination of the five inputs",
+  "cases": [
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": false,
+        "familyHostReady": false,
+        "cloudConsent": false,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "RULES_ONLY",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "FAMILY_OFF"
+          },
+          {
+            "rung": "CLOUD",
+            "reason": "NO_CONSENT"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": false,
+        "familyHostReady": false,
+        "cloudConsent": false,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "RULES_ONLY",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "FAMILY_OFF"
+          },
+          {
+            "rung": "CLOUD",
+            "reason": "NO_CONSENT"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": false,
+        "familyHostReady": false,
+        "cloudConsent": true,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "RULES_ONLY",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "FAMILY_OFF"
+          },
+          {
+            "rung": "CLOUD",
+            "reason": "CLOUD_OFF"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": false,
+        "familyHostReady": false,
+        "cloudConsent": true,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "CLOUD",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "FAMILY_OFF"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": false,
+        "familyHostReady": true,
+        "cloudConsent": false,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "RULES_ONLY",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "FAMILY_OFF"
+          },
+          {
+            "rung": "CLOUD",
+            "reason": "NO_CONSENT"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": false,
+        "familyHostReady": true,
+        "cloudConsent": false,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "RULES_ONLY",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "FAMILY_OFF"
+          },
+          {
+            "rung": "CLOUD",
+            "reason": "NO_CONSENT"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": false,
+        "familyHostReady": true,
+        "cloudConsent": true,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "RULES_ONLY",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "FAMILY_OFF"
+          },
+          {
+            "rung": "CLOUD",
+            "reason": "CLOUD_OFF"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": false,
+        "familyHostReady": true,
+        "cloudConsent": true,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "CLOUD",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "FAMILY_OFF"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": true,
+        "familyHostReady": false,
+        "cloudConsent": false,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "RULES_ONLY",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "NO_FAMILY_HOST"
+          },
+          {
+            "rung": "CLOUD",
+            "reason": "NO_CONSENT"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": true,
+        "familyHostReady": false,
+        "cloudConsent": false,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "RULES_ONLY",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "NO_FAMILY_HOST"
+          },
+          {
+            "rung": "CLOUD",
+            "reason": "NO_CONSENT"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": true,
+        "familyHostReady": false,
+        "cloudConsent": true,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "RULES_ONLY",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "NO_FAMILY_HOST"
+          },
+          {
+            "rung": "CLOUD",
+            "reason": "CLOUD_OFF"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": true,
+        "familyHostReady": false,
+        "cloudConsent": true,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "CLOUD",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          },
+          {
+            "rung": "FAMILY_DEVICE",
+            "reason": "NO_FAMILY_HOST"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": true,
+        "familyHostReady": true,
+        "cloudConsent": false,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "FAMILY_DEVICE",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": true,
+        "familyHostReady": true,
+        "cloudConsent": false,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "FAMILY_DEVICE",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": true,
+        "familyHostReady": true,
+        "cloudConsent": true,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "FAMILY_DEVICE",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": false,
+        "familyAllowed": true,
+        "familyHostReady": true,
+        "cloudConsent": true,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "FAMILY_DEVICE",
+        "skipped": [
+          {
+            "rung": "THIS_DEVICE",
+            "reason": "NO_MODEL"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": false,
+        "familyHostReady": false,
+        "cloudConsent": false,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": false,
+        "familyHostReady": false,
+        "cloudConsent": false,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": false,
+        "familyHostReady": false,
+        "cloudConsent": true,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": false,
+        "familyHostReady": false,
+        "cloudConsent": true,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": false,
+        "familyHostReady": true,
+        "cloudConsent": false,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": false,
+        "familyHostReady": true,
+        "cloudConsent": false,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": false,
+        "familyHostReady": true,
+        "cloudConsent": true,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": false,
+        "familyHostReady": true,
+        "cloudConsent": true,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": true,
+        "familyHostReady": false,
+        "cloudConsent": false,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": true,
+        "familyHostReady": false,
+        "cloudConsent": false,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": true,
+        "familyHostReady": false,
+        "cloudConsent": true,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": true,
+        "familyHostReady": false,
+        "cloudConsent": true,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": true,
+        "familyHostReady": true,
+        "cloudConsent": false,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": true,
+        "familyHostReady": true,
+        "cloudConsent": false,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": true,
+        "familyHostReady": true,
+        "cloudConsent": true,
+        "cloudAllowed": false
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    },
+    {
+      "input": {
+        "deviceReady": true,
+        "familyAllowed": true,
+        "familyHostReady": true,
+        "cloudConsent": true,
+        "cloudAllowed": true
+      },
+      "expect": {
+        "rung": "THIS_DEVICE",
+        "skipped": []
+      }
+    }
+  ]
+}

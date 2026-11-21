@@ -1,0 +1,508 @@
+{
+  "format": "hearth-1",
+  "description": "Strict parsers of what lives inside Hearth ciphertexts. 'fields' lists the field keys a valid doc keeps.",
+  "aad": {
+    "doc": ["CCC", "DDD", 3, "hearth-doc:CCC:DDD:3"],
+    "inbox": ["CCC", "MMM", "hearth-inbox:CCC:MMM"],
+    "keys": ["CCC", "KKK", "hearth-keys:CCC:KKK"],
+    "pair": ["PPP", "offer", "hearth-pair:PPP:offer"],
+    "docLabel": ["facts", "AAAAAAAAAAA", "hearth-doc-id:facts:AAAAAAAAAAA"]
+  },
+  "cases": [
+    {
+      "name": "facts doc keeps valid fields",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "facts",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "ecog": {
+            "v": {
+              "value": 1
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "her2_status": {
+            "v": {
+              "value": "LOW",
+              "qualifier": "IHC 1+"
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "BadKey": {
+            "v": {
+              "value": 1
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": ["ecog", "her2_status"]
+    },
+    {
+      "name": "a field written by someone else is dropped",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "facts",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "ecog": {
+            "v": {
+              "value": 1
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "BBBBBBBBBBB"
+          }
+        }
+      },
+      "valid": true,
+      "fields": []
+    },
+    {
+      "name": "tombstones are kept",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "results",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "NCT01234567": {
+            "v": null,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "NCT07654321": {
+            "v": "POSSIBLE_MATCH",
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": ["NCT01234567", "NCT07654321"]
+    },
+    {
+      "name": "a result with an unknown group is dropped",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "results",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "NCT01234567": {
+            "v": "ELIGIBLE",
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": []
+    },
+    {
+      "name": "unknown kind",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "notes",
+        "by": "AAAAAAAAAAA",
+        "fields": {}
+      },
+      "valid": false
+    },
+    {
+      "name": "extra header field",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "facts",
+        "by": "AAAAAAAAAAA",
+        "fields": {},
+        "x": 1
+      },
+      "valid": false
+    },
+    {
+      "name": "bad time format drops the field",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "facts",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "ecog": {
+            "v": {
+              "value": 1
+            },
+            "at": "2026-11-21T10:00:00Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": []
+    },
+    {
+      "name": "caps",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "caps",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "device": {
+            "v": {
+              "name": "Ana's laptop",
+              "pub": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "canHost": true,
+              "autoServe": false
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": ["device"]
+    },
+    {
+      "name": "screening summary",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "screening",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "last": {
+            "v": {
+              "at": "2026-11-21T10:00:00.000Z",
+              "trials": 40,
+              "possible": 3,
+              "conversation": 5,
+              "unknown": 2,
+              "rung": "FAMILY_DEVICE"
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": ["last"]
+    },
+    {
+      "name": "members",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "members",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "BBBBBBBBBBB": {
+            "v": {
+              "name": "Ana",
+              "role": "caregiver",
+              "pub": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": ["BBBBBBBBBBB"]
+    },
+    {
+      "name": "alert ok",
+      "parser": "alert",
+      "input": {
+        "kind": "RED_FLAG",
+        "key": "hearth.alertMsg.redFlag",
+        "params": {
+          "name": "Rosa"
+        },
+        "at": "2026-11-21T10:00:00.000Z"
+      },
+      "valid": true
+    },
+    {
+      "name": "alert with free text key",
+      "parser": "alert",
+      "input": {
+        "kind": "RED_FLAG",
+        "key": "Rosa has a fever of 39",
+        "params": {},
+        "at": "2026-11-21T10:00:00.000Z"
+      },
+      "valid": false
+    },
+    {
+      "name": "alert with long param",
+      "parser": "alert",
+      "input": {
+        "kind": "TEST",
+        "key": "hearth.alertMsg.test",
+        "params": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        "at": "2026-11-21T10:00:00.000Z"
+      },
+      "valid": false
+    },
+    {
+      "name": "alert with extra field",
+      "parser": "alert",
+      "input": {
+        "kind": "TEST",
+        "key": "hearth.alertMsg.test",
+        "params": {},
+        "at": "2026-11-21T10:00:00.000Z",
+        "body": "x"
+      },
+      "valid": false
+    },
+    {
+      "name": "offer ok",
+      "parser": "offer",
+      "input": {
+        "t": "offer",
+        "v": 1,
+        "owner": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "ownerName": "Rosa's phone",
+        "role": "caregiver",
+        "exp": "2026-11-21T10:00:00.000Z"
+      },
+      "valid": true
+    },
+    {
+      "name": "offer cannot invite an owner",
+      "parser": "offer",
+      "input": {
+        "t": "offer",
+        "v": 1,
+        "owner": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "ownerName": "Rosa's phone",
+        "role": "owner",
+        "exp": "2026-11-21T10:00:00.000Z"
+      },
+      "valid": false
+    },
+    {
+      "name": "answer ok",
+      "parser": "answer",
+      "input": {
+        "t": "answer",
+        "v": 1,
+        "pub": "BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+        "name": "Ana's laptop"
+      },
+      "valid": true
+    },
+    {
+      "name": "answer bad key",
+      "parser": "answer",
+      "input": {
+        "t": "answer",
+        "v": 1,
+        "pub": "short",
+        "name": "Ana"
+      },
+      "valid": false
+    },
+    {
+      "name": "welcome caregiver",
+      "parser": "welcome",
+      "input": {
+        "t": "welcome",
+        "v": 1,
+        "circle": "CCCCCCCCCCCCCCCCCCCCCC",
+        "epoch": 1,
+        "role": "caregiver",
+        "alertKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+        "fullKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+        "owner": "AAAAAAAAAAA",
+        "name": "Rosa"
+      },
+      "valid": true
+    },
+    {
+      "name": "welcome viewer must not carry the full key",
+      "parser": "welcome",
+      "input": {
+        "t": "welcome",
+        "v": 1,
+        "circle": "CCCCCCCCCCCCCCCCCCCCCC",
+        "epoch": 1,
+        "role": "viewer",
+        "alertKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+        "fullKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+        "owner": "AAAAAAAAAAA",
+        "name": "Rosa"
+      },
+      "valid": false
+    },
+    {
+      "name": "welcome caregiver without full key",
+      "parser": "welcome",
+      "input": {
+        "t": "welcome",
+        "v": 1,
+        "circle": "CCCCCCCCCCCCCCCCCCCCCC",
+        "epoch": 1,
+        "role": "caregiver",
+        "alertKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+        "owner": "AAAAAAAAAAA",
+        "name": "Rosa"
+      },
+      "valid": false
+    },
+    {
+      "name": "rekey",
+      "parser": "rekey",
+      "input": {
+        "t": "rekey",
+        "v": 1,
+        "from": "CCCCCCCCCCCCCCCCCCCCCC",
+        "circle": "DDDDDDDDDDDDDDDDDDDDDD",
+        "epoch": 2,
+        "role": "viewer",
+        "alertKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+        "owner": "AAAAAAAAAAA",
+        "name": "Rosa"
+      },
+      "valid": true
+    },
+    {
+      "name": "request ok",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa's phone",
+        "prompt": "You check one patient's facts against clinical-trial criteria.\nFACTS\nF1 age_years=60",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "sha256:ab"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z"
+      },
+      "valid": true
+    },
+    {
+      "name": "request that is not a judge prompt",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa's phone",
+        "prompt": "Write a poem",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "sha256:ab"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z"
+      },
+      "valid": false
+    },
+    {
+      "name": "request with six questions",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa",
+        "prompt": "You check one patient's facts against clinical-trial criteria.\nFACTS\nF1 age_years=60",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "a"
+          },
+          {
+            "label": "q1",
+            "qhash": "a"
+          },
+          {
+            "label": "q1",
+            "qhash": "a"
+          },
+          {
+            "label": "q1",
+            "qhash": "a"
+          },
+          {
+            "label": "q1",
+            "qhash": "a"
+          },
+          {
+            "label": "q1",
+            "qhash": "a"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z"
+      },
+      "valid": false
+    },
+    {
+      "name": "response ok",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "OK",
+        "text": "[]"
+      },
+      "valid": true
+    },
+    {
+      "name": "response declined",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "DECLINED"
+      },
+      "valid": true
+    },
+    {
+      "name": "declined with text",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "DECLINED",
+        "text": "[]"
+      },
+      "valid": false
+    },
+    {
+      "name": "ok without text",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "OK"
+      },
+      "valid": false
+    }
+  ]
+}

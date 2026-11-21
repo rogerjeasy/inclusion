@@ -65,6 +65,15 @@ export function loadPersona(name: string): { facts: Record<string, Json> } {
   };
 }
 
+// ---------- Hearth (PRV-14): routing ladder and message envelope, format hearth-1 ----------
+
+export const hearthDir = join(here, '..', 'hearth');
+
+/** One of hearth/{ladder,envelope,lww,pairing,crypto}.json. */
+export function loadHearth(name: 'ladder' | 'envelope' | 'lww' | 'pairing' | 'crypto'): unknown {
+  return JSON.parse(readFileSync(join(hearthDir, `${name}.json`), 'utf8'));
+}
+
 export function listFixtures(): string[] {
   return readdirSync(fixturesDir)
     .filter((f) => f.endsWith('.json'))

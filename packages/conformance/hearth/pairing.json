@@ -1,0 +1,18 @@
+{
+  "format": "hearth-1",
+  "description": "Pairing code normalization (empty = rejected) and the six-digit SAS from a SHA-256 digest (first 4 bytes, big-endian, mod 10^6).",
+  "normalize": [
+    ["k7q2 9mxa-b3zd 4wtc", "K7Q29MXAB3ZD4WTC"],
+    ["O0IL 1111 2222 3333", "0011111122223333"],
+    ["K7Q2", ""],
+    ["K7Q29MXAB3ZD4WTU", ""]
+  ],
+  "display": [["K7Q29MXAB3ZD4WTC", "K7Q2 9MXA B3ZD 4WTC"]],
+  "sasFromDigest": [
+    [[0, 0, 0, 0], "000 000"],
+    [[255, 255, 255, 255], "967 295"],
+    [[0, 15, 66, 64], "000 000"],
+    [[0, 15, 66, 65], "000 001"],
+    [[18, 52, 86, 120], "419 896"]
+  ]
+}
