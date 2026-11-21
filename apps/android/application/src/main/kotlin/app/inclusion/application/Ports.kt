@@ -169,6 +169,9 @@ interface TrialsPort {
 
     /** The public demo pack for a bundle version (unvalidated JSON), or null. Never throws. */
     suspend fun demoPack(bundleVersion: Int): JsonElement?
+
+    /** Daily Pulse: the triage-program-1 in the loaded bundle (unvalidated), or null. Never throws. */
+    suspend fun triageProgram(): JsonElement? = null
 }
 
 // ---------- Encrypted brief relay (CARE-02/03) ----------

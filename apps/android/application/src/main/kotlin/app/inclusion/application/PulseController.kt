@@ -28,7 +28,8 @@ import app.inclusion.records.FactStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 data class PulseView(
@@ -62,10 +63,17 @@ class PulseController(
     private val shipped: TriageProgram,
     scope: CoroutineScope,
     private val reminders: PulseReminderPort? = null,
-    /** The triage program from the loaded bundle, when one is published (unvalidated). */
-    private val bundled: () -> kotlinx.serialization.json.JsonElement? = { null },
+    /** Reads the triage program in the loaded bundle, when one is published (unvalidated). */
+    private val bundledSource: (suspend () -> kotlinx.serialization.json.JsonElement?)? = null,
 ) {
-    private fun program(): TriageProgram = TriageProgramJson.newest(shipped, bundled())
+    private val bundled = MutableStateFlow<kotlinx.serialization.json.JsonElement?>(null)
+
+    private fun program(): TriageProgram = TriageProgramJson.newest(shipped, bundled.value)
+
+    /** Picks up a newer triage program from the trial bundle (after a sync); invalid ones are ignored. */
+    suspend fun refreshProgram() {
+        bundled.value = runCatching { bundledSource?.invoke() }.getOrNull()
+    }
 
     private fun compute(v: PatientView): PulseView {
         val program = program()
@@ -90,7 +98,8 @@ class PulseController(
         )
     }
 
-    val view: StateFlow<PulseView> = patient.view.map(::compute).stateIn(scope, SharingStarted.Eagerly, compute(patient.view.value))
+    val view: StateFlow<PulseView> =
+        combine(patient.view, bundled) { v, _ -> compute(v) }.stateIn(scope, SharingStarted.Eagerly, compute(patient.view.value))
 
     private fun change(f: (PulseState) -> PulseState) = patient.updatePulse { raw -> PulseJson.encode(f(PulseJson.decode(raw))) }
 

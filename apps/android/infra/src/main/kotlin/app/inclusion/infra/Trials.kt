@@ -109,6 +109,11 @@ class BundleTrials(
         }
     }
 
+    /** Daily Pulse: the published triage program rides in the same bundle (named query below). */
+    override suspend fun triageProgram(): JsonElement? = runCatching {
+        if (installed() == null) null else cache.programs(TRIAGE_QUERY).firstOrNull()?.let(::toJson)
+    }.getOrNull()
+
     private val packs = HashMap<Int, JsonElement?>()
 
     /** The public demo pack for a bundle version, cached in memory; null when not published. */
@@ -121,3 +126,6 @@ class BundleTrials(
 
     private companion object { const val KEY = "installed" }
 }
+
+/** The bundle's named query for the Daily Pulse triage program (functions/src/bundle/paths.ts). */
+const val TRIAGE_QUERY = "oncology-us-triage"
