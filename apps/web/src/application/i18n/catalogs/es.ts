@@ -9,6 +9,7 @@ import { esSite } from './esSite';
 import { esFeatures } from './esFeatures';
 import { esCrossroads } from './esCrossroads';
 import { esVisitLoop } from './esVisitLoop';
+import { esInbox } from './esInbox';
 
 export const es: Translation = {
   ...esFacts,
@@ -19,6 +20,7 @@ export const es: Translation = {
   ...esFeatures,
   ...esCrossroads,
   ...esVisitLoop,
+  ...esInbox,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',

@@ -587,6 +587,7 @@ export const dePatient = {
       USAGE_COUNTS: 'Anonyme Nutzungszählungen (ohne Inhalt)',
       IMPACT_COUNT: 'Öffentliche Summe: eine Zählung mehr (ohne Inhalt)',
       CONNECTIVITY_PROBE: 'Internetprüfung (ohne Inhalt)',
+      MODEL_PUBLIC_EXPLAINER: 'Einen Test erklären: nur die öffentliche Frage, keine Ergebnisse',
     },
     classes: {
       PUBLIC: 'Öffentlich (für alle gleich)',

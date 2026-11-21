@@ -9,6 +9,7 @@ import { itSite } from './itSite';
 import { itFeatures } from './itFeatures';
 import { itCrossroads } from './itCrossroads';
 import { itVisitLoop } from './itVisitLoop';
+import { itInbox } from './itInbox';
 
 export const it: Translation = {
   ...itFacts,
@@ -19,6 +20,7 @@ export const it: Translation = {
   ...itFeatures,
   ...itCrossroads,
   ...itVisitLoop,
+  ...itInbox,
   app: {
     name: 'Inclusion',
     loading: 'Caricamento…',

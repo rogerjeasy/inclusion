@@ -581,6 +581,7 @@ export const itPatient = {
       USAGE_COUNTS: 'Conteggi d’uso anonimi (senza contenuto)',
       IMPACT_COUNT: 'Totale pubblico: un conteggio in più (senza contenuto)',
       CONNECTIVITY_PROBE: 'Verifica della connessione a internet (senza contenuto)',
+      MODEL_PUBLIC_EXPLAINER: 'Spiegare un esame: solo la domanda pubblica, nessun risultato',
     },
     classes: {
       PUBLIC: 'Pubblico (uguale per tutti)',

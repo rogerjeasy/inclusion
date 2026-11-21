@@ -575,6 +575,7 @@ export const esPatient = {
       USAGE_COUNTS: 'Recuentos de uso anónimos (sin contenido)',
       IMPACT_COUNT: 'Total público: un recuento más (sin contenido)',
       CONNECTIVITY_PROBE: 'Comprobación de internet (sin contenido)',
+      MODEL_PUBLIC_EXPLAINER: 'Explicar una prueba: solo la pregunta pública, sin resultados',
     },
     classes: {
       PUBLIC: 'Público (igual para todos)',

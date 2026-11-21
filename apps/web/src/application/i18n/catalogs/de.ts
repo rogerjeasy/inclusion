@@ -9,6 +9,7 @@ import { deSite } from './deSite';
 import { deFeatures } from './deFeatures';
 import { deCrossroads } from './deCrossroads';
 import { deVisitLoop } from './deVisitLoop';
+import { deInbox } from './deInbox';
 
 export const de: Translation = {
   ...deFacts,
@@ -19,6 +20,7 @@ export const de: Translation = {
   ...deFeatures,
   ...deCrossroads,
   ...deVisitLoop,
+  ...deInbox,
   app: {
     name: 'Inclusion',
     loading: 'Wird geladen…',
