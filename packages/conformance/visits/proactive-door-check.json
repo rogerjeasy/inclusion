@@ -1,0 +1,210 @@
+{
+  "id": "visits-proactive-door-check",
+  "description": "Visit Loop proactive Door Check trigger: confirmed PLANNED or NEW medicines map to a therapy class through the RxNorm table (records/drugs.json); one Door Check per class not already alerted; an alert only when the check closes at least one trial, running until the planned start if it is in the future, else for 14 days.",
+  "cases": [
+    {
+      "id": "capecitabine-closes-three",
+      "description": "Plan: start capecitabine (brand name in the text), no start date: a two-week alert.",
+      "input": {
+        "today": "2026-11-20",
+        "meds": [
+          {
+            "text": "Xeloda 1000 mg/m2 twice daily",
+            "status": "PLANNED"
+          }
+        ],
+        "alerted": [],
+        "closesByClass": {
+          "ANTIMETABOLITE": ["NCT99000001", "NCT99000002", "NCT99000004"]
+        },
+        "distances": {
+          "NCT99000001": 64.4,
+          "NCT99000004": 12
+        }
+      },
+      "expect": {
+        "checks": [
+          {
+            "drug": "capecitabine",
+            "therapyClass": "ANTIMETABOLITE"
+          }
+        ],
+        "alerts": [
+          {
+            "therapyClass": "ANTIMETABOLITE",
+            "drug": "capecitabine",
+            "closes": [
+              {
+                "nctId": "NCT99000001",
+                "title": "NCT99000001",
+                "distanceKm": 64.4
+              },
+              {
+                "nctId": "NCT99000002",
+                "title": "NCT99000002",
+                "distanceKm": null
+              },
+              {
+                "nctId": "NCT99000004",
+                "title": "NCT99000004",
+                "distanceKm": 12
+              }
+            ],
+            "expiresOn": "2026-12-04"
+          }
+        ]
+      }
+    },
+    {
+      "id": "start-date-boxes-the-alert",
+      "description": "A first dose on 1 December: the alert runs until that day.",
+      "input": {
+        "today": "2026-11-20",
+        "startOn": "2026-12-01",
+        "meds": [
+          {
+            "text": "trastuzumab deruxtecan",
+            "status": "NEW"
+          }
+        ],
+        "alerted": [],
+        "closesByClass": {
+          "ADC_TOPO1": ["NCT99000006"]
+        },
+        "distances": {}
+      },
+      "expect": {
+        "checks": [
+          {
+            "drug": "trastuzumab deruxtecan",
+            "therapyClass": "ADC_TOPO1"
+          }
+        ],
+        "alerts": [
+          {
+            "therapyClass": "ADC_TOPO1",
+            "drug": "trastuzumab deruxtecan",
+            "closes": [
+              {
+                "nctId": "NCT99000006",
+                "title": "NCT99000006",
+                "distanceKm": null
+              }
+            ],
+            "expiresOn": "2026-12-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-trigger",
+      "description": "Continuing or stopped medicines, unknown names and classes already alerted never trigger; a check that closes nothing raises no alert; one check per class.",
+      "input": {
+        "today": "2026-11-20",
+        "meds": [
+          {
+            "text": "Continue osimertinib",
+            "status": "CURRENT"
+          },
+          {
+            "text": "eribulin",
+            "status": "STOPPED"
+          },
+          {
+            "text": "aspirin 81 mg",
+            "status": "PLANNED"
+          },
+          {
+            "text": "carboplatin",
+            "status": "PLANNED"
+          },
+          {
+            "text": "cisplatin",
+            "status": "PLANNED"
+          },
+          {
+            "text": "paclitaxel",
+            "status": "PLANNED"
+          },
+          {
+            "text": "letrozole",
+            "status": "NEW"
+          }
+        ],
+        "alerted": ["TAXANE"],
+        "closesByClass": {
+          "PLATINUM": [],
+          "AROMATASE_INHIBITOR": ["NCT99000009"]
+        },
+        "distances": {}
+      },
+      "expect": {
+        "checks": [
+          {
+            "drug": "carboplatin",
+            "therapyClass": "PLATINUM"
+          },
+          {
+            "drug": "letrozole",
+            "therapyClass": "AROMATASE_INHIBITOR"
+          }
+        ],
+        "alerts": [
+          {
+            "therapyClass": "AROMATASE_INHIBITOR",
+            "drug": "letrozole",
+            "closes": [
+              {
+                "nctId": "NCT99000009",
+                "title": "NCT99000009",
+                "distanceKm": null
+              }
+            ],
+            "expiresOn": "2026-12-04"
+          }
+        ]
+      }
+    },
+    {
+      "id": "past-start-date",
+      "description": "A start date already past (or today) falls back to two weeks.",
+      "input": {
+        "today": "2026-12-28",
+        "startOn": "2026-12-28",
+        "meds": [
+          {
+            "text": "gemcitabine",
+            "status": "PLANNED"
+          }
+        ],
+        "alerted": [],
+        "closesByClass": {
+          "ANTIMETABOLITE": ["NCT99000001"]
+        },
+        "distances": {}
+      },
+      "expect": {
+        "checks": [
+          {
+            "drug": "gemcitabine",
+            "therapyClass": "ANTIMETABOLITE"
+          }
+        ],
+        "alerts": [
+          {
+            "therapyClass": "ANTIMETABOLITE",
+            "drug": "gemcitabine",
+            "closes": [
+              {
+                "nctId": "NCT99000001",
+                "title": "NCT99000001",
+                "distanceKm": null
+              }
+            ],
+            "expiresOn": "2027-01-11"
+          }
+        ]
+      }
+    }
+  ]
+}

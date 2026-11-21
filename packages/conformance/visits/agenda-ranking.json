@@ -1,0 +1,363 @@
+{
+  "id": "visits-agenda-ranking",
+  "description": "Visit Loop pre-visit agenda: Visit Loop's own contributions (One Fact Away unknowns, Eligibility Calendar and near-miss doors, proactive Door Check alerts) plus other features' items, ranked by urgency, then trials settled, then kind (symptom, unknown, result, door), then ID. Duplicate IDs keep the most urgent item; invalid items are dropped.",
+  "cases": [
+    {
+      "id": "rosa-before-visit",
+      "description": "Rosa: two Pulse symptoms, a result to discuss, LVEF settles 7 trials, a dated door, a running capecitabine alert.",
+      "input": {
+        "today": "2026-11-20",
+        "impacts": [
+          {
+            "fact": "lvef_percent",
+            "settles": 7,
+            "score": 6.5,
+            "trials": []
+          },
+          {
+            "fact": "anc",
+            "settles": 4,
+            "score": 3.9,
+            "trials": []
+          },
+          {
+            "fact": "brain_mets_status",
+            "settles": 4,
+            "score": 2.1,
+            "trials": []
+          }
+        ],
+        "calendar": [
+          {
+            "nctId": "NCT99000003",
+            "date": "2026-12-03",
+            "criteria": ["h4"],
+            "groupOnDate": "POSSIBLE_MATCH"
+          }
+        ],
+        "nearMisses": [
+          {
+            "nctId": "NCT99000003",
+            "criterion": "h4",
+            "reason": "TIME_WINDOW",
+            "facts": ["last_chemotherapy_date"]
+          },
+          {
+            "nctId": "NCT99000008",
+            "criterion": "h6",
+            "reason": "RESCREENED",
+            "facts": ["platelets"]
+          }
+        ],
+        "alerts": [
+          {
+            "therapyClass": "ANTIMETABOLITE",
+            "drug": "capecitabine",
+            "closes": [
+              {
+                "nctId": "NCT99000001",
+                "title": "A",
+                "distanceKm": 64
+              },
+              {
+                "nctId": "NCT99000002",
+                "title": "B",
+                "distanceKm": null
+              },
+              {
+                "nctId": "NCT99000004",
+                "title": "C",
+                "distanceKm": 12
+              }
+            ],
+            "before": 9,
+            "createdAt": "2026-11-20T10:00:00.000Z",
+            "expiresOn": "2026-12-04"
+          },
+          {
+            "therapyClass": "TAXANE",
+            "drug": "paclitaxel",
+            "closes": [
+              {
+                "nctId": "NCT99000005",
+                "title": "D",
+                "distanceKm": 5
+              }
+            ],
+            "before": 9,
+            "createdAt": "2026-10-01T10:00:00.000Z",
+            "expiresOn": "2026-10-15"
+          }
+        ],
+        "extra": [
+          {
+            "id": "symptom:mucositis",
+            "kind": "symptom",
+            "urgency": 2,
+            "messageKey": "visitLoop.agenda.unknown",
+            "params": {
+              "fact": "ecog"
+            },
+            "sourceRef": "pulse/1"
+          },
+          {
+            "id": "symptom:fatigue",
+            "kind": "symptom",
+            "urgency": 1,
+            "messageKey": "visitLoop.agenda.unknown",
+            "params": {},
+            "sourceRef": "pulse/2"
+          },
+          {
+            "id": "result:ct-nodule",
+            "kind": "result",
+            "urgency": 1,
+            "messageKey": "visitLoop.agenda.unknown",
+            "params": {},
+            "sourceRef": "results/ct"
+          },
+          {
+            "id": "symptom:fever",
+            "kind": "symptom",
+            "urgency": 3,
+            "messageKey": "visitLoop.agenda.unknown",
+            "params": {},
+            "sourceRef": "pulse/3"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "id": "symptom:fever",
+          "kind": "symptom",
+          "urgency": 3,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {},
+          "sourceRef": "pulse/3"
+        },
+        {
+          "id": "symptom:mucositis",
+          "kind": "symptom",
+          "urgency": 2,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {
+            "fact": "ecog"
+          },
+          "sourceRef": "pulse/1"
+        },
+        {
+          "id": "door:alert:ANTIMETABOLITE",
+          "kind": "door",
+          "urgency": 2,
+          "messageKey": "visitLoop.agenda.doorAlert",
+          "params": {
+            "drug": "capecitabine",
+            "count": 3
+          },
+          "sourceRef": "doorCheck/ANTIMETABOLITE"
+        },
+        {
+          "id": "unknown:lvef_percent",
+          "kind": "unknown",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {
+            "fact": "lvef_percent",
+            "settles": 7
+          },
+          "sourceRef": "oneFactAway/lvef_percent"
+        },
+        {
+          "id": "unknown:anc",
+          "kind": "unknown",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {
+            "fact": "anc",
+            "settles": 4
+          },
+          "sourceRef": "oneFactAway/anc"
+        },
+        {
+          "id": "unknown:brain_mets_status",
+          "kind": "unknown",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {
+            "fact": "brain_mets_status",
+            "settles": 4
+          },
+          "sourceRef": "oneFactAway/brain_mets_status"
+        },
+        {
+          "id": "symptom:fatigue",
+          "kind": "symptom",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {},
+          "sourceRef": "pulse/2"
+        },
+        {
+          "id": "result:ct-nodule",
+          "kind": "result",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {},
+          "sourceRef": "results/ct"
+        },
+        {
+          "id": "door:calendar:NCT99000003",
+          "kind": "door",
+          "urgency": 0,
+          "messageKey": "visitLoop.agenda.calendar",
+          "params": {
+            "nctId": "NCT99000003",
+            "date": "2026-12-03"
+          },
+          "sourceRef": "calendar/NCT99000003"
+        },
+        {
+          "id": "door:near:NCT99000008",
+          "kind": "door",
+          "urgency": 0,
+          "messageKey": "visitLoop.agenda.nearRetest",
+          "params": {
+            "nctId": "NCT99000008",
+            "fact": "platelets"
+          },
+          "sourceRef": "nearMiss/NCT99000008/h6"
+        }
+      ]
+    },
+    {
+      "id": "ties-and-duplicates",
+      "description": "Same urgency and settles: kind order, then ID by code units; a duplicate ID keeps the more urgent item; invalid urgency and kind are dropped.",
+      "input": {
+        "today": "2026-11-20",
+        "impacts": [
+          {
+            "fact": "ecog",
+            "settles": 2,
+            "score": 2,
+            "trials": []
+          },
+          {
+            "fact": "anc",
+            "settles": 2,
+            "score": 2,
+            "trials": []
+          }
+        ],
+        "calendar": [],
+        "nearMisses": [],
+        "alerts": [],
+        "extra": [
+          {
+            "id": "result:b",
+            "kind": "result",
+            "urgency": 1,
+            "messageKey": "visitLoop.agenda.unknown",
+            "params": {
+              "settles": 2
+            },
+            "sourceRef": "r"
+          },
+          {
+            "id": "result:a",
+            "kind": "result",
+            "urgency": 1,
+            "messageKey": "visitLoop.agenda.unknown",
+            "params": {
+              "settles": 2
+            },
+            "sourceRef": "r"
+          },
+          {
+            "id": "unknown:ecog",
+            "kind": "unknown",
+            "urgency": 2,
+            "messageKey": "visitLoop.agenda.unknown",
+            "params": {
+              "fact": "ecog",
+              "settles": 2
+            },
+            "sourceRef": "pulse/ecog"
+          },
+          {
+            "id": "bad:urgency",
+            "kind": "symptom",
+            "urgency": 7,
+            "messageKey": "visitLoop.agenda.unknown",
+            "params": {},
+            "sourceRef": "x"
+          },
+          {
+            "id": "bad:kind",
+            "kind": "other",
+            "urgency": 1,
+            "messageKey": "visitLoop.agenda.unknown",
+            "params": {},
+            "sourceRef": "x"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "id": "unknown:ecog",
+          "kind": "unknown",
+          "urgency": 2,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {
+            "fact": "ecog",
+            "settles": 2
+          },
+          "sourceRef": "pulse/ecog"
+        },
+        {
+          "id": "unknown:anc",
+          "kind": "unknown",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {
+            "fact": "anc",
+            "settles": 2
+          },
+          "sourceRef": "oneFactAway/anc"
+        },
+        {
+          "id": "result:a",
+          "kind": "result",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {
+            "settles": 2
+          },
+          "sourceRef": "r"
+        },
+        {
+          "id": "result:b",
+          "kind": "result",
+          "urgency": 1,
+          "messageKey": "visitLoop.agenda.unknown",
+          "params": {
+            "settles": 2
+          },
+          "sourceRef": "r"
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "description": "Nothing to ask: an empty agenda.",
+      "input": {
+        "today": "2026-11-20",
+        "impacts": [],
+        "calendar": [],
+        "nearMisses": [],
+        "alerts": [],
+        "extra": []
+      },
+      "expect": []
+    }
+  ]
+}
