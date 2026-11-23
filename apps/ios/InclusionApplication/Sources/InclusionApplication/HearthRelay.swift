@@ -76,7 +76,7 @@ public struct DeviceModelHearthHost: HearthHostPort {
     }
 }
 
-public struct HostUnavailable: Error {}
+public struct HostUnavailable: Error { public init() {} }
 
 // MARK: - The demo's simulated laptop: answers from the prepared demo pack
 
