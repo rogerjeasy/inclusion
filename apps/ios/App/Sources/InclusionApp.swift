@@ -38,6 +38,8 @@ final class AppModel {
     private var healthWatch: (@Sendable () -> Void)?
     private let trials: TrialsPort
     let push: MessagingPush
+    /// Hearth push (content-free): set it as HearthCircle.push and call sync(_:) when a circle opens.
+    let hearthPush: HearthPush?
     private let lockPort: DeviceLockPort
     private let connectivity: ConnectivityPort
     private let preferences: PreferencesPort
@@ -59,6 +61,12 @@ final class AppModel {
         auth = infra.auth
         providerSignIn = ProviderSignIn(auth: infra.auth)
         push = infra.push
+        if let messaging = infra.hearthPushMessaging, let store = infra.hearthPushStore {
+            hearthPush = HearthPush(crypto: HearthCrypto(), services: HearthPushServices(messaging: messaging, store: store,
+                                                                                        toggle: HearthPushSwitch(preferences: infra.preferences)))
+        } else {
+            hearthPush = nil
+        }
         lockPort = infra.lock
         connectivity = infra.connectivity
         preferences = infra.preferences
@@ -171,7 +179,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .list]
+        // A Hearth push while the app is open: the Family circle screen shows the alert itself.
+        if notification.request.content.userInfo["t"] as? String == "hearth" { return [] }
+        return [.banner, .list]
     }
 }
 
@@ -254,4 +264,11 @@ struct InclusionApp: App {
             .onOpenURL { _ = handleSignInURL($0) }
         }
     }
+}
+
+/// Hearth push's device-wide switch: a preference on this device, never health data.
+struct HearthPushSwitch: PushSwitchPort {
+    let preferences: PreferencesPort
+    func isOn() -> Bool { preferences.bool("pref.hearthPush") ?? false }
+    func set(_ on: Bool) { preferences.set("pref.hearthPush", on) }
 }
