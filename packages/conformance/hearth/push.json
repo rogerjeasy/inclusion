@@ -1,21 +1,27 @@
 {
-  "description": "Hearth push (content-free FCM): the slot and push key a device derives from the circle alert key, and the ping MAC the hearthPing function checks. HMAC-SHA256, first 16 bytes, base64url without padding.",
+  "description": "Hearth push (content-free FCM). Every member derives the circle push-auth key pushAuthKey = HKDF-SHA256(ikm = alertKey bytes, salt = empty, info, 32 bytes). A device slot is HMAC-SHA256(alertKey, slotLabel), first 16 bytes. Registrations and pings carry HMAC-SHA256(pushAuthKey, text), first 16 bytes; registration text = \"reg\\n\" + slot + \"\\n\" + tokenHash + \"\\n\" + ts, with tokenHash = SHA-256(token); ping text = \"ping\\n\" + pingId + \"\\n\" + slot + \"\\n\" + ts. All base64url without padding.",
   "alertKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+  "info": "inclusion-hearth-push-v1",
+  "pushAuthKey": "CPbdSRLTonM68vnyW5_cq-tqcW-MBFjBf1JGsrHYtXA",
   "deviceId": "Dd0123456789abcdefghij",
   "slotLabel": "hearth-push:Dd0123456789abcdefghij",
-  "keyLabel": "hearth-push-key:Dd0123456789abcdefghij",
   "slot": "G5cb3Jh5WX4o-kEMPNwZEA",
-  "key": "-FJIEDSD9LDgT2ljpv8BNA",
+  "registration": {
+    "token": "fcm-Token_123:APA91bHabcdefghijklmnopqrstuvwxyz",
+    "tokenHash": "pekY4yGfoudYwL9EbamVFt6E3Z1pXUSETxv1xTTMpVg",
+    "ts": 1795000000000,
+    "mac": "TIieVJhEWhtY2hmecv070A"
+  },
   "pings": [
     {
       "pingId": "Pp0123456789abcdefghij",
       "ts": 1795000000000,
-      "mac": "YTwM576ZP-kzMzED_A4V8g"
+      "mac": "j5oTSk2cHAuyybLpXpIOyw"
     },
     {
       "pingId": "Qq0123456789abcdefghij",
       "ts": 1795000012345,
-      "mac": "MoQpMoJqarRg3az_daILQg"
+      "mac": "15Y-PlTxNLDkhJFQXaROFQ"
     }
   ]
 }
