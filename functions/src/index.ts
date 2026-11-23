@@ -12,3 +12,4 @@ export { pressureReport } from './pressureReport.js';
 export { impactCount, routingTelemetry } from './counters.js';
 export { openCriteria } from './openCriteria.js';
 export { checkDrift, driftSample, driftSampleNow } from './driftMonitor.js';
+export { hearthPing } from './hearthPing.js';
