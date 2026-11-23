@@ -355,6 +355,7 @@ struct RecordsView: View {
                 case nil: EmptyView()
                 }
                 Card(title: t("records_samplesTitle")) { SamplePicker() }
+                PortalCard()
                 Card(title: t("interview_cardTitle")) {
                     Muted(t("interview_cardBody"))
                     NavigationLink(t("interview_start")) { InterviewView() }.buttonStyle(.borderedProminent).tapTarget()
