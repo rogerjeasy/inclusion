@@ -153,7 +153,7 @@ export const deInbox = {
       },
     },
     explain: {
-      ask: 'Was ist ein {test}-Test?',
+      ask: 'Über den {test}-Test',
       title: 'Über diesen Test',
       cloud: 'Öffentliche Frage, in der Cloud beantwortet',
       device: 'Auf diesem Gerät beantwortet',

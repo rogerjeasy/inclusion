@@ -1615,14 +1615,14 @@
     <string name="visitLoop_openBrief">Apri il riepilogo</string>
     <string name="visitLoop_urgency_0">Buono a sapersi</string>
     <string name="visitLoop_urgency_1">Da chiedere</string>
-    <string name="visitLoop_urgency_2">Prima che sia tardi</string>
+    <string name="visitLoop_urgency_2">Da chiedere a questa visita</string>
     <string name="visitLoop_urgency_3">Chiama ora</string>
     <string name="visitLoop_agenda_openIn">Chiedi il tuo risultato di {fact}. Conta in {count} studi da discutere.</string>
     <string name="visitLoop_agenda_openInOne">Chiedi il tuo risultato di {fact}. Conta in {count} studio da discutere.</string>
     <string name="visitLoop_agenda_unknown">Chiedi il tuo risultato di {fact}. Decide {settles} studi.</string>
     <string name="visitLoop_agenda_unknownOne">Chiedi il tuo risultato di {fact}. Decide {settles} studio.</string>
-    <string name="visitLoop_agenda_doorAlert">Iniziare {drug} chiuderebbe {count} studi adatti a te oggi. Chiedi informazioni prima della prima dose.</string>
-    <string name="visitLoop_agenda_doorAlertOne">Iniziare {drug} chiuderebbe {count} studio adatto a te oggi. Chiedi informazioni prima della prima dose.</string>
+    <string name="visitLoop_agenda_doorAlert">Iniziare {drug} chiuderebbe {count} studi oggi ancora aperti per te. Chiedi informazioni prima della prima dose.</string>
+    <string name="visitLoop_agenda_doorAlertOne">Iniziare {drug} chiuderebbe {count} studio oggi ancora aperto per te. Chiedi informazioni prima della prima dose.</string>
     <string name="visitLoop_agenda_calendar">{nctId} potrebbe aprirsi il {date}. Chiedi se i tempi della tua terapia contano.</string>
     <string name="visitLoop_agenda_nearRetest">Una regola su {fact} tiene chiuso {nctId}. Chiedi se è previsto un nuovo esame.</string>
     <string name="visitLoop_agenda_nearTime">Un limite di tempo su {fact} tiene chiuso {nctId}. Chiedi quando potrebbe aprirsi.</string>
@@ -1675,8 +1675,8 @@
     <string name="visitLoop_saved">Salvato. Studi ricontrollati: {rescreened}. Ora possibile corrispondenza: {possible}.</string>
     <string name="visitLoop_medsSaved">Farmaci annotati: {count}. Non vengono aggiunti alla tua storia di terapia finché non li inizi.</string>
     <string name="visitLoop_alertTitle">Prima della prima dose</string>
-    <string name="visitLoop_alertBody">Iniziare {drug} chiuderebbe {count} studi adatti a te oggi.</string>
-    <string name="visitLoop_alertBodyOne">Iniziare {drug} chiuderebbe {count} studio adatto a te oggi.</string>
+    <string name="visitLoop_alertBody">Iniziare {drug} chiuderebbe {count} studi oggi ancora aperti per te.</string>
+    <string name="visitLoop_alertBodyOne">Iniziare {drug} chiuderebbe {count} studio oggi ancora aperto per te.</string>
     <string name="visitLoop_alertAsk">Valuta di chiedere al tuo oncologo di questi studi prima della prima dose. Decide il tuo team di cura.</string>
     <string name="visitLoop_alertUntil">Visibile fino al {date}. La domanda è nella tua lista.</string>
     <string name="visitLoop_dismiss">Nascondi</string>
@@ -1997,7 +1997,7 @@
     <string name="pulse_trends_summary">{name}: il peggio è stato {level} il {date}.</string>
     <string name="pulse_agenda_title">Per la sua prossima visita</string>
     <string name="pulse_agenda_lede">Punti delle sue schede da menzionare. La sua équipe di cura decide cosa significano.</string>
-    <string name="pulse_agenda_fever">Ha avuto febbre per {days} giorno/i; la più alta è stata {max} °C (l’ultima il {date}).</string>
+    <string name="pulse_agenda_fever">Febbre in {days} degli ultimi 14 giorni; la più alta è stata {max} °C (l’ultima il {date}).</string>
     <string name="pulse_agenda_activity">Si sente stanco/a da {days} giorni di fila. Alcuni studi chiedono dell’attività quotidiana (ECOG). Ne parli con la sua équipe.</string>
     <string name="pulse_agenda_symptoms_mouth_sores">Piaghe in bocca o in gola: moderate o peggio in {days} degli ultimi {window} giorni.</string>
     <string name="pulse_agenda_symptoms_decreased_appetite">Poco appetito: moderato o peggio in {days} degli ultimi {window} giorni.</string>

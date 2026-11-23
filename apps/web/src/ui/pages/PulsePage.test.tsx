@@ -133,7 +133,7 @@ describe('Daily Pulse', () => {
     const { patient } = await renderPatient('/pulse', { state: { sampleId: 'rosa', facts } });
     expect(await screen.findByText('A change you may want to record')).toBeInTheDocument();
     expect(screen.getByText('ECOG may now be 2. Update your facts?')).toBeInTheDocument();
-    expect(screen.getByText(/You had a fever on 1 day/)).toBeInTheDocument();
+    expect(screen.getByText(/Fever on 1 of the last 14 days/)).toBeInTheDocument();
     expect(screen.getByText(/Synthetic Cancer Center \(demo\)/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Yes, update my facts' }));
     await waitFor(async () =>

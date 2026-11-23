@@ -1615,14 +1615,14 @@
     <string name="visitLoop_openBrief">Ouvrir le résumé</string>
     <string name="visitLoop_urgency_0">Bon à savoir</string>
     <string name="visitLoop_urgency_1">À demander</string>
-    <string name="visitLoop_urgency_2">Avant qu’il ne soit trop tard</string>
+    <string name="visitLoop_urgency_2">À aborder à cette visite</string>
     <string name="visitLoop_urgency_3">Appelez maintenant</string>
     <string name="visitLoop_agenda_openIn">Demandez votre résultat de {fact}. Il compte dans {count} essais à discuter.</string>
     <string name="visitLoop_agenda_openInOne">Demandez votre résultat de {fact}. Il compte dans {count} essai à discuter.</string>
     <string name="visitLoop_agenda_unknown">Demandez votre résultat de {fact}. Il tranche {settles} essais.</string>
     <string name="visitLoop_agenda_unknownOne">Demandez votre résultat de {fact}. Il tranche {settles} essai.</string>
-    <string name="visitLoop_agenda_doorAlert">Commencer {drug} fermerait {count} essais qui vous correspondent aujourd’hui. Posez la question avant la première dose.</string>
-    <string name="visitLoop_agenda_doorAlertOne">Commencer {drug} fermerait {count} essai qui vous correspond aujourd’hui. Posez la question avant la première dose.</string>
+    <string name="visitLoop_agenda_doorAlert">Commencer {drug} fermerait {count} essais encore ouverts pour vous aujourd’hui. Posez la question avant la première dose.</string>
+    <string name="visitLoop_agenda_doorAlertOne">Commencer {drug} fermerait {count} essai encore ouvert pour vous aujourd’hui. Posez la question avant la première dose.</string>
     <string name="visitLoop_agenda_calendar">{nctId} pourrait s’ouvrir le {date}. Demandez si le calendrier de votre traitement compte.</string>
     <string name="visitLoop_agenda_nearRetest">Une règle sur {fact} garde {nctId} fermé. Demandez si un nouveau test est prévu.</string>
     <string name="visitLoop_agenda_nearTime">Un délai sur {fact} garde {nctId} fermé. Demandez quand il pourrait s’ouvrir.</string>
@@ -1675,8 +1675,8 @@
     <string name="visitLoop_saved">Enregistré. Essais revérifiés : {rescreened}. Désormais correspondance possible : {possible}.</string>
     <string name="visitLoop_medsSaved">Médicaments notés : {count}. Ils ne sont ajoutés à votre historique de traitement qu’une fois commencés.</string>
     <string name="visitLoop_alertTitle">Avant la première dose</string>
-    <string name="visitLoop_alertBody">Commencer {drug} fermerait {count} essais qui vous correspondent aujourd’hui.</string>
-    <string name="visitLoop_alertBodyOne">Commencer {drug} fermerait {count} essai qui vous correspond aujourd’hui.</string>
+    <string name="visitLoop_alertBody">Commencer {drug} fermerait {count} essais encore ouverts pour vous aujourd’hui.</string>
+    <string name="visitLoop_alertBodyOne">Commencer {drug} fermerait {count} essai encore ouvert pour vous aujourd’hui.</string>
     <string name="visitLoop_alertAsk">Pensez à interroger votre oncologue sur ces essais avant la première dose. Votre équipe soignante décide.</string>
     <string name="visitLoop_alertUntil">Affiché jusqu’au {date}. La question est sur votre liste.</string>
     <string name="visitLoop_dismiss">Masquer</string>
@@ -1997,7 +1997,7 @@
     <string name="pulse_trends_summary">{name} : pire niveau {level} le {date}.</string>
     <string name="pulse_agenda_title">Pour votre prochaine visite</string>
     <string name="pulse_agenda_lede">Des points de vos bilans à aborder. Votre équipe de soins décide de ce qu’ils signifient.</string>
-    <string name="pulse_agenda_fever">Vous avez eu de la fièvre {days} jour(s) ; la plus haute était {max} °C (la dernière le {date}).</string>
+    <string name="pulse_agenda_fever">Fièvre sur {days} des 14 derniers jours ; la plus haute était {max} °C (la dernière le {date}).</string>
     <string name="pulse_agenda_activity">Vous vous sentez fatigué(e) depuis {days} jours de suite. Certains essais posent des questions sur l’activité quotidienne (ECOG). Parlez-en à votre équipe.</string>
     <string name="pulse_agenda_symptoms_mouth_sores">Plaies dans la bouche ou la gorge : modérées ou pires {days} jours sur les {window} derniers.</string>
     <string name="pulse_agenda_symptoms_decreased_appetite">Peu d’appétit : modéré ou pire {days} jours sur les {window} derniers.</string>

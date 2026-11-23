@@ -60,7 +60,7 @@ export const frVisitLoop = {
     openBrief: 'Ouvrir le résumé',
     urgency: {
       '3': 'Appelez maintenant',
-      '2': 'Avant qu’il ne soit trop tard',
+      '2': 'À aborder à cette visite',
       '1': 'À demander',
       '0': 'Bon à savoir',
     },
@@ -72,9 +72,9 @@ export const frVisitLoop = {
       unknown: 'Demandez votre résultat de {fact}. Il tranche {settles} essais.',
       unknownOne: 'Demandez votre résultat de {fact}. Il tranche {settles} essai.',
       doorAlert:
-        'Commencer {drug} fermerait {count} essais qui vous correspondent aujourd’hui. Posez la question avant la première dose.',
+        'Commencer {drug} fermerait {count} essais encore ouverts pour vous aujourd’hui. Posez la question avant la première dose.',
       doorAlertOne:
-        'Commencer {drug} fermerait {count} essai qui vous correspond aujourd’hui. Posez la question avant la première dose.',
+        'Commencer {drug} fermerait {count} essai encore ouvert pour vous aujourd’hui. Posez la question avant la première dose.',
       calendar:
         '{nctId} pourrait s’ouvrir le {date}. Demandez si le calendrier de votre traitement compte.',
       nearRetest:
@@ -143,8 +143,8 @@ export const frVisitLoop = {
     medsSaved:
       'Médicaments notés : {count}. Ils ne sont ajoutés à votre historique de traitement qu’une fois commencés.',
     alertTitle: 'Avant la première dose',
-    alertBody: 'Commencer {drug} fermerait {count} essais qui vous correspondent aujourd’hui.',
-    alertBodyOne: 'Commencer {drug} fermerait {count} essai qui vous correspond aujourd’hui.',
+    alertBody: 'Commencer {drug} fermerait {count} essais encore ouverts pour vous aujourd’hui.',
+    alertBodyOne: 'Commencer {drug} fermerait {count} essai encore ouvert pour vous aujourd’hui.',
     alertAsk:
       'Pensez à interroger votre oncologue sur ces essais avant la première dose. Votre équipe soignante décide.',
     alertUntil: 'Affiché jusqu’au {date}. La question est sur votre liste.',

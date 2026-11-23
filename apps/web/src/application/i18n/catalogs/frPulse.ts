@@ -163,7 +163,7 @@ export const frPulse = {
       title: 'Pour votre prochaine visite',
       lede: 'Des points de vos bilans à aborder. Votre équipe de soins décide de ce qu’ils signifient.',
       fever:
-        'Vous avez eu de la fièvre {days} jour(s) ; la plus haute était {max} °C (la dernière le {date}).',
+        'Fièvre sur {days} des 14 derniers jours ; la plus haute était {max} °C (la dernière le {date}).',
       activity:
         'Vous vous sentez fatigué(e) depuis {days} jours de suite. Certains essais posent des questions sur l’activité quotidienne (ECOG). Parlez-en à votre équipe.',
       symptoms: {

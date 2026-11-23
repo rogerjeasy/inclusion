@@ -101,7 +101,9 @@ describe('Visit Loop', () => {
     ).toBeInTheDocument();
     const alert = await screen.findByRole('alert');
     expect(
-      within(alert).getByText('Starting capecitabine would close 1 trial you match today.'),
+      within(alert).getByText(
+        'Starting capecitabine would close 1 trial that is open to you today.',
+      ),
     ).toBeInTheDocument();
     expect(
       within(alert).getByRole('link', { name: 'Study before any antimetabolite' }),
@@ -115,9 +117,9 @@ describe('Visit Loop', () => {
     const texts = items2.map((li) => li.textContent ?? '');
     const door = texts.findIndex((x) => /Starting capecitabine would close 1 trial/.test(x));
     expect(door).toBeGreaterThanOrEqual(0);
-    const urgentLabel = /^(Call now|Before it is too late)/;
+    const urgentLabel = /^(Call now|Raise at this visit)/;
     expect(texts.slice(0, door + 1).every((x) => urgentLabel.test(x))).toBe(true);
-    expect(texts.some((x) => x.startsWith('Call now') && /fever/.test(x))).toBe(true);
+    expect(texts.some((x) => x.startsWith('Call now') && /fever/i.test(x))).toBe(true);
     expect(screen.queryByText(/It decides 1 trial\./)).toBeNull();
 
     // The agenda goes to the care team through the encrypted Round-Trip link.

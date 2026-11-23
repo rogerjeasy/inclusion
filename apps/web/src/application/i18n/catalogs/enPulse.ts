@@ -154,7 +154,7 @@ export const enPulse = {
     agenda: {
       title: 'For your next visit',
       lede: 'Things from your check-ins worth bringing up. Your care team decides what they mean.',
-      fever: 'You had a fever on {days} day(s); the highest was {max} °C (last on {date}).',
+      fever: 'Fever on {days} of the last 14 days; the highest was {max} °C (last on {date}).',
       activity:
         'You’ve felt tired for {days} days in a row. Some trials ask about daily activity (ECOG). Ask your team about it.',
       symptoms: {

@@ -1615,14 +1615,14 @@
     <string name="visitLoop_openBrief">Zusammenfassung öffnen</string>
     <string name="visitLoop_urgency_0">Gut zu wissen</string>
     <string name="visitLoop_urgency_1">Nachfragen</string>
-    <string name="visitLoop_urgency_2">Bevor es zu spät ist</string>
+    <string name="visitLoop_urgency_2">Bei diesem Termin ansprechen</string>
     <string name="visitLoop_urgency_3">Jetzt anrufen</string>
     <string name="visitLoop_agenda_openIn">Fragen Sie nach Ihrem Wert für {fact}. Er zählt bei {count} Studien, die ein Gespräch brauchen.</string>
     <string name="visitLoop_agenda_openInOne">Fragen Sie nach Ihrem Wert für {fact}. Er zählt bei {count} Studie, die ein Gespräch braucht.</string>
     <string name="visitLoop_agenda_unknown">Fragen Sie nach Ihrem Wert für {fact}. Er klärt {settles} Studien.</string>
     <string name="visitLoop_agenda_unknownOne">Fragen Sie nach Ihrem Wert für {fact}. Er klärt {settles} Studie.</string>
-    <string name="visitLoop_agenda_doorAlert">Der Beginn mit {drug} würde {count} Studien schließen, die heute zu Ihnen passen. Fragen Sie vor der ersten Dosis danach.</string>
-    <string name="visitLoop_agenda_doorAlertOne">Der Beginn mit {drug} würde {count} Studie schließen, die heute zu Ihnen passt. Fragen Sie vor der ersten Dosis danach.</string>
+    <string name="visitLoop_agenda_doorAlert">Der Beginn mit {drug} würde {count} Studien schließen, die Ihnen heute offenstehen. Fragen Sie vor der ersten Dosis danach.</string>
+    <string name="visitLoop_agenda_doorAlertOne">Der Beginn mit {drug} würde {count} Studie schließen, die Ihnen heute offensteht. Fragen Sie vor der ersten Dosis danach.</string>
     <string name="visitLoop_agenda_calendar">{nctId} könnte sich am {date} öffnen. Fragen Sie, ob der Zeitpunkt Ihrer Behandlung eine Rolle spielt.</string>
     <string name="visitLoop_agenda_nearRetest">Eine Regel zu {fact} hält {nctId} geschlossen. Fragen Sie, ob ein neuer Test fällig ist.</string>
     <string name="visitLoop_agenda_nearTime">Eine Frist zu {fact} hält {nctId} geschlossen. Fragen Sie, wann sie sich öffnen könnte.</string>
@@ -1675,8 +1675,8 @@
     <string name="visitLoop_saved">Gespeichert. Erneut geprüfte Studien: {rescreened}. Jetzt mögliche Übereinstimmung: {possible}.</string>
     <string name="visitLoop_medsSaved">Notierte Medikamente: {count}. Sie kommen erst in Ihre Behandlungsgeschichte, wenn Sie sie beginnen.</string>
     <string name="visitLoop_alertTitle">Vor der ersten Dosis</string>
-    <string name="visitLoop_alertBody">Der Beginn mit {drug} würde {count} Studien schließen, die heute zu Ihnen passen.</string>
-    <string name="visitLoop_alertBodyOne">Der Beginn mit {drug} würde {count} Studie schließen, die heute zu Ihnen passt.</string>
+    <string name="visitLoop_alertBody">Der Beginn mit {drug} würde {count} Studien schließen, die Ihnen heute offenstehen.</string>
+    <string name="visitLoop_alertBodyOne">Der Beginn mit {drug} würde {count} Studie schließen, die Ihnen heute offensteht.</string>
     <string name="visitLoop_alertAsk">Fragen Sie Ihre Onkologin oder Ihren Onkologen vor der ersten Dosis nach diesen Studien. Ihr Behandlungsteam entscheidet.</string>
     <string name="visitLoop_alertUntil">Angezeigt bis {date}. Die Frage steht auf Ihrer Liste.</string>
     <string name="visitLoop_dismiss">Ausblenden</string>
@@ -1793,7 +1793,7 @@
     <string name="inbox_doors_groups_TUMOR_MARKER">Tumormarker</string>
     <string name="inbox_doors_groups_IMAGING">Bildgebung</string>
     <string name="inbox_doors_groups_PATHOLOGY">Pathologie</string>
-    <string name="inbox_explain_ask">Was ist ein {test}-Test?</string>
+    <string name="inbox_explain_ask">Über den {test}-Test</string>
     <string name="inbox_explain_title">Über diesen Test</string>
     <string name="inbox_explain_cloud">Öffentliche Frage, in der Cloud beantwortet</string>
     <string name="inbox_explain_device">Auf diesem Gerät beantwortet</string>
@@ -1997,7 +1997,7 @@
     <string name="pulse_trends_summary">{name}: am schlimmsten {level} am {date}.</string>
     <string name="pulse_agenda_title">Für Ihren nächsten Termin</string>
     <string name="pulse_agenda_lede">Punkte aus Ihren Einträgen, die Sie ansprechen sollten. Ihr Behandlungsteam entscheidet, was sie bedeuten.</string>
-    <string name="pulse_agenda_fever">Sie hatten an {days} Tag(en) Fieber; am höchsten {max} °C (zuletzt am {date}).</string>
+    <string name="pulse_agenda_fever">Fieber an {days} der letzten 14 Tage; am höchsten {max} °C (zuletzt am {date}).</string>
     <string name="pulse_agenda_activity">Sie fühlen sich seit {days} Tagen in Folge müde. Manche Studien fragen nach der täglichen Aktivität (ECOG). Fragen Sie Ihr Team danach.</string>
     <string name="pulse_agenda_symptoms_mouth_sores">Wunde Stellen in Mund oder Rachen: mittel oder stärker an {days} der letzten {window} Tage.</string>
     <string name="pulse_agenda_symptoms_decreased_appetite">Wenig Appetit: mittel oder stärker an {days} der letzten {window} Tage.</string>

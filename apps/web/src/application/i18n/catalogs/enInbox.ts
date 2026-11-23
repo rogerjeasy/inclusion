@@ -146,7 +146,7 @@ export const enInbox = {
       },
     },
     explain: {
-      ask: 'What is a {test} test?',
+      ask: 'About the {test} test',
       title: 'About this test',
       cloud: 'Public question, answered in the cloud',
       device: 'Answered on this device',

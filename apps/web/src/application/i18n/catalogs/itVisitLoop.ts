@@ -58,7 +58,7 @@ export const itVisitLoop = {
     openBrief: 'Apri il riepilogo',
     urgency: {
       '3': 'Chiama ora',
-      '2': 'Prima che sia tardi',
+      '2': 'Da chiedere a questa visita',
       '1': 'Da chiedere',
       '0': 'Buono a sapersi',
     },
@@ -68,9 +68,9 @@ export const itVisitLoop = {
       unknown: 'Chiedi il tuo risultato di {fact}. Decide {settles} studi.',
       unknownOne: 'Chiedi il tuo risultato di {fact}. Decide {settles} studio.',
       doorAlert:
-        'Iniziare {drug} chiuderebbe {count} studi adatti a te oggi. Chiedi informazioni prima della prima dose.',
+        'Iniziare {drug} chiuderebbe {count} studi oggi ancora aperti per te. Chiedi informazioni prima della prima dose.',
       doorAlertOne:
-        'Iniziare {drug} chiuderebbe {count} studio adatto a te oggi. Chiedi informazioni prima della prima dose.',
+        'Iniziare {drug} chiuderebbe {count} studio oggi ancora aperto per te. Chiedi informazioni prima della prima dose.',
       calendar: '{nctId} potrebbe aprirsi il {date}. Chiedi se i tempi della tua terapia contano.',
       nearRetest: 'Una regola su {fact} tiene chiuso {nctId}. Chiedi se è previsto un nuovo esame.',
       nearTime:
@@ -137,8 +137,8 @@ export const itVisitLoop = {
     medsSaved:
       'Farmaci annotati: {count}. Non vengono aggiunti alla tua storia di terapia finché non li inizi.',
     alertTitle: 'Prima della prima dose',
-    alertBody: 'Iniziare {drug} chiuderebbe {count} studi adatti a te oggi.',
-    alertBodyOne: 'Iniziare {drug} chiuderebbe {count} studio adatto a te oggi.',
+    alertBody: 'Iniziare {drug} chiuderebbe {count} studi oggi ancora aperti per te.',
+    alertBodyOne: 'Iniziare {drug} chiuderebbe {count} studio oggi ancora aperto per te.',
     alertAsk:
       'Valuta di chiedere al tuo oncologo di questi studi prima della prima dose. Decide il tuo team di cura.',
     alertUntil: 'Visibile fino al {date}. La domanda è nella tua lista.',

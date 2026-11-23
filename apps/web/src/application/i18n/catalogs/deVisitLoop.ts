@@ -59,7 +59,7 @@ export const deVisitLoop = {
     openBrief: 'Zusammenfassung öffnen',
     urgency: {
       '3': 'Jetzt anrufen',
-      '2': 'Bevor es zu spät ist',
+      '2': 'Bei diesem Termin ansprechen',
       '1': 'Nachfragen',
       '0': 'Gut zu wissen',
     },
@@ -71,9 +71,9 @@ export const deVisitLoop = {
       unknown: 'Fragen Sie nach Ihrem Wert für {fact}. Er klärt {settles} Studien.',
       unknownOne: 'Fragen Sie nach Ihrem Wert für {fact}. Er klärt {settles} Studie.',
       doorAlert:
-        'Der Beginn mit {drug} würde {count} Studien schließen, die heute zu Ihnen passen. Fragen Sie vor der ersten Dosis danach.',
+        'Der Beginn mit {drug} würde {count} Studien schließen, die Ihnen heute offenstehen. Fragen Sie vor der ersten Dosis danach.',
       doorAlertOne:
-        'Der Beginn mit {drug} würde {count} Studie schließen, die heute zu Ihnen passt. Fragen Sie vor der ersten Dosis danach.',
+        'Der Beginn mit {drug} würde {count} Studie schließen, die Ihnen heute offensteht. Fragen Sie vor der ersten Dosis danach.',
       calendar:
         '{nctId} könnte sich am {date} öffnen. Fragen Sie, ob der Zeitpunkt Ihrer Behandlung eine Rolle spielt.',
       nearRetest:
@@ -145,8 +145,10 @@ export const deVisitLoop = {
     medsSaved:
       'Notierte Medikamente: {count}. Sie kommen erst in Ihre Behandlungsgeschichte, wenn Sie sie beginnen.',
     alertTitle: 'Vor der ersten Dosis',
-    alertBody: 'Der Beginn mit {drug} würde {count} Studien schließen, die heute zu Ihnen passen.',
-    alertBodyOne: 'Der Beginn mit {drug} würde {count} Studie schließen, die heute zu Ihnen passt.',
+    alertBody:
+      'Der Beginn mit {drug} würde {count} Studien schließen, die Ihnen heute offenstehen.',
+    alertBodyOne:
+      'Der Beginn mit {drug} würde {count} Studie schließen, die Ihnen heute offensteht.',
     alertAsk:
       'Fragen Sie Ihre Onkologin oder Ihren Onkologen vor der ersten Dosis nach diesen Studien. Ihr Behandlungsteam entscheidet.',
     alertUntil: 'Angezeigt bis {date}. Die Frage steht auf Ihrer Liste.',

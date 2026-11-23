@@ -1615,14 +1615,14 @@
     <string name="visitLoop_openBrief">Abrir el resumen</string>
     <string name="visitLoop_urgency_0">Para saber</string>
     <string name="visitLoop_urgency_1">Pregunte</string>
-    <string name="visitLoop_urgency_2">Antes de que sea tarde</string>
+    <string name="visitLoop_urgency_2">Para hablar en esta visita</string>
     <string name="visitLoop_urgency_3">Llame ahora</string>
     <string name="visitLoop_agenda_openIn">Pida su resultado de {fact}. Cuenta en {count} ensayos que requieren una conversación.</string>
     <string name="visitLoop_agenda_openInOne">Pida su resultado de {fact}. Cuenta en {count} ensayo que requiere una conversación.</string>
     <string name="visitLoop_agenda_unknown">Pida su resultado de {fact}. Decide {settles} ensayos.</string>
     <string name="visitLoop_agenda_unknownOne">Pida su resultado de {fact}. Decide {settles} ensayo.</string>
-    <string name="visitLoop_agenda_doorAlert">Empezar {drug} cerraría {count} ensayos que hoy le corresponden. Pregunte por ellos antes de la primera dosis.</string>
-    <string name="visitLoop_agenda_doorAlertOne">Empezar {drug} cerraría {count} ensayo que hoy le corresponde. Pregunte por él antes de la primera dosis.</string>
+    <string name="visitLoop_agenda_doorAlert">Empezar {drug} cerraría {count} ensayos que hoy siguen abiertos para usted. Pregunte por ellos antes de la primera dosis.</string>
+    <string name="visitLoop_agenda_doorAlertOne">Empezar {drug} cerraría {count} ensayo que hoy sigue abierto para usted. Pregunte por él antes de la primera dosis.</string>
     <string name="visitLoop_agenda_calendar">{nctId} podría abrirse el {date}. Pregunte si importa el momento de su tratamiento.</string>
     <string name="visitLoop_agenda_nearRetest">Una regla sobre {fact} mantiene cerrado {nctId}. Pregunte si toca una nueva prueba.</string>
     <string name="visitLoop_agenda_nearTime">Un plazo sobre {fact} mantiene cerrado {nctId}. Pregunte cuándo podría abrirse.</string>
@@ -1675,8 +1675,8 @@
     <string name="visitLoop_saved">Guardado. Ensayos revisados de nuevo: {rescreened}. Ahora posible coincidencia: {possible}.</string>
     <string name="visitLoop_medsSaved">Medicamentos anotados: {count}. No se añaden a su historial de tratamiento hasta que los empiece.</string>
     <string name="visitLoop_alertTitle">Antes de la primera dosis</string>
-    <string name="visitLoop_alertBody">Empezar {drug} cerraría {count} ensayos que hoy le corresponden.</string>
-    <string name="visitLoop_alertBodyOne">Empezar {drug} cerraría {count} ensayo que hoy le corresponde.</string>
+    <string name="visitLoop_alertBody">Empezar {drug} cerraría {count} ensayos que hoy siguen abiertos para usted.</string>
+    <string name="visitLoop_alertBodyOne">Empezar {drug} cerraría {count} ensayo que hoy sigue abierto para usted.</string>
     <string name="visitLoop_alertAsk">Considere preguntar a su oncólogo por estos ensayos antes de la primera dosis. Su equipo de atención decide.</string>
     <string name="visitLoop_alertUntil">Se muestra hasta el {date}. La pregunta está en su lista.</string>
     <string name="visitLoop_dismiss">Ocultar</string>
@@ -1997,7 +1997,7 @@
     <string name="pulse_trends_summary">{name}: lo peor fue {level} el {date}.</string>
     <string name="pulse_agenda_title">Para su próxima visita</string>
     <string name="pulse_agenda_lede">Cosas de sus registros que vale la pena mencionar. Su equipo de atención decide lo que significan.</string>
-    <string name="pulse_agenda_fever">Tuvo fiebre {days} día(s); la más alta fue {max} °C (la última el {date}).</string>
+    <string name="pulse_agenda_fever">Fiebre en {days} de los últimos 14 días; la más alta fue {max} °C (la última el {date}).</string>
     <string name="pulse_agenda_activity">Se ha sentido cansado(a) {days} días seguidos. Algunos estudios preguntan por la actividad diaria (ECOG). Pregúntele a su equipo.</string>
     <string name="pulse_agenda_symptoms_mouth_sores">Llagas en la boca o la garganta: moderadas o peor {days} de los últimos {window} días.</string>
     <string name="pulse_agenda_symptoms_decreased_appetite">Poco apetito: moderado o peor {days} de los últimos {window} días.</string>

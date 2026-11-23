@@ -1615,14 +1615,14 @@
     <string name="visitLoop_openBrief">Open the brief</string>
     <string name="visitLoop_urgency_0">Good to know</string>
     <string name="visitLoop_urgency_1">Ask</string>
-    <string name="visitLoop_urgency_2">Before it is too late</string>
+    <string name="visitLoop_urgency_2">Raise at this visit</string>
     <string name="visitLoop_urgency_3">Call now</string>
     <string name="visitLoop_agenda_openIn">Ask for your {fact} result. It comes up in {count} trials that need a conversation.</string>
     <string name="visitLoop_agenda_openInOne">Ask for your {fact} result. It comes up in {count} trial that needs a conversation.</string>
     <string name="visitLoop_agenda_unknown">Ask for your {fact} result. It decides {settles} trials.</string>
     <string name="visitLoop_agenda_unknownOne">Ask for your {fact} result. It decides {settles} trial.</string>
-    <string name="visitLoop_agenda_doorAlert">Starting {drug} would close {count} trials you match today. Ask about them before the first dose.</string>
-    <string name="visitLoop_agenda_doorAlertOne">Starting {drug} would close {count} trial you match today. Ask about it before the first dose.</string>
+    <string name="visitLoop_agenda_doorAlert">Starting {drug} would close {count} trials that are open to you today. Ask about them before the first dose.</string>
+    <string name="visitLoop_agenda_doorAlertOne">Starting {drug} would close {count} trial that is open to you today. Ask about it before the first dose.</string>
     <string name="visitLoop_agenda_calendar">{nctId} may open on {date}. Ask whether the timing of your treatment matters.</string>
     <string name="visitLoop_agenda_nearRetest">One rule about {fact} keeps {nctId} closed. Ask whether a new test is due.</string>
     <string name="visitLoop_agenda_nearTime">One time limit about {fact} keeps {nctId} closed. Ask when it could open.</string>
@@ -1675,8 +1675,8 @@
     <string name="visitLoop_saved">Saved. Trials re-screened: {rescreened}. Now a possible match: {possible}.</string>
     <string name="visitLoop_medsSaved">Medicines noted: {count}. They are not added to your treatment history until you start them.</string>
     <string name="visitLoop_alertTitle">Before the first dose</string>
-    <string name="visitLoop_alertBody">Starting {drug} would close {count} trials you match today.</string>
-    <string name="visitLoop_alertBodyOne">Starting {drug} would close {count} trial you match today.</string>
+    <string name="visitLoop_alertBody">Starting {drug} would close {count} trials that are open to you today.</string>
+    <string name="visitLoop_alertBodyOne">Starting {drug} would close {count} trial that is open to you today.</string>
     <string name="visitLoop_alertAsk">Consider asking your oncologist about these trials before the first dose. Your care team decides.</string>
     <string name="visitLoop_alertUntil">Shown until {date}. The question is on your list.</string>
     <string name="visitLoop_dismiss">Dismiss</string>
@@ -1793,7 +1793,7 @@
     <string name="inbox_doors_groups_TUMOR_MARKER">tumor-marker</string>
     <string name="inbox_doors_groups_IMAGING">imaging</string>
     <string name="inbox_doors_groups_PATHOLOGY">pathology</string>
-    <string name="inbox_explain_ask">What is a {test} test?</string>
+    <string name="inbox_explain_ask">About the {test} test</string>
     <string name="inbox_explain_title">About this test</string>
     <string name="inbox_explain_cloud">Public question, answered in the cloud</string>
     <string name="inbox_explain_device">Answered on this device</string>
@@ -1997,7 +1997,7 @@
     <string name="pulse_trends_summary">{name}: worst {level} on {date}.</string>
     <string name="pulse_agenda_title">For your next visit</string>
     <string name="pulse_agenda_lede">Things from your check-ins worth bringing up. Your care team decides what they mean.</string>
-    <string name="pulse_agenda_fever">You had a fever on {days} day(s); the highest was {max} °C (last on {date}).</string>
+    <string name="pulse_agenda_fever">Fever on {days} of the last 14 days; the highest was {max} °C (last on {date}).</string>
     <string name="pulse_agenda_activity">You’ve felt tired for {days} days in a row. Some trials ask about daily activity (ECOG). Ask your team about it.</string>
     <string name="pulse_agenda_symptoms_mouth_sores">Mouth or throat sores: moderate or worse on {days} of the last {window} days.</string>
     <string name="pulse_agenda_symptoms_decreased_appetite">Low appetite: moderate or worse on {days} of the last {window} days.</string>

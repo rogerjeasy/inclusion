@@ -56497,31 +56497,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Before it is too late"
+            "value": "Raise at this visit"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avant qu’il ne soit trop tard"
+            "value": "À aborder à cette visite"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Antes de que sea tarde"
+            "value": "Para hablar en esta visita"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bevor es zu spät ist"
+            "value": "Bei diesem Termin ansprechen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prima che sia tardi"
+            "value": "Da chiedere a questa visita"
           }
         }
       }
@@ -56707,31 +56707,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starting {drug} would close {count} trials you match today. Ask about them before the first dose."
+            "value": "Starting {drug} would close {count} trials that are open to you today. Ask about them before the first dose."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commencer {drug} fermerait {count} essais qui vous correspondent aujourd’hui. Posez la question avant la première dose."
+            "value": "Commencer {drug} fermerait {count} essais encore ouverts pour vous aujourd’hui. Posez la question avant la première dose."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empezar {drug} cerraría {count} ensayos que hoy le corresponden. Pregunte por ellos antes de la primera dosis."
+            "value": "Empezar {drug} cerraría {count} ensayos que hoy siguen abiertos para usted. Pregunte por ellos antes de la primera dosis."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Beginn mit {drug} würde {count} Studien schließen, die heute zu Ihnen passen. Fragen Sie vor der ersten Dosis danach."
+            "value": "Der Beginn mit {drug} würde {count} Studien schließen, die Ihnen heute offenstehen. Fragen Sie vor der ersten Dosis danach."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iniziare {drug} chiuderebbe {count} studi adatti a te oggi. Chiedi informazioni prima della prima dose."
+            "value": "Iniziare {drug} chiuderebbe {count} studi oggi ancora aperti per te. Chiedi informazioni prima della prima dose."
           }
         }
       }
@@ -56742,31 +56742,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starting {drug} would close {count} trial you match today. Ask about it before the first dose."
+            "value": "Starting {drug} would close {count} trial that is open to you today. Ask about it before the first dose."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commencer {drug} fermerait {count} essai qui vous correspond aujourd’hui. Posez la question avant la première dose."
+            "value": "Commencer {drug} fermerait {count} essai encore ouvert pour vous aujourd’hui. Posez la question avant la première dose."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empezar {drug} cerraría {count} ensayo que hoy le corresponde. Pregunte por él antes de la primera dosis."
+            "value": "Empezar {drug} cerraría {count} ensayo que hoy sigue abierto para usted. Pregunte por él antes de la primera dosis."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Beginn mit {drug} würde {count} Studie schließen, die heute zu Ihnen passt. Fragen Sie vor der ersten Dosis danach."
+            "value": "Der Beginn mit {drug} würde {count} Studie schließen, die Ihnen heute offensteht. Fragen Sie vor der ersten Dosis danach."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iniziare {drug} chiuderebbe {count} studio adatto a te oggi. Chiedi informazioni prima della prima dose."
+            "value": "Iniziare {drug} chiuderebbe {count} studio oggi ancora aperto per te. Chiedi informazioni prima della prima dose."
           }
         }
       }
@@ -58597,31 +58597,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starting {drug} would close {count} trials you match today."
+            "value": "Starting {drug} would close {count} trials that are open to you today."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commencer {drug} fermerait {count} essais qui vous correspondent aujourd’hui."
+            "value": "Commencer {drug} fermerait {count} essais encore ouverts pour vous aujourd’hui."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empezar {drug} cerraría {count} ensayos que hoy le corresponden."
+            "value": "Empezar {drug} cerraría {count} ensayos que hoy siguen abiertos para usted."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Beginn mit {drug} würde {count} Studien schließen, die heute zu Ihnen passen."
+            "value": "Der Beginn mit {drug} würde {count} Studien schließen, die Ihnen heute offenstehen."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iniziare {drug} chiuderebbe {count} studi adatti a te oggi."
+            "value": "Iniziare {drug} chiuderebbe {count} studi oggi ancora aperti per te."
           }
         }
       }
@@ -58632,31 +58632,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starting {drug} would close {count} trial you match today."
+            "value": "Starting {drug} would close {count} trial that is open to you today."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commencer {drug} fermerait {count} essai qui vous correspond aujourd’hui."
+            "value": "Commencer {drug} fermerait {count} essai encore ouvert pour vous aujourd’hui."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empezar {drug} cerraría {count} ensayo que hoy le corresponde."
+            "value": "Empezar {drug} cerraría {count} ensayo que hoy sigue abierto para usted."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Beginn mit {drug} würde {count} Studie schließen, die heute zu Ihnen passt."
+            "value": "Der Beginn mit {drug} würde {count} Studie schließen, die Ihnen heute offensteht."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iniziare {drug} chiuderebbe {count} studio adatto a te oggi."
+            "value": "Iniziare {drug} chiuderebbe {count} studio oggi ancora aperto per te."
           }
         }
       }
@@ -62727,7 +62727,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What is a {test} test?"
+            "value": "About the {test} test"
           }
         },
         "fr": {
@@ -62745,7 +62745,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was ist ein {test}-Test?"
+            "value": "Über den {test}-Test"
           }
         },
         "it": {
@@ -69867,31 +69867,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You had a fever on {days} day(s); the highest was {max} °C (last on {date})."
+            "value": "Fever on {days} of the last 14 days; the highest was {max} °C (last on {date})."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez eu de la fièvre {days} jour(s) ; la plus haute était {max} °C (la dernière le {date})."
+            "value": "Fièvre sur {days} des 14 derniers jours ; la plus haute était {max} °C (la dernière le {date})."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tuvo fiebre {days} día(s); la más alta fue {max} °C (la última el {date})."
+            "value": "Fiebre en {days} de los últimos 14 días; la más alta fue {max} °C (la última el {date})."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie hatten an {days} Tag(en) Fieber; am höchsten {max} °C (zuletzt am {date})."
+            "value": "Fieber an {days} der letzten 14 Tage; am höchsten {max} °C (zuletzt am {date})."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ha avuto febbre per {days} giorno/i; la più alta è stata {max} °C (l’ultima il {date})."
+            "value": "Febbre in {days} degli ultimi 14 giorni; la più alta è stata {max} °C (l’ultima il {date})."
           }
         }
       }

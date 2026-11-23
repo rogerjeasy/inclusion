@@ -160,7 +160,8 @@ export const esPulse = {
     agenda: {
       title: 'Para su próxima visita',
       lede: 'Cosas de sus registros que vale la pena mencionar. Su equipo de atención decide lo que significan.',
-      fever: 'Tuvo fiebre {days} día(s); la más alta fue {max} °C (la última el {date}).',
+      fever:
+        'Fiebre en {days} de los últimos 14 días; la más alta fue {max} °C (la última el {date}).',
       activity:
         'Se ha sentido cansado(a) {days} días seguidos. Algunos estudios preguntan por la actividad diaria (ECOG). Pregúntele a su equipo.',
       symptoms: {

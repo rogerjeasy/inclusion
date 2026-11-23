@@ -160,7 +160,7 @@ export const dePulse = {
     agenda: {
       title: 'Für Ihren nächsten Termin',
       lede: 'Punkte aus Ihren Einträgen, die Sie ansprechen sollten. Ihr Behandlungsteam entscheidet, was sie bedeuten.',
-      fever: 'Sie hatten an {days} Tag(en) Fieber; am höchsten {max} °C (zuletzt am {date}).',
+      fever: 'Fieber an {days} der letzten 14 Tage; am höchsten {max} °C (zuletzt am {date}).',
       activity:
         'Sie fühlen sich seit {days} Tagen in Folge müde. Manche Studien fragen nach der täglichen Aktivität (ECOG). Fragen Sie Ihr Team danach.',
       symptoms: {

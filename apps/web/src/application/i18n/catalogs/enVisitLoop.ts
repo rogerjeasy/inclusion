@@ -59,7 +59,7 @@ export const enVisitLoop = {
     openBrief: 'Open the brief',
     urgency: {
       '3': 'Call now',
-      '2': 'Before it is too late',
+      '2': 'Raise at this visit',
       '1': 'Ask',
       '0': 'Good to know',
     },
@@ -70,9 +70,9 @@ export const enVisitLoop = {
       unknown: 'Ask for your {fact} result. It decides {settles} trials.',
       unknownOne: 'Ask for your {fact} result. It decides {settles} trial.',
       doorAlert:
-        'Starting {drug} would close {count} trials you match today. Ask about them before the first dose.',
+        'Starting {drug} would close {count} trials that are open to you today. Ask about them before the first dose.',
       doorAlertOne:
-        'Starting {drug} would close {count} trial you match today. Ask about it before the first dose.',
+        'Starting {drug} would close {count} trial that is open to you today. Ask about it before the first dose.',
       calendar: '{nctId} may open on {date}. Ask whether the timing of your treatment matters.',
       nearRetest: 'One rule about {fact} keeps {nctId} closed. Ask whether a new test is due.',
       nearTime: 'One time limit about {fact} keeps {nctId} closed. Ask when it could open.',
@@ -137,8 +137,8 @@ export const enVisitLoop = {
       'Medicines noted: {count}. They are not added to your treatment history until you start them.',
     // the proactive Door Check
     alertTitle: 'Before the first dose',
-    alertBody: 'Starting {drug} would close {count} trials you match today.',
-    alertBodyOne: 'Starting {drug} would close {count} trial you match today.',
+    alertBody: 'Starting {drug} would close {count} trials that are open to you today.',
+    alertBodyOne: 'Starting {drug} would close {count} trial that is open to you today.',
     alertAsk:
       'Consider asking your oncologist about these trials before the first dose. Your care team decides.',
     alertUntil: 'Shown until {date}. The question is on your list.',

@@ -161,7 +161,7 @@ export const itPulse = {
       title: 'Per la sua prossima visita',
       lede: 'Punti delle sue schede da menzionare. La sua équipe di cura decide cosa significano.',
       fever:
-        'Ha avuto febbre per {days} giorno/i; la più alta è stata {max} °C (l’ultima il {date}).',
+        'Febbre in {days} degli ultimi 14 giorni; la più alta è stata {max} °C (l’ultima il {date}).',
       activity:
         'Si sente stanco/a da {days} giorni di fila. Alcuni studi chiedono dell’attività quotidiana (ECOG). Ne parli con la sua équipe.',
       symptoms: {
