@@ -50,6 +50,8 @@ public struct BriefDocument: Sendable, Equatable {
     public let doorChecks: [DoorCheckSummary]
     /// Crossroads: the Keep-doors-open section (same JSON as the web), when the patient added it.
     public var crossroads: JSONValue? = nil
+    /// Daily Pulse: the weekly Symptom Story, when check-ins were logged this week.
+    public var symptomStory: SymptomStory? = nil
 }
 
 public func briefDocument(facts: FactStore, results: ScreeningResults, programs: [String: CriteriaProgram], impacts: [FactImpact],
