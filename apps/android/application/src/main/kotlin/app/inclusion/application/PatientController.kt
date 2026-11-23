@@ -1065,7 +1065,10 @@ class PatientController(
     fun buildBrief(extra: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap()): kotlinx.serialization.json.JsonObject? {
         val v = _view.value
         val insights = v.insights ?: return null
-        val brief = buildBrief(v.state.facts, insights.results, v.programs, insights.impacts, insights.calendar, v.doorChecks, nowIso(), v.bundleVersion, crossroads = v.state.crossroadsBrief)
+        val brief = withSymptomStory(
+            buildBrief(v.state.facts, insights.results, v.programs, insights.impacts, insights.calendar, v.doorChecks, nowIso(), v.bundleVersion, crossroads = v.state.crossroadsBrief),
+            briefSymptomStory(v.state.pulse, services.clock.today()),
+        )
         return if (extra.isEmpty()) brief else kotlinx.serialization.json.JsonObject(brief + extra)
     }
 
