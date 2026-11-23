@@ -27,6 +27,7 @@ import app.inclusion.infra.device.PageReader
 import app.inclusion.infra.egress.BundlePing
 import app.inclusion.infra.egress.DEFAULT_JUDGE_CLOUD_MODEL
 import app.inclusion.infra.egress.Egress
+import app.inclusion.infra.egress.WebRtcLinks
 import app.inclusion.infra.egress.FirestoreMailbox
 import com.google.firebase.FirebaseApp
 import java.security.SecureRandom
@@ -118,6 +119,6 @@ fun createInfra(
         ),
         resultsPortal = egress.resultsPortal,
         hearthMailbox = FirestoreMailbox(egress.firestore, ledger),
-        directLinks = app.inclusion.infra.egress.WebRtcLinks(context, ledger),
+        directLinks = WebRtcLinks(context, ledger),
     )
 }
