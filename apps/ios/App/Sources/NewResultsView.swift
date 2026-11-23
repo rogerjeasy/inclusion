@@ -3,6 +3,7 @@
 // explainer (its badge says which ran), questions for the care team, and the trial doors the new
 // values moved. A photo of a paper report stays on the web and Android (Report Snap is text-only on
 // iOS: Apple's on-device model takes no images).
+import AuthenticationServices
 import Charts
 import InclusionApplication
 import InclusionDomain
@@ -27,6 +28,7 @@ struct NewResultsView: View {
     @State private var pickerOpen = false
     @State private var editingCalm = false
     @State private var photo = SnapState()
+    @Environment(\.webAuthenticationSession) private var webAuth
 
     var body: some View {
         let r = patient.results
@@ -44,6 +46,12 @@ struct NewResultsView: View {
                             .buttonStyle(.borderedProminent).tapTarget().disabled(busy)
                         Button { pickerOpen = true } label: { Label(t("inbox_sources_file"), systemImage: "doc") }
                             .buttonStyle(.bordered).tapTarget().disabled(patient.isDemo || busy)
+                    }
+                    if patient.resultsPortalAvailable {
+                        if patient.resultsPortalConnected && outcome != .reconnect { Muted(t("inbox_sources_connected")) } else {
+                            Button { Task { await connectPortal() } } label: { Label(t("inbox_sources_connect"), systemImage: "link") }
+                                .buttonStyle(.bordered).tapTarget().disabled(busy)
+                        }
                     }
                     if busy { ProgressView() }
                     if let outcome { Banner(text: message(outcome), tone: isError(outcome) ? .error : .info) }
@@ -130,7 +138,17 @@ struct NewResultsView: View {
         case .demoOnly: t("inbox_outcome_demoOnly")
         case .notFhir: t("inbox_outcome_notFhir")
         case .failed, .dropped: t("inbox_outcome_failed")
+        case .reconnect: t("inbox_outcome_reconnect")
         }
+    }
+
+    /// "Check the portal": the portal's sign-in with offline_access, then its new results.
+    private func connectPortal() async {
+        busy = true
+        defer { busy = false }
+        guard let url = await patient.connectResultsPortal() else { outcome = .failed; return }
+        let redirect = try? await PortalSignIn.run(webAuth, url)
+        outcome = await patient.completeResultsPortal(redirect)
     }
 }
 
