@@ -60,6 +60,7 @@ which a topoisomerase-I ADC closes every open door and waiting keeps them all op
 | Web      | Full: paths, side-by-side cards (stacked below 640 px), table, on-device summary, vault, brief, PDF, link    |
 | Android  | Full (Compose); summary through `firebase-ai-ondevice` (Gemini Nano)                                         |
 | iOS      | Full (SwiftUI); summary through Apple Foundation Models guided generation, like the other on-device features |
+
 ### Daily Pulse
 
 Twenty seconds a day (`/pulse`): a PRO-CTCAE tap scale for 11 core symptoms (frequency, severity and
@@ -130,11 +131,11 @@ Open **Visits** (web `/visits`, Android and iOS from Home).
 
 Conformance: `packages/conformance/visits` (agenda ranking, proactive Door Check trigger, After-Visit Summary rules) runs on all three platforms.
 
-| Platform | After-Visit Summary                                                         | Reminder                             | Print / share                 |
-| -------- | --------------------------------------------------------------------------- | ------------------------------------ | ----------------------------- |
-| Web      | Photo (Gemini Nano, image input) or text                                    | In-app on the day + `.ics`           | Browser print, encrypted link |
-| Android  | Photo (Gemini Nano via `firebase-ai-ondevice`) or text                      | WorkManager local notification, 8:00 | Print service, encrypted link |
-| iOS      | Text only (the on-device model has no image input; same gap as Report Snap) | Local notification, 8:00             | Share sheet, encrypted link   |
+| Platform | After-Visit Summary                                                                  | Reminder                             | Print / share                 |
+| -------- | ------------------------------------------------------------------------------------ | ------------------------------------ | ----------------------------- |
+| Web      | Photo (Gemini Nano, image input) or text                                             | In-app on the day + `.ics`           | Browser print, encrypted link |
+| Android  | Photo (Gemini Nano via `firebase-ai-ondevice`) or text                               | WorkManager local notification, 8:00 | Print service, encrypted link |
+| iOS      | Photo (camera or library; Apple Vision reads the words, then the text model) or text | Local notification, 8:00             | Share sheet, encrypted link   |
 
 ## Android and iOS
 
@@ -147,10 +148,38 @@ encrypted share link the web viewer opens), and Privacy (dial, ledger, wipe). Re
 ported and checked against `packages/conformance/records`, generated from the web code by
 `apps/web/src/records/nativeFixtures.test.ts`.
 
-| Platform | On-device model                                                                    | Cloud backup (opt-in)                      | Not yet                        |
-| -------- | ---------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------ |
-| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`) | Firebase AI Logic                          | Nothing                        |
-| iOS      | Apple Foundation Models (`SystemLanguageModel`)                                    | `FirebaseAI.geminiLanguageModel` (iOS 27+) | Report Snap (text-only on iOS) |
+| Platform | On-device model                                                                                                                         | Cloud backup (opt-in)                             | Not yet                                                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`)                                                      | Firebase AI Logic                                 | Nothing                                                                                                                          |
+| iOS      | Apple's on-device model in Firebase AI Logic's Foundation Models integration (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE` applied by the app) | Firebase AI Logic `GeminiLanguageModel` (iOS 27+) | Image input to the on-device model (not offered on device by Firebase AI Logic; photos go through Apple Vision text recognition) |
+
+### iOS and Firebase AI Logic
+
+Every model call on iOS goes through one adapter, `apps/ios/InclusionInfra/Sources/InclusionInfra/AILogic.swift`;
+`AILogicScanTests` fails the build of the tests if a model session is opened anywhere else.
+
+- **What the SDK offers.** firebase-ios-sdk 13.2.0 (the newest SwiftPM release) is Firebase AI Logic on iOS. Its 13.0.0 changelog
+  removed the interim `FirebaseAI.SystemLanguageModel`, `HybridModel` and `GenerativeModelSession`: "Going forward, use
+  `GeminiLanguageModel` via `ai.geminiLanguageModel(name:)` directly with Apple's native Foundation Models framework."
+  The [Foundation Models guide](https://firebase.google.com/docs/ai-logic/apple-foundation-models-framework/get-started)
+  says to "swap the model instance to send requests to on-device or cloud inference". So the app opens one Foundation
+  Models `LanguageModelSession`. It holds Apple's on-device `SystemLanguageModel` for local execution, or Firebase AI
+  Logic's `GeminiLanguageModel` (iOS 27+, only inside the egress module, recorded on the ledger before it is sent).
+  Both use the same `@Generable` types and the same `recordVerdicts` tool as the output channel.
+- **Inference modes.** The SDK has no hybrid mode, so the app applies the web's and Android's `InferenceMode` itself (`inferenceOrder`).
+  Every private task (Lens, interview, Trial Q&A, Crossroads, After-Visit Summary, report narrative, report photo text,
+  Daily Pulse) is `ONLY_ON_DEVICE`, and the device-task port has no cloud path at all. The judge is `ONLY_ON_DEVICE`, or
+  `PREFER_ON_DEVICE` with consent. The public test explainer is `PREFER_IN_CLOUD`. The ledger records the source that answered.
+- **Photos.** The [hybrid guide](https://firebase.google.com/docs/ai-logic/hybrid/ios/get-started) lists "multimodal
+  inputs of images" as unsupported for on-device inference, and 13.2.0 added image input to `GeminiLanguageModel`
+  (the cloud) only. Report Snap (Records), the paper-report photo (New results) and the After-Visit Summary photo (Visits)
+  therefore take a photo with the camera or `PhotosPicker`. Apple Vision's `RecognizeTextRequest` reads the words on the
+  device (`PageReader.swift`, the same split as Android's ML Kit `PageReader`), and the existing text pipelines read that
+  text. Every quote and printed number is checked against the recognized words. The photo is never saved or sent.
+  The OCR step sits outside Firebase AI Logic, as on Android.
+- **Demo.** "Try a synthetic photo" draws a synthetic page on the device and reads it. The page is the sample patient's
+  pathology note, a synthetic paper CBC or chemistry panel (`SamplePaperReports`), or the synthetic After-Visit Summary.
+  A real photo is refused in a demo.
 
 ## Results Before the Call
 
@@ -170,11 +199,12 @@ ported and checked against `packages/conformance/records`, generated from the we
 
 **Conformance:** the diff, trend, door-change, narrative-reading and report-term logic is checked on all three platforms by `packages/conformance/results/results.json`. The web generates it with `UPDATE_FIXTURES=1`.
 
-| Platform | New results from                                                                      | Public explainer                                                                                    | Gaps                                                                         |
-| -------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                            | Photo needs Chrome's on-device model; sentences need the text detector       |
-| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                     | No Health Connect change token for medical records; reminder in the app only |
-| iOS      | HealthKit anchored and observer queries, FHIR file                                    | Cloud first (iOS 27+), then the on-device model, then the glossary (the iOS SDK has no hybrid mode) | No photo (Report Snap is text-only), no portal, no background delivery       |
+| Platform | New results from                                                                      | Public explainer                                                                                        | Gaps                                                                         |
+| -------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                                | Photo needs Chrome's on-device model; sentences need the text detector       |
+| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                         | No Health Connect change token for medical records; reminder in the app only |
+| iOS      | HealthKit anchored and observer queries, FHIR file, photo (camera or library)         | `PREFER_IN_CLOUD` (iOS 27+) → on-device → glossary, applied by the app (the iOS SDK has no hybrid mode) | No portal, no background delivery                                            |
+
 ## Hearth: the family circle that lends its intelligence (PRV-14)
 
 A patient's circle (Family circle in the app, `/circle`) shares facts, results, screening summaries
