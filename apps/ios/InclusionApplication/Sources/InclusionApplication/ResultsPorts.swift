@@ -39,6 +39,18 @@ public protocol HealthResultsPort: Sendable {
     func changes(since anchor: String?) async -> HealthDelta?
     /// Calls `onChange` when HealthKit has new clinical records (observer query). Returns a stopper.
     func observe(_ onChange: @escaping @Sendable () -> Void) -> @Sendable () -> Void
+    /// HealthKit background delivery for the inbox's clinical types: on, the app is woken for new
+    /// records while it is closed. False when it could not be changed.
+    func setBackgroundDelivery(_ on: Bool) async -> Bool
+    /// Like `observe`, but HealthKit is told the work is done only after `onChange` returns.
+    func observeInBackground(_ onChange: @escaping @Sendable () async -> Void) -> @Sendable () -> Void
+}
+
+extension HealthResultsPort {
+    public func setBackgroundDelivery(_ on: Bool) async -> Bool { false }
+    public func observeInBackground(_ onChange: @escaping @Sendable () async -> Void) -> @Sendable () -> Void {
+        observe { Task { await onChange() } }
+    }
 }
 
 /// The demo and tests: no explainer model (the glossary answers).
