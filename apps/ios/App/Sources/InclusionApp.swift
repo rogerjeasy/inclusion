@@ -30,6 +30,8 @@ final class AppModel {
     let patient: PatientController
     /// Daily Pulse, on the same workspace as `patient`.
     let pulse: PulseController
+    /// Hearth, the family circle of the open workspace (PRV-14).
+    let hearth: HearthController
     private let trials: TrialsPort
     let push: MessagingPush
     private let lockPort: DeviceLockPort
@@ -64,6 +66,10 @@ final class AppModel {
         trials = services.trials
         pulse = PulseController(patient: patient, device: services.device, clock: services.clock, notifications: services.notifications,
                                 shipped: Self.shippedTriageProgram(), reminderBody: t("pulse_notify_body"))
+        hearth = HearthController(services: .init(crypto: infra.hearthCrypto, mailbox: infra.hearthMailbox ?? MemoryCircleMailbox(), device: services.device,
+                                                  host: DeviceModelHearthHost(device: services.device), notifications: services.notifications))
+        hearth.notifyBody = { t("hearth_notifyBody", ["name": $0]) }
+        patient.judgeRouter = hearth
         user = auth.current()
         patient.start()
         patient.bindSession(user)
@@ -214,7 +220,9 @@ struct InclusionApp: App {
                 if model.updateRequired { UpdateRequiredView() } else { RootView() }
             }
             .environment(model)
+            .modifier(HearthWiring(patient: model.patient, pulse: model.pulse, hearth: model.hearth))
             .environment(model.patient)
+            .environment(model.hearth)
             .environment(\.lowStimulation, night)
             .tint(night ? Brand.nightTint : Brand.primary)
             .preferredColorScheme(theme == "light" ? .light : theme == "dark" || night ? .dark : nil)
