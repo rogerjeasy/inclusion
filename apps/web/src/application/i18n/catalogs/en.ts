@@ -13,6 +13,7 @@ import { enVisitLoop } from './enVisitLoop';
 import { enInbox } from './enInbox';
 import { enPulse } from './enPulse';
 import { enHearth } from './enHearth';
+import { enHearthDirect } from './enHearthDirect';
 
 export const en = {
   ...enFacts,
@@ -26,6 +27,7 @@ export const en = {
   ...enInbox,
   ...enPulse,
   ...enHearth,
+  ...enHearthDirect,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',
