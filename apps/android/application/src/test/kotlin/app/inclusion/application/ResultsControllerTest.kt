@@ -66,7 +66,6 @@ class ResultsControllerTest {
         override fun cancelAll() = scheduled.clear()
     }
 
-    private fun build(scope: TestScope, device: DeviceModelPort = noModel, explainer: TestExplainerPort = FakeExplainer(null), reminders: RemindersPort? = null): Pair<PatientController, ResultsController> {
     private class FakeResultsPortal : ResultsPortalPort {
         override val name = "Test portal"
         override val synthetic = true
@@ -85,7 +84,7 @@ class ResultsControllerTest {
         override fun cancel() { cancels++ }
     }
 
-    private fun build(scope: TestScope, device: DeviceModelPort = noModel, explainer: TestExplainerPort = FakeExplainer(null), portal: ResultsPortalPort? = null): Pair<PatientController, ResultsController> {
+    private fun build(scope: TestScope, device: DeviceModelPort = noModel, explainer: TestExplainerPort = FakeExplainer(null), reminders: RemindersPort? = null, portal: ResultsPortalPort? = null): Pair<PatientController, ResultsController> {
         val services = PatientServices(
             openVault = { uid -> vaults.getOrPut(uid) { MemoryVault() } },
             ledger = MemoryLedger(),
@@ -107,8 +106,7 @@ class ResultsControllerTest {
             clock = clock,
         )
         val p = PatientController(services, CoroutineScope(StandardTestDispatcher(scope.testScheduler) + SupervisorJob()))
-        val r = ResultsController(p, ResultsServices(explainer = explainer, device = device, data = Files.data, clock = clock, terms = { terms }, reminders = reminders))
-        val r = ResultsController(p, ResultsServices(explainer = explainer, portal = portal, device = device, data = Files.data, clock = clock, terms = { terms }))
+        val r = ResultsController(p, ResultsServices(explainer = explainer, portal = portal, device = device, data = Files.data, clock = clock, terms = { terms }, reminders = reminders))
         return p to r
     }
 

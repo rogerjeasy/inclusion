@@ -58,20 +58,14 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?, copy: No
     let notifications = LocalNotifications(placeholder: copy.quiet)
     let preferences = DevicePreferences()
     let hearthMailbox = FirestoreMailbox(db: db, ledger: ledger)
+    let portalHTTP = PortalHTTP()
     var infra = Infra(auth: FirebaseAuthAdapter(), lock: BiometricLock(), connectivity: PathConnectivity(), preferences: preferences, push: push) { data in
-        PatientServices(openVault: { KeychainVault(owner: $0) }, ledger: ledger, trials: trials, judge: judge, device: device,
+        var services = PatientServices(openVault: { KeychainVault(owner: $0) }, ledger: ledger, trials: trials, judge: judge, device: device,
                         relay: relay, reports: reports, config: config, data: data, clock: SystemClock(),
                         medical: makeMedicalRecords(), telemetry: telemetry, pressure: pressure, notifications: notifications,
                         push: push, preferences: preferences, copy: copy, random: secureRandom,
                         explainer: explainer, healthResults: healthResults, glossary: glossary,
                         pageReader: VisionPageReader())
-    let portalHTTP = PortalHTTP()
-    return Infra(auth: FirebaseAuthAdapter(), lock: BiometricLock(), connectivity: PathConnectivity(), preferences: preferences, push: push) { data in
-        var services = PatientServices(openVault: { KeychainVault(owner: $0) }, ledger: ledger, trials: trials, judge: judge, device: device,
-                        relay: relay, reports: reports, config: config, data: data, clock: SystemClock(),
-                        medical: makeMedicalRecords(), telemetry: telemetry, pressure: pressure, notifications: notifications,
-                        push: push, preferences: preferences, copy: copy, random: secureRandom,
-                        explainer: explainer, healthResults: healthResults, glossary: glossary)
         // REC-03 / RBC-02: the public SMART Health IT sandbox (synthetic patients), via the egress module.
         services.portal = SmartPortal(ledger: ledger, transport: portalHTTP)
         services.resultsPortal = ResultsPortal(ledger: ledger, transport: portalHTTP)
