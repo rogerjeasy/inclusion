@@ -22,6 +22,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import app.inclusion.InclusionApplication
 import app.inclusion.application.PreferencesPort
 import app.inclusion.application.RemindersPort
@@ -68,6 +69,8 @@ class WorkReminders(private val context: Context) : RemindersPort {
         val delay = (fireAtEpochMs - System.currentTimeMillis()).coerceAtLeast(0)
         val request = OneTimeWorkRequestBuilder<ReminderWorker>()
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+            // Only which quiet text to post: "held" or a study date; never what or for whom.
+            .setInputData(workDataOf(ReminderWorker.KIND to ReminderWorker.kindOf(key)))
             .addTag(TAG)
             .build()
         work.enqueueUniqueWork(key, ExistingWorkPolicy.REPLACE, request)
@@ -79,11 +82,21 @@ class WorkReminders(private val context: Context) : RemindersPort {
     private companion object { const val TAG = "reminder" }
 }
 
-/** Posts the quiet reminder. It knows nothing about which study or date it is for. */
+/** Posts the quiet reminder. It knows nothing about which study, date or result it is for. */
 class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        Notifications.reminder(applicationContext)
+        if (inputData.getString(KIND) == HELD) Notifications.resultsHeld(applicationContext)
+        else Notifications.reminder(applicationContext)
         return Result.success()
+    }
+
+    companion object {
+        const val KIND = "kind"
+        const val HELD = "held"
+        const val DOOR = "door"
+
+        /** Calm mode's hold reminder, or a study-date reminder (MAT-07). */
+        fun kindOf(key: String) = if (key == app.inclusion.application.HOLD_REMINDER_KEY) HELD else DOOR
     }
 }
 

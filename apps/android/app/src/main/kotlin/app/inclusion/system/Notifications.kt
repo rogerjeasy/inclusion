@@ -33,6 +33,7 @@ object Notifications {
     const val ID_WATCH = 1002
     const val ID_REMINDER = 1003
     const val ID_PULSE = 1004
+    const val ID_RESULTS_HELD = 1005
 
     /** Creates (or renames, after a language change) the channels. Safe to call often. */
     fun setUp(ctx: Context) {
@@ -95,6 +96,12 @@ object Notifications {
 
     /** Daily Pulse: "Time for your daily check-in." Nothing about health, even unlocked. */
     fun pulse(ctx: Context) = post(ctx, ID_PULSE, quiet(ctx, QuietChannel.REMINDERS, ctx.getString(R.string.pulse_notify_body)))
+
+    /**
+     * Calm mode (Results Before the Call): results held for two days. "Something is waiting for you
+     * in Inclusion." No result, test or date, even unlocked; the lock screen shows the public text.
+     */
+    fun resultsHeld(ctx: Context) = post(ctx, ID_RESULTS_HELD, quiet(ctx, QuietChannel.REMINDERS, ctx.getString(R.string.inbox_notify_body)))
 
     /** The foreground screening service's notification, with a Stop action. */
     fun screening(ctx: Context, done: Int?, total: Int?, stop: PendingIntent): android.app.Notification {

@@ -159,6 +159,7 @@ open class InclusionApplication : Application() {
                 data = AssetRecords(this),
                 clock = systemClock,
                 terms = { reportGlossary },
+                reminders = WorkReminders(this),
             ),
         )
         // Hearth: the open workspace's circle follows the patient's vault, and judge calls go down
