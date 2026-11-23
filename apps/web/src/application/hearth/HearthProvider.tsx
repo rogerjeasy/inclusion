@@ -60,6 +60,9 @@ import type { CircleMailboxPort, HearthCryptoPort, MailItem } from './ports';
 import { ladderJudge, packReply, pickHost, type HostInfo } from './relay';
 import { openCircleSession, type DirectLinkPort } from './direct';
 import type { CircleSession } from './session';
+import { CircleSession } from './session';
+import { HearthPushHost } from './HearthPush';
+import { forgetPush, pingCircle, type HearthPushServices } from './push';
 import {
   EMPTY_HEARTH,
   HEARTH_KEY,
@@ -83,6 +86,8 @@ export interface HearthServices {
   readonly now: () => Date;
   /** The direct link (WebRTC fast path); without it, the mailbox is always used. */
   readonly direct?: DirectLinkPort;
+  /** Content-free push (optional): tokens under random slots, and a ping per alert. */
+  readonly push?: HearthPushServices;
 }
 
 /** A fact a caregiver changed that differs from the patient's own value (patient approves it). */
@@ -522,6 +527,7 @@ export function HearthProvider({
       const ws = wsRef.current;
       const m = mRef.current;
       if (!m) return;
+      await forgetPush(services.crypto, services.push, m).catch(() => undefined);
       await leave(depsFor(m.transport), m).catch(() => undefined);
       simRef.current?.close();
       simRef.current = null;
@@ -548,6 +554,7 @@ export function HearthProvider({
       await s.publish('alerts', {
         [id]: { kind, key: messageKey, params, at: services.now().toISOString() },
       });
+      void pingCircle(services.crypto, services.push, m).catch(() => undefined);
       return true;
     },
     async dismissAlert(id) {
@@ -683,7 +690,18 @@ export function HearthProvider({
     routes,
     actions,
   };
-  return <HearthContext.Provider value={value}>{children}</HearthContext.Provider>;
+  return (
+    <HearthContext.Provider value={value}>
+      <HearthPushHost
+        services={services.push}
+        crypto={services.crypto}
+        membership={membership}
+        setSettings={actions.setSettings}
+      >
+        {children}
+      </HearthPushHost>
+    </HearthContext.Provider>
+  );
 }
 
 export function useHearth(): HearthValue {

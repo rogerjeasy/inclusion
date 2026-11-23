@@ -31,6 +31,8 @@ export interface HearthSettings {
   readonly share: boolean;
   /** Demo only: this browser plays a phone without a model, so the family rung is used. */
   readonly simulateNoModel?: boolean;
+  /** Hearth push: a generic notice on this device when the circle raises an alert (push.ts). */
+  readonly push?: boolean;
 }
 
 export const DEFAULT_HEARTH_SETTINGS: HearthSettings = {
@@ -117,6 +119,7 @@ export function parseHearth(raw: unknown): HearthState {
     autoServe: s.autoServe === true,
     share: typeof s.share === 'boolean' ? s.share : DEFAULT_HEARTH_SETTINGS.share,
     ...(s.simulateNoModel === true && { simulateNoModel: true }),
+    ...(s.push === true && { push: true }),
   };
   return {
     v: 1,

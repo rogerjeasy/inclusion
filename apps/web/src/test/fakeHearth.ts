@@ -3,9 +3,11 @@
 import type { DirectLinkPort, HearthServices, PatientServices } from '../application';
 import { createHearthCrypto } from '../infra/hearth/crypto';
 import { createMemoryMailbox } from '../infra/hearth/memoryMailbox';
+import { fakePush } from './fakePush';
 
 export function fakeHearth(patient: PatientServices, direct?: DirectLinkPort) {
   const mailbox = createMemoryMailbox(patient.ledger);
+  const push = fakePush();
   const port: HearthServices = {
     crypto: createHearthCrypto(),
     mailbox,
@@ -16,6 +18,7 @@ export function fakeHearth(patient: PatientServices, direct?: DirectLinkPort) {
     demoPack: patient.demoPack,
     now: patient.now,
     ...(direct && { direct }),
+    push: push.port,
   };
-  return { port, mailbox };
+  return { port, mailbox, push };
 }
