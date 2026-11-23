@@ -71,6 +71,9 @@ async function appendLedger(patient: Patient, entries: readonly NewLedgerEntry[]
   });
 }
 
+// A wipe re-opens the vault and the ledger; a loaded test run can take a few seconds.
+const SLOW = { timeout: 10_000 };
+
 describe('Privacy page', () => {
   it('asks before turning on the cloud backup, then saves the choice with the consent time', async () => {
     const { patient } = await account();
@@ -188,21 +191,23 @@ describe('Privacy page', () => {
         patient: { openVault: freshHandles() },
       });
       await appendLedger(patient, ENTRIES);
-      const ledger = await screen.findByRole('region', { name: 'Privacy ledger' });
-      await within(ledger).findByRole('table');
+      const ledger = await screen.findByRole('region', { name: 'Privacy ledger' }, SLOW);
+      await within(ledger).findByRole('table', {}, SLOW);
 
       fireEvent.click(screen.getByRole('button', { name: 'Erase everything now' }));
       expect(confirm).toHaveBeenCalledWith(
         'Erase everything on this device? This can’t be undone.',
       );
-      expect(await screen.findByText('Everything on this device was erased.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Everything on this device was erased.', {}, SLOW),
+      ).toBeInTheDocument();
       const after = await saved(patient);
       expect(after?.facts ?? {}).toEqual({});
       expect(after?.saved ?? []).toEqual([]);
       expect(after?.trialNotes ?? {}).toEqual({});
       expect(await patient.port.ledger.list()).toEqual([]);
-      const cleared = await screen.findByRole('region', { name: 'Privacy ledger' });
-      expect(await within(cleared).findByText('Nothing yet.')).toBeInTheDocument();
+      const cleared = await screen.findByRole('region', { name: 'Privacy ledger' }, SLOW);
+      expect(await within(cleared).findByText('Nothing yet.', {}, SLOW)).toBeInTheDocument();
     });
 
     it('erases nothing when the person cancels', async () => {

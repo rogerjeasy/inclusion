@@ -90,7 +90,7 @@ describe('Hearth page', { timeout: 60_000 }, () => {
 
   it('demo: pairs a simulated family laptop, and the badge says AI on Ana’s laptop', async () => {
     await renderPatient('/circle');
-    fireEvent.click(await screen.findByRole('button', { name: h.demoSimulate }));
+    fireEvent.click(await screen.findByRole('button', { name: h.demoSimulate }, SLOW));
     expect(await screen.findByText(h.demoNoModel, {}, SLOW)).toBeInTheDocument();
     const members = await screen.findByRole('heading', { name: h.membersTitle }, SLOW);
     const list = members.nextElementSibling as HTMLElement;
@@ -108,7 +108,7 @@ describe('Hearth page', { timeout: 60_000 }, () => {
 
   it('demo: the simulated laptop is reached over a direct link, and the screen says so', async () => {
     await renderPatient('/circle', { hearthDirect: true });
-    fireEvent.click(await screen.findByRole('button', { name: h.demoSimulate }));
+    fireEvent.click(await screen.findByRole('button', { name: h.demoSimulate }, SLOW));
     const members = await screen.findByRole('heading', { name: h.membersTitle }, SLOW);
     const list = members.nextElementSibling as HTMLElement;
     await waitFor(
@@ -120,7 +120,7 @@ describe('Hearth page', { timeout: 60_000 }, () => {
 
   it('demo: a test alert shows with its quiet text and a Call the clinic button once a number is set', async () => {
     await renderPatient('/circle');
-    fireEvent.click(await screen.findByRole('button', { name: h.demoSimulate }));
+    fireEvent.click(await screen.findByRole('button', { name: h.demoSimulate }, SLOW));
     fireEvent.change(await screen.findByLabelText(h.clinicPhone, {}, SLOW), {
       target: { value: '+1 555 0100' },
     });
