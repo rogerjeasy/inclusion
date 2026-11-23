@@ -133,3 +133,66 @@ private func jwkText(_ v: InclusionDomain.JSONValue) -> String {
         #expect(circle.pickHost(view, selfId: m.deviceId) == nil)
     }
 }
+
+/// The whole iOS circle on CryptoKit: an owner phone invites a caregiver and a viewer, shares,
+/// rotates to remove the caregiver, and the viewer that stays follows the owner-signed rekey.
+@MainActor @Suite struct HearthControllerCryptoTests {
+    struct NoDevice: DeviceModelPort {
+        func availability() async -> ModelAvailability { .notEligible }
+        func prewarm() async {}
+        func generate(_ t: DeviceTask, _ p: String) async throws -> InclusionDomain.JSONValue { throw HostUnavailable() }
+    }
+
+    actor Vault: VaultPort {
+        var map: [String: InclusionDomain.JSONValue] = [:]
+        func get(_ k: String) -> InclusionDomain.JSONValue? { map[k] }
+        func set(_ k: String, _ v: InclusionDomain.JSONValue) { map[k] = v }
+        func delete(_ k: String) { map[k] = nil }
+        func wipe() { map = [:] }
+    }
+
+    func phone(_ mailbox: MemoryMailbox) async -> (HearthController, Vault) {
+        let c = HearthController(services: .init(crypto: HearthCrypto(), mailbox: mailbox, device: NoDevice(), host: DeviceModelHearthHost(device: NoDevice()),
+                                                 notifications: nil, live: false))
+        let v = Vault()
+        await c.bind(v, demo: false)
+        return (c, v)
+    }
+
+    func join(_ owner: HearthController, _ joiner: HearthController, _ role: CircleRole, _ name: String) async throws {
+        await owner.startInvite(role: role)
+        #expect(await joiner.join(try #require(owner.invite).code, deviceName: name) == nil)
+        await owner.pollInvite()
+        #expect(owner.pending?.sas == joiner.joining?.sas)
+        await owner.admit()
+        joiner.confirmJoin()
+        await joiner.pollWelcome()
+        await joiner.sync()
+    }
+
+    @Test func pairsSharesAndRevokesOnRealKeys() async throws {
+        let mailbox = MemoryMailbox()
+        let (a, _) = await phone(mailbox)
+        let (b, bv) = await phone(mailbox)
+        let (c, _) = await phone(mailbox)
+        #expect(await a.create(name: "Rosa", deviceName: "Rosa's phone"))
+        try await join(a, b, .caregiver, "Ana's phone")
+        try await join(a, c, .viewer, "Dad's phone")
+        await a.share(facts: ["ecog": FactInput(value: 1)], results: [:], screening: nil)
+        await b.sync(); await c.sync()
+        #expect(b.sharedFacts["ecog"] == FactInput(value: 1) && c.sharedFacts.isEmpty)
+        // The vault copy reads back with its private keys and still opens the circle.
+        let (b2, _) = await phone(mailbox)
+        await b2.bind(bv, demo: false)
+        await b2.sync()
+        #expect(b2.sharedFacts["ecog"] == FactInput(value: 1))
+        #expect(a.hostReadiness == .cannot(.notEligible))
+
+        await a.revoke(try #require(b.membership?.deviceId))
+        await c.sync()
+        #expect(c.membership?.keys.circle == a.membership?.keys.circle && c.membership?.awaitingRoster == false)
+        #expect(await a.publishCircleAlert(kind: "RED_FLAG", messageKey: "hearth.alertMsg.redFlag"))
+        await c.sync(); await b.sync()
+        #expect(c.alerts.count == 1 && b.alerts.isEmpty)
+    }
+}
