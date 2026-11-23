@@ -146,7 +146,7 @@ Conformance: `packages/conformance/visits` (agenda ranking, proactive Door Check
 
 ## Android and iOS
 
-Both apps implement the patient workspace natively (Compose / SwiftUI) on the same engine. iOS reads Apple Health Records through HealthKit (FHIR R4, clinical notes included; never in a demo). Android also reads FHIR medical records from Health Connect (read-only, on the device; a demo reads only Inclusion's synthetic source, and debug builds can add a synthetic patient to try it) and connects a patient portal (SMART on FHIR with PKCE in a Custom Tab, the SMART Health IT sandbox as on the web), and both have browse, saved and compare, and the glossary (its patterns shared through `packages/conformance/records/glossary.json`). Both are checked
+Both apps implement the patient workspace natively (Compose / SwiftUI) on the same engine. iOS reads Apple Health Records through HealthKit (FHIR R4, clinical notes included; never in a demo). Android also reads FHIR medical records from Health Connect (read-only, on the device; a demo reads only Inclusion's synthetic source, and debug builds can add a synthetic patient to try it). Both apps connect a patient portal (SMART on FHIR with PKCE, in a Custom Tab on Android and an ephemeral `ASWebAuthenticationSession` on iOS, the SMART Health IT sandbox as on the web), and both have browse, saved and compare, and the glossary (its patterns shared through `packages/conformance/records/glossary.json`). Both are checked
 against the shared conformance vectors: demo and sign-in, sample patients, FHIR file import, pasted
 reports (Pathology Lens), facts with sources and an editor, travel, treatment timeline, screening
 (rules first, then the on-device model; cloud backup only with consent), results with evidence, One
@@ -212,6 +212,11 @@ Every model call on iOS goes through one adapter, `apps/ios/InclusionInfra/Sourc
 | Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                         | No Health Connect change token for medical records; reminder in the app only |
 | iOS      | HealthKit anchored and observer queries, FHIR file, photo (camera or library)         | `PREFER_IN_CLOUD` (iOS 27+) → on-device → glossary, applied by the app (the iOS SDK has no hybrid mode) | No portal, no background delivery                                            |
 
+| Platform | New results from                                                                      | Public explainer                                                                                    | Gaps                                                                         |
+| -------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                            | Photo needs Chrome's on-device model; sentences need the text detector       |
+| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                     | No Health Connect change token for medical records; reminder in the app only |
+| iOS      | SMART portal re-pull (refresh token or reconnect), HealthKit anchored and observer queries with background delivery (a quiet generic notification when the vault is locked), FHIR file | Cloud first (iOS 27+), then the on-device model, then the glossary (the iOS SDK has no hybrid mode) | No photo (Report Snap is text-only)                                          |
 ## Hearth: the family circle that lends its intelligence (PRV-14)
 
 A patient's circle (Family circle in the app, `/circle`) shares facts, results, screening summaries
