@@ -11,6 +11,9 @@ locals {
     "generativelanguage.googleapis.com",
     "identitytoolkit.googleapis.com",
     "fcm.googleapis.com",
+    # Hearth push: FCM registration tokens for web (VAPID) and the Installations ID behind every token.
+    "fcmregistrations.googleapis.com",
+    "firebaseinstallations.googleapis.com",
     "firebaseremoteconfig.googleapis.com",
     "billingbudgets.googleapis.com",
     "cloudbilling.googleapis.com",
