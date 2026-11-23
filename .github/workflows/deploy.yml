@@ -47,6 +47,9 @@ jobs:
       WEB_APP_ID: '1:423456218618:web:818208d34c3a6c36639843'
       # The reCAPTCHA Enterprise site key is public by design (it ships in every page).
       VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: 6Lc_2B8uAAAAAAAet3aZzOXmfhOzkdeDhylAbzWU
+      # Hearth push: the public Web Push (VAPID) key from the Firebase console (a repository
+      # variable, not a secret). Unset, the web app simply offers no push.
+      VITE_FIREBASE_VAPID_KEY: ${{ vars.FIREBASE_VAPID_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
