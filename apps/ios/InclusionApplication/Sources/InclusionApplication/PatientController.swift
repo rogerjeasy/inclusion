@@ -110,6 +110,10 @@ public final class PatientController {
     public private(set) var alerts: [GroupShift] = []
     /// Set by the app: a quiet notification is posted only while the app is not on screen.
     public var inForeground = true
+    /// Hearth (PRV-14): routes judge calls down the privacy ladder when a circle is open.
+    @ObservationIgnored public weak var judgeRouter: (any JudgeRouting)?
+    /// Hearth: the open workspace's vault (each profile keeps its own circle in it).
+    public var workspaceVault: VaultPort? { ready ? vault : nil }
 
     let services: PatientServices
     private var vault: VaultPort?
@@ -601,13 +605,15 @@ public final class PatientController {
         let batchSize = settings.judgeBatchSize
         let availability = modelAvailability
         let tally = TallyBox()
+        let judge: JudgePort = judgeRouter.map { RoutedJudge(router: $0, local: services.judge) } ?? services.judge
+        let routerHandlesPack = judgeRouter?.handlesDemoPack == true
         screeningTask = Task {
             defer { running = false }
             if availability == .available { await services.device.prewarm(); modelWarm = true }
             // Demo: answers prepared in advance replace model calls; leftovers stay on the device.
             var verdicts = state.verdicts
             var prepared = 0
-            if demo, let version {
+            if demo, !routerHandlesPack, let version {
                 let pack = parseDemoPack(await services.trials.demoPack(version))
                 if let pv = packVerdicts(pack, sampleId: state.sampleId, facts: input.facts, bundleVersion: version, nowIso: services.clock.nowIso()) {
                     prepared = pv.count
@@ -618,7 +624,7 @@ public final class PatientController {
             guard let out = try? await InclusionApplication.runScreening(
                 facts: input.facts, programs: input.trials, profile: input.profile, verdicts: verdicts, now: input.now,
                 mode: { await MainActor.run { demo ? .DEVICE_ONLY : self.state.privacy } },
-                judge: services.judge, shortlistSize: input.shortlistSize, batchSize: batchSize,
+                judge: judge, shortlistSize: input.shortlistSize, batchSize: batchSize,
                 onEvent: { e in await MainActor.run { self.event = e } },
                 onCheckpoint: { v in await MainActor.run { if self.generation == gen { self.update { $0.verdicts = v } } } },
                 onJudged: { r, v in tally.add(r, v) }
