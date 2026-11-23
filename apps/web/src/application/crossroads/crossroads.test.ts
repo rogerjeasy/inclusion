@@ -12,6 +12,8 @@ import { narrativePrompt, templateSentences, validateNarrative } from './narrati
 import {
   addPath,
   canCompare,
+  DEMO_COMPARATOR,
+  DEMO_THERAPY,
   defaultPaths,
   MAX_PATHS,
   parseScenarios,
@@ -52,6 +54,41 @@ describe('Crossroads paths', () => {
     // The app never picks a therapy for the patient outside a demo story.
     expect(paths[0]?.therapyClass).toBeUndefined();
     expect(canCompare(paths)).toBe(false);
+  });
+
+  it("opens a demo on its story's two standard options, then a trial and waiting", () => {
+    const results = screen(input);
+    const paths = defaultPaths({
+      results,
+      calendar: eligibilityCalendar(input, results),
+      therapy: DEMO_THERAPY.mei,
+      comparator: DEMO_COMPARATOR.mei,
+    });
+    expect(paths.map((p) => p.kind)).toEqual(['THERAPY', 'THERAPY', 'TRIAL', 'WATCH']);
+    expect(paths.map((p) => p.therapyClass)).toEqual([
+      'ADC_TOPO1',
+      'ADC_OTHER',
+      undefined,
+      undefined,
+    ]);
+    expect(canCompare(paths)).toBe(true);
+    // The topoisomerase-I ADC closes more of these doors than the other ADC; waiting closes none.
+    const t = crossroads(input, toEnginePaths(paths), { stopAfterMonths: 6 });
+    const closed = t.paths.map((p) => p.closed.length);
+    expect(closed[0]).toBeGreaterThan(closed[1] ?? 0);
+    expect(closed[3]).toBe(0);
+  });
+
+  it('never offers a comparator without the story therapy', () => {
+    const results = screen(input);
+    const paths = defaultPaths({
+      results,
+      calendar: [],
+      therapy: null,
+      comparator: DEMO_COMPARATOR.rosa,
+    });
+    expect(paths.filter((p) => p.kind === 'THERAPY')).toEqual([{ kind: 'THERAPY' }]);
+    expect(Object.keys(DEMO_COMPARATOR).every((id) => id in DEMO_THERAPY)).toBe(true);
   });
 
   it('keeps two to four complete paths', () => {

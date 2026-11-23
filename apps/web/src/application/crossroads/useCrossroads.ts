@@ -9,6 +9,7 @@ import { usePatient } from '../patient/PatientProvider';
 import {
   buildTable,
   canCompare,
+  DEMO_COMPARATOR,
   DEMO_THERAPY,
   defaultPaths,
   parseScenarios,
@@ -59,6 +60,8 @@ export function useCrossroads(): CrossroadsApi {
             results: insights.results,
             calendar: insights.calendar,
             therapy: isDemo && state.sampleId ? (DEMO_THERAPY[state.sampleId] ?? null) : null,
+            comparator:
+              isDemo && state.sampleId ? (DEMO_COMPARATOR[state.sampleId] ?? null) : null,
           })
         : [],
     [insights, isDemo, state.sampleId],

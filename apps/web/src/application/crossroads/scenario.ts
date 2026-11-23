@@ -74,12 +74,15 @@ export interface DefaultsInput {
   readonly calendar: readonly CalendarEntry[];
   /** A therapy named in the synthetic patient's story (demo only); never chosen by the app. */
   readonly therapy?: { readonly therapyClass: string; readonly label: string } | null;
+  /** The other standard option the same synthetic story names (demo only), as a second path. */
+  readonly comparator?: { readonly therapyClass: string; readonly label: string } | null;
 }
 
 /**
  * Sensible starting paths, never a suggestion of what to choose: a therapy path (the class is left
- * for the patient to pick, unless a demo story names one), the top possible match today, the first
- * Eligibility Calendar door, and waiting. Two to four paths.
+ * for the patient to pick, unless a demo story names one, and then the story's other option too),
+ * the top possible match today, the first Eligibility Calendar door, and waiting. Two to four
+ * paths; with a demo's second therapy, the calendar door gives way so waiting stays in the table.
  */
 export function defaultPaths(input: DefaultsInput): PathSpec[] {
   const out: PathSpec[] = [
@@ -87,13 +90,19 @@ export function defaultPaths(input: DefaultsInput): PathSpec[] {
       ? { kind: 'THERAPY', therapyClass: input.therapy.therapyClass, label: input.therapy.label }
       : { kind: 'THERAPY' },
   ];
+  if (input.therapy && input.comparator)
+    out.push({
+      kind: 'THERAPY',
+      therapyClass: input.comparator.therapyClass,
+      label: input.comparator.label,
+    });
   const byId = new Map(input.results.trials.map((t) => [t.nctId, t]));
   const top =
     input.results.ranking.find((id) => byId.get(id)?.group === 'POSSIBLE_MATCH') ??
     input.results.ranking[0];
   if (top) out.push({ kind: 'TRIAL', nctId: top });
   const door = input.calendar.find((c) => c.nctId !== top);
-  if (door) out.push({ kind: 'TRIAL_ON_DATE', nctId: door.nctId });
+  if (door && out.length < MAX_PATHS - 1) out.push({ kind: 'TRIAL_ON_DATE', nctId: door.nctId });
   out.push({ kind: 'WATCH' });
   return out.slice(0, MAX_PATHS);
 }
@@ -108,6 +117,20 @@ export const DEMO_THERAPY: Readonly<
   rosa: { therapyClass: 'ADC_TOPO1', label: 'Sacituzumab govitecan' },
   daniel: { therapyClass: 'PLATINUM', label: 'Carboplatin' },
   mei: { therapyClass: 'ADC_TOPO1', label: 'Trastuzumab deruxtecan' },
+};
+
+/**
+ * The other standard option each demo story weighs against it, so the demo opens on a real
+ * crossroads: the comparator arms of the trials behind those options (public NCI PDQ summaries).
+ * Mei: trastuzumab deruxtecan or trastuzumab emtansine (DESTINY-Breast03, NCT03529110). Rosa:
+ * sacituzumab govitecan or eribulin, a chemotherapy of physician's choice (ASCENT, NCT02574455).
+ * Daniel's story names one option only (his table keeps the calendar door).
+ */
+export const DEMO_COMPARATOR: Readonly<
+  Record<string, { readonly therapyClass: string; readonly label: string }>
+> = {
+  rosa: { therapyClass: 'CHEMOTHERAPY', label: 'Eribulin' },
+  mei: { therapyClass: 'ADC_OTHER', label: 'Trastuzumab emtansine' },
 };
 
 // ---------- the vault copy (trusts nothing it reads back) ----------
