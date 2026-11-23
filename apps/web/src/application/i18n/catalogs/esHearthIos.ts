@@ -23,6 +23,7 @@ export const esHearthIos: NativeTranslation = {
     },
     reviewChanges: 'Revisar los cambios sugeridos ({count})',
     privacyLink: 'Abrir el círculo familiar',
+    rungThisDevice: 'La IA de este iPhone. Nada sale de él.',
     relayNote:
       'Las respuestas de un dispositivo familiar pasan por los mismos controles que las de este teléfono.',
   },

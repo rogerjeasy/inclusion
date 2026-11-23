@@ -24,6 +24,7 @@ export const itHearthIos: NativeTranslation = {
     },
     reviewChanges: 'Vedi le modifiche proposte ({count})',
     privacyLink: 'Apri il cerchio familiare',
+    rungThisDevice: 'L’IA di questo iPhone. Non esce nulla.',
     relayNote:
       'Le risposte di un dispositivo di famiglia passano dagli stessi controlli di quelle fatte su questo telefono.',
   },

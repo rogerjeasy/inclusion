@@ -24,6 +24,7 @@ export const deHearthIos: NativeTranslation = {
     },
     reviewChanges: 'Vorgeschlagene Änderungen ansehen ({count})',
     privacyLink: 'Familienkreis öffnen',
+    rungThisDevice: 'Die KI auf diesem iPhone. Nichts verlässt es.',
     relayNote:
       'Antworten eines Familiengeräts durchlaufen dieselben Prüfungen wie Antworten auf diesem Telefon.',
   },

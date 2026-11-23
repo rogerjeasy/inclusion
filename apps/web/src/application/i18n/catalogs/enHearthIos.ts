@@ -23,6 +23,7 @@ export const enHearthIos = {
     },
     reviewChanges: 'Review suggested changes ({count})',
     privacyLink: 'Open the family circle',
+    rungThisDevice: 'The AI on this iPhone. Nothing leaves it.',
     relayNote:
       'Answers from a family device go through the same checks as answers made on this phone.',
   },
