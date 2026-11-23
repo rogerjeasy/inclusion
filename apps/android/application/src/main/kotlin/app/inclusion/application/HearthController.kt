@@ -292,6 +292,23 @@ class HearthController(
         save(w, circle.publish(m, DocKind.facts, fields))
     }
 
+    /** Owner: caregiver changes that differ from this profile's [facts], to accept or ignore. */
+    fun suggestions(facts: app.inclusion.domain.engine.Facts): List<FactSuggestion> {
+        val s = _ui.value
+        val m = s.membership ?: return emptyList()
+        return HearthFacts.suggestions(m, s.view, facts)
+    }
+
+    /** "Keep mine": re-asserts the patient's own value (newer) in the circle, which settles it. */
+    suspend fun ignoreSuggestion(id: String, mine: app.inclusion.domain.engine.FactInput?) {
+        val w = ws
+        val m = _ui.value.membership ?: return
+        if (m.keys.role != CircleRole.owner) return
+        if (save(w, circle.publish(m, DocKind.facts, mapOf(id to (mine?.let(HearthFacts::json) ?: kotlinx.serialization.json.JsonNull))))) {
+            launchIn(w) { refresh(w) }
+        }
+    }
+
     // ---- the ladder ----
 
     override suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode, local: JudgePort): Pair<JudgeResult, JudgeRung> {
