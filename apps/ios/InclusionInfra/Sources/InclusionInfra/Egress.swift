@@ -294,3 +294,45 @@ private final class ListenerHandle: @unchecked Sendable {
     let reg: any ListenerRegistration
     init(_ reg: any ListenerRegistration) { self.reg = reg }
 }
+
+// MARK: - Patient portal (REC-03, RBC-02): SMART on FHIR requests
+
+/// The portal's HTTP exchange. SmartPortal writes each request to the ledger before handing it
+/// here. Ephemeral session (no cookies, no cache), redirects never followed (a redirect could carry
+/// the token elsewhere), and responses capped at PORTAL_MAX_RESPONSE_BYTES.
+final class PortalHTTP: NSObject, SmartTransport, URLSessionTaskDelegate, URLSessionDataDelegate, @unchecked Sendable {
+    private lazy var session: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.httpCookieStorage = nil
+        config.urlCache = nil
+        config.timeoutIntervalForRequest = 60
+        return URLSession(configuration: config, delegate: self, delegateQueue: nil)
+    }()
+
+    func send(_ r: SmartRequest) async throws -> SmartResponse {
+        guard let url = URL(string: r.url) else { throw PortalError.FAILED }
+        var req = URLRequest(url: url)
+        for (k, v) in r.headers { req.setValue(v, forHTTPHeaderField: k) }
+        if let form = r.form {
+            req.httpMethod = "POST"
+            req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+            req.httpBody = Data(form.utf8)
+        }
+        do {
+            let (data, res) = try await session.data(for: req)
+            let status = (res as? HTTPURLResponse)?.statusCode ?? 0
+            guard data.count <= PORTAL_MAX_RESPONSE_BYTES else { throw PortalError.FAILED }
+            return SmartResponse(status: status, body: (200..<300).contains(status) ? data : Data())
+        } catch let e as URLError where [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost, .dataNotAllowed].contains(e.code) {
+            throw PortalOffline()
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? { nil }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse) async -> URLSession.ResponseDisposition {
+        response.expectedContentLength > Int64(PORTAL_MAX_RESPONSE_BYTES) ? .cancel : .allow
+    }
+}
