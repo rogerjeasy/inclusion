@@ -82,6 +82,8 @@ final class AppModel {
         hearth = HearthController(services: .init(crypto: infra.hearthCrypto, mailbox: infra.hearthMailbox ?? MemoryCircleMailbox(), device: services.device,
                                                   host: DeviceModelHearthHost(device: services.device, judgeText: relayJudgeText(services.device)), notifications: services.notifications))
         hearth.notifyBody = { t("hearth_notifyBody", ["name": $0]) }
+        // Content-free push for circle alerts (lane D): pings on alert, slots refreshed when a circle opens.
+        hearth.push = hearthPush
         patient.judgeRouter = hearth
         user = auth.current()
         patient.start()

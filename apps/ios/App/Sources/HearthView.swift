@@ -45,6 +45,7 @@ struct HearthView: View {
                     MembersCard(note: $note)
                     if hearth.role == .owner { InviteCard() }
                     RelaySettingsCard()
+                    HearthPushCard()
                     Card(title: t("hearth_ladderTitle")) { HearthLadder() }
                     RelayLogCard()
                     LeaveCircleButton()
@@ -434,6 +435,39 @@ struct RelaySettingsCard: View {
                     Toggle(t("hearth_autoServe"), isOn: Binding(get: { m.autoServe }, set: { v in Task { await hearth.setSettings(autoServe: v) } }))
                 }
             }
+        }
+    }
+}
+
+/// Content-free push (lane D): a quiet notice on this device when the circle raises an alert.
+struct HearthPushCard: View {
+    @Environment(HearthController.self) private var hearth
+    @State private var message: String?
+    var body: some View {
+        if let m = hearth.membership {
+            Card(title: t("hearthPush_cardTitle")) {
+                Muted(t("hearthPush_lede"))
+                if m.transport == .DEMO {
+                    Muted(t("hearthPush_demo"))
+                } else {
+                    switch hearth.pushStatus {
+                    case .unavailable: Muted(t("hearthPush_unavailable"))
+                    case .blocked: Banner(text: t("hearthPush_blocked"))
+                    case .on, .off:
+                        Toggle(t("hearthPush_cardTitle"), isOn: Binding(
+                            get: { hearth.pushStatus == .on },
+                            set: { on in Task {
+                                let r = await hearth.setPush(on)
+                                message = on ? (r == .on ? t("hearthPush_turnedOn") : r == .blocked ? t("hearthPush_blocked") : t("hearthPush_failed"))
+                                             : t("hearthPush_turnedOff")
+                            } }))
+                        Muted(t(hearth.pushStatus == .on ? "hearthPush_statusOn" : "hearthPush_statusOff"))
+                    }
+                    if let message { Muted(message) }
+                    Muted(t("hearthPush_privacy"))
+                }
+            }
+            .task(id: m.keys.circle) { await hearth.refreshPush() }
         }
     }
 }

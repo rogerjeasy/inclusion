@@ -47,6 +47,10 @@ public final class HearthController: JudgeRouting {
     // MARK: State
 
     public private(set) var loaded = false
+    /// Content-free push for this device (nil where Cloud Messaging isn't set up). Never in a demo.
+    public var push: HearthPush?
+    /// What the Family circle screen shows for push on this device.
+    public private(set) var pushStatus: PushStatus = .unavailable
     public private(set) var membership: HearthMembership?
     public private(set) var view = CircleView()
     public private(set) var invite: HearthInvite?
@@ -182,14 +186,40 @@ public final class HearthController: JudgeRouting {
     }
 
     private func circle(_ w: Ws, _ m: HearthMembership) -> HearthCircle {
-        HearthCircle(crypto: services.crypto, mailbox: mailbox(w, m), now: services.now)
+        var c = HearthCircle(crypto: services.crypto, mailbox: mailbox(w, m), now: services.now)
+        if m.transport != .DEMO { c.push = push }
+        return c
     }
 
-    private func cloud() -> HearthCircle { HearthCircle(crypto: services.crypto, mailbox: services.mailbox, now: services.now) }
+    private func cloud() -> HearthCircle {
+        var c = HearthCircle(crypto: services.crypto, mailbox: services.mailbox, now: services.now)
+        c.push = push
+        return c
+    }
+
+    // MARK: Push (content-free; the server never learns what happened)
+
+    /// Refreshes this device's push slot for the open circle and the status the screen shows.
+    public func refreshPush() async {
+        guard let push, let m = membership, m.transport != .DEMO else { pushStatus = .unavailable; return }
+        await push.sync(m)
+        pushStatus = await push.status()
+    }
+
+    /// Turns push on or off for this device (asks the system for permission the first time).
+    @discardableResult
+    public func setPush(_ on: Bool) async -> PushEnableResult? {
+        guard let push, let m = membership, m.transport != .DEMO else { pushStatus = .unavailable; return nil }
+        let result: PushEnableResult?
+        if on { result = await push.enable(m) } else { await push.disable(m); result = nil }
+        pushStatus = await push.status()
+        return result
+    }
 
     /// Watches the circle's documents, this device's key box and its relay inbox.
     private func open(_ w: Ws) {
         guard w === ws, let m = membership else { return }
+        if m.transport != .DEMO { Task { @MainActor [weak self] in await self?.refreshPush() } }
         w.circleWatches.forEach { $0.cancel() }
         w.circleWatches = []
         w.docs = []
@@ -518,6 +548,7 @@ public final class HearthController: JudgeRouting {
 
     public func leave() async {
         guard let w = ws, let m = membership else { return }
+        if m.transport != .DEMO { await push?.forget(m) }
         await circle(w, m).leave(m)
         await transact(w) { _ in .some(nil) }
     }

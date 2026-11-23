@@ -349,6 +349,18 @@ struct HearthControllerTests {
         #expect(await v1.get(HEARTH_KEY) == nil && a.membership == nil)
     }
 
+    @Test func pushRegistersWhenTurnedOnAndForgetsTheSlotOnLeave() async throws {
+        let fake = FakePushStack()
+        let (a, _) = await device()
+        a.push = HearthPush(crypto: crypto, services: HearthPushServices(messaging: fake, store: fake, toggle: fake))
+        #expect(await a.create(name: "Rosa", deviceName: "Rosa's phone"))
+        #expect(await a.setPush(true) == .on)
+        #expect(a.pushStatus == .on)
+        #expect(fake.registered.count == 1 && fake.registered.first?.token == "tok-1")
+        await a.leave()
+        #expect(fake.unregistered == 1, "leaving forgets this device's push slot")
+    }
+
     @Test func aDeviceThatCantHostSaysWhy() async {
         let host = DeviceModelHearthHost(device: NoModel())
         #expect(await host.readiness() == .cannot(.unavailable))
@@ -403,4 +415,21 @@ struct HearthPieceTests {
         #expect(HearthJSON.decode(["v": 1, "membership": ["device": "x"]]) == nil)
         #expect(HearthJSON.decode(HearthJSON.encode(nil)) == nil)
     }
+}
+
+/// Cloud Messaging and the push store, in memory: what a circle registers, pings and forgets.
+final class FakePushStack: PushMessagingPort, HearthPushStorePort, PushSwitchPort, @unchecked Sendable {
+    var on = false
+    var registered: [(circle: String, token: String)] = []
+    var unregistered = 0
+    var pings = 0
+    func permission() async -> PushPermission { .granted }
+    func requestPermission() async -> PushPermission { .granted }
+    func token() async -> String? { "tok-1" }
+    func ensureAuth(_ c: PushCircle) async {}
+    func register(_ c: PushCircle, token: String) async throws { registered.append((c.circle, token)) }
+    func unregister(_ c: PushCircle) async { unregistered += 1 }
+    func ping(_ c: PushCircle, id: String) async throws { pings += 1 }
+    func isOn() -> Bool { on }
+    func set(_ on: Bool) { self.on = on }
 }
