@@ -1,0 +1,135 @@
+// Hearth inference relay (PRV-14), rung 2 of the privacy ladder, on iOS. A phone without an
+// on-device model sends the SAME de-identified judge prompt it would build anyway
+// (buildJudgePrompt), sealed to a family device's public key; the reply comes back as `.text` and
+// goes through the SAME fail-closed validator as any model reply. A timeout or a refusal stays
+// Unknown. Also here: the host port (lending this device's model), the demo laptop's prepared
+// answers, and Daily Pulse's red-flag bridge.
+import Foundation
+import InclusionDomain
+
+// MARK: - Routing judge calls through the ladder (PatientController.judgeRouter)
+
+/// Decides where each judge call runs. PatientController uses it when one is set.
+@MainActor public protocol JudgeRouting: AnyObject, Sendable {
+    /// The demo's simulated family laptop answers from the demo pack itself (the patient side then
+    /// leaves the pack's verdicts to it, so the family rung is really used).
+    var handlesDemoPack: Bool { get }
+    func route(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode, local: JudgePort) async -> JudgeResult
+}
+
+/// The judge PatientController runs: the router's choice, over the local (device or cloud) judge.
+public struct RoutedJudge: JudgePort {
+    public let router: any JudgeRouting
+    public let local: JudgePort
+    public init(router: any JudgeRouting, local: JudgePort) { self.router = router; self.local = local }
+    public func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode) async -> JudgeResult {
+        await router.route(summary, batch, mode, local: local)
+    }
+}
+
+// MARK: - Lending this device's model (hosting)
+
+/// Why this device can't lend its AI to the circle; the screen says it plainly.
+public enum HostBlock: String, Sendable, CaseIterable {
+    case notEligible, notEnabled, downloading, unavailable
+    /// The model is here, but nothing on this platform can run another device's judge prompt yet.
+    case notSupported
+}
+
+public enum HostReadiness: Sendable, Equatable { case ready, cannot(HostBlock) }
+
+/// Runs a relayed judge prompt on this device only (never a cloud model).
+public protocol HearthHostPort: Sendable {
+    func readiness() async -> HostReadiness
+    /// The model's reply text (the requester validates it).
+    func answer(_ prompt: String) async throws -> String
+}
+
+/**
+ Hosting on iOS goes through the DeviceModelPort (Firebase AI Logic, on-device). A relayed batch
+ carries only the judge prompt, not the summary the tool-calling judge reads, so it needs a plain
+ text reading of that prompt. `judgeText` is that reading; while the port has none (no on-device
+ text task for the judge prompt yet), the device says why it can't lend its AI. The application's
+ whole host path (requests, prompts, auto-answer, answers sealed back) is in HearthController.
+ INTEGRATION POINT (lane A): pass `judgeText` once DeviceModelPort can run the judge prompt as text.
+ */
+public struct DeviceModelHearthHost: HearthHostPort {
+    let device: DeviceModelPort
+    let judgeText: (@Sendable (String) async throws -> String)?
+    public init(device: DeviceModelPort, judgeText: (@Sendable (String) async throws -> String)? = nil) {
+        self.device = device; self.judgeText = judgeText
+    }
+
+    public func readiness() async -> HostReadiness {
+        switch await device.availability() {
+        case .available: return judgeText == nil ? .cannot(.notSupported) : .ready
+        case .downloading: return .cannot(.downloading)
+        case .notEnabled: return .cannot(.notEnabled)
+        case .notEligible: return .cannot(.notEligible)
+        case .unavailable: return .cannot(.unavailable)
+        }
+    }
+
+    public func answer(_ prompt: String) async throws -> String {
+        guard let judgeText, await device.availability() == .available else { throw HostUnavailable() }
+        return try await judgeText(prompt)
+    }
+}
+
+public struct HostUnavailable: Error {}
+
+// MARK: - The demo's simulated laptop: answers from the prepared demo pack
+
+/**
+ A judge reply from prepared verdicts (the public demo pack, computed in advance for the synthetic
+ patients), as the web's packReply: each verdict cites the known facts the prompt lists for its
+ question; an unknown or missing verdict is UNKNOWN. The requester's validator still checks it all.
+ */
+public func hearthPackReply(_ prompt: String, _ req: RelayRequest, _ verdictOf: (String) -> Verdict?) -> String {
+    let lines = prompt.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+    let unknown = Set(lines.compactMap { l -> String? in
+        guard l.range(of: #"^F\d+ \S+=UNKNOWN\b"#, options: .regularExpression) != nil else { return nil }
+        return l.split(separator: " ").first.map(String.init)
+    })
+    var factsOf: [String: [String]] = [:]
+    for l in lines {
+        guard l.range(of: #"^q[1-5] .*\[facts: [^\]]*\]$"#, options: .regularExpression) != nil,
+              let open = l.range(of: "[facts: ", options: .backwards) else { continue }
+        let label = String(l.prefix { $0 != " " })
+        let list = l[open.upperBound...].dropLast()
+        factsOf[label] = list.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && !unknown.contains($0) }
+    }
+    let out: [JSONValue] = req.questions.map { q in
+        let facts = factsOf[q.label] ?? []
+        switch verdictOf(q.qhash) {
+        case .applies?, .doesNotApply?:
+            let v = verdictOf(q.qhash)!
+            return .object(["id": .string(q.label), "verdict": .string(facts.isEmpty ? "UNKNOWN" : v.rawValue), "facts": .array(facts.map(JSONValue.string))])
+        default:
+            return .object(["id": .string(q.label), "verdict": "UNKNOWN", "facts": []])
+        }
+    }
+    return HearthCircle.text(.array(out))
+}
+
+// MARK: - Daily Pulse → Hearth
+
+/**
+ Mirrors apps/web/src/application/hearth/PulseAlertBridge.tsx: a newly saved check-in that triages
+ RED sends the circle one quiet alert. The first check-in seen in a workspace is the baseline (a
+ relaunch or a profile switch never re-alerts), and each saved check-in fires at most once.
+ */
+public struct PulseAlertBridge: Sendable {
+    private var seen: String??
+    private var workspace: Int?
+    public init() {}
+
+    /// True when this observation is a newly saved RED check-in.
+    public mutating func observe(workspace: Int, at: String?, level: TriageLevel?) -> Bool {
+        if self.workspace != workspace { self.workspace = workspace; seen = .some(at); return false }
+        guard case .some(let previous) = seen else { seen = .some(at); return false }
+        guard let at, at != previous else { return false }
+        seen = .some(at)
+        return level == .RED
+    }
+}
