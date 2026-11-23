@@ -60,7 +60,6 @@ import type { CircleMailboxPort, HearthCryptoPort, MailItem } from './ports';
 import { ladderJudge, packReply, pickHost, type HostInfo } from './relay';
 import { openCircleSession, type DirectLinkPort } from './direct';
 import type { CircleSession } from './session';
-import { CircleSession } from './session';
 import { HearthPushHost } from './HearthPush';
 import { forgetPush, pingCircle, type HearthPushServices } from './push';
 import {

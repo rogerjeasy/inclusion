@@ -69,10 +69,9 @@ export function loadPersona(name: string): { facts: Record<string, Json> } {
 
 export const hearthDir = join(here, '..', 'hearth');
 
-/** One of hearth/{ladder,hosts,envelope,lww,pairing,crypto,direct}.json. */
+/** One of hearth/{ladder,hosts,envelope,lww,pairing,crypto,direct,push}.json. */
 export function loadHearth(
-  name: 'ladder' | 'hosts' | 'envelope' | 'lww' | 'pairing' | 'crypto' | 'direct',
-  name: 'ladder' | 'hosts' | 'envelope' | 'lww' | 'pairing' | 'crypto' | 'push',
+  name: 'ladder' | 'hosts' | 'envelope' | 'lww' | 'pairing' | 'crypto' | 'direct' | 'push',
 ): unknown {
   return JSON.parse(readFileSync(join(hearthDir, `${name}.json`), 'utf8'));
 }

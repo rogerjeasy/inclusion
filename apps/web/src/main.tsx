@@ -24,7 +24,6 @@ import {
   createMemoryMailbox,
   createWebRtcLinks,
 } from './infra/hearth';
-import { createFirestoreMailbox, createHearthCrypto, createMemoryMailbox } from './infra/hearth';
 import { createFirestorePush, createWebPushMessaging, readVapidKey } from './infra/push';
 import { App } from './ui/App';
 
