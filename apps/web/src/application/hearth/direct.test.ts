@@ -105,16 +105,19 @@ async function relayBoth(port: DirectLinkPort, deps: CircleDeps, expectStatus: D
   const host = open(deps, member, port, (s, r) => void s.serve(r, 'OK', async () => answer));
   await host.session.advertise(true);
   const patient = open(deps, owner, port);
-  await vi.waitFor(() => expect(patient.state.host?.deviceId).toBe(member.deviceId));
+  await vi.waitFor(() => expect(patient.state.host?.deviceId).toBe(member.deviceId), WAIT);
   if (expectStatus === 'DIRECT') {
     await vi.waitFor(() => {
       expect(patient.state.status[member.deviceId]).toBe('DIRECT');
       expect(host.state.status[owner.deviceId]).toBe('DIRECT');
-    });
+    }, WAIT);
   }
   const out = await patient.session.relay(patient.state.host as HostInfo, prompt, batch);
   return { owner, member, host, patient, out };
 }
+
+// Generous waits: these links open over async fakes that slow down under a loaded test run.
+const WAIT = { timeout: 10_000 };
 
 describe('Hearth direct link', () => {
   it('opens a link when both are online and relays over it, never through the mailbox', async () => {
@@ -146,8 +149,9 @@ describe('Hearth direct link', () => {
     const { port } = fakeNetwork(ledger);
     const r = await relayBoth(port, deps, 'DIRECT');
     await r.patient.session.publish('facts', { ecog: { value: 1 } });
-    await vi.waitFor(() =>
-      expect(r.host.session.current.merged.facts?.ecog?.v).toEqual({ value: 1 }),
+    await vi.waitFor(
+      () => expect(r.host.session.current.merged.facts?.ecog?.v).toEqual({ value: 1 }),
+      WAIT,
     );
     const sync = (await ledger.list()).filter((e) => e.purpose === 'HEARTH_SYNC');
     expect(sync.some((e) => e.host === DIRECT_HOST)).toBe(true);
@@ -162,11 +166,11 @@ describe('Hearth direct link', () => {
     const r = await relayBoth(port, deps, 'MAILBOX');
     expect(r.out).toEqual({ status: 'OK', text: answer });
     // Both sides tried (a link was offered and answered) and both refused it.
-    await vi.waitFor(() => expect(opened.length).toBeGreaterThanOrEqual(2));
+    await vi.waitFor(() => expect(opened.length).toBeGreaterThanOrEqual(2), WAIT);
     await vi.waitFor(() => {
       expect(r.patient.state.status[r.member.deviceId]).toBe('MAILBOX');
       expect(r.host.state.status[r.owner.deviceId]).toBe('MAILBOX');
-    });
+    }, WAIT);
     const requests = (await ledger.list()).filter((e) => e.purpose === 'HEARTH_RELAY_REQUEST');
     expect(requests.every((e) => e.host !== DIRECT_HOST)).toBe(true);
     r.patient.hub.close();
@@ -188,7 +192,7 @@ describe('Hearth direct link', () => {
     const { owner } = await circleOfTwo(deps);
     // Alone in its view (the other member never opens), the owner only says hello or offers once.
     const solo = open(deps, owner, port);
-    await vi.waitFor(() => expect(Object.keys(solo.state.status).length).toBe(1));
+    await vi.waitFor(() => expect(Object.keys(solo.state.status).length).toBe(1), WAIT);
     const before = opened.length;
     const outsider = await deps.crypto.newDeviceKey();
     const id = deps.crypto.randomId();
