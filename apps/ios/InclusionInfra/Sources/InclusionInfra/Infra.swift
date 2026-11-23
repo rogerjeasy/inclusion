@@ -24,6 +24,9 @@ public struct Infra: Sendable {
     /// Hearth (PRV-14): CryptoKit for the circle and its Firestore capability mailboxes.
     public var hearthCrypto: any HearthCryptoPort = HearthCrypto()
     public var hearthMailbox: (any CircleMailboxPort)?
+    /// Hearth push: the FCM token and the circle's push slots and pings (the switch is the app's).
+    public var hearthPushMessaging: (any PushMessagingPort)?
+    public var hearthPushStore: (any HearthPushStorePort)?
 }
 
 /// Configures Firebase (App Check before anything else) and builds every adapter.
@@ -61,6 +64,8 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?, copy: No
     let portalHTTP = PortalHTTP()
     var infra = Infra(auth: FirebaseAuthAdapter(), lock: BiometricLock(), connectivity: PathConnectivity(), preferences: preferences, push: push) { data in
         var services = PatientServices(openVault: { KeychainVault(owner: $0) }, ledger: ledger, trials: trials, judge: judge, device: device,
+    var infra = Infra(auth: FirebaseAuthAdapter(), lock: BiometricLock(), connectivity: PathConnectivity(), preferences: preferences, push: push) { data in
+        PatientServices(openVault: { KeychainVault(owner: $0) }, ledger: ledger, trials: trials, judge: judge, device: device,
                         relay: relay, reports: reports, config: config, data: data, clock: SystemClock(),
                         medical: makeMedicalRecords(), telemetry: telemetry, pressure: pressure, notifications: notifications,
                         push: push, preferences: preferences, copy: copy, random: secureRandom,
@@ -72,6 +77,8 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?, copy: No
         return services
     }
     infra.hearthMailbox = hearthMailbox
+    infra.hearthPushMessaging = FCMPushMessaging(ledger: ledger)
+    infra.hearthPushStore = FirestorePushStore(db: db, ledger: ledger)
     return infra
 }
 

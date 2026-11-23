@@ -14,6 +14,7 @@ import Foundation
 import FoundationModels
 import InclusionApplication
 import InclusionDomain
+import UserNotifications
 
 let firestoreHost = "firestore.googleapis.com"
 let functionsHost = "us-central1-cloudfunctions.net"
@@ -348,4 +349,99 @@ func readCapped<S: AsyncSequence>(_ bytes: S, cap: Int) async throws -> Data whe
         out.append(b)
     }
     return out
+}
+
+// MARK: - Hearth content-free push
+
+/// circles/{id}/hearthPushAuth/key, circles/{id}/hearthPush/{slot} and circles/{id}/hearthPing/{id}:
+/// the same documents and rules as web and Android (HearthPushCrypto signs them). No uid, no name,
+/// no content; every write is on the privacy ledger before it leaves.
+public final class FirestorePushStore: HearthPushStorePort, @unchecked Sendable {
+    private let db: Firestore
+    private let ledger: any LedgerPort
+    private let now: @Sendable () -> Date
+    private let lock = NSLock()
+    private var authed = Set<String>()
+    /// Matches the rules' caps (30 days, one hour), less a minute of clock skew.
+    private static let pushTtl: TimeInterval = 720 * 3600 - 60
+    private static let pingTtl: TimeInterval = 3600 - 60
+
+    public init(db: Firestore, ledger: any LedgerPort, now: @escaping @Sendable () -> Date = { Date() }) {
+        self.db = db; self.ledger = ledger; self.now = now
+    }
+
+    private func col(_ c: String, _ b: String) -> CollectionReference { db.collection("circles").document(c).collection(b) }
+    private func record(_ purpose: LedgerPurpose, _ bytes: Int) async {
+        await ledger.append(NewLedgerEntry(host: firestoreHost, purpose: purpose, bytesOut: bytes, bytesIn: 0, dataClass: .NONE, carriesPatientData: false))
+    }
+    private func millis() -> Int64 { Int64((now().timeIntervalSince1970 * 1000).rounded()) }
+
+    public func ensureAuth(_ c: PushCircle) async {
+        if lock.withLock({ authed.contains(c.circle) }) { return }
+        let key = HearthPushCrypto.pushAuthKey(alertKey: c.alertKey)
+        await record(.HEARTH_PUSH_REGISTRATION, key.utf8.count)
+        // Create-only: when another member registered it first, the write is refused, which is fine.
+        try? await col(c.circle, "hearthPushAuth").document("key").setData(["key": key, "at": FieldValue.serverTimestamp()])
+        _ = lock.withLock { authed.insert(c.circle) }
+    }
+
+    public func register(_ c: PushCircle, token: String) async throws {
+        let key = HearthPushCrypto.pushAuthKey(alertKey: c.alertKey)
+        let ts = millis()
+        let mac = HearthPushCrypto.registrationMac(key: key, slot: c.slot, token: token, ts: ts)
+        await record(.HEARTH_PUSH_REGISTRATION, token.utf8.count + mac.utf8.count + 8)
+        try await col(c.circle, "hearthPush").document(c.slot).setData([
+            "token": token, "ts": ts, "mac": mac, "updatedAt": FieldValue.serverTimestamp(),
+            "expireAt": Timestamp(date: Date(timeIntervalSince1970: Double(ts) / 1000 + Self.pushTtl)),
+        ])
+    }
+
+    public func unregister(_ c: PushCircle) async {
+        await record(.HEARTH_PUSH_REGISTRATION, 0)
+        try? await col(c.circle, "hearthPush").document(c.slot).delete()
+    }
+
+    public func ping(_ c: PushCircle, id: String) async throws {
+        let key = HearthPushCrypto.pushAuthKey(alertKey: c.alertKey)
+        let ts = millis()
+        let mac = HearthPushCrypto.pingMac(key: key, pingId: id, slot: c.slot, ts: ts)
+        await record(.HEARTH_PUSH_PING, c.slot.utf8.count + mac.utf8.count + 8)
+        try await col(c.circle, "hearthPing").document(id).setData([
+            "slot": c.slot, "ts": ts, "mac": mac, "at": FieldValue.serverTimestamp(),
+            "expireAt": Timestamp(date: Date(timeIntervalSince1970: Double(ts) / 1000 + Self.pingTtl)),
+        ])
+    }
+}
+
+/// The Cloud Messaging token for Hearth push. APNs registration happens at launch (AppDelegate);
+/// the token exists only once the person turns Hearth push (or Amendment Watch) on.
+public struct FCMPushMessaging: PushMessagingPort {
+    private let ledger: any LedgerPort
+    public init(ledger: any LedgerPort) { self.ledger = ledger }
+
+    public func permission() async -> PushPermission {
+        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
+        case .authorized, .provisional, .ephemeral: .granted
+        case .denied: .denied
+        case .notDetermined: .notDetermined
+        @unknown default: .unsupported
+        }
+    }
+
+    public func requestPermission() async -> PushPermission {
+        // Never asked, or only quiet (provisional) delivery from Amendment Watch: ask for alerts.
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        if status == .notDetermined || status == .provisional {
+            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+        }
+        return await permission()
+    }
+
+    public func token() async -> String? {
+        await ledger.append(NewLedgerEntry(host: "fcmregistrations.googleapis.com", purpose: .HEARTH_PUSH_REGISTRATION, bytesOut: 0, bytesIn: 0,
+                                           dataClass: .NONE, carriesPatientData: false))
+        let m = Messaging.messaging()
+        m.isAutoInitEnabled = true
+        return try? await m.token()
+    }
 }
