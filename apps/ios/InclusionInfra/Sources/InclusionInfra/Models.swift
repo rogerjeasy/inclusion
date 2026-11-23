@@ -1,10 +1,9 @@
-// The models (ADR-06, PLT-01, PRV-07). On iOS the on-device model is Apple's Foundation Models
-// SystemLanguageModel, called directly: firebase-ios-sdk 13.2 (the newest release) has no on-device
-// or hybrid inference. Firebase AI Logic is the private cloud backup only, through
-// FirebaseAI.geminiLanguageModel (iOS 27+), with the person's consent and the Remote Config kill
-// switch off. Both answer the judge through the same tools and the recordVerdicts output channel,
-// so every reply is `JudgeReply.tool(args:)` and passes the fail-closed validator. Lens, interview
-// and Trial Q&A use guided generation (@Generable readings) and never leave the device.
+// The models (ADR-06, PLT-01, PRV-07), through Firebase AI Logic's Foundation Models integration
+// (AILogic.swift): one LanguageModelSession, on Apple's on-device model or on Firebase AI Logic's
+// GeminiLanguageModel (the private cloud backup, iOS 27+, with the person's consent and the Remote
+// Config kill switch off). Both answer the judge through the same tools and the recordVerdicts output
+// channel, so every reply is `JudgeReply.tool(args:)` and passes the fail-closed validator. Every
+// DeviceTask uses guided generation (@Generable readings) in ONLY_ON_DEVICE mode.
 import Foundation
 import FoundationModels
 import InclusionApplication
@@ -157,6 +156,36 @@ extension AvsReply {
     @Guide(description: "Sentences copied word for word that compare with an earlier study or say what changed") var comparison: [String]
 }
 
+/// Results Before the Call, from a photo: the recognized text of a paper report, copied.
+@Generable struct ReportPhotoLab {
+    @Guide(description: "The test's name as printed") var name: String
+    @Guide(description: "The number as printed") var value: Double
+    @Guide(description: "The unit as printed, or an empty string") var unit: String
+    @Guide(description: "The low end of the printed reference range, if any") var low: Double?
+    @Guide(description: "The high end of the printed reference range, if any") var high: Double?
+}
+
+@Generable struct ReportPhotoReply {
+    @Guide(description: "The report's title as printed, or an empty string") var title: String
+    @Guide(description: "The report date as YYYY-MM-DD, or an empty string") var date: String
+    @Guide(description: "Each lab test with its number; empty if none") var labs: [ReportPhotoLab]
+    @Guide(description: "Impression sentences copied word for word; empty if none") var impression: [String]
+    @Guide(description: "Sentences copied word for word that compare with an earlier study; empty if none") var comparison: [String]
+}
+
+extension ReportPhotoReply {
+    var json: JSONValue {
+        ["title": .string(title), "date": .string(date), "impression": .array(impression.map(JSONValue.string)),
+         "comparison": .array(comparison.map(JSONValue.string)),
+         "labs": .array(labs.map { l in
+             var o: [String: JSONValue] = ["name": .string(l.name), "value": .number(l.value), "unit": .string(l.unit)]
+             if let low = l.low { o["low"] = .number(low) }
+             if let high = l.high { o["high"] = .number(high) }
+             return .object(o)
+         })]
+    }
+}
+
 extension ReportNarrativeReply {
     var json: JSONValue { ["impression": .array(impression.map(JSONValue.string)), "comparison": .array(comparison.map(JSONValue.string))] }
 }
@@ -266,27 +295,16 @@ func withTimeout<T: Sendable>(milliseconds: Int, _ op: @escaping @Sendable () as
     }
 }
 
-// MARK: - The real backends
+// MARK: - The real backends (Firebase AI Logic on iOS: AILogic.swift)
 
-func systemAvailability() -> ModelAvailability {
-    switch SystemLanguageModel.default.availability {
-    case .available: return .available
-    case .unavailable(.modelNotReady): return .downloading
-    case .unavailable(.appleIntelligenceNotEnabled): return .notEnabled
-    case .unavailable(.deviceNotEligible): return .notEligible
-    default: return .unavailable
-    }
-}
-
-struct AppleJudgeBackend: JudgeBackend {
+struct AILogicJudgeBackend: JudgeBackend {
     let egress: Egress
-    func availability() -> ModelAvailability { systemAvailability() }
+    func availability() -> ModelAvailability { OnDeviceModel.availability() }
 
     func onDevice(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, today: String) async throws -> JSONValue? {
         let sink = VerdictSink()
-        let session = LanguageModelSession(model: SystemLanguageModel.default, tools: judgeTools(summary, today: today, sink: sink))
-        _ = try await session.respond(to: buildJudgeToolPrompt(summary, batch))
-        await egress.ledger.append(NewLedgerEntry(host: "this device", purpose: .MODEL_ON_DEVICE, bytesOut: 0, bytesIn: 0, dataClass: .NONE, carriesPatientData: false))
+        _ = try await OnDeviceModel.session(tools: judgeTools(summary, today: today, sink: sink)).respond(to: buildJudgeToolPrompt(summary, batch))
+        await egress.ledger.append(onDeviceLedgerEntry)
         return sink.payload
     }
 
@@ -297,32 +315,53 @@ struct AppleJudgeBackend: JudgeBackend {
     }
 }
 
-/// Always on the device (Lens, interview, Trial Q&A): never falls back to the cloud.
-struct AppleDeviceModel: DeviceModelPort {
+/// What runs one device task's guided generation; a fake in tests. It has no cloud method at all.
+protocol DeviceGenerator: Sendable {
+    func availability() -> ModelAvailability
+    func prewarm()
+    func generate(_ task: DeviceTask, _ prompt: String) async throws -> JSONValue
+}
+
+/// Private text (Lens, interview, Trial Q&A, Crossroads, After-Visit Summary, report narrative,
+/// report photo text, Daily Pulse) in Firebase AI Logic's ONLY_ON_DEVICE mode: the order is the
+/// device or nothing, so it can never fall back to the cloud. Each answer is on the ledger as
+/// answered on this device, with nothing sent.
+struct AILogicDeviceModel: DeviceModelPort {
+    let generator: DeviceGenerator
     let ledger: LedgerPort
+    static let mode = InferenceMode.onlyOnDevice
 
-    func availability() async -> ModelAvailability { systemAvailability() }
+    func availability() async -> ModelAvailability { generator.availability() }
 
-    func prewarm() async {
-        guard systemAvailability() == .available else { return }
-        LanguageModelSession(model: SystemLanguageModel.default).prewarm()
-    }
+    func prewarm() async { generator.prewarm() }
 
     func generate(_ task: DeviceTask, _ prompt: String) async throws -> JSONValue {
-        guard systemAvailability() == .available else { throw CloudUnavailable() }
-        let session = LanguageModelSession(model: SystemLanguageModel.default)
-        let out: JSONValue
-        switch task {
-        case .lens: out = try await session.respond(to: prompt, generating: LensReading.self).content.json
-        case .interview: out = try await session.respond(to: prompt, generating: InterviewReply.self).content.json
-        case .qa: out = try await session.respond(to: prompt, generating: QaReply.self).content.json
-        case .crossroads: out = try await session.respond(to: prompt, generating: NarrativeReply.self).content.json
-        case .afterVisit: out = try await session.respond(to: prompt, generating: AvsReply.self).content.json
-        // Results Before the Call: a report's sentences, copied; the caller quote-checks every one.
-        case .narrative: out = try await session.respond(to: prompt, generating: ReportNarrativeReply.self).content.json
-        case .pulse: out = try await session.respond(to: prompt, generating: PulseTextReading.self).content.json
-        }
-        await ledger.append(NewLedgerEntry(host: "this device", purpose: .MODEL_ON_DEVICE, bytesOut: 0, bytesIn: 0, dataClass: .NONE, carriesPatientData: false))
+        let order = inferenceOrder(Self.mode, deviceAvailable: generator.availability() == .available, cloudAllowed: false)
+        guard order == [.ON_DEVICE] else { throw CloudUnavailable() }
+        let out = try await generator.generate(task, prompt)
+        await ledger.append(onDeviceLedgerEntry)
         return out
+    }
+}
+
+/// Apple's on-device model in a Foundation Models session, one @Generable reading per task.
+struct FoundationModelsGenerator: DeviceGenerator {
+    func availability() -> ModelAvailability { OnDeviceModel.availability() }
+    func prewarm() { OnDeviceModel.prewarm() }
+
+    func generate(_ task: DeviceTask, _ prompt: String) async throws -> JSONValue {
+        let session = OnDeviceModel.session()
+        switch task {
+        case .lens: return try await session.respond(to: prompt, generating: LensReading.self).content.json
+        case .interview: return try await session.respond(to: prompt, generating: InterviewReply.self).content.json
+        case .qa: return try await session.respond(to: prompt, generating: QaReply.self).content.json
+        case .crossroads: return try await session.respond(to: prompt, generating: NarrativeReply.self).content.json
+        case .afterVisit: return try await session.respond(to: prompt, generating: AvsReply.self).content.json
+        // Results Before the Call: a report's sentences, copied; the caller quote-checks every one.
+        case .narrative: return try await session.respond(to: prompt, generating: ReportNarrativeReply.self).content.json
+        // A photographed report's recognized text, copied; the caller checks it against the text.
+        case .reportPhoto: return try await session.respond(to: prompt, generating: ReportPhotoReply.self).content.json
+        case .pulse: return try await session.respond(to: prompt, generating: PulseTextReading.self).content.json
+        }
     }
 }
