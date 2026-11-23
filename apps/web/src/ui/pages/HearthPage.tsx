@@ -17,6 +17,7 @@ import {
 } from '../../application';
 import { Alert, Button, buttonClass, Icon, SelectField, TextField } from '../components';
 import { QrCode } from '../components/hearth/QrCode';
+import { HearthPushCard } from '../components/hearth/HearthPushCard';
 import { PrivacyLadder } from '../components/hearth/PrivacyLadder';
 import { GroupPill, PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
@@ -77,6 +78,7 @@ export function HearthPage() {
           <CircleCard onNotice={setNotice} />
           {membership.keys.role === 'owner' && <InviteCard />}
           <AlertsCard onNotice={setNotice} />
+          <HearthPushCard />
           {membership.keys.role === 'owner' && <SuggestionsCard />}
           {membership.keys.role !== 'owner' && membership.keys.role !== 'viewer' && (
             <SharedCard onNotice={setNotice} />
