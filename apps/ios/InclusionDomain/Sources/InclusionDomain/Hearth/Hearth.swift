@@ -180,7 +180,7 @@ public enum HearthEnvelope {
 
     static func count(_ v: JSONValue?) -> Bool { int(v).map { $0 >= 0 && $0 < 1_000_000 } ?? false }
 
-    static func parseScreening(_ v: JSONValue?) -> Bool {
+    public static func parseScreening(_ v: JSONValue?) -> Bool {
         guard let o = v?.objectValue, only(o, ["at", "trials", "possible", "conversation", "unknown", "rung"]) else { return false }
         return isTime(o["at"]) && count(o["trials"]) && count(o["possible"]) && count(o["conversation"]) && count(o["unknown"])
             && JudgeRung(rawValue: str(o["rung"]) ?? "") != nil
