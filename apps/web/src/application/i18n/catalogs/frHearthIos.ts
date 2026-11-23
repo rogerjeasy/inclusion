@@ -6,7 +6,8 @@ export const frHearthIos: NativeTranslation = {
     scan: 'Scanner le code',
     scanTitle: 'Scanner le code d’association',
     scanHint: 'Dirigez l’appareil photo vers le code affiché sur l’autre appareil.',
-    scanUnavailable: 'Cet appareil ne peut pas scanner de code ici. Tapez plutôt les 16 caractères.',
+    scanUnavailable:
+      'Cet appareil ne peut pas scanner de code ici. Tapez plutôt les 16 caractères.',
     scanCancel: 'Annuler',
     qrLabel: 'Code d’association sous forme de code QR',
     changeRole: 'Changer ce que cette personne peut voir',
