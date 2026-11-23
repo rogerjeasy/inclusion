@@ -87,7 +87,8 @@ describe('push registrations', () => {
     await assertFails(put(reg({ name: 'Rosa' })));
   });
   it('requires a timestamp and a well-formed MAC', async () => {
-    const { mac: _mac, ...unsigned } = reg();
+    const unsigned: Record<string, unknown> = reg();
+    delete unsigned.mac;
     await assertFails(put(unsigned));
     await assertFails(put(reg({ mac: 'short' })));
     await assertFails(put(reg({ ts: '1' })));
@@ -129,7 +130,8 @@ describe('pings', () => {
     await assertFails(send(ping({ slot: 'uid:alice' })));
     await assertFails(send(ping({ ts: '1' })));
     await assertFails(send(ping({ mac: 'x' })));
-    const { mac: _mac, ...unsigned } = ping();
+    const unsigned: Record<string, unknown> = ping();
+    delete unsigned.mac;
     await assertFails(send(unsigned));
     await assertFails(send({ ...ping(), at: Timestamp.now() }));
     await assertFails(send(ping({}, 2)));
