@@ -17,71 +17,31 @@
     "symptoms": [
       {
         "symptom": "fatigue",
-        "values": [
-          1,
-          3,
-          3,
-          3,
-          3,
-          3,
-          null
-        ],
+        "values": [1, 3, 3, 3, 3, 3, null],
         "worst": 3,
         "daysAtLeast2": 5
       },
       {
         "symptom": "decreased_appetite",
-        "values": [
-          0,
-          0,
-          0,
-          1,
-          2,
-          2,
-          null
-        ],
+        "values": [0, 0, 0, 1, 2, 2, null],
         "worst": 2,
         "daysAtLeast2": 2
       },
       {
         "symptom": "mouth_sores",
-        "values": [
-          0,
-          0,
-          0,
-          0,
-          1,
-          2,
-          null
-        ],
+        "values": [0, 0, 0, 0, 1, 2, null],
         "worst": 2,
         "daysAtLeast2": 1
       },
       {
         "symptom": "nausea",
-        "values": [
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          null
-        ],
+        "values": [0, 0, 1, 0, 0, 0, null],
         "worst": 1,
         "daysAtLeast2": 0
       }
     ],
     "temperature": {
-      "values": [
-        36.8,
-        37,
-        null,
-        37.3,
-        null,
-        38.4,
-        null
-      ],
+      "values": [36.8, 37, null, 37.3, null, 38.4, null],
       "max": 38.4,
       "feverDays": 1
     },

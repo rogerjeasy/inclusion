@@ -100,13 +100,15 @@ interference where PRO-CTCAE rates them), a temperature, and optional words in t
   38.4 °C fever, RED) and a synthetic clinic number; "Use Rosa's words" fills today's entry.
 - **Conformance.** `packages/conformance/triage` (triage, °F conversion, streaks, drift, agenda, story) runs
   on web (`application/pulse/conformance.test.ts`), Android (`:domain:test`) and iOS (`swift test` in
-  `InclusionDomain`).
+  `InclusionDomain`). The brief's `symptomStory` JSON is pinned by `packages/conformance/pulse`
+  (web `application/pulse/storyFixture.test.ts`, Android `BriefStoryTest`, iOS `BriefStoryTests`), so the
+  share-link viewer reads a phone's story like a browser's.
 
-| Platform | Daily Pulse                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------------------ |
-| Web      | Everything above                                                                                             |
-| Android  | Everything above except the printable story page and the brief section (the story shows on the Pulse screen) |
-| iOS      | Everything above except the printable story page and the brief section (the story shows on the Pulse screen) |
+| Platform | Daily Pulse                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| Web      | Everything above                                                                                            |
+| Android  | Everything above; the story prints through the print service and is in the brief's PDF, print view and link |
+| iOS      | Everything above; the story shares as a PDF (share sheet, Print) and is in the brief's PDF, screen and link |
 
 All five languages (English, French, Spanish, German, Italian) are complete. The web catalogs are the
 single source: the Android string resources and the iOS string catalog are generated from them and
