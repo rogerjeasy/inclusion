@@ -31,6 +31,7 @@ struct PrivacyView: View {
                 Button(t("privacy_whatLeaves")) { showLeaves.toggle() }.tapTarget()
                 if showLeaves { Muted(t("privacy_whatLeavesLede")); Text(patient.summary?.text ?? "").font(.caption.monospaced()).textSelection(.enabled) }
             }
+            PrivacyLadderSection()
             Section(t("ios_model_title")) {
                 ReadinessStatus()
                 NavigationLink(t("ios_capability_open")) { ModelReadinessView() }

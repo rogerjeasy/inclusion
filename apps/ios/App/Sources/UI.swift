@@ -209,8 +209,24 @@ extension View {
 /// PRV-08: always visible. Says where trial questions are answered right now.
 struct CapabilityBadge: View {
     @Environment(PatientController.self) private var patient
+    @Environment(HearthController.self) private var hearth
     @State private var open = false
     var body: some View {
+        // Hearth (PRV-14): rung 2, a family device's on-device AI, end to end encrypted.
+        if hearth.usingFamily, let host = hearth.host {
+            Button { open = true } label: {
+                Label(t("hearth_badgeShort", ["name": host.name]), systemImage: "person.2.fill").font(.footnote.weight(.semibold)).padding(.horizontal, 12).tapTarget()
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(t("hearth_badge", ["name": host.name]))
+            .accessibilityHint(t("hearth_badgeHint", ["name": host.name]))
+            .sheet(isPresented: $open) { NavigationStack { HearthView() } }
+        } else {
+            localBadge
+        }
+    }
+
+    @ViewBuilder private var localBadge: some View {
         let kind = patient.modelAvailability == .available ? "device" : patient.state.privacy == .CLOUD_BACKUP && !patient.isDemo && patient.settings.cloudBackupEnabled ? "cloud" : "rules"
         let icon = kind == "device" ? "iphone" : kind == "cloud" ? "cloud" : "checklist"
         Button { open = true } label: {
