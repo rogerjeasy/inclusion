@@ -11,12 +11,15 @@ export interface PortalPull {
 
 /** Re-pulling the patient portal (SMART on FHIR), with its refresh token when it gave one. */
 export interface ResultsPortalPort {
-  /** Starts a sign-in at the portal (redirect); it returns to `returnPath`. */
-  connect(returnPath: string): Promise<void>;
+  /**
+   * Starts a sign-in at the portal (redirect); it returns to `returnPath`. `workspace` is the open
+   * workspace's opaque tag: the sign-in may finish only in that workspace.
+   */
+  connect(returnPath: string, workspace: string): Promise<void>;
   /** The page was opened by the portal's redirect. */
   isReturning(): boolean;
-  /** Finishes the sign-in and pulls the records. */
-  complete(): Promise<PortalPull>;
+  /** Finishes the sign-in and pulls the records; rejects when `workspace` didn't start it. */
+  complete(workspace: string): Promise<PortalPull>;
   /** Pulls again with the kept token state (refreshing it if needed); RECONNECT when it can't. */
   pull(session: unknown): Promise<PortalPull | 'RECONNECT'>;
 }

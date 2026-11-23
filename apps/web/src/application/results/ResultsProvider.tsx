@@ -266,12 +266,13 @@ export function ResultsProvider({
         return { kind: 'FAILED' };
       }
     },
-    connectPortal: (returnPath) => services.portal.connect(returnPath),
+    connectPortal: (returnPath) => services.portal.connect(returnPath, p.workspaceTag()),
     portalReturning: () => services.portal.isReturning(),
     async completePortal() {
       const still = p.workspaceGuard();
       try {
-        const pulled = await services.portal.complete();
+        // Rejected (nothing asked for) when another workspace is open than the one that started it.
+        const pulled = await services.portal.complete(p.workspaceTag());
         if (!still()) return { kind: 'CANCELLED' };
         const resources = parse(pulled.resources);
         if (!resources) {

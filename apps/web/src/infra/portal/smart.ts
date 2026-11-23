@@ -2,6 +2,7 @@
 // straight from the patient's provider to this device; the only requests are to that provider, with
 // the patient's own access token. The demo target is the public SMART Health IT sandbox.
 import type { LedgerPort, PortalPort } from '../../application';
+import { bindWorkspace, forgetSignIn, startedIn, WorkspaceChangedError } from './workspaceBinding';
 
 export const SANDBOX_ISS = 'https://launch.smarthealthit.org/v/r4/fhir';
 const CLIENT_ID = 'inclusion-web';
@@ -20,8 +21,9 @@ const TYPES = [
 export function createSmartPortal(ledger: LedgerPort): PortalPort {
   const load = () => import('fhirclient/browser');
   return {
-    async connect(returnPath) {
+    async connect(returnPath, workspace) {
       const FHIR = await load();
+      bindWorkspace(workspace);
       await ledger.append({
         host: new URL(SANDBOX_ISS).host,
         purpose: 'RECORDS_PORTAL',
@@ -42,7 +44,11 @@ export function createSmartPortal(ledger: LedgerPort): PortalPort {
       const q = new URLSearchParams(location.search);
       return q.has('code') && q.has('state');
     },
-    async complete() {
+    async complete(workspace) {
+      if (!startedIn(workspace)) {
+        forgetSignIn();
+        throw new WorkspaceChangedError();
+      }
       const FHIR = await load();
       let host = new URL(SANDBOX_ISS).host;
       const resources: unknown[] = [];

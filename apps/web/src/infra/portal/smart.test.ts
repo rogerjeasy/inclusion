@@ -3,6 +3,13 @@
 import { vi } from 'vitest';
 import { createLedger } from '../ledger';
 import { createSmartPortal, SANDBOX_ISS } from './smart';
+import { bindWorkspace } from './workspaceBinding';
+
+/** A sign-in started in workspace u1 (its tag is what connect() leaves in sessionStorage). */
+function started(): string {
+  bindWorkspace('u1|');
+  return 'u1|';
+}
 
 const fhir = vi.hoisted(() => ({ authorize: vi.fn(), ready: vi.fn() }));
 vi.mock('fhirclient/browser', () => fhir);
@@ -45,7 +52,7 @@ describe('SMART on FHIR portal', () => {
     fhir.authorize.mockImplementation(async () => {
       expect(await ledger.list()).toHaveLength(1);
     });
-    await createSmartPortal(ledger).connect('/records');
+    await createSmartPortal(ledger).connect('/records', 'u1|');
 
     expect(fhir.authorize).toHaveBeenCalledTimes(1);
     const options = fhir.authorize.mock.calls[0]?.[0] as Record<string, unknown>;
@@ -91,7 +98,7 @@ describe('SMART on FHIR portal', () => {
       type === 'Condition' ? [CONDITION] : type === 'Observation' ? OBS : [],
     );
     fhir.ready.mockResolvedValue(client);
-    const text = await createSmartPortal(createLedger()).complete();
+    const text = await createSmartPortal(createLedger()).complete(started());
 
     expect(JSON.parse(text)).toEqual([PATIENT, CONDITION, ...OBS]);
     expect(client.patient.request.mock.calls.map((c) => c[0])).toEqual(TYPES);
@@ -106,7 +113,7 @@ describe('SMART on FHIR portal', () => {
       return type === 'Condition' ? [CONDITION] : [];
     });
     fhir.ready.mockResolvedValue(client);
-    const text = await createSmartPortal(createLedger()).complete();
+    const text = await createSmartPortal(createLedger()).complete(started());
     expect(JSON.parse(text)).toEqual([PATIENT, CONDITION]);
     expect(client.patient.request).toHaveBeenCalledTimes(TYPES.length);
   });
@@ -116,7 +123,7 @@ describe('SMART on FHIR portal', () => {
     fhir.ready.mockResolvedValue(
       fakeClient(async (type) => (type === 'Condition' ? [CONDITION] : [])),
     );
-    const text = await createSmartPortal(ledger).complete();
+    const text = await createSmartPortal(ledger).complete(started());
     expect(await ledger.list()).toEqual([
       expect.objectContaining({
         host: 'fhir.example-hospital.org',
@@ -134,10 +141,26 @@ describe('SMART on FHIR portal', () => {
     sessionStorage.setItem('SMART_KEY', '"xyz"');
     fhir.ready.mockResolvedValue(fakeClient(async () => []));
     const portal = createSmartPortal(createLedger());
-    await portal.complete();
+    await portal.complete(started());
     expect(window.location.pathname).toBe('/records');
     expect(window.location.search).toBe('');
     expect(portal.isReturning()).toBe(false);
     expect(sessionStorage.getItem('SMART_KEY')).toBeNull();
+  });
+
+  it('never finishes a sign-in in another workspace than the one that started it', async () => {
+    const portal = createSmartPortal(createLedger());
+    await portal.connect('/records', 'u1|');
+    window.history.replaceState(null, '', '/records?code=abc&state=xyz');
+    sessionStorage.setItem('SMART_KEY', '"xyz"');
+    // The person switched to another profile before the portal sent them back.
+    await expect(portal.complete('u1|mom')).rejects.toThrow('WORKSPACE_CHANGED');
+    // No token was asked for, and the sign-in is forgotten: it can't be finished later either.
+    expect(fhir.ready).not.toHaveBeenCalled();
+    expect(portal.isReturning()).toBe(false);
+    expect(sessionStorage.getItem('SMART_KEY')).toBeNull();
+    await expect(portal.complete('u1|')).rejects.toThrow('WORKSPACE_CHANGED');
+    // No binding at all (another tab, storage cleared) fails closed too.
+    await expect(portal.complete('')).rejects.toThrow('WORKSPACE_CHANGED');
   });
 });

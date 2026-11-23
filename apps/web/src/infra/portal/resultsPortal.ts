@@ -7,6 +7,7 @@
 import type { ResultsPortalPort } from '../../application';
 import type { Egress } from '../egress';
 import { SANDBOX_ISS } from './smart';
+import { bindWorkspace, forgetSignIn, startedIn, WorkspaceChangedError } from './workspaceBinding';
 
 const CLIENT_ID = 'inclusion-web';
 const SCOPE = 'launch/patient patient/*.read openid fhirUser offline_access';
@@ -51,8 +52,9 @@ async function fetchAll(client: Client): Promise<unknown[]> {
 export function createResultsPortal(egress: Egress): ResultsPortalPort {
   const load = () => import('fhirclient/browser');
   return {
-    async connect(returnPath) {
+    async connect(returnPath, workspace) {
       const FHIR = await load();
+      bindWorkspace(workspace);
       await egress.send(entry(hostOf(SANDBOX_ISS)), () =>
         FHIR.authorize({
           iss: SANDBOX_ISS,
@@ -67,7 +69,11 @@ export function createResultsPortal(egress: Egress): ResultsPortalPort {
       const q = new URLSearchParams(location.search);
       return q.has('code') && q.has('state');
     },
-    async complete() {
+    async complete(workspace) {
+      if (!startedIn(workspace)) {
+        forgetSignIn();
+        throw new WorkspaceChangedError();
+      }
       const FHIR = await load();
       const client = await egress.send(entry(hostOf(SANDBOX_ISS)), () => FHIR.ready());
       const host = hostOf(client.state.serverUrl);

@@ -173,12 +173,18 @@ export interface ZipLookupPort {
 // ---------- Patient portal (REC-03) ----------
 
 export interface PortalPort {
-  /** Redirects to the portal's sign-in (SMART on FHIR standalone launch). */
-  connect(returnPath: string): Promise<void>;
+  /**
+   * Redirects to the portal's sign-in (SMART on FHIR standalone launch). `workspace` is the open
+   * workspace's opaque tag: the sign-in may finish only in that workspace.
+   */
+  connect(returnPath: string, workspace: string): Promise<void>;
   /** The page was opened by the portal's redirect. */
   isReturning(): boolean;
-  /** Finishes sign-in and returns the patient's records as JSON text (an array of resources). */
-  complete(): Promise<string>;
+  /**
+   * Finishes sign-in and returns the patient's records as JSON text (an array of resources).
+   * Rejects, before any token is asked for, when `workspace` is not the one that started it.
+   */
+  complete(workspace: string): Promise<string>;
 }
 
 // ---------- Problem reports (OPS-02) ----------

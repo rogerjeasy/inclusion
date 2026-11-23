@@ -388,6 +388,11 @@ export interface PatientActions {
    * its result when it turns false, so nothing lands in someone else's vault.
    */
   workspaceGuard(): () => boolean;
+  /**
+   * An opaque tag for the workspace open now (account or demo instance, and profile). A portal
+   * sign-in that leaves the page carries it, so it can finish only where it started.
+   */
+  workspaceTag(): string;
   updateResults(
     f: (
       results: ResultsVault | undefined,
@@ -526,6 +531,8 @@ export function PatientProvider({
 
   // ---- open the workspace in use: the account holder's own, or one profile's own vault ----
   const activeProfile = profiles?.active ?? null;
+  const workspaceTagRef = useRef('');
+  workspaceTagRef.current = owner && profiles ? `${owner}|${activeProfile ?? ''}` : '';
   useEffect(() => {
     if (!owner || !mainVault) return;
     let live = true;
@@ -1218,6 +1225,7 @@ export function PatientProvider({
     markAirplaneOffered: () => update((s) => ({ ...s, airplaneOffered: true })),
     dismissChanges: () => update((s) => ({ ...s, changes: [] })),
     workspaceGuard: () => current(),
+    workspaceTag: () => workspaceTagRef.current,
     updateResults: (f) =>
       update((s) => {
         const out = f(s.results, s.facts);
@@ -1228,11 +1236,11 @@ export function PatientProvider({
           ...(out.source !== undefined && { sources: [...s.sources, out.source] }),
         };
       }),
-    connectPortal: (returnPath) => services.portal.connect(returnPath),
+    connectPortal: (returnPath) => services.portal.connect(returnPath, workspaceTagRef.current),
     portalReturning: () => services.portal.isReturning(),
     async completePortal() {
       // The only portal wired up is the SMART Health IT sandbox (synthetic patients), so the demo may use it.
-      const text = await services.portal.complete();
+      const text = await services.portal.complete(workspaceTagRef.current);
       return importBundleText(text, 'SMART Health IT', 'PORTAL');
     },
     sendReport: (r) => services.reports.send(r),
