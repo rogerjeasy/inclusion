@@ -44,8 +44,8 @@ treatment. A demo opens on the two standard options its synthetic story weighs (
 deruxtecan or trastuzumab emtansine, as in DESTINY-Breast03; Rosa: sacituzumab govitecan or eribulin, as
 in ASCENT), then the top possible match and waiting. On the published list (v7, 485 trials, no demo-pack
 answers), Mei's topoisomerase-I ADC closes 15 of her 241 open doors, trastuzumab emtansine 8 and waiting
-none; Rosa's closes 8 of 93, eribulin 3. Only 14 listed trials exclude a prior topoisomerase-I ADC as a
-rule the engine can check, so most prior-therapy exclusions stay a question for the study team. The simulator (`apps/web/src/domain/engine/crossroads.ts`, ported to Kotlin and Swift) is
+none; Rosa's closes 8 of 93, eribulin 3. Only 14 listed trials have a rule the engine can check about a prior
+topoisomerase-I ADC; most prior-therapy exclusions stay a question for the study team. The simulator (`apps/web/src/domain/engine/crossroads.ts`, ported to Kotlin and Swift) is
 deterministic and uses no model: it applies each path to a copy of the confirmed facts with Door Check's
 `applyPlan` (class added, one more metastatic line, washout dates reset), re-runs the three-valued engine
 on the day the path is assumed to stop working (3, 6 or 12 months), and asks the Eligibility Calendar
