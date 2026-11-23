@@ -54,6 +54,7 @@ struct VisitsView: View {
     @State private var saved: SaveOutcome?
     @State private var busy = false
     @State private var editing: Visit?
+    @State private var photo = SnapState()
 
     private var loop: VisitLoopController { VisitLoopController(patient: patient) }
 
@@ -152,9 +153,23 @@ struct VisitsView: View {
                 Button(t("visitLoop_useSample")) { read(loop, sample, visitId) }.buttonStyle(.borderedProminent).disabled(busy).tapTarget()
             }
         } else {
-            // Text only on iOS, like Report Snap: the on-device model here has no image input.
             TextField(t("visitLoop_notes"), text: $notes, prompt: Text(t("visitLoop_notesHint")), axis: .vertical).lineLimit(4...12)
             Button(t("visitLoop_read")) { read(loop, notes, visitId) }.buttonStyle(.borderedProminent).disabled(busy).tapTarget()
+        }
+        if reading == nil {
+            // A photo of the summary: its words are recognized on this device, then read like the text.
+            Text(t("iosPhoto_visitTitle")).font(.headline)
+            Muted(t("iosPhoto_visitBody"))
+            PhotoCapture(isDemo: patient.isDemo, busy: photo.busy, page: photo.page) { input in
+                photo = SnapState(busy: true); saved = nil; readError = nil
+                Task {
+                    switch await loop.readPhoto(input, title: t("visitLoop_summaryTitle"), visitId: visitId) {
+                    case .success(let out): photo = SnapState(page: out.page); reading = out.result
+                    case .failure(let e): photo = SnapState(error: e)
+                    }
+                }
+            }
+            if let e = photo.error { Banner(text: photoMessage(e), tone: .error) }
         }
         if let e = readError { Banner(text: key("visitLoop_readErrors_\(e.rawValue)", ""), tone: .error) }
     }

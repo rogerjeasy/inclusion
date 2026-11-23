@@ -341,6 +341,7 @@ struct RecordsView: View {
     @State private var picking: UTType = .json
     @State private var pickerOpen = false
     @State private var healthEmpty = false
+    @State private var snap = SnapState()
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -370,6 +371,7 @@ struct RecordsView: View {
                         }
                     }
                 }
+                ReportSnapCard(state: $snap) { result = .success($0) }
                 if patient.isDemo { Banner(text: t("records_demoOnly")) } else {
                     Card(title: t("ios_export_title")) {
                         Muted(t("ios_export_body"))

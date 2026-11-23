@@ -26,6 +26,7 @@ struct NewResultsView: View {
     @State private var outcome: ResultsCheck?
     @State private var pickerOpen = false
     @State private var editingCalm = false
+    @State private var photo = SnapState()
 
     var body: some View {
         let r = patient.results
@@ -46,6 +47,19 @@ struct NewResultsView: View {
                     }
                     if busy { ProgressView() }
                     if let outcome { Banner(text: message(outcome), tone: isError(outcome) ? .error : .info) }
+                }
+                Card(title: t("iosPhoto_resultsTitle")) {
+                    Muted(t("iosPhoto_resultsBody"))
+                    PhotoCapture(isDemo: patient.isDemo, busy: photo.busy, page: photo.page) { input in
+                        photo = SnapState(busy: true); outcome = nil
+                        Task {
+                            switch await patient.readResultsPhoto(input, name: t("iosPhoto_resultsTitle")) {
+                            case .success(let out): photo = SnapState(page: out.page); outcome = out.result
+                            case .failure(let e): photo = SnapState(error: e)
+                            }
+                        }
+                    }
+                    if let e = photo.error { Banner(text: photoMessage(e), tone: .error) }
                 }
                 if patient.resultsHeld > 0 {
                     Card(title: t("inbox_held_title")) {
