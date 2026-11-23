@@ -284,6 +284,13 @@ public final class FirestoreMailbox: CircleMailboxPort, @unchecked Sendable {
             }
             onChange()
         }
-        return HearthWatch { reg.remove() }
+        let handle = ListenerHandle(reg)
+        return HearthWatch { handle.reg.remove() }
     }
+}
+
+/// A Firestore listener registration (thread-safe to remove; the SDK type isn't marked Sendable).
+private final class ListenerHandle: @unchecked Sendable {
+    let reg: any ListenerRegistration
+    init(_ reg: any ListenerRegistration) { self.reg = reg }
 }

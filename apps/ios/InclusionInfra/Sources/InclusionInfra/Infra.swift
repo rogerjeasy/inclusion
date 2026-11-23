@@ -21,6 +21,9 @@ public struct Infra: Sendable {
     /// For the app delegate: the APNs token unlocks the trial-list topic (TRI-06).
     public let push: MessagingPush
     public let services: @Sendable (RecordsData) -> PatientServices
+    /// Hearth (PRV-14): CryptoKit for the circle and its Firestore capability mailboxes.
+    public var hearthCrypto: any HearthCryptoPort = HearthCrypto()
+    public var hearthMailbox: (any CircleMailboxPort)?
 }
 
 /// Configures Firebase (App Check before anything else) and builds every adapter.
@@ -54,7 +57,8 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?, copy: No
     let push = MessagingPush(egress: egress)
     let notifications = LocalNotifications(placeholder: copy.quiet)
     let preferences = DevicePreferences()
-    return Infra(auth: FirebaseAuthAdapter(), lock: BiometricLock(), connectivity: PathConnectivity(), preferences: preferences, push: push) { data in
+    let hearthMailbox = FirestoreMailbox(db: db, ledger: ledger)
+    var infra = Infra(auth: FirebaseAuthAdapter(), lock: BiometricLock(), connectivity: PathConnectivity(), preferences: preferences, push: push) { data in
         PatientServices(openVault: { KeychainVault(owner: $0) }, ledger: ledger, trials: trials, judge: judge, device: device,
                         relay: relay, reports: reports, config: config, data: data, clock: SystemClock(),
                         medical: makeMedicalRecords(), telemetry: telemetry, pressure: pressure, notifications: notifications,
@@ -62,6 +66,8 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?, copy: No
                         explainer: explainer, healthResults: healthResults, glossary: glossary,
                         pageReader: VisionPageReader())
     }
+    infra.hearthMailbox = hearthMailbox
+    return infra
 }
 
 /// Cost control, as on the web: debug builds never reach the paid cloud model unless AI_LIVE=true.
