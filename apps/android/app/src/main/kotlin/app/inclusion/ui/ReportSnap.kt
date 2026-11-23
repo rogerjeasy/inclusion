@@ -122,6 +122,16 @@ fun ReportSnapCard(app: InclusionApplication, nav: NavHostController, view: Pati
         }
     }
 
+    // The app declares CAMERA (Hearth scans pairing codes), so Android requires it for the camera
+    // app too: ask first, then open the camera app.
+    val shoot = {
+        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", snapFile(ctx))
+        runCatching { camera.launch(uri) }
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) shoot()
+    }
+
     SectionCard(t(R.string.records_photoTitle)) {
         Muted(t(R.string.records_photoBody))
         when {
@@ -129,8 +139,8 @@ fun ReportSnapCard(app: InclusionApplication, nav: NavHostController, view: Pati
             view.modelAvailability != ModelAvailability.AVAILABLE -> Banner(t(R.string.android_snap_errors_MODEL_UNAVAILABLE))
             else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
-                    val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", snapFile(ctx))
-                    runCatching { camera.launch(uri) }
+                    if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) shoot()
+                    else cameraPermission.launch(android.Manifest.permission.CAMERA)
                 }, enabled = !reading, modifier = Modifier.heightIn(min = Tap)) {
                     Icon(Icons.Filled.PhotoCamera, null); Text("  " + t(R.string.android_snap_camera))
                 }
