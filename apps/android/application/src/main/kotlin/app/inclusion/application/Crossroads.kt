@@ -68,13 +68,33 @@ val DEMO_THERAPY: Map<String, Pair<String, String>> = mapOf(
     "mei" to ("ADC_TOPO1" to "Trastuzumab deruxtecan"),
 )
 
-/** Starting paths: a therapy (class left to the patient outside a demo), the top possible match, a calendar door, waiting. */
-fun defaultPaths(results: ScreeningResults, calendar: List<CalendarEntry>, therapy: Pair<String, String>?): List<PathSpec> {
+/**
+ * The other standard option each demo story weighs against it (the comparator arms of the trials
+ * behind them, public NCI PDQ summaries): Mei, trastuzumab emtansine (DESTINY-Breast03,
+ * NCT03529110); Rosa, eribulin, a chemotherapy of physician's choice (ASCENT, NCT02574455).
+ */
+val DEMO_COMPARATOR: Map<String, Pair<String, String>> = mapOf(
+    "rosa" to ("CHEMOTHERAPY" to "Eribulin"),
+    "mei" to ("ADC_OTHER" to "Trastuzumab emtansine"),
+)
+
+/**
+ * Starting paths: a therapy (class left to the patient outside a demo; a demo story adds its other
+ * option), the top possible match, a calendar door, waiting. With a second therapy the calendar
+ * door gives way so waiting stays in the table.
+ */
+fun defaultPaths(
+    results: ScreeningResults,
+    calendar: List<CalendarEntry>,
+    therapy: Pair<String, String>?,
+    comparator: Pair<String, String>? = null,
+): List<PathSpec> {
     val out = arrayListOf(therapy?.let { PathSpec(CrossroadsPathKind.THERAPY, it.first, label = it.second) } ?: PathSpec(CrossroadsPathKind.THERAPY))
+    if (therapy != null && comparator != null) out += PathSpec(CrossroadsPathKind.THERAPY, comparator.first, label = comparator.second)
     val byId = results.trials.associateBy { it.nctId }
     val top = results.ranking.firstOrNull { byId[it]?.group == Group.POSSIBLE_MATCH } ?: results.ranking.firstOrNull()
     top?.let { out += PathSpec(CrossroadsPathKind.TRIAL, nctId = it) }
-    calendar.firstOrNull { it.nctId != top }?.let { out += PathSpec(CrossroadsPathKind.TRIAL_ON_DATE, nctId = it.nctId) }
+    if (out.size < MAX_PATHS - 1) calendar.firstOrNull { it.nctId != top }?.let { out += PathSpec(CrossroadsPathKind.TRIAL_ON_DATE, nctId = it.nctId) }
     out += PathSpec(CrossroadsPathKind.WATCH)
     return out.take(MAX_PATHS)
 }

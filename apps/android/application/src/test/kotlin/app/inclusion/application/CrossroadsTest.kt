@@ -47,6 +47,21 @@ class CrossroadsTest {
     }
 
     @Test
+    fun aDemoOpensOnItsStorysTwoStandardOptions() {
+        val results = screen(input)
+        val paths = defaultPaths(results, eligibilityCalendar(input, results), DEMO_THERAPY["mei"], DEMO_COMPARATOR["mei"])
+        assertEquals(listOf(CrossroadsPathKind.THERAPY, CrossroadsPathKind.THERAPY, CrossroadsPathKind.TRIAL, CrossroadsPathKind.WATCH), paths.map { it.kind })
+        assertEquals(listOf("ADC_TOPO1", "ADC_OTHER", null, null), paths.map { it.therapyClass })
+        assertTrue(canCompare(paths))
+        val closed = crossroads(input, toEnginePaths(paths), 6.0).paths.map { it.closed.size }
+        assertTrue(closed[0] > closed[1])
+        assertEquals(0, closed[3])
+        // No comparator without the story's therapy, and only for a story that has one.
+        assertEquals(1, defaultPaths(results, emptyList(), null, DEMO_COMPARATOR["rosa"]).count { it.kind == CrossroadsPathKind.THERAPY })
+        assertTrue(DEMO_COMPARATOR.keys.all { it in DEMO_THERAPY })
+    }
+
+    @Test
     fun tableCellsMatchTheWeb() {
         assertEquals(Cell("A.closed", CellRow.CLOSED, "3"), table.columns[0].cells[CellRow.CLOSED])
         assertEquals("297", table.columns[1].cells[CellRow.TRAVEL]?.value)

@@ -1006,7 +1006,8 @@ class PatientController(
         val v = _view.value
         val insights = v.insights ?: return emptyList()
         val therapy = if (v.isDemo) v.state.sampleId?.let { DEMO_THERAPY[it] } else null
-        return defaultPaths(insights.results, insights.calendar, therapy)
+        val comparator = if (v.isDemo) v.state.sampleId?.let { DEMO_COMPARATOR[it] } else null
+        return defaultPaths(insights.results, insights.calendar, therapy, comparator)
     }
 
     /** The comparison for these paths, computed on the device; null until they can be compared. */
