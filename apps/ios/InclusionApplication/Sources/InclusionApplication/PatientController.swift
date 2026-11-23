@@ -39,18 +39,21 @@ public struct PatientServices: Sendable {
     public let healthResults: HealthResultsPort?
     /// The trial glossary's patterns (packages/conformance/records/glossary.json), for report words.
     public let glossary: Glossary?
+    /// On-device text recognition for photos (Report Snap, the paper report, the After-Visit Summary).
+    public let pageReader: PageReaderPort?
 
     public init(openVault: @escaping @Sendable (String) -> VaultPort, ledger: LedgerPort, trials: TrialsPort, judge: JudgePort, device: DeviceModelPort,
                 relay: BriefRelayPort, reports: ReportsPort, config: ConfigPort, data: RecordsData, clock: Clock, medical: MedicalRecordsPort? = nil,
                 telemetry: TelemetryPort? = nil, pressure: PressurePort? = nil, notifications: NotificationsPort? = nil, push: PushPort? = nil,
                 preferences: PreferencesPort? = nil, copy: NotificationCopy = NotificationCopy(quiet: "Inclusion has an update", reminder: "Inclusion has an update"),
                 random: @escaping @Sendable () -> Double = { Double.random(in: 0..<1) },
-                explainer: ExplainerPort = NoExplainer(), healthResults: HealthResultsPort? = nil, glossary: Glossary? = nil) {
+                explainer: ExplainerPort = NoExplainer(), healthResults: HealthResultsPort? = nil, glossary: Glossary? = nil,
+                pageReader: PageReaderPort? = nil) {
         self.openVault = openVault; self.ledger = ledger; self.trials = trials; self.judge = judge; self.device = device
         self.relay = relay; self.reports = reports; self.config = config; self.data = data; self.clock = clock; self.medical = medical
         self.telemetry = telemetry; self.pressure = pressure; self.notifications = notifications; self.push = push
         self.preferences = preferences; self.copy = copy; self.random = random
-        self.explainer = explainer; self.healthResults = healthResults; self.glossary = glossary
+        self.explainer = explainer; self.healthResults = healthResults; self.glossary = glossary; self.pageReader = pageReader
     }
 }
 
@@ -466,12 +469,17 @@ public final class PatientController {
 
     public func readReport(_ text: String, title: String) async -> Result<ImportSummary, ImportError> {
         if isDemo { return .failure(.DEMO_ONLY) }
+        return await readReportText(text, title: title, document: .PATHOLOGY_REPORT, kind: .NOTE)
+    }
+
+    /// The Pathology Lens over one report's text (pasted, or recognized on a photo: Photos.swift).
+    func readReportText(_ text: String, title: String, document: DocumentKind, kind: SourceKind) async -> Result<ImportSummary, ImportError> {
         let gen = generation
-        let doc = NoteDoc(text: text, document: .PATHOLOGY_REPORT, title: title, date: today)
+        let doc = NoteDoc(text: text, document: document, title: title, date: today)
         let all = readNote(doc) + (await lensPass([doc]))
         guard gen == generation else { return .failure(.NOTHING_FOUND) }
         if all.isEmpty { return .failure(.NOTHING_FOUND) }
-        add(all, .NOTE, title)
+        add(all, kind, title)
         return .success(ImportSummary(facts: Set(all.map(\.id)).count, notes: 1, fromModel: all.filter { $0.method == .DEVICE_MODEL }.count))
     }
 

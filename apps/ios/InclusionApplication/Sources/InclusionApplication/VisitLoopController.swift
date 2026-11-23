@@ -1,6 +1,6 @@
 // Visit Loop's use cases (mirror apps/web/src/application/patient/VisitLoopProvider.tsx): the ranked
 // agenda, visits with a morning-of local reminder, the After-Visit Summary read ON THE DEVICE ONLY
-// (text on iOS, like Report Snap), the item-by-item confirmation, the re-screening summary and the
+// (text, or a photo read by on-device text recognition), the item-by-item confirmation, the re-screening summary and the
 // proactive Door Check. No decision is a model's.
 import Foundation
 import InclusionDomain
@@ -140,18 +140,34 @@ public final class VisitLoopController {
         if text.isEmpty { return .failure(.EMPTY) }
         // The demo reads only its own synthetic summary: no real person's words enter a demo.
         if patient.isDemo && text != sample?.trimmingCharacters(in: .whitespacesAndNewlines) { return .failure(.DEMO_ONLY) }
+        return await readSummary(text, title: title, visitId: visitId, document: .CLINICAL_NOTE, method: "TEXT")
+    }
+
+    /// A photo of the summary, read ON THE DEVICE: its words are recognized here, then read exactly like
+    /// pasted text, so every quote is checked against the words on the page. A demo photographs only
+    /// its own synthetic summary.
+    public func readPhoto(_ input: PhotoInput, title: String, visitId: String? = nil) async -> Result<PhotoOutcome<SummaryReading>, PhotoError> {
+        let read = await patient.readPhotoPage(input) { sample }
+        guard case .success(let page) = read else { return .failure(read.failure ?? .NOTHING_FOUND) }
+        switch await readSummary(page.page.text, title: title, visitId: visitId, document: .REPORT_PHOTO, method: "PHOTO") {
+        case .success(let r): return .success(PhotoOutcome(page: page, result: r))
+        case .failure: return .failure(.NOTHING_FOUND)
+        }
+    }
+
+    private func readSummary(_ text: String, title: String, visitId: String?, document: DocumentKind, method: String) async -> Result<SummaryReading, SummaryError> {
         let date = visitId.flatMap { id in loop.visits.first { $0.id == id }?.date }.flatMap { $0 <= today ? $0 : nil } ?? today
         let open = openFacts
-        let rules = readAvsRules(text, document: .CLINICAL_NOTE, title: title, date: date, openFacts: open, drugs: services.data.drugs)
+        let rules = readAvsRules(text, document: document, title: title, date: date, openFacts: open, drugs: services.data.drugs)
         var model = AvsReading()
         if patient.settings.featureLensModel, await services.device.availability() == .available,
            let reply = await patient.deviceReading(.afterVisit, avsPrompt(open, text: text)) {
             // Device-only port: the summary never reaches the cloud, whatever the Privacy Dial says.
-            model = validateAvs(reply, text: text, document: .CLINICAL_NOTE, title: title, date: date, openFacts: open, drugs: services.data.drugs)
+            model = validateAvs(reply, text: text, document: document, title: title, date: date, openFacts: open, drugs: services.data.drugs)
         }
         let reading = mergeReadings(rules, model)
         if reading.isEmpty { return .failure(.NOTHING_FOUND) }
-        return .success(SummaryReading(reading: reading, method: "TEXT", visitId: visitId, fromModel: reading.count - rules.count))
+        return .success(SummaryReading(reading: reading, method: method, visitId: visitId, fromModel: reading.count - rules.count))
     }
 
     /// Saves only what the patient confirmed, then reports the re-screening and runs the proactive
