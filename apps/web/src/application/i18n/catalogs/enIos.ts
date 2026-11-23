@@ -195,6 +195,7 @@ export const enIos = {
     infoPlist: {
       NSCameraUsageDescription:
         'Inclusion uses the camera to read a medical report on this device. The photo is never saved or sent.',
+        'Inclusion uses the camera to scan a family circle pairing code. Nothing it sees is uploaded.',
       NSFaceIDUsageDescription: 'Inclusion uses Face ID to lock your health facts on this device.',
       NSHealthShareUsageDescription:
         'Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded.',

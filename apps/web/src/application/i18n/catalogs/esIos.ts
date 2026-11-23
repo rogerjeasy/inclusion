@@ -195,6 +195,7 @@ export const esIos: NativeTranslation = {
     infoPlist: {
       NSCameraUsageDescription:
         'Inclusion usa la cámara para leer un informe médico en este dispositivo. La foto nunca se guarda ni se envía.',
+        'Inclusion usa la cámara para escanear el código de vinculación de un círculo familiar. No se sube nada de lo que ve.',
       NSFaceIDUsageDescription:
         'Inclusion usa Face ID para bloquear sus datos de salud en este dispositivo.',
       NSHealthShareUsageDescription:
