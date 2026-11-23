@@ -128,6 +128,8 @@ public final class PatientController {
     /// Bumped on every session change, profile switch and wipe. Async work captures it and drops its
     /// result if the workspace changed meanwhile, so one person's data never lands in another's.
     private(set) var generation = 0
+    /// The workspace generation that started the results portal sign-in (RBC-02).
+    var resultsSignInGeneration = -1
 
     public init(services: PatientServices) { self.services = services }
 
@@ -165,6 +167,8 @@ public final class PatientController {
     }
 
     private func resetWorkspace() {
+        // A portal sign-in belongs to the workspace that started it (REC-03, RBC-02).
+        services.portal?.cancel(); services.resultsPortal?.cancel()
         state = PatientState(); answers = []; doorChecks = []; timeline = nil; stats = nil; event = nil; alerts = []
         screener.reset()
         recompute()
