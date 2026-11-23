@@ -193,6 +193,8 @@ export const enIos = {
       PUSH_REGISTRATION: 'Trial-list alerts (same for everyone)',
     },
     infoPlist: {
+      NSCameraUsageDescription:
+        'Inclusion uses the camera to read a medical report on this device. The photo is never saved or sent.',
       NSFaceIDUsageDescription: 'Inclusion uses Face ID to lock your health facts on this device.',
       NSHealthShareUsageDescription:
         'Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded.',

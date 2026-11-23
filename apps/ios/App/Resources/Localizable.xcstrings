@@ -93591,6 +93591,41 @@
         }
       }
     },
+    "ios_infoPlist_NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion uses the camera to read a medical report on this device. The photo is never saved or sent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion utilise l’appareil photo pour lire un compte rendu médical sur cet appareil. La photo n’est jamais enregistrée ni envoyée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion usa la cámara para leer un informe médico en este dispositivo. La foto nunca se guarda ni se envía."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion verwendet die Kamera, um einen medizinischen Befund auf diesem Gerät zu lesen. Das Foto wird nie gespeichert oder gesendet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion usa la fotocamera per leggere un referto medico su questo dispositivo. La foto non viene mai salvata né inviata."
+          }
+        }
+      }
+    },
     "ios_infoPlist_NSFaceIDUsageDescription": {
       "extractionState": "manual",
       "localizations": {
@@ -93692,6 +93727,741 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inclusion legge i tuoi documenti sanitari su questo dispositivo per vedere quali studi clinici potrebbero fare per te. Non viene caricato nulla."
+          }
+        }
+      }
+    },
+    "iosPhoto_camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre une photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer una foto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto aufnehmen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scatta una foto"
+          }
+        }
+      }
+    },
+    "iosPhoto_library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir una foto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto auswählen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli una foto"
+          }
+        }
+      }
+    },
+    "iosPhoto_sample": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a synthetic photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayer une photo synthétique"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar una foto sintética"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synthetisches Foto ausprobieren"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova una foto sintetica"
+          }
+        }
+      }
+    },
+    "iosPhoto_sampleHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the demo, you photograph a synthetic page drawn on this device from the sample patient’s records."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la démo, vous photographiez une page synthétique dessinée sur cet appareil à partir du dossier du patient fictif."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la demo, fotografías una página sintética dibujada en este dispositivo a partir de los registros del paciente de ejemplo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Demo fotografieren Sie eine synthetische Seite, die auf diesem Gerät aus den Unterlagen der Beispielperson gezeichnet wird."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella demo fotografi una pagina sintetica disegnata su questo dispositivo dalla documentazione del paziente di esempio."
+          }
+        }
+      }
+    },
+    "iosPhoto_reading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the photo on this device…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture de la photo sur cet appareil…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo la foto en este dispositivo…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Foto wird auf diesem Gerät gelesen …"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettura della foto su questo dispositivo…"
+          }
+        }
+      }
+    },
+    "iosPhoto_private": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo is read on this device and is never saved or sent. Only what you keep is saved."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La photo est lue sur cet appareil et n’est jamais enregistrée ni envoyée. Seul ce que vous gardez est enregistré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La foto se lee en este dispositivo y nunca se guarda ni se envía. Solo se guarda lo que decidas conservar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Foto wird auf diesem Gerät gelesen und nie gespeichert oder gesendet. Gespeichert wird nur, was Sie behalten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La foto viene letta su questo dispositivo e non viene mai salvata né inviata. Viene salvato solo ciò che decidi di tenere."
+          }
+        }
+      }
+    },
+    "iosPhoto_pageAlt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo that was read"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La photo qui a été lue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La foto que se leyó"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Foto, das gelesen wurde"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La foto che è stata letta"
+          }
+        }
+      }
+    },
+    "iosPhoto_wordsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Words read from the photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mots lus sur la photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palabras leídas en la foto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wörter, die auf dem Foto gelesen wurden"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole lette dalla foto"
+          }
+        }
+      }
+    },
+    "iosPhoto_snapTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo of a report"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo d’un compte rendu"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto de un informe"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto eines Befunds"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto di un referto"
+          }
+        }
+      }
+    },
+    "iosPhoto_snapBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take or choose a photo of a pathology or lab report. Its words are read on this device, and every fact must quote them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenez ou choisissez la photo d’un compte rendu d’anatomopathologie ou d’analyses. Ses mots sont lus sur cet appareil, et chaque information doit les citer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz o elige una foto de un informe de patología o de laboratorio. Sus palabras se leen en este dispositivo y cada dato debe citarlas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nehmen Sie ein Foto eines Pathologie- oder Laborbefunds auf oder wählen Sie eines aus. Die Wörter werden auf diesem Gerät gelesen, und jede Angabe muss sie zitieren."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scatta o scegli la foto di un referto di anatomia patologica o di laboratorio. Le sue parole vengono lette su questo dispositivo e ogni dato deve citarle."
+          }
+        }
+      }
+    },
+    "iosPhoto_resultsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo of a paper report"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo d’un compte rendu papier"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto de un informe en papel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto eines Papierbefunds"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto di un referto cartaceo"
+          }
+        }
+      }
+    },
+    "iosPhoto_resultsBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take or choose a photo of a printed lab or imaging report. Only numbers and sentences printed on it are kept."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenez ou choisissez la photo d’un compte rendu d’analyses ou d’imagerie imprimé. Seuls les chiffres et les phrases imprimés dessus sont gardés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz o elige una foto de un informe impreso de laboratorio o de imagen. Solo se conservan los números y las frases impresos en él."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nehmen Sie ein Foto eines gedruckten Labor- oder Bildgebungsbefunds auf oder wählen Sie eines aus. Nur Zahlen und Sätze, die darauf gedruckt sind, werden behalten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scatta o scegli la foto di un referto stampato di laboratorio o di diagnostica per immagini. Si tengono solo i numeri e le frasi stampati sul foglio."
+          }
+        }
+      }
+    },
+    "iosPhoto_visitTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo of the summary"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo du résumé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto del resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto der Zusammenfassung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto del riepilogo"
+          }
+        }
+      }
+    },
+    "iosPhoto_visitBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take or choose a photo of your After-Visit Summary. Its words are read on this device, then you choose what to keep."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenez ou choisissez la photo de votre résumé de consultation. Ses mots sont lus sur cet appareil, puis vous choisissez ce que vous gardez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz o elige una foto de tu resumen de la consulta. Sus palabras se leen en este dispositivo y luego eliges qué conservar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nehmen Sie ein Foto Ihrer Besuchszusammenfassung auf oder wählen Sie eines aus. Die Wörter werden auf diesem Gerät gelesen, dann wählen Sie, was Sie behalten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scatta o scegli la foto del riepilogo della visita. Le sue parole vengono lette su questo dispositivo, poi scegli cosa tenere."
+          }
+        }
+      }
+    },
+    "iosPhoto_errors_DEMO_ONLY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the demo, only the synthetic photo can be read."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la démo, seule la photo synthétique peut être lue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la demo, solo se puede leer la foto sintética."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Demo kann nur das synthetische Foto gelesen werden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella demo si può leggere solo la foto sintetica."
+          }
+        }
+      }
+    },
+    "iosPhoto_errors_DISABLED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading photos is turned off for now. You can paste the text instead."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lecture des photos est désactivée pour l’instant. Vous pouvez coller le texte à la place."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lectura de fotos está desactivada por ahora. Puedes pegar el texto en su lugar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Lesen von Fotos ist im Moment ausgeschaltet. Sie können den Text stattdessen einfügen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lettura delle foto è disattivata per ora. Puoi incollare il testo."
+          }
+        }
+      }
+    },
+    "iosPhoto_errors_NO_READER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device can’t read text from photos. You can paste the text instead."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil ne peut pas lire le texte des photos. Vous pouvez coller le texte à la place."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no puede leer texto en fotos. Puedes pegar el texto en su lugar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät kann keinen Text aus Fotos lesen. Sie können den Text stattdessen einfügen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo non può leggere il testo dalle foto. Puoi incollare il testo."
+          }
+        }
+      }
+    },
+    "iosPhoto_errors_IMAGE_UNREADABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo couldn’t be opened. Try another photo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir cette photo. Essayez une autre photo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir esta foto. Prueba con otra."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Foto ließ sich nicht öffnen. Versuchen Sie ein anderes Foto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile aprire questa foto. Prova con un’altra."
+          }
+        }
+      }
+    },
+    "iosPhoto_errors_NO_TEXT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t find any text in this photo. Take it again in good light, flat and in focus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun texte trouvé sur cette photo. Reprenez-la avec une bonne lumière, à plat et nette."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encontramos texto en esta foto. Hazla de nuevo con buena luz, plana y enfocada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Foto wurde kein Text gefunden. Nehmen Sie es bei gutem Licht, flach und scharf erneut auf."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non abbiamo trovato testo in questa foto. Scattala di nuovo con buona luce, in piano e a fuoco."
+          }
+        }
+      }
+    },
+    "iosPhoto_errors_NOTHING_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We read the page but found nothing to add. You can add facts by hand."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous avons lu la page sans rien trouver à ajouter. Vous pouvez ajouter des informations à la main."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leímos la página pero no encontramos nada que añadir. Puedes añadir datos a mano."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir haben die Seite gelesen, aber nichts zum Hinzufügen gefunden. Sie können Angaben von Hand hinzufügen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbiamo letto la pagina ma non abbiamo trovato nulla da aggiungere. Puoi aggiungere i dati a mano."
+          }
+        }
+      }
+    },
+    "iosPhoto_errors_NO_SAMPLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sample patient has no synthetic page to photograph."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce patient fictif n’a pas de page synthétique à photographier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este paciente de ejemplo no tiene una página sintética para fotografiar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diese Beispielperson gibt es keine synthetische Seite zum Fotografieren."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo paziente di esempio non ha una pagina sintetica da fotografare."
           }
         }
       }

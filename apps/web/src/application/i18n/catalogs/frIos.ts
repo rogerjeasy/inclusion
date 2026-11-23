@@ -194,6 +194,8 @@ export const frIos: NativeTranslation = {
       PUSH_REGISTRATION: 'Alertes de liste d’essais (identiques pour tous)',
     },
     infoPlist: {
+      NSCameraUsageDescription:
+        'Inclusion utilise l’appareil photo pour lire un compte rendu médical sur cet appareil. La photo n’est jamais enregistrée ni envoyée.',
       NSFaceIDUsageDescription:
         'Inclusion utilise Face ID pour verrouiller vos informations de santé sur cet appareil.',
       NSHealthShareUsageDescription:

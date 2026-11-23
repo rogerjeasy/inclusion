@@ -192,6 +192,8 @@ export const itIos: NativeTranslation = {
       PUSH_REGISTRATION: 'Avvisi sulla lista degli studi (uguali per tutti)',
     },
     infoPlist: {
+      NSCameraUsageDescription:
+        'Inclusion usa la fotocamera per leggere un referto medico su questo dispositivo. La foto non viene mai salvata né inviata.',
       NSFaceIDUsageDescription:
         'Inclusion usa Face ID per bloccare i tuoi dati sanitari su questo dispositivo.',
       NSHealthShareUsageDescription:

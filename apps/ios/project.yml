@@ -80,5 +80,6 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded.
         INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription: Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded.
         INFOPLIST_KEY_NSFaceIDUsageDescription: Inclusion uses Face ID to lock your health facts on this device.
+        INFOPLIST_KEY_NSCameraUsageDescription: Inclusion uses the camera to read a medical report on this device. The photo is never saved or sent.
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: NO
