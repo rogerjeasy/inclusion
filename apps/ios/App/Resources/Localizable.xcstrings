@@ -76791,6 +76791,76 @@
         }
       }
     },
+    "hearthPush_channel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family circle alerts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes du cercle familial"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos del círculo familiar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise aus dem Familienkreis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvisi della cerchia familiare"
+          }
+        }
+      }
+    },
+    "hearthPush_channelBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A quiet notice when someone in your family circle raises an alert. It never says what happened."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un avis discret quand un membre de votre cercle familial lance une alerte. Il ne dit jamais ce qui s’est passé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aviso discreto cuando alguien de tu círculo familiar envía una alerta. Nunca dice qué pasó."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein dezenter Hinweis, wenn jemand in Ihrem Familienkreis eine Warnung auslöst. Er sagt nie, was passiert ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un avviso discreto quando qualcuno della tua cerchia familiare invia un’allerta. Non dice mai cosa è successo."
+          }
+        }
+      }
+    },
     "app_name": {
       "extractionState": "manual",
       "localizations": {

@@ -2195,6 +2195,8 @@
     <string name="hearthPush_demo">El portátil familiar simulado vive en este navegador, así que no necesita avisos. Para probarlos, vincula una segunda demo en otra pestaña o en otro dispositivo.</string>
     <string name="hearthPush_failed">No se pudieron activar los avisos. Revisa tu conexión y vuelve a intentarlo.</string>
     <string name="hearthPush_privacy">Cómo se mantiene privado: el servidor solo guarda un espacio de dispositivo aleatorio y un token de entrega para este círculo, nunca tu nombre ni tu cuenta. Cada aviso no lleva contenido.</string>
+    <string name="hearthPush_channel">Avisos del círculo familiar</string>
+    <string name="hearthPush_channelBody">Un aviso discreto cuando alguien de tu círculo familiar envía una alerta. Nunca dice qué pasó.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Cargando…</string>
     <string name="app_skip">Ir al contenido principal</string>

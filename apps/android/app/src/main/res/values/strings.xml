@@ -2195,6 +2195,8 @@
     <string name="hearthPush_demo">The simulated family laptop lives in this browser, so it needs no alerts. To try them, pair a second demo in another tab or on another device.</string>
     <string name="hearthPush_failed">Couldn’t turn on alerts. Check your connection and try again.</string>
     <string name="hearthPush_privacy">How it stays private: the server keeps only a random device slot and a delivery token for this circle, never your name or account. Each notice carries no content.</string>
+    <string name="hearthPush_channel">Family circle alerts</string>
+    <string name="hearthPush_channelBody">A quiet notice when someone in your family circle raises an alert. It never says what happened.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Loading…</string>
     <string name="app_skip">Skip to main content</string>

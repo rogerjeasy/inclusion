@@ -2195,6 +2195,8 @@
     <string name="hearthPush_demo">Il portatile di famiglia simulato vive in questo browser, quindi non ha bisogno di avvisi. Per provarli, associa una seconda demo in un’altra scheda o su un altro dispositivo.</string>
     <string name="hearthPush_failed">Impossibile attivare gli avvisi. Controlla la connessione e riprova.</string>
     <string name="hearthPush_privacy">Come resta privato: il server conserva solo uno spazio dispositivo casuale e un token di consegna per questa cerchia, mai il tuo nome o il tuo account. Ogni avviso non contiene nulla.</string>
+    <string name="hearthPush_channel">Avvisi della cerchia familiare</string>
+    <string name="hearthPush_channelBody">Un avviso discreto quando qualcuno della tua cerchia familiare invia un’allerta. Non dice mai cosa è successo.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Caricamento…</string>
     <string name="app_skip">Vai al contenuto principale</string>

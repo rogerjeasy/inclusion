@@ -15,10 +15,16 @@ export const enHearthPush = {
     turnOff: 'Turn off alerts',
     turnedOn: 'Alerts are on for this device.',
     turnedOff: 'Alerts are off for this device.',
-    blocked: 'Notifications are blocked for Inclusion on this device. Allow them in your browser or system settings, then try again.',
-    unavailable: 'This device or browser can’t get alerts while Inclusion is closed. New alerts still show when you open the app.',
+    blocked:
+      'Notifications are blocked for Inclusion on this device. Allow them in your browser or system settings, then try again.',
+    unavailable:
+      'This device or browser can’t get alerts while Inclusion is closed. New alerts still show when you open the app.',
     demo: 'The simulated family laptop lives in this browser, so it needs no alerts. To try them, pair a second demo in another tab or on another device.',
     failed: 'Couldn’t turn on alerts. Check your connection and try again.',
-    privacy: 'How it stays private: the server keeps only a random device slot and a delivery token for this circle, never your name or account. Each notice carries no content.',
+    privacy:
+      'How it stays private: the server keeps only a random device slot and a delivery token for this circle, never your name or account. Each notice carries no content.',
+    channel: 'Family circle alerts',
+    channelBody:
+      'A quiet notice when someone in your family circle raises an alert. It never says what happened.',
   },
 };

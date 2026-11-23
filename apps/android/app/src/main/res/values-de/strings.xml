@@ -2195,6 +2195,8 @@
     <string name="hearthPush_demo">Der simulierte Familienlaptop lebt in diesem Browser und braucht keine Hinweise. Koppeln Sie zum Ausprobieren eine zweite Demo in einem anderen Tab oder auf einem anderen Gerät.</string>
     <string name="hearthPush_failed">Hinweise konnten nicht eingeschaltet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
     <string name="hearthPush_privacy">So bleibt es privat: Der Server speichert für diesen Kreis nur einen zufälligen Geräteplatz und ein Zustell-Token, nie Ihren Namen oder Ihr Konto. Kein Hinweis enthält Inhalte.</string>
+    <string name="hearthPush_channel">Hinweise aus dem Familienkreis</string>
+    <string name="hearthPush_channelBody">Ein dezenter Hinweis, wenn jemand in Ihrem Familienkreis eine Warnung auslöst. Er sagt nie, was passiert ist.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Wird geladen…</string>
     <string name="app_skip">Zum Hauptinhalt springen</string>

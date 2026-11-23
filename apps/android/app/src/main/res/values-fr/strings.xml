@@ -2195,6 +2195,8 @@
     <string name="hearthPush_demo">L’ordinateur familial simulé vit dans ce navigateur : il n’a pas besoin d’alertes. Pour les essayer, associez une deuxième démo dans un autre onglet ou sur un autre appareil.</string>
     <string name="hearthPush_failed">Impossible d’activer les alertes. Vérifiez votre connexion et réessayez.</string>
     <string name="hearthPush_privacy">Comment cela reste privé : le serveur ne garde qu’un emplacement d’appareil aléatoire et un jeton de distribution pour ce cercle, jamais votre nom ni votre compte. Chaque avis ne contient rien.</string>
+    <string name="hearthPush_channel">Alertes du cercle familial</string>
+    <string name="hearthPush_channelBody">Un avis discret quand un membre de votre cercle familial lance une alerte. Il ne dit jamais ce qui s’est passé.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Chargement…</string>
     <string name="app_skip">Aller au contenu principal</string>
