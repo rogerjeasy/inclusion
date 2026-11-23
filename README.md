@@ -190,7 +190,7 @@ Every model call on iOS goes through one adapter, `apps/ios/InclusionInfra/Sourc
 - **Only what is new.** It pulls from the patient portal, HealthKit, Health Connect, a FHIR file or a photo of a paper report. It diffs that against what the vault already holds and shows only the new items.
 - **Lab values.** They map to facts by LOINC code, using the public table in `apps/web/src/domain/results/tests.ts`. Each value is drawn against the patient's own history and the lab's reference range, with a "what changed since last time" line.
 - **Reports.** Radiology and pathology reports are read on the device. Their impression and comparison sentences are shown word for word. Any sentence the model returns that is not in the report is dropped. Every term links to the glossary, and a fixed set of neutral questions for the care team is filled in. It never gives a prognosis or an interpretation.
-- **Calm mode (opt-in).** Results can wait until the care team has called, followed by a reminder.
+- **Calm mode (opt-in).** Results can wait until the care team has called, followed by a reminder after 2 days: a card in the app and, on Android, one quiet system notification (WorkManager; the job sees only an opaque key and a time, and the lock screen shows only "Inclusion has an update").
 - **Trial doors.** Adding the values re-screens the trials and says which doors opened or closed, for example "Your ANC is back to 1.8. 2 trials' blood-count rules now pass."
 - **"What is a CEA test?"** This question goes to a separate model instance set to `PREFER_IN_CLOUD`. Its prompt type (`PublicTestPrompt`) can only be built from the public test table. It falls back to the on-device model, then to the built-in glossary. A badge on the same screen as the private, on-device reading says which one ran, and the Privacy Ledger records it as public.
 - **Visit agenda.** `resultsAgendaItems(results, now)` exports the same results to the visit agenda (`AgendaContribution`).
@@ -209,6 +209,11 @@ Every model call on iOS goes through one adapter, `apps/ios/InclusionInfra/Sourc
 | Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                            | Photo needs Chrome's on-device model; sentences need the text detector       |
 | Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                     | No Health Connect change token for medical records; reminder in the app only |
 | iOS      | HealthKit anchored and observer queries, FHIR file                                    | Cloud first (iOS 27+), then the on-device model, then the glossary (the iOS SDK has no hybrid mode) | No photo (Report Snap is text-only), no portal, no background delivery       |
+| Platform | New results from                                                                      | Public explainer                                                                                    | Gaps                                                                   |
+| -------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                            | Photo needs Chrome's on-device model; sentences need the text detector |
+| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                     | No Health Connect change token for medical records                     |
+| iOS      | HealthKit anchored and observer queries, FHIR file                                    | Cloud first (iOS 27+), then the on-device model, then the glossary (the iOS SDK has no hybrid mode) | No photo (Report Snap is text-only), no portal, no background delivery |
 
 ## Hearth: the family circle that lends its intelligence (PRV-14)
 
@@ -240,6 +245,19 @@ answer the patient's trial questions when the patient's own device has no model.
   point for Daily Pulse's red flag: a newly saved RED check-in sends one quiet alert (web
   `PulseAlertBridge`, Android `pulse.onRedFlag`, iOS `PulseAlertBridge` in `HearthWiring`). Alerts carry message keys only, so the lock screen says just "Inclusion:
   Rosa may need a call."; the alert opens with a "Call the clinic" button.
+- **Direct link (WebRTC fast path).** When two members are open at the same time, a WebRTC data
+  channel opens between them; the relay goes only over it, and shared documents go over it at once
+  as well as to the mailbox (which keeps them for members who are offline). Signalling (hello, offer,
+  answer; ICE candidates inside the SDP, gathered first) is ordinary inbox ciphertext: signed by its
+  writer, sealed to the recipient's roster key, acted on only when the roster key verifies it. The
+  signed offer and answer carry the DTLS fingerprint: the SDP must state exactly that one SHA-256
+  fingerprint, and the certificate the platform saw on the wire must match it, or the link closes.
+  Frames are mailbox items moved as they are (still sealed and signed). Public STUN only
+  (`stun.l.google.com`), no TURN relay, so nothing new holds data; with no direct path the mailbox is
+  used automatically. The circle shows each member's route ("Direct link" or "Through the mailbox"),
+  and the ledger records the STUN lookup, the signals (not patient data) and every frame under
+  `peer-to-peer (WebRTC)`. Vectors: `packages/conformance/hearth/direct.json`. In the demo, the
+  simulated laptop links over a real `RTCPeerConnection` inside the tab (local addresses, no STUN).
 - **Demo.** "Pair a simulated family laptop" pairs, for real, a second device that lives in the same
   browser tab (the browser plays Rosa's phone without a model; the laptop answers with this browser's
   model, or the prepared demo pack). Two demo tabs can also pair over Firestore: they are separate
@@ -250,6 +268,11 @@ answer the patient's trial questions when the patient's own device has no model.
 | Web      | Create, pair (QR, code, SAS), roles, revoke, sync                                                                                                                          | Yes          | Yes (Gemini Nano in Chrome)                                                                                                                                                                         | WebRTC data channel (the mailbox carries everything); push when closed                     |
 | Android  | Create, pair (code, SAS), roles, revoke, alerts                                                                                                                            | Yes          | Yes (Gemini Nano, with consent)                                                                                                                                                                     | QR drawing (the code is shown); caregiver fact review UI                                   |
 | iOS      | Create, pair (QR drawn with CoreImage, camera scan with VisionKit, code, SAS), roles (change by rotation), revoke, sync, caregiver fact review, alerts with a quiet notice | Yes          | The full host path is built; the device says "can't lend its AI" with the reason, because the on-device model has no text reading of a relayed judge prompt yet (`DeviceModelHearthHost.judgeText`) | WebRTC data channel (the mailbox carries everything; `HearthController.route` is the hook) |
+| Platform | Circle and sync                                                                                                                                          | Relay client | Relay host                                                                   | Not yet                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Web      | Create, pair (QR, code, SAS), roles, revoke, sync, direct link (RTCPeerConnection)                                                                       | Yes          | Yes (Gemini Nano in Chrome)                                                  | Push when closed                                                    |
+| Android  | Create, pair (QR drawn and scanned with CameraX + ZXing, code, SAS), roles, revoke, alerts, caregiver fact review, direct link (`stream-webrtc-android`) | Yes          | Yes (Gemini Nano, with consent)                                              | No simulated laptop in the demo (the direct link needs two devices) |
+| iOS      | Join, owner-signed sync, rekeys, alerts (client)                                                                                                         | Yes          | No (Foundation Models can't serve through Firebase AI Logic as a relay host) | The SwiftUI screen; owner functions (create, invite, revoke)        |
 
 ## AI cost control
 
