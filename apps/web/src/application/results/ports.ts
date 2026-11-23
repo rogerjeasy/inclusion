@@ -36,6 +36,11 @@ export interface Explanation {
  * built from the public test table. Null when no model answered (the precompiled glossary entry is
  * shown instead). Every call is on the privacy ledger with the source the SDK reports.
  */
+export interface ExplainOptions {
+  /** False in a demo: a demo never spends on a cloud model (on-device, then the glossary). */
+  readonly allowCloud?: boolean;
+}
+
 export interface TestExplainerPort {
-  explain(prompt: PublicTestPrompt): Promise<Explanation | null>;
+  explain(prompt: PublicTestPrompt, options?: ExplainOptions): Promise<Explanation | null>;
 }

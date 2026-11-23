@@ -84,6 +84,17 @@ describe('public test explainer', () => {
     expect(await ledger.list()).toHaveLength(0);
   });
 
+  it('never calls the cloud for a demo, even when the build allows it', async () => {
+    const ledger = createLedger();
+    const ex = createTestExplainer({} as never, ledger, {
+      cloudAllowed: () => true,
+      online: () => true,
+    });
+    expect(await ex.explain(prompt(), { allowCloud: false })).toBeNull();
+    expect(created).toHaveLength(0);
+    expect(await ledger.list()).toHaveLength(0);
+  });
+
   it('fails closed to the glossary, and a cloud attempt stays on the ledger', async () => {
     fail = true;
     const ledger = createLedger();

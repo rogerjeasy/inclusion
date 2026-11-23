@@ -10,7 +10,8 @@ import Testing
 final class FakeExplainer: ExplainerPort, @unchecked Sendable {
     var answer: Explanation?
     var prompts: [String] = []
-    func explain(_ prompt: PublicTestPrompt) async -> Explanation? { prompts.append(prompt.text); return answer }
+    var allowed: [Bool] = []
+    func explain(_ prompt: PublicTestPrompt, allowCloud: Bool) async -> Explanation? { prompts.append(prompt.text); allowed.append(allowCloud); return answer }
 }
 
 /// HealthKit stand-in: returns its delta after an optional pause (so a test can switch workspace).

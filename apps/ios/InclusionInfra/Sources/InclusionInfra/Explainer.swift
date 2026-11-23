@@ -30,10 +30,10 @@ struct ExplainerRouter: ExplainerPort {
 
     static let mode = InferenceMode.preferInCloud
 
-    func explain(_ prompt: PublicTestPrompt) async -> Explanation? {
+    func explain(_ prompt: PublicTestPrompt, allowCloud: Bool) async -> Explanation? {
         let s = config.settings()
         let order = inferenceOrder(Self.mode, deviceAvailable: backend.deviceAvailable(),
-                                   cloudAllowed: cloudAllowed() && s.cloudBackupEnabled && backend.online())
+                                   cloudAllowed: allowCloud && cloudAllowed() && s.cloudBackupEnabled && backend.online())
         for source in order {
             switch source {
             case .IN_CLOUD:

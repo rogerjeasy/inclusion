@@ -28,8 +28,8 @@ class PublicExplainer(
     private val deviceStatus: suspend () -> ModelAvailability,
     private val cloudAllowed: () -> Boolean,
 ) : TestExplainerPort {
-    override suspend fun explain(prompt: PublicTestPrompt): Explanation? {
-        val cloud = cloudAllowed()
+    override suspend fun explain(prompt: PublicTestPrompt, allowCloud: Boolean): Explanation? {
+        val cloud = allowCloud && cloudAllowed()
         if (!cloud && deviceStatus() != ModelAvailability.AVAILABLE) return null
         val bytesOut = prompt.text.toByteArray().size.toLong()
         // The public question may go to the cloud: on the record before it leaves.

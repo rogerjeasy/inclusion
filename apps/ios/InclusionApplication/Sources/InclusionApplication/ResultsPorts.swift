@@ -19,7 +19,13 @@ public struct Explanation: Sendable, Equatable {
  glossary entry is shown. Every call is on the privacy ledger with the source that ran.
  */
 public protocol ExplainerPort: Sendable {
-    func explain(_ prompt: PublicTestPrompt) async -> Explanation?
+    /// `allowCloud` is false in a demo: a demo never spends on a cloud model (on-device, then the glossary).
+    func explain(_ prompt: PublicTestPrompt, allowCloud: Bool) async -> Explanation?
+}
+
+public extension ExplainerPort {
+    /// Outside a demo: the cloud may be used (when the build and the kill switch allow it).
+    func explain(_ prompt: PublicTestPrompt) async -> Explanation? { await explain(prompt, allowCloud: true) }
 }
 
 /// New clinical records since the last check (HealthKit anchored query), on the device.
@@ -56,5 +62,5 @@ extension HealthResultsPort {
 /// The demo and tests: no explainer model (the glossary answers).
 public struct NoExplainer: ExplainerPort {
     public init() {}
-    public func explain(_ prompt: PublicTestPrompt) async -> Explanation? { nil }
+    public func explain(_ prompt: PublicTestPrompt, allowCloud: Bool) async -> Explanation? { nil }
 }

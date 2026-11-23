@@ -14,7 +14,7 @@ import {
   type GenerativeModel,
 } from 'firebase/ai';
 import type { FirebaseApp } from 'firebase/app';
-import type { Explanation, LedgerPort, TestExplainerPort } from '../../application';
+import type { ExplainOptions, Explanation, LedgerPort, TestExplainerPort } from '../../application';
 import { cleanExplanation, type PublicTestPrompt } from '../../domain';
 import { byteLength } from '../ledger';
 import { deviceAvailability } from './aiLogic';
@@ -82,9 +82,12 @@ export function createTestExplainer(
     options.online ?? (() => (typeof navigator === 'undefined' ? true : navigator.onLine));
 
   return {
-    async explain(prompt: PublicTestPrompt): Promise<Explanation | null> {
+    async explain(
+      prompt: PublicTestPrompt,
+      call: ExplainOptions = {},
+    ): Promise<Explanation | null> {
       const device = await deviceAvailability();
-      const cloud = (options.cloudAllowed?.() ?? false) && online();
+      const cloud = call.allowCloud !== false && (options.cloudAllowed?.() ?? false) && online();
       if (!cloud && device !== 'available') return null;
       const mode = cloud ? 'PREFER_IN_CLOUD' : 'ONLY_ON_DEVICE';
       try {

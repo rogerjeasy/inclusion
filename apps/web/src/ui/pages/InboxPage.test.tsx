@@ -56,20 +56,21 @@ describe('Results inbox (demo)', () => {
     });
     await check();
     fireEvent.click(
-      screen.getAllByRole('button', { name: 'What is a CEA test?' })[0] as HTMLElement,
+      screen.getAllByRole('button', { name: 'About the CEA test' })[0] as HTMLElement,
     );
     expect(await screen.findByText('From the built-in glossary')).toBeVisible();
     expect(screen.getByText(/CEA is a protein that some cancers make/)).toBeVisible();
   });
 
-  it('shows the cloud badge when the explainer ran in the cloud', async () => {
+  it('shows the badge of the source that answered, and a demo never allows the cloud', async () => {
+    const asked: (boolean | undefined)[] = [];
     const results: ResultsServices = {
       ...NO_RESULTS_SERVICES,
       explainer: {
-        explain: async () => ({
-          text: 'A CEA test measures a protein in the blood.',
-          source: 'IN_CLOUD',
-        }),
+        explain: async (_prompt, options) => {
+          asked.push(options?.allowCloud);
+          return { text: 'A CEA test measures a protein in the blood.', source: 'IN_CLOUD' };
+        },
       },
     };
     await renderPatient('/new-results', {
@@ -81,9 +82,10 @@ describe('Results inbox (demo)', () => {
     });
     await check();
     fireEvent.click(
-      screen.getAllByRole('button', { name: 'What is a CEA test?' })[0] as HTMLElement,
+      screen.getAllByRole('button', { name: 'About the CEA test' })[0] as HTMLElement,
     );
     expect(await screen.findByText('Public question, answered in the cloud')).toBeVisible();
+    expect(asked).toEqual([false]);
   });
 
   it('calm mode holds results until the team has called', async () => {

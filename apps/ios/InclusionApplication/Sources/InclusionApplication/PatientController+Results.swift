@@ -163,7 +163,7 @@ extension PatientController {
     /// "What is a CEA test?": only the test's public name is ever asked.
     public func explainTest(_ testId: String, language: String) async -> ExplainOutcome {
         guard let prompt = PublicTestPrompt.make(testId: testId, language: language) else { return .glossary }
-        let r = await services.explainer.explain(prompt)
+        let r = await services.explainer.explain(prompt, allowCloud: !isDemo)
         await refreshLedger()
         return r.map { .model(text: $0.text, source: $0.source) } ?? .glossary
     }

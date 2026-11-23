@@ -47,7 +47,8 @@ data class Explanation(val text: String, val source: InferenceSource)
  * glossary entry is shown). Every call is in the privacy ledger with the source the SDK reports.
  */
 interface TestExplainerPort {
-    suspend fun explain(prompt: PublicTestPrompt): Explanation?
+    /** [allowCloud] is false in a demo: a demo never spends on a cloud model (on-device, then the glossary). */
+    suspend fun explain(prompt: PublicTestPrompt, allowCloud: Boolean = true): Explanation?
 }
 
 class ResultsServices(
@@ -284,7 +285,7 @@ class ResultsController(private val patient: PatientController, private val serv
 
     suspend fun explain(testId: String, language: String): ExplainOutcome {
         val prompt = PublicTestPrompt.of(testId, language) ?: return ExplainOutcome.Glossary
-        val r = runCatching { services.explainer.explain(prompt) }.getOrNull() ?: return ExplainOutcome.Glossary
+        val r = runCatching { services.explainer.explain(prompt, allowCloud = !patient.view.value.isDemo) }.getOrNull() ?: return ExplainOutcome.Glossary
         return ExplainOutcome.Model(r.source, r.text)
     }
 

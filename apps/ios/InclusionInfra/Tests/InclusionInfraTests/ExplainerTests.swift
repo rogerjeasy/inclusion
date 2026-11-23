@@ -70,6 +70,8 @@ final class FakeExplainerBackend: ExplainerBackend, @unchecked Sendable {
         b.device = false
         let ledger = ExplainerLedger()
         #expect(await ExplainerRouter(backend: b, ledger: ledger, config: ExplainerConfig(), cloudAllowed: { false }).explain(prompt) == nil)
+        // A demo never calls the cloud, even when the build allows it.
+        #expect(await ExplainerRouter(backend: b, ledger: ledger, config: ExplainerConfig(), cloudAllowed: { true }).explain(prompt, allowCloud: false) == nil)
         #expect(await ledger.entries.isEmpty)
     }
 

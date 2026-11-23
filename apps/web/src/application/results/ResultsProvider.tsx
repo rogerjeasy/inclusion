@@ -364,7 +364,7 @@ export function ResultsProvider({
       const prompt = publicTestPrompt(testId, language as ExplainerLanguage);
       if (!prompt) return { kind: 'GLOSSARY' };
       const still = p.workspaceGuard();
-      const r = await services.explainer.explain(prompt).catch(() => null);
+      const r = await services.explainer.explain(prompt, { allowCloud: !isDemo }).catch(() => null);
       // Public text only, and nothing is written; still, an answer is not shown in another workspace.
       if (!still()) return { kind: 'GLOSSARY' };
       return r ? { kind: 'MODEL', source: r.source, text: r.text } : { kind: 'GLOSSARY' };

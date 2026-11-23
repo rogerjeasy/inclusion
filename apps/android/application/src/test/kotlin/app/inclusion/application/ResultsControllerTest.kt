@@ -48,7 +48,8 @@ class ResultsControllerTest {
 
     private class FakeExplainer(var answer: Explanation?) : TestExplainerPort {
         val prompts = ArrayList<PublicTestPrompt>()
-        override suspend fun explain(prompt: PublicTestPrompt): Explanation? { prompts += prompt; return answer }
+        val allowed = mutableListOf<Boolean>()
+        override suspend fun explain(prompt: PublicTestPrompt, allowCloud: Boolean): Explanation? { prompts += prompt; allowed += allowCloud; return answer }
     }
 
     private val noModel = object : DeviceModelPort {

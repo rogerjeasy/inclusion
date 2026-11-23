@@ -57,6 +57,14 @@ class ResultsInfraTest {
     }
 
     @Test
+    fun `a demo never calls the cloud explainer, even when the build allows it`() = runTest {
+        val ledger = RecordingLedger()
+        val backend = FakeBackend()
+        assertNull(PublicExplainer(backend, ledger, { ModelAvailability.UNAVAILABLE }, { true }).explain(prompt, allowCloud = false))
+        assertTrue(backend.routes.isEmpty() && ledger.entries.isEmpty())
+    }
+
+    @Test
     fun `without the cloud it runs on the device, or not at all (glossary)`() = runTest {
         val ledger = RecordingLedger()
         val backend = FakeBackend(source = InferenceSource.ON_DEVICE)

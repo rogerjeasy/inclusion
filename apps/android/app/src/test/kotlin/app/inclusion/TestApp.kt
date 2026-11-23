@@ -128,7 +128,7 @@ class TestApp : InclusionApplication() {
             patient,
             app.inclusion.application.ResultsServices(
                 explainer = object : app.inclusion.application.TestExplainerPort {
-                    override suspend fun explain(prompt: app.inclusion.domain.results.PublicTestPrompt) = explanation
+                    override suspend fun explain(prompt: app.inclusion.domain.results.PublicTestPrompt, allowCloud: Boolean) = explanation
                 },
                 device = object : DeviceModelPort {
                     override suspend fun availability() = deviceModel
