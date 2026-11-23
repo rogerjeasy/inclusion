@@ -8,7 +8,7 @@ import InclusionDomain
 public actor MemoryMailbox: CircleMailboxPort {
     private var store: [String: [String: MailItem]] = [:]
     public init() {}
-    public func put(circle: String, box: String, id: String, sealed: SealedBox, v: Int, rk: String?) async throws {
+    public func put(circle: String, box: String, id: String, sealed: SealedBox, v: Int, rk: String?, purpose: LedgerPurpose?) async throws {
         store["\(circle)/\(box)", default: [:]][id] = MailItem(id: id, box: sealed, v: v, rk: rk)
     }
     public func get(circle: String, box: String, id: String) async -> MailItem? { store["\(circle)/\(box)"]?[id] }

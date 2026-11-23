@@ -35,6 +35,7 @@ public struct HearthCrypto: HearthCryptoPort {
 
     public func keyId(_ pub: String) -> String { b64(sha(HearthEnvelope.keyIdMaterial(pub)).prefix(8)) }
     public func randomId() -> String { b64(Sealing.random(16)) }
+    public func newSecret() -> String { b64(Sealing.random(32)) }
     public func newPairCode() -> String { HearthPairing.code(fromBytes: [UInt8](Sealing.random(10))) }
 
     public func pairKeys(_ code: String) -> (pairId: String, key: String) {

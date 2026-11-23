@@ -235,8 +235,9 @@ public final class FirestoreMailbox: CircleMailboxPort, @unchecked Sendable {
 
     private func col(_ c: String, _ b: String) -> CollectionReference { db.collection("circles").document(c).collection(b) }
 
-    public func put(circle: String, box: String, id: String, sealed: SealedBox, v: Int, rk: String?) async throws {
-        let purpose: LedgerPurpose = box == "hearthPair" ? .HEARTH_PAIRING : box == "hearthInbox" ? .HEARTH_RELAY_REQUEST : .HEARTH_SYNC
+    public func put(circle: String, box: String, id: String, sealed: SealedBox, v: Int, rk: String?, purpose: LedgerPurpose?) async throws {
+        // Inbox messages are judge batches (requests) or verdicts (answers); both derive from a patient.
+        let purpose: LedgerPurpose = purpose ?? (box == "hearthPair" ? .HEARTH_PAIRING : box == "hearthInbox" ? .HEARTH_RELAY_REQUEST : .HEARTH_SYNC)
         await ledger.append(NewLedgerEntry(host: "firestore.googleapis.com", purpose: purpose, bytesOut: sealed.ct.count + sealed.iv.count,
                                            bytesIn: 0, dataClass: .ENCRYPTED, carriesPatientData: box != "hearthPair"))
         let ttl = Double(HearthEnvelope.boxTtlHours[box] ?? 1) * 3600 - 60
@@ -264,5 +265,25 @@ public final class FirestoreMailbox: CircleMailboxPort, @unchecked Sendable {
 
     public func remove(circle: String, box: String, id: String) async {
         try? await col(circle, box).document(id).delete()
+    }
+
+    /// A live listener: each server change wakes the circle; ciphertext that arrives is on the ledger.
+    public func watch(circle: String, box: String, rk: String?, onChange: @escaping @Sendable () -> Void) -> HearthWatch {
+        let q: Query = rk.map { col(circle, box).whereField("rk", isEqualTo: $0) } ?? col(circle, box)
+        let ledger = self.ledger
+        let reg = q.addSnapshotListener { snap, _ in
+            guard let snap else { return }
+            var bytes = 0
+            for c in snap.documentChanges where c.type != .removed && !c.document.metadata.hasPendingWrites {
+                bytes += (c.document.data()["ct"] as? Data)?.count ?? 0
+            }
+            if bytes > 0 && !snap.metadata.isFromCache {
+                let purpose: LedgerPurpose = box == "hearthInbox" ? .HEARTH_RELAY_VERDICTS : box == "hearthPair" ? .HEARTH_PAIRING : .HEARTH_SYNC
+                Task { await ledger.append(NewLedgerEntry(host: "firestore.googleapis.com", purpose: purpose, bytesOut: 0, bytesIn: bytes,
+                                                          dataClass: .ENCRYPTED, carriesPatientData: false)) }
+            }
+            onChange()
+        }
+        return HearthWatch { reg.remove() }
     }
 }
