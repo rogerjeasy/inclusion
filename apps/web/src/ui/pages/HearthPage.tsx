@@ -250,10 +250,11 @@ function JoiningCard() {
 
 function CircleCard({ onNotice }: { onNotice: (s: string) => void }) {
   const { t } = usePreferences();
-  const { membership, view, actions } = useHearth();
+  const { membership, view, routes, actions } = useHearth();
   if (!membership) return null;
   const role = membership.keys.role;
   const members = Object.entries(view.members);
+  const anyRoute = Object.keys(routes).length > 0;
   return (
     <section className="card stack stack--sm" aria-labelledby="circle-title">
       <h2 id="circle-title" className="title-lg cluster cluster--sm">
@@ -278,6 +279,12 @@ function CircleCard({ onNotice }: { onNotice: (s: string) => void }) {
                 {t('hearth.lendsAi')}
               </span>
             )}
+            {routes[id] && (
+              <span className="chip" data-route={routes[id]}>
+                <Icon name={routes[id] === 'MAILBOX' ? 'mail' : 'link'} />
+                {t(`hearthDirect.route.${routes[id]}`)}
+              </span>
+            )}
             {role === 'owner' && id !== membership.deviceId && (
               <Button
                 variant="ghost"
@@ -294,6 +301,7 @@ function CircleCard({ onNotice }: { onNotice: (s: string) => void }) {
           </li>
         ))}
       </ul>
+      {anyRoute && <p className="fine-print muted">{t('hearthDirect.routeHint')}</p>}
     </section>
   );
 }

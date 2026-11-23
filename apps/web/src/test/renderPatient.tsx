@@ -19,6 +19,7 @@ import { fakeTrials } from './fakeTrials';
 import { fakeUpdates } from './fakeUpdates';
 import { fakeConfig, type FakeConfigOptions } from './fakeConfig';
 import { FAKE_PROGRAMS } from './fakePrograms';
+import { fakeDirectNetwork } from './fakeDirect';
 import { fakeHearth } from './fakeHearth';
 
 export interface RenderPatientOptions {
@@ -26,6 +27,8 @@ export interface RenderPatientOptions {
   readonly programs?: readonly CriteriaProgram[];
   readonly patient?: Partial<PatientServices>;
   readonly uid?: string;
+  /** Hearth: give the circle a (fake) WebRTC network for the direct link. */
+  readonly hearthDirect?: boolean;
   /** Sign in with an account instead of the demo. */
   readonly account?: boolean;
   /** No session at all (public pages). */
@@ -45,7 +48,10 @@ export async function renderPatient(path: string, options: RenderPatientOptions 
   for (const [k, v] of Object.entries(options.seed ?? {}))
     await patient.port.openVault(uid).set(k, v);
   const config = fakeConfig(options.config);
-  const hearth = fakeHearth(patient.port);
+  const hearth = fakeHearth(
+    patient.port,
+    options.hearthDirect ? fakeDirectNetwork(patient.port.ledger).port : undefined,
+  );
   const trials = fakeTrials(undefined, options.programs ?? FAKE_PROGRAMS);
   const auth = fakeAuth(
     options.guest

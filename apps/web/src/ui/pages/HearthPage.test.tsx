@@ -106,6 +106,18 @@ describe('Hearth page', { timeout: 60_000 }, () => {
     expect(screen.getByText(`${h.rung.FAMILY_DEVICE} (Ana’s laptop)`)).toBeInTheDocument();
   });
 
+  it('demo: the simulated laptop is reached over a direct link, and the screen says so', async () => {
+    await renderPatient('/circle', { hearthDirect: true });
+    fireEvent.click(await screen.findByRole('button', { name: h.demoSimulate }));
+    const members = await screen.findByRole('heading', { name: h.membersTitle }, SLOW);
+    const list = members.nextElementSibling as HTMLElement;
+    await waitFor(
+      () => expect(within(list).getByText(en.hearthDirect.route.DIRECT)).toBeInTheDocument(),
+      SLOW,
+    );
+    expect(screen.getByText(en.hearthDirect.routeHint)).toBeInTheDocument();
+  });
+
   it('demo: a test alert shows with its quiet text and a Call the clinic button once a number is set', async () => {
     await renderPatient('/circle');
     fireEvent.click(await screen.findByRole('button', { name: h.demoSimulate }));

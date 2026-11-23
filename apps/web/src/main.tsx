@@ -18,7 +18,12 @@ import { createTextLocator } from './infra/textDetect';
 import { createBrowserPreferences } from './infra/preferences';
 import { createPwaUpdates } from './infra/pwa';
 import { createHostedShowcase } from './infra/showcase';
-import { createFirestoreMailbox, createHearthCrypto, createMemoryMailbox } from './infra/hearth';
+import {
+  createFirestoreMailbox,
+  createHearthCrypto,
+  createMemoryMailbox,
+  createWebRtcLinks,
+} from './infra/hearth';
 import { App } from './ui/App';
 
 // Composition root: Firebase and App Check come up before any UI that could call a Firebase service.
@@ -88,6 +93,8 @@ createRoot(document.getElementById('root')!).render(
           notifier,
           demoPack,
           now: () => new Date(),
+          // The direct link: RTCPeerConnection, public STUN only, every frame through egress.
+          direct: createWebRtcLinks(egress, ledger),
         },
       }}
     />

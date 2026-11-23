@@ -32,6 +32,8 @@ export interface SessionHandlers {
   readonly onView: (v: CircleView) => void;
   /** A relay request arrived for this device (hosting). */
   readonly onRequest?: (r: RelayRequest) => void;
+  /** The session closed (the direct link hub closes with it). */
+  readonly onClose?: () => void;
 }
 
 export class CircleSession {
@@ -206,6 +208,7 @@ export class CircleSession {
   }
 
   close() {
+    if (!this.closed) this.handlers.onClose?.();
     this.closed = true;
     if (this.heartbeat) clearInterval(this.heartbeat);
     this.unsubs.forEach((u) => u());

@@ -38,6 +38,7 @@ import type { LedgerPurpose } from '../patient/ports';
 import type { CircleDeps } from './circle';
 import type { CircleMailboxPort, MailItem, SealedBox } from './ports';
 import { openSignedWith, sealSignedTo, verified } from './signed';
+import { CircleSession, type SessionHandlers } from './session';
 import type { HearthMembership } from './state';
 
 // ---------- ports (infra: RTCPeerConnection on the web, a WebRTC library on Android) ----------
@@ -567,4 +568,40 @@ export class DirectHub {
       },
     };
   }
+}
+
+/**
+ * A circle session with the direct link, when the platform has WebRTC: the session's mailbox goes
+ * direct to linked members, the hub follows every verified view, and both close together.
+ */
+export function openCircleSession(
+  deps: CircleDeps,
+  membership: HearthMembership,
+  handlers: SessionHandlers,
+  direct?: {
+    readonly port: DirectLinkPort | undefined;
+    readonly stun: boolean;
+    readonly onStatus?: (s: Readonly<Record<string, DirectStatus>>) => void;
+  },
+): CircleSession {
+  if (!direct?.port?.available) return new CircleSession(deps, membership, handlers);
+  const ref: { session: CircleSession | null } = { session: null };
+  const hub = new DirectHub(deps, direct.port, {
+    membership: () => ref.session?.membership ?? membership,
+    members: () => ref.session?.current.members ?? {},
+    stun: direct.stun,
+    ...(direct.onStatus && { onStatus: direct.onStatus }),
+  });
+  ref.session = new CircleSession({ ...deps, mailbox: hub.mailbox }, membership, {
+    ...handlers,
+    onView: (v) => {
+      handlers.onView(v);
+      void hub.sync().catch(() => undefined);
+    },
+    onClose: () => {
+      hub.close();
+      handlers.onClose?.();
+    },
+  });
+  return ref.session;
 }

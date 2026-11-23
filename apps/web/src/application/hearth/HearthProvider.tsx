@@ -22,6 +22,7 @@ import {
   type AlertMessageKey,
   type CircleAlert,
   type CircleRole,
+  type DirectStatus,
   type FactInput,
   type LadderChoice,
   type LwwMap,
@@ -57,7 +58,8 @@ import {
 } from './circle';
 import type { CircleMailboxPort, HearthCryptoPort, MailItem } from './ports';
 import { ladderJudge, packReply, pickHost, type HostInfo } from './relay';
-import { CircleSession } from './session';
+import { openCircleSession, type DirectLinkPort } from './direct';
+import type { CircleSession } from './session';
 import {
   EMPTY_HEARTH,
   HEARTH_KEY,
@@ -79,6 +81,8 @@ export interface HearthServices {
   readonly notifier: NotifierPort;
   readonly demoPack: (bundleVersion: number) => Promise<unknown>;
   readonly now: () => Date;
+  /** The direct link (WebRTC fast path); without it, the mailbox is always used. */
+  readonly direct?: DirectLinkPort;
 }
 
 /** A fact a caregiver changed that differs from the patient's own value (patient approves it). */
@@ -117,6 +121,8 @@ export interface HearthValue {
   readonly clinicPhone: string | null;
   /** Caregiver: facts in this profile that differ from the shared ones. */
   readonly localChanges: number;
+  /** Per member: whether this device reaches it directly right now, or through the mailbox. */
+  readonly routes: Readonly<Record<string, DirectStatus>>;
   readonly actions: HearthActions;
 }
 
@@ -176,6 +182,7 @@ export function HearthProvider({
   const [joinConfirmed, setJoinConfirmed] = useState(false);
   const [requests, setRequests] = useState<readonly RelayRequest[]>([]);
   const [lastChoice, setLastChoice] = useState<LadderChoice | null>(null);
+  const [routes, setRoutes] = useState<Readonly<Record<string, DirectStatus>>>({});
   const sessionRef = useRef<CircleSession | null>(null);
   const simRef = useRef<CircleSession | null>(null);
   const demoMailbox = useRef<CircleMailboxPort | null>(null);
@@ -248,18 +255,25 @@ export function HearthProvider({
     const m = mRef.current;
     if (!circleKey || !m) return;
     const ws = wsRef.current;
-    const s = new CircleSession(depsFor(m.transport), m, {
-      onMembership: (next) => save(next, ws),
-      onView: setView,
-      onRequest: (r) => setRequests((q) => (q.some((x) => x.id === r.id) ? q : [...q, r])),
-    });
+    const s = openCircleSession(
+      depsFor(m.transport),
+      m,
+      {
+        onMembership: (next) => save(next, ws),
+        onView: setView,
+        onRequest: (r) => setRequests((q) => (q.some((x) => x.id === r.id) ? q : [...q, r])),
+      },
+      // The demo's two devices share this browser: a local link, no STUN lookup.
+      { port: services.direct, stun: m.transport !== 'DEMO', onStatus: setRoutes },
+    );
     sessionRef.current = s;
     return () => {
       s.close();
       sessionRef.current = null;
       setView(EMPTY_VIEW);
+      setRoutes({});
     };
-  }, [circleKey, depsFor, save]);
+  }, [circleKey, depsFor, save, services.direct]);
 
   // ---- hosting: lend this device's on-device model ----
   const deviceReady =
@@ -609,17 +623,22 @@ export function HearthProvider({
           : parseDemoPack(await services.demoPack(bundleVersion).catch(() => null));
       const verdicts =
         packVerdicts(pack, patient.state.sampleId, facts, bundleVersion, services.now()) ?? {};
-      const sim = new CircleSession(deps, laptop, {
-        onMembership: () => undefined,
-        onView: () => undefined,
-        onRequest: (r) =>
-          void sim.serve(r, 'OK', async (req) => {
-            if ((await services.device.availability().catch(() => null)) === 'available') {
-              return services.device.readText(req.prompt, JUDGE_RESPONSE_SCHEMA);
-            }
-            return packReply(req.prompt, req, (q) => verdicts[q]);
-          }),
-      });
+      const sim: CircleSession = openCircleSession(
+        deps,
+        laptop,
+        {
+          onMembership: () => undefined,
+          onView: () => undefined,
+          onRequest: (r) =>
+            void sim.serve(r, 'OK', async (req) => {
+              if ((await services.device.availability().catch(() => null)) === 'available') {
+                return services.device.readText(req.prompt, JUDGE_RESPONSE_SCHEMA);
+              }
+              return packReply(req.prompt, req, (q) => verdicts[q]);
+            }),
+        },
+        { port: services.direct, stun: false },
+      );
       await sim.publish('caps', {
         device: { name: laptop.deviceName, pub: laptop.device.pub, canHost: true, autoServe: true },
       });
@@ -661,6 +680,7 @@ export function HearthProvider({
     alerts,
     clinicPhone,
     localChanges: Object.keys(localChanges).length,
+    routes,
     actions,
   };
   return <HearthContext.Provider value={value}>{children}</HearthContext.Provider>;
