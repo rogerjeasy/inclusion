@@ -28,7 +28,9 @@ import app.inclusion.infra.egress.BundlePing
 import app.inclusion.infra.egress.DEFAULT_JUDGE_CLOUD_MODEL
 import app.inclusion.infra.egress.Egress
 import app.inclusion.infra.egress.WebRtcLinks
+import app.inclusion.infra.egress.FcmPushMessaging
 import app.inclusion.infra.egress.FirestoreMailbox
+import app.inclusion.infra.egress.FirestorePushStore
 import com.google.firebase.FirebaseApp
 import java.security.SecureRandom
 
@@ -62,7 +64,19 @@ class Infra(
     val hearthMailbox: app.inclusion.application.CircleMailboxPort? = null,
     /** Hearth direct link (WebRTC, public STUN only); null: the mailbox is always used. */
     val directLinks: app.inclusion.application.DirectLinkPort? = null,
+    /** Hearth push: the FCM token and the circle's push slots and pings (the switch is the app's). */
+    val hearthPushMessaging: app.inclusion.application.PushMessagingPort? = null,
+    val hearthPushStore: app.inclusion.application.HearthPushStorePort? = null,
 ) {
+    /** A Hearth push arrived (show the generic notice), or the FCM token changed (register again). */
+    fun onHearthPush(onPush: () -> Unit, onNewToken: () -> Unit) {
+        app.inclusion.infra.egress.HearthPushEvents.onPush = onPush
+        app.inclusion.infra.egress.HearthPushEvents.onNewToken = onNewToken
+    }
+
+    /** Whether Hearth push still needs the token (Amendment Watch then keeps it when it turns off). */
+    fun hearthPushInUse(on: Boolean) { app.inclusion.infra.egress.PushTokenUsers.hearth = on }
+
     /** Called when the Amendment Watch topic pings (a new trial list exists). */
     fun onBundlePing(listener: () -> Unit) { BundlePing.listener = listener }
 }
@@ -120,5 +134,7 @@ fun createInfra(
         resultsPortal = egress.resultsPortal,
         hearthMailbox = FirestoreMailbox(egress.firestore, ledger),
         directLinks = WebRtcLinks(context, ledger),
+        hearthPushMessaging = FcmPushMessaging(context, ledger),
+        hearthPushStore = FirestorePushStore(egress.firestore, ledger),
     )
 }

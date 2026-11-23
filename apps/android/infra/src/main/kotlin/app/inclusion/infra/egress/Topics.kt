@@ -28,7 +28,9 @@ class Topics(@Suppress("unused") private val context: Context, private val ledge
         ledger.record(NewLedgerEntry(Hosts.MESSAGING, LedgerPurpose.PUSH_TOPIC, BUNDLE_TOPIC.length.toLong(), 0, DataClass.PUBLIC, false))
         val m = FirebaseMessaging.getInstance()
         m.unsubscribeFromTopic(BUNDLE_TOPIC).await()
-        // Forget the registration entirely: nothing links this device to the topic any more.
+        // Forget the registration entirely: nothing links this device to the topic any more. Hearth
+        // push uses the same token; while it is on, the token stays (it is in no topic now).
+        if (PushTokenUsers.hearth) return
         m.isAutoInitEnabled = false
         runCatching { m.deleteToken().await() }
     }
@@ -43,8 +45,12 @@ object BundlePing {
 class BundleMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         if (message.from == "/topics/$BUNDLE_TOPIC") BundlePing.listener?.invoke()
+        // Hearth push: data-only and the same for everyone; its content is never read.
+        else if (message.data["t"] == "hearth") HearthPushEvents.onPush?.invoke()
     }
 
-    // Topic messaging only: the token is never sent anywhere by Inclusion.
-    override fun onNewToken(token: String) = Unit
+    // Amendment Watch sends the token nowhere; Hearth push registers it again in each circle.
+    override fun onNewToken(token: String) {
+        HearthPushEvents.onNewToken?.invoke()
+    }
 }
