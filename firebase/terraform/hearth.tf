@@ -20,9 +20,13 @@ resource "google_firestore_field" "hearth_expire" {
 
 # Hearth content-free push: a device's Cloud Messaging token (hearthPush, at most 30 days, refreshed
 # whenever the app opens), the ping a device writes when it raises an alert (hearthPing, one hour,
-# normally deleted at once by the hearthPing function) and the function's per-circle send limit
-# (hearthPushRate, one day). The functions-runtime account already holds datastore.user,
-# eventarc.eventReceiver and firebasecloudmessaging.admin (functions.tf), which is all it needs.
+# normally deleted at once by the hearthPing function) and the functions' per-circle limiter and
+# pending push (hearthPushRate, one day after its last use). The circle's push-auth key
+# (hearthPushAuth) has no TTL: it is create-only, and a revoke makes a new circle id anyway.
+# hearthPushFlush runs every minute on Cloud Scheduler (the API and run.invoker are already here);
+# its query on hearthPushRate.pendingDue uses Firestore's automatic single-field index. The
+# functions-runtime account already holds datastore.user, eventarc.eventReceiver,
+# firebasecloudmessaging.admin and run.invoker (functions.tf), which is all three functions need.
 locals {
   hearth_push_collections = toset(["hearthPush", "hearthPing", "hearthPushRate"])
 }
