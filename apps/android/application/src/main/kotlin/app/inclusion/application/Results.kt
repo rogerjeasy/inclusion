@@ -93,6 +93,19 @@ fun reminderDue(r: ResultsVault, nowIso: String): Boolean {
     return !Instant.parse(nowIso).isBefore(at) && r.deliveries.any { it.status == DeliveryStatus.HELD }
 }
 
+/** The system reminder's opaque job key (WorkManager sees this and a time, nothing else). */
+const val HOLD_REMINDER_KEY = "results-hold"
+
+/**
+ * When the quiet system reminder for held results should fire: only while calm mode holds
+ * something and the person has not been reminded yet. Null: no reminder should be scheduled.
+ */
+fun holdReminderAt(r: ResultsVault): Instant? {
+    if (r.calm != CalmMode.AFTER_CALL || r.remindedAt != null) return null
+    if (r.deliveries.none { it.status == DeliveryStatus.HELD }) return null
+    return r.remindAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+}
+
 /** The care team has called: held results are shown, the reminder is cleared. */
 fun release(r: ResultsVault) = r.copy(
     remindAt = null,

@@ -58,7 +58,15 @@ class ResultsControllerTest {
         override suspend fun readImage(prompt: String, image: Phi<Any>) = error("no model")
     }
 
-    private fun build(scope: TestScope, device: DeviceModelPort = noModel, explainer: TestExplainerPort = FakeExplainer(null)): Pair<PatientController, ResultsController> {
+    /** Records what calm mode asks the system to schedule (WorkManager on the phone). */
+    private class Reminders : RemindersPort {
+        val scheduled = mutableMapOf<String, Long>()
+        override fun schedule(key: String, fireAtEpochMs: Long) { scheduled[key] = fireAtEpochMs }
+        override fun cancel(key: String) { scheduled.remove(key) }
+        override fun cancelAll() = scheduled.clear()
+    }
+
+    private fun build(scope: TestScope, device: DeviceModelPort = noModel, explainer: TestExplainerPort = FakeExplainer(null), reminders: RemindersPort? = null): Pair<PatientController, ResultsController> {
         val services = PatientServices(
             openVault = { uid -> vaults.getOrPut(uid) { MemoryVault() } },
             ledger = MemoryLedger(),
@@ -80,7 +88,7 @@ class ResultsControllerTest {
             clock = clock,
         )
         val p = PatientController(services, CoroutineScope(StandardTestDispatcher(scope.testScheduler) + SupervisorJob()))
-        val r = ResultsController(p, ResultsServices(explainer = explainer, device = device, data = Files.data, clock = clock, terms = { terms }))
+        val r = ResultsController(p, ResultsServices(explainer = explainer, device = device, data = Files.data, clock = clock, terms = { terms }, reminders = reminders))
         return p to r
     }
 
@@ -123,6 +131,48 @@ class ResultsControllerTest {
         r.teamCalled()
         assertEquals(0, r.inbox(p.view.value.state).held)
         assertEquals(1, r.inbox(p.view.value.state).unread)
+    }
+
+    @Test
+    fun `calm mode schedules one quiet system reminder two days after results are held`() = runTest(StandardTestDispatcher()) {
+        val reminders = Reminders()
+        val (p, r) = build(this, reminders = reminders)
+        p.start(); p.bindSession(SessionUser("demo-1", anonymous = true)); advanceUntilIdle()
+        p.loadSample("rosa"); advanceUntilIdle()
+        r.setCalm(CalmMode.AFTER_CALL)
+        assertTrue(reminders.scheduled.isEmpty(), "nothing is held yet")
+        r.check()
+        val twoDays = java.time.Instant.parse("2026-11-23T22:00:00Z").toEpochMilli()
+        assertEquals(mapOf(HOLD_REMINDER_KEY to twoDays), reminders.scheduled)
+        // "Remind me later" moves it; "my team has called" cancels it.
+        r.remindLater()
+        assertEquals(twoDays, reminders.scheduled[HOLD_REMINDER_KEY])
+        r.teamCalled()
+        assertTrue(reminders.scheduled.isEmpty())
+    }
+
+    @Test
+    fun `switching calm mode off cancels the hold reminder`() = runTest(StandardTestDispatcher()) {
+        val reminders = Reminders()
+        val (p, r) = build(this, reminders = reminders)
+        p.start(); p.bindSession(SessionUser("demo-1", anonymous = true)); advanceUntilIdle()
+        p.loadSample("rosa"); advanceUntilIdle()
+        r.setCalm(CalmMode.AFTER_CALL)
+        r.check()
+        assertEquals(setOf(HOLD_REMINDER_KEY), reminders.scheduled.keys)
+        r.setCalm(CalmMode.EXPLAIN)
+        assertTrue(reminders.scheduled.isEmpty())
+    }
+
+    @Test
+    fun `the hold reminder is due only while something is held and not yet reminded`() {
+        val held = Delivery("d1", "2026-11-21T22:00:00Z", DeliverySource.DEMO, "x", emptyList(), emptyList(), 0, emptyList(), DeliveryStatus.HELD)
+        val base = ResultsVault(calm = CalmMode.AFTER_CALL, remindAt = "2026-11-23T22:00:00Z", deliveries = listOf(held))
+        assertEquals(java.time.Instant.parse("2026-11-23T22:00:00Z"), holdReminderAt(base))
+        assertEquals(null, holdReminderAt(base.copy(calm = CalmMode.EXPLAIN)))
+        assertEquals(null, holdReminderAt(base.copy(remindedAt = "2026-11-23T22:00:00Z")))
+        assertEquals(null, holdReminderAt(base.copy(deliveries = listOf(held.copy(status = DeliveryStatus.SEEN)))))
+        assertEquals(null, holdReminderAt(base.copy(remindAt = null)))
     }
 
     @Test

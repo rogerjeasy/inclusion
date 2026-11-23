@@ -60,6 +60,8 @@ class ResultsServices(
     val data: RecordsData,
     val clock: Clock,
     val terms: () -> ReportGlossary,
+    /** Calm mode: a quiet system notification when results have been held for two days. */
+    val reminders: RemindersPort? = null,
     val newId: () -> String = { "d-" + java.util.UUID.randomUUID().toString().take(12) },
 )
 
@@ -109,11 +111,25 @@ class ResultsController(private val patient: PatientController, private val serv
     private val state get() = patient.view.value.state
 
     /** Applies a change to the latest results of the workspace [token] belongs to. */
-    private fun write(token: Int, f: (ResultsVault, PatientState) -> Pair<ResultsVault, PatientState?>): Boolean =
-        patient.updateIf(token) { s ->
+    private fun write(token: Int, f: (ResultsVault, PatientState) -> Pair<ResultsVault, PatientState?>): Boolean {
+        val ok = patient.updateIf(token) { s ->
             val (r, next) = f(resultsOf(s), s)
             (next ?: s).copy(results = ResultsJson.encode(r))
         }
+        if (ok) syncHoldReminder(resultsOf(state))
+        return ok
+    }
+
+    /** Schedules (or cancels) the quiet "something is waiting" notification for held results. */
+    private fun syncHoldReminder(r: ResultsVault) {
+        val reminders = services.reminders ?: return
+        val at = holdReminderAt(r)
+        when {
+            at == null -> reminders.cancel(HOLD_REMINDER_KEY)
+            // Already due: it has fired (or is about to); scheduling again would post it twice.
+            at.isAfter(java.time.Instant.parse(services.clock.nowIso())) -> reminders.schedule(HOLD_REMINDER_KEY, at.toEpochMilli())
+        }
+    }
 
     private suspend fun run(token: Int, resources: List<JsonObject>, source: DeliverySource, label: String, portal: JsonObject? = null, dropped: Int = 0): CheckOutcome {
         val s = state
