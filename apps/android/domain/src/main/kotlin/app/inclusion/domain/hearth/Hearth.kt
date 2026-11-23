@@ -76,6 +76,15 @@ object Pairing {
     }
 
     fun format(code: String): String = code.chunked(4).joinToString(" ")
+
+    /** The join link (the same as the web's): the code rides in the #fragment, never sent to a server. */
+    fun joinLink(origin: String, code: String) = "${origin.trimEnd('/')}/circle/join#code=$code"
+
+    /** What a scanned QR code holds: a join link (web or Android) or the bare code. Null otherwise. */
+    fun codeFromScan(text: String): String? {
+        val frag = Regex("(?:#|&)code=([A-Za-z0-9-]+)").find(text)?.groupValues?.get(1)
+        return normalize(frag ?: text.trim())
+    }
     fun idMaterial(code: String) = "hearth-pair-id:$code"
     fun sasMaterial(pairId: String, ownerPub: String, ownerSig: String, joinerPub: String, joinerSig: String) =
         "hearth-sas-v1:$pairId:$ownerPub:$ownerSig:$joinerPub:$joinerSig"
