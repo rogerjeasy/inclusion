@@ -2675,7 +2675,7 @@
     <string name="ios_purposes_ROUTING_TELEMETRY">Compteurs d’utilisation anonymes (aucune donnée personnelle)</string>
     <string name="ios_purposes_IMPACT_COUNT">Totaux publics : un de plus (aucune donnée personnelle)</string>
     <string name="ios_purposes_PUSH_REGISTRATION">Alertes de liste d’essais (identiques pour tous)</string>
-    <string name="ios_infoPlist_NSCameraUsageDescription">Inclusion utilise l’appareil photo pour lire un compte rendu médical sur cet appareil. La photo n’est jamais enregistrée ni envoyée.</string>
+    <string name="ios_infoPlist_NSCameraUsageDescription">Inclusion utilise l’appareil photo, sur cet appareil uniquement, pour lire un compte rendu médical ou scanner le code d’association d’un cercle familial. Rien de ce qu’il voit n’est enregistré ni envoyé.</string>
     <string name="ios_infoPlist_NSFaceIDUsageDescription">Inclusion utilise Face ID pour verrouiller vos informations de santé sur cet appareil.</string>
     <string name="ios_infoPlist_NSHealthShareUsageDescription">Inclusion lit vos dossiers médicaux sur cet appareil pour voir quels essais cliniques pourraient vous convenir. Rien n’est envoyé.</string>
     <string name="ios_infoPlist_NSHealthClinicalHealthRecordsShareUsageDescription">Inclusion lit vos dossiers médicaux sur cet appareil pour voir quels essais cliniques pourraient vous convenir. Rien n’est envoyé.</string>
@@ -2700,4 +2700,23 @@
     <string name="iosPhoto_errors_NO_TEXT">Aucun texte trouvé sur cette photo. Reprenez-la avec une bonne lumière, à plat et nette.</string>
     <string name="iosPhoto_errors_NOTHING_FOUND">Nous avons lu la page sans rien trouver à ajouter. Vous pouvez ajouter des informations à la main.</string>
     <string name="iosPhoto_errors_NO_SAMPLE">Ce patient fictif n’a pas de page synthétique à photographier.</string>
+    <string name="hearthIos_scan">Scanner le code</string>
+    <string name="hearthIos_scanTitle">Scanner le code d’association</string>
+    <string name="hearthIos_scanHint">Dirigez l’appareil photo vers le code affiché sur l’autre appareil.</string>
+    <string name="hearthIos_scanUnavailable">Cet appareil ne peut pas scanner de code ici. Tapez plutôt les 16 caractères.</string>
+    <string name="hearthIos_scanCancel">Annuler</string>
+    <string name="hearthIos_qrLabel">Code d’association sous forme de code QR</string>
+    <string name="hearthIos_changeRole">Changer ce que cette personne peut voir</string>
+    <string name="hearthIos_roleConfirm">Passer {name} à « {role} » ? Le cercle reçoit aussitôt de nouvelles clés.</string>
+    <string name="hearthIos_roleChanged">{name} est maintenant : {role}. Le cercle a de nouvelles clés.</string>
+    <string name="hearthIos_hostCannot">Cet appareil ne peut pas prêter son IA : {reason}</string>
+    <string name="hearthIos_hostReason_notEligible">il ne peut pas utiliser Apple Intelligence.</string>
+    <string name="hearthIos_hostReason_notEnabled">Apple Intelligence est désactivé dans Réglages.</string>
+    <string name="hearthIos_hostReason_downloading">son modèle sur l’appareil est encore en téléchargement.</string>
+    <string name="hearthIos_hostReason_unavailable">son IA sur l’appareil n’est pas prête.</string>
+    <string name="hearthIos_hostReason_notSupported">sur iPhone, l’IA sur l’appareil ne répond pour l’instant que pour cet appareil. Ce téléphone peut quand même emprunter l’IA d’un appareil familial.</string>
+    <string name="hearthIos_reviewChanges">Voir les changements proposés ({count})</string>
+    <string name="hearthIos_privacyLink">Ouvrir le cercle familial</string>
+    <string name="hearthIos_rungThisDevice">L’IA de cet iPhone. Rien n’en sort.</string>
+    <string name="hearthIos_relayNote">Les réponses d’un appareil familial passent par les mêmes contrôles que celles faites sur ce téléphone.</string>
 </resources>

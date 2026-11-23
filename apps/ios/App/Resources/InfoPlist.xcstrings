@@ -7,31 +7,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion uses the camera to read a medical report on this device. The photo is never saved or sent."
+            "value": "Inclusion uses the camera, on this device only, to read a medical report or scan a family circle pairing code. Nothing it sees is saved or sent."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion utilise l’appareil photo pour lire un compte rendu médical sur cet appareil. La photo n’est jamais enregistrée ni envoyée."
+            "value": "Inclusion utilise l’appareil photo, sur cet appareil uniquement, pour lire un compte rendu médical ou scanner le code d’association d’un cercle familial. Rien de ce qu’il voit n’est enregistré ni envoyé."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion usa la cámara para leer un informe médico en este dispositivo. La foto nunca se guarda ni se envía."
+            "value": "Inclusion usa la cámara, solo en este dispositivo, para leer un informe médico o escanear el código de vinculación de un círculo familiar. Nada de lo que ve se guarda ni se envía."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion verwendet die Kamera, um einen medizinischen Befund auf diesem Gerät zu lesen. Das Foto wird nie gespeichert oder gesendet."
+            "value": "Inclusion verwendet die Kamera nur auf diesem Gerät, um einen medizinischen Befund zu lesen oder den Kopplungscode eines Familienkreises zu scannen. Nichts davon wird gespeichert oder gesendet."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion usa la fotocamera per leggere un referto medico su questo dispositivo. La foto non viene mai salvata né inviata."
+            "value": "Inclusion usa la fotocamera, solo su questo dispositivo, per leggere un referto medico o scansionare il codice di abbinamento di un cerchio familiare. Niente di ciò che vede viene salvato o inviato."
           }
         }
       }

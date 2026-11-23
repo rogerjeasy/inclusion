@@ -2675,7 +2675,7 @@
     <string name="ios_purposes_ROUTING_TELEMETRY">Anonyme Nutzungszahlen (keine persönlichen Daten)</string>
     <string name="ios_purposes_IMPACT_COUNT">Öffentliche Summen: eins mehr (keine persönlichen Daten)</string>
     <string name="ios_purposes_PUSH_REGISTRATION">Hinweise zur Studienliste (für alle gleich)</string>
-    <string name="ios_infoPlist_NSCameraUsageDescription">Inclusion verwendet die Kamera, um einen medizinischen Befund auf diesem Gerät zu lesen. Das Foto wird nie gespeichert oder gesendet.</string>
+    <string name="ios_infoPlist_NSCameraUsageDescription">Inclusion verwendet die Kamera nur auf diesem Gerät, um einen medizinischen Befund zu lesen oder den Kopplungscode eines Familienkreises zu scannen. Nichts davon wird gespeichert oder gesendet.</string>
     <string name="ios_infoPlist_NSFaceIDUsageDescription">Inclusion verwendet Face ID, um Ihre Gesundheitsangaben auf diesem Gerät zu sperren.</string>
     <string name="ios_infoPlist_NSHealthShareUsageDescription">Inclusion liest Ihre Gesundheitsunterlagen auf diesem Gerät, um zu prüfen, welche klinischen Studien passen könnten. Nichts wird hochgeladen.</string>
     <string name="ios_infoPlist_NSHealthClinicalHealthRecordsShareUsageDescription">Inclusion liest Ihre Gesundheitsunterlagen auf diesem Gerät, um zu prüfen, welche klinischen Studien passen könnten. Nichts wird hochgeladen.</string>
@@ -2700,4 +2700,23 @@
     <string name="iosPhoto_errors_NO_TEXT">Auf diesem Foto wurde kein Text gefunden. Nehmen Sie es bei gutem Licht, flach und scharf erneut auf.</string>
     <string name="iosPhoto_errors_NOTHING_FOUND">Wir haben die Seite gelesen, aber nichts zum Hinzufügen gefunden. Sie können Angaben von Hand hinzufügen.</string>
     <string name="iosPhoto_errors_NO_SAMPLE">Für diese Beispielperson gibt es keine synthetische Seite zum Fotografieren.</string>
+    <string name="hearthIos_scan">Code scannen</string>
+    <string name="hearthIos_scanTitle">Kopplungscode scannen</string>
+    <string name="hearthIos_scanHint">Halten Sie die Kamera auf den Code auf dem anderen Gerät.</string>
+    <string name="hearthIos_scanUnavailable">Dieses Gerät kann hier keine Codes scannen. Tippen Sie stattdessen die 16 Zeichen ein.</string>
+    <string name="hearthIos_scanCancel">Abbrechen</string>
+    <string name="hearthIos_qrLabel">Kopplungscode als QR-Code</string>
+    <string name="hearthIos_changeRole">Ändern, was die Person sieht</string>
+    <string name="hearthIos_roleConfirm">{name} auf „{role}“ ändern? Der Kreis bekommt sofort neue Schlüssel.</string>
+    <string name="hearthIos_roleChanged">{name} ist jetzt: {role}. Der Kreis hat neue Schlüssel.</string>
+    <string name="hearthIos_hostCannot">Dieses Gerät kann seine KI nicht verleihen: {reason}</string>
+    <string name="hearthIos_hostReason_notEligible">Apple Intelligence läuft auf diesem Gerät nicht.</string>
+    <string name="hearthIos_hostReason_notEnabled">Apple Intelligence ist in den Einstellungen ausgeschaltet.</string>
+    <string name="hearthIos_hostReason_downloading">sein Modell auf dem Gerät wird noch geladen.</string>
+    <string name="hearthIos_hostReason_unavailable">seine KI auf dem Gerät ist nicht bereit.</string>
+    <string name="hearthIos_hostReason_notSupported">auf dem iPhone antwortet die KI auf dem Gerät vorerst nur für dieses Gerät. Dieses Telefon kann trotzdem die KI eines Familiengeräts nutzen.</string>
+    <string name="hearthIos_reviewChanges">Vorgeschlagene Änderungen ansehen ({count})</string>
+    <string name="hearthIos_privacyLink">Familienkreis öffnen</string>
+    <string name="hearthIos_rungThisDevice">Die KI auf diesem iPhone. Nichts verlässt es.</string>
+    <string name="hearthIos_relayNote">Antworten eines Familiengeräts durchlaufen dieselben Prüfungen wie Antworten auf diesem Telefon.</string>
 </resources>

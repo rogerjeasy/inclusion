@@ -93597,31 +93597,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion uses the camera to read a medical report on this device. The photo is never saved or sent."
+            "value": "Inclusion uses the camera, on this device only, to read a medical report or scan a family circle pairing code. Nothing it sees is saved or sent."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion utilise l’appareil photo pour lire un compte rendu médical sur cet appareil. La photo n’est jamais enregistrée ni envoyée."
+            "value": "Inclusion utilise l’appareil photo, sur cet appareil uniquement, pour lire un compte rendu médical ou scanner le code d’association d’un cercle familial. Rien de ce qu’il voit n’est enregistré ni envoyé."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion usa la cámara para leer un informe médico en este dispositivo. La foto nunca se guarda ni se envía."
+            "value": "Inclusion usa la cámara, solo en este dispositivo, para leer un informe médico o escanear el código de vinculación de un círculo familiar. Nada de lo que ve se guarda ni se envía."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion verwendet die Kamera, um einen medizinischen Befund auf diesem Gerät zu lesen. Das Foto wird nie gespeichert oder gesendet."
+            "value": "Inclusion verwendet die Kamera nur auf diesem Gerät, um einen medizinischen Befund zu lesen oder den Kopplungscode eines Familienkreises zu scannen. Nichts davon wird gespeichert oder gesendet."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclusion usa la fotocamera per leggere un referto medico su questo dispositivo. La foto non viene mai salvata né inviata."
+            "value": "Inclusion usa la fotocamera, solo su questo dispositivo, per leggere un referto medico o scansionare il codice di abbinamento di un cerchio familiare. Niente di ciò che vede viene salvato o inviato."
           }
         }
       }
@@ -94462,6 +94462,671 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questo paziente di esempio non ha una pagina sintetica da fotografare."
+          }
+        }
+      }
+    },
+    "hearthIos_scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner le code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear el código"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code scannen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona il codice"
+          }
+        }
+      }
+    },
+    "hearthIos_scanTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the pairing code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner le code d’association"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear el código de vinculación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopplungscode scannen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona il codice di abbinamento"
+          }
+        }
+      }
+    },
+    "hearthIos_scanHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the code on the other device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirigez l’appareil photo vers le code affiché sur l’autre appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apunte la cámara al código que muestra el otro dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halten Sie die Kamera auf den Code auf dem anderen Gerät."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inquadra con la fotocamera il codice sull’altro dispositivo."
+          }
+        }
+      }
+    },
+    "hearthIos_scanUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device can’t scan codes here. Type the 16 characters instead."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil ne peut pas scanner de code ici. Tapez plutôt les 16 caractères."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no puede escanear códigos aquí. Escriba los 16 caracteres."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät kann hier keine Codes scannen. Tippen Sie stattdessen die 16 Zeichen ein."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo non può scansionare codici qui. Digita invece i 16 caratteri."
+          }
+        }
+      }
+    },
+    "hearthIos_scanCancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        }
+      }
+    },
+    "hearthIos_qrLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing code as a QR code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code d’association sous forme de code QR"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de vinculación como código QR"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopplungscode als QR-Code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice di abbinamento come codice QR"
+          }
+        }
+      }
+    },
+    "hearthIos_changeRole": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change what they can see"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer ce que cette personne peut voir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar lo que puede ver"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändern, was die Person sieht"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia cosa può vedere"
+          }
+        }
+      }
+    },
+    "hearthIos_roleConfirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change {name} to “{role}”? The circle gets new keys at once."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer {name} à « {role} » ? Le cercle reçoit aussitôt de nouvelles clés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cambiar a {name} a «{role}»? El círculo recibe claves nuevas al instante."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} auf „{role}“ ändern? Der Kreis bekommt sofort neue Schlüssel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiare {name} in «{role}»? Il cerchio riceve subito nuove chiavi."
+          }
+        }
+      }
+    },
+    "hearthIos_roleChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} is now: {role}. The circle has new keys."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} est maintenant : {role}. Le cercle a de nouvelles clés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} ahora es: {role}. El círculo tiene claves nuevas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} ist jetzt: {role}. Der Kreis hat neue Schlüssel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} ora è: {role}. Il cerchio ha nuove chiavi."
+          }
+        }
+      }
+    },
+    "hearthIos_hostCannot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device can’t lend its AI: {reason}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil ne peut pas prêter son IA : {reason}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no puede prestar su IA: {reason}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät kann seine KI nicht verleihen: {reason}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo non può prestare la sua IA: {reason}"
+          }
+        }
+      }
+    },
+    "hearthIos_hostReason_notEligible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "it can’t run Apple Intelligence."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "il ne peut pas utiliser Apple Intelligence."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no puede usar Apple Intelligence."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence läuft auf diesem Gerät nicht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non può usare Apple Intelligence."
+          }
+        }
+      }
+    },
+    "hearthIos_hostReason_notEnabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is turned off in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence est désactivé dans Réglages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence está desactivado en Ajustes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence ist in den Einstellungen ausgeschaltet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence è disattivato in Impostazioni."
+          }
+        }
+      }
+    },
+    "hearthIos_hostReason_downloading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "its on-device model is still downloading."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "son modèle sur l’appareil est encore en téléchargement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "su modelo en el dispositivo aún se está descargando."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sein Modell auf dem Gerät wird noch geladen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "il suo modello sul dispositivo si sta ancora scaricando."
+          }
+        }
+      }
+    },
+    "hearthIos_hostReason_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "its on-device AI isn’t ready."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "son IA sur l’appareil n’est pas prête."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "su IA en el dispositivo no está lista."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seine KI auf dem Gerät ist nicht bereit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la sua IA sul dispositivo non è pronta."
+          }
+        }
+      }
+    },
+    "hearthIos_hostReason_notSupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on iPhone, the on-device AI answers only for this device for now. This phone can still borrow a family device’s AI."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur iPhone, l’IA sur l’appareil ne répond pour l’instant que pour cet appareil. Ce téléphone peut quand même emprunter l’IA d’un appareil familial."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en iPhone, la IA del dispositivo por ahora solo responde para este dispositivo. Este teléfono sí puede usar la IA de un dispositivo familiar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auf dem iPhone antwortet die KI auf dem Gerät vorerst nur für dieses Gerät. Dieses Telefon kann trotzdem die KI eines Familiengeräts nutzen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "su iPhone, per ora l’IA sul dispositivo risponde solo per questo dispositivo. Questo telefono può comunque usare l’IA di un dispositivo di famiglia."
+          }
+        }
+      }
+    },
+    "hearthIos_reviewChanges": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review suggested changes ({count})"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir les changements proposés ({count})"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar los cambios sugeridos ({count})"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorgeschlagene Änderungen ansehen ({count})"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi le modifiche proposte ({count})"
+          }
+        }
+      }
+    },
+    "hearthIos_privacyLink": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the family circle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le cercle familial"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir el círculo familiar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familienkreis öffnen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri il cerchio familiare"
+          }
+        }
+      }
+    },
+    "hearthIos_rungThisDevice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI on this iPhone. Nothing leaves it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’IA de cet iPhone. Rien n’en sort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La IA de este iPhone. Nada sale de él."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI auf diesem iPhone. Nichts verlässt es."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’IA di questo iPhone. Non esce nulla."
+          }
+        }
+      }
+    },
+    "hearthIos_relayNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answers from a family device go through the same checks as answers made on this phone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réponses d’un appareil familial passent par les mêmes contrôles que celles faites sur ce téléphone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las respuestas de un dispositivo familiar pasan por los mismos controles que las de este teléfono."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antworten eines Familiengeräts durchlaufen dieselben Prüfungen wie Antworten auf diesem Telefon."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le risposte di un dispositivo di famiglia passano dagli stessi controlli di quelle fatte su questo telefono."
           }
         }
       }

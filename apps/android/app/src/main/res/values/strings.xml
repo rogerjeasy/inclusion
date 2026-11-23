@@ -2675,7 +2675,7 @@
     <string name="ios_purposes_ROUTING_TELEMETRY">Anonymous usage counts (no personal data)</string>
     <string name="ios_purposes_IMPACT_COUNT">Public totals: one more (no personal data)</string>
     <string name="ios_purposes_PUSH_REGISTRATION">Trial-list alerts (same for everyone)</string>
-    <string name="ios_infoPlist_NSCameraUsageDescription">Inclusion uses the camera to read a medical report on this device. The photo is never saved or sent.</string>
+    <string name="ios_infoPlist_NSCameraUsageDescription">Inclusion uses the camera, on this device only, to read a medical report or scan a family circle pairing code. Nothing it sees is saved or sent.</string>
     <string name="ios_infoPlist_NSFaceIDUsageDescription">Inclusion uses Face ID to lock your health facts on this device.</string>
     <string name="ios_infoPlist_NSHealthShareUsageDescription">Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded.</string>
     <string name="ios_infoPlist_NSHealthClinicalHealthRecordsShareUsageDescription">Inclusion reads your health records on this device to check which clinical trials may fit you. Nothing is uploaded.</string>
@@ -2700,4 +2700,23 @@
     <string name="iosPhoto_errors_NO_TEXT">We couldn’t find any text in this photo. Take it again in good light, flat and in focus.</string>
     <string name="iosPhoto_errors_NOTHING_FOUND">We read the page but found nothing to add. You can add facts by hand.</string>
     <string name="iosPhoto_errors_NO_SAMPLE">This sample patient has no synthetic page to photograph.</string>
+    <string name="hearthIos_scan">Scan the code</string>
+    <string name="hearthIos_scanTitle">Scan the pairing code</string>
+    <string name="hearthIos_scanHint">Point the camera at the code on the other device.</string>
+    <string name="hearthIos_scanUnavailable">This device can’t scan codes here. Type the 16 characters instead.</string>
+    <string name="hearthIos_scanCancel">Cancel</string>
+    <string name="hearthIos_qrLabel">Pairing code as a QR code</string>
+    <string name="hearthIos_changeRole">Change what they can see</string>
+    <string name="hearthIos_roleConfirm">Change {name} to “{role}”? The circle gets new keys at once.</string>
+    <string name="hearthIos_roleChanged">{name} is now: {role}. The circle has new keys.</string>
+    <string name="hearthIos_hostCannot">This device can’t lend its AI: {reason}</string>
+    <string name="hearthIos_hostReason_notEligible">it can’t run Apple Intelligence.</string>
+    <string name="hearthIos_hostReason_notEnabled">Apple Intelligence is turned off in Settings.</string>
+    <string name="hearthIos_hostReason_downloading">its on-device model is still downloading.</string>
+    <string name="hearthIos_hostReason_unavailable">its on-device AI isn’t ready.</string>
+    <string name="hearthIos_hostReason_notSupported">on iPhone, the on-device AI answers only for this device for now. This phone can still borrow a family device’s AI.</string>
+    <string name="hearthIos_reviewChanges">Review suggested changes ({count})</string>
+    <string name="hearthIos_privacyLink">Open the family circle</string>
+    <string name="hearthIos_rungThisDevice">The AI on this iPhone. Nothing leaves it.</string>
+    <string name="hearthIos_relayNote">Answers from a family device go through the same checks as answers made on this phone.</string>
 </resources>

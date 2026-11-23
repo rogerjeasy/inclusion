@@ -30,8 +30,7 @@ import { itIos } from './itIos';
 import { itIosPhoto } from './itIosPhoto';
 
 /** The English source for every platform: the web catalog plus the native-only copy. */
-export const enNative = { ...en, ...enAndroid, ...enIos, ...enIosPhoto };
-export const enNative = { ...en, ...enAndroid, ...enIos, ...enHearthIos };
+export const enNative = { ...en, ...enAndroid, ...enIos, ...enIosPhoto, ...enHearthIos };
 
 export type NativeCatalog = typeof enNative;
 /** A translation of the native catalog: any subset of its keys; missing keys fall back to English. */
@@ -39,12 +38,8 @@ export type NativeTranslation = DeepPartial<NativeCatalog>;
 
 export const NATIVE_CATALOGS: Readonly<Record<Language, NativeTranslation>> = {
   en: enNative,
-  fr: { ...fr, ...frAndroid, ...frIos, ...frIosPhoto },
-  es: { ...es, ...esAndroid, ...esIos, ...esIosPhoto },
-  de: { ...de, ...deAndroid, ...deIos, ...deIosPhoto },
-  it: { ...it, ...itAndroid, ...itIos, ...itIosPhoto },
-  fr: { ...fr, ...frAndroid, ...frIos, ...frHearthIos },
-  es: { ...es, ...esAndroid, ...esIos, ...esHearthIos },
-  de: { ...de, ...deAndroid, ...deIos, ...deHearthIos },
-  it: { ...it, ...itAndroid, ...itIos, ...itHearthIos },
+  fr: { ...fr, ...frAndroid, ...frIos, ...frIosPhoto, ...frHearthIos },
+  es: { ...es, ...esAndroid, ...esIos, ...esIosPhoto, ...esHearthIos },
+  de: { ...de, ...deAndroid, ...deIos, ...deIosPhoto, ...deHearthIos },
+  it: { ...it, ...itAndroid, ...itIos, ...itIosPhoto, ...itHearthIos },
 };
