@@ -1,0 +1,153 @@
+{
+  "id": "crossroads-mei-003-comparator",
+  "description": "Mei at progression, the demo's default Crossroads: a topoisomerase-I ADC now (trastuzumab deruxtecan) against the other ADC now (trastuzumab emtansine, the DESTINY-Breast03 comparator) and watching, each assumed to stop working after 6 months. The synthetic fixtures' only site is near Columbus, so the profile is the fixtures' own (as in crossroads-rosa-001). Both ADCs close the any-prior-ADC study; only the topoisomerase-I ADC opens the study that requires one; watching keeps every door open.",
+  "now": "2026-11-20",
+  "persona": "mei",
+  "profile": {
+    "lat": 39.96,
+    "lon": -83,
+    "radiusKm": 160
+  },
+  "trials": [
+    "NCT99000401.json",
+    "NCT99000402.json",
+    "NCT99000403.json",
+    "NCT99000404.json",
+    "NCT99000405.json"
+  ],
+  "crossroadsPaths": [
+    {
+      "id": "A",
+      "kind": "THERAPY",
+      "therapyClass": "ADC_TOPO1"
+    },
+    {
+      "id": "B",
+      "kind": "THERAPY",
+      "therapyClass": "ADC_OTHER"
+    },
+    {
+      "id": "C",
+      "kind": "WATCH"
+    }
+  ],
+  "crossroadsStopMonths": 6,
+  "expect": {
+    "groups": {
+      "NCT99000402": "POSSIBLE_MATCH",
+      "NCT99000403": "POSSIBLE_MATCH",
+      "NCT99000405": "POSSIBLE_MATCH",
+      "NCT99000401": "NOT_A_MATCH",
+      "NCT99000404": "NOT_A_MATCH"
+    },
+    "crossroads": {
+      "openNow": ["NCT99000402", "NCT99000403", "NCT99000405"],
+      "stopAfterMonths": 6,
+      "paths": [
+        {
+          "pathId": "A",
+          "status": "OK",
+          "therapyClass": "ADC_TOPO1",
+          "startDate": "2026-11-20",
+          "stopDate": "2027-05-20",
+          "ownGroup": null,
+          "openNow": ["NCT99000402", "NCT99000403", "NCT99000405"],
+          "closed": [
+            {
+              "nctId": "NCT99000402",
+              "criteria": ["h2", "h3"]
+            }
+          ],
+          "stillOpen": ["NCT99000403", "NCT99000405"],
+          "opened": [
+            {
+              "nctId": "NCT99000404",
+              "criteria": ["h2"]
+            }
+          ],
+          "opensOn": [],
+          "travel": null,
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "START",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "STOP",
+              "date": "2027-05-20",
+              "day": 181
+            }
+          ]
+        },
+        {
+          "pathId": "B",
+          "status": "OK",
+          "therapyClass": "ADC_OTHER",
+          "startDate": "2026-11-20",
+          "stopDate": "2027-05-20",
+          "ownGroup": null,
+          "openNow": ["NCT99000402", "NCT99000403", "NCT99000405"],
+          "closed": [
+            {
+              "nctId": "NCT99000402",
+              "criteria": ["h2", "h3"]
+            }
+          ],
+          "stillOpen": ["NCT99000403", "NCT99000405"],
+          "opened": [],
+          "opensOn": [],
+          "travel": null,
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "START",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "STOP",
+              "date": "2027-05-20",
+              "day": 181
+            }
+          ]
+        },
+        {
+          "pathId": "C",
+          "status": "OK",
+          "therapyClass": null,
+          "startDate": null,
+          "stopDate": "2027-05-20",
+          "ownGroup": null,
+          "openNow": ["NCT99000402", "NCT99000403", "NCT99000405"],
+          "closed": [],
+          "stillOpen": ["NCT99000402", "NCT99000403", "NCT99000405"],
+          "opened": [],
+          "opensOn": [],
+          "travel": null,
+          "timeline": [
+            {
+              "kind": "TODAY",
+              "date": "2026-11-20",
+              "day": 0
+            },
+            {
+              "kind": "STOP",
+              "date": "2027-05-20",
+              "day": 181
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
