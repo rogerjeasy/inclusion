@@ -32,6 +32,10 @@ final class AppModel {
     let pulse: PulseController
     /// Hearth, the family circle of the open workspace (PRV-14).
     let hearth: HearthController
+    /// Patient-portal connect (REC-03), on the same workspace as `patient`.
+    let portal: PortalConnect
+    /// HealthKit's observer queries (RBC on iOS): registered once per launch.
+    private var healthWatch: (@Sendable () -> Void)?
     private let trials: TrialsPort
     let push: MessagingPush
     private let lockPort: DeviceLockPort
@@ -63,6 +67,7 @@ final class AppModel {
         locked = policy.enabled
         let services = infra.services(BundleRecords())
         patient = PatientController(services: services)
+        portal = PortalConnect(patient: patient)
         trials = services.trials
         pulse = PulseController(patient: patient, device: services.device, clock: services.clock, notifications: services.notifications,
                                 shipped: Self.shippedTriageProgram(), reminderBody: t("pulse_notify_body"))
@@ -79,6 +84,13 @@ final class AppModel {
         auth.setLanguage(Locale.current.language.languageCode?.identifier ?? "en")
         let updates = connectivity.updates()
         Task { [weak self] in for await up in updates { self?.online = up } }
+    }
+
+    /// Registers HealthKit's observer queries. Called from didFinishLaunching: HealthKit wakes a
+    /// closed app for new clinical records only if they are registered there (background delivery).
+    func watchHealth() {
+        guard healthWatch == nil else { return }
+        healthWatch = patient.watchHealthResults()
     }
 
     /// The triage program this build ships (packages/conformance/records/triage-program-1.json).
@@ -143,6 +155,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         Background.register()
+        AppModel.shared.watchHealth()
         application.registerForRemoteNotifications()
         return true
     }
@@ -223,6 +236,7 @@ struct InclusionApp: App {
             .modifier(HearthWiring(patient: model.patient, pulse: model.pulse, hearth: model.hearth))
             .environment(model.patient)
             .environment(model.hearth)
+            .environment(model.portal)
             .environment(\.lowStimulation, night)
             .tint(night ? Brand.nightTint : Brand.primary)
             .preferredColorScheme(theme == "light" ? .light : theme == "dark" || night ? .dark : nil)
@@ -232,6 +246,10 @@ struct InclusionApp: App {
             // In the app switcher snapshot, an app with the lock on shows nothing of the person's data.
             .overlay { if (model.lockPolicy.enabled || model.locked) && scenePhase != .active { PrivacyCover() } }
             .onChange(of: scenePhase) { _, p in model.phase(p) }
+            // Background delivery is on only while an account's workspace is open, never in a demo.
+            .task(id: "\(model.user != nil)-\(model.patient.ready)-\(model.patient.isDemo)") {
+                await model.patient.syncHealthBackground(signedIn: model.user != nil)
+            }
             // Google sign-in returns to the app through its reversed-client-ID URL scheme.
             .onOpenURL { _ = handleSignInURL($0) }
         }

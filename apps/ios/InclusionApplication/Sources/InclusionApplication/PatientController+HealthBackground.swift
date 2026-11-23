@@ -29,10 +29,14 @@ public func healthNoticeDue(last: String?, nowIso: String, hours: Double = HEALT
 }
 
 extension PatientController {
-    /// Turns background delivery on for an open account workspace, off for a demo or no workspace.
-    public func syncHealthBackground() async {
+    /**
+     Turns background delivery on for an open account workspace, off for a demo or after sign-out.
+     While a workspace is still opening (a locked vault) nothing changes.
+     */
+    public func syncHealthBackground(signedIn: Bool = true) async {
         guard let health = services.healthResults else { return }
-        let on = ready && !isDemo
+        guard !signedIn || ready else { return }
+        let on = signedIn && !isDemo
         guard services.preferences?.bool(HEALTH_BACKGROUND_PREF) != on else { return }
         _ = await health.setBackgroundDelivery(on)
         services.preferences?.set(HEALTH_BACKGROUND_PREF, on ? true : nil)
