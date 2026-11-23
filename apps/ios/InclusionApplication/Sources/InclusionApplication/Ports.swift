@@ -71,6 +71,8 @@ public enum LedgerPurpose: String, Sendable, CaseIterable {
     case MODEL_PUBLIC_EXPLAINER
     /// Hearth (PRV-14): pairing, encrypted shared updates, the relay to and from a family device.
     case HEARTH_PAIRING, HEARTH_SYNC, HEARTH_RELAY_REQUEST, HEARTH_RELAY_VERDICTS, HEARTH_RELAY_SERVE
+    /// Hearth push: this device's Cloud Messaging token under a random slot, and a content-free ping.
+    case HEARTH_PUSH_REGISTRATION, HEARTH_PUSH_PING
 }
 
 public struct NewLedgerEntry: Sendable {

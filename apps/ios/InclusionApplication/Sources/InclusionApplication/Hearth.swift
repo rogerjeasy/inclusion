@@ -247,6 +247,8 @@ public struct HearthCircle: Sendable {
     let crypto: any HearthCryptoPort
     let mailbox: any CircleMailboxPort
     let now: @Sendable () -> Date
+    /// Content-free push (optional): every alert also writes a signed, content-free ping.
+    public var push: HearthPush?
 
     public init(crypto: any HearthCryptoPort, mailbox: any CircleMailboxPort, now: @escaping @Sendable () -> Date = { Date() }) {
         self.crypto = crypto; self.mailbox = mailbox; self.now = now
@@ -634,7 +636,9 @@ public struct HearthCircle: Sendable {
         guard m.keys.role != .viewer, HearthEnvelope.alertMessageKeys.contains(messageKey) else { return nil }
         let alert: JSONValue = .object(["kind": .string(kind), "key": .string(messageKey),
                                         "params": .object(params.mapValues { .string($0) }), "at": .string(iso())])
-        return await publish(m, .alerts, [String(crypto.randomId().prefix(16)): alert])
+        let next = await publish(m, .alerts, [String(crypto.randomId().prefix(16)): alert])
+        if let push { await push.ping(next) }
+        return next
     }
 
     /// The ladder rung for one judge call on this device.
