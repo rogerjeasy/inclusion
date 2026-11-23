@@ -184,6 +184,7 @@ fun HearthScreen(app: InclusionApplication, view: PatientView) {
                     }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_sendTest)) }
                 }
             }
+            hearth.push?.let { p -> item { HearthPushCard(p, m) } }
             item {
                 SectionCard(t(R.string.hearth_relayTitle)) {
                     Toggle(t(R.string.hearth_familyToggle), m.familyRelay) { v -> scope.launch { hearth.setSettings(familyRelay = v) } }

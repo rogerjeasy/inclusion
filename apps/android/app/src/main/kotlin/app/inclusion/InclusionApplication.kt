@@ -164,18 +164,40 @@ open class InclusionApplication : Application() {
         )
         // Hearth: the open workspace's circle follows the patient's vault, and judge calls go down
         // the privacy ladder (a family device before any cloud).
+        // Hearth push: a generic notice when the app is closed (device-wide switch, off by default).
+        val push = hearthPush(infra)
         val circle = app.inclusion.application.HearthController(
             infra.hearthCrypto,
             infra.hearthMailbox ?: app.inclusion.infra.MemoryMailbox(infra.ledger),
             infra.device,
             scope,
             direct = infra.directLinks,
+            push = push,
         )
         hearth = circle
         // Daily Pulse → Hearth: a red check-in sends the family circle one quiet alert.
         pulse.onRedFlag = { scope.launch { circle.publishCircleAlert("RED_FLAG", "hearth.alertMsg.redFlag", emptyMap()) } }
         patient.judgeRouter = circle
         patient.onWorkspace = { v -> scope.launch { circle.bind(v) } }
+    }
+
+    /** Hearth push from the infra adapters; null where they are missing. */
+    private fun hearthPush(infra: app.inclusion.infra.Infra): app.inclusion.application.HearthPush? {
+        val messaging = infra.hearthPushMessaging ?: return null
+        val store = infra.hearthPushStore ?: return null
+        val switch = object : app.inclusion.application.PushSwitchPort {
+            override var on: Boolean
+                get() = devicePrefs.bool(HEARTH_PUSH_PREF) == true
+                set(v) { devicePrefs.setBool(HEARTH_PUSH_PREF, v); infra.hearthPushInUse(v) }
+        }
+        infra.hearthPushInUse(switch.on)
+        val push = app.inclusion.application.HearthPush(infra.hearthCrypto, app.inclusion.application.HearthPushServices(messaging, store, switch))
+        infra.onHearthPush(
+            // The open app shows new alerts itself.
+            onPush = { if (!foreground.state.value) app.inclusion.system.HearthPushNotice.show(this) },
+            onNewToken = { push.tokenChanged() },
+        )
+        return push
     }
 
     /** Daily Pulse: the bundle's triage program, when wire() connects one. */
@@ -191,6 +213,7 @@ open class InclusionApplication : Application() {
     }
 
     companion object {
+        const val HEARTH_PUSH_PREF = "pref.hearthPush"
         val systemClock = object : Clock {
             override fun nowIso() = Instant.now().toString()
             override fun today() = LocalDate.now().toString()
