@@ -51,8 +51,22 @@ describe('Crossroads', () => {
     expect(within(d).getByText(/^Closes 0 of 3 trials open today/)).toBeInTheDocument();
   });
 
-  it('pre-fills a trial now, a trial from its calendar date and waiting', async () => {
+  it('opens Rosa’s demo on her story’s two standard options, then a trial and waiting', async () => {
     await open();
+    expect(await card('B')).toHaveTextContent(/Eribulin/);
+    expect(await card('C')).toHaveTextContent('Join a trial now: NCT99000402');
+    expect(await card('D')).toHaveTextContent(/Wait and watch|watch/i);
+  });
+
+  it('pre-fills a trial now, a trial from its calendar date and waiting', async () => {
+    // Daniel's story names one therapy, so his paths keep the calendar door.
+    await open({
+      state: {
+        facts: ROSA,
+        sampleId: 'daniel',
+        travel: { zip: '43210', radiusKm: 160, lat: 39.96, lon: -83.0 },
+      },
+    });
     // The top-ranked possible match today (the nearest), then the calendar door.
     expect(await card('B')).toHaveTextContent('Join a trial now: NCT99000402');
     const c = await card('C');

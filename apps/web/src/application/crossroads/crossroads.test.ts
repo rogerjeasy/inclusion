@@ -61,8 +61,8 @@ describe('Crossroads paths', () => {
     const paths = defaultPaths({
       results,
       calendar: eligibilityCalendar(input, results),
-      therapy: DEMO_THERAPY.mei,
-      comparator: DEMO_COMPARATOR.mei,
+      therapy: DEMO_THERAPY.mei ?? null,
+      comparator: DEMO_COMPARATOR.mei ?? null,
     });
     expect(paths.map((p) => p.kind)).toEqual(['THERAPY', 'THERAPY', 'TRIAL', 'WATCH']);
     expect(paths.map((p) => p.therapyClass)).toEqual([
@@ -85,7 +85,7 @@ describe('Crossroads paths', () => {
       results,
       calendar: [],
       therapy: null,
-      comparator: DEMO_COMPARATOR.rosa,
+      comparator: DEMO_COMPARATOR.rosa ?? null,
     });
     expect(paths.filter((p) => p.kind === 'THERAPY')).toEqual([{ kind: 'THERAPY' }]);
     expect(Object.keys(DEMO_COMPARATOR).every((id) => id in DEMO_THERAPY)).toBe(true);
