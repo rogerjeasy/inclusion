@@ -115,7 +115,7 @@ struct PrivacyView: View {
             Button(t("common_cancel"), role: .cancel) {}
         } message: { Text(t("privacy_dialConfirmBody")) }
         .alert(t("privacy_wipeTitle"), isPresented: $confirmWipe) {
-            Button(t("privacy_wipeButton"), role: .destructive) { Task { await patient.wipe(); BriefPDF.discard(); wiped = true } }
+            Button(t("privacy_wipeButton"), role: .destructive) { Task { await patient.wipe(); BriefPDF.discard(); SymptomStoryPDF.discard(); wiped = true } }
             Button(t("common_cancel"), role: .cancel) {}
         } message: { Text(t("privacy_wipeConfirm")) }
     }

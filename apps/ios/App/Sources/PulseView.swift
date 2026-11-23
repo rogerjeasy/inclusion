@@ -345,6 +345,7 @@ private struct Trends: View {
 }
 
 private struct StoryCard: View {
+    @Environment(PatientController.self) private var patient
     let story: SymptomStory
     var body: some View {
         Card(title: t("pulse_story_briefTitle")) {
@@ -361,6 +362,7 @@ private struct StoryCard: View {
                 }
                 Muted(t("pulse_story_footer"))
             }
+            StoryShareButton(story: story, demo: patient.isDemo)
         }
     }
 }

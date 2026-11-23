@@ -473,6 +473,7 @@ struct BriefView: View {
                     Button { makePdf(doc) } label: { Label(t("ios_pdf_share"), systemImage: "square.and.arrow.up") }.buttonStyle(.borderedProminent).tapTarget()
                     if pdfFailed { Banner(text: t("ios_pdf_failed"), tone: .error) }
                 }
+                if let story = doc.symptomStory { Section(t("pulse_story_briefTitle")) { StoryLinesView(story: story) } }
                 Section(t("brief_share")) {
                     if !patient.settings.featureShareLink { TurnedOff() } else {
                         Muted(t("brief_shareLede"))

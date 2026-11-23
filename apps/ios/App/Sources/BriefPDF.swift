@@ -30,8 +30,10 @@ enum BriefPDF {
     private static let page = CGRect(x: 0, y: 0, width: 612, height: 792) // US Letter, points
     private static let margin: CGFloat = 48
 
-    static func render(_ doc: BriefDocument, demo: Bool) -> Data {
-        let text = content(doc, demo: demo)
+    static func render(_ doc: BriefDocument, demo: Bool) -> Data { render(content(doc, demo: demo), title: t("brief_briefTitle")) }
+
+    /// Lays attributed text out on US Letter pages with page numbers (also the Symptom Story's PDF).
+    static func render(_ text: NSAttributedString, title: String) -> Data {
         let storage = NSTextStorage(attributedString: text)
         let layout = NSLayoutManager()
         storage.addLayoutManager(layout)
@@ -43,7 +45,7 @@ enum BriefPDF {
             layout.addTextContainer(c)
             containers.append(c)
         } while layout.glyphRange(for: containers.last!).upperBound < layout.numberOfGlyphs && containers.count < 40
-        let meta = [kCGPDFContextTitle as String: t("brief_briefTitle"), kCGPDFContextCreator as String: "Inclusion"]
+        let meta = [kCGPDFContextTitle as String: title, kCGPDFContextCreator as String: "Inclusion"]
         let format = UIGraphicsPDFRendererFormat()
         format.documentInfo = meta
         return UIGraphicsPDFRenderer(bounds: page, format: format).pdfData { ctx in
@@ -59,9 +61,9 @@ enum BriefPDF {
         }
     }
 
-    private enum Kind { case title, heading, strong, body, caption }
+    enum Kind { case title, heading, strong, body, caption }
 
-    private static func style(_ k: Kind, color: UIColor = .label) -> [NSAttributedString.Key: Any] {
+    static func style(_ k: Kind, color: UIColor = .label) -> [NSAttributedString.Key: Any] {
         let font: UIFont = switch k {
         case .title: .systemFont(ofSize: 22, weight: .bold)
         case .heading: .systemFont(ofSize: 15, weight: .semibold)
@@ -146,6 +148,8 @@ enum BriefPDF {
             add(t("crossroads_briefTitle"), .heading)
             for line in crossroads { add(line.text, line.strong ? .strong : .caption) }
         }
+
+        if let story = doc.symptomStory { SymptomStoryPDF.append(story, to: out) }
 
         if !doc.calendar.isEmpty {
             add(t("brief_briefCalendar"), .heading)
