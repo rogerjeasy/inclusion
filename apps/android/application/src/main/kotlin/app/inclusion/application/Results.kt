@@ -324,18 +324,29 @@ fun resultsAgendaItems(results: ResultsVault?, nowIso: String, terms: ReportGlos
     val out = ArrayList<AgendaContribution>()
     val held = recent.filter { it.status == DeliveryStatus.HELD }
     if (held.isNotEmpty()) out += AgendaContribution("results:held", AgendaKind.RESULT, 1, "inbox.agenda.held", agendaParams(mapOf("count" to "${held.size}")), held.joinToString(",") { it.id })
-    for (d in recent) {
-        if (d.status == DeliveryStatus.HELD) continue
+    // Newest first: each lab test is asked about once, from the newest delivery that has it (as on the web).
+    val shown = recent.filter { it.status != DeliveryStatus.HELD }
+        .sortedByDescending { runCatching { Instant.parse(it.at) }.getOrDefault(Instant.EPOCH) }
+    val labsCovered = HashSet<String>()
+    var labTrialsAsked = false
+    var doorsShown = false
+    for (d in shown) {
         for (q in deliveryQuestions(d, results.labs, terms)) {
+            val parts = q.id.split(':')
+            if ((parts[0] == "outside" || parts[0] == "trend") && parts.size > 1 && parts[1] in labsCovered) continue
+            if (q.key == "inbox.q.labTrials") { if (labTrialsAsked) continue; labTrialsAsked = true }
             out += AgendaContribution("results:${q.id}", if (q.key == "inbox.q.labTrials") AgendaKind.DOOR else AgendaKind.RESULT, URGENCY[q.key] ?: 1, q.key, agendaParams(q.params), d.id)
         }
+        for (l in d.labs) labsCovered += l.code
         for (r in d.reports) if (r.reading.method == app.inclusion.records.ReadingMethod.NONE) {
             out += AgendaContribution("results:unread:${r.report.ref ?: "${r.report.code}:${r.report.date}"}", AgendaKind.UNKNOWN, 1, "inbox.agenda.unread", agendaParams(mapOf("date" to r.report.date)), d.id)
         }
-        d.doors?.let { doors ->
-            if (doors.closed.isNotEmpty()) out += AgendaContribution("results:closed:${d.id}", AgendaKind.DOOR, 2, "inbox.agenda.doorsClosed", agendaParams(mapOf("count" to "${doors.closed.size}")), doors.closed.joinToString(",") { it.nctId })
-            if (doors.opened.isNotEmpty()) out += AgendaContribution("results:opened:${d.id}", AgendaKind.DOOR, 1, "inbox.agenda.doorsOpened", agendaParams(mapOf("count" to "${doors.opened.size}")), doors.opened.joinToString(",") { it.nctId })
-        }
+        // Doors: only the newest delivery that moved any.
+        val doors = d.doors ?: continue
+        if (doorsShown || (doors.closed.isEmpty() && doors.opened.isEmpty())) continue
+        doorsShown = true
+        if (doors.closed.isNotEmpty()) out += AgendaContribution("results:closed:${d.id}", AgendaKind.DOOR, 2, "inbox.agenda.doorsClosed", agendaParams(mapOf("count" to "${doors.closed.size}")), doors.closed.joinToString(",") { it.nctId })
+        if (doors.opened.isNotEmpty()) out += AgendaContribution("results:opened:${d.id}", AgendaKind.DOOR, 1, "inbox.agenda.doorsOpened", agendaParams(mapOf("count" to "${doors.opened.size}")), doors.opened.joinToString(",") { it.nctId })
     }
     return out.distinctBy { it.id }.sortedWith(compareByDescending<AgendaContribution> { it.urgency }.thenBy { it.id })
 }

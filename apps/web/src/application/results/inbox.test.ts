@@ -147,6 +147,27 @@ describe('results inbox', () => {
   });
 });
 
+describe('results on the visit agenda', () => {
+  it('asks about each test once, from the newest delivery, so an older value never repeats', async () => {
+    const facts = rosaFacts();
+    const one = await ingest(seedResults(facts, 'rosa'), facts, undefined, input(0, 'd1'));
+    const two = await ingest(
+      one.results,
+      facts,
+      undefined,
+      input(1, 'd2', '2026-11-22T22:00:00.000Z'),
+    );
+    const items = resultsAgendaItems(two.results, new Date('2026-11-23T00:00:00Z'));
+    const outside = items.filter((i) => i.messageKey === 'inbox.q.labOutside');
+    const tests = outside.map((i) => i.params.test);
+    // No test twice (CEA and Hb were outside the range in both deliveries).
+    expect(new Set(tests).size).toBe(tests.length);
+    // ANC is back inside its range in the newest delivery: no "outside the range" question for it.
+    expect(tests).not.toContain('ANC');
+    expect(items.filter((i) => i.messageKey === 'inbox.q.labTrials').length).toBeLessThanOrEqual(1);
+  });
+});
+
 describe('public test explainer prompt', () => {
   it('is built only from the public table', () => {
     const p = publicTestPrompt('cea', 'fr');

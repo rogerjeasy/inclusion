@@ -40,9 +40,23 @@ export function resultsAgendaItems(
       params: { count: held.length },
       sourceRef: held.map((d) => d.id).join(','),
     });
-  for (const d of recent) {
-    if (d.status === 'HELD') continue;
-    for (const q of deliveryQuestions(d, results.labs))
+  // Newest first: each lab test is asked about once, from the newest delivery that has it, so an
+  // older value never repeats or contradicts a newer one (an ANC back in range drops "outside").
+  const shown = recent
+    .filter((d) => d.status !== 'HELD')
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const labsCovered = new Set<string>();
+  let labTrialsAsked = false;
+  let doorsShown = false;
+  for (const d of shown) {
+    for (const q of deliveryQuestions(d, results.labs)) {
+      const [kind, code] = q.id.split(':');
+      if ((kind === 'outside' || kind === 'trend') && code !== undefined && labsCovered.has(code))
+        continue;
+      if (q.key === 'inbox.q.labTrials') {
+        if (labTrialsAsked) continue;
+        labTrialsAsked = true;
+      }
       out.push({
         id: `results:${q.id}`,
         kind: q.key === 'inbox.q.labTrials' ? 'door' : 'result',
@@ -51,6 +65,8 @@ export function resultsAgendaItems(
         params: q.params,
         sourceRef: d.id,
       });
+    }
+    for (const l of d.labs) labsCovered.add(l.code);
     for (const r of d.reports)
       if (r.reading.method === 'NONE')
         out.push({
@@ -61,7 +77,11 @@ export function resultsAgendaItems(
           params: { date: r.date },
           sourceRef: d.id,
         });
-    if (d.doors && d.doors.closed.length > 0)
+    // Doors: only the newest delivery that moved any, which reflects the facts as they are now.
+    const moved = d.doors && (d.doors.closed.length > 0 || d.doors.opened.length > 0);
+    if (!moved || doorsShown || !d.doors) continue;
+    doorsShown = true;
+    if (d.doors.closed.length > 0)
       out.push({
         id: `results:closed:${d.id}`,
         kind: 'door',
@@ -70,7 +90,7 @@ export function resultsAgendaItems(
         params: { count: d.doors.closed.length },
         sourceRef: d.doors.closed.map((x) => x.nctId).join(','),
       });
-    if (d.doors && d.doors.opened.length > 0)
+    if (d.doors.opened.length > 0)
       out.push({
         id: `results:opened:${d.id}`,
         kind: 'door',

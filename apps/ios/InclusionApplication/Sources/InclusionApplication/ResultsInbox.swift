@@ -331,23 +331,36 @@ public func resultsAgendaItems(_ results: ResultsVault?, now: Date, terms: Repor
             id: "results:held", kind: .result, urgency: 1, messageKey: "inbox.agenda.held", params: agendaParams(["count": String(held.count)]),
             sourceRef: held.map(\.id).joined(separator: ",")))
     }
-    for d in recent where d.status != .HELD {
+    // Newest first: each lab test is asked about once, from the newest delivery that has it (as on the web).
+    let shown = recent.filter { $0.status != .HELD }
+        .sorted { (iso($0.at) ?? .distantPast) > (iso($1.at) ?? .distantPast) }
+    var labsCovered = Set<String>()
+    var labTrialsAsked = false
+    var doorsShown = false
+    for d in shown {
         for q in deliveryQuestions(d, history: results.labs, terms: terms) {
+            let parts = q.id.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+            if (parts[0] == "outside" || parts[0] == "trend"), parts.count > 1, labsCovered.contains(parts[1]) { continue }
+            if q.key == "inbox.q.labTrials" { if labTrialsAsked { continue }; labTrialsAsked = true }
             out.append(AgendaContribution(
                 id: "results:\(q.id)", kind: q.key == "inbox.q.labTrials" ? .door : .result, urgency: agendaUrgency[q.key] ?? 1,
                 messageKey: q.key, params: agendaParams(q.params), sourceRef: d.id))
         }
+        for l in d.labs { labsCovered.insert(l.code) }
         for r in d.reports where r.reading.method == .none {
             out.append(AgendaContribution(
                 id: "results:unread:\(r.report.ref ?? "\(r.report.code):\(r.report.date)")", kind: .unknown, urgency: 1,
                 messageKey: "inbox.agenda.unread", params: agendaParams(["date": r.report.date]), sourceRef: d.id))
         }
-        if let doors = d.doors, !doors.closed.isEmpty {
+        // Doors: only the newest delivery that moved any.
+        guard let doors = d.doors, !doorsShown, !(doors.closed.isEmpty && doors.opened.isEmpty) else { continue }
+        doorsShown = true
+        if !doors.closed.isEmpty {
             out.append(AgendaContribution(
                 id: "results:closed:\(d.id)", kind: .door, urgency: 2, messageKey: "inbox.agenda.doorsClosed",
                 params: agendaParams(["count": String(doors.closed.count)]), sourceRef: doors.closed.map(\.nctId).joined(separator: ",")))
         }
-        if let doors = d.doors, !doors.opened.isEmpty {
+        if !doors.opened.isEmpty {
             out.append(AgendaContribution(
                 id: "results:opened:\(d.id)", kind: .door, urgency: 1, messageKey: "inbox.agenda.doorsOpened",
                 params: agendaParams(["count": String(doors.opened.count)]), sourceRef: doors.opened.map(\.nctId).joined(separator: ",")))
