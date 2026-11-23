@@ -116,6 +116,42 @@ public final class HealthResults: HealthResultsPort, @unchecked Sendable {
         let store = self.store
         return { for q in queries { store.stop(q) } }
     }
+
+    /// Background delivery (com.apple.developer.healthkit.background-delivery): HealthKit wakes the
+    /// app for a new lab result or clinical note while it is closed.
+    public func setBackgroundDelivery(_ on: Bool) async -> Bool {
+        guard HKHealthStore.isHealthDataAvailable(), store.supportsHealthRecords() else { return false }
+        do {
+            for type in Self.types {
+                if on { try await store.enableBackgroundDelivery(for: type, frequency: .immediate) } else { try await store.disableBackgroundDelivery(for: type) }
+            }
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// HealthKit is told the wake is handled only after `onChange` has finished (it must be told, or
+    /// it backs off and stops waking the app).
+    public func observeInBackground(_ onChange: @escaping @Sendable () async -> Void) -> @Sendable () -> Void {
+        let queries = Self.types.map { type in
+            HKObserverQuery(sampleType: type, predicate: nil) { _, done, error in
+                let finish = ObserverDone(done)
+                guard error == nil else { finish.call(); return }
+                Task { await onChange(); finish.call() }
+            }
+        }
+        for q in queries { store.execute(q) }
+        let store = self.store
+        return { for q in queries { store.stop(q) } }
+    }
+}
+
+/// HealthKit's completion handler, carried into the task that does the work.
+private final class ObserverDone: @unchecked Sendable {
+    private let done: HKObserverQueryCompletionHandler
+    init(_ done: @escaping HKObserverQueryCompletionHandler) { self.done = done }
+    func call() { done() }
 }
 
 public func makeHealthResults() -> HealthResultsPort? { HealthResults() }
