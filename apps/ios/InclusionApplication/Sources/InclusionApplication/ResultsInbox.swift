@@ -43,6 +43,9 @@ public struct ResultsVault: Sendable, Equatable, Codable {
     public var demoCursor: Int?
     /// HealthKit's anchored-query anchor (opaque, sealed in the vault with everything else).
     public var healthAnchor: String?
+    /// The portal's token state (SMART on FHIR refresh token, never an access token), sealed in the
+    /// vault with everything else; the same JSON as Android and the web (`portal`).
+    public var portal: JSONValue?
     public var remindAt: String?
     public var remindedAt: String?
     public init() {}

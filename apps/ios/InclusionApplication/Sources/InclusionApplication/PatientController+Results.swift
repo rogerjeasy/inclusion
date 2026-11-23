@@ -16,6 +16,8 @@ public enum ResultsCheck: Sendable, Equatable {
     case failed
     /// The workspace changed while the results were read: nothing was saved anywhere.
     case dropped
+    /// The portal sign-in has ended (no usable refresh token): connect again.
+    case reconnect
 }
 
 public enum ExplainOutcome: Sendable, Equatable {
@@ -82,6 +84,13 @@ extension PatientController {
             guard cursor < feed.count else { return .nothingNew(backfill: 0) }
             let next = feed[cursor]
             return await ingestResults(next.resources, source: .DEMO, label: next.label, gen: gen) { $0.demoCursor = cursor + 1 }
+        }
+        if let session = results.portal, let portal = services.resultsPortal {
+            let pulled: PortalPull?
+            do { pulled = try await portal.pull(session) } catch { return .failed }
+            guard let pulled else { return .reconnect }
+            guard gen == generation else { return .dropped }
+            return await ingestResults(pulled.resources, source: .PORTAL, label: portal.name, gen: gen) { $0.portal = pulled.session }
         }
         guard let health = services.healthResults else { return .noSource }
         guard let delta = await health.changes(since: results.healthAnchor) else { return .noSource }
