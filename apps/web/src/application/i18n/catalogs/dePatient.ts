@@ -594,6 +594,7 @@ export const dePatient = {
       HEARTH_RELAY_VERDICTS: 'Antworten von einem Familiengerät (verschlüsselt)',
       HEARTH_RELAY_SERVE:
         'Studienfragen eines Angehörigen auf diesem Gerät beantwortet (verschlüsselt)',
+      HEARTH_DIRECT: 'Direkte Verbindung zu einem Familiengerät aufgebaut (verschlüsselt)',
     },
     classes: {
       PUBLIC: 'Öffentlich (für alle gleich)',

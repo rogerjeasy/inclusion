@@ -51,7 +51,9 @@ export type LedgerPurpose =
   /** Hearth: verdicts coming back from the family device (encrypted). */
   | 'HEARTH_RELAY_VERDICTS'
   /** Hearth: this device answered a family member's judge batch with its own on-device model. */
-  | 'HEARTH_RELAY_SERVE';
+  | 'HEARTH_RELAY_SERVE'
+  /** Hearth: setting up a direct, encrypted link to a family device (signals and the STUN lookup). */
+  | 'HEARTH_DIRECT';
 
 export interface LedgerEntry {
   readonly id: string;

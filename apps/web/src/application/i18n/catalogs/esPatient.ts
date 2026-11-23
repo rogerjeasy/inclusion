@@ -582,6 +582,7 @@ export const esPatient = {
         'Preguntas sobre ensayos a un dispositivo familiar (cifradas, sin modelo en la nube)',
       HEARTH_RELAY_VERDICTS: 'Respuestas de un dispositivo familiar (cifradas)',
       HEARTH_RELAY_SERVE: 'Respuesta en este dispositivo a las preguntas de un familiar (cifrada)',
+      HEARTH_DIRECT: 'Conexión directa con un dispositivo de la familia (cifrada)',
     },
     classes: {
       PUBLIC: 'Público (igual para todos)',

@@ -596,6 +596,7 @@ export const frPatient = {
         'Questions sur les essais vers un appareil familial (chiffrées, sans modèle cloud)',
       HEARTH_RELAY_VERDICTS: 'Réponses d’un appareil familial (chiffrées)',
       HEARTH_RELAY_SERVE: 'Réponse sur cet appareil aux questions d’un proche (chiffrée)',
+      HEARTH_DIRECT: 'Mise en place d’un lien direct avec un appareil de la famille (chiffré)',
     },
     classes: {
       PUBLIC: 'Public (le même pour tous)',

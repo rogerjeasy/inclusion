@@ -1,9 +1,7 @@
 {
   "format": "hearth-1",
   "description": "Hearth direct link (WebRTC fast path): signalling messages carried signed and sealed in the circle inbox, the SDP's DTLS fingerprint rule, who offers, signal freshness, the route decision, and the data-channel frame (a mailbox item moved as it is).",
-  "stunUrls": [
-    "stun:stun.l.google.com:19302"
-  ],
+  "stunUrls": ["stun:stun.l.google.com:19302"],
   "signalTtlMs": 120000,
   "fingerprints": [
     {
@@ -283,51 +281,20 @@
       },
       false
     ],
-    [
-      null,
-      false
-    ],
-    [
-      [
-        "rtc-hello"
-      ],
-      false
-    ]
+    [null, false],
+    [["rtc-hello"], false]
   ],
   "roles": [
-    [
-      "AAAAAAAAAAA",
-      "zzzzzzzzzzz",
-      "OFFER"
-    ],
-    [
-      "zzzzzzzzzzz",
-      "AAAAAAAAAAA",
-      "ANSWER"
-    ]
+    ["AAAAAAAAAAA", "zzzzzzzzzzz", "OFFER"],
+    ["zzzzzzzzzzz", "AAAAAAAAAAA", "ANSWER"]
   ],
   "now": "2026-11-21T10:00:00.000Z",
   "fresh": [
-    [
-      "2026-11-21T10:00:00.000Z",
-      true
-    ],
-    [
-      "2026-11-21T09:58:00.000Z",
-      true
-    ],
-    [
-      "2026-11-21T09:57:59.999Z",
-      false
-    ],
-    [
-      "2026-11-21T10:02:00.000Z",
-      true
-    ],
-    [
-      "2026-11-21T10:02:00.001Z",
-      false
-    ]
+    ["2026-11-21T10:00:00.000Z", true],
+    ["2026-11-21T09:58:00.000Z", true],
+    ["2026-11-21T09:57:59.999Z", false],
+    ["2026-11-21T10:02:00.000Z", true],
+    ["2026-11-21T10:02:00.001Z", false]
   ],
   "routes": [
     {
@@ -628,61 +595,12 @@
     }
   ],
   "base64url": [
-    [
-      [],
-      ""
-    ],
-    [
-      [
-        0
-      ],
-      "AA"
-    ],
-    [
-      [
-        0,
-        1
-      ],
-      "AAE"
-    ],
-    [
-      [
-        0,
-        1,
-        2
-      ],
-      "AAEC"
-    ],
-    [
-      [
-        251,
-        255,
-        191
-      ],
-      "-_-_"
-    ],
-    [
-      [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11
-      ],
-      "AAECAwQFBgcICQoL"
-    ]
+    [[], ""],
+    [[0], "AA"],
+    [[0, 1], "AAE"],
+    [[0, 1, 2], "AAEC"],
+    [[251, 255, 191], "-_-_"],
+    [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "AAECAwQFBgcICQoL"]
   ],
-  "base64urlInvalid": [
-    "A",
-    "AA==",
-    "AB",
-    "+/"
-  ]
+  "base64urlInvalid": ["A", "AA==", "AB", "+/"]
 }

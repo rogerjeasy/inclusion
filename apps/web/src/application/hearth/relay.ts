@@ -8,6 +8,7 @@ import {
   chooseRung,
   HEARTH_FORMAT,
   inboxAad,
+  isDirectSignal,
   JUDGE_RESPONSE_SCHEMA,
   parseJson,
   selectHost,
@@ -168,6 +169,7 @@ export async function readInbox(
     const signed = await openSignedWith(deps, m.device.priv, aad, it.box);
     if (!signed) continue; // not for this key
     const raw = parseJson(signed.m);
+    if (isDirectSignal(raw)) continue; // the direct link's signalling: DirectHub reads it
     const peekRes = parseRelayResponse(raw);
     if (peekRes) {
       const expected = waiters.expected(peekRes.id);

@@ -575,6 +575,7 @@ export const enPatient = {
       HEARTH_RELAY_REQUEST: 'Trial questions to a family device (encrypted, no cloud model)',
       HEARTH_RELAY_VERDICTS: 'Answers from a family device (encrypted)',
       HEARTH_RELAY_SERVE: 'Answered a family member’s trial questions on this device (encrypted)',
+      HEARTH_DIRECT: 'Set up a direct link to a family device (encrypted)',
     },
     classes: {
       PUBLIC: 'Public (same for everyone)',

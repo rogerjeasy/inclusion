@@ -588,6 +588,7 @@ export const itPatient = {
         'Domande sugli studi a un dispositivo di famiglia (cifrate, nessun modello cloud)',
       HEARTH_RELAY_VERDICTS: 'Risposte da un dispositivo di famiglia (cifrate)',
       HEARTH_RELAY_SERVE: 'Risposto su questo dispositivo alle domande di un familiare (cifrato)',
+      HEARTH_DIRECT: 'Collegamento diretto con un dispositivo di famiglia (cifrato)',
     },
     classes: {
       PUBLIC: 'Pubblico (uguale per tutti)',

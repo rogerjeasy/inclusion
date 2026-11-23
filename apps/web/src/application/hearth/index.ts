@@ -4,5 +4,6 @@ export * from './state';
 export * from './circle';
 export * from './relay';
 export * from './session';
+export * from './direct';
 export * from './HearthProvider';
 export { PulseAlertBridge } from './PulseAlertBridge';
