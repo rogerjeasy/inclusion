@@ -14,6 +14,7 @@ import { esPulse } from './esPulse';
 import { esHearth } from './esHearth';
 import { esHearthDirect } from './esHearthDirect';
 import { esHearthScan } from './esHearthScan';
+import { esHearthPush } from './esHearthPush';
 
 export const es: Translation = {
   ...esFacts,
@@ -29,6 +30,7 @@ export const es: Translation = {
   ...esHearth,
   ...esHearthDirect,
   ...esHearthScan,
+  ...esHearthPush,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',

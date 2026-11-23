@@ -14,6 +14,7 @@ import { frPulse } from './frPulse';
 import { frHearth } from './frHearth';
 import { frHearthDirect } from './frHearthDirect';
 import { frHearthScan } from './frHearthScan';
+import { frHearthPush } from './frHearthPush';
 
 export const fr: Translation = {
   ...frFacts,
@@ -29,6 +30,7 @@ export const fr: Translation = {
   ...frHearth,
   ...frHearthDirect,
   ...frHearthScan,
+  ...frHearthPush,
   app: {
     name: 'Inclusion',
     loading: 'Chargement…',

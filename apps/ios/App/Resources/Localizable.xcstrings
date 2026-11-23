@@ -23381,6 +23381,76 @@
         }
       }
     },
+    "privacy_purposes_HEARTH_PUSH_REGISTRATION": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family circle: alerts while the app is closed (no content)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cercle familial : alertes quand l’app est fermée (sans contenu)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Círculo familiar: avisos con la app cerrada (sin contenido)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familienkreis: Hinweise bei geschlossener App (ohne Inhalt)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerchia familiare: avvisi ad app chiusa (senza contenuto)"
+          }
+        }
+      }
+    },
+    "privacy_purposes_HEARTH_PUSH_PING": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family circle: a content-free wake-up for the other devices"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cercle familial : un réveil sans contenu pour les autres appareils"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Círculo familiar: un aviso sin contenido para los otros dispositivos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familienkreis: ein Weckruf ohne Inhalt an die anderen Geräte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerchia familiare: una sveglia senza contenuto per gli altri dispositivi"
+          }
+        }
+      }
+    },
     "privacy_classes_PUBLIC": {
       "extractionState": "manual",
       "localizations": {
@@ -76192,6 +76262,531 @@
           "stringUnit": {
             "state": "translated",
             "value": "Codice letto. Controlla il nome del dispositivo, poi unisciti."
+          }
+        }
+      }
+    },
+    "hearthPush_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion"
+          }
+        }
+      }
+    },
+    "hearthPush_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion has an update."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion a du nouveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion tiene novedades."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion hat Neuigkeiten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion ha una novità."
+          }
+        }
+      }
+    },
+    "hearthPush_cardTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts when the app is closed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes quand l’app est fermée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos con la app cerrada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise bei geschlossener App"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvisi ad app chiusa"
+          }
+        }
+      }
+    },
+    "hearthPush_lede": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a quiet notice on this device when someone in the circle raises an alert. The notice never says what happened or who it is about. Open Inclusion to read it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recevez un avis discret sur cet appareil quand un membre du cercle lance une alerte. L’avis ne dit jamais ce qui s’est passé ni de qui il s’agit. Ouvrez Inclusion pour le lire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibe un aviso discreto en este dispositivo cuando alguien del círculo envía una alerta. El aviso nunca dice qué pasó ni de quién se trata. Abre Inclusion para leerlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erhalten Sie auf diesem Gerät einen dezenten Hinweis, wenn jemand im Kreis eine Warnung auslöst. Der Hinweis sagt nie, was passiert ist oder um wen es geht. Öffnen Sie Inclusion, um ihn zu lesen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricevi un avviso discreto su questo dispositivo quando qualcuno della cerchia invia un’allerta. L’avviso non dice mai cosa è successo né di chi si tratta. Apri Inclusion per leggerlo."
+          }
+        }
+      }
+    },
+    "hearthPush_statusOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On for this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activées sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activados en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät an."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attivi su questo dispositivo."
+          }
+        }
+      }
+    },
+    "hearthPush_statusOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off for this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivées sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivados en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät aus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivati su questo dispositivo."
+          }
+        }
+      }
+    },
+    "hearthPush_turnOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on alerts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer les alertes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar avisos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise einschalten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva gli avvisi"
+          }
+        }
+      }
+    },
+    "hearthPush_turnOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off alerts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les alertes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar avisos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise ausschalten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva gli avvisi"
+          }
+        }
+      }
+    },
+    "hearthPush_turnedOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts are on for this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les alertes sont activées sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los avisos están activados en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise sind auf diesem Gerät an."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli avvisi sono attivi su questo dispositivo."
+          }
+        }
+      }
+    },
+    "hearthPush_turnedOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts are off for this device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les alertes sont désactivées sur cet appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los avisos están desactivados en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise sind auf diesem Gerät aus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli avvisi sono disattivati su questo dispositivo."
+          }
+        }
+      }
+    },
+    "hearthPush_blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are blocked for Inclusion on this device. Allow them in your browser or system settings, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notifications sont bloquées pour Inclusion sur cet appareil. Autorisez-les dans les réglages du navigateur ou du système, puis réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones de Inclusion están bloqueadas en este dispositivo. Permítelas en los ajustes del navegador o del sistema y vuelve a intentarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilungen für Inclusion sind auf diesem Gerät blockiert. Erlauben Sie sie in den Browser- oder Systemeinstellungen und versuchen Sie es erneut."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le notifiche di Inclusion sono bloccate su questo dispositivo. Consentile nelle impostazioni del browser o del sistema, poi riprova."
+          }
+        }
+      }
+    },
+    "hearthPush_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device or browser can’t get alerts while Inclusion is closed. New alerts still show when you open the app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil ou ce navigateur ne peut pas recevoir d’alertes quand Inclusion est fermée. Les nouvelles alertes s’affichent quand vous ouvrez l’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo o navegador no puede recibir avisos con Inclusion cerrada. Las alertas nuevas se muestran al abrir la app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät oder dieser Browser kann bei geschlossener App keine Hinweise empfangen. Neue Warnungen erscheinen, wenn Sie die App öffnen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo o browser non può ricevere avvisi ad app chiusa. Le nuove allerte compaiono quando apri l’app."
+          }
+        }
+      }
+    },
+    "hearthPush_demo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The simulated family laptop lives in this browser, so it needs no alerts. To try them, pair a second demo in another tab or on another device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordinateur familial simulé vit dans ce navigateur : il n’a pas besoin d’alertes. Pour les essayer, associez une deuxième démo dans un autre onglet ou sur un autre appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El portátil familiar simulado vive en este navegador, así que no necesita avisos. Para probarlos, vincula una segunda demo en otra pestaña o en otro dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der simulierte Familienlaptop lebt in diesem Browser und braucht keine Hinweise. Koppeln Sie zum Ausprobieren eine zweite Demo in einem anderen Tab oder auf einem anderen Gerät."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il portatile di famiglia simulato vive in questo browser, quindi non ha bisogno di avvisi. Per provarli, associa una seconda demo in un’altra scheda o su un altro dispositivo."
+          }
+        }
+      }
+    },
+    "hearthPush_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t turn on alerts. Check your connection and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’activer les alertes. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron activar los avisos. Revisa tu conexión y vuelve a intentarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise konnten nicht eingeschaltet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile attivare gli avvisi. Controlla la connessione e riprova."
+          }
+        }
+      }
+    },
+    "hearthPush_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How it stays private: the server keeps only a random device slot and a delivery token for this circle, never your name or account. Each notice carries no content."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment cela reste privé : le serveur ne garde qu’un emplacement d’appareil aléatoire et un jeton de distribution pour ce cercle, jamais votre nom ni votre compte. Chaque avis ne contient rien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se mantiene privado: el servidor solo guarda un espacio de dispositivo aleatorio y un token de entrega para este círculo, nunca tu nombre ni tu cuenta. Cada aviso no lleva contenido."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So bleibt es privat: Der Server speichert für diesen Kreis nur einen zufälligen Geräteplatz und ein Zustell-Token, nie Ihren Namen oder Ihr Konto. Kein Hinweis enthält Inhalte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come resta privato: il server conserva solo uno spazio dispositivo casuale e un token di consegna per questa cerchia, mai il tuo nome o il tuo account. Ogni avviso non contiene nulla."
           }
         }
       }
