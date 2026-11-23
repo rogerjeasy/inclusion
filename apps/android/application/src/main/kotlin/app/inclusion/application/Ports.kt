@@ -86,6 +86,8 @@ enum class LedgerPurpose {
     HEARTH_PAIRING, HEARTH_SYNC, HEARTH_RELAY_REQUEST, HEARTH_RELAY_VERDICTS, HEARTH_RELAY_SERVE,
     /** Hearth: setting up a direct, encrypted link to a family device (signals and the STUN lookup). */
     HEARTH_DIRECT,
+    /** Hearth push: this device's Cloud Messaging token under a random slot, and a content-free ping. */
+    HEARTH_PUSH_REGISTRATION, HEARTH_PUSH_PING,
 }
 
 data class LedgerEntry(

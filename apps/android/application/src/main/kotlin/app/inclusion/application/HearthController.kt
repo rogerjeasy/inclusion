@@ -63,6 +63,8 @@ class HearthController(
     private val now: () -> Instant = Instant::now,
     /** The direct link (WebRTC fast path); without it, the mailbox is always used. */
     direct: DirectLinkPort? = null,
+    /** Content-free push (optional): registration on open, a ping per alert, removal on leave. */
+    val push: HearthPush? = null,
 ) : JudgeRouter {
     private val _ui = MutableStateFlow(HearthUi())
     private val hub = direct?.takeIf { it.available }?.let { port ->
@@ -136,6 +138,7 @@ class HearthController(
             box.watch(m.keys.circle, "hearthKeys", kid) { items -> if (items.isNotEmpty()) launchIn(w) { rekey(w, items) } },
             box.watch(m.keys.circle, "hearthInbox", kid) { items -> if (w === ws) { inbox = items; launchIn(w) { readInbox(w) } } },
         )
+        push?.let { p -> launchIn(w) { p.sync(m) } }
     }
 
     private suspend fun refresh(w: Ws) = lock.withLock {
@@ -245,6 +248,7 @@ class HearthController(
 
     suspend fun leave() {
         val w = ws
+        _ui.value.membership?.let { m -> push?.forget(m) }
         unsubs.forEach { it() }
         unsubs = emptyList()
         save(w, null)
@@ -272,6 +276,7 @@ class HearthController(
         val w = ws
         val m = _ui.value.membership ?: return false
         val next = circle.publishAlert(m, kind, messageKey, params) ?: return false
+        push?.let { p -> launchIn(w) { p.ping(next) } }
         return save(w, next)
     }
 
