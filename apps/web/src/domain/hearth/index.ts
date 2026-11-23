@@ -6,3 +6,4 @@ export * from './pairing';
 export * from './envelope';
 export * from './qr';
 export * from './hosts';
+export * from './direct';
