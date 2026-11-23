@@ -130,7 +130,7 @@ public protocol JudgePort: Sendable {
 }
 
 /// What a device-only model call is for; each has its own structured (@Generable) reading.
-public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, crossroads, afterVisit, narrative, reportPhoto, pulse }
+public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, crossroads, afterVisit, narrative, reportPhoto, pulse, relayJudge }
 
 /// Always on-device, whatever the Privacy Dial says (Pathology Lens, interview, Trial Q&A). It can
 /// never fall back to the cloud (Firebase AI Logic's ONLY_ON_DEVICE). Text only on iOS: a photo is

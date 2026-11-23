@@ -51,7 +51,7 @@ public protocol HearthHostPort: Sendable {
  text reading of that prompt. `judgeText` is that reading; while the port has none (no on-device
  text task for the judge prompt yet), the device says why it can't lend its AI. The application's
  whole host path (requests, prompts, auto-answer, answers sealed back) is in HearthController.
- INTEGRATION POINT (lane A): pass `judgeText` once DeviceModelPort can run the judge prompt as text.
+ The app passes `relayJudgeText(device)`: the prompt runs as DeviceTask.relayJudge, on the device only.
  */
 public struct DeviceModelHearthHost: HearthHostPort {
     let device: DeviceModelPort
@@ -77,6 +77,12 @@ public struct DeviceModelHearthHost: HearthHostPort {
 }
 
 public struct HostUnavailable: Error { public init() {} }
+
+/// The relayed judge prompt read on this device (DeviceTask.relayJudge), as the JSON text the
+/// requester's fail-closed validator expects: [{"id","verdict","facts"}].
+public func relayJudgeText(_ device: DeviceModelPort) -> @Sendable (String) async throws -> String {
+    { prompt in HearthCircle.text(try await device.generate(.relayJudge, prompt)) }
+}
 
 // MARK: - The demo's simulated laptop: answers from the prepared demo pack
 

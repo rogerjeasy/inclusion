@@ -355,6 +355,16 @@ struct HearthControllerTests {
         #expect(await DeviceModelHearthHost(device: FakeDevice()).readiness() == .cannot(.notSupported))
         #expect(await DeviceModelHearthHost(device: FakeDevice(), judgeText: { _ in "[]" }).readiness() == .ready)
     }
+
+    @Test func aPhoneWithAModelLendsItOnTheDevice() async throws {
+        let device = FakeDevice()
+        device.readings[.relayJudge] = [["id": "q1", "verdict": "APPLIES", "facts": ["F7"]]]
+        let host = DeviceModelHearthHost(device: device, judgeText: relayJudgeText(device))
+        #expect(await host.readiness() == .ready)
+        let text = try await host.answer("q1 (inclusion) …")
+        #expect(device.calls == [.relayJudge], "only the on-device relay task runs")
+        #expect(text.contains("\"verdict\":\"APPLIES\"") && text.contains("\"q1\""))
+    }
 }
 
 struct HearthPieceTests {

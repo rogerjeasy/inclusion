@@ -93,6 +93,23 @@ func judgeTools(_ summary: DeidentifiedSummary, today: String, sink: VerdictSink
     @Guide(description: "The exact words from the answer that state the value") var quote: String
 }
 
+/// Hearth: a family member's judge batch answered on this device (the requester validates it).
+@Generable struct RelayVerdict {
+    @Guide(description: "The question id, like q1") var id: String
+    @Guide(description: "The verdict", .anyOf(["APPLIES", "DOES_NOT_APPLY", "UNKNOWN"])) var verdict: String
+    @Guide(description: "The facts cited, exactly as the prompt lists them; empty for UNKNOWN") var facts: [String]
+}
+
+@Generable struct RelayJudgeReply {
+    @Guide(description: "One verdict per question") var verdicts: [RelayVerdict]
+}
+
+extension RelayJudgeReply {
+    var json: JSONValue {
+        .array(verdicts.map { ["id": .string($0.id), "verdict": .string($0.verdict), "facts": .array($0.facts.map(JSONValue.string))] })
+    }
+}
+
 @Generable struct QaReply {
     @Guide(description: "Whether the sentences answer the question") var found: Bool
     @Guide(description: "One to three short, plain sentences, or empty") var answer: String
@@ -362,6 +379,8 @@ struct FoundationModelsGenerator: DeviceGenerator {
         // A photographed report's recognized text, copied; the caller checks it against the text.
         case .reportPhoto: return try await session.respond(to: prompt, generating: ReportPhotoReply.self).content.json
         case .pulse: return try await session.respond(to: prompt, generating: PulseTextReading.self).content.json
+        // Hearth: a relayed judge batch, answered here for a family member (ONLY_ON_DEVICE).
+        case .relayJudge: return try await session.respond(to: prompt, generating: RelayJudgeReply.self).content.json
         }
     }
 }
