@@ -1,0 +1,21 @@
+{
+  "description": "Hearth push (content-free FCM): the slot and push key a device derives from the circle alert key, and the ping MAC the hearthPing function checks. HMAC-SHA256, first 16 bytes, base64url without padding.",
+  "alertKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+  "deviceId": "Dd0123456789abcdefghij",
+  "slotLabel": "hearth-push:Dd0123456789abcdefghij",
+  "keyLabel": "hearth-push-key:Dd0123456789abcdefghij",
+  "slot": "G5cb3Jh5WX4o-kEMPNwZEA",
+  "key": "-FJIEDSD9LDgT2ljpv8BNA",
+  "pings": [
+    {
+      "pingId": "Pp0123456789abcdefghij",
+      "ts": 1795000000000,
+      "mac": "YTwM576ZP-kzMzED_A4V8g"
+    },
+    {
+      "pingId": "Qq0123456789abcdefghij",
+      "ts": 1795000012345,
+      "mac": "MoQpMoJqarRg3az_daILQg"
+    }
+  ]
+}
