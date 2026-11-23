@@ -209,11 +209,24 @@ service cloud.firestore {
           && validCircleDoc(box, request.resource.data);
       }
 
-      // Content-free push (Hearth push): a device's Cloud Messaging token and its push key (an
-      // HMAC of its device id under the circle key, never the circle key itself), under a slot
-      // derived the same way, with no uid. Only the functions read them: hearthPing checks each
-      // ping's MAC against the slot's key, and hearthPushCap keeps the newest 20 per circle. A
-      // device may replace or delete its own slot by knowing it.
+      // Content-free push (Hearth push). The circle's push-auth key: HKDF of the alert key, so
+      // only members can derive it, the alert key can't be recovered from it and it decrypts
+      // nothing. Registered once per circle id (a revoke makes a new id), never changed or read.
+      match /hearthPushAuth/{docId} {
+        allow read, update, delete: if false;
+        allow create: if isSignedIn()
+          && circleId.matches('^[A-Za-z0-9_-]{22}$')
+          && docId == 'key'
+          && request.resource.data.keys().hasOnly(['key', 'at'])
+          && request.resource.data.keys().hasAll(['key', 'at'])
+          && request.resource.data.key is string
+          && request.resource.data.key.matches('^[A-Za-z0-9_-]{43}$')
+          && request.resource.data.at == request.time;
+      }
+      // A device's Cloud Messaging token under a slot only members can derive, with no uid, and
+      // an HMAC under the push-auth key over slot, token hash and timestamp. Only the functions
+      // read them: hearthPushCap deletes any registration no member signed and keeps the newest 20
+      // per circle. A device may replace or delete its own slot by knowing it.
       match /hearthPush/{slot} {
         allow get, list: if false;
         allow delete: if isSignedIn() && circleId.matches('^[A-Za-z0-9_-]{22}$');
@@ -223,8 +236,8 @@ service cloud.firestore {
           && validPushToken(request.resource.data);
       }
       // A content-free "something changed" ping: the sender's slot (so it isn't woken itself), a
-      // client timestamp and an HMAC over the ping id and that timestamp under the slot's push key
-      // (so only a registered device's ping counts), nothing else. The function deletes it.
+      // client timestamp and an HMAC under the push-auth key over the ping id, slot and timestamp
+      // (so only a member's ping counts), nothing else. The hearthPing function deletes it.
       match /hearthPing/{pingId} {
         allow read, update, delete: if false;
         allow create: if isSignedIn()
@@ -234,11 +247,11 @@ service cloud.firestore {
       }
     }
     function validPushToken(d) {
-      return d.keys().hasOnly(['token', 'key', 'updatedAt', 'expireAt'])
-        && d.keys().hasAll(['token', 'key', 'updatedAt', 'expireAt'])
+      return d.keys().hasOnly(['token', 'ts', 'mac', 'updatedAt', 'expireAt'])
+        && d.keys().hasAll(['token', 'ts', 'mac', 'updatedAt', 'expireAt'])
         && d.token is string && d.token.size() >= 20 && d.token.size() <= 4096
         && d.token.matches('^[A-Za-z0-9:_-]+$')
-        && d.key is string && d.key.matches('^[A-Za-z0-9_-]{22}$')
+        && d.ts is int && d.mac is string && d.mac.matches('^[A-Za-z0-9_-]{22}$')
         && d.updatedAt == request.time
         && d.expireAt is timestamp
         && d.expireAt > request.time

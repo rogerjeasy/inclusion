@@ -28,11 +28,12 @@ const PING = 'Pp0123456789abcdefghij';
 const TOKEN = 'fcm-Token_123:APA91bHabcdefghijklmnopqrstuvwxyz';
 
 const hours = (h: number) => Timestamp.fromMillis(Date.now() + h * 3_600_000 - 60_000);
-const KEY = '-FJIEDSD9LDgT2ljpv8BNA';
-const MAC = 'YTwM576ZP-kzMzED_A4V8g';
+const AUTH = 'CPbdSRLTonM68vnyW5_cq-tqcW-MBFjBf1JGsrHYtXA';
+const MAC = 'TIieVJhEWhtY2hmecv070A';
 const reg = (extra: Record<string, unknown> = {}, ttlHours = 720) => ({
   token: TOKEN,
-  key: KEY,
+  ts: Date.now(),
+  mac: MAC,
   updatedAt: serverTimestamp(),
   expireAt: hours(ttlHours),
   ...extra,
@@ -85,11 +86,12 @@ describe('push registrations', () => {
     await assertFails(put(reg({ uid: 'tab-1' })));
     await assertFails(put(reg({ name: 'Rosa' })));
   });
-  it('requires a well-formed push key', async () => {
-    const { key: _key, ...noKey } = reg();
-    await assertFails(put(noKey));
-    await assertFails(put(reg({ key: 'short' })));
-    await assertFails(put(reg({ key: 7 })));
+  it('requires a timestamp and a well-formed MAC', async () => {
+    const { mac: _mac, ...unsigned } = reg();
+    await assertFails(put(unsigned));
+    await assertFails(put(reg({ mac: 'short' })));
+    await assertFails(put(reg({ ts: '1' })));
+    await assertFails(put(reg({ key: AUTH })));
   });
   it('validates the token shape and size', async () => {
     await assertFails(put(reg({ token: 'short' })));
@@ -136,5 +138,30 @@ describe('pings', () => {
   it('keeps the rate-limit documents server-only', async () => {
     await assertFails(getDoc(doc(demo('tab-1'), 'hearthPushRate', CIRCLE)));
     await assertFails(setDoc(doc(demo('tab-1'), 'hearthPushRate', CIRCLE), { n: 0 }));
+  });
+});
+
+describe('the circle push-auth key', () => {
+  const auth = (data: Record<string, unknown>, id = 'key') =>
+    setDoc(doc(demo('tab-1'), 'circles', CIRCLE, 'hearthPushAuth', id), data);
+
+  it('is registered once, and never read, changed or deleted', async () => {
+    await assertSucceeds(auth({ key: AUTH, at: serverTimestamp() }));
+    await assertFails(auth({ key: AUTH, at: serverTimestamp() }));
+    await assertFails(getDoc(doc(demo('tab-2'), 'circles', CIRCLE, 'hearthPushAuth', 'key')));
+    await assertFails(deleteDoc(doc(demo('tab-1'), 'circles', CIRCLE, 'hearthPushAuth', 'key')));
+  });
+  it('checks the shape, the server clock and the document id', async () => {
+    await assertFails(auth({ key: 'short', at: serverTimestamp() }));
+    await assertFails(auth({ key: AUTH, at: Timestamp.now() }));
+    await assertFails(auth({ key: AUTH, at: serverTimestamp(), extra: 1 }));
+    await assertFails(auth({ key: AUTH, at: serverTimestamp() }, 'other'));
+    const anon = env.unauthenticatedContext().firestore();
+    await assertFails(
+      setDoc(doc(anon, 'circles', CIRCLE, 'hearthPushAuth', 'key'), {
+        key: AUTH,
+        at: serverTimestamp(),
+      }),
+    );
   });
 });
