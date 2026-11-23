@@ -670,7 +670,7 @@ public final class PatientController {
 
     private func reportPressure(_ results: ScreeningResults) {
         guard pressureOn, let port = services.pressure,
-              pressureDue(optedIn: state.pressureOptIn, lastSentAt: state.pressureSentAt, isDemo: isDemo, now: Date()),
+              pressureDue(optedIn: state.pressureOptIn, lastSentAt: state.pressureSentAt, isDemo: isDemo, now: iso(services.clock.nowIso()) ?? Date()),
               let r = pressureReport(results, services.random, memo: state.pressureMemo) else { return }
         update { $0.pressureMemo = r.memo }
         let gen = generation
