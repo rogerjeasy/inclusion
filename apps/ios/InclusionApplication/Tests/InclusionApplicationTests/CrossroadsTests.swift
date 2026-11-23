@@ -31,6 +31,20 @@ import Testing
         #expect(!canCompare(paths))
     }
 
+    @Test func aDemoOpensOnItsStorysTwoStandardOptions() throws {
+        let results = try screen(input)
+        let paths = defaultPaths(results, try eligibilityCalendar(input, results), therapy: demoTherapy["mei"], comparator: demoComparator["mei"])
+        #expect(paths.map(\.kind) == [.therapy, .therapy, .trial, .watch])
+        #expect(paths.map(\.therapyClass) == ["ADC_TOPO1", "ADC_OTHER", nil, nil])
+        #expect(canCompare(paths))
+        let closed = try crossroads(input, toEnginePaths(paths), stopAfterMonths: 6).paths.map(\.closed.count)
+        #expect(closed[0] > closed[1])
+        #expect(closed[3] == 0)
+        // No comparator without the story's therapy, and only for a story that has one.
+        #expect(defaultPaths(results, [], therapy: nil, comparator: demoComparator["rosa"]).filter { $0.kind == .therapy }.count == 1)
+        #expect(demoComparator.keys.allSatisfy { demoTherapy[$0] != nil })
+    }
+
     @Test func tableCellsMatchTheWeb() throws {
         let t = try table()
         #expect(t.columns[0].cell(.closed) == Cell(id: "A.closed", row: .closed, value: "3"))

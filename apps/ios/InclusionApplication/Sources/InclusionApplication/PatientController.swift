@@ -709,7 +709,8 @@ public final class PatientController {
     public func crossroadsDefaults() -> [PathSpec] {
         guard let insights else { return [] }
         let therapy = isDemo ? state.sampleId.flatMap { demoTherapy[$0] } : nil
-        return defaultPaths(insights.results, insights.calendar, therapy: therapy)
+        let comparator = isDemo ? state.sampleId.flatMap { demoComparator[$0] } : nil
+        return defaultPaths(insights.results, insights.calendar, therapy: therapy, comparator: comparator)
     }
 
     /// The comparison for these paths, computed on the device; nil until they can be compared.

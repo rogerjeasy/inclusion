@@ -67,14 +67,28 @@ public let demoTherapy: [String: (therapyClass: String, label: String)] = [
     "mei": ("ADC_TOPO1", "Trastuzumab deruxtecan"),
 ]
 
-/// Starting paths: a therapy (class left to the patient outside a demo), the top possible match, a calendar door, waiting.
-public func defaultPaths(_ results: ScreeningResults, _ calendar: [CalendarEntry], therapy: (therapyClass: String, label: String)?) -> [PathSpec] {
+/// The other standard option each demo story weighs against it (the comparator arms of the trials
+/// behind them, public NCI PDQ summaries): Mei, trastuzumab emtansine (DESTINY-Breast03,
+/// NCT03529110); Rosa, eribulin, a chemotherapy of physician's choice (ASCENT, NCT02574455).
+public let demoComparator: [String: (therapyClass: String, label: String)] = [
+    "rosa": ("CHEMOTHERAPY", "Eribulin"),
+    "mei": ("ADC_OTHER", "Trastuzumab emtansine"),
+]
+
+/// Starting paths: a therapy (class left to the patient outside a demo; a demo story adds its other
+/// option), the top possible match, a calendar door, waiting. With a second therapy the calendar
+/// door gives way so waiting stays in the table.
+public func defaultPaths(_ results: ScreeningResults, _ calendar: [CalendarEntry], therapy: (therapyClass: String, label: String)?,
+                         comparator: (therapyClass: String, label: String)? = nil) -> [PathSpec] {
     var out = [therapy.map { PathSpec(kind: .therapy, therapyClass: $0.therapyClass, label: $0.label) } ?? PathSpec(kind: .therapy)]
+    if therapy != nil, let comparator { out.append(PathSpec(kind: .therapy, therapyClass: comparator.therapyClass, label: comparator.label)) }
     var byId: [String: TrialResult] = [:]
     for t in results.trials { byId[t.nctId] = t }
     let top = results.ranking.first { byId[$0]?.group == .possibleMatch } ?? results.ranking.first
     if let top { out.append(PathSpec(kind: .trial, nctId: top)) }
-    if let door = calendar.first(where: { $0.nctId != top }) { out.append(PathSpec(kind: .trialOnDate, nctId: door.nctId)) }
+    if out.count < crossroadsMaxPaths - 1, let door = calendar.first(where: { $0.nctId != top }) {
+        out.append(PathSpec(kind: .trialOnDate, nctId: door.nctId))
+    }
     out.append(PathSpec(kind: .watch))
     return Array(out.prefix(crossroadsMaxPaths))
 }
