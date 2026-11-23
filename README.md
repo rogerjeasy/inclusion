@@ -204,6 +204,11 @@ Every model call on iOS goes through one adapter, `apps/ios/InclusionInfra/Sourc
 | Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                                | Photo needs Chrome's on-device model; sentences need the text detector       |
 | Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                         | No Health Connect change token for medical records; reminder in the app only |
 | iOS      | HealthKit anchored and observer queries, FHIR file, photo (camera or library)         | `PREFER_IN_CLOUD` (iOS 27+) → on-device → glossary, applied by the app (the iOS SDK has no hybrid mode) | No portal, no background delivery                                            |
+| Platform | New results from                                                                      | Public explainer                                                                                    | Gaps                                                                         |
+| -------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                            | Photo needs Chrome's on-device model; sentences need the text detector       |
+| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                     | No Health Connect change token for medical records; reminder in the app only |
+| iOS      | HealthKit anchored and observer queries, FHIR file                                    | Cloud first (iOS 27+), then the on-device model, then the glossary (the iOS SDK has no hybrid mode) | No photo (Report Snap is text-only), no portal, no background delivery       |
 
 ## Hearth: the family circle that lends its intelligence (PRV-14)
 
@@ -231,19 +236,20 @@ answer the patient's trial questions when the patient's own device has no model.
   end-to-end encrypted, never the cloud"; the ledger records the rung and shows "0 bytes sent to any
   cloud model". Routing and host selection are conformance vectors (`ladder.json`, `hosts.json`).
 - **Alerts.** `publishCircleAlert(kind, messageKey, params)` (web `useCircleAlerts()`, Android
-  `HearthController.publishCircleAlert`, iOS `HearthCircle.publishAlert`) is the integration point for
-  Daily Pulse's red flag. Alerts carry message keys only, so the lock screen says just "Inclusion:
+  `HearthController.publishCircleAlert`, iOS `HearthController.publishCircleAlert`) is the integration
+  point for Daily Pulse's red flag: a newly saved RED check-in sends one quiet alert (web
+  `PulseAlertBridge`, Android `pulse.onRedFlag`, iOS `PulseAlertBridge` in `HearthWiring`). Alerts carry message keys only, so the lock screen says just "Inclusion:
   Rosa may need a call."; the alert opens with a "Call the clinic" button.
 - **Demo.** "Pair a simulated family laptop" pairs, for real, a second device that lives in the same
   browser tab (the browser plays Rosa's phone without a model; the laptop answers with this browser's
   model, or the prepared demo pack). Two demo tabs can also pair over Firestore: they are separate
   anonymous users, which capability mailboxes allow.
 
-| Platform | Circle and sync                                   | Relay client | Relay host                                                                   | Not yet                                                                |
-| -------- | ------------------------------------------------- | ------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Web      | Create, pair (QR, code, SAS), roles, revoke, sync | Yes          | Yes (Gemini Nano in Chrome)                                                  | WebRTC data channel (the mailbox carries everything); push when closed |
-| Android  | Create, pair (code, SAS), roles, revoke, alerts   | Yes          | Yes (Gemini Nano, with consent)                                              | QR drawing (the code is shown); caregiver fact review UI               |
-| iOS      | Join, owner-signed sync, rekeys, alerts (client)  | Yes          | No (Foundation Models can't serve through Firebase AI Logic as a relay host) | The SwiftUI screen; owner functions (create, invite, revoke)           |
+| Platform | Circle and sync                                                                                                                                                            | Relay client | Relay host                                                                                                                                                                                          | Not yet                                                                                    |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Web      | Create, pair (QR, code, SAS), roles, revoke, sync                                                                                                                          | Yes          | Yes (Gemini Nano in Chrome)                                                                                                                                                                         | WebRTC data channel (the mailbox carries everything); push when closed                     |
+| Android  | Create, pair (code, SAS), roles, revoke, alerts                                                                                                                            | Yes          | Yes (Gemini Nano, with consent)                                                                                                                                                                     | QR drawing (the code is shown); caregiver fact review UI                                   |
+| iOS      | Create, pair (QR drawn with CoreImage, camera scan with VisionKit, code, SAS), roles (change by rotation), revoke, sync, caregiver fact review, alerts with a quiet notice | Yes          | The full host path is built; the device says "can't lend its AI" with the reason, because the on-device model has no text reading of a relayed judge prompt yet (`DeviceModelHearthHost.judgeText`) | WebRTC data channel (the mailbox carries everything; `HearthController.route` is the hook) |
 
 ## AI cost control
 
