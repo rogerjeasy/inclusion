@@ -41,6 +41,9 @@ public struct PatientServices: Sendable {
     public let glossary: Glossary?
     /// On-device text recognition for photos (Report Snap, the paper report, the After-Visit Summary).
     public let pageReader: PageReaderPort?
+    /// Patient-portal connect (REC-03) and the results re-pull (RBC-02), when wired up.
+    public var portal: PortalPort? = nil
+    public var resultsPortal: ResultsPortalPort? = nil
 
     public init(openVault: @escaping @Sendable (String) -> VaultPort, ledger: LedgerPort, trials: TrialsPort, judge: JudgePort, device: DeviceModelPort,
                 relay: BriefRelayPort, reports: ReportsPort, config: ConfigPort, data: RecordsData, clock: Clock, medical: MedicalRecordsPort? = nil,
@@ -459,14 +462,14 @@ public final class PatientController {
         }
     }
 
-    private func importResources(_ resources: [JSONValue], label: String) async -> Result<ImportSummary, ImportError> {
+    func importResources(_ resources: [JSONValue], label: String, kind: SourceKind = .FILE) async -> Result<ImportSummary, ImportError> {
         let gen = generation
         let imp = mapFhir(resources, now: today, drugs: services.data.drugs)
         let extra = await lensPass(imp.notes)
         guard gen == generation else { return .failure(.NOTHING_FOUND) }
         let all = imp.candidates + extra
         if all.isEmpty { return .failure(.NOTHING_FOUND) }
-        add(all, .FILE, label)
+        add(all, kind, label)
         timeline = imp.timeline
         return .success(ImportSummary(facts: Set(all.map(\.id)).count, notes: imp.notes.count, fromModel: extra.count))
     }
