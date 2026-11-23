@@ -1,6 +1,7 @@
 // InclusionInfra: the only package that imports Firebase, network or crypto APIs. Egress.swift is
 // the one module that opens network connections (PRV-05); Auth.swift owns sign-in; Sealing.swift
-// holds AES-GCM, the vault and the ledger; Models.swift the on-device model and its tools.
+// holds AES-GCM, the vault and the ledger; AILogic.swift and Models.swift the
+// models (Firebase AI Logic) and their tools; PageReader.swift on-device text recognition.
 import FirebaseAppCheck
 import FirebaseCore
 import FirebaseFirestore
@@ -39,10 +40,10 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?, copy: No
     let ledger = VaultLedger()
     let egress = Egress(ledger: ledger, baseURL: publicAppURL, db: db)
     let config = RemoteConfigAdapter(egress: egress)
-    let judge = JudgeRouter(backend: AppleJudgeBackend(egress: egress), config: config, clock: SystemClock())
-    let device = AppleDeviceModel(ledger: ledger)
+    let judge = JudgeRouter(backend: AILogicJudgeBackend(egress: egress), config: config, clock: SystemClock())
+    let device = AILogicDeviceModel(generator: FoundationModelsGenerator(), ledger: ledger)
     // Results Before the Call: the public test explainer (cloud first, then the device, then the glossary).
-    let explainer = ExplainerRouter(backend: AppleExplainerBackend(egress: egress), ledger: ledger, config: config, cloudAllowed: { cloudModelAllowed() })
+    let explainer = ExplainerRouter(backend: AILogicExplainerBackend(egress: egress), ledger: ledger, config: config, cloudAllowed: { cloudModelAllowed() })
     let healthResults = makeHealthResults()
     let glossary = bundledGlossary()
     let trials = BundleTrials(egress: egress, keys: loadSigningKeys(signingKeys))
@@ -58,7 +59,8 @@ public func createInfra(publicAppURL: URL, appCheckDebugToken: String?, copy: No
                         relay: relay, reports: reports, config: config, data: data, clock: SystemClock(),
                         medical: makeMedicalRecords(), telemetry: telemetry, pressure: pressure, notifications: notifications,
                         push: push, preferences: preferences, copy: copy, random: secureRandom,
-                        explainer: explainer, healthResults: healthResults, glossary: glossary)
+                        explainer: explainer, healthResults: healthResults, glossary: glossary,
+                        pageReader: VisionPageReader())
     }
 }
 
