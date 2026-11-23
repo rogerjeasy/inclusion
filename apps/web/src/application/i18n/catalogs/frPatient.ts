@@ -597,6 +597,8 @@ export const frPatient = {
       HEARTH_RELAY_VERDICTS: 'Réponses d’un appareil familial (chiffrées)',
       HEARTH_RELAY_SERVE: 'Réponse sur cet appareil aux questions d’un proche (chiffrée)',
       HEARTH_DIRECT: 'Mise en place d’un lien direct avec un appareil de la famille (chiffré)',
+      HEARTH_PUSH_REGISTRATION: 'Cercle familial : alertes quand l’app est fermée (sans contenu)',
+      HEARTH_PUSH_PING: 'Cercle familial : un réveil sans contenu pour les autres appareils',
     },
     classes: {
       PUBLIC: 'Public (le même pour tous)',

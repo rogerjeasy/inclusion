@@ -589,6 +589,8 @@ export const itPatient = {
       HEARTH_RELAY_VERDICTS: 'Risposte da un dispositivo di famiglia (cifrate)',
       HEARTH_RELAY_SERVE: 'Risposto su questo dispositivo alle domande di un familiare (cifrato)',
       HEARTH_DIRECT: 'Collegamento diretto con un dispositivo di famiglia (cifrato)',
+      HEARTH_PUSH_REGISTRATION: 'Cerchia familiare: avvisi ad app chiusa (senza contenuto)',
+      HEARTH_PUSH_PING: 'Cerchia familiare: una sveglia senza contenuto per gli altri dispositivi',
     },
     classes: {
       PUBLIC: 'Pubblico (uguale per tutti)',

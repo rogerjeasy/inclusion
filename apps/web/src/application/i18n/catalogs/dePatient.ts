@@ -595,6 +595,8 @@ export const dePatient = {
       HEARTH_RELAY_SERVE:
         'Studienfragen eines Angehörigen auf diesem Gerät beantwortet (verschlüsselt)',
       HEARTH_DIRECT: 'Direkte Verbindung zu einem Familiengerät aufgebaut (verschlüsselt)',
+      HEARTH_PUSH_REGISTRATION: 'Familienkreis: Hinweise bei geschlossener App (ohne Inhalt)',
+      HEARTH_PUSH_PING: 'Familienkreis: ein Weckruf ohne Inhalt an die anderen Geräte',
     },
     classes: {
       PUBLIC: 'Öffentlich (für alle gleich)',

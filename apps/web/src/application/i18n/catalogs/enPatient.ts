@@ -576,6 +576,8 @@ export const enPatient = {
       HEARTH_RELAY_VERDICTS: 'Answers from a family device (encrypted)',
       HEARTH_RELAY_SERVE: 'Answered a family member’s trial questions on this device (encrypted)',
       HEARTH_DIRECT: 'Set up a direct link to a family device (encrypted)',
+      HEARTH_PUSH_REGISTRATION: 'Family circle: alerts while the app is closed (no content)',
+      HEARTH_PUSH_PING: 'Family circle: a content-free wake-up for the other devices',
     },
     classes: {
       PUBLIC: 'Public (same for everyone)',

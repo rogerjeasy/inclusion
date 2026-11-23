@@ -54,6 +54,10 @@ export type LedgerPurpose =
   | 'HEARTH_RELAY_SERVE'
   /** Hearth: setting up a direct, encrypted link to a family device (signals and the STUN lookup). */
   | 'HEARTH_DIRECT';
+  /** Hearth push: this device's Cloud Messaging token, under a random slot (no content, no uid). */
+  | 'HEARTH_PUSH_REGISTRATION'
+  /** Hearth push: "something changed", so the circle's other devices get a generic notice. */
+  | 'HEARTH_PUSH_PING';
 
 export interface LedgerEntry {
   readonly id: string;
