@@ -55,6 +55,7 @@ import app.inclusion.application.PrivacyMode
 import app.inclusion.application.SessionUser
 import app.inclusion.application.SharedBrief
 import app.inclusion.application.Feature
+import app.inclusion.application.briefSymptomStory
 import app.inclusion.application.careTeamQuestions
 import app.inclusion.application.conflictValues
 import app.inclusion.application.conflictedFacts
@@ -121,13 +122,13 @@ fun DoorCheckScreen(app: InclusionApplication, view: PatientView) {
 
 private fun linkOf(s: SharedBrief) = "${BuildConfig.PUBLIC_APP_URL}/b/${s.id}#${s.key}"
 
-private fun print(ctx: Context, html: String) {
+internal fun print(ctx: Context, html: String, job: String = "Inclusion brief") {
     val web = WebView(ctx)
     // The brief is built on the device and printed locally: the print view never loads anything.
     web.settings.blockNetworkLoads = true
     web.webViewClient = object : WebViewClient() {
         override fun onPageFinished(view: WebView, url: String?) {
-            ctx.getSystemService(PrintManager::class.java).print("Inclusion brief", view.createPrintDocumentAdapter("Inclusion brief"), PrintAttributes.Builder().build())
+            ctx.getSystemService(PrintManager::class.java).print(job, view.createPrintDocumentAdapter(job), PrintAttributes.Builder().build())
         }
     }
     web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
@@ -171,6 +172,7 @@ fun BriefScreen(app: InclusionApplication, view: PatientView) {
                 if (pdfFailed) Banner(t(R.string.android_brief_pdfFailed), Tone.ERROR)
             }
         }
+        briefSymptomStory(view.state.pulse, view.today)?.let { story -> item { SectionCard(t(R.string.pulse_story_briefTitle)) { StoryLines(story) } } }
         item {
             SectionCard(t(R.string.brief_share)) {
                 Muted(t(R.string.brief_shareLede))

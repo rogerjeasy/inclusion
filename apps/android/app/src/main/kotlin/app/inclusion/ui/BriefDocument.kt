@@ -13,6 +13,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import app.inclusion.R
 import app.inclusion.application.PatientView
+import app.inclusion.application.briefSymptomStory
 import app.inclusion.application.careTeamQuestions
 import app.inclusion.application.conflictValues
 import app.inclusion.application.conflictedFacts
@@ -74,6 +75,7 @@ fun briefDocument(ctx: Context, view: PatientView, nowIso: String = Instant.now(
         BriefLine(ctx.t(R.string.brief_briefDoorLine, "drug" to ctx.key("values_${d.label}", d.label), "closes" to d.closes.size, "opens" to d.opens.size))
     })
     ctx.crossroadsBriefSection(view.state.crossroadsBrief)?.let { sections += it }
+    briefSymptomStory(view.state.pulse, view.today)?.let { sections += ctx.symptomStorySection(it) }
     return BriefDocument(
         title = ctx.getString(R.string.brief_briefTitle) + if (view.isDemo) " · " + ctx.getString(R.string.common_synthetic) else "",
         subtitle = ctx.t(R.string.brief_briefFor, "date" to ctx.formatDate(nowIso)),

@@ -382,6 +382,7 @@ private fun StoryCard(v: PulseView) {
         if (story.symptoms.isEmpty()) Text(t(R.string.pulse_story_noSymptoms))
         for (s in story.symptoms) Text("${key("pulse_symptoms_${s.symptom}", s.symptom)}: ${s.values.joinToString(" ") { it?.toString() ?: "·" }}  (${t(R.string.pulse_story_worst)} ${s.worst})")
         Muted(t(R.string.pulse_story_footer))
+        PrintStoryButton(story, v.isDemo)
     }
 }
 

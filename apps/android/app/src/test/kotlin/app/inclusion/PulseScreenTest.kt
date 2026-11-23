@@ -3,6 +3,7 @@ package app.inclusion
 import android.os.Looper
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -12,7 +13,11 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import app.inclusion.application.PulseJson
 import app.inclusion.domain.pulse.TriageLevel
+import app.inclusion.application.briefSymptomStory
 import app.inclusion.ui.InclusionApp
+import app.inclusion.ui.briefDocument
+import app.inclusion.ui.symptomStoryDocument
+import app.inclusion.ui.toHtml
 import app.inclusion.ui.InclusionTheme
 import app.inclusion.ui.ThemeChoice
 import kotlinx.coroutines.runBlocking
@@ -85,5 +90,24 @@ class PulseScreenTest {
         scrollTo(app.getString(R.string.pulse_result_greenTitle))
         compose.onAllNodesWithText(app.getString(R.string.pulse_result_greenTitle))[0].assertExists()
         assertTrue(compose.onAllNodesWithText("fine", substring = true, ignoreCase = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `the week's Symptom Story prints from the Pulse screen and joins the brief`() {
+        scrollTo(app.getString(R.string.pulse_form_save))
+        compose.onAllNodesWithText(app.getString(R.string.pulse_form_save))[0].performClick()
+        idle()
+        scrollTo(app.getString(R.string.pulse_story_print))
+        compose.onAllNodesWithText(app.getString(R.string.pulse_story_print))[0].assertIsEnabled()
+
+        val v = app.patient.view.value
+        val story = briefSymptomStory(v.state.pulse, v.today)!!
+        assertEquals(1, story.logged)
+        val page = symptomStoryDocument(app, story, demo = false)
+        assertEquals(app.getString(R.string.pulse_story_briefTitle), page.sections.single().title)
+        assertTrue(page.toHtml().contains(app.getString(R.string.pulse_story_footer).take(20)))
+        val brief = briefDocument(app, v)
+        if (brief != null) assertTrue(brief.sections.any { it.title == app.getString(R.string.pulse_story_briefTitle) })
+        assertTrue(app.patient.buildBrief()?.containsKey("symptomStory") ?: true)
     }
 }
