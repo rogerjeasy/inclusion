@@ -28,14 +28,19 @@ const PING = 'Pp0123456789abcdefghij';
 const TOKEN = 'fcm-Token_123:APA91bHabcdefghijklmnopqrstuvwxyz';
 
 const hours = (h: number) => Timestamp.fromMillis(Date.now() + h * 3_600_000 - 60_000);
+const KEY = '-FJIEDSD9LDgT2ljpv8BNA';
+const MAC = 'YTwM576ZP-kzMzED_A4V8g';
 const reg = (extra: Record<string, unknown> = {}, ttlHours = 720) => ({
   token: TOKEN,
+  key: KEY,
   updatedAt: serverTimestamp(),
   expireAt: hours(ttlHours),
   ...extra,
 });
 const ping = (extra: Record<string, unknown> = {}, ttlHours = 1) => ({
   slot: SLOT,
+  ts: Date.now(),
+  mac: MAC,
   at: serverTimestamp(),
   expireAt: hours(ttlHours),
   ...extra,
@@ -80,6 +85,12 @@ describe('push registrations', () => {
     await assertFails(put(reg({ uid: 'tab-1' })));
     await assertFails(put(reg({ name: 'Rosa' })));
   });
+  it('requires a well-formed push key', async () => {
+    const { key: _key, ...noKey } = reg();
+    await assertFails(put(noKey));
+    await assertFails(put(reg({ key: 'short' })));
+    await assertFails(put(reg({ key: 7 })));
+  });
   it('validates the token shape and size', async () => {
     await assertFails(put(reg({ token: 'short' })));
     await assertFails(put(reg({ token: 'has spaces in it, which tokens never do' })));
@@ -114,6 +125,10 @@ describe('pings', () => {
   });
   it('validates the slot, the server clock and a one-hour expiry', async () => {
     await assertFails(send(ping({ slot: 'uid:alice' })));
+    await assertFails(send(ping({ ts: '1' })));
+    await assertFails(send(ping({ mac: 'x' })));
+    const { mac: _mac, ...unsigned } = ping();
+    await assertFails(send(unsigned));
     await assertFails(send({ ...ping(), at: Timestamp.now() }));
     await assertFails(send(ping({}, 2)));
     await assertFails(send(ping(), 'x'));

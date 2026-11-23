@@ -209,9 +209,11 @@ service cloud.firestore {
           && validCircleDoc(box, request.resource.data);
       }
 
-      // Content-free push (Hearth push): a device's Cloud Messaging token, under a random slot
-      // derived on the device (HMAC under the circle key), with no uid. Only the hearthPing
-      // function reads tokens; a device may replace or delete its own slot by knowing it.
+      // Content-free push (Hearth push): a device's Cloud Messaging token and its push key (an
+      // HMAC of its device id under the circle key, never the circle key itself), under a slot
+      // derived the same way, with no uid. Only the functions read them: hearthPing checks each
+      // ping's MAC against the slot's key, and hearthPushCap keeps the newest 20 per circle. A
+      // device may replace or delete its own slot by knowing it.
       match /hearthPush/{slot} {
         allow get, list: if false;
         allow delete: if isSignedIn() && circleId.matches('^[A-Za-z0-9_-]{22}$');
@@ -220,8 +222,9 @@ service cloud.firestore {
           && slot.matches('^[A-Za-z0-9_-]{22}$')
           && validPushToken(request.resource.data);
       }
-      // A content-free "something changed" ping: the sender's slot (so it isn't woken itself),
-      // nothing else. The function sends the generic notification and deletes it.
+      // A content-free "something changed" ping: the sender's slot (so it isn't woken itself), a
+      // client timestamp and an HMAC over the ping id and that timestamp under the slot's push key
+      // (so only a registered device's ping counts), nothing else. The function deletes it.
       match /hearthPing/{pingId} {
         allow read, update, delete: if false;
         allow create: if isSignedIn()
@@ -231,19 +234,21 @@ service cloud.firestore {
       }
     }
     function validPushToken(d) {
-      return d.keys().hasOnly(['token', 'updatedAt', 'expireAt'])
-        && d.keys().hasAll(['token', 'updatedAt', 'expireAt'])
+      return d.keys().hasOnly(['token', 'key', 'updatedAt', 'expireAt'])
+        && d.keys().hasAll(['token', 'key', 'updatedAt', 'expireAt'])
         && d.token is string && d.token.size() >= 20 && d.token.size() <= 4096
         && d.token.matches('^[A-Za-z0-9:_-]+$')
+        && d.key is string && d.key.matches('^[A-Za-z0-9_-]{22}$')
         && d.updatedAt == request.time
         && d.expireAt is timestamp
         && d.expireAt > request.time
         && d.expireAt <= request.time + duration.value(720, 'h');
     }
     function validPing(d) {
-      return d.keys().hasOnly(['slot', 'at', 'expireAt'])
-        && d.keys().hasAll(['slot', 'at', 'expireAt'])
+      return d.keys().hasOnly(['slot', 'ts', 'mac', 'at', 'expireAt'])
+        && d.keys().hasAll(['slot', 'ts', 'mac', 'at', 'expireAt'])
         && d.slot is string && d.slot.matches('^[A-Za-z0-9_-]{22}$')
+        && d.ts is int && d.mac is string && d.mac.matches('^[A-Za-z0-9_-]{22}$')
         && d.at == request.time
         && d.expireAt is timestamp
         && d.expireAt > request.time
