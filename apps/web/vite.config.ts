@@ -6,6 +6,13 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { assertReleaseKeys } from './src/infra/bundle/signingKeys.ts';
+import { deHearthPush } from './src/application/i18n/catalogs/deHearthPush.ts';
+import { enHearthPush } from './src/application/i18n/catalogs/enHearthPush.ts';
+import { esHearthPush } from './src/application/i18n/catalogs/esHearthPush.ts';
+import { frHearthPush } from './src/application/i18n/catalogs/frHearthPush.ts';
+import { itHearthPush } from './src/application/i18n/catalogs/itHearthPush.ts';
+import { hearthPushWorkerSource } from './src/infra/push/serviceWorker.ts';
+import { PATHS } from './src/ui/routing/paths.ts';
 
 const SIGNING_KEYS = fileURLToPath(
   new URL('../../packages/conformance/signing/keys.json', import.meta.url),
@@ -29,6 +36,41 @@ function requireSigningKeys(): Plugin {
   };
 }
 
+/**
+ * Hearth push: the small service worker that shows the generic notice, generated with the notice
+ * in the five languages from the web catalogs (served in dev, emitted at build).
+ */
+function hearthPushWorker(): Plugin {
+  const FILE = 'hearth-push-sw.js';
+  const text = (c: { hearthPush: { title: string; body: string } }) => ({
+    title: c.hearthPush.title,
+    body: c.hearthPush.body,
+  });
+  const source = () =>
+    hearthPushWorkerSource(
+      {
+        en: text(enHearthPush),
+        fr: text(frHearthPush),
+        es: text(esHearthPush),
+        de: text(deHearthPush),
+        it: text(itHearthPush),
+      },
+      PATHS.circle,
+    );
+  return {
+    name: 'inclusion:hearth-push-worker',
+    configureServer(server) {
+      server.middlewares.use(`/${FILE}`, (_req, res) => {
+        res.setHeader('Content-Type', 'text/javascript');
+        res.end(source());
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: FILE, source: source() });
+    },
+  };
+}
+
 const APP_VERSION = (
   JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
     version: string;
@@ -47,6 +89,7 @@ export default defineConfig({
   },
   plugins: [
     requireSigningKeys(),
+    hearthPushWorker(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -54,9 +97,10 @@ export default defineConfig({
       // Offline app shell (UX-08). The current trial bundle is cached by the bundle manager.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // Link-preview image for crawlers only; the app never shows it.
+        // Link-preview image for crawlers only; the app never shows it. The Hearth push worker is
+        // its own service worker (its own scope), never part of the app shell cache.
         // Vietnamese font subsets still load on demand (unicode-range); none of our five languages need them.
-        globIgnores: ['og-image.png', '**/*-vietnamese-*.woff2'],
+        globIgnores: ['og-image.png', '**/*-vietnamese-*.woff2', 'hearth-push-sw.js'],
         navigateFallback: '/index.html',
         // Server paths (bundles, OpenCriteria files and API) must reach the network, not the app shell.
         navigateFallbackDenylist: [/^\/bundles\//, /^\/open\//, /^\/api\//],

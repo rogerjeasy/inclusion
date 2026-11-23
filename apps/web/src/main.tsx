@@ -24,6 +24,8 @@ import {
   createMemoryMailbox,
   createWebRtcLinks,
 } from './infra/hearth';
+import { createFirestoreMailbox, createHearthCrypto, createMemoryMailbox } from './infra/hearth';
+import { createFirestorePush, createWebPushMessaging, readVapidKey } from './infra/push';
 import { App } from './ui/App';
 
 // Composition root: Firebase and App Check come up before any UI that could call a Firebase service.
@@ -95,6 +97,11 @@ createRoot(document.getElementById('root')!).render(
           now: () => new Date(),
           // The direct link: RTCPeerConnection, public STUN only, every frame through egress.
           direct: createWebRtcLinks(egress, ledger),
+          // Content-free push: a generic notice when the app is closed (VAPID key from env).
+          push: {
+            messaging: createWebPushMessaging(app, egress, readVapidKey()),
+            store: createFirestorePush(app, egress),
+          },
         },
       }}
     />
