@@ -31,11 +31,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.inclusion.BuildConfig
 import app.inclusion.InclusionApplication
 import app.inclusion.R
 import app.inclusion.application.ModelAvailability
 import app.inclusion.application.PatientView
 import app.inclusion.domain.hearth.CircleRole
+import app.inclusion.domain.hearth.DirectStatus
+import app.inclusion.records.engineFacts
 import app.inclusion.domain.hearth.JudgeRung
 import app.inclusion.domain.hearth.Ladder
 import app.inclusion.domain.hearth.LadderInput
@@ -81,9 +84,14 @@ fun HearthScreen(app: InclusionApplication, view: PatientView) {
                 var code by remember { mutableStateOf("") }
                 var device by remember { mutableStateOf("") }
                 var error by remember { mutableStateOf<String?>(null) }
+                var scanning by remember { mutableStateOf(false) }
+                var read by remember { mutableStateOf(false) }
                 SectionCard(t(R.string.hearth_joinTitle)) {
                     Muted(t(R.string.hearth_joinBody))
-                    OutlinedTextField(code, { code = it.take(24) }, label = { Text(t(R.string.hearth_joinCode)) }, singleLine = true, isError = error != null)
+                    if (scanning) QrScanner(onCode = { c -> code = Pairing.format(c); scanning = false; read = true; error = null }, onClose = { scanning = false })
+                    else OutlinedButton(onClick = { scanning = true; read = false }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearthScan_scan)) }
+                    if (read) Text(t(R.string.hearthScan_read), fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(code, { code = it.take(24); read = false }, label = { Text(t(R.string.hearth_joinCode)) }, singleLine = true, isError = error != null)
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     OutlinedTextField(device, { device = it.take(40) }, label = { Text(t(R.string.hearth_createDevice)) }, singleLine = true)
                     val notFound = t(R.string.hearth_joinNotFound)
@@ -98,10 +106,38 @@ fun HearthScreen(app: InclusionApplication, view: PatientView) {
                 SectionCard(t(R.string.hearth_circleOf, "name" to m.keys.name)) {
                     Text(t(R.string.hearth_yourRole, "role" to roleLabel(m.keys.role)))
                     Text(t(R.string.hearth_membersTitle), fontWeight = FontWeight.SemiBold)
-                    for ((id, member) in ui.view.members) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("${member.name} · ${roleLabel(member.role)}" + if (id == m.deviceId) " · ${t(R.string.hearth_thisDevice)}" else "")
+                    for ((id, member) in ui.view.members) FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("${member.name} · ${roleLabel(member.role)}" + if (id == m.deviceId) " · ${t(R.string.hearth_thisDevice)}" else "",
+                            modifier = Modifier.align(Alignment.CenterVertically))
+                        ui.routes[id]?.let { r ->
+                            Text(routeLabel(r), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.align(Alignment.CenterVertically))
+                        }
                         if (m.keys.role == CircleRole.owner && id != m.deviceId) {
                             TextButton(onClick = { scope.launch { hearth.revoke(id) } }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_revoke)) }
+                        }
+                    }
+                    if (ui.routes.isNotEmpty()) Muted(t(R.string.hearthDirect_routeHint))
+                }
+            }
+            // Owner: caregiver changes to the facts, accepted or ignored one at a time (as on the web).
+            if (m.keys.role == CircleRole.owner) {
+                val facts = engineFacts(view.state.facts)
+                val suggestions = hearth.suggestions(facts)
+                if (suggestions.isNotEmpty()) item {
+                    SectionCard(t(R.string.hearth_suggestTitle)) {
+                        for (sug in suggestions) {
+                            val v = sug.value
+                            val head = t(if (v == null) R.string.hearth_suggestRemoved else R.string.hearth_suggestItem, "name" to sug.by, "fact" to ctx.factLabel(sug.id))
+                            Text(if (v == null) head else "$head ${ctx.valueLabel(sug.id, v.value)}")
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { if (v == null) app.patient.remove(sug.id) else app.patient.setFactValue(sug.id, v) }, modifier = Modifier.heightIn(min = Tap)) {
+                                    Text(t(R.string.hearth_suggestApply))
+                                }
+                                TextButton(onClick = { scope.launch { hearth.ignoreSuggestion(sug.id, facts[sug.id]) } }, modifier = Modifier.heightIn(min = Tap)) {
+                                    Text(t(R.string.hearth_suggestIgnore))
+                                }
+                            }
                         }
                     }
                 }
@@ -125,6 +161,7 @@ fun HearthScreen(app: InclusionApplication, view: PatientView) {
                         }
                         else -> {
                             Text(t(R.string.hearth_inviteHow))
+                            QrCode(Pairing.joinLink(BuildConfig.PUBLIC_APP_URL, inv.code), t(R.string.hearthScan_qrLabel))
                             Text(Pairing.format(inv.code), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.headlineSmall,
                                 modifier = Modifier.semantics { contentDescription = inv.code.toList().joinToString(" ") })
                             TextButton(onClick = { hearth.cancelInvite() }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_inviteCancel)) }
@@ -192,6 +229,13 @@ private fun Toggle(label: String, value: Boolean, onChange: (Boolean) -> Unit) =
         Switch(checked = value, onCheckedChange = onChange)
         Text(label)
     }
+
+@Composable
+private fun routeLabel(r: DirectStatus) = t(when (r) {
+    DirectStatus.DIRECT -> R.string.hearthDirect_route_DIRECT
+    DirectStatus.CONNECTING -> R.string.hearthDirect_route_CONNECTING
+    DirectStatus.MAILBOX -> R.string.hearthDirect_route_MAILBOX
+})
 
 @Composable
 private fun roleLabel(r: CircleRole) = t(when (r) {
