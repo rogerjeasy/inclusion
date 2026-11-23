@@ -14,6 +14,7 @@ import { enInbox } from './enInbox';
 import { enPulse } from './enPulse';
 import { enHearth } from './enHearth';
 import { enHearthDirect } from './enHearthDirect';
+import { enHearthScan } from './enHearthScan';
 
 export const en = {
   ...enFacts,
@@ -28,6 +29,7 @@ export const en = {
   ...enPulse,
   ...enHearth,
   ...enHearthDirect,
+  ...enHearthScan,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',

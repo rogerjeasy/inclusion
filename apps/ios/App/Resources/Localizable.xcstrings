@@ -23346,6 +23346,41 @@
         }
       }
     },
+    "privacy_purposes_HEARTH_DIRECT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up a direct link to a family device (encrypted)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise en place d’un lien direct avec un appareil de la famille (chiffré)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión directa con un dispositivo de la familia (cifrada)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkte Verbindung zu einem Familiengerät aufgebaut (verschlüsselt)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegamento diretto con un dispositivo di famiglia (cifrato)"
+          }
+        }
+      }
+    },
     "privacy_classes_PUBLIC": {
       "extractionState": "manual",
       "localizations": {
@@ -75807,6 +75842,356 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solo il team dello studio può confermare una corrispondenza. Decide la tua équipe di cura."
+          }
+        }
+      }
+    },
+    "hearthDirect_route_DIRECT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct link"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lien direct"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enlace directo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkte Verbindung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegamento diretto"
+          }
+        }
+      }
+    },
+    "hearthDirect_route_CONNECTING": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting directly…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion directe…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando directamente…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkte Verbindung wird aufgebaut…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegamento diretto in corso…"
+          }
+        }
+      }
+    },
+    "hearthDirect_route_MAILBOX": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Through the mailbox"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par la boîte aux lettres"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por el buzón"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über den Briefkasten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramite la casella"
+          }
+        }
+      }
+    },
+    "hearthDirect_routeHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When two devices in the circle are open at the same time, they talk to each other directly, still end to end encrypted, with no server in between. Otherwise messages wait in the encrypted mailbox."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand deux appareils du cercle sont ouverts en même temps, ils se parlent directement, toujours chiffrés de bout en bout, sans serveur entre eux. Sinon, les messages attendent dans la boîte aux lettres chiffrée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando dos dispositivos del círculo están abiertos a la vez, se hablan directamente, siempre cifrados de extremo a extremo, sin un servidor en medio. Si no, los mensajes esperan en el buzón cifrado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn zwei Geräte im Kreis gleichzeitig geöffnet sind, sprechen sie direkt miteinander, weiterhin Ende-zu-Ende-verschlüsselt und ohne Server dazwischen. Sonst warten Nachrichten im verschlüsselten Briefkasten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando due dispositivi del cerchio sono aperti nello stesso momento, si parlano direttamente, sempre cifrati end-to-end, senza un server in mezzo. Altrimenti i messaggi aspettano nella casella cifrata."
+          }
+        }
+      }
+    },
+    "hearthScan_scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner le code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear el código"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code scannen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona il codice"
+          }
+        }
+      }
+    },
+    "hearthScan_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the code on the other device. The camera picture stays on this phone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointez l’appareil photo vers le code sur l’autre appareil. L’image reste sur ce téléphone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apunte la cámara al código del otro dispositivo. La imagen se queda en este teléfono."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richten Sie die Kamera auf den Code am anderen Gerät. Das Kamerabild bleibt auf diesem Telefon."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inquadra il codice sull’altro dispositivo. L’immagine resta su questo telefono."
+          }
+        }
+      }
+    },
+    "hearthScan_cameraDenied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion can’t use the camera. Type the 16 characters instead."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion ne peut pas utiliser l’appareil photo. Tapez plutôt les 16 caractères."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion no puede usar la cámara. Escriba los 16 caracteres."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion kann die Kamera nicht nutzen. Geben Sie stattdessen die 16 Zeichen ein."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion non può usare la fotocamera. Digita invece i 16 caratteri."
+          }
+        }
+      }
+    },
+    "hearthScan_close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the camera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer l’appareil photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar la cámara"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera schließen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi la fotocamera"
+          }
+        }
+      }
+    },
+    "hearthScan_qrLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing code as a QR code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code d’association en QR code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de emparejamiento en código QR"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopplungscode als QR-Code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice di abbinamento come codice QR"
+          }
+        }
+      }
+    },
+    "hearthScan_read": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code read. Check the device name, then join."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code lu. Vérifiez le nom de l’appareil, puis rejoignez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código leído. Revise el nombre del dispositivo y únase."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code gelesen. Prüfen Sie den Gerätenamen und treten Sie dann bei."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice letto. Controlla il nome del dispositivo, poi unisciti."
           }
         }
       }

@@ -668,6 +668,7 @@
     <string name="privacy_purposes_HEARTH_RELAY_REQUEST">Trial questions to a family device (encrypted, no cloud model)</string>
     <string name="privacy_purposes_HEARTH_RELAY_VERDICTS">Answers from a family device (encrypted)</string>
     <string name="privacy_purposes_HEARTH_RELAY_SERVE">Answered a family member’s trial questions on this device (encrypted)</string>
+    <string name="privacy_purposes_HEARTH_DIRECT">Set up a direct link to a family device (encrypted)</string>
     <string name="privacy_classes_PUBLIC">Public (same for everyone)</string>
     <string name="privacy_classes_DEIDENTIFIED">De-identified summary</string>
     <string name="privacy_classes_ENCRYPTED">Encrypted (unreadable to the server)</string>
@@ -2167,6 +2168,16 @@
     <string name="hearth_outcome_DECLINED">Declined; left as not yet checked.</string>
     <string name="hearth_outcome_UNAVAILABLE">Not available; left as not yet checked.</string>
     <string name="hearth_careTeam">Only the study team can confirm a match. Your care team decides.</string>
+    <string name="hearthDirect_route_DIRECT">Direct link</string>
+    <string name="hearthDirect_route_CONNECTING">Connecting directly…</string>
+    <string name="hearthDirect_route_MAILBOX">Through the mailbox</string>
+    <string name="hearthDirect_routeHint">When two devices in the circle are open at the same time, they talk to each other directly, still end to end encrypted, with no server in between. Otherwise messages wait in the encrypted mailbox.</string>
+    <string name="hearthScan_scan">Scan the code</string>
+    <string name="hearthScan_hint">Point the camera at the code on the other device. The camera picture stays on this phone.</string>
+    <string name="hearthScan_cameraDenied">Inclusion can’t use the camera. Type the 16 characters instead.</string>
+    <string name="hearthScan_close">Close the camera</string>
+    <string name="hearthScan_qrLabel">Pairing code as a QR code</string>
+    <string name="hearthScan_read">Code read. Check the device name, then join.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Loading…</string>
     <string name="app_skip">Skip to main content</string>

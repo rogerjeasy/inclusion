@@ -668,6 +668,7 @@
     <string name="privacy_purposes_HEARTH_RELAY_REQUEST">Domande sugli studi a un dispositivo di famiglia (cifrate, nessun modello cloud)</string>
     <string name="privacy_purposes_HEARTH_RELAY_VERDICTS">Risposte da un dispositivo di famiglia (cifrate)</string>
     <string name="privacy_purposes_HEARTH_RELAY_SERVE">Risposto su questo dispositivo alle domande di un familiare (cifrato)</string>
+    <string name="privacy_purposes_HEARTH_DIRECT">Collegamento diretto con un dispositivo di famiglia (cifrato)</string>
     <string name="privacy_classes_PUBLIC">Pubblico (uguale per tutti)</string>
     <string name="privacy_classes_DEIDENTIFIED">Riassunto anonimizzato</string>
     <string name="privacy_classes_ENCRYPTED">Cifrato (illeggibile per il server)</string>
@@ -2167,6 +2168,16 @@
     <string name="hearth_outcome_DECLINED">Rifiutato; restano non ancora verificate.</string>
     <string name="hearth_outcome_UNAVAILABLE">Non disponibile; restano non ancora verificate.</string>
     <string name="hearth_careTeam">Solo il team dello studio può confermare una corrispondenza. Decide la tua équipe di cura.</string>
+    <string name="hearthDirect_route_DIRECT">Collegamento diretto</string>
+    <string name="hearthDirect_route_CONNECTING">Collegamento diretto in corso…</string>
+    <string name="hearthDirect_route_MAILBOX">Tramite la casella</string>
+    <string name="hearthDirect_routeHint">Quando due dispositivi del cerchio sono aperti nello stesso momento, si parlano direttamente, sempre cifrati end-to-end, senza un server in mezzo. Altrimenti i messaggi aspettano nella casella cifrata.</string>
+    <string name="hearthScan_scan">Scansiona il codice</string>
+    <string name="hearthScan_hint">Inquadra il codice sull’altro dispositivo. L’immagine resta su questo telefono.</string>
+    <string name="hearthScan_cameraDenied">Inclusion non può usare la fotocamera. Digita invece i 16 caratteri.</string>
+    <string name="hearthScan_close">Chiudi la fotocamera</string>
+    <string name="hearthScan_qrLabel">Codice di abbinamento come codice QR</string>
+    <string name="hearthScan_read">Codice letto. Controlla il nome del dispositivo, poi unisciti.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Caricamento…</string>
     <string name="app_skip">Vai al contenuto principale</string>

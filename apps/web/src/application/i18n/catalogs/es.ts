@@ -13,6 +13,7 @@ import { esInbox } from './esInbox';
 import { esPulse } from './esPulse';
 import { esHearth } from './esHearth';
 import { esHearthDirect } from './esHearthDirect';
+import { esHearthScan } from './esHearthScan';
 
 export const es: Translation = {
   ...esFacts,
@@ -27,6 +28,7 @@ export const es: Translation = {
   ...esPulse,
   ...esHearth,
   ...esHearthDirect,
+  ...esHearthScan,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',

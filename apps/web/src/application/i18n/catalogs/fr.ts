@@ -13,6 +13,7 @@ import { frInbox } from './frInbox';
 import { frPulse } from './frPulse';
 import { frHearth } from './frHearth';
 import { frHearthDirect } from './frHearthDirect';
+import { frHearthScan } from './frHearthScan';
 
 export const fr: Translation = {
   ...frFacts,
@@ -27,6 +28,7 @@ export const fr: Translation = {
   ...frPulse,
   ...frHearth,
   ...frHearthDirect,
+  ...frHearthScan,
   app: {
     name: 'Inclusion',
     loading: 'Chargement…',

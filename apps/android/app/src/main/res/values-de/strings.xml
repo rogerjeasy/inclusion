@@ -668,6 +668,7 @@
     <string name="privacy_purposes_HEARTH_RELAY_REQUEST">Studienfragen an ein Familiengerät (verschlüsselt, kein Cloud-Modell)</string>
     <string name="privacy_purposes_HEARTH_RELAY_VERDICTS">Antworten von einem Familiengerät (verschlüsselt)</string>
     <string name="privacy_purposes_HEARTH_RELAY_SERVE">Studienfragen eines Angehörigen auf diesem Gerät beantwortet (verschlüsselt)</string>
+    <string name="privacy_purposes_HEARTH_DIRECT">Direkte Verbindung zu einem Familiengerät aufgebaut (verschlüsselt)</string>
     <string name="privacy_classes_PUBLIC">Öffentlich (für alle gleich)</string>
     <string name="privacy_classes_DEIDENTIFIED">Anonymisierte Zusammenfassung</string>
     <string name="privacy_classes_ENCRYPTED">Verschlüsselt (für den Server unlesbar)</string>
@@ -2167,6 +2168,16 @@
     <string name="hearth_outcome_DECLINED">Abgelehnt; bleiben noch nicht geprüft.</string>
     <string name="hearth_outcome_UNAVAILABLE">Nicht verfügbar; bleiben noch nicht geprüft.</string>
     <string name="hearth_careTeam">Nur das Studienteam kann einen Treffer bestätigen. Ihr Behandlungsteam entscheidet.</string>
+    <string name="hearthDirect_route_DIRECT">Direkte Verbindung</string>
+    <string name="hearthDirect_route_CONNECTING">Direkte Verbindung wird aufgebaut…</string>
+    <string name="hearthDirect_route_MAILBOX">Über den Briefkasten</string>
+    <string name="hearthDirect_routeHint">Wenn zwei Geräte im Kreis gleichzeitig geöffnet sind, sprechen sie direkt miteinander, weiterhin Ende-zu-Ende-verschlüsselt und ohne Server dazwischen. Sonst warten Nachrichten im verschlüsselten Briefkasten.</string>
+    <string name="hearthScan_scan">Code scannen</string>
+    <string name="hearthScan_hint">Richten Sie die Kamera auf den Code am anderen Gerät. Das Kamerabild bleibt auf diesem Telefon.</string>
+    <string name="hearthScan_cameraDenied">Inclusion kann die Kamera nicht nutzen. Geben Sie stattdessen die 16 Zeichen ein.</string>
+    <string name="hearthScan_close">Kamera schließen</string>
+    <string name="hearthScan_qrLabel">Kopplungscode als QR-Code</string>
+    <string name="hearthScan_read">Code gelesen. Prüfen Sie den Gerätenamen und treten Sie dann bei.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Wird geladen…</string>
     <string name="app_skip">Zum Hauptinhalt springen</string>

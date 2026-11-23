@@ -668,6 +668,7 @@
     <string name="privacy_purposes_HEARTH_RELAY_REQUEST">Questions sur les essais vers un appareil familial (chiffrées, sans modèle cloud)</string>
     <string name="privacy_purposes_HEARTH_RELAY_VERDICTS">Réponses d’un appareil familial (chiffrées)</string>
     <string name="privacy_purposes_HEARTH_RELAY_SERVE">Réponse sur cet appareil aux questions d’un proche (chiffrée)</string>
+    <string name="privacy_purposes_HEARTH_DIRECT">Mise en place d’un lien direct avec un appareil de la famille (chiffré)</string>
     <string name="privacy_classes_PUBLIC">Public (le même pour tous)</string>
     <string name="privacy_classes_DEIDENTIFIED">Résumé anonymisé</string>
     <string name="privacy_classes_ENCRYPTED">Chiffré (illisible pour le serveur)</string>
@@ -2167,6 +2168,16 @@
     <string name="hearth_outcome_DECLINED">Refusé ; laissées comme pas encore vérifiées.</string>
     <string name="hearth_outcome_UNAVAILABLE">Indisponible ; laissées comme pas encore vérifiées.</string>
     <string name="hearth_careTeam">Seule l’équipe de l’étude peut confirmer une correspondance. Votre équipe soignante décide.</string>
+    <string name="hearthDirect_route_DIRECT">Lien direct</string>
+    <string name="hearthDirect_route_CONNECTING">Connexion directe…</string>
+    <string name="hearthDirect_route_MAILBOX">Par la boîte aux lettres</string>
+    <string name="hearthDirect_routeHint">Quand deux appareils du cercle sont ouverts en même temps, ils se parlent directement, toujours chiffrés de bout en bout, sans serveur entre eux. Sinon, les messages attendent dans la boîte aux lettres chiffrée.</string>
+    <string name="hearthScan_scan">Scanner le code</string>
+    <string name="hearthScan_hint">Pointez l’appareil photo vers le code sur l’autre appareil. L’image reste sur ce téléphone.</string>
+    <string name="hearthScan_cameraDenied">Inclusion ne peut pas utiliser l’appareil photo. Tapez plutôt les 16 caractères.</string>
+    <string name="hearthScan_close">Fermer l’appareil photo</string>
+    <string name="hearthScan_qrLabel">Code d’association en QR code</string>
+    <string name="hearthScan_read">Code lu. Vérifiez le nom de l’appareil, puis rejoignez.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Chargement…</string>
     <string name="app_skip">Aller au contenu principal</string>

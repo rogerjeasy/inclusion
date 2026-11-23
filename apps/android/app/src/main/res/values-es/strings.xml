@@ -668,6 +668,7 @@
     <string name="privacy_purposes_HEARTH_RELAY_REQUEST">Preguntas sobre ensayos a un dispositivo familiar (cifradas, sin modelo en la nube)</string>
     <string name="privacy_purposes_HEARTH_RELAY_VERDICTS">Respuestas de un dispositivo familiar (cifradas)</string>
     <string name="privacy_purposes_HEARTH_RELAY_SERVE">Respuesta en este dispositivo a las preguntas de un familiar (cifrada)</string>
+    <string name="privacy_purposes_HEARTH_DIRECT">Conexión directa con un dispositivo de la familia (cifrada)</string>
     <string name="privacy_classes_PUBLIC">Público (igual para todos)</string>
     <string name="privacy_classes_DEIDENTIFIED">Resumen anonimizado</string>
     <string name="privacy_classes_ENCRYPTED">Cifrado (ilegible para el servidor)</string>
@@ -2167,6 +2168,16 @@
     <string name="hearth_outcome_DECLINED">Rechazado; quedan sin revisar.</string>
     <string name="hearth_outcome_UNAVAILABLE">No disponible; quedan sin revisar.</string>
     <string name="hearth_careTeam">Solo el equipo del estudio puede confirmar una coincidencia. Su equipo médico decide.</string>
+    <string name="hearthDirect_route_DIRECT">Enlace directo</string>
+    <string name="hearthDirect_route_CONNECTING">Conectando directamente…</string>
+    <string name="hearthDirect_route_MAILBOX">Por el buzón</string>
+    <string name="hearthDirect_routeHint">Cuando dos dispositivos del círculo están abiertos a la vez, se hablan directamente, siempre cifrados de extremo a extremo, sin un servidor en medio. Si no, los mensajes esperan en el buzón cifrado.</string>
+    <string name="hearthScan_scan">Escanear el código</string>
+    <string name="hearthScan_hint">Apunte la cámara al código del otro dispositivo. La imagen se queda en este teléfono.</string>
+    <string name="hearthScan_cameraDenied">Inclusion no puede usar la cámara. Escriba los 16 caracteres.</string>
+    <string name="hearthScan_close">Cerrar la cámara</string>
+    <string name="hearthScan_qrLabel">Código de emparejamiento en código QR</string>
+    <string name="hearthScan_read">Código leído. Revise el nombre del dispositivo y únase.</string>
     <string name="app_name">Inclusion</string>
     <string name="app_loading">Cargando…</string>
     <string name="app_skip">Ir al contenido principal</string>
