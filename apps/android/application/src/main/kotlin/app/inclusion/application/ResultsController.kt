@@ -190,11 +190,19 @@ class ResultsController(private val patient: PatientController, private val serv
         return run(token, resources, DeliverySource.HEALTH, "Health Connect")
     }
 
+    /** The workspace the results sign-in started in; its records never land in another. */
+    @Volatile private var signInToken: Int? = null
+
     /** Starts the portal sign-in for results; returns the URL to open, or null. */
     suspend fun connectPortal(): String? {
         val portal = services.portal ?: return null
         if (patient.view.value.isDemo && !portal.synthetic) return null
-        return runCatching { portal.begin() }.getOrNull()
+        val token = patient.workspaceToken()
+        signInToken = token
+        val url = runCatching { portal.begin() }.getOrNull() ?: return null
+        // The person switched profile, demo or account while the sign-in was prepared.
+        if (patient.workspaceToken() != token) { portal.cancel(); signInToken = null; return null }
+        return url
     }
 
     /** Whether a portal redirect belongs to the results sign-in (and not to the records import). */
@@ -205,6 +213,11 @@ class ResultsController(private val patient: PatientController, private val serv
     private suspend fun completePortalInner(redirect: String): CheckOutcome {
         val token = patient.workspaceToken()
         val portal = services.portal ?: return CheckOutcome.Failed(CheckFailure.NO_SOURCE)
+        // Bound to the workspace that started the sign-in: after a profile, demo or account switch
+        // nothing is read, and the pending sign-in is forgotten.
+        val started = signInToken
+        signInToken = null
+        if (started != token) { portal.cancel(); return CheckOutcome.Failed(CheckFailure.WORKSPACE_CHANGED) }
         val pulled = try { portal.complete(redirect) } catch (_: Exception) { return CheckOutcome.Failed(CheckFailure.FAILED) }
         val resources = parse(pulled.resources) ?: run {
             write(token) { r, _ -> r.copy(portal = pulled.session) to null }

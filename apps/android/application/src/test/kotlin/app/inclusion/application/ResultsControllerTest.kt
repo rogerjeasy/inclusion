@@ -67,6 +67,25 @@ class ResultsControllerTest {
     }
 
     private fun build(scope: TestScope, device: DeviceModelPort = noModel, explainer: TestExplainerPort = FakeExplainer(null), reminders: RemindersPort? = null): Pair<PatientController, ResultsController> {
+    private class FakeResultsPortal : ResultsPortalPort {
+        override val name = "Test portal"
+        override val synthetic = true
+        var completes = 0
+        var cancels = 0
+        override suspend fun begin() = "https://portal.test/authorize?state=s1"
+        override suspend fun complete(redirect: String): PortalPull {
+            completes++
+            return PortalPull(
+                """[{"resourceType":"Observation","id":"o9","status":"final","code":{"coding":[{"system":"http://loinc.org","code":"751-8"}]},"effectiveDateTime":"2026-11-20","valueQuantity":{"value":1.2,"unit":"10*3/uL"}}]""",
+                kotlinx.serialization.json.buildJsonObject { put("refresh", kotlinx.serialization.json.JsonPrimitive("r1")) },
+            )
+        }
+        override suspend fun pull(session: JsonObject): PortalPull? = null
+        override fun isOwnRedirect(redirect: String) = true
+        override fun cancel() { cancels++ }
+    }
+
+    private fun build(scope: TestScope, device: DeviceModelPort = noModel, explainer: TestExplainerPort = FakeExplainer(null), portal: ResultsPortalPort? = null): Pair<PatientController, ResultsController> {
         val services = PatientServices(
             openVault = { uid -> vaults.getOrPut(uid) { MemoryVault() } },
             ledger = MemoryLedger(),
@@ -89,6 +108,7 @@ class ResultsControllerTest {
         )
         val p = PatientController(services, CoroutineScope(StandardTestDispatcher(scope.testScheduler) + SupervisorJob()))
         val r = ResultsController(p, ResultsServices(explainer = explainer, device = device, data = Files.data, clock = clock, terms = { terms }, reminders = reminders))
+        val r = ResultsController(p, ResultsServices(explainer = explainer, portal = portal, device = device, data = Files.data, clock = clock, terms = { terms }))
         return p to r
     }
 
@@ -190,6 +210,27 @@ class ResultsControllerTest {
         advanceUntilIdle()
         assertNull(p.view.value.state.results, "the new profile's workspace")
         for ((_, v) in vaults) assertTrue(((v.map[PATIENT_KEY] as? JsonObject)?.get("results")) == null, "nothing in any vault")
+    }
+
+    @Test
+    fun `a portal sign-in started in one profile never completes into another`() = runTest(StandardTestDispatcher()) {
+        val portal = FakeResultsPortal()
+        val (p, r) = build(this, portal = portal)
+        p.start(); p.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        assertNotNull(r.connectPortal())
+        assertTrue(p.addProfile("Mom")); advanceUntilIdle()
+        assertEquals(CheckOutcome.Failed(CheckFailure.WORKSPACE_CHANGED), r.completePortal("app.inclusion://portal/callback?code=c&state=s1"))
+        advanceUntilIdle()
+        assertEquals(0, portal.completes, "nothing was read from the portal")
+        assertEquals(1, portal.cancels)
+        assertNull(p.view.value.state.results, "the new profile's workspace")
+        for ((_, v) in vaults) assertTrue(((v.map[PATIENT_KEY] as? JsonObject)?.get("results")) == null, "nothing in any vault")
+        // In the workspace that started it, the same flow reads and keeps the session.
+        assertNotNull(r.connectPortal())
+        r.completePortal("app.inclusion://portal/callback?code=c&state=s1")
+        advanceUntilIdle()
+        assertEquals(1, portal.completes)
+        assertNotNull(r.resultsOf(p.view.value.state).portal)
     }
 
     @Test
