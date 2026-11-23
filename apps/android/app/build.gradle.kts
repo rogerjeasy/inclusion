@@ -105,6 +105,11 @@ dependencies {
     // REC-03: the patient portal's sign-in opens in a Custom Tab.
     implementation(libs.androidx.browser)
     implementation(libs.work.runtime)
+    // Hearth pairing QR: ZXing core draws and decodes it; CameraX shows the camera (no cloud).
+    implementation(libs.zxing.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
     implementation(libs.biometric)
     implementation(libs.lifecycle.process)
 
