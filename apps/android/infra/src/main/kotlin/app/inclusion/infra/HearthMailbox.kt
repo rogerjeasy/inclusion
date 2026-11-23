@@ -19,7 +19,8 @@ internal fun hearthPurposeOf(box: String) = when (box) {
 }
 
 internal fun hearthEntry(host: String, box: String, sealed: SealedBox, purpose: LedgerPurpose?) =
-    NewLedgerEntry(host, purpose ?: hearthPurposeOf(box), (sealed.ct.size + sealed.iv.size).toLong(), 0, DataClass.ENCRYPTED, box != "hearthPair")
+    // Direct-link signals carry keys, an SDP and addresses: nothing about the patient.
+    NewLedgerEntry(host, purpose ?: hearthPurposeOf(box), (sealed.ct.size + sealed.iv.size).toLong(), 0, DataClass.ENCRYPTED, box != "hearthPair" && purpose != LedgerPurpose.HEARTH_DIRECT)
 
 /** Both "devices" in one process: the demo's simulated family laptop, and the tests. */
 class MemoryMailbox(private val ledger: LedgerPort? = null, override val host: String = "this device (demo)") : CircleMailboxPort {

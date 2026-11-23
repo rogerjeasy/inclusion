@@ -410,6 +410,7 @@ class HearthCircle(private val crypto: HearthCryptoPort, private val mailbox: Ci
             val aad = Envelope.inboxAad(m.keys.circle, it.id)
             val s = openSignedWith(m.device.priv, aad, it.box) ?: continue
             val raw = Envelope.parseJson(s.m)
+            if (app.inclusion.domain.hearth.Direct.isSignal(raw)) continue // the direct link's signalling: DirectHub reads it
             val peekRes = Envelope.parseResponse(raw)
             if (peekRes != null) {
                 val w = waiters[Envelope.str(peekRes["id"])!!]

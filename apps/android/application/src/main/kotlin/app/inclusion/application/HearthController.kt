@@ -51,6 +51,8 @@ data class HearthUi(
     val alerts: List<HearthAlert> = emptyList(),
     val clinicPhone: String? = null,
     val lastRung: JudgeRung? = null,
+    /** Per member: reached directly (WebRTC) right now, connecting, or through the mailbox. */
+    val routes: Map<String, app.inclusion.domain.hearth.DirectStatus> = emptyMap(),
 )
 
 class HearthController(
@@ -59,9 +61,18 @@ class HearthController(
     private val device: DeviceModelPort,
     private val scope: CoroutineScope,
     private val now: () -> Instant = Instant::now,
+    /** The direct link (WebRTC fast path); without it, the mailbox is always used. */
+    direct: DirectLinkPort? = null,
 ) : JudgeRouter {
-    private val circle = HearthCircle(crypto, mailbox, now)
     private val _ui = MutableStateFlow(HearthUi())
+    private val hub = direct?.takeIf { it.available }?.let { port ->
+        DirectHub(crypto, mailbox, now, scope, port, { _ui.value.membership }, { _ui.value.view.members }) { routes ->
+            _ui.update { it.copy(routes = routes) }
+        }
+    }
+    /** What the circle reads and writes through: direct to linked members, the mailbox otherwise. */
+    private val box: CircleMailboxPort = hub?.mailbox ?: mailbox
+    private val circle = HearthCircle(crypto, box, now)
     val ui: StateFlow<HearthUi> = _ui.asStateFlow()
     private val lock = Mutex()
     private val bindLock = Mutex()
@@ -88,6 +99,7 @@ class HearthController(
     /** Opens the circle stored in this workspace's vault (null on sign-out). Binds run one at a time; the latest wins. */
     suspend fun bind(v: VaultPort?) = bindLock.withLock {
         close()
+        hub?.reset()
         val w = Ws(ws.gen + 1, v, SupervisorJob(scope.coroutineContext[Job]))
         ws = w
         seenRequests.clear()
@@ -120,9 +132,9 @@ class HearthController(
         unsubs.forEach { it() }
         val kid = crypto.keyId(m.device.pub)
         unsubs = listOf(
-            mailbox.watch(m.keys.circle, "hearthDocs", null) { items -> if (w === ws) { docs = items; launchIn(w) { refresh(w) } } },
-            mailbox.watch(m.keys.circle, "hearthKeys", kid) { items -> if (items.isNotEmpty()) launchIn(w) { rekey(w, items) } },
-            mailbox.watch(m.keys.circle, "hearthInbox", kid) { items -> if (w === ws) { inbox = items; launchIn(w) { readInbox(w) } } },
+            box.watch(m.keys.circle, "hearthDocs", null) { items -> if (w === ws) { docs = items; launchIn(w) { refresh(w) } } },
+            box.watch(m.keys.circle, "hearthKeys", kid) { items -> if (items.isNotEmpty()) launchIn(w) { rekey(w, items) } },
+            box.watch(m.keys.circle, "hearthInbox", kid) { items -> if (w === ws) { inbox = items; launchIn(w) { readInbox(w) } } },
         )
     }
 
@@ -139,6 +151,7 @@ class HearthController(
         if (w !== ws) return@withLock
         _ui.update { it.copy(view = v, host = circle.pickHost(v, m.deviceId), alerts = alerts, clinicPhone = phone) }
         if (m.awaitingRoster && circle.rosterListsMe(m, v)) save(w, circle.resumeUploads(m))
+        hub?.let { h -> launchIn(w) { runCatching { h.sync() } } }
     }
 
     private suspend fun rekey(w: Ws, items: List<MailItem>) = lock.withLock {
@@ -178,7 +191,7 @@ class HearthController(
         val inv = circle.startInvite(m, role)
         if (w !== ws) return
         _ui.update { it.copy(invite = inv, pending = null) }
-        unsubs = unsubs + mailbox.watch(inv.pairId, "hearthPair", null) { items ->
+        unsubs = unsubs + box.watch(inv.pairId, "hearthPair", null) { items ->
             if (w !== ws) return@watch
             circle.readAnswer(m, inv, items)?.let { p -> if (w === ws) _ui.update { it.copy(pending = p) } }
         }
@@ -211,7 +224,7 @@ class HearthController(
         val w = ws
         val j = _ui.value.joining ?: return
         _ui.update { it.copy(joinConfirmed = true) }
-        unsubs = unsubs + mailbox.watch(j.pairId, "hearthPair", null) { items ->
+        unsubs = unsubs + box.watch(j.pairId, "hearthPair", null) { items ->
             launchIn(w) {
                 val m = circle.readWelcome(j, items) ?: return@launchIn
                 if (w !== ws) return@launchIn
@@ -235,6 +248,7 @@ class HearthController(
         unsubs.forEach { it() }
         unsubs = emptyList()
         save(w, null)
+        hub?.reset()
     }
 
     suspend fun setSettings(familyRelay: Boolean? = null, host: Boolean? = null, autoServe: Boolean? = null) {
