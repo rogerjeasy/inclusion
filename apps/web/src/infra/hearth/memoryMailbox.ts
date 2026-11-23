@@ -36,7 +36,7 @@ export function createMemoryMailbox(
         bytesOut: sealed.ct.byteLength + sealed.iv.byteLength,
         bytesIn: 0,
         dataClass: 'ENCRYPTED',
-        carriesPatientData: box !== 'hearthPair',
+        carriesPatientData: box !== 'hearthPair' && options.purpose !== 'HEARTH_DIRECT',
         ...(options.rung !== undefined && { rung: options.rung }),
       });
       const p = path(circle, box);

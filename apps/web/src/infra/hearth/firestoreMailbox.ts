@@ -72,7 +72,8 @@ export function createFirestoreMailbox(
           purpose,
           ct: sealed.ct,
           iv: sealed.iv,
-          carriesPatientData: box !== 'hearthPair',
+          // Direct-link signals carry keys, an SDP and addresses: nothing about the patient.
+          carriesPatientData: box !== 'hearthPair' && purpose !== 'HEARTH_DIRECT',
           ...(options.rung !== undefined && { rung: options.rung }),
         },
         async (p) => {
