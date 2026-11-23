@@ -59,6 +59,8 @@ class Infra(
     /** Hearth (PRV-14): circle cryptography and the Firestore capability mailboxes. */
     val hearthCrypto: app.inclusion.application.HearthCryptoPort = HearthCrypto(),
     val hearthMailbox: app.inclusion.application.CircleMailboxPort? = null,
+    /** Hearth direct link (WebRTC, public STUN only); null: the mailbox is always used. */
+    val directLinks: app.inclusion.application.DirectLinkPort? = null,
 ) {
     /** Called when the Amendment Watch topic pings (a new trial list exists). */
     fun onBundlePing(listener: () -> Unit) { BundlePing.listener = listener }
@@ -116,5 +118,6 @@ fun createInfra(
         ),
         resultsPortal = egress.resultsPortal,
         hearthMailbox = FirestoreMailbox(egress.firestore, ledger),
+        directLinks = app.inclusion.infra.egress.WebRtcLinks(context, ledger),
     )
 }

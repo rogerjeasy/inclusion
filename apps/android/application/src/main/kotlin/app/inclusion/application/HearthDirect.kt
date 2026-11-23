@@ -160,7 +160,7 @@ class DirectHub(
     private suspend fun offer(m: HearthMembership, p: Peer) {
         resetPeer(p)
         val sid = crypto.randomId()
-        val link = openLink(p, sid)
+        val link = runCatching { openLink(p, sid) }.getOrElse { fail(p, null); return }
         try {
             val sdp = link.createOffer()
             if (p.link !== link) return
@@ -224,7 +224,7 @@ class DirectHub(
                 val sdp = s.sdp
                 if (role != "ANSWER" || sdp == null || s.fp == null) return
                 resetPeer(p)
-                val link = openLink(p, s.sid)
+                val link = runCatching { openLink(p, s.sid) }.getOrElse { fail(p, null); return }
                 p.remoteFp = s.fp
                 try {
                     val answer = link.createAnswer(sdp)

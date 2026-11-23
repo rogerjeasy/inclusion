@@ -169,6 +169,7 @@ open class InclusionApplication : Application() {
             infra.hearthMailbox ?: app.inclusion.infra.MemoryMailbox(infra.ledger),
             infra.device,
             scope,
+            direct = infra.directLinks,
         )
         hearth = circle
         // Daily Pulse → Hearth: a red check-in sends the family circle one quiet alert.

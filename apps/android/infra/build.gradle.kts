@@ -101,6 +101,7 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.tink.android)
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.stream.webrtc)
     implementation(libs.health.connect)
     implementation("androidx.activity:activity:${libs.versions.activityCompose.get()}")
     implementation(libs.kotlinx.coroutines.core)
