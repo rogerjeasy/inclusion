@@ -217,6 +217,11 @@ Every model call on iOS goes through one adapter, `apps/ios/InclusionInfra/Sourc
 | Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                                                                                                                    | `PREFER_IN_CLOUD` → on-device → glossary                                                            | Photo needs Chrome's on-device model; sentences need the text detector       |
 | Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery)                                                                                                  | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                     | No Health Connect change token for medical records; reminder in the app only |
 | iOS      | SMART portal re-pull (refresh token or reconnect), HealthKit anchored and observer queries with background delivery (a quiet generic notification when the vault is locked), FHIR file | Cloud first (iOS 27+), then the on-device model, then the glossary (the iOS SDK has no hybrid mode) | No photo (Report Snap is text-only)                                          |
+| Platform | New results from                                                                      | Public explainer                                                                                    | Gaps                                                                         |
+| -------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                   | `PREFER_IN_CLOUD` → on-device → glossary                                                            | Photo needs Chrome's on-device model; sentences need the text detector       |
+| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery) | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                     | No Health Connect change token for medical records; reminder in the app only |
+| iOS      | HealthKit anchored and observer queries, FHIR file                                    | Cloud first (iOS 27+), then the on-device model, then the glossary (the iOS SDK has no hybrid mode) | No photo (Report Snap is text-only), no portal, no background delivery       |
 
 ## Hearth: the family circle that lends its intelligence (PRV-14)
 
@@ -271,6 +276,61 @@ answer the patient's trial questions when the patient's own device has no model.
 | Web      | Create, pair (QR, code, SAS), roles, revoke, sync, caregiver fact review, direct link (RTCPeerConnection, public STUN only)                                                | Yes          | Yes (Gemini Nano in Chrome)                            | Push while closed (lane D)                                          |
 | Android  | Create, pair (QR drawn and scanned with CameraX + ZXing, code, SAS), roles, revoke, sync, alerts, caregiver fact review, direct link (`stream-webrtc-android`)             | Yes          | Yes (Gemini Nano, with consent)                        | No simulated laptop in the demo (the direct link needs two devices) |
 | iOS      | Create, pair (QR drawn with CoreImage, camera scan with VisionKit, code, SAS), roles (change by rotation), revoke, sync, caregiver fact review, alerts with a quiet notice | Yes          | Yes (Apple's on-device model, `DeviceTask.relayJudge`) | Direct link (mailbox only)                                          |
+
+### Hearth push: alerts that reach a family member while the app is closed
+
+The server never learns what happened or who is ill. A push says only "Inclusion has an update"; the
+app then fetches and decrypts the alert from the circle's mailbox.
+
+- **Registration.** A device that turns alerts on writes its Cloud Messaging token to
+  `circles/{id}/hearthPush/{slot}` (`token`, `ts`, `mac`, `updatedAt`, `expireAt` ≤ 30 days). The slot
+  is an HMAC of the device id under the circle's alert key, so it has no uid and only members can
+  derive it. No client can read tokens (rules: write-only, shape and size checked, `request.time`).
+- **Only members count.** Every member derives the circle's push-auth key,
+  `HKDF-SHA256(alertKey, salt "", info "inclusion-hearth-push-v1")`. It decrypts nothing, and the
+  alert key can't be recovered from it. A member registers it once at `circles/{id}/hearthPushAuth/key`
+  (create-only). Registrations and pings carry an HMAC under it with a fresh timestamp. `hearthPushCap`
+  deletes any registration no member signed, and keeps the newest 20 per circle. `hearthPing` ignores
+  any ping no member signed.
+- **Pings.** Raising an alert (`publishCircleAlert` on web and Android, `HearthCircle.publishAlert` on
+  iOS) also writes `circles/{id}/hearthPing/{id}` (`slot`, `ts`, `mac`). The `hearthPing` function
+  deletes the ping, then sends one generic notification to the circle's other devices, excluded by
+  slot and by token, and prunes dead tokens.
+- **Limits that never lose an alert.** Each sender slot has its own budget: timestamps only move
+  forward, one ping per 10 s, 12 per hour. Each circle has one push per 30 s and a hard cap of 30 per
+  hour, whoever sends. A ping that can't go now becomes the circle's single pending push, and
+  several such pings coalesce into it. `hearthPushFlush` runs every minute and sends any pending push
+  that is due. No function sleeps.
+- **The message.** It is the same for every circle: data `{t: "hearth"}`. Web and Android show the
+  generic text from their own catalog. iOS shows an APNs alert whose text keys
+  (`hearthPush_title`, `hearthPush_body`) come from the app's string catalog.
+- **Ledger.** `HEARTH_PUSH_REGISTRATION` covers the token request, the slot write or removal and the
+  auth key. `HEARTH_PUSH_PING` covers each ping. Both are class `NONE`, with no patient data.
+- **Formats.** `packages/conformance/hearth/push.json` is checked by the function, web, Android and
+  iOS tests.
+
+| Platform | Token and permission                                                         | Notice when closed                                                                   | Turn on                                                            |
+| -------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Web      | `firebase/messaging` behind a port, VAPID key from `VITE_FIREBASE_VAPID_KEY` | `/hearth-push-sw.js` (own scope, generated from the catalogs, never reads a payload) | Family circle page, per circle                                     |
+| Android  | `firebase-messaging`, POST_NOTIFICATIONS with the quiet-notice explainer     | "Family circle alerts" channel, same generic text even unlocked                      | Family circle screen (one switch for the device)                   |
+| iOS      | `FirebaseMessaging` after APNs registration, `UNUserNotificationCenter`      | APNs alert with catalog keys; quiet in the foreground                                | `AppModel.hearthPush` is ready; the SwiftUI Hearth screen wires it |
+
+**Steps that need the console (Terraform can't do them).**
+
+1. **APNs auth key.** In the Apple Developer portal, go to Certificates, IDs & Profiles, then Keys, and
+   create a key with "Apple Push Notifications service (APNs)". Download the `.p8` file (you can
+   download it only once). Note the Key ID and your Team ID. In the Firebase console, open Project
+   settings, then Cloud Messaging, then the Apple app `app.inclusion`. Under "APNs Authentication
+   Key", upload the `.p8` with the Key ID and Team ID. Make sure the App ID `app.inclusion` has the
+   Push Notifications capability.
+2. **Web Push (VAPID) key.** In the Firebase console, open Project settings, then Cloud Messaging,
+   then "Web configuration" and "Web Push certificates". Click "Generate key pair" and copy the
+   public key. Set it as `VITE_FIREBASE_VAPID_KEY` in `apps/web/.env.local`, and as the GitHub
+   repository variable `FIREBASE_VAPID_KEY` for the deploy workflow. This is a public key, not a
+   secret. Without it, the web shows "can't get alerts while Inclusion is closed".
+3. **Apply and deploy.** Run a targeted `terraform plan` and `apply` for the new APIs, the TTL fields
+   and the rules release. Then deploy the functions (`hearthPing`, `hearthPushFlush`, `hearthPushCap`)
+   through CI.
 
 ## AI cost control
 
