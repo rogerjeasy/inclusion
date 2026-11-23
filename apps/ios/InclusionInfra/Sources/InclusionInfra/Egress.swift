@@ -299,8 +299,8 @@ private final class ListenerHandle: @unchecked Sendable {
 
 /// The portal's HTTP exchange. SmartPortal writes each request to the ledger before handing it
 /// here. Ephemeral session (no cookies, no cache), redirects never followed (a redirect could carry
-/// the token elsewhere), and responses capped at PORTAL_MAX_RESPONSE_BYTES.
-final class PortalHTTP: NSObject, SmartTransport, URLSessionTaskDelegate, URLSessionDataDelegate, @unchecked Sendable {
+/// the token elsewhere), and bodies streamed and capped at PORTAL_MAX_RESPONSE_BYTES.
+final class PortalHTTP: NSObject, SmartTransport, URLSessionTaskDelegate, @unchecked Sendable {
     private lazy var session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
@@ -320,10 +320,15 @@ final class PortalHTTP: NSObject, SmartTransport, URLSessionTaskDelegate, URLSes
             req.httpBody = Data(form.utf8)
         }
         do {
-            let (data, res) = try await session.data(for: req)
+            let (bytes, res) = try await session.bytes(for: req)
             let status = (res as? HTTPURLResponse)?.statusCode ?? 0
-            guard data.count <= PORTAL_MAX_RESPONSE_BYTES else { throw PortalError.FAILED }
-            return SmartResponse(status: status, body: (200..<300).contains(status) ? data : Data())
+            // A body that says it is too large is refused before it is read.
+            guard res.expectedContentLength <= Int64(PORTAL_MAX_RESPONSE_BYTES) else { bytes.task.cancel(); throw PortalError.FAILED }
+            guard (200..<300).contains(status) else { bytes.task.cancel(); return SmartResponse(status: status, body: Data()) }
+            do { return SmartResponse(status: status, body: try await readCapped(bytes, cap: PORTAL_MAX_RESPONSE_BYTES)) } catch {
+                bytes.task.cancel()
+                throw error
+            }
         } catch let e as URLError where [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost, .dataNotAllowed].contains(e.code) {
             throw PortalOffline()
         }
@@ -332,7 +337,15 @@ final class PortalHTTP: NSObject, SmartTransport, URLSessionTaskDelegate, URLSes
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest) async -> URLRequest? { nil }
 
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse) async -> URLSession.ResponseDisposition {
-        response.expectedContentLength > Int64(PORTAL_MAX_RESPONSE_BYTES) ? .cancel : .allow
+}
+
+/// Reads a streamed body, counting as it goes: one byte past `cap` stops the read with FAILED, with
+/// or without a Content-Length (a chunked response is never buffered whole first).
+func readCapped<S: AsyncSequence>(_ bytes: S, cap: Int) async throws -> Data where S.Element == UInt8 {
+    var out = Data()
+    for try await b in bytes {
+        guard out.count < cap else { throw PortalError.FAILED }
+        out.append(b)
     }
+    return out
 }

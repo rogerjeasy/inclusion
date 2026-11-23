@@ -285,6 +285,24 @@ private func expectError(_ e: PortalError, _ body: () throws(PortalError) -> Voi
         #expect(SANDBOX_ISS == "https://launch.smarthealthit.org/v/r4/fhir" && PORTAL_REDIRECT == "app.inclusion://portal/callback")
     }
 
+    // MARK: the response cap
+
+    /// A chunked body with no Content-Length, `n` bytes long.
+    private func chunked(_ n: Int) -> AsyncStream<UInt8> {
+        AsyncStream { c in
+            for _ in 0..<n { c.yield(UInt8(ascii: "x")) }
+            c.finish()
+        }
+    }
+
+    @Test func aStreamedBodyPastTheCapIsRefusedWithoutALength() async throws {
+        #expect(try await readCapped(chunked(64), cap: 64).count == 64)
+        await expectError(.FAILED) { _ = try await readCapped(chunked(65), cap: 64) }
+        // An endless stream stops one byte past the cap.
+        let endless = AsyncStream<UInt8> { c in Task { while !Task.isCancelled { c.yield(0); await Task.yield() } } }
+        await expectError(.FAILED) { _ = try await readCapped(endless, cap: 1_000) }
+    }
+
     // MARK: the results re-pull
 
     @Test func theResultsPortalAsksForOfflineAccessKeepsTheRefreshTokenAndRePullsWithIt() async throws {
