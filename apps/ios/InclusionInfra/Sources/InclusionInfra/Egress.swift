@@ -167,10 +167,12 @@ public final class Egress: @unchecked Sendable {
 
     /// One judge batch through Gemini in Firebase AI Logic, with the same tools and output channel as
     /// on the device. Only the de-identified summary and public questions are in the prompt.
+    /// Below iOS 27 there is no GeminiLanguageModel: nothing is sent, so nothing is recorded.
     func cloudJudge(_ summary: DeidentifiedSummary, prompt: String, model: String, tools: [any FoundationModels.Tool]) async throws {
-        await record(EgressEntry(host: "firebasevertexai.googleapis.com", purpose: .MODEL_CLOUD_BACKUP, bytesOut: prompt.utf8.count, bytesIn: 0, dataClass: .DEIDENTIFIED, carriesPatientData: true))
         #if compiler(>=6.4) && canImport(GeminiLanguageModel)
         if #available(iOS 27.0, macOS 27.0, *) {
+            // On the ledger before it is sent, so even a request that then fails is shown.
+            await record(EgressEntry(host: "firebasevertexai.googleapis.com", purpose: .MODEL_CLOUD_BACKUP, bytesOut: prompt.utf8.count, bytesIn: 0, dataClass: .DEIDENTIFIED, carriesPatientData: true))
             let gemini = FirebaseAI.firebaseAI(backend: .googleAI()).geminiLanguageModel(name: model)
             _ = try await LanguageModelSession(model: gemini, tools: tools).respond(to: prompt)
             return
