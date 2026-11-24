@@ -500,11 +500,16 @@ class PatientController(
         val point = services.data.zip.lookup(s.zip)
         screeningJob?.cancel()
         resumeJob?.cancel()
+        val demo = _view.value.isDemo
         // A sample replaces whatever is on the device: synthetic data never mixes with anything else.
         update { prev ->
+            // A demo is a synthetic patient, so it starts with the cloud backup on to show hybrid
+            // inference: device first, then the de-identified cloud, each call in the ledger. The
+            // person can switch to Device only on the Privacy screen; a later sample keeps that choice.
+            val firstDemoSample = demo && prev.sampleId == null
             PatientState(
-                privacy = prev.privacy,
-                cloudConsentAt = prev.cloudConsentAt,
+                privacy = if (firstDemoSample) PrivacyMode.CLOUD_BACKUP else prev.privacy,
+                cloudConsentAt = if (firstDemoSample) at else prev.cloudConsentAt,
                 autoWipeDays = prev.autoWipeDays,
                 facts = forge(emptyMap(), imp.candidates + s.intake, at),
                 sources = listOf(SourceRecord(SourceKind.SAMPLE, s.name, at, imp.candidates.map { it.id }.toSet().size)),
@@ -752,8 +757,6 @@ class PatientController(
     fun clearTravel() = update { it.copy(travel = null) }
 
     fun setPrivacy(mode: PrivacyMode) {
-        // The demo never uses the cloud: its questions are answered by the demo pack (cost control).
-        if (_view.value.isDemo && mode == PrivacyMode.CLOUD_BACKUP) return
         if (mode == PrivacyMode.DEVICE_ONLY) {
             // Takes effect immediately, even mid-screening (PRV-01); it goes on, device only.
             val wasRunning = _view.value.screening.running
@@ -780,17 +783,23 @@ class PatientController(
         screeningJob = scope.launch {
             try {
                 val input = screenInput()
-                // Demo: answers prepared in advance replace model calls; leftovers stay on the device.
+                // Demo: answers prepared in advance for the synthetic patient replace model calls;
+                // anything left goes to the live judge, with the dial deciding device only or device
+                // then cloud.
                 var verdicts = state.verdicts
                 var prepared = 0
+                var preparedBy: String? = null
+                val preparedKeys = ArrayList<String>()
                 if (demo && bundleVersion != null) {
                     val pack = parseDemoPack(runCatching { services.trials.demoPack(bundleVersion) }.getOrNull())
-                    packVerdicts(pack, state.sampleId, input.facts, bundleVersion, nowIso())?.let {
+                    packVerdicts(pack, state.sampleId, input.facts, bundleVersion, nowIso(), input.now)?.let {
                         prepared = it.size
+                        preparedKeys += it.keys.filter { q -> q !in verdicts }
                         verdicts = it + verdicts
+                        preparedBy = pack?.model
                     }
                 }
-                fun mode() = if (demo) PrivacyMode.DEVICE_ONLY else state.privacy
+                fun mode() = state.privacy
                 val cfg = _view.value.config
                 val out = runScreening(
                     facts = input.facts,
@@ -802,7 +811,11 @@ class PatientController(
                     // The dial is re-read on every call, so switching it off stops the cloud at once.
                     judge = object : JudgePort {
                         override suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode) =
-                            judgeRouter?.judge(summary, batch, mode(), services.judge)?.first ?: services.judge.judge(summary, batch, mode())
+                            judgeRouter?.judge(summary, batch, mode(), services.judge)?.let { (r, rung) -> r.copy(rung = rung) }
+                                ?: services.judge.judge(summary, batch, mode())
+                        // A hybrid retry is the cloud rung itself, so it skips the family-device ladder.
+                        override suspend fun judgeInCloud(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode) =
+                            services.judge.judgeInCloud(summary, batch, mode())
                         override suspend fun warmUp() = services.judge.warmUp()
                     },
                     config = input.config,
@@ -822,7 +835,7 @@ class PatientController(
                 if (gen != generation) return@launch
                 val paused = out.paused
                 if (paused != null) {
-                    update { it.copy(verdicts = out.verdicts) }
+                    update { it.copy(verdicts = out.verdicts, verdictBy = it.verdictBy + preparedKeys.associateWith { VerdictSource.PREPARED } + out.sources) }
                     _view.update { it.copy(screening = ScreeningRun(false, it.screening.event, null, paused)) }
                     flushTelemetry()
                     resumeWhenPossible(paused, gen)
@@ -831,6 +844,8 @@ class PatientController(
                 update {
                     it.copy(
                         verdicts = out.verdicts,
+                        verdictBy = it.verdictBy + preparedKeys.associateWith { VerdictSource.PREPARED } + out.sources,
+                        preparedBy = preparedBy ?: it.preparedBy,
                         screeningPending = false,
                         lastScreening = ScreeningRecord(nowIso(), out.stats.trials, out.stats.judgedOnDevice, out.stats.judgedInCloud, out.stats.unknown, bundleVersion),
                     )
