@@ -35,7 +35,9 @@ export function readFirebaseConfig(env: EnvLike): FirebaseWebConfig {
     else out[field] = v;
   }
   if (missing.length > 0) {
-    throw new Error(`Missing Firebase config: ${missing.join(', ')} (see .env.example)`);
+    throw new Error(
+      `Missing Firebase config: ${missing.join(', ')} (see apps/console/.env.example)`,
+    );
   }
   return out;
 }
