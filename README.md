@@ -1,24 +1,95 @@
-# Inclusion
+# Inclusion: the trial matcher that asks your own device first
 
-[![CI: conformance on web, Android and iOS](https://github.com/rogerjeasy/inclusion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogerjeasy/inclusion/actions/workflows/ci.yml)
+Inclusion checks a cancer patient's records against recruiting clinical trials. Every decision about
+**where the AI runs** is made per question and shown to the patient: rules on the device first, then
+the on-device model, then a trusted family device, then the cloud model with a de-identified summary,
+and nothing at all if the patient says no. It is built on **Firebase AI Logic** for web, Android and
+iOS. Apache-2.0.
 
-Private clinical-trial screening that runs on the patient's device. Apache-2.0.
+**Live app:** https://inclusion-2fd28-app.web.app (no account, synthetic patients only)
 
-**Conformance (OPS-04):** the 22 shared engine vectors in `packages/conformance/vectors` run on
-every push against all three engines: web (`apps/web/src/domain/engine/conformance.test.ts`),
-Android (`:domain:test`) and iOS (`swift test` in `InclusionDomain`). The badge is green only when
-every platform gives the same answers.
+## TL;DR for judges
 
-## Try it
+1. Open the live app and tap **Try the demo**. Pick **Rosa**.
+2. Follow the demo rail at the top: **Confirm all and check trials**. It works in any browser. With
+   Gemini Nano in Chrome, questions are answered on the device. Without it, the de-identified cloud
+   backup answers (the demo is a synthetic patient, so the backup starts on).
+3. Read **How each answer was reached** on the results page: rules, answers prepared in advance, this
+   device, a family device, the cloud, still open. Each count is real for that run.
+4. Open a trial and tap a rule: the **evidence trail** shows the rule as written, the fact it used, the
+   sentence in the record that fact came from, and **which model or rule answered it**.
+5. Open **Privacy**: the dial (device only, or device first with a private cloud backup), the exact
+   text that can leave, and the **Privacy Ledger** of every request with its size and data class.
+6. Try **Door Check** ("trastuzumab deruxtecan"): which of today's open trials a treatment would close.
 
-**Live app:** https://inclusion-2fd28-app.web.app — tap **Try the demo** (no account), pick a synthetic
-patient (Rosa, Daniel or Mei), confirm the facts, then **Check trials**. The trial list is real:
-recruiting US breast-cancer and NSCLC trials from ClinicalTrials.gov, compiled into checklists by
-Firebase AI Logic and published only after deterministic validation gates.
+## The problem
 
-In a browser without on-device Gemini Nano, open **Privacy** and switch the dial to _Device first,
-private cloud backup_ to see hybrid inference: the judge then runs `PREFER_ON_DEVICE`, and every
-cloud call is listed in the Privacy Ledger with the exact de-identified summary it could carry.
+About 7 in 100 US adults with cancer take part in a treatment trial
+([Unger et al., 2024](https://pubmed.ncbi.nlm.nih.gov/38564681/)). One reason is that finding out which
+trials might fit means reading hundreds of pages of eligibility text against your own records. The
+records are the most private data a person has, so sending them to a cloud model to do that reading is
+the wrong trade. Inclusion does the reading where the records are.
+
+## How Firebase AI Logic is used
+
+| Task                                                   | Inference mode                                                     | Why there                                                       | Code                                                                                                                                                                                                                |
+| ------------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trial questions (the judge)                            | `ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` with the patient's consent | Private: sees only a de-identified summary (no names or dates)  | [web](apps/web/src/infra/model/aiLogic.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/AiLogicGateway.kt) · [iOS](apps/ios/InclusionInfra/Sources/InclusionInfra/AILogic.swift)       |
+| Hybrid retry: a device answer that failed the checks   | `ONLY_IN_CLOUD`, only with the backup on                           | Load-bearing hybrid: the cloud fixes what the device got wrong  | [`needsCloudRetry`](apps/web/src/application/patient/screening.ts)                                                                                                                                                  |
+| Reading reports, notes, photos; Trial Q&A; Daily Pulse | `ONLY_ON_DEVICE`, always                                           | Raw records never leave the device, in any mode                 | [web](apps/web/src/infra/model/aiLogic.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/device/OnDeviceModel.kt)                                                                              |
+| "What is a CEA test?" (public explainer)               | `PREFER_IN_CLOUD` → device → glossary                              | Public question, no patient data: the cloud is the better model | [web](apps/web/src/infra/model/explainer.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/ExplainerGateway.kt) · [iOS](apps/ios/InclusionInfra/Sources/InclusionInfra/Explainer.swift) |
+| Compiling trial eligibility text into checklists       | `ONLY_IN_CLOUD` (operator console)                                 | Public registry text, a large model, run once per trial         | [console](apps/console/src/infra/model.ts)                                                                                                                                                                          |
+
+Before any model runs, a deterministic engine settles what rules can settle: hard criteria, and simple
+soft questions such as "ECOG 0-2" or "ANC ≥ 1,500/mm³" ([`settle.ts`](apps/web/src/domain/engine/settle.ts)).
+Every model answer goes through a fail-closed validator that turns anything it cannot prove into
+"Unknown". The device port throws unless the SDK reports the answer really came from the device.
+
+```mermaid
+flowchart LR
+  Q[Trial question] --> R{Rules can settle it?}
+  R -- yes --> A[Answer: rules, no AI]
+  R -- no --> D{On-device model?}
+  D -- yes --> V[Fail-closed validator]
+  D -- no --> F{Trusted family device?}
+  F -- yes, end-to-end encrypted --> V
+  F -- no --> C{Cloud backup on?}
+  C -- yes, de-identified summary only --> V
+  C -- no --> O[Stays open: a question for the care team]
+  V -- accepted --> A2[Answer, labelled with its source]
+  V -- failed, backup on --> CR[Ask the cloud once] --> V
+  V -- failed --> O
+```
+
+## Evidence
+
+| Measure                                               | Result                                                                           | Source                                    |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- |
+| Judge, Gemini Nano in Chrome (141 labelled questions) | 61.0% agreement, 8.5% unsafe (target ≤ 5%), 39.7% Unknown                        | [eval/RESULTS.md](eval/RESULTS.md)        |
+| Judge, cloud model                                    | Not measured yet (the project's AI spend cap blocked paid calls)                 | [eval/RESULTS.md](eval/RESULTS.md)        |
+| Rules settler on the live trial list                  | Settles 149 of 6,037 distinct soft questions for Rosa before any model is called | `eval/scripts/settle-coverage.ts`         |
+| Shared engine vectors                                 | The same answers on web, Android and iOS (`packages/conformance`)                | `pnpm test`, `:domain:test`, `swift test` |
+
+All patients and labels here are synthetic and labelled by the author; no physician has reviewed them.
+Nano's unsafe rate is above the target, which is why the validator, the hybrid retry and the "possible
+match: only the study team can confirm" wording exist.
+
+## Honest limits
+
+- **Not a medical device and not medical advice.** Results say "possible match", never "eligible".
+- **Android and iOS** build and pass their unit and conformance tests, but have not been run on Gemini
+  Nano hardware or an iOS 27 device. On iOS, on-device inference uses Apple's Foundation Models
+  (`SystemLanguageModel`) directly, because firebase-ios-sdk 13 removed `HybridModel`; the cloud path
+  uses Firebase AI Logic's `GeminiLanguageModel`.
+- **Synthetic data only** in the demo; the trial list is real (recruiting US breast-cancer and NSCLC
+  trials from ClinicalTrials.gov).
+- See [NOTICE](NOTICE) for third-party data and terms (LOINC, ClinicalTrials.gov, PRO-CTCAE).
+
+**Conformance (OPS-04):** the shared engine vectors in `packages/conformance/vectors` run on every push
+against all three engines: web (`apps/web/src/domain/engine/conformance.test.ts`), Android
+(`:domain:test`) and iOS (`swift test` in `InclusionDomain`).
+
+# Feature reference
 
 ## What the web app does (patient side)
 
@@ -156,10 +227,10 @@ encrypted share link the web viewer opens), and Privacy (dial, ledger, wipe). Re
 ported and checked against `packages/conformance/records`, generated from the web code by
 `apps/web/src/records/nativeFixtures.test.ts`.
 
-| Platform | On-device model                                                                                                                         | Cloud backup (opt-in)                             | Not yet                                                                                                                          |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`)                                                      | Firebase AI Logic                                 | Nothing                                                                                                                          |
-| iOS      | Apple's on-device model in Firebase AI Logic's Foundation Models integration (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE` applied by the app) | Firebase AI Logic `GeminiLanguageModel` (iOS 27+) | Image input to the on-device model (not offered on device by Firebase AI Logic; photos go through Apple Vision text recognition) |
+| Platform | On-device model                                                                                                                                                 | Cloud backup (opt-in)                             | Not yet                                                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`)                                                                              | Firebase AI Logic                                 | Nothing                                                                                                                          |
+| iOS      | Apple's Foundation Models `SystemLanguageModel`, called directly (the iOS SDK has no hybrid mode; the app applies `ONLY_ON_DEVICE` / `PREFER_ON_DEVICE` itself) | Firebase AI Logic `GeminiLanguageModel` (iOS 27+) | Image input to the on-device model (not offered on device by Firebase AI Logic; photos go through Apple Vision text recognition) |
 
 ### iOS and Firebase AI Logic
 
@@ -324,12 +395,12 @@ app then fetches and decrypts the alert from the circle's mailbox.
 
 ## AI cost control
 
-| Where                 | What it costs      | How it is kept down                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| --------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Demo (any platform)   | Nothing at runtime | The three synthetic patients' questions are answered once per bundle by `eval/scripts/build-demo-pack.ts` and published at `/bundles/oncology-us-v{N}.demo.json`. A demo screens with it, never calls a cloud model (the backup is off in the demo), and checks any leftover question on the device only. Replies are cached in Firestore (`demoPackCache`, keyed by model and exact prompt), so a rebuild only pays for new questions. |
-| Development and tests | Nothing by default | Dev and test builds can't reach the cloud judge unless `VITE_AI_LIVE=true`; unit tests use fakes.                                                                                                                                                                                                                                                                                                                                       |
-| Compiling trials      | The main cost      | Only new or amended eligibility text is compiled (`sourceHash`). `compile-batch.ts` meters every call (input, prompt-cache share, output, thinking) and stops at `MAX_TOKENS` (default 2M).                                                                                                                                                                                                                                             |
-| Accounts              | Only with consent  | The cloud backup runs only when the patient turned it on, and the Remote Config kill switch can stop it.                                                                                                                                                                                                                                                                                                                                |
+| Where                 | What it costs      | How it is kept down                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Demo (any platform)   | Little at runtime  | The three synthetic patients' questions are answered in advance by `eval/scripts/build-demo-pack.ts` and published at `/bundles/oncology-us-v{N}.demo.json`. Answers are keyed by question text and by the exact de-identified summary, so they survive a new trial list. A demo screens with them first; only leftover questions go to the device, then (backup on by default for synthetic patients) the cloud judge, under the AI spend cap and the Remote Config kill switch. Replies are cached in Firestore (`demoPackCache`, keyed by model and exact prompt), so a rebuild only pays for new questions. |
+| Development and tests | Nothing by default | Dev and test builds can't reach the cloud judge unless `VITE_AI_LIVE=true`; unit tests use fakes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Compiling trials      | The main cost      | Only new or amended eligibility text is compiled (`sourceHash`). `compile-batch.ts` meters every call (input, prompt-cache share, output, thinking) and stops at `MAX_TOKENS` (default 2M).                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Accounts              | Only with consent  | The cloud backup runs only when the patient turned it on, and the Remote Config kill switch can stop it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 Run after each bundle build: `MAX_CALLS=600 pnpm --filter @inclusion/eval exec tsx scripts/build-demo-pack.ts` (add `--dry-run` to see how many calls it would make, at no cost).
 To build the pack at no cost, let Gemini Nano answer instead: start the dev server (`pnpm dev:web`), then run
