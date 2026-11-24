@@ -7,6 +7,8 @@ export default tseslint.config(
   {
     ignores: [
       '**/node_modules/**',
+      // Local agent worktrees (git-ignored checkouts of other branches).
+      '.claude/**',
       '**/dist/**',
       '**/lib/**',
       '**/build/**',
