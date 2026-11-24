@@ -25,6 +25,10 @@ public struct RoutedJudge: JudgePort {
     public func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode) async -> JudgeResult {
         await router.route(summary, batch, mode, local: local)
     }
+    /// A hybrid retry is the cloud rung itself, so it skips the family-device ladder.
+    public func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode, options: JudgeOptions) async -> JudgeResult {
+        options.cloud ? await local.judge(summary, batch, mode, options: options) : await judge(summary, batch, mode)
+    }
 }
 
 // MARK: - Lending this device's model (hosting)

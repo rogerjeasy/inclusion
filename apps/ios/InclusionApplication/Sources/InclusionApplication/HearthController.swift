@@ -667,10 +667,10 @@ public final class HearthController: JudgeRouting {
         }
         let ms = Int(Date().timeIntervalSince(started) * 1000)
         switch out {
-        case .ok(let text): return JudgeResult(reply: .text(text), source: .ON_DEVICE, latencyMs: ms)
+        case .ok(let text): return JudgeResult(reply: .text(text), source: .ON_DEVICE, latencyMs: ms, rung: .FAMILY_DEVICE)
         // Fail closed: a timeout or a refusal leaves this batch Unknown (and retried next time).
-        case .timeout: return JudgeResult(reply: .error(.timeout), source: nil, fallback: .timeout, latencyMs: ms)
-        case .declined, .unavailable: return JudgeResult(reply: .error(.busy), source: nil, fallback: .unavailable, latencyMs: ms)
+        case .timeout: return JudgeResult(reply: .error(.timeout), source: nil, fallback: .timeout, latencyMs: ms, rung: .FAMILY_DEVICE)
+        case .declined, .unavailable: return JudgeResult(reply: .error(.busy), source: nil, fallback: .unavailable, latencyMs: ms, rung: .FAMILY_DEVICE)
         }
     }
 

@@ -111,6 +111,11 @@ public enum ModelAvailability: String, Sendable, CaseIterable {
 }
 
 public enum InferenceSource: String, Sendable { case ON_DEVICE, IN_CLOUD }
+
+/// Where one soft-question answer came from (the evidence trail labels each with it). PREPARED is
+/// the demo pack: answered in advance for a synthetic patient. RULES: settled without a model.
+public enum VerdictSource: String, Sendable, CaseIterable { case RULES, PREPARED, ON_DEVICE, FAMILY_DEVICE, IN_CLOUD }
+public typealias VerdictSources = [String: VerdictSource]
 /// Privacy Dial: the patient's setting is the judge's inference mode.
 public enum PrivacyMode: String, Sendable { case DEVICE_ONLY, CLOUD_BACKUP }
 
@@ -122,13 +127,30 @@ public struct JudgeResult: Sendable {
     public let source: InferenceSource?
     public var fallback: RouteFallback
     public var latencyMs: Int
-    public init(reply: JudgeReply, source: InferenceSource?, fallback: RouteFallback = .none, latencyMs: Int = 0) {
-        self.reply = reply; self.source = source; self.fallback = fallback; self.latencyMs = latencyMs
+    /// Hearth: the ladder rung that answered (nil = this device or the cloud, as before).
+    public var rung: JudgeRung?
+    public init(reply: JudgeReply, source: InferenceSource?, fallback: RouteFallback = .none, latencyMs: Int = 0, rung: JudgeRung? = nil) {
+        self.reply = reply; self.source = source; self.fallback = fallback; self.latencyMs = latencyMs; self.rung = rung
     }
+}
+
+public struct JudgeOptions: Sendable, Equatable {
+    /// Hybrid retry: ask the cloud model directly (ONLY_IN_CLOUD), for questions a device answered
+    /// badly. Honoured only when the mode is CLOUD_BACKUP and the Remote Config kill switch allows it.
+    public var cloud: Bool
+    public init(cloud: Bool = false) { self.cloud = cloud }
 }
 
 public protocol JudgePort: Sendable {
     func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode) async -> JudgeResult
+    func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode, options: JudgeOptions) async -> JudgeResult
+}
+
+public extension JudgePort {
+    /// A judge with no cloud path of its own cannot retry in the cloud: that call answers nothing.
+    func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode, options: JudgeOptions) async -> JudgeResult {
+        options.cloud ? JudgeResult(reply: .error(.sdk), source: nil, fallback: .unavailable) : await judge(summary, batch, mode)
+    }
 }
 
 /// What a device-only model call is for; each has its own structured (@Generable) reading.
