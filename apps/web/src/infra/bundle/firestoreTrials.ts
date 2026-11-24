@@ -11,7 +11,12 @@ import {
   persistentMultipleTabManager,
   type Firestore,
 } from 'firebase/firestore';
-import { demoPackPath, type LedgerPort, type TrialsPort } from '../../application';
+import {
+  demoPackPath,
+  demoPackVersions,
+  type LedgerPort,
+  type TrialsPort,
+} from '../../application';
 import productionKeys from '@inclusion/conformance/signing/keys.json';
 import { createBundleTrials, INSTALLED_KEY } from './bundleTrials';
 import { createManifestVerifier, parseKeys } from './signature';
@@ -87,18 +92,20 @@ export function createFirestoreTrials(
 
 /**
  * The public demo pack for a bundle version (answers prepared in advance for the synthetic demo
- * patients). The same file for everyone, cached in memory; null when it isn't published.
+ * patients). The same file for everyone, cached in memory. When this trial list has no pack yet,
+ * the newest pack of the few lists before it is used: its answers are keyed by question text, so
+ * they still answer every unchanged question. Null when none is published.
  */
 export function createDemoPackFetcher(
   ledger?: LedgerPort,
 ): (bundleVersion: number) => Promise<unknown> {
-  const cache = new Map<number, Promise<unknown>>();
-  return (bundleVersion) => {
-    let p = cache.get(bundleVersion);
+  const files = new Map<number, Promise<unknown>>();
+  const one = (version: number): Promise<unknown> => {
+    let p = files.get(version);
     if (!p) {
       p = (async () => {
         try {
-          const res = await fetch(demoPackPath(bundleVersion), { credentials: 'omit' });
+          const res = await fetch(demoPackPath(version), { credentials: 'omit' });
           void ledger?.append({
             host: location.host,
             purpose: 'TRIAL_LIST_DOWNLOAD',
@@ -112,8 +119,15 @@ export function createDemoPackFetcher(
           return null;
         }
       })();
-      cache.set(bundleVersion, p);
+      files.set(version, p);
     }
     return p;
+  };
+  return async (bundleVersion) => {
+    for (const v of demoPackVersions(bundleVersion)) {
+      const pack = await one(v);
+      if (pack !== null) return pack;
+    }
+    return null;
   };
 }
