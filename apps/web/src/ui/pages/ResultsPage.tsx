@@ -54,7 +54,12 @@ function RouteSummary({ stats, isDemo }: { stats: ScreeningStats; isDemo: boolea
         ]
       : []),
     { key: 'cloud', icon: 'cloud', label: t('results.routeCloud'), count: stats.judgedInCloud },
-    { key: 'open', icon: 'circle-dashed', label: t('results.routeOpen'), count: stats.unknown },
+    {
+      key: 'open',
+      icon: 'circle-dashed',
+      label: t('results.routeOpen'),
+      count: stats.openQuestions ?? stats.unknown,
+    },
   ];
   const retried = stats.retriedInCloud ?? 0;
   return (
@@ -205,9 +210,11 @@ function ScreeningPanel() {
         {e?.phase === 'DONE' && e.stats.rulesOnly && (
           <Alert>
             {t(
-              isDemo && (e.stats.prepared ?? 0) > 0
-                ? 'results.rulesOnlyPrepared'
-                : 'results.rulesOnly',
+              state.privacy === 'CLOUD_BACKUP'
+                ? 'results.rulesOnlyCloudOff'
+                : isDemo && (e.stats.prepared ?? 0) > 0
+                  ? 'results.rulesOnlyPrepared'
+                  : 'results.rulesOnly',
             )}
           </Alert>
         )}
