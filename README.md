@@ -22,6 +22,11 @@ iOS. Apache-2.0.
    text that can leave, and the **Privacy Ledger** of every request with its size and data class.
 6. Try **Door Check** ("trastuzumab deruxtecan"): which of today's open trials a treatment would close.
 
+<p>
+  <img src="brand/screenshots/evidence-trail.png" alt="Evidence trail: the rule ECOG 0-2 as written, settled by the rules on this device with no AI, from the fact ECOG 1 and the sentence in the record it came from" width="49%">
+  <img src="brand/screenshots/privacy-dial.png" alt="Where the AI runs: Device only, or Device first with a private cloud backup, and a button to see exactly what would leave" width="49%">
+</p>
+
 ## The problem
 
 About 7 in 100 US adults with cancer take part in a treatment trial
