@@ -217,6 +217,16 @@ export const en = {
     badge: 'Demo',
     banner:
       'You’re seeing a synthetic patient. This demo is private to you and isn’t saved to an account.',
+    railLabel: 'Demo steps',
+    step1: 'Pick a synthetic patient',
+    step2: 'Confirm the facts',
+    step3: 'Check trials',
+    next1: 'Choose a patient',
+    next2: 'Review the facts',
+    next2Here: 'Confirm all and check trials',
+    next3: 'Check trials',
+    done: 'See what left this device',
+    stepDone: 'done',
   },
   auth: {
     signInTitle: 'Sign in',

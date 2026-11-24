@@ -152,6 +152,7 @@ export const enSite = {
     groupTrials: 'Trials',
     groupCare: 'Care and learning',
     groupSettings: 'Settings',
+    groupMore: 'More tools',
     timeline: 'Timeline',
     interview: 'Guided questions',
     people: 'People',

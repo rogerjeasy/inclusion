@@ -167,6 +167,7 @@ export const deSite = {
     groupTrials: 'Studien',
     groupCare: 'Versorgung und Wissen',
     groupSettings: 'Einstellungen',
+    groupMore: 'Weitere Werkzeuge',
     timeline: 'Verlauf',
     interview: 'Geführte Fragen',
     people: 'Personen',

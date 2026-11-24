@@ -315,6 +315,8 @@ export const frPatient = {
     showNotMatchOne: 'Afficher {count} essai qui ne correspond pas',
     showNotMatchOther: 'Afficher les {count} essais qui ne correspondent pas',
     hideNotMatch: 'Masquer les essais qui ne correspondent pas',
+    showAll: 'Tout afficher ({count})',
+    showFewer: 'Afficher les 10 premiers',
     whyOrder: 'Pourquoi cet ordre ?',
     whyOrderBody:
       'Les essais sont classés selon une règle fixe et publique : d’abord les correspondances possibles, puis moins de questions ouvertes, des centres plus proches, une phase plus avancée, plus de centres proches, puis la mise à jour la plus récente. Personne ne peut payer pour être mieux placé.',
@@ -324,8 +326,9 @@ export const frPatient = {
     excludedOne: '{count} essai n’avait aucun centre qui recrute dans votre zone de déplacement.',
     excludedOther:
       '{count} essais n’avaient aucun centre qui recrute dans votre zone de déplacement.',
-    emptyTitle: 'Aucune correspondance possible pour l’instant',
-    emptyBody: 'Cela peut changer. Voici ce qui peut aider :',
+    emptyTitle: 'Aucun essai n’est encore une correspondance possible',
+    emptyBody:
+      'Vos essais les plus proches sont listés ci-dessus. Ces étapes peuvent ouvrir d’autres portes :',
     emptyRadius: 'Élargissez votre zone de déplacement.',
     emptyFacts: 'Apportez à votre équipe soignante les questions qui tranchent le plus d’essais.',
     emptyCalendar: 'Regardez les essais qui pourraient s’ouvrir bientôt.',

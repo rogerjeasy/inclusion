@@ -220,6 +220,16 @@ export const fr: Translation = {
     badge: 'Démo',
     banner:
       'Vous voyez un patient fictif. Cette démo est privée et n’est pas enregistrée dans un compte.',
+    railLabel: 'Étapes de la démo',
+    step1: 'Choisir un patient fictif',
+    step2: 'Confirmer les données',
+    step3: 'Vérifier les essais',
+    next1: 'Choisir un patient',
+    next2: 'Revoir les données',
+    next2Here: 'Tout confirmer et vérifier les essais',
+    next3: 'Vérifier les essais',
+    done: 'Voir ce qui a quitté cet appareil',
+    stepDone: 'fait',
   },
   auth: {
     signInTitle: 'Se connecter',

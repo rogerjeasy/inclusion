@@ -164,6 +164,7 @@ export const itSite = {
     groupTrials: 'Studi',
     groupCare: 'Cura e informazione',
     groupSettings: 'Impostazioni',
+    groupMore: 'Altri strumenti',
     timeline: 'Cronologia',
     interview: 'Domande guidate',
     people: 'Persone',

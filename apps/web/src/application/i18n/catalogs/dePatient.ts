@@ -313,6 +313,8 @@ export const dePatient = {
     showNotMatchOne: '{count} Studie zeigen, die nicht passt',
     showNotMatchOther: '{count} Studien zeigen, die nicht passen',
     hideNotMatch: 'Studien ausblenden, die nicht passen',
+    showAll: 'Alle {count} anzeigen',
+    showFewer: 'Die ersten 10 anzeigen',
     whyOrder: 'Warum diese Reihenfolge?',
     whyOrderBody:
       'Studien werden nach einer festen, veröffentlichten Regel sortiert: zuerst mögliche Übereinstimmungen, dann weniger offene Fragen, nähere Zentren, spätere Phase, mehr Zentren in der Nähe und zuletzt die neueste Aktualisierung. Niemand kann für einen besseren Platz bezahlen.',
@@ -321,8 +323,9 @@ export const dePatient = {
     unsave: 'Aus Merkliste entfernen',
     excludedOne: '{count} Studie hatte kein rekrutierendes Zentrum in Ihrer Reiseentfernung.',
     excludedOther: '{count} Studien hatten kein rekrutierendes Zentrum in Ihrer Reiseentfernung.',
-    emptyTitle: 'Gerade keine möglichen Übereinstimmungen',
-    emptyBody: 'Das kann sich ändern. Das kann helfen:',
+    emptyTitle: 'Noch keine Studie ist ein möglicher Treffer',
+    emptyBody:
+      'Ihre nächstliegenden Studien stehen oben. Diese Schritte können weitere Türen öffnen:',
     emptyRadius: 'Vergrößern Sie Ihre Reiseentfernung.',
     emptyFacts: 'Bringen Sie die Fragen, die die meisten Studien klären, zu Ihrem Behandlungsteam.',
     emptyCalendar: 'Sehen Sie sich Studien an, die sich bald öffnen könnten.',

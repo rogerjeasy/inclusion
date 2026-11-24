@@ -217,6 +217,16 @@ export const es: Translation = {
     badge: 'Demo',
     banner:
       'Está viendo un paciente ficticio. Esta demo es privada y no se guarda en ninguna cuenta.',
+    railLabel: 'Pasos de la demo',
+    step1: 'Elegir un paciente ficticio',
+    step2: 'Confirmar los datos',
+    step3: 'Revisar ensayos',
+    next1: 'Elegir un paciente',
+    next2: 'Revisar los datos',
+    next2Here: 'Confirmar todo y revisar ensayos',
+    next3: 'Revisar ensayos',
+    done: 'Ver qué salió de este dispositivo',
+    stepDone: 'hecho',
   },
   auth: {
     signInTitle: 'Iniciar sesión',

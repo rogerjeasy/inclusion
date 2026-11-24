@@ -224,6 +224,16 @@ export const de: Translation = {
     badge: 'Demo',
     banner:
       'Sie sehen eine erfundene Person. Diese Demo gehört nur Ihnen und wird in keinem Konto gespeichert.',
+    railLabel: 'Schritte der Demo',
+    step1: 'Fiktive Person wählen',
+    step2: 'Angaben bestätigen',
+    step3: 'Studien prüfen',
+    next1: 'Person wählen',
+    next2: 'Angaben ansehen',
+    next2Here: 'Alle bestätigen und Studien prüfen',
+    next3: 'Studien prüfen',
+    done: 'Sehen, was dieses Gerät verlassen hat',
+    stepDone: 'erledigt',
   },
   auth: {
     signInTitle: 'Anmelden',
