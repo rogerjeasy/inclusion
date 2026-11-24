@@ -6,7 +6,9 @@ package app.inclusion.application
 import app.inclusion.domain.DeidentifiedSummary
 import app.inclusion.domain.engine.CriteriaProgram
 import app.inclusion.domain.engine.JudgeBatch
+import app.inclusion.domain.engine.JudgeError
 import app.inclusion.domain.engine.JudgeReply
+import app.inclusion.domain.hearth.JudgeRung
 import kotlinx.serialization.json.JsonElement
 
 // ---------- Session (AGENTS.md §2) ----------
@@ -124,6 +126,14 @@ enum class ModelAvailability { AVAILABLE, DOWNLOADABLE, DOWNLOADING, UNAVAILABLE
 
 enum class InferenceSource { ON_DEVICE, IN_CLOUD }
 
+/**
+ * Where one soft-question answer came from (the evidence trail labels each with it). PREPARED is
+ * the demo pack: answered in advance for a synthetic patient. RULES: settled without a model.
+ */
+enum class VerdictSource { RULES, PREPARED, ON_DEVICE, FAMILY_DEVICE, IN_CLOUD }
+
+typealias VerdictSources = Map<String, VerdictSource>
+
 /** Privacy Dial (PRV-01): the patient's setting is the judge's inference mode. */
 enum class PrivacyMode { DEVICE_ONLY, CLOUD_BACKUP }
 
@@ -133,11 +143,25 @@ enum class PrivacyMode { DEVICE_ONLY, CLOUD_BACKUP }
  */
 enum class ModelFault { TIMEOUT, BUSY, QUOTA, BATTERY, BACKGROUND, UNAVAILABLE, ERROR }
 
-data class JudgeResult(val reply: JudgeReply, val source: InferenceSource?, val fault: ModelFault? = null)
+data class JudgeResult(
+    val reply: JudgeReply,
+    val source: InferenceSource?,
+    val fault: ModelFault? = null,
+    /** Hearth: the rung of the privacy ladder that answered (null without a family circle). */
+    val rung: JudgeRung? = null,
+)
 
 /** The judge's prompt can only be built from a DeidentifiedSummary and public questions. */
 interface JudgePort {
     suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult
+
+    /**
+     * Hybrid retry: asks the cloud model directly (ONLY_IN_CLOUD) for questions a device answered
+     * badly. Honoured only when [mode] is CLOUD_BACKUP and the Remote Config kill switch allows it;
+     * otherwise, and by default, nothing is sent and the result has no source.
+     */
+    suspend fun judgeInCloud(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult =
+        JudgeResult(JudgeReply.Error(JudgeError.SDK), null, ModelFault.UNAVAILABLE)
 
     /** Loads the on-device model before a screening, so the first question isn't slow (PLT-02). */
     suspend fun warmUp() {}
