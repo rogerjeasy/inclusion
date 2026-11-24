@@ -5,24 +5,34 @@
 // batch (MAT-13), so a paused or killed app resumes where it left off. The scheduler warms the
 // model up first, retries BUSY with capped exponential backoff and jitter, and pauses cleanly on
 // a quota, battery or background stop instead of turning unanswered questions into Unknown.
+// Before any of that, the soft questions rules can settle (ECOG, lab thresholds, age; the domain's
+// Settle.kt) are answered without a model, and with the cloud backup on, what a device answered
+// badly is asked once more in the cloud (hybrid retry).
 package app.inclusion.application
 
+import app.inclusion.domain.DeidentifiedSummary
 import app.inclusion.domain.engine.CriteriaProgram
 import app.inclusion.domain.engine.EngineConfig
 import app.inclusion.domain.engine.Facts
+import app.inclusion.domain.engine.JudgeBatch
 import app.inclusion.domain.engine.JudgeError
+import app.inclusion.domain.engine.JudgeQuestion
 import app.inclusion.domain.engine.JudgeReply
 import app.inclusion.domain.engine.LocationProfile
 import app.inclusion.domain.engine.MAX_BATCH_SIZE
 import app.inclusion.domain.engine.ScreenInput
 import app.inclusion.domain.engine.ScreeningResults
+import app.inclusion.domain.engine.ValidatedVerdict
+import app.inclusion.domain.engine.ValidationReason
 import app.inclusion.domain.engine.Verdict
 import app.inclusion.domain.engine.Verdicts
 import app.inclusion.domain.engine.mergeVerdicts
 import app.inclusion.domain.engine.planJudging
 import app.inclusion.domain.engine.screen
+import app.inclusion.domain.engine.settleQuestions
 import app.inclusion.domain.engine.summarize
 import app.inclusion.domain.engine.validateJudgeReply
+import app.inclusion.domain.hearth.JudgeRung
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -42,7 +52,27 @@ data class ScreeningStats(
     val rulesOnly: Boolean,
     /** Demo only: questions answered in advance by the demo pack (no model call at all). */
     val prepared: Int? = null,
+    /** Soft questions answered by rules before any model call (never sent to a judge). */
+    val settledByRules: Int = 0,
+    /** Of judgedInCloud: questions a device answered badly, asked again in the cloud. */
+    val retriedInCloud: Int = 0,
+    /** Hearth: questions answered on a trusted family device (end to end encrypted). */
+    val judgedOnFamily: Int = 0,
 )
+
+/**
+ * Hybrid retry: with the cloud backup on, a question a device answered badly goes to the cloud.
+ * Badly means the fail-closed validator rejected the answer (or it is missing), or the model said
+ * Unknown although every fact the question needs is known (the cloud model may still settle it).
+ */
+fun needsCloudRetry(v: ValidatedVerdict?, q: JudgeQuestion, summary: DeidentifiedSummary): Boolean {
+    if (v == null) return true
+    if (v.reason == ValidationReason.ACCEPTED) return false
+    if (v.reason != ValidationReason.MODEL_UNKNOWN) return true
+    if (q.facts.isEmpty()) return false
+    val known = summary.lines.filter { !it.unknown }.map { it.factId }.toSet()
+    return q.facts.all { it in known }
+}
 
 /** Why a screening stopped before it finished (PLT-02). It resumes from the checkpoint. */
 enum class PauseReason { BUSY, QUOTA, BATTERY, BACKGROUND }
@@ -58,7 +88,16 @@ sealed interface ScreeningEvent {
     data class Done(val stats: ScreeningStats) : ScreeningEvent
 }
 
-data class ScreeningOutput(val results: ScreeningResults, val verdicts: Verdicts, val stats: ScreeningStats, val paused: PauseReason? = null)
+data class ScreeningOutput(
+    val results: ScreeningResults,
+    val verdicts: Verdicts,
+    val stats: ScreeningStats,
+    val paused: PauseReason? = null,
+    /** Where each verdict this run added came from. */
+    val sources: VerdictSources = emptyMap(),
+    /** The qhashes this screening settled by rules, sorted (their verdicts are in [verdicts]). */
+    val settledByRules: List<String> = emptyList(),
+)
 
 /**
  * Capped exponential backoff with "equal jitter": attempt n waits between half and all of
@@ -106,7 +145,11 @@ suspend fun runScreening(
     onCall: (JudgeResult, latencyMs: Long) -> Unit = { _, _ -> },
 ): ScreeningOutput {
     fun run(v: Verdicts) = screener(ScreenInput(facts, programs, profile, v, now, config))
-    var current = verdicts
+    // Rules first: settled questions never reach a model. A rule's answer replaces only a cached
+    // Unknown (a model that couldn't tell), never a cached Applies or Does not apply.
+    val settled = settleQuestions(programs, facts, verdicts, now)
+    val settledByRules = settled.keys.sorted()
+    var current = verdicts + settled
     var results = run(current)
     onEvent(ScreeningEvent.Rules(programs.size, results.shortlist.size))
     val summary = summarize(facts, now)
@@ -114,7 +157,14 @@ suspend fun runScreening(
     var onDevice = 0
     var inCloud = 0
     var unknown = 0
+    var onFamily = 0
+    var retried = 0
     var rulesOnly = false
+    val sources = LinkedHashMap<String, VerdictSource>()
+    for (q in settledByRules) sources[q] = VerdictSource.RULES
+    fun record(validated: List<ValidatedVerdict>, from: VerdictSource) {
+        for (v in validated) if (v.cacheable) sources[v.qhash] = from
+    }
     var paused: PauseReason? = null
     var warmed = false
 
@@ -158,12 +208,37 @@ suspend fun runScreening(
                 onEvent(ScreeningEvent.Paused(stop, done, total))
                 break@rounds
             }
-            val validated = validateJudgeReply(reply, batch, summary)
+            var validated = validateJudgeReply(reply, batch, summary)
             current = mergeVerdicts(current, validated)
             questions += batch.questions.size
             done += batch.questions.size
-            if (source == InferenceSource.ON_DEVICE) onDevice += batch.questions.size
+            val viaFamily = result.rung == JudgeRung.FAMILY_DEVICE
+            if (viaFamily && reply !is JudgeReply.Error) onFamily += batch.questions.size
+            else if (source == InferenceSource.ON_DEVICE) onDevice += batch.questions.size
             if (source == InferenceSource.IN_CLOUD) inCloud += batch.questions.size
+            if (source != null) {
+                record(validated, if (viaFamily) VerdictSource.FAMILY_DEVICE else if (source == InferenceSource.IN_CLOUD) VerdictSource.IN_CLOUD else VerdictSource.ON_DEVICE)
+            }
+            // Hybrid: what a device answered badly goes to the cloud, when the patient allowed it.
+            if (mode == PrivacyMode.CLOUD_BACKUP && (source == InferenceSource.ON_DEVICE || viaFamily)) {
+                val byHash = validated.associateBy { it.qhash }
+                val again = batch.questions.filter { needsCloudRetry(byHash[it.qhash], it, summary) }
+                if (again.isNotEmpty() && currentCoroutineContext().isActive) {
+                    val sub = JudgeBatch(again.mapIndexed { i, q -> q.copy(label = "q${i + 1}") })
+                    val t0 = clockMs()
+                    val r2 = judge.judgeInCloud(summary, sub, mode)
+                    onCall(r2, clockMs() - t0)
+                    if (r2.source == InferenceSource.IN_CLOUD) {
+                        val v2 = validateJudgeReply(r2.reply, sub, summary)
+                        current = mergeVerdicts(current, v2)
+                        record(v2, VerdictSource.IN_CLOUD)
+                        inCloud += sub.questions.size
+                        retried += sub.questions.size
+                        val fixed = v2.filter { it.cacheable }.associateBy { it.qhash }
+                        validated = validated.map { fixed[it.qhash] ?: it }
+                    }
+                }
+            }
             unknown += validated.count { it.verdict == Verdict.UNKNOWN }
             onCheckpoint(current)
             onEvent(ScreeningEvent.Judge(done, total, source))
@@ -180,7 +255,10 @@ suspend fun runScreening(
         judgedInCloud = inCloud,
         unknown = unknown,
         rulesOnly = rulesOnly,
+        settledByRules = settledByRules.size,
+        retriedInCloud = retried,
+        judgedOnFamily = onFamily,
     )
     if (paused == null) onEvent(ScreeningEvent.Done(stats))
-    return ScreeningOutput(results, current, stats, paused)
+    return ScreeningOutput(results, current, stats, paused, sources, settledByRules)
 }
