@@ -582,7 +582,7 @@
     <string name="brief_briefTitle">Synthèse pour l’oncologue</string>
     <string name="brief_briefFor">Préparée sur l’appareil du patient le {date}. Rien n’a été envoyé à Inclusion.</string>
     <string name="brief_briefFacts">Données confirmées</string>
-    <string name="brief_briefTrials">Essais possibles</string>
+    <string name="brief_briefTrials">Essais à évoquer</string>
     <string name="brief_briefOpen">Encore ouvert :</string>
     <string name="brief_briefCalendar">Essais qui pourraient s’ouvrir plus tard</string>
     <string name="brief_briefDoor">Door Check</string>

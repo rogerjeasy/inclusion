@@ -582,7 +582,7 @@
     <string name="brief_briefTitle">Resumen para el oncólogo</string>
     <string name="brief_briefFor">Preparado en el dispositivo del paciente el {date}. No se envió nada a Inclusion.</string>
     <string name="brief_briefFacts">Datos confirmados</string>
-    <string name="brief_briefTrials">Ensayos posibles</string>
+    <string name="brief_briefTrials">Ensayos para consultar</string>
     <string name="brief_briefOpen">Aún abierto:</string>
     <string name="brief_briefCalendar">Ensayos que podrían abrirse más adelante</string>
     <string name="brief_briefDoor">Door Check</string>

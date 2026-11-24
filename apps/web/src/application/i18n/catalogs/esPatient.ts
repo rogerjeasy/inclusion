@@ -485,7 +485,7 @@ export const esPatient = {
     briefTitle: 'Resumen para el oncólogo',
     briefFor: 'Preparado en el dispositivo del paciente el {date}. No se envió nada a Inclusion.',
     briefFacts: 'Datos confirmados',
-    briefTrials: 'Ensayos posibles',
+    briefTrials: 'Ensayos para consultar',
     briefOpen: 'Aún abierto:',
     briefCalendar: 'Ensayos que podrían abrirse más adelante',
     briefDoor: 'Door Check',

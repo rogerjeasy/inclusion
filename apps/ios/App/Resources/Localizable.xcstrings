@@ -20342,31 +20342,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Possible trials"
+            "value": "Trials to ask about"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Essais possibles"
+            "value": "Essais à évoquer"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ensayos posibles"
+            "value": "Ensayos para consultar"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mögliche Studien"
+            "value": "Studien zum Nachfragen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Studi possibili"
+            "value": "Studi da chiedere"
           }
         }
       }

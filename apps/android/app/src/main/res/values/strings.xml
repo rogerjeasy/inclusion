@@ -582,7 +582,7 @@
     <string name="brief_briefTitle">Oncologist Brief</string>
     <string name="brief_briefFor">Prepared on the patient’s device on {date}. Nothing in it was sent to Inclusion.</string>
     <string name="brief_briefFacts">Confirmed facts</string>
-    <string name="brief_briefTrials">Possible trials</string>
+    <string name="brief_briefTrials">Trials to ask about</string>
     <string name="brief_briefOpen">Still open:</string>
     <string name="brief_briefCalendar">Trials that may open later</string>
     <string name="brief_briefDoor">Door Check</string>

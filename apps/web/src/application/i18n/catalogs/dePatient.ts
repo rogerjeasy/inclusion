@@ -497,7 +497,7 @@ export const dePatient = {
     briefFor:
       'Am {date} auf dem Gerät der Patientin oder des Patienten erstellt. Nichts davon wurde an Inclusion gesendet.',
     briefFacts: 'Bestätigte Angaben',
-    briefTrials: 'Mögliche Studien',
+    briefTrials: 'Studien zum Nachfragen',
     briefOpen: 'Noch offen:',
     briefCalendar: 'Studien, die sich später öffnen könnten',
     briefDoor: 'Door Check',

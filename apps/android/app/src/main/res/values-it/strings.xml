@@ -582,7 +582,7 @@
     <string name="brief_briefTitle">Riepilogo per l’oncologo</string>
     <string name="brief_briefFor">Preparato sul dispositivo del paziente il {date}. Niente è stato inviato a Inclusion.</string>
     <string name="brief_briefFacts">Dati confermati</string>
-    <string name="brief_briefTrials">Studi possibili</string>
+    <string name="brief_briefTrials">Studi da chiedere</string>
     <string name="brief_briefOpen">Ancora aperto:</string>
     <string name="brief_briefCalendar">Studi che potrebbero aprirsi più avanti</string>
     <string name="brief_briefDoor">Door Check</string>

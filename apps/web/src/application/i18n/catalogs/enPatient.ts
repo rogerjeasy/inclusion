@@ -480,7 +480,7 @@ export const enPatient = {
     briefTitle: 'Oncologist Brief',
     briefFor: 'Prepared on the patient’s device on {date}. Nothing in it was sent to Inclusion.',
     briefFacts: 'Confirmed facts',
-    briefTrials: 'Possible trials',
+    briefTrials: 'Trials to ask about',
     briefOpen: 'Still open:',
     briefCalendar: 'Trials that may open later',
     briefDoor: 'Door Check',

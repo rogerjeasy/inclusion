@@ -582,7 +582,7 @@
     <string name="brief_briefTitle">Kurzbericht für die Onkologie</string>
     <string name="brief_briefFor">Am {date} auf dem Gerät der Patientin oder des Patienten erstellt. Nichts davon wurde an Inclusion gesendet.</string>
     <string name="brief_briefFacts">Bestätigte Angaben</string>
-    <string name="brief_briefTrials">Mögliche Studien</string>
+    <string name="brief_briefTrials">Studien zum Nachfragen</string>
     <string name="brief_briefOpen">Noch offen:</string>
     <string name="brief_briefCalendar">Studien, die sich später öffnen könnten</string>
     <string name="brief_briefDoor">Door Check</string>

@@ -491,7 +491,7 @@ export const itPatient = {
     briefFor:
       'Preparato sul dispositivo del paziente il {date}. Niente è stato inviato a Inclusion.',
     briefFacts: 'Dati confermati',
-    briefTrials: 'Studi possibili',
+    briefTrials: 'Studi da chiedere',
     briefOpen: 'Ancora aperto:',
     briefCalendar: 'Studi che potrebbero aprirsi più avanti',
     briefDoor: 'Door Check',

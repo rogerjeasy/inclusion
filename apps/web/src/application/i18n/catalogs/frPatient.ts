@@ -499,7 +499,7 @@ export const frPatient = {
     briefTitle: 'Synthèse pour l’oncologue',
     briefFor: 'Préparée sur l’appareil du patient le {date}. Rien n’a été envoyé à Inclusion.',
     briefFacts: 'Données confirmées',
-    briefTrials: 'Essais possibles',
+    briefTrials: 'Essais à évoquer',
     briefOpen: 'Encore ouvert :',
     briefCalendar: 'Essais qui pourraient s’ouvrir plus tard',
     briefDoor: 'Door Check',
