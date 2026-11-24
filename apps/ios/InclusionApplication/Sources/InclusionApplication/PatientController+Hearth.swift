@@ -32,6 +32,6 @@ extension PatientController {
     public func hearthDemoVerdicts() async -> Verdicts {
         guard isDemo, let version = bundleVersion else { return [:] }
         let pack = parseDemoPack(await services.trials.demoPack(version))
-        return packVerdicts(pack, sampleId: state.sampleId, facts: engineFacts(state.facts), bundleVersion: version, nowIso: services.clock.nowIso()) ?? [:]
+        return packVerdicts(pack, sampleId: state.sampleId, facts: engineFacts(state.facts), bundleVersion: version, nowIso: services.clock.nowIso(), today: today) ?? [:]
     }
 }
