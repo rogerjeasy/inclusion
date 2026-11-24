@@ -8,8 +8,9 @@ import { CustomProvider, initializeAppCheck } from 'firebase/app-check';
 
 export const repo = join(import.meta.dirname, '..', '..', '..');
 
+// WEB_ENV_FILE reads another checkout's file in place (a git worktree has none), so it is never copied.
 const raw: Record<string, string> = Object.fromEntries(
-  readFileSync(join(repo, 'apps/web/.env.local'), 'utf8')
+  readFileSync(process.env.WEB_ENV_FILE ?? join(repo, 'apps/web/.env.local'), 'utf8')
     .split('\n')
     .map((l) => l.match(/^([A-Z0-9_]+)=(.*)$/))
     .filter((m): m is RegExpMatchArray => m !== null)
