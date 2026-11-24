@@ -14,4 +14,5 @@ export { Brand } from './Brand';
 export { SectionHeading } from './SectionHeading';
 export { SiteHeader } from './site/SiteHeader';
 export { SiteFooter } from './site/SiteFooter';
+export { LegalLinks, LegalNotice } from './site/LegalLinks';
 export { TrialListStatus } from './TrialListStatus';

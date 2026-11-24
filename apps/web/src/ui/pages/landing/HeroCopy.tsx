@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useT, type MessageKey } from '../../../application';
-import { ButtonLink, DemoButton, Icon } from '../../components';
+import { ButtonLink, DemoButton, Icon, LegalNotice } from '../../components';
 import { PATHS } from '../../routing/paths';
 
 const TRUST: readonly MessageKey[] = [
@@ -37,6 +37,7 @@ export function HeroCopy() {
           </li>
         ))}
       </ul>
+      <LegalNotice />
     </div>
   );
 }

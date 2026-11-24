@@ -4,6 +4,7 @@ import { Icon, type IconName } from '../Icon';
 import { PreferencesControls } from '../PreferencesControls';
 import { FooterColumn } from './FooterColumn';
 import { FooterDoor } from './FooterDoor';
+import { LegalLinks } from './LegalLinks';
 import { FOOTER_ACCOUNT, FOOTER_PRODUCT, FOOTER_TRUST } from './navItems';
 
 const BADGES: readonly { icon: IconName; label: MessageKey }[] = [
@@ -63,6 +64,7 @@ export function SiteFooter({ variant }: { variant: 'site' | 'app' }) {
               {t('footer.rights', { year })} · {t('footer.license')}
             </p>
             <p className="foot3__disclaimer">{t('footer.disclaimer')}</p>
+            <LegalLinks />
             <button type="button" className="foot3__top" onClick={toTop}>
               {t('footer2.backToTop')}
               <span className="foot3__top-icon">

@@ -1,6 +1,6 @@
 // The privacy policy and the terms of use: public pages anyone can read before signing in or starting
-// the demo.
-import { render, screen, within } from '@testing-library/react';
+// the demo, linked from the footer and from every sign-in and demo door.
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { fakeAuth } from '../test/fakeAuth';
 import { fakeConfig } from '../test/fakeConfig';
@@ -36,6 +36,22 @@ function renderAt(path: string, auth = fakeAuth()) {
 }
 
 const where = () => screen.getByTestId('where').textContent;
+const AGREE =
+  'By signing in or trying the demo, you agree to the terms of use and the privacy policy.';
+
+/** The notice beside a sign-in or demo door links to both pages. */
+async function expectNoticeLinks() {
+  const notice = (await screen.findByText(AGREE)).parentElement as HTMLElement;
+  expect(within(notice).getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
+    'href',
+    '/privacy-policy',
+  );
+  expect(within(notice).getByRole('link', { name: 'Terms of use' })).toHaveAttribute(
+    'href',
+    '/terms',
+  );
+}
+
 describe('legal pages', () => {
   it.each([
     ['/privacy-policy', 'Your health data stays on your device'],
@@ -83,4 +99,37 @@ describe('legal pages', () => {
     expect(screen.getByText(/You must be 18 or older/)).toBeInTheDocument();
     expect(screen.getByText(/Apache License 2\.0/)).toBeInTheDocument();
   });
+
+  it('is reachable from the footer', async () => {
+    renderAt('/');
+    const legal = await screen.findByRole('navigation', { name: 'Legal' });
+    fireEvent.click(within(legal).getByRole('link', { name: 'Privacy policy' }));
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Your health data stays on your device',
+      }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Legal' })).getByRole('link', {
+        name: 'Terms of use',
+      }),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'The rules for using Inclusion' }),
+    ).toBeInTheDocument();
+  });
+
+  it('is linked beside the demo door on the home page', async () => {
+    renderAt('/');
+    await expectNoticeLinks();
+  });
+
+  it.each(['/sign-in', '/create-account', '/sign-in/phone'])(
+    'is linked from the sign-in screen %s',
+    async (path) => {
+      renderAt(path);
+      await expectNoticeLinks();
+    },
+  );
 });

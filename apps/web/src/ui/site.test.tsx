@@ -70,7 +70,7 @@ describe('public site', () => {
     const hrefs = within(trust)
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/security', '/faq', '/who-its-for']);
+    expect(hrefs).toEqual(['/security', '/faq', '/who-its-for', '/privacy-policy', '/terms']);
   });
 
   it('tells the three steps in order, starting with the first', async () => {

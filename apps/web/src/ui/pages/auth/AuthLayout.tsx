@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useT, type MessageKey } from '../../../application';
-import { Brand, Icon } from '../../components';
+import { Brand, Icon, LegalNotice } from '../../components';
 import { MAIN_ID } from '../../components/AppShell';
 import { HeaderPreferences } from '../../components/preferences/HeaderPreferences';
 import { useScrollToTop } from '../../hooks/useScrollToTop';
@@ -49,6 +49,7 @@ export function AuthLayout({ labelledBy, children }: { labelledBy: string; child
             {t('signin.secured')}
           </p>
           <p>{t('footer.disclaimer')}</p>
+          <LegalNotice />
         </footer>
       </div>
       <aside className="authx__aside" aria-labelledby="authx-aside-title">

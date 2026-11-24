@@ -28,6 +28,8 @@ export const FOOTER_TRUST: readonly SiteLink[] = [
   { to: PATHS.security, label: 'site.tour.securityTitle', icon: 'shield' },
   { to: PATHS.faq, label: 'nav.faq', icon: 'ask' },
   { to: PATHS.audience, label: 'nav2.audience', icon: 'people' },
+  { to: PATHS.privacyPolicy, label: 'legal.privacyLink', icon: 'lock' },
+  { to: PATHS.terms, label: 'legal.termsLink', icon: 'file' },
 ];
 export const FOOTER_ACCOUNT: readonly SiteLink[] = [
   { to: PATHS.signIn, label: 'auth.signInLink', icon: 'user' },
