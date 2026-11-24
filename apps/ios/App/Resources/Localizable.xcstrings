@@ -14141,6 +14141,41 @@
         }
       }
     },
+    "results_rulesOnlyCloudOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No AI could answer here right now: this device has no on-device AI, and the cloud backup is paused. Questions that weren’t answered in advance stay open, and nothing was sent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune IA n’a pu répondre pour le moment : cet appareil n’a pas d’IA intégrée et la sauvegarde cloud est en pause. Les questions sans réponse préparée restent ouvertes, et rien n’a été envoyé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna IA pudo responder por ahora: este dispositivo no tiene IA integrada y la copia en la nube está en pausa. Las preguntas sin respuesta preparada siguen abiertas y no se envió nada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade konnte keine KI antworten: Dieses Gerät hat keine eingebaute KI, und die Cloud-Absicherung ist pausiert. Fragen ohne vorbereitete Antwort bleiben offen, und nichts wurde gesendet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento nessuna IA ha potuto rispondere: questo dispositivo non ha IA integrata e il backup cloud è in pausa. Le domande senza risposta preparata restano aperte e non è stato inviato nulla."
+          }
+        }
+      }
+    },
     "results_lastRun": {
       "extractionState": "manual",
       "localizations": {

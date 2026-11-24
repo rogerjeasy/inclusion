@@ -274,6 +274,8 @@ export const enPatient = {
       'This device has no on-device AI and the private cloud backup is off, so only rules were used. Turn the backup on in Privacy to check the open questions.',
     rulesOnlyPrepared:
       'This device has no on-device AI and the private cloud backup is off, so questions that weren’t answered in advance stay open. Turn the backup on in Privacy to check them.',
+    rulesOnlyCloudOff:
+      'No AI could answer here right now: this device has no on-device AI, and the cloud backup is paused. Questions that weren’t answered in advance stay open, and nothing was sent.',
     lastRun: 'Last checked {date}.',
     demoSummary:
       '{trials} {prepared} and {onDevice} on this device. Nothing was sent to an AI service.',

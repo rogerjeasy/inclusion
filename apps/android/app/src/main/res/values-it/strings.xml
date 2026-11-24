@@ -405,6 +405,7 @@
     <string name="results_doneUnknownOther">{count} sono rimaste senza risposta.</string>
     <string name="results_rulesOnly">Questo dispositivo non ha IA integrata e il backup cloud privato è spento, quindi sono state usate solo le regole. Attivi il backup in Privacy per verificare le domande aperte.</string>
     <string name="results_rulesOnlyPrepared">Questo dispositivo non ha IA integrata e il backup cloud privato è spento, quindi le domande senza risposta preparata restano aperte. Attivi il backup in Privacy per verificarle.</string>
+    <string name="results_rulesOnlyCloudOff">Al momento nessuna IA ha potuto rispondere: questo dispositivo non ha IA integrata e il backup cloud è in pausa. Le domande senza risposta preparata restano aperte e non è stato inviato nulla.</string>
     <string name="results_lastRun">Ultima verifica: {date}.</string>
     <string name="results_demoSummary">{trials} {prepared} e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA.</string>
     <string name="results_demoPreparedOne">{count} domanda ha avuto una risposta preparata in anticipo per questo paziente fittizio</string>

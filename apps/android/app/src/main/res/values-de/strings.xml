@@ -405,6 +405,7 @@
     <string name="results_doneUnknownOther">{count} blieben unbekannt.</string>
     <string name="results_rulesOnly">Dieses Gerät hat keine eingebaute KI und die private Cloud-Absicherung ist aus, daher wurden nur Regeln verwendet. Schalten Sie die Absicherung unter Datenschutz ein, um die offenen Fragen zu prüfen.</string>
     <string name="results_rulesOnlyPrepared">Dieses Gerät hat keine eingebaute KI und die private Cloud-Absicherung ist aus, daher bleiben Fragen ohne vorbereitete Antwort offen. Schalten Sie die Absicherung unter Datenschutz ein, um sie zu prüfen.</string>
+    <string name="results_rulesOnlyCloudOff">Gerade konnte keine KI antworten: Dieses Gerät hat keine eingebaute KI, und die Cloud-Absicherung ist pausiert. Fragen ohne vorbereitete Antwort bleiben offen, und nichts wurde gesendet.</string>
     <string name="results_lastRun">Zuletzt geprüft am {date}.</string>
     <string name="results_demoSummary">{trials} {prepared} und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.</string>
     <string name="results_demoPreparedOne">{count} Frage wurde für diese erfundene Person vorab beantwortet</string>

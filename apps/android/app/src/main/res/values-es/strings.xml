@@ -405,6 +405,7 @@
     <string name="results_doneUnknownOther">{count} quedaron sin respuesta.</string>
     <string name="results_rulesOnly">Este dispositivo no tiene IA integrada y la copia privada en la nube está desactivada, así que solo se usaron reglas. Active la copia en Privacidad para revisar las preguntas abiertas.</string>
     <string name="results_rulesOnlyPrepared">Este dispositivo no tiene IA integrada y la copia privada en la nube está desactivada, así que las preguntas sin respuesta preparada siguen abiertas. Active la copia en Privacidad para revisarlas.</string>
+    <string name="results_rulesOnlyCloudOff">Ninguna IA pudo responder por ahora: este dispositivo no tiene IA integrada y la copia en la nube está en pausa. Las preguntas sin respuesta preparada siguen abiertas y no se envió nada.</string>
     <string name="results_lastRun">Última revisión: {date}.</string>
     <string name="results_demoSummary">{trials} {prepared} y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA.</string>
     <string name="results_demoPreparedOne">{count} pregunta se respondió de antemano para este paciente ficticio</string>

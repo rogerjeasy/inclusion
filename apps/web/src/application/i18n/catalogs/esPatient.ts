@@ -278,6 +278,8 @@ export const esPatient = {
       'Este dispositivo no tiene IA integrada y la copia privada en la nube está desactivada, así que solo se usaron reglas. Active la copia en Privacidad para revisar las preguntas abiertas.',
     rulesOnlyPrepared:
       'Este dispositivo no tiene IA integrada y la copia privada en la nube está desactivada, así que las preguntas sin respuesta preparada siguen abiertas. Active la copia en Privacidad para revisarlas.',
+    rulesOnlyCloudOff:
+      'Ninguna IA pudo responder por ahora: este dispositivo no tiene IA integrada y la copia en la nube está en pausa. Las preguntas sin respuesta preparada siguen abiertas y no se envió nada.',
     lastRun: 'Última revisión: {date}.',
     demoSummary:
       '{trials} {prepared} y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA.',

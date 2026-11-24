@@ -285,6 +285,8 @@ export const frPatient = {
       'Cet appareil n’a pas d’IA intégrée et la sauvegarde cloud privée est désactivée : seules les règles ont été utilisées. Activez la sauvegarde dans Confidentialité pour vérifier les questions ouvertes.',
     rulesOnlyPrepared:
       'Cet appareil n’a pas d’IA intégrée et la sauvegarde cloud privée est désactivée : les questions sans réponse préparée restent ouvertes. Activez la sauvegarde dans Confidentialité pour les vérifier.',
+    rulesOnlyCloudOff:
+      'Aucune IA n’a pu répondre pour le moment : cet appareil n’a pas d’IA intégrée et la sauvegarde cloud est en pause. Les questions sans réponse préparée restent ouvertes, et rien n’a été envoyé.',
     lastRun: 'Dernière vérification le {date}.',
     demoSummary:
       '{trials} {prepared} et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA.',

@@ -282,6 +282,8 @@ export const itPatient = {
       'Questo dispositivo non ha IA integrata e il backup cloud privato è spento, quindi sono state usate solo le regole. Attivi il backup in Privacy per verificare le domande aperte.',
     rulesOnlyPrepared:
       'Questo dispositivo non ha IA integrata e il backup cloud privato è spento, quindi le domande senza risposta preparata restano aperte. Attivi il backup in Privacy per verificarle.',
+    rulesOnlyCloudOff:
+      'Al momento nessuna IA ha potuto rispondere: questo dispositivo non ha IA integrata e il backup cloud è in pausa. Le domande senza risposta preparata restano aperte e non è stato inviato nulla.',
     lastRun: 'Ultima verifica: {date}.',
     demoSummary:
       '{trials} {prepared} e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA.',

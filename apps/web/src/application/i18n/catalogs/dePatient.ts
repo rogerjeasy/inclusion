@@ -285,6 +285,8 @@ export const dePatient = {
       'Dieses Gerät hat keine eingebaute KI und die private Cloud-Absicherung ist aus, daher wurden nur Regeln verwendet. Schalten Sie die Absicherung unter Datenschutz ein, um die offenen Fragen zu prüfen.',
     rulesOnlyPrepared:
       'Dieses Gerät hat keine eingebaute KI und die private Cloud-Absicherung ist aus, daher bleiben Fragen ohne vorbereitete Antwort offen. Schalten Sie die Absicherung unter Datenschutz ein, um sie zu prüfen.',
+    rulesOnlyCloudOff:
+      'Gerade konnte keine KI antworten: Dieses Gerät hat keine eingebaute KI, und die Cloud-Absicherung ist pausiert. Fragen ohne vorbereitete Antwort bleiben offen, und nichts wurde gesendet.',
     lastRun: 'Zuletzt geprüft am {date}.',
     demoSummary:
       '{trials} {prepared} und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.',

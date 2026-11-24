@@ -405,6 +405,7 @@
     <string name="results_doneUnknownOther">{count} stayed unknown.</string>
     <string name="results_rulesOnly">This device has no on-device AI and the private cloud backup is off, so only rules were used. Turn the backup on in Privacy to check the open questions.</string>
     <string name="results_rulesOnlyPrepared">This device has no on-device AI and the private cloud backup is off, so questions that weren’t answered in advance stay open. Turn the backup on in Privacy to check them.</string>
+    <string name="results_rulesOnlyCloudOff">No AI could answer here right now: this device has no on-device AI, and the cloud backup is paused. Questions that weren’t answered in advance stay open, and nothing was sent.</string>
     <string name="results_lastRun">Last checked {date}.</string>
     <string name="results_demoSummary">{trials} {prepared} and {onDevice} on this device. Nothing was sent to an AI service.</string>
     <string name="results_demoPreparedOne">{count} question was answered in advance for this synthetic patient</string>
