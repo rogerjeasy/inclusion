@@ -1,7 +1,7 @@
 // Pathology Lens, model half (mirror apps/web/src/records/notes/lens.ts). The on-device model proposes
 // facts from a closed list, each with a quote; nothing it says is trusted until validated. On iOS the
 // model is Apple's on-device model (Foundation Models' SystemLanguageModel), called directly:
-// firebase-ios-sdk has no on-device or hybrid inference yet. It answers through guided generation
+// firebase-ios-sdk has no on-device or hybrid inference (13.x removed its interim HybridModel). It answers through guided generation
 // (a @Generable reading), text only (no Report Snap), and never falls back to the cloud.
 import Foundation
 import InclusionDomain

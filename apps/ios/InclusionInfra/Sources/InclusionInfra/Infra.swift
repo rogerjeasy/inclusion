@@ -1,7 +1,8 @@
 // InclusionInfra: the only package that imports Firebase, network or crypto APIs. Egress.swift is
 // the one module that opens network connections (PRV-05); Auth.swift owns sign-in; Sealing.swift
-// holds AES-GCM, the vault and the ledger; AILogic.swift and Models.swift the
-// models (Firebase AI Logic) and their tools; PageReader.swift on-device text recognition.
+// holds AES-GCM, the vault and the ledger; AILogic.swift and Models.swift the models (Apple's
+// Foundation Models SystemLanguageModel on the device, Firebase AI Logic's GeminiLanguageModel in the
+// cloud) and their tools; PageReader.swift on-device text recognition.
 import FirebaseAppCheck
 import FirebaseCore
 import FirebaseFirestore

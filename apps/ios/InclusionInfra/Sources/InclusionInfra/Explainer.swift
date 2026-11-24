@@ -3,7 +3,8 @@
 // same mode is applied by `inferenceOrder` (AILogic.swift):
 //   1. the cloud model through Firebase AI Logic (GeminiLanguageModel, iOS 27+) when this build may
 //      call it (cost control, the Remote Config kill switch) and the network is reachable;
-//   2. otherwise, or when the cloud fails, Apple's on-device model in the same Foundation Models session API;
+//   2. otherwise, or when the cloud fails, Apple's on-device SystemLanguageModel (Foundation Models, not
+//      Firebase) in the same session API;
 //   3. otherwise nil, and the app shows the precompiled glossary entry.
 // The only input is a PublicTestPrompt (buildable only from the public test table), so no patient value
 // can reach the cloud. Every call is on the privacy ledger with the source that actually ran.

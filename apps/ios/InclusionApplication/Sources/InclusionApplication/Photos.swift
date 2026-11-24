@@ -1,5 +1,6 @@
 // Photo inputs on iOS: Report Snap (REC-08), the Results paper report (RBC-05) and the After-Visit
-// Summary photo (Visit Loop). Firebase AI Logic's on-device model takes text only on iOS, so the photo
+// Summary photo (Visit Loop). The on-device model on iOS (Apple's Foundation Models SystemLanguageModel)
+// is given text only, so the photo
 // is read by the device's own text recognition (PageReaderPort), then the existing text pipeline reads
 // that text, and every quote is checked against it. The photo and its words never leave the device and
 // are never stored: only the facts the person keeps are. A demo never reads a real photo: it

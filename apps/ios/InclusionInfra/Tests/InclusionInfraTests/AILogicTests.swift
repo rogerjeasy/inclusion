@@ -1,5 +1,6 @@
-// Firebase AI Logic on iOS (AILogic.swift): the inference modes, the ONLY_ON_DEVICE device tasks and
-// their ledger lines, and a sweep that keeps every model session inside the AI Logic adapter. Plus the
+// The model adapter (AILogic.swift: Apple's SystemLanguageModel on the device, Firebase AI Logic's
+// GeminiLanguageModel in the cloud): the inference modes the app applies, the ONLY_ON_DEVICE device
+// tasks and their ledger lines, and a sweep that keeps every model session inside the adapter. Plus the
 // on-device page reader (Vision text recognition) on a synthetic page it drew itself.
 import Foundation
 import InclusionApplication

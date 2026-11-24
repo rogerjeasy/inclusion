@@ -1,8 +1,8 @@
 // On-device text recognition for photos (Report Snap REC-08, the Results paper report RBC-05, the
 // After-Visit Summary photo): Apple Vision's RecognizeTextRequest, which runs entirely on this device
-// (no network, no model download). It sits outside Firebase AI Logic, like Android's ML Kit PageReader:
-// Firebase AI Logic's on-device model on iOS takes text only (AILogic.swift), so the photo's words are
-// recognized here and the text tasks read them. The image is held in memory only and never stored.
+// (no network, no model download). It sits outside the models, like Android's ML Kit PageReader: the
+// on-device model on iOS (Apple's Foundation Models SystemLanguageModel; AILogic.swift) is given text
+// only, so the photo's words are recognized here and the text tasks read them. The image is held in memory only and never stored.
 // For the demo it also draws a synthetic page (CoreGraphics + CoreText), so a judge can "photograph"
 // a sample patient's report with nothing real in it.
 import CoreGraphics

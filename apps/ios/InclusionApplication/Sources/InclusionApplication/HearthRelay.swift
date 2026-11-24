@@ -50,7 +50,7 @@ public protocol HearthHostPort: Sendable {
 }
 
 /**
- Hosting on iOS goes through the DeviceModelPort (Firebase AI Logic, on-device). A relayed batch
+ Hosting on iOS goes through the DeviceModelPort (Apple's on-device SystemLanguageModel). A relayed batch
  carries only the judge prompt, not the summary the tool-calling judge reads, so it needs a plain
  text reading of that prompt. `judgeText` is that reading; while the port has none (no on-device
  text task for the judge prompt yet), the device says why it can't lend its AI. The application's
