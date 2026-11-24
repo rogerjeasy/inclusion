@@ -289,18 +289,24 @@ describe('settleQuestions / settleVerdicts', () => {
     ({ nctId, hard: [], soft: qs }) as unknown as CriteriaProgram;
   const ECOG = 'The patient has an ECOG performance status of 0 or 1.';
 
-  it('fills only questions with no verdict, and never replaces one', () => {
+  it('fills questions with no verdict or a model’s Unknown, and never replaces a real answer', () => {
     const trials = [
       program('NCT1', [
         soft('q-ecog', ECOG, ['ecog']),
         soft('q-open', 'The patient has ILD.', ['conditions']),
       ]),
-      program('NCT2', [soft('q-cached', ECOG, ['ecog'])]),
+      program('NCT2', [soft('q-cached', ECOG, ['ecog']), soft('q-unknown', ECOG, ['ecog'])]),
     ];
-    const verdicts = settleVerdicts(trials, BASE, { 'q-cached': 'UNKNOWN' }, NOW);
-    expect(verdicts).toEqual({ 'q-ecog': 'APPLIES', 'q-cached': 'UNKNOWN' });
-    expect(settleQuestions(trials, BASE, { 'q-cached': 'UNKNOWN' }, NOW)).toEqual({
+    const cached = { 'q-cached': 'DOES_NOT_APPLY', 'q-unknown': 'UNKNOWN' } as const;
+    const verdicts = settleVerdicts(trials, BASE, cached, NOW);
+    expect(verdicts).toEqual({
       'q-ecog': 'APPLIES',
+      'q-cached': 'DOES_NOT_APPLY',
+      'q-unknown': 'APPLIES',
+    });
+    expect(settleQuestions(trials, BASE, cached, NOW)).toEqual({
+      'q-ecog': 'APPLIES',
+      'q-unknown': 'APPLIES',
     });
   });
 

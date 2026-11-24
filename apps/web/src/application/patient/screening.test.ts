@@ -198,7 +198,7 @@ describe('screening orchestrator: questions rules can settle', () => {
     expect(out.verdicts).toEqual({ [ECOG_QHASH]: 'APPLIES' });
   });
 
-  it('never replaces a cached verdict', async () => {
+  it('settles a cached Unknown (a model that couldn’t tell), never a real answer', async () => {
     const out = await runScreening({
       ...base,
       programs: withEcogQuestion,
@@ -206,7 +206,17 @@ describe('screening orchestrator: questions rules can settle', () => {
       mode: 'DEVICE_ONLY',
       judge: answering('UNKNOWN'),
     });
-    expect(out.verdicts[ECOG_QHASH]).toBe('UNKNOWN');
-    expect(out.settledByRules).toEqual([]);
+    expect(out.verdicts[ECOG_QHASH]).toBe('APPLIES');
+    expect(out.settledByRules).toEqual([ECOG_QHASH]);
+    expect(out.sources[ECOG_QHASH]).toBe('RULES');
+    const kept = await runScreening({
+      ...base,
+      programs: withEcogQuestion,
+      verdicts: { [ECOG_QHASH]: 'DOES_NOT_APPLY' },
+      mode: 'DEVICE_ONLY',
+      judge: answering('UNKNOWN'),
+    });
+    expect(kept.verdicts[ECOG_QHASH]).toBe('DOES_NOT_APPLY');
+    expect(kept.settledByRules).toEqual([]);
   });
 });

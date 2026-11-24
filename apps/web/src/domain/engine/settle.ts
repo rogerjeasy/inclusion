@@ -566,7 +566,8 @@ export function settleSoftQuestion(
 }
 
 /**
- * The verdicts rules can settle for questions that have none yet, keyed by qhash. A question
+ * The verdicts rules can settle for questions with no verdict or an Unknown one (a model that
+ * could not tell), keyed by qhash. A question
  * shared by several trials reads the union of the facts they list (as the judge does).
  */
 export function settleQuestions(
@@ -578,7 +579,8 @@ export function settleQuestions(
   const pending = new Map<string, { question: string; facts: Set<string> }>();
   for (const trial of trials) {
     for (const q of trial.soft) {
-      if (Object.hasOwn(verdicts, q.qhash)) continue;
+      // A cached Unknown (a model that couldn't tell) may still be settled by rules.
+      if (Object.hasOwn(verdicts, q.qhash) && verdicts[q.qhash] !== 'UNKNOWN') continue;
       const entry = pending.get(q.qhash);
       if (entry) q.facts.forEach((f) => entry.facts.add(f));
       else pending.set(q.qhash, { question: q.question, facts: new Set(q.facts) });
@@ -592,7 +594,7 @@ export function settleQuestions(
   return out;
 }
 
-/** `verdicts` plus every verdict rules can settle; existing verdicts are never replaced. */
+/** `verdicts` plus every verdict rules can settle; only an Unknown verdict is ever replaced. */
 export function settleVerdicts(
   trials: readonly CriteriaProgram[],
   facts: Facts,
