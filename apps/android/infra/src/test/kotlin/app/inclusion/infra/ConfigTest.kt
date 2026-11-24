@@ -36,7 +36,7 @@ class ConfigTest {
 
     @Test
     fun `every C4 key has a default`() {
-        val keys = listOf("cloud_backup_enabled", "telemetry_enabled_default", "shortlist_size", "judge_batch_size", "judge_timeout_ms", "judge_prompt_version", "min_app_version_android") + Feature.entries.map { it.key }
+        val keys = listOf("cloud_backup_enabled", "telemetry_enabled_default", "shortlist_size", "judge_batch_size", "judge_timeout_ms", "judge_prompt_version", "min_app_version_android", "judge_cloud_model") + Feature.entries.map { it.key }
         assertEquals(keys.toSet(), CONFIG_DEFAULTS.keys)
     }
 
@@ -52,6 +52,17 @@ class ConfigTest {
         assertEquals("judge-1", c.judgePromptVersion) // unknown variant → the one this build has
         assertEquals("1.2.0", c.minAppVersionAndroid)
         assertEquals(AppConfig(), configFrom({ null }, { null }, { null }))
+    }
+
+    @Test
+    fun `the cloud judge model comes from Remote Config, and an odd value falls back to the default`() {
+        fun model(v: String?) = configFrom({ null }, { null }, { if (it == "judge_cloud_model") v else null }).judgeCloudModel
+        assertEquals("gemini-3.5-flash-lite", AppConfig().judgeCloudModel)
+        assertEquals("gemini-x-lite", model("gemini-x-lite"))
+        assertEquals("gemini-x-lite", model(" gemini-x-lite "))
+        assertEquals("gemini-3.5-flash-lite", model("Bad Model!"))
+        assertEquals("gemini-3.5-flash-lite", model(null))
+        assertEquals(template().getValue("judge_cloud_model").jsonObject.getValue("defaultValue").jsonObject.getValue("value").jsonPrimitive.content, AppConfig().judgeCloudModel)
     }
 
     @Test

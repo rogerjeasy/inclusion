@@ -9,6 +9,7 @@ import app.inclusion.application.AuthPort
 import app.inclusion.application.BindableLedger
 import app.inclusion.application.BriefRelayPort
 import app.inclusion.application.ConfigPort
+import app.inclusion.application.DEFAULT_JUDGE_CLOUD_MODEL
 import app.inclusion.application.DeviceModelPort
 import app.inclusion.application.JudgePort
 import app.inclusion.application.MedicalRecordsPort
@@ -25,7 +26,6 @@ import app.inclusion.application.VaultPort
 import app.inclusion.infra.device.OnDeviceModel
 import app.inclusion.infra.device.PageReader
 import app.inclusion.infra.egress.BundlePing
-import app.inclusion.infra.egress.DEFAULT_JUDGE_CLOUD_MODEL
 import app.inclusion.infra.egress.Egress
 import app.inclusion.infra.egress.WebRtcLinks
 import app.inclusion.infra.egress.FcmPushMessaging
@@ -106,6 +106,7 @@ fun createInfra(
     val egress = Egress(context, app, ledger, publicAppUrl)
     val secure = SecureRandom()
     val config = RemoteConfigAdapter(egress.remote)
+    egress.judgeCloudModel = { config.current().judgeCloudModel }
     val models = ModelRouter(egress.judge, OnDeviceModel(app, ledger, DEFAULT_JUDGE_CLOUD_MODEL), config)
     val webClientId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
         .takeIf { it != 0 }?.let(context::getString)

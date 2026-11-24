@@ -7,6 +7,7 @@
 package app.inclusion.infra.egress
 
 import android.content.Context
+import app.inclusion.application.DEFAULT_JUDGE_CLOUD_MODEL
 import app.inclusion.application.LedgerPort
 import app.inclusion.application.NewLedgerEntry
 import app.inclusion.application.Phi
@@ -57,8 +58,11 @@ class Egress(context: Context, app: FirebaseApp, val ledger: LedgerPort, publicA
     /** Patient-portal connect (REC-03): the patient's own records, from their portal to this device. */
     val portal = SmartPortal(ledger)
 
+    /** The judge's cloud model id; the composition root points it at Remote Config. */
+    var judgeCloudModel: () -> String = { DEFAULT_JUDGE_CLOUD_MODEL }
+
     /** Firebase AI Logic for the judge (may use the cloud, with consent, for the summary only). */
-    val judge = AiLogicGateway(app, ledger)
+    val judge = AiLogicGateway(app, ledger) { judgeCloudModel() }
 
     /** Results Before the Call: the portal re-pull (refresh token) and the public test explainer. */
     val resultsPortal = ResultsPortal(ledger)

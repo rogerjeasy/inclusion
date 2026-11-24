@@ -26,9 +26,17 @@ data class AppConfig(
     /** Prompt variant id, staged through a Remote Config percent condition. */
     val judgePromptVersion: String = JUDGE_PROMPT_VERSION,
     val minAppVersionAndroid: String = "0.0.0",
+    /** The cloud model behind the private cloud backup (Remote Config `judge_cloud_model`). */
+    val judgeCloudModel: String = DEFAULT_JUDGE_CLOUD_MODEL,
 ) {
     fun on(f: Feature): Boolean = features[f] ?: true
 }
+
+/** The judge's cloud model when Remote Config holds none (or an odd value), as the template states. */
+const val DEFAULT_JUDGE_CLOUD_MODEL = "gemini-3.5-flash-lite"
+
+/** A model id Remote Config may name: lower-case letters, digits, dots and dashes (as on the web). */
+private val MODEL_ID = Regex("^[a-z0-9.-]{3,64}$")
 
 /** The only judge prompt this build has; an unknown variant falls back to it. */
 const val JUDGE_PROMPT_VERSION = "judge-1"
@@ -39,6 +47,7 @@ fun AppConfig.bounded(): AppConfig = copy(
     judgeBatchSize = judgeBatchSize.takeIf { it in 1..5 } ?: 5,
     judgeTimeoutMs = judgeTimeoutMs.takeIf { it in 1_000..60_000 } ?: 8_000,
     judgePromptVersion = judgePromptVersion.takeIf { it == JUDGE_PROMPT_VERSION } ?: JUDGE_PROMPT_VERSION,
+    judgeCloudModel = judgeCloudModel.trim().takeIf { MODEL_ID.matches(it) } ?: DEFAULT_JUDGE_CLOUD_MODEL,
 )
 
 private fun parts(v: String): List<Int>? {

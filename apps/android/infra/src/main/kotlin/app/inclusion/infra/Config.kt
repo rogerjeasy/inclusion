@@ -5,6 +5,7 @@ package app.inclusion.infra
 
 import app.inclusion.application.AppConfig
 import app.inclusion.application.ConfigPort
+import app.inclusion.application.DEFAULT_JUDGE_CLOUD_MODEL
 import app.inclusion.application.Feature
 import app.inclusion.application.JUDGE_PROMPT_VERSION
 import app.inclusion.application.bounded
@@ -20,6 +21,7 @@ val CONFIG_DEFAULTS: Map<String, Any> = buildMap {
     put("judge_timeout_ms", 8000L)
     put("judge_prompt_version", JUDGE_PROMPT_VERSION)
     put("min_app_version_android", "0.0.0")
+    put("judge_cloud_model", DEFAULT_JUDGE_CLOUD_MODEL)
 }
 
 /** Reads one AppConfig from raw values (pure, so tests can feed any template). */
@@ -34,6 +36,7 @@ fun configFrom(bool: (String) -> Boolean?, long: (String) -> Long?, string: (Str
         judgeTimeoutMs = long("judge_timeout_ms") ?: d.judgeTimeoutMs,
         judgePromptVersion = string("judge_prompt_version")?.takeIf { it.isNotBlank() } ?: d.judgePromptVersion,
         minAppVersionAndroid = string("min_app_version_android")?.takeIf { it.isNotBlank() } ?: d.minAppVersionAndroid,
+        judgeCloudModel = string("judge_cloud_model")?.takeIf { it.isNotBlank() } ?: d.judgeCloudModel,
     ).bounded()
 }
 

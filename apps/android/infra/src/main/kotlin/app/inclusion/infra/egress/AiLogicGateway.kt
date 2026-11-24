@@ -1,12 +1,14 @@
 // Firebase AI Logic for the shortlist judge (MAT-02, ADR-06). The judge is built per route:
 // ONLY_ON_DEVICE, or PREFER_ON_DEVICE when the patient opted in and the kill switch is on, so it
-// may reach the cloud; its prompt is a JudgePrompt, which only the de-identified summary and
+// may reach the cloud (and ONLY_IN_CLOUD for the hybrid retry, under the same two conditions). The
+// cloud model is the Remote Config `judge_cloud_model`. Its prompt is a JudgePrompt, which only the de-identified summary and
 // public questions can produce. Every call is recorded with the inference source the SDK reports.
 // (Notes, photos and the person's own words go to infra/device instead: device-only, never here.)
 @file:OptIn(PublicPreviewAPI::class)
 
 package app.inclusion.infra.egress
 
+import app.inclusion.application.DEFAULT_JUDGE_CLOUD_MODEL
 import app.inclusion.application.DataClass
 import app.inclusion.application.InferenceSource
 import app.inclusion.application.LedgerPort
@@ -30,8 +32,6 @@ import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.withTimeout
 import com.google.firebase.ai.InferenceSource as SdkSource
 
-const val DEFAULT_JUDGE_CLOUD_MODEL = "gemini-3.5-flash-lite"
-
 /** The judge's prompt: buildable only from the de-identified summary and public questions. */
 class JudgePrompt private constructor(val text: String) {
     companion object {
@@ -39,16 +39,22 @@ class JudgePrompt private constructor(val text: String) {
     }
 }
 
-class AiLogicGateway(app: FirebaseApp, private val ledger: LedgerPort) : JudgeBackend {
+class AiLogicGateway(
+    app: FirebaseApp,
+    private val ledger: LedgerPort,
+    /** The cloud model's id, read at each call (Remote Config `judge_cloud_model`, already bounded). */
+    private val cloudModel: () -> String = { DEFAULT_JUDGE_CLOUD_MODEL },
+) : JudgeBackend {
     private val ai by lazy { Firebase.ai(app, GenerativeBackend.googleAI()) }
 
-    private val judges = HashMap<Route, GenerativeModel>()
+    private val judges = HashMap<Pair<Route, String>, GenerativeModel>()
     private fun judgeModel(route: Route): GenerativeModel = synchronized(judges) {
-        judges.getOrPut(route) {
+        val name = cloudModel()
+        judges.getOrPut(route to name) {
             ai.generativeModel(
-                modelName = DEFAULT_JUDGE_CLOUD_MODEL,
+                modelName = name,
                 generationConfig = generationConfig { temperature = 0f; responseMimeType = "application/json" },
-                onDeviceConfig = OnDeviceConfig(if (route == Route.PREFER_ON_DEVICE) InferenceMode.PREFER_ON_DEVICE else InferenceMode.ONLY_ON_DEVICE),
+                onDeviceConfig = OnDeviceConfig(inferenceMode(route)),
             )
         }
     }
@@ -69,4 +75,11 @@ class AiLogicGateway(app: FirebaseApp, private val ledger: LedgerPort) : JudgeBa
             Generated(text, InferenceSource.ON_DEVICE)
         }
     }
+}
+
+/** The SDK mode for a route (NONE never reaches the SDK). */
+internal fun inferenceMode(route: Route): InferenceMode = when (route) {
+    Route.PREFER_ON_DEVICE -> InferenceMode.PREFER_ON_DEVICE
+    Route.ONLY_IN_CLOUD -> InferenceMode.ONLY_IN_CLOUD
+    Route.ONLY_ON_DEVICE, Route.NONE -> InferenceMode.ONLY_ON_DEVICE
 }
