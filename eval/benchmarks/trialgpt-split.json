@@ -1,0 +1,14 @@
+{
+  "id": "trialgpt-split-v1",
+  "rule": "Patient-level and label-blind: a pair is in test when cyrb53('trialgpt-split-v1:' + patient_id) is even, else dev. Pairs inspected (with their labels) while the criterion rules were written are always dev. The dataset's own `training` flag is not used as a split: it marks the pairs where TrialGPT's GPT-4 label equals the physicians' (881 of 881 training pairs; 5 of 134 others), so it is GPT-4's error set, not a held-out sample.",
+  "seenDuringDevelopment": {
+    "why": "training: true pairs whose criterion mentions age, sex, children or pregnancy, read with their labels to write compileCriterion (eval/harness/trialgpt.ts)",
+    "annotationIds": [
+      1, 2, 15, 42, 49, 68, 76, 98, 118, 126, 159, 202, 216, 222, 243, 272, 295, 299, 304, 318, 327,
+      339, 347, 364, 371, 376, 380, 381, 407, 408, 415, 422, 432, 440, 461, 470, 471, 482, 513, 516,
+      519, 520, 525, 553, 568, 570, 587, 595, 600, 609, 622, 626, 647, 654, 684, 686, 688, 689, 690,
+      701, 708, 733, 745, 759, 782, 783, 784, 792, 793, 796, 797, 798, 825, 830, 836, 843, 847, 865,
+      873, 876, 887, 894, 908, 917, 920, 929, 944, 948, 958, 961, 963, 981, 988, 990, 1012, 1013
+    ]
+  }
+}
