@@ -4,13 +4,13 @@
   "arm": "device",
   "facts": "rules",
   "split": "test",
-  "measuredAt": "2026-11-24T09:43:54.337Z",
+  "measuredAt": "2026-11-24T09:51:24.737Z",
   "models": {
     "device": "Gemini Nano (Chrome 158)",
     "cloud": null,
     "annotator": null
   },
-  "settler": false,
+  "settler": true,
   "dryRun": false,
   "metrics": {
     "n": 489,
@@ -249,11 +249,11 @@
   },
   "calls": {
     "device": {
-      "hits": 0,
-      "live": 102,
+      "hits": 102,
+      "live": 0,
       "wouldCall": 0,
       "capped": 0,
-      "errors": 17,
+      "errors": 0,
       "inputTokens": 0,
       "outputTokens": 0
     },

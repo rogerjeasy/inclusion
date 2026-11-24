@@ -231,8 +231,10 @@ mapped in three steps (`harness/trialgpt.ts`):
      `gte N+1`). The app's three-valued engine (`evaluate`) decides it. These rules were written on
      the 96 dev pairs above, and they match 43 of the 44 dev pairs they route. The one miss is a
      safe Unknown.
-   - **Settler:** the app's `settleSoftQuestion`, picked up automatically if the checkout has one
-     (`harness/settle.ts`). It is not in this checkout yet.
+   - **Settler:** the app's `settleSoftQuestion`, picked up from the domain index
+     (`harness/settle.ts`). It reads the criterion's own words, and any fact is allowed. On the
+     test split it settles **0 of the 462 soft criteria**: its templates are written for oncology
+     statements, and these are general-medicine criteria.
    - **Soft question:** any other criterion becomes the statement
      `The patient meets this criterion: <criterion text>`. That wording was fixed before any run and
      never tuned. A statement over the app's 300-character limit stays open (I10: 20 test pairs).
@@ -327,7 +329,7 @@ Held-out test split only (`benchmarks/trialgpt-split.json`, never tuned on). Agr
 | hybrid                    | rules     | -                             | -     | Not measured yet    | -                | -                   | -                | -                      | `CHROME_PROFILE=<dir> MAX_CALLS=300 pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm hybrid` |
 | reference: TrialGPT GPT-4 | full note | GPT-4 (labels in the dataset) | 489   | 90.0% (87.0%-92.3%) | 4.3% (2.8%-6.5%) | 30.7% (26.8%-34.9%) | 1.4%             | 91.7% of 339           | 4-way labels equal: 83.2%                                                                                        |
 
-- rules (no model), facts from rules: decided by none 482 (agreement 31.3%, unsafe 0); rule 7 (agreement 100.0%, unsafe 0). Without the "not applicable" labels: n 477, agreement 32.9%, unsafe 0.0%, unknown 99.0%. No soft-question settler in this checkout.
-- device, facts from rules: decided by judge 462 (agreement 31.6%, unsafe 0); none 20 (agreement 40.0%, unsafe 0); rule 7 (agreement 100.0%, unsafe 0). Without the "not applicable" labels: n 477, agreement 33.5%, unsafe 0.0%, unknown 97.9%. No soft-question settler in this checkout.
+- rules (no model), facts from rules: decided by none 482 (agreement 31.3%, unsafe 0); rule 7 (agreement 100.0%, unsafe 0). Without the "not applicable" labels: n 477, agreement 32.9%, unsafe 0.0%, unknown 99.0%. The soft-question settler was present.
+- device, facts from rules: decided by judge 462 (agreement 31.6%, unsafe 0); none 20 (agreement 40.0%, unsafe 0); rule 7 (agreement 100.0%, unsafe 0). Without the "not applicable" labels: n 477, agreement 33.5%, unsafe 0.0%, unknown 97.9%. The soft-question settler was present.
 
 <!-- trialgpt:end -->

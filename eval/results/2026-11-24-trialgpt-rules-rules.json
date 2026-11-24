@@ -4,13 +4,13 @@
   "arm": "rules",
   "facts": "rules",
   "split": "test",
-  "measuredAt": "2026-11-24T08:39:50.472Z",
+  "measuredAt": "2026-11-24T09:51:23.010Z",
   "models": {
     "device": null,
     "cloud": null,
     "annotator": null
   },
-  "settler": false,
+  "settler": true,
   "dryRun": false,
   "metrics": {
     "n": 489,
