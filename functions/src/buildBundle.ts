@@ -46,10 +46,24 @@ async function buildOnce(): Promise<BuildReport> {
   return report;
 }
 
+/**
+ * The weekly build is paused until this instant: the hackathon's judging period ends on
+ * 2026-12-16, and the trial list judges screen should not change under them. An admin can still
+ * publish a bundle on demand with buildBundleNow.
+ */
+export const SCHEDULED_BUILDS_PAUSED_UNTIL = '2026-12-17T00:00:00Z';
+
+export const scheduledBuildPaused = (now: Date): boolean =>
+  now.getTime() < Date.parse(SCHEDULED_BUILDS_PAUSED_UNTIL);
+
 /** Weekly build (Mondays 03:00 New York), after a night of ingestion and a week of compiling. */
 export const buildBundle = onSchedule(
   { schedule: 'every monday 03:00', timeZone: 'America/New_York', retryCount: 0, ...OPTIONS },
   async () => {
+    if (scheduledBuildPaused(new Date())) {
+      logger.info('bundle_build_paused', { until: SCHEDULED_BUILDS_PAUSED_UNTIL });
+      return;
+    }
     await buildOnce();
   },
 );
