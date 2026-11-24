@@ -25,7 +25,7 @@ struct PrivacyView: View {
                 })) {
                     Text(t("privacy_dialDevice")).tag(PrivacyMode.DEVICE_ONLY)
                     Text(t("privacy_dialCloud")).tag(PrivacyMode.CLOUD_BACKUP)
-                }.pickerStyle(.inline).disabled(patient.isDemo)
+                }.pickerStyle(.inline)
                 Muted(t(patient.state.privacy == .DEVICE_ONLY ? "privacy_dialDeviceBody" : "privacy_dialCloudBody"))
                 if patient.state.privacy == .CLOUD_BACKUP && !patient.settings.cloudBackupEnabled { TurnedOff() }
                 Button(t("privacy_whatLeaves")) { showLeaves.toggle() }.tapTarget()
