@@ -12,6 +12,7 @@ export * from './config';
 export * from './reportCard';
 export * from './crossroads';
 export * from './pulse';
+export * from './legal';
 // The UI reads domain types and the fact catalog through the application layer (AGENTS.md §4.1).
 export * from '../domain';
 export type {
