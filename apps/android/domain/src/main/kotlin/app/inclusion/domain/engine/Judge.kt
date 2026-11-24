@@ -134,7 +134,7 @@ private val TRANSIENT =
     )
 
 /** JS `\s` as a regex class (WhiteSpace and LineTerminator), so the fence matches as in judge.ts. */
-private const val JS_SPACE = "[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"
+internal const val JS_SPACE = "[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"
 private val FENCE = Regex("^```(?:json)?$JS_SPACE*\\n?([\\s\\S]*?)\\n?```\\z")
 
 /** Strips one surrounding Markdown code fence, which models often add around JSON. */
