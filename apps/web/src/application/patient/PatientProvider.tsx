@@ -142,6 +142,7 @@ import type {
   ReportsPort,
   ProblemReport,
   VaultPort,
+  VerdictSource,
   ZipLookupPort,
 } from './ports';
 import { runScreening, type ScreeningEvent, type ScreeningStats } from './screening';
@@ -877,6 +878,11 @@ export function PatientProvider({
         changes: [],
         lastUsedAt: at,
         sampleId: s.id,
+        // A demo is a synthetic patient, so it starts with the cloud backup on to show hybrid
+        // inference: device first, then the de-identified cloud, each call in the ledger. The
+        // person can switch to Device only on the Privacy page; a later sample keeps that choice.
+        ...(isDemo &&
+          prev.sampleId === undefined && { privacy: 'CLOUD_BACKUP', cloudConsentAt: at }),
       }));
       setScreening({ running: false, event: null, stats: null });
       return {
@@ -976,8 +982,6 @@ export function PatientProvider({
     },
     clearTravel: () => update((s) => ({ ...s, travel: null })),
     setPrivacy: (mode) => {
-      // The demo never uses the cloud: its questions are answered by the demo pack (cost control).
-      if (isDemo && mode === 'CLOUD_BACKUP') return;
       if (mode === 'DEVICE_ONLY') {
         // Takes effect immediately, even mid-screening (PRV-01).
         abort.current?.abort();
@@ -994,11 +998,13 @@ export function PatientProvider({
       const still = current();
       setScreening({ running: true, event: null, stats: null });
       try {
-        // Demo: answers prepared in advance for the synthetic patient replace model calls, and
-        // anything left is checked on the device only. Accounts are not restricted.
+        // Demo: answers prepared in advance for the synthetic patient replace model calls; anything
+        // left goes to the live judge, with the dial deciding device only or device then cloud.
         let verdicts = stateRef.current.verdicts;
         let prepared = 0;
         let packMissing = false;
+        let preparedBy: string | undefined;
+        const preparedKeys: string[] = [];
         if (isDemo && bundleVersion !== null && !judgeRouter.current?.handlesDemoPack) {
           const pack = parseDemoPack(await services.demoPack(bundleVersion).catch(() => null));
           packMissing = !packAvailable(
@@ -1017,7 +1023,9 @@ export function PatientProvider({
           );
           if (pv) {
             prepared = Object.keys(pv).length;
+            for (const q of Object.keys(pv)) if (!Object.hasOwn(verdicts, q)) preparedKeys.push(q);
             verdicts = { ...pv, ...verdicts };
+            preparedBy = pack?.model;
           }
         }
         const availability = await services.device.availability().catch(() => null);
@@ -1029,16 +1037,18 @@ export function PatientProvider({
           now: today,
           shortlistSize: settingsRef.current.shortlistSize,
           batchSize: settingsRef.current.judgeBatchSize,
-          mode: isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy,
+          mode: stateRef.current.privacy,
           judge: {
             // The dial is re-read on every call, so switching it off stops the cloud at once.
-            judge: async (sum, batch) => {
+            judge: async (sum, batch, _mode, opts) => {
               const t0 = services.now().getTime();
-              const mode = isDemo ? 'DEVICE_ONLY' : stateRef.current.privacy;
+              const mode = stateRef.current.privacy;
               const router = judgeRouter.current;
-              const r = router
-                ? await router.judge(sum, batch, mode, services.judge)
-                : await services.judge.judge(sum, batch, mode);
+              // A hybrid retry is the cloud rung itself, so it skips the family-device ladder.
+              const r =
+                router && opts?.cloud !== true
+                  ? await router.judge(sum, batch, mode, services.judge)
+                  : await services.judge.judge(sum, batch, mode, opts);
               recordRouting({
                 feature: 'judge',
                 ...judgeOutcome(r.reply, r.source),
@@ -1056,9 +1066,14 @@ export function PatientProvider({
         });
         // The workspace changed while this ran (another profile, sign-out, a wipe): drop it all.
         if (!still()) return;
+        const by: Record<string, VerdictSource> = { ...stateRef.current.verdictBy };
+        for (const q of preparedKeys) by[q] = 'PREPARED';
+        Object.assign(by, out.sources);
         update((s) => ({
           ...s,
           verdicts: out.verdicts,
+          verdictBy: by,
+          ...(preparedBy !== undefined && { preparedBy }),
           lastScreening: {
             at: nowIso(),
             trials: out.stats.trials,

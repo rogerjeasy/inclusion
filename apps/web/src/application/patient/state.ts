@@ -3,7 +3,7 @@
 import type { CriteriaProgram, Group, Verdicts } from '../../domain';
 import type { FactStore } from '../../records/facts';
 import type { Timeline } from '../../records/lines';
-import type { PrivacyMode } from './ports';
+import type { PrivacyMode, VerdictSources } from './ports';
 import type { Reminder } from './reminders';
 import type { CrossroadsScenario, KeepDoorsOpenBrief } from '../crossroads/types';
 import type { VisitLoopState } from './visitLoop';
@@ -82,6 +82,10 @@ export interface PatientState {
   /** The patient's explicit confirmation of the cloud backup (PRV-01). */
   readonly cloudConsentAt?: string;
   readonly verdicts: Verdicts;
+  /** Where each verdict came from, keyed like `verdicts` (absent for older records). */
+  readonly verdictBy?: VerdictSources;
+  /** The model that prepared a demo's answers in advance (the demo pack), for their label. */
+  readonly preparedBy?: string;
   readonly sources: readonly SourceRecord[];
   readonly timeline?: Timeline;
   readonly saved: readonly string[];
