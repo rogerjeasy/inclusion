@@ -339,6 +339,27 @@
 @media (min-width: 80rem) {
   .topbar__capability {
     display: inline-flex;
+    /* A long badge ("AI on Ana's laptop: …") truncates instead of squeezing the page title;
+       the full text is in its tooltip and in the sidebar footer. */
+    min-width: 0;
+    max-width: 18rem;
+  }
+  .topbar__capability .capability {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .topbar__capability .capability > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .topbar__tools {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .topbar__title {
+    min-width: 10rem;
   }
 }
 .topbar-search {
