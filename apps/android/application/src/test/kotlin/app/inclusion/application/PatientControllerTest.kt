@@ -113,7 +113,18 @@ class PatientControllerTest {
         override fun today() = "2026-11-15"
     }
 
-    private fun controller(scope: TestScope, programs: List<CriteriaProgram> = Files.programs, medical: MedicalRecordsPort? = null, portal: PortalPort? = null): PatientController {
+    private fun controller(
+        scope: TestScope,
+        programs: List<CriteriaProgram> = Files.programs,
+        medical: MedicalRecordsPort? = null,
+        portal: PortalPort? = null,
+        device: DeviceModelPort = object : DeviceModelPort {
+            override suspend fun availability() = ModelAvailability.UNAVAILABLE
+            override suspend fun download(onProgress: (Long) -> Unit) = ModelAvailability.UNAVAILABLE
+            override suspend fun readText(prompt: Phi<String>) = error("no model")
+            override suspend fun readImage(prompt: String, image: Phi<Any>) = error("no model")
+        },
+    ): PatientController {
         val services = PatientServices(
             openVault = { uid -> vaults.getOrPut(uid) { MemoryVault() } },
             ledger = MemoryLedger(),
@@ -123,12 +134,7 @@ class PatientControllerTest {
                 override suspend fun demoPack(bundleVersion: Int) = pack
             },
             judge = judge,
-            device = object : DeviceModelPort {
-                override suspend fun availability() = ModelAvailability.UNAVAILABLE
-                override suspend fun download(onProgress: (Long) -> Unit) = ModelAvailability.UNAVAILABLE
-                override suspend fun readText(prompt: Phi<String>) = error("no model")
-                override suspend fun readImage(prompt: String, image: Phi<Any>) = error("no model")
-            },
+            device = device,
             relay = relay,
             reports = object : ReportsPort { override suspend fun send(nctId: String, category: ReportCategory, comment: String?) {} },
             config = object : ConfigPort {
@@ -330,7 +336,7 @@ class PatientControllerTest {
     private var pack: kotlinx.serialization.json.JsonElement? = null
 
     @Test
-    fun `a demo with the demo pack screens with zero model calls, and cloud backup stays off`() = runTest(StandardTestDispatcher()) {
+    fun `a demo with the demo pack screens with zero model calls and labels every answer as prepared`() = runTest(StandardTestDispatcher()) {
         // The server's pass (build-demo-pack.ts): screen Rosa once with a real judge.
         val server = controller(this)
         server.start(); server.bindSession(SessionUser("operator", anonymous = true)); advanceUntilIdle()
@@ -351,11 +357,15 @@ class PatientControllerTest {
         val c = controller(this)
         c.start(); c.bindSession(demo); advanceUntilIdle()
         c.loadSample("rosa"); c.confirmAllFacts()
-        c.setPrivacy(PrivacyMode.CLOUD_BACKUP)
-        assertEquals(PrivacyMode.DEVICE_ONLY, c.view.value.state.privacy)
         c.runScreening(); advanceUntilIdle()
         assertEquals(callsBefore, judge.modes.size, "the demo made no model call")
         assertTrue((c.view.value.screening.stats?.prepared ?: 0) > 0)
+        val state = c.view.value.state
+        assertTrue(state.verdictBy.values.any { it == VerdictSource.PREPARED })
+        assertTrue(state.verdictBy.keys.all { it in state.verdicts })
+        assertEquals("m", state.preparedBy)
+        // The sources are kept with the patient state in the vault.
+        assertEquals(state.verdictBy, PatientJson.decode(vaults.getValue("demo-1").map[PATIENT_KEY]).verdictBy)
         assertEquals(server.view.value.insights?.results?.trials?.map { it.group }, c.view.value.insights?.results?.trials?.map { it.group })
     }
 
@@ -389,12 +399,64 @@ class PatientControllerTest {
         val run = c.view.value.screening
         assertIs<ScreeningEvent.Done>(run.event)
         assertEquals(Files.programs.size, run.stats?.trials)
-        assertTrue(judge.modes.isNotEmpty() && judge.modes.all { it == PrivacyMode.DEVICE_ONLY })
+        // A demo starts hybrid: the device first, the de-identified cloud for what it can't settle.
+        assertTrue(judge.modes.isNotEmpty() && judge.modes.all { it == PrivacyMode.CLOUD_BACKUP })
         assertEquals(run.stats?.questions, run.stats?.judgedOnDevice)
         // Verdicts and the screening record were checkpointed into the vault.
         val saved = PatientJson.decode(vaults.getValue("demo-1").map[PATIENT_KEY])
         assertEquals(c.view.value.state.verdicts, saved.verdicts)
         assertNotNull(saved.lastScreening)
+    }
+
+    @Test
+    fun `a demo's first sample starts with the cloud backup on, and a later sample keeps the person's choice`() = runTest(StandardTestDispatcher()) {
+        val c = controller(this)
+        c.start(); c.bindSession(demo); advanceUntilIdle()
+        assertEquals(PrivacyMode.DEVICE_ONLY, c.view.value.state.privacy)
+        c.loadSample("rosa")
+        assertEquals(PrivacyMode.CLOUD_BACKUP, c.view.value.state.privacy)
+        assertEquals(clock.nowIso(), c.view.value.state.cloudConsentAt)
+        // The dial works in a demo.
+        c.setPrivacy(PrivacyMode.DEVICE_ONLY)
+        assertEquals(PrivacyMode.DEVICE_ONLY, c.view.value.state.privacy)
+        c.loadSample("mei")
+        assertEquals(PrivacyMode.DEVICE_ONLY, c.view.value.state.privacy, "a later sample keeps the choice")
+        c.setPrivacy(PrivacyMode.CLOUD_BACKUP)
+        assertEquals(PrivacyMode.CLOUD_BACKUP, c.view.value.state.privacy)
+        // An account never starts on the cloud backup.
+        val a = controller(this)
+        a.start(); a.bindSession(SessionUser("acct-2", anonymous = false)); advanceUntilIdle()
+        a.loadSample("rosa")
+        assertEquals(PrivacyMode.DEVICE_ONLY, a.view.value.state.privacy)
+    }
+
+    @Test
+    fun `the on-device model starts downloading at launch when it can, and records the download`() = runTest(StandardTestDispatcher()) {
+        val device = DownloadableDevice()
+        val c = controller(this, device = device)
+        c.start(); advanceUntilIdle()
+        assertEquals(1, device.downloads, "the download started by itself")
+        assertEquals(ModelAvailability.AVAILABLE, c.view.value.modelAvailability)
+        assertNull(c.view.value.modelProgress)
+        // Already there: nothing to download.
+        c.downloadModel(); advanceUntilIdle()
+        val ready = controller(this, device = DownloadableDevice(ModelAvailability.AVAILABLE))
+        ready.start(); advanceUntilIdle()
+        assertEquals(ModelAvailability.AVAILABLE, ready.view.value.modelAvailability)
+    }
+
+    /** A device whose Gemini Nano can be downloaded; the download reports progress and finishes. */
+    private class DownloadableDevice(var status: ModelAvailability = ModelAvailability.DOWNLOADABLE) : DeviceModelPort {
+        var downloads = 0
+        override suspend fun availability() = status
+        override suspend fun download(onProgress: (Long) -> Unit): ModelAvailability {
+            downloads++
+            onProgress(1_000_000)
+            status = ModelAvailability.AVAILABLE
+            return status
+        }
+        override suspend fun readText(prompt: Phi<String>) = error("no model")
+        override suspend fun readImage(prompt: String, image: Phi<Any>) = error("no model")
     }
 
     @Test
