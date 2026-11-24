@@ -183,4 +183,36 @@ describe('Trial page', () => {
       errors.mockRestore();
     }
   });
+
+  it('labels each AI-checked rule with where its answer came from', async () => {
+    const soft = (id: string, qhash: string, span: string) => ({
+      id,
+      kind: 'INCLUSION' as const,
+      span,
+      question: `The patient has ${span}.`,
+      plainQuestion: `Do you have ${span}?`,
+      facts: ['ecog'],
+      qhash,
+    });
+    const trial = fakeProgram('NCT90000010', {
+      title: 'Study with questions',
+      hard: [],
+      soft: [soft('s1', 'qa', 'good kidney function'), soft('s2', 'qb', 'good liver function')],
+    });
+    await open([trial], {
+      verdicts: { qa: 'APPLIES', qb: 'APPLIES' },
+      verdictBy: { qa: 'IN_CLOUD', qb: 'PREPARED' },
+      preparedBy: 'Gemini Nano (Chrome 157)',
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /good kidney function/ }));
+    expect(
+      screen.getByText('Answered by the AI in the cloud, from the de-identified summary only'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /good liver function/ }));
+    expect(
+      screen.getByText(
+        'Answered in advance by Gemini Nano (Chrome 157) for this synthetic patient',
+      ),
+    ).toBeInTheDocument();
+  });
 });

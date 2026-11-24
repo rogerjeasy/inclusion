@@ -25,6 +25,28 @@ const SAFE_EMAIL = /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}$
 
 const OUTCOME_ICON = { PASS: 'circle-check', FAIL: 'alert', OPEN: 'circle-dashed' } as const;
 
+/** The source badge on a soft question: where its answer came from (hybrid routing). */
+const SOURCE_ICON = {
+  RULES: 'checklist',
+  PREPARED: 'sparkles',
+  ON_DEVICE: 'device',
+  FAMILY_DEVICE: 'people',
+  IN_CLOUD: 'cloud',
+} as const;
+
+function AnsweredBy({ qhash }: { qhash: string }) {
+  const { t } = usePreferences();
+  const { state } = usePatient();
+  if (!Object.hasOwn(state.verdicts, qhash)) return null;
+  const by = state.verdictBy?.[qhash];
+  return (
+    <p className="fine-print muted cluster cluster--sm">
+      <Icon name={by ? SOURCE_ICON[by] : 'sparkles'} />
+      {by ? t(`trial.answeredBy.${by}`, { model: state.preparedBy ?? 'AI' }) : t('trial.softLabel')}
+    </p>
+  );
+}
+
 function Criterion({ c, program }: { c: CriterionResult; program: CriteriaProgram }) {
   const { t, language } = usePreferences();
   const { state } = usePatient();
@@ -61,7 +83,7 @@ function Criterion({ c, program }: { c: CriterionResult; program: CriteriaProgra
           <blockquote className="rule-quote">
             <GlossaryText text={c.span} />
           </blockquote>
-          {soft && <p className="fine-print muted">{t('trial.softLabel')}</p>}
+          {soft && <AnsweredBy qhash={soft.qhash} />}
           {c.facts.length > 0 && (
             <>
               <p className="fine-print">
