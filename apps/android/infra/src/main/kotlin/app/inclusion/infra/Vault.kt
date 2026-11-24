@@ -91,17 +91,30 @@ class KeystoreVault(private val context: Context, owner: String) : VaultPort {
     }
 }
 
-/** The privacy ledger, append-only, inside the current vault. */
+/**
+ * The privacy ledger, append-only, inside the current vault. Requests made while no one is signed
+ * in (start-up: Remote Config, the trial list, the on-device model download) carry no patient data;
+ * they are kept and written into the next vault that opens, so they still show in its ledger.
+ */
 class VaultLedger : BindableLedger {
     private val lock = Mutex()
     private var vault: VaultPort? = null
     private var entries: List<LedgerEntry> = emptyList()
+    /** Appended while no vault was bound (and carrying no patient data), waiting for the next one. */
+    private var unbound: List<LedgerEntry> = emptyList()
     private val listeners = mutableListOf<() -> Unit>()
 
     override suspend fun bind(vault: VaultPort?) {
         lock.withLock {
             this.vault = vault
-            entries = (vault?.get(KEY) as? JsonArray).orEmpty().mapNotNull(::decode)
+            val stored = (vault?.get(KEY) as? JsonArray).orEmpty().mapNotNull(::decode)
+            if (vault != null && unbound.isNotEmpty()) {
+                entries = (stored + unbound).takeLast(MAX)
+                unbound = emptyList()
+                vault.set(KEY, JsonArray(entries.map(::encode)))
+            } else {
+                entries = if (vault == null) unbound else stored
+            }
         }
         notifyListeners()
     }
@@ -110,7 +123,9 @@ class VaultLedger : BindableLedger {
         lock.withLock {
             val e = LedgerEntry(UUID.randomUUID().toString(), Instant.now().toString(), entry.host, entry.purpose, entry.bytesOut, entry.bytesIn, entry.dataClass, entry.carriesPatientData)
             entries = (entries + e).takeLast(MAX)
-            vault?.set(KEY, JsonArray(entries.map(::encode)))
+            val v = vault
+            // Only what carries no patient data may move into another vault's ledger.
+            if (v == null) { if (!e.carriesPatientData) unbound = (unbound + e).takeLast(MAX) } else v.set(KEY, JsonArray(entries.map(::encode)))
         }
         notifyListeners()
     }
