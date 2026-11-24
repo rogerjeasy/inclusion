@@ -68,14 +68,15 @@ flowchart LR
 
 ## Evidence
 
-| Measure                                               | Result                                                                           | Source                                    |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- |
-| Judge, Gemini Nano in Chrome (141 labelled questions) | 61.0% agreement, 8.5% unsafe (target ≤ 5%), 39.7% Unknown                        | [eval/RESULTS.md](eval/RESULTS.md)        |
-| Judge, cloud model                                    | Not measured yet (the project's AI spend cap blocked paid calls)                 | [eval/RESULTS.md](eval/RESULTS.md)        |
-| Rules settler on the live trial list                  | Settles 149 of 6,037 distinct soft questions for Rosa before any model is called | `eval/scripts/settle-coverage.ts`         |
-| Shared engine vectors                                 | The same answers on web, Android and iOS (`packages/conformance`)                | `pnpm test`, `:domain:test`, `swift test` |
+| Measure                                                                  | Result                                                                                                                                                                                                                                 | Source                                    |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Judge, Gemini Nano in Chrome (141 labelled questions)                    | 61.0% agreement, 8.5% unsafe (target ≤ 5%), 39.7% Unknown                                                                                                                                                                              | [eval/RESULTS.md](eval/RESULTS.md)        |
+| Physician labels: NIH TrialGPT criterion annotations, 489 held-out pairs | Gemini Nano: 0.0% unsafe (95% CI 0–0.8%), 32.9% agreement, 97.8% Unknown. Rules alone: 0.0% unsafe, 32.3% agreement. Out of domain: general-medicine patients against a breast/lung fact model, so most answers stay Unknown by design | [eval/RESULTS.md](eval/RESULTS.md)        |
+| Judge, cloud model                                                       | Not measured yet (the project's AI spend cap blocked paid calls)                                                                                                                                                                       | [eval/RESULTS.md](eval/RESULTS.md)        |
+| Rules settler on the live trial list                                     | Settles 149 of 6,037 distinct soft questions for Rosa before any model is called                                                                                                                                                       | `eval/scripts/settle-coverage.ts`         |
+| Shared engine vectors                                                    | The same answers on web, Android and iOS (`packages/conformance`)                                                                                                                                                                      | `pnpm test`, `:domain:test`, `swift test` |
 
-All patients and labels here are synthetic and labelled by the author; no physician has reviewed them.
+The 141-question set is synthetic and labelled by the author. The TrialGPT pairs are labelled by physicians (Jin et al., Nature Communications 2024); the cloud and hybrid arms on them are built and waiting on the spend cap (`eval/scripts/run-trialgpt.ts`).
 Nano's unsafe rate is above the target, which is why the validator, the hybrid retry and the "possible
 match: only the study team can confirm" wording exist.
 
