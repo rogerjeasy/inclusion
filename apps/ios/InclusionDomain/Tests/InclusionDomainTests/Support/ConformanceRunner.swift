@@ -21,8 +21,10 @@ func runVector(_ v: ConformanceVector) throws -> [String: JSONValue] {
     for (k, value) in v.factsPatch ?? [:] { merged[k] = value }
     let facts = factsFromJSON(merged.filter { $0.value != .null })
     let trials = try v.trials.map(ConformanceFiles.loadFixture)
+    // Rules settle what they can before the judge round, as screening does (settle-*.json).
     let base = ScreenInput(
-        facts: facts, trials: trials, profile: v.profile, verdicts: v.verdicts ?? [:], now: v.now,
+        facts: facts, trials: trials, profile: v.profile,
+        verdicts: settleVerdicts(trials, facts, v.verdicts ?? [:], v.now), now: v.now,
         shortlistSize: v.config?.shortlistSize)
 
     var out: [String: JSONValue] = [:]
