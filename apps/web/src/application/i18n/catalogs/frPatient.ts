@@ -282,9 +282,9 @@ export const frPatient = {
     doneUnknownOne: '{count} est restée sans réponse.',
     doneUnknownOther: '{count} sont restées sans réponse.',
     rulesOnly:
-      'Cet appareil n’a pas d’IA intégrée, donc seules les règles ont été utilisées. Les essais avec des questions ouvertes apparaissent comme « Pas encore examiné en détail ».',
+      'Cet appareil n’a pas d’IA intégrée et la sauvegarde cloud privée est désactivée : seules les règles ont été utilisées. Activez la sauvegarde dans Confidentialité pour vérifier les questions ouvertes.',
     rulesOnlyPrepared:
-      'Cet appareil n’a pas d’IA intégrée : les questions sans réponse préparée à l’avance restent ouvertes. Ces essais apparaissent comme « Pas encore examiné en détail ».',
+      'Cet appareil n’a pas d’IA intégrée et la sauvegarde cloud privée est désactivée : les questions sans réponse préparée restent ouvertes. Activez la sauvegarde dans Confidentialité pour les vérifier.',
     lastRun: 'Dernière vérification le {date}.',
     demoSummary:
       '{trials} {prepared} et {onDevice} sur cet appareil. Rien n’a été envoyé à un service d’IA.',
@@ -293,9 +293,21 @@ export const frPatient = {
     demoPreparedOther:
       '{count} questions ont reçu une réponse préparée à l’avance pour ce patient fictif',
     demoPackMissing:
-      'Les réponses préparées pour ce patient fictif ne sont pas encore prêtes pour la nouvelle liste d’essais. Les questions ouvertes sont donc vérifiées sur cet appareil seulement.',
+      'Les réponses préparées pour ce patient fictif ne sont pas encore prêtes pour la nouvelle liste d’essais : les questions ouvertes passent à l’IA en direct.',
     demoNoPack:
-      'Les réponses préparées pour ce patient fictif ne s’appliquent plus (ses données ont été modifiées, ou la liste des essais est nouvelle) : les questions ouvertes sont vérifiées sur cet appareil seulement.',
+      'Les réponses préparées pour ce patient fictif ne s’appliquent plus (ses données ont été modifiées) : les questions ouvertes passent à l’IA en direct.',
+    routeTitle: 'Comment chaque réponse a été obtenue',
+    routeRules: 'Règles sur cet appareil (sans IA)',
+    routePrepared: 'Réponses préparées pour ce patient fictif',
+    routeDevice: 'IA sur cet appareil',
+    routeFamily: 'IA sur un appareil de la famille',
+    routeCloud: 'IA dans le cloud (résumé anonymisé)',
+    routeRetriedOne:
+      '{count} reposée dans le cloud, car la réponse de l’appareil n’a pas passé les contrôles',
+    routeRetriedOther:
+      '{count} reposées dans le cloud, car les réponses de l’appareil n’ont pas passé les contrôles',
+    routeOpen: 'Toujours ouvertes',
+    routeLedger: 'Voir chaque requête dans le registre de confidentialité',
     notChecked: 'Pas encore examiné en détail',
     openOne: '{count} question ouverte',
     openOther: '{count} questions ouvertes',
@@ -353,7 +365,14 @@ export const frPatient = {
     rule: 'La règle, telle qu’écrite',
     factsUsed: 'Données utilisées',
     noFact: 'Encore inconnue',
-    softLabel: 'Vérifié par l’IA de cet appareil',
+    softLabel: 'Vérifié par l’IA',
+    answeredBy: {
+      RULES: 'Tranché par les règles sur cet appareil, sans IA',
+      PREPARED: 'Réponse préparée à l’avance par {model} pour ce patient fictif',
+      ON_DEVICE: 'Réponse de l’IA de cet appareil',
+      FAMILY_DEVICE: 'Réponse de l’IA d’un appareil de la famille, chiffrée de bout en bout',
+      IN_CLOUD: 'Réponse de l’IA dans le cloud, à partir du seul résumé anonymisé',
+    },
     unknownReasons: {
       FACT_MISSING: 'Nous ne connaissons pas encore cette donnée.',
       FACT_STALE: 'La valeur est trop ancienne pour cette règle.',
@@ -528,7 +547,7 @@ export const frPatient = {
     lede: 'Voyez chaque requête faite par cette application, choisissez où l’IA tourne, et effacez tout à tout moment.',
     dialTitle: 'Où l’IA tourne',
     demoNote:
-      'Dans la démo, le secours cloud est désactivé. Les questions des essais pour les patients fictifs ont reçu une réponse à l’avance : la démo n’envoie donc jamais rien à un service d’IA. Votre propre compte peut utiliser le secours.',
+      'C’est un patient fictif : la sauvegarde cloud privée démarre activée pour montrer l’IA hybride. Cet appareil répond d’abord ; seul ce qu’il ne peut pas trancher part dans le cloud, sous la forme du résumé ci-dessous. Chaque requête figure dans le registre. Vous pouvez désactiver la sauvegarde à tout moment.',
     dialDevice: 'Appareil seulement',
     dialDeviceBody: 'Rien sur vous ne quitte cet appareil.',
     dialCloud: 'Appareil d’abord, secours cloud privé',
@@ -556,11 +575,13 @@ export const frPatient = {
     ledgerTitle: 'Journal de confidentialité',
     ledgerLede:
       'Chaque requête réseau faite pour vous par cette application, et chaque vérification par l’IA de cet appareil.',
-    ledgerSummary: '{onDevice} · {patient} · {public}',
+    ledgerSummary: '{onDevice} · {encrypted} · {cloud} · {public}',
     ledgerOnDeviceOne: '{count} vérification sur cet appareil',
     ledgerOnDeviceOther: '{count} vérifications sur cet appareil',
-    ledgerPatientOne: '{count} requête avec vos données',
-    ledgerPatientOther: '{count} requêtes avec vos données',
+    ledgerEncryptedOne: '{count} envoi chiffré (vous seul avez la clé)',
+    ledgerEncryptedOther: '{count} envois chiffrés (vous seul avez la clé)',
+    ledgerCloudOne: '{count} résumé anonymisé envoyé à l’IA cloud',
+    ledgerCloudOther: '{count} résumés anonymisés envoyés à l’IA cloud',
     ledgerPublicOne: '{count} téléchargement public',
     ledgerPublicOther: '{count} téléchargements publics',
     ledgerEmpty: 'Rien pour l’instant.',

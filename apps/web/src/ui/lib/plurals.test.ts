@@ -59,10 +59,13 @@ describe('singular and plural copy', () => {
     expect(
       t('privacy.ledgerSummary', {
         onDevice: t('privacy.ledgerOnDeviceOne', { count: 1 }),
-        patient: t('privacy.ledgerPatientOther', { count: 0 }),
+        encrypted: t('privacy.ledgerEncryptedOther', { count: 3 }),
+        cloud: t('privacy.ledgerCloudOne', { count: 1 }),
         public: t('privacy.ledgerPublicOther', { count: 2 }),
       }),
-    ).toBe('1 check on this device · 0 requests carrying your data · 2 public downloads');
+    ).toBe(
+      '1 check on this device · 3 encrypted uploads (only you hold the key) · 1 de-identified summary sent to the cloud AI · 2 public downloads',
+    );
   });
 
   it('sums up a trial’s rules for one rule and for many', () => {

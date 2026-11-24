@@ -282,18 +282,30 @@ export const dePatient = {
     doneUnknownOne: '{count} blieb unbekannt.',
     doneUnknownOther: '{count} blieben unbekannt.',
     rulesOnly:
-      'Dieses Gerät hat keine KI auf dem Gerät, daher wurden nur Regeln verwendet. Studien mit offenen Fragen erscheinen als „Noch nicht genau geprüft“.',
+      'Dieses Gerät hat keine eingebaute KI und die private Cloud-Absicherung ist aus, daher wurden nur Regeln verwendet. Schalten Sie die Absicherung unter Datenschutz ein, um die offenen Fragen zu prüfen.',
     rulesOnlyPrepared:
-      'Dieses Gerät hat keine KI auf dem Gerät, daher bleiben Fragen ohne vorab vorbereitete Antwort offen. Diese Studien erscheinen als „Noch nicht genau geprüft“.',
+      'Dieses Gerät hat keine eingebaute KI und die private Cloud-Absicherung ist aus, daher bleiben Fragen ohne vorbereitete Antwort offen. Schalten Sie die Absicherung unter Datenschutz ein, um sie zu prüfen.',
     lastRun: 'Zuletzt geprüft am {date}.',
     demoSummary:
       '{trials} {prepared} und {onDevice} auf diesem Gerät. Nichts wurde an einen KI-Dienst gesendet.',
     demoPreparedOne: '{count} Frage wurde für diese erfundene Person vorab beantwortet',
     demoPreparedOther: '{count} Fragen wurden für diese erfundene Person vorab beantwortet',
     demoPackMissing:
-      'Die vorbereiteten Antworten für diese erfundene Person sind für die neue Studienliste noch nicht fertig. Offene Fragen werden daher nur auf diesem Gerät geprüft.',
+      'Die für diese fiktive Person vorbereiteten Antworten sind für die neue Studienliste noch nicht bereit, daher gehen offene Fragen an die Live-KI.',
     demoNoPack:
-      'Die vorab vorbereiteten Antworten für diese erfundene Person gelten nicht mehr (ihre Angaben wurden geändert oder die Studienliste ist neu). Offene Fragen werden nur auf diesem Gerät geprüft.',
+      'Die für diese fiktive Person vorbereiteten Antworten gelten nicht mehr (ihre Angaben wurden geändert), daher gehen offene Fragen an die Live-KI.',
+    routeTitle: 'Wie jede Antwort zustande kam',
+    routeRules: 'Regeln auf diesem Gerät (ohne KI)',
+    routePrepared: 'Im Voraus für diese fiktive Person beantwortet',
+    routeDevice: 'KI auf diesem Gerät',
+    routeFamily: 'KI auf einem Gerät der Familie',
+    routeCloud: 'KI in der Cloud (anonymisierte Zusammenfassung)',
+    routeRetriedOne:
+      '{count} davon erneut in der Cloud gefragt, weil die Antwort des Geräts die Prüfung nicht bestand',
+    routeRetriedOther:
+      '{count} davon erneut in der Cloud gefragt, weil die Antworten des Geräts die Prüfung nicht bestanden',
+    routeOpen: 'Noch offen',
+    routeLedger: 'Jede Anfrage im Datenschutzprotokoll ansehen',
     notChecked: 'Noch nicht genau geprüft',
     openOne: '{count} offene Frage',
     openOther: '{count} offene Fragen',
@@ -350,7 +362,16 @@ export const dePatient = {
     rule: 'Die Regel im Wortlaut',
     factsUsed: 'Genutzte Angaben',
     noFact: 'Noch nicht bekannt',
-    softLabel: 'Von der KI auf diesem Gerät geprüft',
+    softLabel: 'Von KI geprüft',
+    answeredBy: {
+      RULES: 'Von den Regeln auf diesem Gerät entschieden, ohne KI',
+      PREPARED: 'Im Voraus von {model} für diese fiktive Person beantwortet',
+      ON_DEVICE: 'Von der KI auf diesem Gerät beantwortet',
+      FAMILY_DEVICE:
+        'Von der KI auf einem Gerät der Familie beantwortet, Ende-zu-Ende-verschlüsselt',
+      IN_CLOUD:
+        'Von der KI in der Cloud beantwortet, nur anhand der anonymisierten Zusammenfassung',
+    },
     unknownReasons: {
       FACT_MISSING: 'Diese Angabe kennen wir noch nicht.',
       FACT_STALE: 'Der Wert ist für diese Regel zu alt.',
@@ -527,7 +548,7 @@ export const dePatient = {
     lede: 'Sehen Sie jede Anfrage dieser App, wählen Sie, wo die KI läuft, und löschen Sie jederzeit alles.',
     dialTitle: 'Wo die KI läuft',
     demoNote:
-      'In der Demo ist die Cloud-Reserve aus. Die Studienfragen der erfundenen Personen wurden vorab beantwortet, daher sendet die Demo nie etwas an einen KI-Dienst. Ihr eigenes Konto kann die Reserve nutzen.',
+      'Dies ist eine fiktive Person, daher ist die private Cloud-Absicherung zu Beginn an, um hybride KI zu zeigen: Dieses Gerät antwortet zuerst, und nur was es nicht entscheiden kann, geht als die Zusammenfassung unten in die Cloud. Jede Anfrage steht im Protokoll. Sie können die Absicherung jederzeit ausschalten.',
     dialDevice: 'Nur auf dem Gerät',
     dialDeviceBody: 'Nichts über Sie verlässt dieses Gerät.',
     dialCloud: 'Zuerst das Gerät, private Cloud-Reserve',
@@ -554,11 +575,13 @@ export const dePatient = {
     ledgerTitle: 'Datenschutz-Protokoll',
     ledgerLede:
       'Jede Netzwerkanfrage, die diese App für Sie gestellt hat, und jede KI-Prüfung auf diesem Gerät.',
-    ledgerSummary: '{onDevice} · {patient} · {public}',
+    ledgerSummary: '{onDevice} · {encrypted} · {cloud} · {public}',
     ledgerOnDeviceOne: '{count} Prüfung auf diesem Gerät',
     ledgerOnDeviceOther: '{count} Prüfungen auf diesem Gerät',
-    ledgerPatientOne: '{count} Anfrage mit Ihren Daten',
-    ledgerPatientOther: '{count} Anfragen mit Ihren Daten',
+    ledgerEncryptedOne: '{count} verschlüsselte Übertragung (nur Sie haben den Schlüssel)',
+    ledgerEncryptedOther: '{count} verschlüsselte Übertragungen (nur Sie haben den Schlüssel)',
+    ledgerCloudOne: '{count} anonymisierte Zusammenfassung an die Cloud-KI',
+    ledgerCloudOther: '{count} anonymisierte Zusammenfassungen an die Cloud-KI',
     ledgerPublicOne: '{count} öffentlicher Download',
     ledgerPublicOther: '{count} öffentliche Downloads',
     ledgerEmpty: 'Noch nichts.',

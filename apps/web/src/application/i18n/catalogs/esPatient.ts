@@ -275,18 +275,30 @@ export const esPatient = {
     doneUnknownOne: '{count} quedó sin respuesta.',
     doneUnknownOther: '{count} quedaron sin respuesta.',
     rulesOnly:
-      'Este dispositivo no tiene IA propia, así que solo se usaron reglas. Los ensayos con preguntas abiertas aparecen como «Aún no revisado a fondo».',
+      'Este dispositivo no tiene IA integrada y la copia privada en la nube está desactivada, así que solo se usaron reglas. Active la copia en Privacidad para revisar las preguntas abiertas.',
     rulesOnlyPrepared:
-      'Este dispositivo no tiene IA propia, así que las preguntas que no se respondieron por adelantado quedan abiertas. Esos ensayos aparecen como «Aún no revisado a fondo».',
+      'Este dispositivo no tiene IA integrada y la copia privada en la nube está desactivada, así que las preguntas sin respuesta preparada siguen abiertas. Active la copia en Privacidad para revisarlas.',
     lastRun: 'Última revisión: {date}.',
     demoSummary:
       '{trials} {prepared} y {onDevice} en este dispositivo. No se envió nada a ningún servicio de IA.',
     demoPreparedOne: '{count} pregunta se respondió de antemano para este paciente ficticio',
     demoPreparedOther: '{count} preguntas se respondieron de antemano para este paciente ficticio',
     demoPackMissing:
-      'Las respuestas preparadas para este paciente ficticio aún no están listas para la nueva lista de ensayos, así que las preguntas abiertas se revisan solo en este dispositivo.',
+      'Las respuestas preparadas para este paciente ficticio aún no están listas para la nueva lista de ensayos, así que las preguntas abiertas pasan a la IA en vivo.',
     demoNoPack:
-      'Las respuestas preparadas para este paciente ficticio ya no se aplican (se editaron sus datos o la lista de ensayos es nueva), así que las preguntas abiertas se revisan solo en este dispositivo.',
+      'Las respuestas preparadas para este paciente ficticio ya no se aplican (se editaron sus datos), así que las preguntas abiertas pasan a la IA en vivo.',
+    routeTitle: 'Cómo se obtuvo cada respuesta',
+    routeRules: 'Reglas en este dispositivo (sin IA)',
+    routePrepared: 'Respondidas de antemano para este paciente ficticio',
+    routeDevice: 'IA en este dispositivo',
+    routeFamily: 'IA en un dispositivo de la familia',
+    routeCloud: 'IA en la nube (resumen anonimizado)',
+    routeRetriedOne:
+      '{count} se volvió a preguntar en la nube porque la respuesta del dispositivo no pasó los controles',
+    routeRetriedOther:
+      '{count} se volvieron a preguntar en la nube porque las respuestas del dispositivo no pasaron los controles',
+    routeOpen: 'Siguen abiertas',
+    routeLedger: 'Ver cada solicitud en el registro de privacidad',
     notChecked: 'Aún no revisado a fondo',
     openOne: '{count} pregunta abierta',
     openOther: '{count} preguntas abiertas',
@@ -342,7 +354,15 @@ export const esPatient = {
     rule: 'La regla, tal como está escrita',
     factsUsed: 'Datos que usó',
     noFact: 'Aún no se sabe',
-    softLabel: 'Revisado por la IA de este dispositivo',
+    softLabel: 'Revisado por IA',
+    answeredBy: {
+      RULES: 'Resuelto por las reglas en este dispositivo, sin IA',
+      PREPARED: 'Respondido de antemano por {model} para este paciente ficticio',
+      ON_DEVICE: 'Respondido por la IA de este dispositivo',
+      FAMILY_DEVICE:
+        'Respondido por la IA de un dispositivo de la familia, cifrado de extremo a extremo',
+      IN_CLOUD: 'Respondido por la IA en la nube, solo a partir del resumen anonimizado',
+    },
     unknownReasons: {
       FACT_MISSING: 'Todavía no sabemos este dato.',
       FACT_STALE: 'El valor es demasiado antiguo para esta regla.',
@@ -514,7 +534,7 @@ export const esPatient = {
     lede: 'Vea cada solicitud que hizo esta app, elija dónde funciona la IA y bórrelo todo cuando quiera.',
     dialTitle: 'Dónde funciona la IA',
     demoNote:
-      'En la demo, el respaldo en la nube está desactivado. Las preguntas de los ensayos para los pacientes ficticios se respondieron de antemano, así que la demo nunca envía nada a un servicio de IA. Su propia cuenta puede usar el respaldo.',
+      'Es un paciente ficticio, así que la copia privada en la nube empieza activada para mostrar la IA híbrida: este dispositivo responde primero y solo lo que no puede resolver va a la nube, como el resumen de abajo. Cada solicitud aparece en el registro. Puede desactivar la copia en cualquier momento.',
     dialDevice: 'Solo el dispositivo',
     dialDeviceBody: 'Nada sobre usted sale de este dispositivo.',
     dialCloud: 'Primero el dispositivo, respaldo privado en la nube',
@@ -542,11 +562,13 @@ export const esPatient = {
     ledgerTitle: 'Registro de privacidad',
     ledgerLede:
       'Cada solicitud de red que esta app hizo por usted y cada revisión de la IA en este dispositivo.',
-    ledgerSummary: '{onDevice} · {patient} · {public}',
+    ledgerSummary: '{onDevice} · {encrypted} · {cloud} · {public}',
     ledgerOnDeviceOne: '{count} revisión en este dispositivo',
     ledgerOnDeviceOther: '{count} revisiones en este dispositivo',
-    ledgerPatientOne: '{count} solicitud con sus datos',
-    ledgerPatientOther: '{count} solicitudes con sus datos',
+    ledgerEncryptedOne: '{count} envío cifrado (solo usted tiene la clave)',
+    ledgerEncryptedOther: '{count} envíos cifrados (solo usted tiene la clave)',
+    ledgerCloudOne: '{count} resumen anonimizado enviado a la IA en la nube',
+    ledgerCloudOther: '{count} resúmenes anonimizados enviados a la IA en la nube',
     ledgerPublicOne: '{count} descarga pública',
     ledgerPublicOther: '{count} descargas públicas',
     ledgerEmpty: 'Nada todavía.',

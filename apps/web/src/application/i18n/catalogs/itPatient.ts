@@ -279,9 +279,9 @@ export const itPatient = {
     doneUnknownOne: '{count} è rimasta senza risposta.',
     doneUnknownOther: '{count} sono rimaste senza risposta.',
     rulesOnly:
-      'Questo dispositivo non ha IA propria, quindi sono state usate solo le regole. Gli studi con domande aperte appaiono come «Non ancora verificato a fondo».',
+      'Questo dispositivo non ha IA integrata e il backup cloud privato è spento, quindi sono state usate solo le regole. Attivi il backup in Privacy per verificare le domande aperte.',
     rulesOnlyPrepared:
-      'Questo dispositivo non ha IA propria, quindi le domande senza una risposta preparata in anticipo restano aperte. Questi studi appaiono come «Non ancora verificato a fondo».',
+      'Questo dispositivo non ha IA integrata e il backup cloud privato è spento, quindi le domande senza risposta preparata restano aperte. Attivi il backup in Privacy per verificarle.',
     lastRun: 'Ultima verifica: {date}.',
     demoSummary:
       '{trials} {prepared} e {onDevice} su questo dispositivo. Niente è stato inviato a un servizio di IA.',
@@ -290,9 +290,21 @@ export const itPatient = {
     demoPreparedOther:
       '{count} domande hanno avuto una risposta preparata in anticipo per questo paziente fittizio',
     demoPackMissing:
-      'Le risposte preparate per questo paziente fittizio non sono ancora pronte per il nuovo elenco di studi, quindi le domande aperte vengono verificate solo su questo dispositivo.',
+      'Le risposte preparate per questo paziente fittizio non sono ancora pronte per il nuovo elenco di studi, quindi le domande aperte passano all’IA dal vivo.',
     demoNoPack:
-      'Le risposte preparate per questo paziente fittizio non valgono più (i suoi dati sono stati modificati o l’elenco degli studi è nuovo), quindi le domande aperte vengono verificate solo su questo dispositivo.',
+      'Le risposte preparate per questo paziente fittizio non valgono più (i suoi dati sono stati modificati), quindi le domande aperte passano all’IA dal vivo.',
+    routeTitle: 'Come è stata ottenuta ogni risposta',
+    routeRules: 'Regole su questo dispositivo (senza IA)',
+    routePrepared: 'Risposte preparate per questo paziente fittizio',
+    routeDevice: 'IA su questo dispositivo',
+    routeFamily: 'IA su un dispositivo di famiglia',
+    routeCloud: 'IA nel cloud (riepilogo anonimizzato)',
+    routeRetriedOne:
+      '{count} riproposta nel cloud perché la risposta del dispositivo non ha superato i controlli',
+    routeRetriedOther:
+      '{count} riproposte nel cloud perché le risposte del dispositivo non hanno superato i controlli',
+    routeOpen: 'Ancora aperte',
+    routeLedger: 'Vedi ogni richiesta nel registro della privacy',
     notChecked: 'Non ancora verificato a fondo',
     openOne: '{count} domanda aperta',
     openOther: '{count} domande aperte',
@@ -348,7 +360,14 @@ export const itPatient = {
     rule: 'La regola, come è scritta',
     factsUsed: 'Dati usati',
     noFact: 'Non ancora noto',
-    softLabel: 'Verificato dall’IA di questo dispositivo',
+    softLabel: 'Verificato dall’IA',
+    answeredBy: {
+      RULES: 'Deciso dalle regole su questo dispositivo, senza IA',
+      PREPARED: 'Risposta preparata in anticipo da {model} per questo paziente fittizio',
+      ON_DEVICE: 'Risposta dell’IA di questo dispositivo',
+      FAMILY_DEVICE: 'Risposta dell’IA di un dispositivo di famiglia, cifrata end-to-end',
+      IN_CLOUD: 'Risposta dell’IA nel cloud, solo dal riepilogo anonimizzato',
+    },
     unknownReasons: {
       FACT_MISSING: 'Non conosciamo ancora questo dato.',
       FACT_STALE: 'Il valore è troppo vecchio per questa regola.',
@@ -521,7 +540,7 @@ export const itPatient = {
     lede: 'Veda ogni richiesta fatta da questa app, scelga dove gira l’IA e cancelli tutto in qualsiasi momento.',
     dialTitle: 'Dove gira l’IA',
     demoNote:
-      'Nella demo la riserva cloud è disattivata. Le domande degli studi per i pazienti fittizi hanno avuto risposta in anticipo, quindi la demo non invia mai niente a un servizio di IA. Il suo account può usare la riserva.',
+      'È un paziente fittizio, quindi il backup cloud privato parte attivo per mostrare l’IA ibrida: questo dispositivo risponde per primo e solo ciò che non riesce a decidere va nel cloud, come il riepilogo qui sotto. Ogni richiesta è nel registro. Può spegnere il backup in qualsiasi momento.',
     dialDevice: 'Solo dispositivo',
     dialDeviceBody: 'Niente su di lei lascia questo dispositivo.',
     dialCloud: 'Prima il dispositivo, riserva cloud privata',
@@ -548,11 +567,13 @@ export const itPatient = {
     ledgerTitle: 'Registro della privacy',
     ledgerLede:
       'Ogni richiesta di rete che questa app ha fatto per lei, e ogni verifica dell’IA su questo dispositivo.',
-    ledgerSummary: '{onDevice} · {patient} · {public}',
+    ledgerSummary: '{onDevice} · {encrypted} · {cloud} · {public}',
     ledgerOnDeviceOne: '{count} verifica su questo dispositivo',
     ledgerOnDeviceOther: '{count} verifiche su questo dispositivo',
-    ledgerPatientOne: '{count} richiesta con i suoi dati',
-    ledgerPatientOther: '{count} richieste con i suoi dati',
+    ledgerEncryptedOne: '{count} invio cifrato (solo lei ha la chiave)',
+    ledgerEncryptedOther: '{count} invii cifrati (solo lei ha la chiave)',
+    ledgerCloudOne: '{count} riepilogo anonimizzato inviato all’IA nel cloud',
+    ledgerCloudOther: '{count} riepiloghi anonimizzati inviati all’IA nel cloud',
     ledgerPublicOne: '{count} download pubblico',
     ledgerPublicOther: '{count} download pubblici',
     ledgerEmpty: 'Ancora niente.',
