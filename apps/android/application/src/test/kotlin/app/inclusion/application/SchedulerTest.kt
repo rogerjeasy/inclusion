@@ -80,7 +80,7 @@ class SchedulerTest {
         val out = run(judge)
         assertEquals(PauseReason.BUSY, out.paused)
         assertEquals(4, judge.calls)
-        assertTrue(out.verdicts.isEmpty(), "nothing became Unknown")
+        assertTrue((out.verdicts.keys - out.settledByRules.toSet()).isEmpty(), "nothing became Unknown (rules settled the rest)")
     }
 
     @Test
@@ -90,7 +90,7 @@ class SchedulerTest {
         val events = ArrayList<ScreeningEvent>()
         val out = run(first, events = events)
         assertEquals(PauseReason.QUOTA, out.paused)
-        assertEquals(2, out.verdicts.size)
+        assertEquals(2, out.verdicts.size - out.settledByRules.size)
         val paused = events.filterIsInstance<ScreeningEvent.Paused>().single()
         assertEquals(2, paused.done)
         // Resuming from the checkpoint never asks an answered question again.
