@@ -12,6 +12,7 @@ import {
   oneFactAway,
   planJudging,
   screen,
+  settleVerdicts,
   summarize,
   validateJudgeReply,
   type CriteriaProgram,
@@ -35,7 +36,8 @@ export function runVector(v: Vector): Outputs {
     facts,
     trials,
     profile: v.profile,
-    verdicts: (v.verdicts ?? {}) as Verdicts,
+    // Rules settle what they can before the judge round, as runScreening does (settle-*.json).
+    verdicts: settleVerdicts(trials, facts, (v.verdicts ?? {}) as Verdicts, v.now),
     now: v.now,
     ...(v.config?.shortlistSize !== undefined
       ? { config: { shortlistSize: v.config.shortlistSize } }
