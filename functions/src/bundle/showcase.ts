@@ -1,8 +1,12 @@
 // The public site's showcase, rebuilt with every bundle (and again when the demo pack is
 // published): the synthetic demo patients screened against the new trial list with the web app's
 // own engine, bundled in by esbuild. Public data only; nothing about a real person. No model is
-// called: the demo pack's prepared answers are used when they exist for this bundle.
-import { parseDemoPack } from '../../../apps/web/src/application/patient/demoPack';
+// called: the demo pack's prepared answers are used when they exist for this bundle or one of the
+// few before it (answers are keyed by question text).
+import {
+  demoPackVersions,
+  parseDemoPack,
+} from '../../../apps/web/src/application/patient/demoPack';
 import { showcaseFromSamples } from '../../../apps/web/src/application/showcase/fromSamples';
 import type { CriteriaProgram } from '../../../apps/web/src/domain';
 import { demoPackFile, SHOWCASE_FILE, type BundleManifest } from './paths.js';
@@ -22,7 +26,7 @@ export interface ShowcaseBucket {
 /** PUBLISHED, or SKIPPED when no synthetic patient has trials worth showing. */
 export type ShowcaseOutcome = 'PUBLISHED' | 'SKIPPED';
 
-async function readDemoPack(bucket: ShowcaseBucket, version: number) {
+async function readOnePack(bucket: ShowcaseBucket, version: number) {
   const file = bucket.file(demoPackFile(version));
   const [exists] = await file.exists();
   if (!exists) return null;
@@ -32,6 +36,15 @@ async function readDemoPack(bucket: ShowcaseBucket, version: number) {
   } catch {
     return null;
   }
+}
+
+/** The pack a demo of this list would use: its own, or the newest of the few lists before it. */
+async function readDemoPack(bucket: ShowcaseBucket, version: number) {
+  for (const v of demoPackVersions(version)) {
+    const pack = await readOnePack(bucket, v);
+    if (pack !== null) return pack;
+  }
+  return null;
 }
 
 export async function publishShowcase(
