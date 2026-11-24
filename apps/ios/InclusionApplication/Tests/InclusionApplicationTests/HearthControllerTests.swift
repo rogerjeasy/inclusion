@@ -255,6 +255,7 @@ struct HearthControllerTests {
         for _ in 0..<100 { await hb.sync(); try await Task.sleep(for: .milliseconds(10)) }
         let r = await asking.value
         #expect(r.source == .ON_DEVICE && local.calls == 0)
+        #expect(r.rung == .FAMILY_DEVICE, "the screening labels these answers as a family device's")
         guard case .text(let text) = r.reply else { Issue.record("no text"); return }
         #expect(validateJudgeReply(.text(text), batch, summary).allSatisfy { $0.verdict == .unknown })
         #expect(host.prompts.first?.hasPrefix(HearthEnvelope.judgePromptPrefix) == true)
@@ -276,7 +277,7 @@ struct HearthControllerTests {
         let asking = Task { await a.route(summary, batch, .DEVICE_ONLY, local: FakeJudge()) }
         for _ in 0..<50 { await b.sync(); try await Task.sleep(for: .milliseconds(10)) }
         let r = await asking.value
-        #expect(r.reply == .error(.busy) && r.source == nil)
+        #expect(r.reply == .error(.busy) && r.source == nil && r.rung == .FAMILY_DEVICE)
         #expect(a.membership?.relayLog.last?.outcome == .UNAVAILABLE)
         #expect(b.hostReadiness == .cannot(.notSupported))
     }
@@ -285,8 +286,8 @@ struct HearthControllerTests {
         let (a, _) = await device()
         let local = FakeJudge()
         let (summary, batch) = try batch()
-        _ = await a.route(summary, batch, .CLOUD_BACKUP, local: local)
-        #expect(local.modes == [.CLOUD_BACKUP])
+        let r = await a.route(summary, batch, .CLOUD_BACKUP, local: local)
+        #expect(local.modes == [.CLOUD_BACKUP] && r.rung == nil)
         #expect(!a.handlesDemoPack && a.lastChoice == nil)
     }
 
