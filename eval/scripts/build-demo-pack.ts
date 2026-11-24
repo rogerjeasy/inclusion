@@ -13,13 +13,17 @@
 // whose on-device model is downloaded, and that page calls the app's own on-device judge:
 //   JUDGE=device CHROME_PROFILE=<dir> [RUNNER_URL=http://localhost:5173/demo-pack-runner.html] \
 //     GOOGLE_APPLICATION_CREDENTIALS=<key.json> pnpm --filter @inclusion/eval exec tsx scripts/build-demo-pack.ts
-// The pack records which model answered.
+// The pack records which model answered each question, and the de-identified summary each patient's
+// answers were computed from (the app uses an answer only while its summary is still the same).
+// Earlier models' cached replies are reused too: CACHE_MODELS="<model>,<model>" lists the models
+// whose cached replies (same exact prompt) count as answers. --cache-only asks no model at all and
+// publishes what the cache already answers (no cost; the rest is answered live in the demo).
 // Only synthetic patients and public trial text are involved; nothing about a real person.
 import { createHash } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import type { CriteriaProgram } from '../../apps/web/src/domain';
-import { buildJudgePrompt, JUDGE_RESPONSE_SCHEMA } from '../../apps/web/src/domain';
+import { buildJudgePrompt, JUDGE_RESPONSE_SCHEMA, summarize } from '../../apps/web/src/domain';
 import { factsSignature } from '../../apps/web/src/application/patient/demoPack.ts';
 import type { JudgePort, JudgeResult } from '../../apps/web/src/application/patient/ports.ts';
 import { runScreening } from '../../apps/web/src/application/patient/screening.ts';
@@ -37,6 +41,8 @@ const JUDGE = process.env.JUDGE === 'device' ? 'device' : 'cloud';
 /** Cost cap: at most this many uncached cloud calls per run; the rest stays unanswered. */
 const MAX_CALLS = Number(process.env.MAX_CALLS ?? 600);
 const DRY_RUN = process.argv.includes('--dry-run');
+/** Ask no model: publish only what the cache already answers for these exact prompts. */
+const CACHE_ONLY = process.argv.includes('--cache-only');
 /** Answer and cache every question, report the groups, but publish nothing (review first). */
 const NO_PUBLISH = process.argv.includes('--no-publish');
 /** The production web app (it serves the published manifest the pack must match). */
@@ -174,22 +180,42 @@ async function deviceJudge(): Promise<{ model: string; ask: Ask; close: () => Pr
   };
 }
 
-const backend = DRY_RUN ? null : JUDGE === 'device' ? await deviceJudge() : await cloudJudge();
+const backend =
+  DRY_RUN || CACHE_ONLY ? null : JUDGE === 'device' ? await deviceJudge() : await cloudJudge();
 const MODEL =
   backend?.model ??
+  process.env.MODEL ??
   (JUDGE === 'device' ? 'Gemini Nano (Chrome)' : env('VITE_AI_JUDGE_CLOUD_MODEL'));
 const SOURCE = JUDGE === 'device' ? 'ON_DEVICE' : 'IN_CLOUD';
+/** The models whose cached replies count: this run's model first, then CACHE_MODELS in order. */
+const CACHE_MODEL_LIST = [
+  MODEL,
+  ...(process.env.CACHE_MODELS ?? '')
+    .split(',')
+    .map((m) => m.trim())
+    .filter((m) => m.length > 0 && m !== MODEL),
+];
+/** Which model answered each question (qhash), for the pack's answeredBy. */
+const answeredBy = new Map<string, string>();
+const remember = (batch: Parameters<JudgePort['judge']>[1], model: string) => {
+  for (const q of batch.questions) answeredBy.set(q.qhash, model);
+};
 
 // ---- the judge, behind an exact-prompt cache ----
 const judge: JudgePort = {
   async judge(summary, batch): Promise<JudgeResult> {
     const prompt = buildJudgePrompt(summary, batch);
-    const key = createHash('sha256').update(`${MODEL}\n${prompt}`).digest('hex');
-    const ref = db.collection('demoPackCache').doc(key);
-    const cached = (await ref.get()).data();
-    if (typeof cached?.reply === 'string') {
-      hits++;
-      return { reply: { kind: 'TEXT', text: cached.reply }, source: SOURCE };
+    const keyFor = (model: string) =>
+      createHash('sha256').update(`${model}\n${prompt}`).digest('hex');
+    const ref = db.collection('demoPackCache').doc(keyFor(MODEL));
+    for (const model of CACHE_MODEL_LIST) {
+      const cached = (await db.collection('demoPackCache').doc(keyFor(model)).get()).data();
+      if (typeof cached?.reply === 'string') {
+        hits++;
+        remember(batch, model);
+        const source = model.startsWith('Gemini Nano') ? 'ON_DEVICE' : 'IN_CLOUD';
+        return { reply: { kind: 'TEXT', text: cached.reply }, source };
+      }
     }
     misses++;
     const answer = backend ? await backend.ask(prompt, summary, batch) : { error: 'CAPPED' };
@@ -203,6 +229,7 @@ const judge: JudgePort = {
       return { reply: { kind: 'ERROR', error: 'BUSY' }, source: null };
     }
     await ref.set({ reply: answer.text, model: MODEL, at: FieldValue.serverTimestamp() });
+    remember(batch, MODEL);
     return { reply: { kind: 'TEXT', text: answer.text }, source: SOURCE };
   },
 };
@@ -211,7 +238,20 @@ const judge: JudgePort = {
 const zip = createZipIndex(ZIP_CENTROIDS);
 const now = new Date();
 const today = now.toISOString().slice(0, 10);
-const samples: Record<string, { signature: string; verdicts: Record<string, string> }> = {};
+const samples: Record<
+  string,
+  {
+    signature: string;
+    verdicts: Record<string, string>;
+    summary: string;
+    answeredBy: Record<string, number>;
+  }
+> = {};
+const models: string[] = [];
+const modelIndex = (m: string) => {
+  const i = models.indexOf(m);
+  return i >= 0 ? i : models.push(m) - 1;
+};
 for (const s of SAMPLE_PATIENTS) {
   const imp = mapFhir(parseFhirText(JSON.stringify(s.bundle)), today);
   const at = now.toISOString();
@@ -227,7 +267,18 @@ for (const s of SAMPLE_PATIENTS) {
     judge,
     rounds: 4,
   });
-  samples[s.id] = { signature: factsSignature(facts), verdicts: out.verdicts };
+  const by: Record<string, number> = {};
+  for (const q of Object.keys(out.verdicts)) {
+    const m = answeredBy.get(q);
+    if (m !== undefined) by[q] = modelIndex(m);
+  }
+  samples[s.id] = {
+    signature: factsSignature(facts),
+    verdicts: out.verdicts,
+    // Exactly what the model saw: the app uses these answers only while its summary is the same.
+    summary: summarize(facts, today).text,
+    answeredBy: by,
+  };
   const groups = { POSSIBLE_MATCH: 0, NEEDS_CONVERSATION: 0, NOT_A_MATCH: 0 };
   for (const t of out.results.trials) groups[t.group]++;
   console.log(
@@ -239,7 +290,8 @@ const pack = {
   v: 1,
   bundleVersion: manifest.version,
   builtAt: now.toISOString(),
-  model: MODEL,
+  model: models.length === 1 ? (models[0] ?? MODEL) : models.length > 1 ? models.join(' + ') : MODEL,
+  models,
   samples,
 };
 console.log(
