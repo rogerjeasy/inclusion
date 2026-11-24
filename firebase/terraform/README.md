@@ -26,7 +26,8 @@ terraform apply
 APIs, GCP project + billing link (Blaze) + budget alert, Firebase project, web/Android/iOS apps, Firestore database,
 Firestore security rules (from `../firestore.rules`), Hosting sites, reCAPTCHA Enterprise key, App Check, IAM for the
 Admin SDK service account, the `briefs.expireAt` TTL, the App Check debug token, the state bucket, Firebase AI Logic
-(Gemini Developer API config + its key, telemetry off), App Check enforcement on AI Logic (`firebaseml.googleapis.com`),
+(Gemini Developer API config + its key, telemetry off), App Check enforcement on AI Logic (`firebaseml.googleapis.com`) and Cloud Firestore
+(`firestore.googleapis.com`; Functions callables enforce it in code with `enforceAppCheck: true`),
 the Gemini tooling key, Remote Config (published from `../remoteconfig.template.json`), the trial pipeline's
 functions APIs, image cleanup and bundle bucket (`functions.tf`), keyless GitHub deploys (`cicd.tf`), and the
 bundle manifest signing key with buildBundle's own identity (`signing.tf`).

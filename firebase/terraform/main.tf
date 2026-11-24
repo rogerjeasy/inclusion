@@ -362,6 +362,26 @@ resource "google_firebase_app_check_service_config" "ai_logic" {
   depends_on       = [google_firebase_app_check_recaptcha_enterprise_config.web]
 }
 
+# ---- App Check enforcement on Cloud Firestore (AGENTS.md §1.7, architecture §7.3) ----
+# Every client that talks to Firestore attests first: the web app and the console (reCAPTCHA
+# Enterprise), Android (Play Integrity, appcheck.tf) and iOS (App Attest, appcheck.tf); debug builds
+# use the registered debug tokens. The Admin SDK (Cloud Functions, operator scripts) is not
+# affected. Cloud Functions callables enforce App Check in code (enforceAppCheck: true).
+resource "google_firebase_app_check_service_config" "firestore" {
+  provider         = google-beta
+  project          = var.project_id
+  service_id       = "firestore.googleapis.com"
+  enforcement_mode = "ENFORCED"
+  depends_on = [
+    google_firebase_app_check_recaptcha_enterprise_config.web,
+    google_firebase_app_check_play_integrity_config.android,
+    google_firebase_app_check_app_attest_config.ios,
+    google_firebase_app_check_debug_token.web_dev,
+    google_firebase_app_check_debug_token.android_dev,
+    google_firebase_app_check_debug_token.ios_dev,
+  ]
+}
+
 # ---- Remote Config (source of truth: ../remoteconfig.template.json) ----
 # Terraform owns the whole template. Nothing writes Remote Config at runtime: the active bundle is
 # announced by the manifest file buildBundle writes next to it (/bundles/oncology-us.json).
