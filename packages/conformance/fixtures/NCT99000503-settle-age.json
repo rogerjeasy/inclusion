@@ -1,0 +1,69 @@
+{
+  "nctId": "NCT99000503",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:115b95aa39964f07284bde29dd42b9d6ade8967194c4dc99598de06270d0e8da",
+  "scope": ["BREAST", "NSCLC"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-03",
+  "lastUpdated": "2026-10-01",
+  "title": "Settler fixture: age ranges",
+  "plainSummary": "Synthetic trial whose soft questions ask about age.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING"
+    }
+  ],
+  "hard": [],
+  "soft": [
+    {
+      "id": "s1",
+      "kind": "INCLUSION",
+      "span": "The patient is at least 18 years old.",
+      "question": "The patient is at least 18 years old.",
+      "plainQuestion": "The patient is at least 18 years old.",
+      "facts": ["age_years"],
+      "qhash": "sha256:f4e66f48d847a6ef33c57862e2d6776a4ab687c03a2752174a1b5168c2fa545e"
+    },
+    {
+      "id": "s2",
+      "kind": "INCLUSION",
+      "span": "The patient is 18 to 65 years old.",
+      "question": "The patient is 18 to 65 years old.",
+      "plainQuestion": "The patient is 18 to 65 years old.",
+      "facts": ["age_years"],
+      "qhash": "sha256:9f0da1f6b0bebfdcd4d227aee6c6d8395f47c16267c0186f9e517a78f8763481"
+    },
+    {
+      "id": "s3",
+      "kind": "INCLUSION",
+      "span": "The patient is older than 18 years.",
+      "question": "The patient is older than 18 years.",
+      "plainQuestion": "The patient is older than 18 years.",
+      "facts": ["age_years"],
+      "qhash": "sha256:867626f0f55787010e55a01701bce4b46f07b9f275717a3c3d29a20e8ea7e1f2"
+    },
+    {
+      "id": "s4",
+      "kind": "INCLUSION",
+      "span": "The patient is at least 18 years of age, or 12 to 17 years of age with Safety Review Committee approval.",
+      "question": "The patient is at least 18 years of age, or 12 to 17 years of age with Safety Review Committee approval.",
+      "plainQuestion": "The patient is at least 18 years of age, or 12 to 17 years of age with Safety Review Committee approval.",
+      "facts": ["age_years"],
+      "qhash": "sha256:a26b16fb64034cb1576166ed39c1a4082a3f5b68807e3bd9b602162265fcb949"
+    }
+  ],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

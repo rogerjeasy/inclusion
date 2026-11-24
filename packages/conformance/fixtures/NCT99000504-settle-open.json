@@ -1,0 +1,141 @@
+{
+  "nctId": "NCT99000504",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:a0ef53e9d745d69e983b055b7bc9df9e9ded201b1c78f5dcbed85d3433c9c1de",
+  "scope": ["BREAST", "NSCLC"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-03",
+  "lastUpdated": "2026-10-01",
+  "title": "Settler fixture: questions left to the model",
+  "plainSummary": "Synthetic trial whose soft questions look numeric but carry a qualifier, a condition, a negation or a unit the rules do not read.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING"
+    }
+  ],
+  "hard": [],
+  "soft": [
+    {
+      "id": "s1",
+      "kind": "INCLUSION",
+      "span": "The patient has an ECOG performance status of 0 or 1 with no deterioration over the previous 2 weeks.",
+      "question": "The patient has an ECOG performance status of 0 or 1 with no deterioration over the previous 2 weeks.",
+      "plainQuestion": "The patient has an ECOG performance status of 0 or 1 with no deterioration over the previous 2 weeks.",
+      "facts": ["ecog"],
+      "qhash": "sha256:c26d1964112534f143a2da650956762bd9370a11a4092941df315f6bca94f102"
+    },
+    {
+      "id": "s2",
+      "kind": "INCLUSION",
+      "span": "The patient has an ECOG performance status of 0 or 1 and a life expectancy of at least 12 weeks.",
+      "question": "The patient has an ECOG performance status of 0 or 1 and a life expectancy of at least 12 weeks.",
+      "plainQuestion": "The patient has an ECOG performance status of 0 or 1 and a life expectancy of at least 12 weeks.",
+      "facts": ["ecog"],
+      "qhash": "sha256:abacc65e7b761c0a19e2d81f146f57ebaa7d26b2a57295bce34c02bd7983d4d3"
+    },
+    {
+      "id": "s3",
+      "kind": "INCLUSION",
+      "span": "The patient has an ECOG performance status of 0-2 (if age >= 16) or a Lansky score of >= 50% (if age < 16).",
+      "question": "The patient has an ECOG performance status of 0-2 (if age >= 16) or a Lansky score of >= 50% (if age < 16).",
+      "plainQuestion": "The patient has an ECOG performance status of 0-2 (if age >= 16) or a Lansky score of >= 50% (if age < 16).",
+      "facts": ["ecog", "age_years"],
+      "qhash": "sha256:db937f45aa730b9cbdd1481247bee07fb5cedb5eecb35e10a993a358bb9759da"
+    },
+    {
+      "id": "s4",
+      "kind": "INCLUSION",
+      "span": "The patient has an ECOG performance status of 0 to 2 (or meets the arm-specific modification).",
+      "question": "The patient has an ECOG performance status of 0 to 2 (or meets the arm-specific modification).",
+      "plainQuestion": "The patient has an ECOG performance status of 0 to 2 (or meets the arm-specific modification).",
+      "facts": ["ecog"],
+      "qhash": "sha256:6c85bdf2495ef4d87b7f1f82a033256df44a2da4cbffd238a2d38e404e21db62"
+    },
+    {
+      "id": "s5",
+      "kind": "INCLUSION",
+      "span": "The patient has an ANC > 1000/mm^3 (1.0 x 10^9/L) without the support of filgrastim.",
+      "question": "The patient has an ANC > 1000/mm^3 (1.0 x 10^9/L) without the support of filgrastim.",
+      "plainQuestion": "The patient has an ANC > 1000/mm^3 (1.0 x 10^9/L) without the support of filgrastim.",
+      "facts": ["anc"],
+      "qhash": "sha256:4c75bc477c19cfed63eef590bc1420e246de3451dd583f9c89df73e81a228e65"
+    },
+    {
+      "id": "s6",
+      "kind": "INCLUSION",
+      "span": "The patient has a hemoglobin level > 8.0 g/dL (transfusion allowed).",
+      "question": "The patient has a hemoglobin level > 8.0 g/dL (transfusion allowed).",
+      "plainQuestion": "The patient has a hemoglobin level > 8.0 g/dL (transfusion allowed).",
+      "facts": ["hemoglobin"],
+      "qhash": "sha256:752b3ee9329d291c21f7b0f53239c23c0e7e94cff4b44e47640606f373222fb9"
+    },
+    {
+      "id": "s7",
+      "kind": "INCLUSION",
+      "span": "The patient has total bilirubin <= 2.0 mg/dL.",
+      "question": "The patient has total bilirubin <= 2.0 mg/dL.",
+      "plainQuestion": "The patient has total bilirubin <= 2.0 mg/dL.",
+      "facts": ["bilirubin_x_uln"],
+      "qhash": "sha256:d925b6f17120aab24529e83ffa70a9a6383d51f4c638b087dff86770a2cfa186"
+    },
+    {
+      "id": "s8",
+      "kind": "INCLUSION",
+      "span": "Creatinine clearance is > 50 mL/min/1.73 m2.",
+      "question": "Creatinine clearance is > 50 mL/min/1.73 m2.",
+      "plainQuestion": "Creatinine clearance is > 50 mL/min/1.73 m2.",
+      "facts": ["creatinine_clearance", "estimated_gfr"],
+      "qhash": "sha256:f863024f587dd011f88ce580cc4ef5f1b01b7ff63f332d875ebad02d99383308"
+    },
+    {
+      "id": "s9",
+      "kind": "INCLUSION",
+      "span": "The patient has a white blood cell (WBC) count >= 2500/mm^3.",
+      "question": "The patient has a white blood cell (WBC) count >= 2500/mm^3.",
+      "plainQuestion": "The patient has a white blood cell (WBC) count >= 2500/mm^3.",
+      "facts": ["anc"],
+      "qhash": "sha256:ae16074de07820e1b5e3c383490578768d9c6e755c22dbc45a57ef23b4b0ee96"
+    },
+    {
+      "id": "s10",
+      "kind": "INCLUSION",
+      "span": "The patient does not have an ECOG performance status of 3 or 4.",
+      "question": "The patient does not have an ECOG performance status of 3 or 4.",
+      "plainQuestion": "The patient does not have an ECOG performance status of 3 or 4.",
+      "facts": ["ecog"],
+      "qhash": "sha256:3ac328bc5c3d0ffdc11786a503ef3aee8d5a504cc89b97e1d4b04100331b383a"
+    },
+    {
+      "id": "s11",
+      "kind": "INCLUSION",
+      "span": "The patient is aged >= 18 years (>= 20 years in Japan, >= 19 years in South Korea).",
+      "question": "The patient is aged >= 18 years (>= 20 years in Japan, >= 19 years in South Korea).",
+      "plainQuestion": "The patient is aged >= 18 years (>= 20 years in Japan, >= 19 years in South Korea).",
+      "facts": ["age_years"],
+      "qhash": "sha256:b54bc2e679178c9ea146e727055ce8adcd2a681f3128d8c2319f13cf57a7149f"
+    },
+    {
+      "id": "s12",
+      "kind": "INCLUSION",
+      "span": "The patient has a Karnofsky performance status of at least 60.",
+      "question": "The patient has a Karnofsky performance status of at least 60.",
+      "plainQuestion": "The patient has a Karnofsky performance status of at least 60.",
+      "facts": ["conditions"],
+      "qhash": "sha256:987b2839ab3ee47d1d1046df4b9d6f2833616179cb58d0e57e085f779153dc0b"
+    }
+  ],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

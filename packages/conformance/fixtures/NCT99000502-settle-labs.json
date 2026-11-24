@@ -1,0 +1,132 @@
+{
+  "nctId": "NCT99000502",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:2b674be10d909038b676d93f1520e974dafc9ae22dfe09277dd34a53d1d9b558",
+  "scope": ["BREAST", "NSCLC"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-03",
+  "lastUpdated": "2026-10-01",
+  "title": "Settler fixture: laboratory thresholds",
+  "plainSummary": "Synthetic trial whose soft questions compare blood test results with thresholds.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING"
+    }
+  ],
+  "hard": [],
+  "soft": [
+    {
+      "id": "s1",
+      "kind": "INCLUSION",
+      "span": "The patient has an absolute neutrophil count (ANC) >= 1,500/mm3.",
+      "question": "The patient has an absolute neutrophil count (ANC) >= 1,500/mm3.",
+      "plainQuestion": "The patient has an absolute neutrophil count (ANC) >= 1,500/mm3.",
+      "facts": ["anc"],
+      "qhash": "sha256:82e1dfc57a315fc325c0e34e8d971742ff02fc5c928ed5152f2d5f3e3f78cd86"
+    },
+    {
+      "id": "s2",
+      "kind": "INCLUSION",
+      "span": "The patient has a platelet count >= 75,000 cells/mm3 (75 x 10^9/L).",
+      "question": "The patient has a platelet count >= 75,000 cells/mm3 (75 x 10^9/L).",
+      "plainQuestion": "The patient has a platelet count >= 75,000 cells/mm3 (75 x 10^9/L).",
+      "facts": ["platelets"],
+      "qhash": "sha256:a8d58c9d3a2cd6a1083189bd77eec07520527b16a247b9b0d35858a77ab4fcb0"
+    },
+    {
+      "id": "s3",
+      "kind": "INCLUSION",
+      "span": "The patient has hemoglobin at least 90 g/L (9.0 g/dL).",
+      "question": "The patient has hemoglobin at least 90 g/L (9.0 g/dL).",
+      "plainQuestion": "The patient has hemoglobin at least 90 g/L (9.0 g/dL).",
+      "facts": ["hemoglobin"],
+      "qhash": "sha256:87a762bd537649090988a33c468ea4d07cd02ebe90a905527381ae60d9acbbed"
+    },
+    {
+      "id": "s4",
+      "kind": "INCLUSION",
+      "span": "Both ALT and AST are <= 3 x ULN.",
+      "question": "Both ALT and AST are <= 3 x ULN.",
+      "plainQuestion": "Both ALT and AST are <= 3 x ULN.",
+      "facts": ["ast_x_uln", "alt_x_uln"],
+      "qhash": "sha256:1dc617f8c1d0b6baf238535a29021b9f39107adfad4dc68ad798b687b46f5c96"
+    },
+    {
+      "id": "s5",
+      "kind": "EXCLUSION",
+      "span": "AST or ALT is greater than 3 x institutional ULN.",
+      "question": "AST or ALT is greater than 3 x institutional ULN.",
+      "plainQuestion": "AST or ALT is greater than 3 x institutional ULN.",
+      "facts": ["ast_x_uln", "alt_x_uln"],
+      "qhash": "sha256:caa7b2d720038610e03345dc85c24b845a6c8b293a45fd8381e79ea5d444b5b3"
+    },
+    {
+      "id": "s6",
+      "kind": "INCLUSION",
+      "span": "The patient has AST and ALT <= 3 x ULN (or <= 5 x ULN if liver metastases are present).",
+      "question": "The patient has AST and ALT <= 3 x ULN (or <= 5 x ULN if liver metastases are present).",
+      "plainQuestion": "The patient has AST and ALT <= 3 x ULN (or <= 5 x ULN if liver metastases are present).",
+      "facts": ["ast_x_uln", "alt_x_uln", "metastatic_sites"],
+      "qhash": "sha256:b3692042b3f90873ab914cd0e902ecfc7a756334fcf15885242a7425417a71c9"
+    },
+    {
+      "id": "s7",
+      "kind": "INCLUSION",
+      "span": "The patient has ALT and AST <3 x ULN and total serum bilirubin <1.5 x ULN.",
+      "question": "The patient has ALT and AST <3 x ULN and total serum bilirubin <1.5 x ULN.",
+      "plainQuestion": "The patient has ALT and AST <3 x ULN and total serum bilirubin <1.5 x ULN.",
+      "facts": ["alt_x_uln", "ast_x_uln", "bilirubin_x_uln"],
+      "qhash": "sha256:80a8afaf5b7e92a11bb1c75593d8e608679d06057921ab1f54e4331bf84bb073"
+    },
+    {
+      "id": "s8",
+      "kind": "INCLUSION",
+      "span": "The patient's creatinine clearance is greater than 60 mL/min.",
+      "question": "The patient's creatinine clearance is greater than 60 mL/min.",
+      "plainQuestion": "The patient's creatinine clearance is greater than 60 mL/min.",
+      "facts": ["creatinine_clearance"],
+      "qhash": "sha256:44098315bfc3d0595e33b817d5ea302bbd444435197bbf4fc9afe22228322cfb"
+    },
+    {
+      "id": "s9",
+      "kind": "INCLUSION",
+      "span": "The patient has an estimated GFR >= 30 mL/min/1.73 m².",
+      "question": "The patient has an estimated GFR >= 30 mL/min/1.73 m².",
+      "plainQuestion": "The patient has an estimated GFR >= 30 mL/min/1.73 m².",
+      "facts": ["estimated_gfr"],
+      "qhash": "sha256:dd2fdf5aea31076fcc2eccdd1302c3a50674b4682acdc5dd2c49f80637fc47d7"
+    },
+    {
+      "id": "s10",
+      "kind": "INCLUSION",
+      "span": "The patient has an LVEF of at least 50%.",
+      "question": "The patient has an LVEF of at least 50%.",
+      "plainQuestion": "The patient has an LVEF of at least 50%.",
+      "facts": ["lvef_percent"],
+      "qhash": "sha256:55ba6531c552ea4daa5fd25686bb7b35765b9e96532cfb91124e94185b6db1e6"
+    },
+    {
+      "id": "s11",
+      "kind": "INCLUSION",
+      "span": "The patient has serum creatinine <= 1.5 x ULN or creatinine clearance >= 60 mL/min.",
+      "question": "The patient has serum creatinine <= 1.5 x ULN or creatinine clearance >= 60 mL/min.",
+      "plainQuestion": "The patient has serum creatinine <= 1.5 x ULN or creatinine clearance >= 60 mL/min.",
+      "facts": ["creatinine_clearance", "estimated_gfr"],
+      "qhash": "sha256:3fc8155ead58a5f02fd367fc37d8e6393297953354fc67d20bfa6113bafdd744"
+    }
+  ],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}

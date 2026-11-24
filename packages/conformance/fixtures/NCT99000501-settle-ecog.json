@@ -1,0 +1,114 @@
+{
+  "nctId": "NCT99000501",
+  "schemaVersion": "facts-onc-1",
+  "programVersion": "criteria-program-1",
+  "compilerVersion": "2026.11.1",
+  "sourceHash": "sha256:a727c9f2701be75230f7f9bf53ae43ed18f4bce0fb3f7b999930dd3d60ebe6bf",
+  "scope": ["BREAST", "NSCLC"],
+  "phase": ["PHASE2"],
+  "startDate": "2026-03",
+  "lastUpdated": "2026-10-01",
+  "title": "Settler fixture: performance status questions",
+  "plainSummary": "Synthetic trial whose soft questions ask about ECOG and Karnofsky performance status.",
+  "sites": [
+    {
+      "facility": "Synthetic Cancer Center Columbus",
+      "city": "Columbus",
+      "state": "OH",
+      "zip": "43210",
+      "country": "United States",
+      "lat": 39.9612,
+      "lon": -82.9988,
+      "status": "RECRUITING"
+    }
+  ],
+  "hard": [],
+  "soft": [
+    {
+      "id": "s1",
+      "kind": "INCLUSION",
+      "span": "The patient has an ECOG performance status of 0-2, or a Lansky or Karnofsky performance status of at least 50%.",
+      "question": "The patient has an ECOG performance status of 0-2, or a Lansky or Karnofsky performance status of at least 50%.",
+      "plainQuestion": "The patient has an ECOG performance status of 0-2, or a Lansky or Karnofsky performance status of at least 50%.",
+      "facts": ["ecog"],
+      "qhash": "sha256:4ee0afe5d72ea420137342a7cd44296d9542e9c0bca7c18863a9230f0bcf0a15"
+    },
+    {
+      "id": "s2",
+      "kind": "INCLUSION",
+      "span": "The patient has an ECOG performance status of 0 or 1.",
+      "question": "The patient has an ECOG performance status of 0 or 1.",
+      "plainQuestion": "The patient has an ECOG performance status of 0 or 1.",
+      "facts": ["ecog"],
+      "qhash": "sha256:3547606ad3926bec95d772a584455d909c860580b8880652f34eda711b387882"
+    },
+    {
+      "id": "s3",
+      "kind": "INCLUSION",
+      "span": "The patient has an ECOG performance status of 0, 1, or 2.",
+      "question": "The patient has an ECOG performance status of 0, 1, or 2.",
+      "plainQuestion": "The patient has an ECOG performance status of 0, 1, or 2.",
+      "facts": ["ecog"],
+      "qhash": "sha256:850470c970a6c99bfcbb1f2f376b9b33a8d7382581583909bc78823b717c73cd"
+    },
+    {
+      "id": "s4",
+      "kind": "INCLUSION",
+      "span": "The patient has an ECOG performance status of 2 or less.",
+      "question": "The patient has an ECOG performance status of 2 or less.",
+      "plainQuestion": "The patient has an ECOG performance status of 2 or less.",
+      "facts": ["ecog"],
+      "qhash": "sha256:269218c1712d2f06cc1211c5286faff6447fc7a059e9d3e5d09ac3d710b8e050"
+    },
+    {
+      "id": "s5",
+      "kind": "INCLUSION",
+      "span": "The patient's ECOG performance status is ≤ 1.",
+      "question": "The patient's ECOG performance status is ≤ 1.",
+      "plainQuestion": "The patient's ECOG performance status is ≤ 1.",
+      "facts": ["ecog"],
+      "qhash": "sha256:b61925fa4f8dfd8e3cce2d19e4f99f55803a5a08f5898151b7b41fb66a54f8db"
+    },
+    {
+      "id": "s6",
+      "kind": "INCLUSION",
+      "span": "The patient has a Karnofsky performance status of at least 70.",
+      "question": "The patient has a Karnofsky performance status of at least 70.",
+      "plainQuestion": "The patient has a Karnofsky performance status of at least 70.",
+      "facts": ["ecog"],
+      "qhash": "sha256:476f2248079c6ad2e02909930f914e6c0a1450d78f23c66025f3c2e2f8abf05b"
+    },
+    {
+      "id": "s7",
+      "kind": "INCLUSION",
+      "span": "The patient has a Karnofsky performance status of 80% or greater.",
+      "question": "The patient has a Karnofsky performance status of 80% or greater.",
+      "plainQuestion": "The patient has a Karnofsky performance status of 80% or greater.",
+      "facts": ["ecog"],
+      "qhash": "sha256:0079a33789ea6db8850445328db64e886d9f81e43d14f10b5097f7fe7d09510a"
+    },
+    {
+      "id": "s8",
+      "kind": "INCLUSION",
+      "span": "The patient has a Karnofsky Performance Status >= 70% or ECOG performance status of 0-2.",
+      "question": "The patient has a Karnofsky Performance Status >= 70% or ECOG performance status of 0-2.",
+      "plainQuestion": "The patient has a Karnofsky Performance Status >= 70% or ECOG performance status of 0-2.",
+      "facts": ["ecog"],
+      "qhash": "sha256:bb90e3495700a485e4ab13901347d43df7a20961d303c8285e667dbbcace0dd9"
+    },
+    {
+      "id": "s9",
+      "kind": "INCLUSION",
+      "span": "The patient has an ECOG performance status of 0 or 1, or ECOG 2 considered upon discussion with the Sponsor Medical Monitor.",
+      "question": "The patient has an ECOG performance status of 0 or 1, or ECOG 2 considered upon discussion with the Sponsor Medical Monitor.",
+      "plainQuestion": "The patient has an ECOG performance status of 0 or 1, or ECOG 2 considered upon discussion with the Sponsor Medical Monitor.",
+      "facts": ["ecog"],
+      "qhash": "sha256:b8f323e6167a2dd6016c55cf27e0e0b0c32e05852ea5f28351a8fd305d15027b"
+    }
+  ],
+  "burden": [],
+  "review": {
+    "status": "AUTO_ACCEPTED",
+    "doubleCompileAgreement": 0.95
+  }
+}
