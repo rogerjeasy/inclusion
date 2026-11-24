@@ -265,7 +265,7 @@ export const deSite = {
     v3Note: 'Nur geteilt, wenn Sie es möchten',
     privacyZero: '0',
     privacyZeroLabel:
-      'Bytes Ihrer Gesundheitsdaten erreichen unsere Server. Nicht jetzt und niemals.',
+      'Bytes lesbarer Gesundheitsdaten auf unseren Servern. Ihre Unterlagen werden auf Ihrem Gerät verschlüsselt, bevor etwas gespeichert wird.',
     audienceMore: 'Sehen Sie, wie es jeder Person hilft',
     faqStillTitle: 'Noch eine Frage?',
     faqStillBody: 'Lesen Sie die ganze Hilfe oder öffnen Sie die Demo und sehen Sie selbst.',

@@ -261,7 +261,8 @@ export const itSite = {
     v3Row: 'Domanda aperta',
     v3Note: 'Condiviso solo se lo sceglie lei',
     privacyZero: '0',
-    privacyZeroLabel: 'byte dei suoi dati sanitari raggiungono i nostri server. Né ora, né mai.',
+    privacyZeroLabel:
+      'byte di dati sanitari leggibili sui nostri server. I suoi documenti sono cifrati sul dispositivo prima di essere salvati.',
     audienceMore: 'Veda come aiuta ogni persona',
     faqStillTitle: 'Ha ancora una domanda?',
     faqStillBody: 'Legga tutto il centro assistenza, oppure apra la demo e veda di persona.',

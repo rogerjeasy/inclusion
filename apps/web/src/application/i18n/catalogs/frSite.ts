@@ -264,7 +264,7 @@ export const frSite = {
     v3Note: 'Partagée seulement si vous le choisissez',
     privacyZero: '0',
     privacyZeroLabel:
-      'octet de vos données de santé atteint nos serveurs. Ni maintenant, ni jamais.',
+      'octet de données de santé lisibles stocké sur nos serveurs. Vos dossiers sont chiffrés sur votre appareil avant tout enregistrement.',
     audienceMore: 'Voir comment il aide chaque personne',
     faqStillTitle: 'Encore une question ?',
     faqStillBody: 'Lisez tout le centre d’aide, ou ouvrez la démo pour voir par vous-même.',

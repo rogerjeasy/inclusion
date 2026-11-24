@@ -258,7 +258,7 @@ export const esSite = {
     v3Note: 'Se comparte solo si usted lo decide',
     privacyZero: '0',
     privacyZeroLabel:
-      'bytes de sus datos de salud llegan a nuestros servidores. Ni ahora ni nunca.',
+      'bytes de datos de salud legibles guardados en nuestros servidores. Sus registros se cifran en su dispositivo antes de guardarse.',
     audienceMore: 'Vea cómo ayuda a cada persona',
     faqStillTitle: '¿Aún tiene alguna pregunta?',
     faqStillBody: 'Lea todo el centro de ayuda o abra la demo y compruébelo usted mismo.',

@@ -248,7 +248,8 @@ export const enSite = {
     v3Row: 'Open question',
     v3Note: 'Shared only if you choose',
     privacyZero: '0',
-    privacyZeroLabel: 'bytes of your health data reach our servers. Not now, not ever.',
+    privacyZeroLabel:
+      'bytes of readable health data stored on our servers. Your records are encrypted on your device before anything is saved.',
     audienceMore: 'See how it helps each person',
     faqStillTitle: 'Still have a question?',
     faqStillBody: 'Read the full help centre, or open the demo and see for yourself.',
