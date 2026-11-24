@@ -97,6 +97,13 @@ export type ModelAvailability =
 
 export type InferenceSource = 'ON_DEVICE' | 'IN_CLOUD';
 
+/**
+ * Where one soft-question answer came from (the evidence trail labels each with it). PREPARED is
+ * the demo pack: answered in advance for a synthetic patient. RULES: settled without a model.
+ */
+export type VerdictSource = 'RULES' | 'PREPARED' | 'ON_DEVICE' | 'FAMILY_DEVICE' | 'IN_CLOUD';
+export type VerdictSources = Readonly<Record<string, VerdictSource>>;
+
 /** Privacy Dial (PRV-01): the patient's setting *is* the judge's inference mode. */
 export type PrivacyMode = 'DEVICE_ONLY' | 'CLOUD_BACKUP';
 
@@ -112,8 +119,21 @@ export interface JudgeResult {
  * The judge. Its prompt can only be built from a DeidentifiedSummary and public questions, so
  * nothing else about the patient can reach an instance that may fall back to the cloud.
  */
+export interface JudgeOptions {
+  /**
+   * Hybrid retry: ask the cloud model directly (ONLY_IN_CLOUD), for questions a device answered
+   * badly. Honoured only when `mode` is CLOUD_BACKUP and the Remote Config kill switch allows it.
+   */
+  readonly cloud?: boolean;
+}
+
 export interface JudgePort {
-  judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): Promise<JudgeResult>;
+  judge(
+    summary: DeidentifiedSummary,
+    batch: JudgeBatch,
+    mode: PrivacyMode,
+    options?: JudgeOptions,
+  ): Promise<JudgeResult>;
 }
 
 /**

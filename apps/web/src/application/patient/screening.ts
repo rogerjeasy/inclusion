@@ -6,6 +6,10 @@
 import {
   mergeVerdicts,
   planJudging,
+  type DeidentifiedSummary,
+  type JudgeBatch,
+  type JudgeQuestion,
+  type ValidatedVerdict,
   screenIncremental,
   summarize,
   validateJudgeReply,
@@ -15,7 +19,31 @@ import {
   type ScreeningResults,
   type Verdicts,
 } from '../../domain';
-import type { InferenceSource, JudgePort, PrivacyMode } from './ports';
+import type {
+  InferenceSource,
+  JudgePort,
+  PrivacyMode,
+  VerdictSource,
+  VerdictSources,
+} from './ports';
+
+/**
+ * Hybrid retry: with the cloud backup on, a question a device answered badly goes to the cloud.
+ * Badly means the fail-closed validator rejected the answer, or the model said Unknown although
+ * every fact the question needs is known (the cloud model may still settle it).
+ */
+export function needsCloudRetry(
+  v: ValidatedVerdict | undefined,
+  q: JudgeQuestion,
+  summary: DeidentifiedSummary,
+): boolean {
+  if (v === undefined) return true;
+  if (v.reason === 'ACCEPTED') return false;
+  if (v.reason !== 'MODEL_UNKNOWN') return true;
+  if (q.facts.length === 0) return false;
+  const known = new Set(summary.lines.filter((l) => !l.unknown).map((l) => l.factId));
+  return q.facts.every((f) => known.has(f));
+}
 
 export interface ScreeningStats {
   readonly trials: number;
@@ -24,6 +52,10 @@ export interface ScreeningStats {
   readonly questions: number;
   readonly judgedOnDevice: number;
   readonly judgedInCloud: number;
+  /** Questions settled by the deterministic rules without any model (soft-question settler). */
+  readonly settledByRules?: number;
+  /** Of judgedInCloud: questions a device answered badly, asked again in the cloud. */
+  readonly retriedInCloud?: number;
   /** Hearth: questions answered on a trusted family device (end to end encrypted). */
   readonly judgedOnFamily?: number;
   /** Answers the validator turned into Unknown, or that the model could not answer. */
@@ -69,6 +101,8 @@ export interface ScreeningOutput {
   readonly results: ScreeningResults;
   readonly verdicts: Verdicts;
   readonly stats: ScreeningStats;
+  /** Where each verdict this run added came from. */
+  readonly sources: VerdictSources;
 }
 
 export async function runScreening(input: ScreeningInput): Promise<ScreeningOutput> {
@@ -95,7 +129,12 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
   let inCloud = 0;
   let onFamily = 0;
   let unknown = 0;
+  let retried = 0;
   let rulesOnly = false;
+  const sources: Record<string, VerdictSource> = {};
+  const record = (validated: readonly ValidatedVerdict[], from: VerdictSource) => {
+    for (const v of validated) if (v.cacheable) sources[v.qhash] = from;
+  };
 
   for (let round = 0; round < (input.rounds ?? 2) && !rulesOnly; round++) {
     const batches = planJudging(
@@ -122,7 +161,7 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
         rulesOnly = true;
         break;
       }
-      const validated = validateJudgeReply(reply, batch, summary);
+      let validated = validateJudgeReply(reply, batch, summary);
       verdicts = mergeVerdicts(verdicts, validated);
       questions += batch.questions.length;
       done += batch.questions.length;
@@ -130,6 +169,33 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
       if (viaFamily && reply.kind !== 'ERROR') onFamily += batch.questions.length;
       else if (source === 'ON_DEVICE') onDevice += batch.questions.length;
       if (source === 'IN_CLOUD') inCloud += batch.questions.length;
+      if (source !== null)
+        record(
+          validated,
+          viaFamily ? 'FAMILY_DEVICE' : source === 'IN_CLOUD' ? 'IN_CLOUD' : 'ON_DEVICE',
+        );
+      // Hybrid: what a device answered badly goes to the cloud, when the patient allowed it.
+      if (input.mode === 'CLOUD_BACKUP' && (source === 'ON_DEVICE' || viaFamily)) {
+        const byHash = new Map(validated.map((v) => [v.qhash, v]));
+        const again = batch.questions.filter((q) =>
+          needsCloudRetry(byHash.get(q.qhash), q, summary),
+        );
+        if (again.length > 0 && !input.signal?.aborted) {
+          const sub: JudgeBatch = {
+            questions: again.map((q, i) => ({ ...q, label: `q${i + 1}` })),
+          };
+          const r2 = await input.judge.judge(summary, sub, input.mode, { cloud: true });
+          if (r2.source === 'IN_CLOUD') {
+            const v2 = validateJudgeReply(r2.reply, sub, summary);
+            verdicts = mergeVerdicts(verdicts, v2);
+            record(v2, 'IN_CLOUD');
+            inCloud += sub.questions.length;
+            retried += sub.questions.length;
+            const fixed = new Map(v2.filter((v) => v.cacheable).map((v) => [v.qhash, v]));
+            validated = validated.map((v) => fixed.get(v.qhash) ?? v);
+          }
+        }
+      }
       unknown += validated.filter((v) => v.verdict === 'UNKNOWN').length;
       await input.onCheckpoint?.(verdicts);
       input.onEvent?.({ phase: 'JUDGE', done, total, source });
@@ -146,10 +212,11 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     questions,
     judgedOnDevice: onDevice,
     judgedInCloud: inCloud,
+    ...(retried > 0 && { retriedInCloud: retried }),
     ...(onFamily > 0 && { judgedOnFamily: onFamily }),
     unknown,
     rulesOnly,
   };
   input.onEvent?.({ phase: 'DONE', stats });
-  return { results, verdicts, stats };
+  return { results, verdicts, stats, sources };
 }

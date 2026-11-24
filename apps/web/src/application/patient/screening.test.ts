@@ -76,3 +76,66 @@ describe('screening orchestrator', () => {
     expect(judge.judge).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('hybrid retry in the cloud', () => {
+  /** The device returns garbage; the cloud (asked with { cloud: true }) answers properly. */
+  const garbledDevice = (): JudgePort => {
+    const cloud = answering('APPLIES', 'IN_CLOUD');
+    return {
+      judge: vi.fn(async (s: DeidentifiedSummary, b: JudgeBatch, mode, opts) =>
+        opts?.cloud === true
+          ? cloud.judge(s, b, mode)
+          : ({ reply: { kind: 'TEXT', text: 'not json' }, source: 'ON_DEVICE' } as JudgeResult),
+      ),
+    };
+  };
+
+  it('asks the cloud again for what the device answered badly, when the backup is on', async () => {
+    const judge = garbledDevice();
+    const out = await runScreening({ ...base, mode: 'CLOUD_BACKUP', judge });
+    expect(out.stats.retriedInCloud).toBe(out.stats.questions);
+    expect(out.stats.judgedInCloud).toBe(out.stats.questions);
+    const sources = new Set(Object.values(out.sources));
+    expect(sources).toEqual(new Set(['IN_CLOUD']));
+    expect(Object.keys(out.verdicts).length).toBeGreaterThan(0);
+  });
+
+  it('never retries in the cloud with Device only', async () => {
+    const judge = garbledDevice();
+    const out = await runScreening({ ...base, mode: 'DEVICE_ONLY', judge });
+    expect(out.stats.retriedInCloud).toBeUndefined();
+    const calls = (judge.judge as ReturnType<typeof vi.fn>).mock.calls;
+    expect(calls.every((c) => c[3] === undefined)).toBe(true);
+  });
+
+  it('labels each verdict with the device that answered it', async () => {
+    const out = await runScreening({ ...base, mode: 'DEVICE_ONLY', judge: answering('APPLIES') });
+    expect(Object.keys(out.sources).length).toBeGreaterThan(0);
+    expect(new Set(Object.values(out.sources))).toEqual(new Set(['ON_DEVICE']));
+  });
+});
+
+describe('needsCloudRetry', async () => {
+  const { needsCloudRetry } = await import('./screening');
+  const { summarize } = await import('../../domain');
+  const summary = summarize(facts, '2026-11-15');
+  const known = summary.lines.find((l) => !l.unknown)?.factId ?? '';
+  const unknownFact = summary.lines.find((l) => l.unknown)?.factId ?? '';
+  const q = { label: 'q1', qhash: 'h', question: 'Q?', facts: [known] };
+  const v = (reason: string, verdict = 'UNKNOWN') =>
+    ({ label: 'q1', qhash: 'h', verdict, reason, facts: [], cacheable: true }) as never;
+
+  it('keeps accepted answers', () => {
+    expect(needsCloudRetry(v('ACCEPTED', 'APPLIES'), q, summary)).toBe(false);
+  });
+  it('retries anything the validator rejected, or a missing answer', () => {
+    expect(needsCloudRetry(v('UNCITED'), q, summary)).toBe(true);
+    expect(needsCloudRetry(undefined, q, summary)).toBe(true);
+  });
+  it('retries Unknown only when every fact the question needs is known', () => {
+    expect(needsCloudRetry(v('MODEL_UNKNOWN'), q, summary)).toBe(true);
+    expect(
+      needsCloudRetry(v('MODEL_UNKNOWN'), { ...q, facts: [known, unknownFact] }, summary),
+    ).toBe(false);
+  });
+});

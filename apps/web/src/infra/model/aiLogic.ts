@@ -178,13 +178,18 @@ export function createAiLogicModels(
   };
 
   const judges = new Map<string, GenerativeModel>();
-  const judgeModel = (mode: PrivacyMode): GenerativeModel => {
-    const key = `${mode}:${cloudModel()}`;
+  /** `cloudOnly` is the hybrid retry (ONLY_IN_CLOUD); it exists only for CLOUD_BACKUP. */
+  const judgeModel = (mode: PrivacyMode, cloudOnly = false): GenerativeModel => {
+    const key = `${mode}:${cloudOnly ? 'cloud' : 'hybrid'}:${cloudModel()}`;
     let m = judges.get(key);
     if (!m) {
       m = getGenerativeModel(getAi(), {
         mode:
-          mode === 'CLOUD_BACKUP' ? InferenceMode.PREFER_ON_DEVICE : InferenceMode.ONLY_ON_DEVICE,
+          mode !== 'CLOUD_BACKUP'
+            ? InferenceMode.ONLY_ON_DEVICE
+            : cloudOnly
+              ? InferenceMode.ONLY_IN_CLOUD
+              : InferenceMode.PREFER_ON_DEVICE,
         onDeviceParams: { promptOptions: { responseConstraint: JUDGE_RESPONSE_SCHEMA } },
         inCloudParams: {
           model: cloudModel(),
@@ -201,7 +206,7 @@ export function createAiLogicModels(
   };
 
   const judge: JudgePort = {
-    async judge(summary, batch: JudgeBatch, requested): Promise<JudgeResult> {
+    async judge(summary, batch: JudgeBatch, requested, opts): Promise<JudgeResult> {
       // Turning the backup off takes effect immediately, and a Remote Config kill switch wins.
       const mode: PrivacyMode =
         requested === 'CLOUD_BACKUP' && (options.cloudBackupEnabled?.() ?? true)
@@ -211,12 +216,17 @@ export function createAiLogicModels(
       if (mode === 'DEVICE_ONLY' && device !== 'available') {
         return { reply: { kind: 'ERROR', error: 'SDK' }, source: null };
       }
+      // A retry in the cloud is only ever a CLOUD_BACKUP call (the dial and kill switch above).
+      const cloudOnly = opts?.cloud === true && mode === 'CLOUD_BACKUP';
+      if (opts?.cloud === true && !cloudOnly) {
+        return { reply: { kind: 'ERROR', error: 'SDK' }, source: null };
+      }
       const variant = options.judgePromptVersion?.() ?? 'judge-1';
       const prompt = (JUDGE_PROMPTS[variant] ?? buildJudgePrompt)(summary, batch);
-      const expectCloud = device !== 'available';
+      const expectCloud = cloudOnly || device !== 'available';
       try {
         const res = await withTimeout(
-          judgeModel(mode).generateContent(prompt),
+          judgeModel(mode, cloudOnly).generateContent(prompt),
           expectCloud ? (options.judgeTimeoutMs?.() ?? JUDGE_CLOUD_TIMEOUT_MS) : DEVICE_TIMEOUT_MS,
         );
         const source = sourceOf(res.response.inferenceSource);

@@ -65,6 +65,33 @@ describe('AI Logic models', () => {
     expect(created).toHaveLength(0);
   });
 
+  it('retries in the cloud with ONLY_IN_CLOUD, and only with the cloud backup on', async () => {
+    const ledger = createLedger();
+    const { judge } = createAiLogicModels({} as never, ledger);
+    const off = await judge.judge(summarize({}, '2026-11-15'), batch, 'DEVICE_ONLY', {
+      cloud: true,
+    });
+    expect(off.reply.kind).toBe('ERROR');
+    expect(created).toHaveLength(0);
+    const r = await judge.judge(summarize({}, '2026-11-15'), batch, 'CLOUD_BACKUP', {
+      cloud: true,
+    });
+    expect(created[0]?.mode).toBe('only_in_cloud');
+    expect(r.source).toBe('IN_CLOUD');
+    expect((await ledger.list())[0]?.purpose).toBe('MODEL_CLOUD_BACKUP');
+  });
+
+  it('a retry in the cloud obeys the kill switch too', async () => {
+    const { judge } = createAiLogicModels({} as never, createLedger(), {
+      cloudBackupEnabled: () => false,
+    });
+    const r = await judge.judge(summarize({}, '2026-11-15'), batch, 'CLOUD_BACKUP', {
+      cloud: true,
+    });
+    expect(r.reply.kind).toBe('ERROR');
+    expect(created).toHaveLength(0);
+  });
+
   it('pins the device model to ONLY_ON_DEVICE', async () => {
     (globalThis as { LanguageModel?: unknown }).LanguageModel = {
       availability: async () => 'available',
