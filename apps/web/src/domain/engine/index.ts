@@ -34,6 +34,7 @@ export {
   type ValidatedVerdict,
   type ValidationReason,
 } from './judge';
+export { settleSoftQuestion, settleQuestions, settleVerdicts, KPS_BANDS } from './settle';
 export {
   doorCheck,
   applyPlan,
