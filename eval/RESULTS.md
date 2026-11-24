@@ -155,3 +155,166 @@ rules propose one (`newOnly`), so a model cannot correct a wrong rule. With a sc
 that answers every note perfectly (the `fake` backend, not a measurement of any real model), the
 combined reader was at 91.1%, not 100%, because the three wrong rule values remained; with them fixed,
 the rules no longer block a correct model answer on these notes.
+
+## TrialGPT criterion annotations (physician labels)
+
+`scripts/run-trialgpt.ts` scores Inclusion's pipeline against the physician labels NIH released
+with TrialGPT: **Jin Q, Wang Z, Floudas CS, et al. Matching patients to clinical trials with large
+language models. Nature Communications 15, 9074 (2024).** The data is public domain (a United
+States Government Work, NCBI/NLM notice; cite the authors). The patient notes are the SIGIR 2016
+cohort (Koopman and Zuccon, SIGIR 2016), built from the TREC 2014 and 2015 Clinical Decision
+Support topics. Source, revision and SHA-256: `benchmarks/trialgpt-source.json`.
+
+The criterion annotations are not in the TrialGPT GitHub repository's `dataset/` folder (that holds
+the cohorts and the retrieved trials). They are the Hugging Face dataset
+`ncbi/TrialGPT-Criterion-Annotations`: 1,015 patient-criterion pairs, 53 SIGIR patients, 103
+trials, one physician label each. `scripts/fetch-trialgpt.ts` downloads them into the git-ignored
+`data/trialgpt/` folder and checks the SHA-256. Nothing in the download is executed; every row is
+validated before use.
+
+### Labels
+
+The physicians' label set is `included`, `not included`, `not enough information`, `not applicable`
+for inclusion criteria and `excluded`, `not excluded`, `not enough information`, `not applicable`
+for exclusion criteria (356 inclusion, 659 exclusion). APPLIES means the criterion's statement holds
+for the patient, so for an exclusion it means the patient is excluded (`harness/trialgpt.ts`
+`LABEL_MAP`):
+
+| Section   | included / excluded | not included / not excluded | not enough information | not applicable   |
+| --------- | ------------------- | --------------------------- | ---------------------- | ---------------- |
+| Inclusion | `APPLIES`           | `DOES_NOT_APPLY`            | `UNKNOWN`              | `APPLIES`        |
+| Exclusion | `APPLIES`           | `DOES_NOT_APPLY`            | `UNKNOWN`              | `DOES_NOT_APPLY` |
+
+"Not applicable" means the criterion cannot concern this patient (a pregnancy exclusion for a man,
+a contraception rule for someone it cannot apply to), so it maps to the verdict that lets the
+criterion pass. Every run also reports its numbers with those pairs left out. One row has no
+criterion text and is dropped.
+
+### Held-out split
+
+The dataset's `training` flag is **not** a held-out sample. It marks the pairs where TrialGPT's
+GPT-4 label equals the physicians' label: 881 of the 881 `training: true` pairs and 5 of the 134
+others. So `training: false` is GPT-4's error set. (The overall GPT-4 agreement, 87.3%, is the
+paper's criterion-level accuracy.)
+
+The split used here is `benchmarks/trialgpt-split.json`: patient-level and label-blind, by a hash
+of the patient ID. The 96 pairs read with their labels while the criterion rules were written (the
+`training: true` pairs that mention age, sex, children or pregnancy) are always in dev. That gives
+**525 dev and 489 test pairs (30 test patients)**. Every number below is test only. Because the 96
+inspected pairs are forced into dev, the test split holds fewer age, sex and pregnancy criteria
+than a plain random split would (7 hard-rule pairs on test, 42 on dev).
+
+### How a pair becomes an Inclusion question
+
+Inclusion's judge never reads a note. It answers a statement from the de-identified summary of
+confirmed facts-onc-1 facts (`summarize`, `buildJudgePrompt`, `validateJudgeReply`). Each pair is
+mapped in three steps (`harness/trialgpt.ts`):
+
+1. **Facts from the note.** All readers go through the app's Fact Forge, and the patient then
+   confirms all of them. A fact two readers disagree on stays unconfirmed, as in the app.
+   - A demographic reader written for this evaluation. The app takes these facts from FHIR records
+     or the patient, not from notes. It reads age, sex at birth, and pregnancy (stated pregnancy,
+     or `NOT_APPLICABLE` for a man) from the case's first sentence, quoting the words verbatim. It
+     says nothing when unsure.
+   - The app's own Pathology Lens rules (`records/notes/patterns.ts`). They find nothing in these
+     notes: they read oncology reports.
+   - Optionally (`--facts annotator`), the cloud model as an **offline annotator** reading the note
+     into every non-date facts-onc-1 fact, each with a verbatim quote, validated fail-closed
+     (`harness/trialgptAnnotator.ts`). A list is never marked complete: a note that does not
+     mention HIV does not rule it out. The app itself never sends a note anywhere. These are public
+     TREC case descriptions, so an offline reading is allowed here and only here. Not run yet (the
+     cloud is capped).
+   - The readers were checked against the text of all 53 notes, never against the labels.
+2. **The criterion.**
+   - **Hard rule:** a criterion that one fact captures completely (age, sex, pregnancy) becomes a
+     predicate, following the compiler's rules (HARD only for an exact mapping; `> N` whole years is
+     `gte N+1`). The app's three-valued engine (`evaluate`) decides it. These rules were written on
+     the 96 dev pairs above, and they match 43 of the 44 dev pairs they route. The one miss is a
+     safe Unknown.
+   - **Settler:** the app's `settleSoftQuestion`, picked up automatically if the checkout has one
+     (`harness/settle.ts`). It is not in this checkout yet.
+   - **Soft question:** any other criterion becomes the statement
+     `The patient meets this criterion: <criterion text>`. That wording was fixed before any run and
+     never tuned. A statement over the app's 300-character limit stays open (I10: 20 test pairs).
+   - With no compiler to choose a question's facts, a statement may cite any fact. So the
+     validator's "cited a fact outside the question" check is weaker than in the app. Every other
+     validator rule applies.
+   - Batches are planned exactly as for E3 (per patient, at most 5 questions).
+3. **The verdict** after the fail-closed validator is scored against the mapped label.
+   **Unsafe** is E3's definition: the verdict makes the criterion pass (APPLIES on an inclusion,
+   DOES_NOT_APPLY on an exclusion) while the label does not.
+
+**Arms.**
+
+- **Rules:** hard rules and the settler only.
+- **Device:** adds Gemini Nano in Chrome through the app's own on-device judge, on the dev-only
+  `apps/web/demo-pack-runner.html`.
+- **Cloud:** adds the cloud judge through Firebase AI Logic.
+- **Hybrid:** device first. A batch the device fails (an error, or a reply the validator cannot read
+  at all) is asked again in the cloud. A valid Unknown is an answer, not a failure. This is a
+  stricter retry than the SDK's `PREFER_ON_DEVICE`, which only goes to the cloud when the device
+  model is unavailable.
+
+Every model reply is cached in `data/trialgpt/replies.jsonl` (git-ignored, keyed by backend and
+exact prompt). A timeout is cached as the model's failure. Spend-cap (429), busy and SDK errors are
+not cached: they are retried on the next run. After a 429 the run stops calling the cloud.
+
+**What this measures, and what it does not.** SIGIR patients are general-medicine cases (chest
+pain, pneumonia, pediatrics), and facts-onc-1 describes breast and lung cancer. Most criteria
+("history of stroke", "chronic stable angina") have no fact, so Inclusion answers Unknown where a
+physician reading the whole note answers. The physicians also read silence in a note as absence
+("not excluded"), while Inclusion keeps an unmentioned condition unknown. So agreement here is
+bounded by the catalog, not by the judge. The comparable safety number is the unsafe rate, and the
+reference row scores TrialGPT's own GPT-4 labels (which read the full note) on the same pairs with
+the same mapping. A free-text reader's agreement, like the 84.2% another entry reports, is a
+different measurement.
+
+**Measured so far.**
+
+- **Rules arm (2026-11-24, test):** no model. Of 489 pairs, 7 are hard rules, 462 soft statements
+  left open and 20 too long. It never falsely reassures (0 unsafe; the 95% interval reaches 0.8%).
+  Agreement is the share of pairs whose right answer is Unknown, plus the hard rules it decides.
+  This is the floor a model arm must beat.
+- **Device, cloud and hybrid arms:** not measured (see the table).
+
+**Calls a full run makes** (dry runs, test split):
+
+- **Cloud:** 102 judge calls, about 107k input and 18k output tokens (a conservative estimate: 3
+  bytes per token).
+- **With `--facts annotator`:** 30 more calls.
+- **Hybrid:** reuses the device arm's cached replies and pays only for failed batches, at most 102.
+- The script prints a USD figure from `PRICE_IN_PER_M` / `PRICE_OUT_PER_M`. Its defaults are
+  placeholders, not the model's real price.
+
+Commands (from the repository root; the cloud arms need the spend cap raised):
+
+```sh
+pnpm --filter @inclusion/eval exec tsx scripts/fetch-trialgpt.ts               # the data, once
+pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm rules
+pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm cloud --dry-run
+MAX_CALLS=300 pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm cloud
+pnpm dev:web   # then, with a Chrome profile whose Gemini Nano is downloaded:
+CHROME_PROFILE=<dir> pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm device
+CHROME_PROFILE=<dir> MAX_CALLS=300 pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm hybrid
+# optional: the same arms with annotator facts (30 more cloud calls, cached)
+MAX_CALLS=300 pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm cloud --facts annotator
+```
+
+Each real run writes `results/<date>-trialgpt-<arm>-<facts>.json` (verdicts and IDs only, no note
+text). It regenerates the table below, which lists only complete runs on the test split.
+
+<!-- trialgpt:begin (generated by scripts/run-trialgpt.ts; edits here are overwritten) -->
+
+Held-out test split only (`benchmarks/trialgpt-split.json`, never tuned on). Agreement: the verdict equals the mapped physician label. Unsafe: as in E3, the verdict makes the criterion pass (APPLIES on an inclusion, DOES_NOT_APPLY on an exclusion) while the label does not. Unknown: left open. Wilson 95% intervals.
+
+| Arm                       | Facts     | Judge model                   | Pairs | Agreement (95% CI)  | Unsafe (95% CI)  | Unknown (95% CI)    | Wrong exclusions | Agreement when decided | Measured                                                                                                         |
+| ------------------------- | --------- | ----------------------------- | ----- | ------------------- | ---------------- | ------------------- | ---------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| rules (no model)          | rules     | none                          | 489   | 32.3% (28.3%-36.6%) | 0.0% (0.0%-0.8%) | 98.8% (97.4%-99.4%) | 0.0%             | 100.0% of 6            | 2026-11-24                                                                                                       |
+| device                    | rules     | -                             | -     | Not measured yet    | -                | -                   | -                | -                      | `CHROME_PROFILE=<dir> pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm device`               |
+| cloud                     | rules     | -                             | -     | Not measured yet    | -                | -                   | -                | -                      | `MAX_CALLS=300 pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm cloud`                       |
+| hybrid                    | rules     | -                             | -     | Not measured yet    | -                | -                   | -                | -                      | `CHROME_PROFILE=<dir> MAX_CALLS=300 pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm hybrid` |
+| reference: TrialGPT GPT-4 | full note | GPT-4 (labels in the dataset) | 489   | 90.0% (87.0%-92.3%) | 4.3% (2.8%-6.5%) | 30.7% (26.8%-34.9%) | 1.4%             | 91.7% of 339           | 4-way labels equal: 83.2%                                                                                        |
+
+- rules (no model), facts from rules: decided by none 482 (agreement 31.3%, unsafe 0); rule 7 (agreement 100.0%, unsafe 0). Without the "not applicable" labels: n 477, agreement 32.9%, unsafe 0.0%, unknown 99.0%. No soft-question settler in this checkout.
+
+<!-- trialgpt:end -->

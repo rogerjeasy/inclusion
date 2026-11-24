@@ -16,9 +16,12 @@ validator. A scripted "oracle" that answers every item with its label scores 100
 
 **Deviations from the project plan (section 10).** The plan names TrialGPT's cohorts (SIGIR 2016,
 TREC Clinical Trials 2021/2022) for E3 and E4, and 100 hand-reviewed registry trials for E1.
-Neither is used yet: the cohorts' criterion-level annotations and licence are not confirmed, no
-real registry text is cached in the repository, and the harness makes no network calls to fetch
-any. E1's records are written in ClinicalTrials.gov's own format (Markdown bullets, `\>=`
+E1-E4 still use neither: no real registry text is cached in the repository, and the E1-E4 harness
+makes no network calls. The TrialGPT criterion annotations (physician labels, public domain) now
+have their own evaluation, outside this folder's synthetic benchmarks. `scripts/fetch-trialgpt.ts`
+downloads them into the git-ignored `data/trialgpt/`, pinned by `trialgpt-source.json`. The
+held-out split is `trialgpt-split.json`. Method and results: `../RESULTS.md`, "TrialGPT criterion
+annotations". E1's records are written in ClinicalTrials.gov's own format (Markdown bullets, `\>=`
 escapes) so that real records can be added later in the same shape (`study` is a `RegistryStudy`).
 
 ## How the labels were made
