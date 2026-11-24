@@ -46,7 +46,10 @@ export function PrivacyPage() {
   };
 
   const onDevice = ledger.filter((e) => e.purpose === 'MODEL_ON_DEVICE').length;
-  const patientData = ledger.filter((e) => e.carriesPatientData).length;
+  // Encrypted uploads (vault, brief, family circle) only the patient can open, and the
+  // de-identified summaries the cloud backup sent, counted apart so neither hides the other.
+  const encrypted = ledger.filter((e) => e.dataClass === 'ENCRYPTED').length;
+  const toCloud = ledger.filter((e) => e.dataClass === 'DEIDENTIFIED').length;
   const publicDl = ledger.filter((e) => e.dataClass === 'PUBLIC').length;
   const a = device.availability;
 
@@ -64,7 +67,7 @@ export function PrivacyPage() {
           {t('privacy.dialTitle')}
         </h2>
         {isDemo && <p className="muted">{t('privacy.demoNote')}</p>}
-        <fieldset className="dial" disabled={isDemo}>
+        <fieldset className="dial">
           <legend className="visually-hidden">{t('privacy.dialTitle')}</legend>
           {(['DEVICE_ONLY', 'CLOUD_BACKUP'] as const).map((m) => (
             <label
@@ -190,11 +193,17 @@ export function PrivacyPage() {
                   : 'privacy.ledgerOnDeviceOther',
                 { count: n(onDevice) },
               ),
-              patient: t(
-                pluralOf(language, patientData) === 'one'
-                  ? 'privacy.ledgerPatientOne'
-                  : 'privacy.ledgerPatientOther',
-                { count: n(patientData) },
+              encrypted: t(
+                pluralOf(language, encrypted) === 'one'
+                  ? 'privacy.ledgerEncryptedOne'
+                  : 'privacy.ledgerEncryptedOther',
+                { count: n(encrypted) },
+              ),
+              cloud: t(
+                pluralOf(language, toCloud) === 'one'
+                  ? 'privacy.ledgerCloudOne'
+                  : 'privacy.ledgerCloudOther',
+                { count: n(toCloud) },
               ),
               public: t(
                 pluralOf(language, publicDl) === 'one'

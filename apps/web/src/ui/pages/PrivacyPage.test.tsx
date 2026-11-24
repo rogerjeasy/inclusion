@@ -118,12 +118,14 @@ describe('Privacy page', () => {
     expect((await saved(patient)).privacy).toBe('DEVICE_ONLY');
   });
 
-  it('never lets a demo turn on the cloud backup', async () => {
+  it('lets a demo switch the cloud backup, and says why it starts on', async () => {
     await renderPatient('/privacy', { state: { facts: FACTS } });
     const d = within(await dial());
-    expect(d.getByText(/In the demo the cloud backup is off/)).toBeInTheDocument();
-    expect(d.getByRole('radio', { name: /Device only/ })).toBeDisabled();
-    expect(d.getByRole('radio', { name: /Device first, private cloud backup/ })).toBeDisabled();
+    expect(
+      d.getByText(/synthetic patient, so the private cloud backup starts on/),
+    ).toBeInTheDocument();
+    expect(d.getByRole('radio', { name: /Device only/ })).toBeEnabled();
+    expect(d.getByRole('radio', { name: /Device first, private cloud backup/ })).toBeEnabled();
   });
 
   it('shows exactly what would leave: the de-identified summary, with no dates or record text', async () => {
@@ -164,7 +166,7 @@ describe('Privacy page', () => {
     expect(rows[2]).toHaveTextContent('Public (same for everyone)');
     expect(
       within(section).getByText(
-        '1 check on this device · 1 request carrying your data · 1 public download',
+        '1 check on this device · 1 encrypted upload (only you hold the key) · 0 de-identified summaries sent to the cloud AI · 1 public download',
       ),
     ).toBeInTheDocument();
     expect(within(section).getByRole('button', { name: 'Export the ledger' })).toBeInTheDocument();
