@@ -200,7 +200,7 @@ export const dePulse = {
       back: 'Zurück zum Tagespuls',
       empty: 'Diese Woche noch keine Einträge.',
       footer:
-        'Vom Patienten berichtet, mit den PRO-CTCAE-Skalen des NCI. Auf dem Gerät des Patienten erstellt; keine Diagnose.',
+        'Vom Patienten berichtet, mit Skalen nach dem PRO-CTCAE des NCI. Auf dem Gerät des Patienten erstellt; keine Diagnose.',
       briefTitle: 'Symptomverlauf (letzte 7 Tage)',
     },
     reminder: {

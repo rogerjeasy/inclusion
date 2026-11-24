@@ -2044,7 +2044,7 @@
     <string name="pulse_story_open">Open the weekly Symptom Story</string>
     <string name="pulse_story_back">Back to Daily Pulse</string>
     <string name="pulse_story_empty">No check-ins this week yet.</string>
-    <string name="pulse_story_footer">Patient-reported, using the NCI PRO-CTCAE rating scales. Made on the patient’s device; not a diagnosis.</string>
+    <string name="pulse_story_footer">Patient-reported, on rating scales adapted from NCI’s PRO-CTCAE. Made on the patient’s device; not a diagnosis.</string>
     <string name="pulse_story_briefTitle">Symptom Story (last 7 days)</string>
     <string name="pulse_reminder_title">Daily reminder</string>
     <string name="pulse_reminder_lede">A quiet reminder at the same time each day. Its text never mentions your health.</string>

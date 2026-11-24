@@ -203,7 +203,7 @@ export const frPulse = {
       back: 'Retour au Pouls du jour',
       empty: 'Pas encore de bilan cette semaine.',
       footer:
-        'Déclaré par le patient, avec les échelles PRO-CTCAE du NCI. Fait sur l’appareil du patient ; ce n’est pas un diagnostic.',
+        'Déclaré par le patient, sur des échelles adaptées du PRO-CTCAE du NCI. Fait sur l’appareil du patient ; ce n’est pas un diagnostic.',
       briefTitle: 'Récit des symptômes (7 derniers jours)',
     },
     reminder: {

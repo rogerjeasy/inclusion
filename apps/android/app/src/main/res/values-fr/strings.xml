@@ -2044,7 +2044,7 @@
     <string name="pulse_story_open">Ouvrir le récit des symptômes de la semaine</string>
     <string name="pulse_story_back">Retour au Pouls du jour</string>
     <string name="pulse_story_empty">Pas encore de bilan cette semaine.</string>
-    <string name="pulse_story_footer">Déclaré par le patient, avec les échelles PRO-CTCAE du NCI. Fait sur l’appareil du patient ; ce n’est pas un diagnostic.</string>
+    <string name="pulse_story_footer">Déclaré par le patient, sur des échelles adaptées du PRO-CTCAE du NCI. Fait sur l’appareil du patient ; ce n’est pas un diagnostic.</string>
     <string name="pulse_story_briefTitle">Récit des symptômes (7 derniers jours)</string>
     <string name="pulse_reminder_title">Rappel quotidien</string>
     <string name="pulse_reminder_lede">Un rappel discret à la même heure chaque jour. Son texte ne parle jamais de votre santé.</string>

@@ -201,7 +201,7 @@ export const itPulse = {
       back: 'Torna al Polso quotidiano',
       empty: 'Ancora nessuna scheda questa settimana.',
       footer:
-        'Riferito dal paziente, con le scale PRO-CTCAE del NCI. Creato sul dispositivo del paziente; non è una diagnosi.',
+        'Riferito dal paziente, con scale adattate dal PRO-CTCAE del NCI. Creato sul dispositivo del paziente; non è una diagnosi.',
       briefTitle: 'Storia dei sintomi (ultimi 7 giorni)',
     },
     reminder: {

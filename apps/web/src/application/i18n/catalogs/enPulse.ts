@@ -193,7 +193,7 @@ export const enPulse = {
       back: 'Back to Daily Pulse',
       empty: 'No check-ins this week yet.',
       footer:
-        'Patient-reported, using the NCI PRO-CTCAE rating scales. Made on the patient’s device; not a diagnosis.',
+        'Patient-reported, on rating scales adapted from NCI’s PRO-CTCAE. Made on the patient’s device; not a diagnosis.',
       briefTitle: 'Symptom Story (last 7 days)',
     },
     reminder: {

@@ -71512,31 +71512,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Patient-reported, using the NCI PRO-CTCAE rating scales. Made on the patient’s device; not a diagnosis."
+            "value": "Patient-reported, on rating scales adapted from NCI’s PRO-CTCAE. Made on the patient’s device; not a diagnosis."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déclaré par le patient, avec les échelles PRO-CTCAE du NCI. Fait sur l’appareil du patient ; ce n’est pas un diagnostic."
+            "value": "Déclaré par le patient, sur des échelles adaptées du PRO-CTCAE du NCI. Fait sur l’appareil du patient ; ce n’est pas un diagnostic."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Informado por el paciente, con las escalas PRO-CTCAE del NCI. Hecho en el dispositivo del paciente; no es un diagnóstico."
+            "value": "Informado por el paciente, con escalas adaptadas del PRO-CTCAE del NCI. Hecho en el dispositivo del paciente; no es un diagnóstico."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vom Patienten berichtet, mit den PRO-CTCAE-Skalen des NCI. Auf dem Gerät des Patienten erstellt; keine Diagnose."
+            "value": "Vom Patienten berichtet, mit Skalen nach dem PRO-CTCAE des NCI. Auf dem Gerät des Patienten erstellt; keine Diagnose."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riferito dal paziente, con le scale PRO-CTCAE del NCI. Creato sul dispositivo del paziente; non è una diagnosi."
+            "value": "Riferito dal paziente, con scale adattate dal PRO-CTCAE del NCI. Creato sul dispositivo del paziente; non è una diagnosi."
           }
         }
       }

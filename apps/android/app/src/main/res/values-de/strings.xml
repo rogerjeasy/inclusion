@@ -2044,7 +2044,7 @@
     <string name="pulse_story_open">Den Symptomverlauf der Woche öffnen</string>
     <string name="pulse_story_back">Zurück zum Tagespuls</string>
     <string name="pulse_story_empty">Diese Woche noch keine Einträge.</string>
-    <string name="pulse_story_footer">Vom Patienten berichtet, mit den PRO-CTCAE-Skalen des NCI. Auf dem Gerät des Patienten erstellt; keine Diagnose.</string>
+    <string name="pulse_story_footer">Vom Patienten berichtet, mit Skalen nach dem PRO-CTCAE des NCI. Auf dem Gerät des Patienten erstellt; keine Diagnose.</string>
     <string name="pulse_story_briefTitle">Symptomverlauf (letzte 7 Tage)</string>
     <string name="pulse_reminder_title">Tägliche Erinnerung</string>
     <string name="pulse_reminder_lede">Eine unauffällige Erinnerung jeden Tag zur selben Zeit. Ihr Text erwähnt nie Ihre Gesundheit.</string>

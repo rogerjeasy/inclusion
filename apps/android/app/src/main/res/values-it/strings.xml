@@ -2044,7 +2044,7 @@
     <string name="pulse_story_open">Apri la Storia dei sintomi della settimana</string>
     <string name="pulse_story_back">Torna al Polso quotidiano</string>
     <string name="pulse_story_empty">Ancora nessuna scheda questa settimana.</string>
-    <string name="pulse_story_footer">Riferito dal paziente, con le scale PRO-CTCAE del NCI. Creato sul dispositivo del paziente; non è una diagnosi.</string>
+    <string name="pulse_story_footer">Riferito dal paziente, con scale adattate dal PRO-CTCAE del NCI. Creato sul dispositivo del paziente; non è una diagnosi.</string>
     <string name="pulse_story_briefTitle">Storia dei sintomi (ultimi 7 giorni)</string>
     <string name="pulse_reminder_title">Promemoria quotidiano</string>
     <string name="pulse_reminder_lede">Un promemoria discreto alla stessa ora ogni giorno. Il testo non parla mai della sua salute.</string>

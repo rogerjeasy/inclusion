@@ -199,7 +199,7 @@ export const esPulse = {
       back: 'Volver al Pulso diario',
       empty: 'Aún no hay registros esta semana.',
       footer:
-        'Informado por el paciente, con las escalas PRO-CTCAE del NCI. Hecho en el dispositivo del paciente; no es un diagnóstico.',
+        'Informado por el paciente, con escalas adaptadas del PRO-CTCAE del NCI. Hecho en el dispositivo del paciente; no es un diagnóstico.',
       briefTitle: 'Historia de síntomas (últimos 7 días)',
     },
     reminder: {

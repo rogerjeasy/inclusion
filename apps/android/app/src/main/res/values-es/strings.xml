@@ -2044,7 +2044,7 @@
     <string name="pulse_story_open">Abrir la Historia de síntomas de la semana</string>
     <string name="pulse_story_back">Volver al Pulso diario</string>
     <string name="pulse_story_empty">Aún no hay registros esta semana.</string>
-    <string name="pulse_story_footer">Informado por el paciente, con las escalas PRO-CTCAE del NCI. Hecho en el dispositivo del paciente; no es un diagnóstico.</string>
+    <string name="pulse_story_footer">Informado por el paciente, con escalas adaptadas del PRO-CTCAE del NCI. Hecho en el dispositivo del paciente; no es un diagnóstico.</string>
     <string name="pulse_story_briefTitle">Historia de síntomas (últimos 7 días)</string>
     <string name="pulse_reminder_title">Recordatorio diario</string>
     <string name="pulse_reminder_lede">Un recordatorio discreto a la misma hora cada día. Su texto nunca menciona su salud.</string>
