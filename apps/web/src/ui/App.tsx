@@ -61,6 +61,7 @@ import { ExplorePage } from './pages/site/ExplorePage';
 import { FaqPage } from './pages/site/FaqPage';
 import { FeaturesPage } from './pages/site/FeaturesPage';
 import { HowItWorksPage } from './pages/site/HowItWorksPage';
+import { PrivacyPolicyPage, TermsPage } from './pages/site/LegalPages';
 import { SecurityPage } from './pages/site/SecurityPage';
 import { GuestOnly, RequireSession } from './routing/guards';
 import { PATHS } from './routing/paths';
@@ -140,6 +141,8 @@ export function AppRoutes({
                       <Route path={PATHS.security} element={<SecurityPage />} />
                       <Route path={PATHS.faq} element={<FaqPage />} />
                       <Route path={PATHS.audience} element={<AudiencePage />} />
+                      <Route path={PATHS.privacyPolicy} element={<PrivacyPolicyPage />} />
+                      <Route path={PATHS.terms} element={<TermsPage />} />
                       {/* Public, no account needed: the open Criteria Pressure Map (ECO-02). */}
                       <Route
                         path={PATHS.pressure}

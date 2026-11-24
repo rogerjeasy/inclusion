@@ -9,13 +9,28 @@ export function SitePage({
   copy,
   children,
 }: {
-  /** The page's copy group under site.pages: eyebrow, title and lede. */
-  copy: 'howItWorks' | 'features' | 'explore' | 'security' | 'faq' | 'audience';
+  /** The page's copy group (under site.pages, or legal for the legal pages): eyebrow, title, lede. */
+  copy:
+    | 'howItWorks'
+    | 'features'
+    | 'explore'
+    | 'security'
+    | 'faq'
+    | 'audience'
+    | 'privacyPolicy'
+    | 'terms';
   children: ReactNode;
 }) {
   const t = useT();
-  const key = (k: 'eyebrow' | 'title' | 'lede') =>
-    (copy === 'audience' ? `audiencePage.${k}` : `site.pages.${copy}.${k}`) as MessageKey;
+  const group =
+    copy === 'audience'
+      ? 'audiencePage'
+      : copy === 'privacyPolicy'
+        ? 'legal.privacy'
+        : copy === 'terms'
+          ? 'legal.terms'
+          : `site.pages.${copy}`;
+  const key = (k: 'eyebrow' | 'title' | 'lede') => `${group}.${k}` as MessageKey;
   return (
     <AppShell variant="site" bleed overlay>
       <PageHero eyebrow={t(key('eyebrow'))} title={t(key('title'))} lede={t(key('lede'))} />

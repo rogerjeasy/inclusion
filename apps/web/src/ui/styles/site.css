@@ -930,3 +930,52 @@
 /* ---------- Closing call to action ---------- */
 
 /* ---------- Footer ---------- */
+
+/* ---------- Legal pages and links ---------- */
+.legal-doc {
+  max-width: 52rem;
+}
+.legal-doc__section {
+  scroll-margin-top: 6rem;
+}
+.legal-toc a,
+.legal-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+.legal-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+.legal-links a {
+  color: inherit;
+  text-decoration: underline;
+}
+.legal-notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.legal-facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.legal-facts__item {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+.legal-facts__item dt {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-muted);
+}
+.legal-facts__item dd {
+  margin: 0;
+}

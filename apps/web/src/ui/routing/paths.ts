@@ -8,6 +8,9 @@ export const PATHS = {
   security: '/security',
   faq: '/faq',
   audience: '/who-its-for',
+  // Public legal pages: readable before signing in or starting the demo.
+  privacyPolicy: '/privacy-policy',
+  terms: '/terms',
   signIn: '/sign-in',
   phoneSignIn: '/sign-in/phone',
   finishEmailLink: '/finish-sign-in',

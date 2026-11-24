@@ -67,6 +67,8 @@ const PAGES: [string, string, Parameters<typeof renderPatient>[1]][] = [
   ['public browse', '/explore/trials', { guest: true }],
   ['public trial', '/explore/trials/NCT90000001', { guest: true }],
   ['landing', '/', { guest: true }],
+  ['privacy policy', '/privacy-policy', { guest: true }],
+  ['terms', '/terms', { guest: true }],
 ];
 
 describe('accessibility (UX-04)', () => {
