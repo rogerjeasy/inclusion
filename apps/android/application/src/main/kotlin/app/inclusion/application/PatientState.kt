@@ -45,6 +45,10 @@ data class PatientState(
     val privacy: PrivacyMode = PrivacyMode.DEVICE_ONLY,
     val cloudConsentAt: String? = null,
     val verdicts: Verdicts = emptyMap(),
+    /** Where each verdict came from, keyed like [verdicts] (absent for older records). */
+    val verdictBy: VerdictSources = emptyMap(),
+    /** The model that prepared a demo's answers in advance (the demo pack), for their label. */
+    val preparedBy: String? = null,
     val sources: List<SourceRecord> = emptyList(),
     val saved: List<String> = emptyList(),
     val trialNotes: Map<String, String> = emptyMap(),
@@ -140,6 +144,8 @@ object PatientJson {
         put("privacy", s.privacy.name)
         s.cloudConsentAt?.let { put("cloudConsentAt", it) }
         put("verdicts", JsonObject(s.verdicts.mapValues { JsonPrimitive(it.value.name) }))
+        if (s.verdictBy.isNotEmpty()) put("verdictBy", JsonObject(s.verdictBy.mapValues { JsonPrimitive(it.value.name) }))
+        s.preparedBy?.let { put("preparedBy", it) }
         put("sources", JsonArray(s.sources.map { buildJsonObject { put("kind", it.kind.name); put("label", it.label); put("at", it.at); put("facts", it.facts) } }))
         put("saved", JsonArray(s.saved.map(::JsonPrimitive)))
         put("trialNotes", JsonObject(s.trialNotes.mapValues { JsonPrimitive(it.value) }))
@@ -190,6 +196,10 @@ object PatientJson {
                 verdicts = o.obj("verdicts").orEmpty().mapNotNull { (k, v) ->
                     (v as? JsonPrimitive)?.content?.let { runCatching { k to Verdict.valueOf(it) }.getOrNull() }
                 }.toMap(),
+                verdictBy = o.obj("verdictBy").orEmpty().mapNotNull { (k, v) ->
+                    (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { runCatching { k to VerdictSource.valueOf(it) }.getOrNull() }
+                }.toMap(),
+                preparedBy = o.str("preparedBy"),
                 sources = o.arr("sources").map { SourceRecord(SourceKind.valueOf(it.str("kind") ?: "FILE"), it.str("label") ?: "", it.str("at") ?: "", it.int("facts") ?: 0) },
                 saved = (o["saved"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content },
                 trialNotes = o.obj("trialNotes").orEmpty().mapNotNull { (k, v) -> (v as? JsonPrimitive)?.content?.let { k to it } }.toMap(),
