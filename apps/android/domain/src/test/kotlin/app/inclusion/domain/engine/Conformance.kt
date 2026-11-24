@@ -74,7 +74,14 @@ object Conformance {
                 facts = facts,
                 trials = trials,
                 profile = Decode.profile(v["profile"]),
-                verdicts = (v["verdicts"] as? JsonObject).orEmpty().mapValues { Verdict.valueOf(it.value.jsonPrimitive.content) },
+                // Rules settle what they can before the judge round, as screening does (settle-*.json).
+                verdicts =
+                    settleVerdicts(
+                        trials,
+                        facts,
+                        (v["verdicts"] as? JsonObject).orEmpty().mapValues { Verdict.valueOf(it.value.jsonPrimitive.content) },
+                        now,
+                    ),
                 now = now,
                 config = config?.get("shortlistSize")?.let { EngineConfig(it.jsonPrimitive.int) } ?: EngineConfig(),
             )
