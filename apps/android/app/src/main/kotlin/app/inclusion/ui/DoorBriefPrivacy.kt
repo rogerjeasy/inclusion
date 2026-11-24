@@ -258,7 +258,7 @@ fun PrivacyScreen(app: InclusionApplication, view: PatientView, onOpen: (String)
                     Triple(PrivacyMode.DEVICE_ONLY, R.string.privacy_dialDevice, R.string.privacy_dialDeviceBody),
                     Triple(PrivacyMode.CLOUD_BACKUP, R.string.privacy_dialCloud, R.string.privacy_dialCloudBody),
                 )) Row(verticalAlignment = Alignment.Top, modifier = Modifier.heightIn(min = Tap)) {
-                    RadioButton(view.state.privacy == mode, enabled = !view.isDemo, onClick = { if (mode == PrivacyMode.CLOUD_BACKUP) { if (view.state.privacy != mode) confirmCloud = true } else app.patient.setPrivacy(mode) })
+                    RadioButton(view.state.privacy == mode, onClick = { if (mode == PrivacyMode.CLOUD_BACKUP) { if (view.state.privacy != mode) confirmCloud = true } else app.patient.setPrivacy(mode) })
                     Column { Text(t(title), fontWeight = FontWeight.SemiBold); Muted(t(body)) }
                 }
                 TextButton(onClick = { showLeaves = !showLeaves }) { Text(t(R.string.privacy_whatLeaves)) }

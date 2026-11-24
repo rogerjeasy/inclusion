@@ -61,7 +61,7 @@ enum class Capability { DEVICE, CLOUD, RULES }
 /** Where trial questions are answered right now (the same rule as the web's badge). */
 fun capabilityOf(v: PatientView): Capability = when {
     v.modelAvailability == ModelAvailability.AVAILABLE -> Capability.DEVICE
-    v.state.privacy == PrivacyMode.CLOUD_BACKUP && v.config.cloudBackupEnabled && !v.isDemo -> Capability.CLOUD
+    v.state.privacy == PrivacyMode.CLOUD_BACKUP && v.config.cloudBackupEnabled -> Capability.CLOUD
     else -> Capability.RULES
 }
 
