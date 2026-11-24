@@ -1,0 +1,168 @@
+Inclusion
+Copyright 2026 The Inclusion authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE). It includes, or
+reads at run time, third-party data, codes and assets that are under their own terms. The Apache
+License does not apply to them. They are listed below, with where each one appears in the code.
+
+Inclusion is not endorsed by, affiliated with or reviewed by any of the organizations named in this
+file.
+
+
+1. ClinicalTrials.gov
+---------------------
+
+Trial records and eligibility text are read from ClinicalTrials.gov (API v2,
+https://clinicaltrials.gov/data-api/api), a service of the U.S. National Library of Medicine (NLM),
+National Institutes of Health. Inclusion compiles that text into rules and ships the result in a
+trial bundle; the bundle and the OpenCriteria dataset quote registry text verbatim in each rule's
+"span".
+
+  Code:  packages/trials/src/ctgov.ts, functions/src/bundle/, functions/src/open/dataset.ts
+  Terms: https://clinicaltrials.gov/about-site/terms-conditions
+
+Records are retrieved on a schedule and may have changed since; check the registry for the current
+version of any study. NLM does not endorse Inclusion, and the bundle and OpenCriteria are not
+official ClinicalTrials.gov products. The trial records under packages/conformance/fixtures and
+eval/benchmarks are synthetic (NCT99xxxxxx identifiers) and do not come from the registry.
+
+
+2. LOINC
+--------
+
+This material contains content from LOINC® (http://loinc.org). LOINC is copyright © 1995-2026,
+Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC)
+Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a
+registered United States trademark of Regenstrief Institute, Inc.
+
+LOINC codes are used to recognize lab results and report types in FHIR, HealthKit and Health
+Connect records:
+
+  apps/web/src/domain/results/tests.ts                      (the public test table)
+  apps/android/domain/src/main/kotlin/app/inclusion/domain/results/Tests.kt
+  apps/ios/InclusionDomain/Sources/InclusionDomain/Results/PublicTests.swift
+  apps/web/src/records/fhir.ts and its Kotlin and Swift ports  (the FHIR mapper)
+  packages/conformance/records/patients/*.json              (synthetic patients)
+
+
+3. RxNorm
+---------
+
+The drug-to-therapy-class table uses RxNorm ingredient names and RxNorm concept unique identifiers
+(RxCUIs). RxNorm is produced by the U.S. National Library of Medicine.
+
+  apps/web/src/records/drugs.ts, packages/conformance/records/drugs.json,
+  apps/android/records/.../Drugs.kt, apps/ios/InclusionRecords/.../Drugs.swift
+
+This product uses publicly available data from the U.S. National Library of Medicine (NLM),
+National Institutes of Health, Department of Health and Human Services; NLM is not responsible for
+the product and does not endorse or recommend this or any other product.
+
+The therapy classes assigned to each drug are Inclusion's own and are not part of RxNorm. The FHIR
+mapper also recognizes the RxNorm code-system URI (http://www.nlm.nih.gov/research/umls/rxnorm);
+no other UMLS source vocabulary is included.
+
+
+4. SNOMED CT
+------------
+
+The FHIR mappers (apps/web/src/records/fhir.ts and its Kotlin and Swift ports) recognize a small
+number of SNOMED CT concept identifiers (cancer diagnoses and a radiosurgery procedure), and the
+synthetic sample patients carry a few SNOMED CT codes. SNOMED CT® is a registered trademark of
+SNOMED International, which owns the terminology. Use of SNOMED CT is subject to the SNOMED CT
+Affiliate License (https://www.snomed.org/get-snomed); in the United States it is licensed through
+NLM's UMLS Metathesaurus License.
+
+
+5. ICD-10-CM
+------------
+
+The FHIR mappers recognize ICD-10-CM diagnosis codes (for example the C50 and C34 categories), and
+the synthetic sample patients carry ICD-10-CM codes. ICD-10-CM is the U.S. clinical modification of
+the World Health Organization's ICD-10, maintained by the CDC's National Center for Health
+Statistics (https://www.cdc.gov/nchs/icd/icd-10-cm/). ICD-10 is copyright © World Health
+Organization.
+
+
+6. CDC and NCI patient pages (Daily Pulse triage)
+--------------------------------------------------
+
+The Daily Pulse triage program (packages/conformance/records/triage-program-1.json) quotes short
+verbatim excerpts from these U.S. government pages, each cited by URL and retrieval date in the
+file:
+
+  CDC, Preventing Infections in Cancer Patients: "Watch Out for Fever" and "Know the Signs and
+    Symptoms of Infection" (www.cdc.gov)
+  NCI, Cancer Treatment Side Effects: infection and neutropenia, diarrhea, nausea and vomiting,
+    mouth and throat problems (www.cancer.gov)
+  NCI, PRO-CTCAE Overview (healthcaredelivery.cancer.gov)
+
+Text written by U.S. government employees as part of their duties is generally not subject to
+copyright in the United States. CDC and NCI may include third-party material on their sites that is
+not; the excerpts above are from the agencies' own text. Neither CDC nor NCI endorses Inclusion.
+
+The plain-language glossary and test explanations (apps/web/src/application/i18n/catalogs/) were
+written for Inclusion with reference to NCI's public dictionaries and MedlinePlus; they are not
+copies of those sources.
+
+
+7. PRO-CTCAE™
+-------------
+
+The Daily Pulse check-in uses symptom items and response scales adapted from the U.S. National
+Cancer Institute's Patient-Reported Outcomes version of the Common Terminology Criteria for Adverse
+Events (PRO-CTCAE™), https://healthcaredelivery.cancer.gov/pro-ctcae/. PRO-CTCAE is developed by NCI
+and its use is subject to NCI's terms (https://healthcaredelivery.cancer.gov/pro-ctcae/), which
+cover how the instrument may be modified, abridged and translated. Inclusion's adaptation has not
+been reviewed or endorsed by NCI. What the app does with it:
+
+  - It asks about 11 symptoms, not the full item library, each on one to three attributes
+    (frequency, severity, interference).
+  - It asks about today, not the past 7 days, and uses its own short question wording; some symptom
+    names and response labels are reworded for reading level.
+  - It shows that wording in English, French, Spanish, German and Italian, translated for
+    Inclusion (not the official NCI translations).
+  - An on-device model can read the patient's own words into these items.
+
+  Code:  packages/conformance/records/triage-program-1.json (symptoms and attributes),
+         apps/web/src/application/i18n/catalogs/*Pulse.ts (wording, five languages),
+         apps/web/src/domain/pulse/, apps/android/domain/.../pulse/, apps/ios/InclusionDomain/.../Pulse/
+
+Anyone reusing these items should check NCI's current PRO-CTCAE terms first.
+
+
+8. US ZIP code centroids
+------------------------
+
+apps/web/src/records/geo/zipCentroids.data.ts is generated by scripts/geo/build-zip-centroids.mjs
+from the U.S. Census Bureau 2024 Gazetteer national ZCTA file
+(https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/). U.S. Census Bureau
+data is in the public domain. ZCTAs approximate, and are not the same as, USPS ZIP codes.
+
+
+9. Fonts and icons
+------------------
+
+  Bricolage Grotesque (variable), via @fontsource-variable/bricolage-grotesque
+    SIL Open Font License 1.1. Used by the web app.
+  Figtree (variable), via @fontsource-variable/figtree
+    SIL Open Font License 1.1. Used by the web app.
+  Lucide icons, via lucide-react
+    ISC License. Used by the web app.
+  Material Symbols / Material Icons, via androidx.compose.material:material-icons-extended
+    Apache License 2.0. Used by the Android app.
+  SF Symbols
+    Used by the iOS app through the system; not redistributed in this repository. Subject to
+    Apple's terms for SF Symbols.
+
+The Inclusion app icon and every file under brand/ and apps/web/public/ are original artwork
+generated by scripts/brand/generate_icons.py.
+
+The native apps use the platform's system fonts.
+
+
+10. Software dependencies
+-------------------------
+
+npm, Gradle and Swift Package Manager dependencies are not vendored in this repository. Each is
+distributed under its own license, which ships with the package.
