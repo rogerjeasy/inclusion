@@ -1,0 +1,10 @@
+{
+  "dataset": "ncbi/TrialGPT-Criterion-Annotations",
+  "url": "https://huggingface.co/datasets/ncbi/TrialGPT-Criterion-Annotations",
+  "licence": "Public domain (United States Government Work, NCBI/NLM public domain notice); cite the authors",
+  "citation": "Jin Q, Wang Z, Floudas CS, Chen F, Gong C, Bracken-Clarke D, Xue E, Yang Y, Sun J, Lu Z. Matching patients to clinical trials with large language models. Nature Communications 15, 9074 (2024).",
+  "cohortCitation": "Patient notes: SIGIR 2016 cohort (Koopman and Zuccon, SIGIR 2016), from the TREC 2014 and 2015 Clinical Decision Support topics (Simpson et al. 2014; Roberts et al. 2015).",
+  "revision": "1cfcafde94a1560a33b4addc1638664fe28fc059",
+  "rows": 1015,
+  "sha256": "184c49b6e5cf15a491c4635074d58cbc3302601e423011ba61e64d7248cf8863"
+}

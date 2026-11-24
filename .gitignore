@@ -60,3 +60,6 @@ terraform.tfvars
 crash.log
 *.tfplan
 tfplan
+
+# Downloaded evaluation data (third-party, untrusted) and the local model-reply cache
+eval/data/
