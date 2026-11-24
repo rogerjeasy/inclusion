@@ -163,15 +163,18 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Round-Trip Brief (CARE-02/03). Reading needs only the capability; writing needs a signed-in
+    // user too: the patient (an account or a demo instance) shares, and the clinician viewer replies
+    // as a throwaway anonymous user it deletes right after.
     match /briefs/{id} {
       allow get: if true;            // knowing the 128-bit id is the capability
       allow list: if false;
-      allow create: if validBrief(request.resource.data);
+      allow create: if isSignedIn() && validBrief(request.resource.data);
       allow update, delete: if false;
 
       match /answers/{answerId} {
         allow read: if true;
-        allow create: if validAnswer(request.resource.data) && parentNotExpired(id);
+        allow create: if isSignedIn() && validAnswer(request.resource.data) && parentNotExpired(id);
         allow update, delete: if false;
       }
     }
@@ -272,10 +275,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Anyone may file a report; staff read them in the review queue. Decisions go through the
-    // problemReportDecision callable, so no client updates or deletes one.
+    // Any signed-in user (an account or a demo instance) may file a report; staff read them in the
+    // review queue. Decisions go through the problemReportDecision callable, so no client updates or
+    // deletes one.
     match /problemReports/{id} {
-      allow create: if validReport(request.resource.data);
+      allow create: if isSignedIn() && validReport(request.resource.data);
       allow read: if isStaff();
       allow update, delete: if false;
     }

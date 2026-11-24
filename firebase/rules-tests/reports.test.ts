@@ -25,6 +25,9 @@ let env: RulesTestEnvironment;
 const admin = () => env.authenticatedContext('admin-1', { admin: true }).firestore();
 const reviewer = () => env.authenticatedContext('rev-1', { reviewer: true }).firestore();
 const patient = () => env.authenticatedContext('alice').firestore();
+// The demo signs in anonymously: an anonymous user counts as signed in.
+const demo = () =>
+  env.authenticatedContext('demo-1', { firebase: { sign_in_provider: 'anonymous' } }).firestore();
 const visitor = () => env.unauthenticatedContext().firestore();
 const report = (over: Record<string, unknown> = {}) => ({
   nctId: 'NCT01234567',
@@ -56,8 +59,8 @@ afterAll(async () => {
 });
 
 describe('problemReports', () => {
-  it('lets anyone file a well-formed report, with or without an account', async () => {
-    await assertSucceeds(addDoc(collection(visitor(), 'problemReports'), report()));
+  it('lets a signed-in user (an account or a demo) file a well-formed report', async () => {
+    await assertSucceeds(addDoc(collection(demo(), 'problemReports'), report()));
     await assertSucceeds(
       addDoc(
         collection(patient(), 'problemReports'),
@@ -66,8 +69,13 @@ describe('problemReports', () => {
     );
   });
 
+  it('rejects a report from someone who is not signed in', async () => {
+    await assertFails(addDoc(collection(visitor(), 'problemReports'), report()));
+    await assertFails(setDoc(doc(visitor(), 'problemReports/r2'), report()));
+  });
+
   it('rejects anything but a trial ID, a known category and a short comment', async () => {
-    const db = visitor();
+    const db = patient();
     const bad = [
       report({ nctId: 'not-a-trial' }),
       report({ category: 'MEDICAL' }),
