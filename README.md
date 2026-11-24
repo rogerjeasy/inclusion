@@ -365,7 +365,9 @@ Node 22+ and pnpm 9, JDK 17, Android SDK (platform 37), Xcode with Swift 6.2+, `
 
 ```sh
 pnpm install
-cp .env.example .env && cp .env.example apps/web/.env.local   # fill in Firebase config
+cp apps/web/.env.example apps/web/.env.local           # Firebase web config, to run the web app
+cp apps/console/.env.example apps/console/.env.local   # the same, for the console
+cp .env.example .env                                   # operator scripts only
 
 pnpm dev:web                                 # web app
 pnpm dev:console                             # console
@@ -382,6 +384,8 @@ for p in InclusionDomain InclusionRecords InclusionApplication InclusionInfra; d
 ```
 
 Firebase config files (`google-services.json`, `GoogleService-Info.plist`, `.env*`) are git-ignored.
+`pnpm install && pnpm build && pnpm test` needs none of them: tests use fakes, and the build works
+without a Firebase project.
 
 ### Android release builds
 
