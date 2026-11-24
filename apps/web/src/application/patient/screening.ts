@@ -64,6 +64,8 @@ export interface ScreeningStats {
   readonly rulesOnly: boolean;
   /** Soft questions answered by rules before any model call (never sent to a judge). */
   readonly settledByRules: number;
+  /** The shortlisted trials' questions still unanswered or Unknown at the end. */
+  readonly openQuestions?: number;
   /** Demo only: questions answered in advance by the demo pack (no model call at all). */
   readonly prepared?: number;
   /** Demo only: no pack is published for this trial list yet (as opposed to edited facts). */
@@ -214,6 +216,13 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     if (input.signal?.aborted) break;
   }
 
+  // Still open: the shortlisted trials' questions with no answer, or an Unknown one.
+  const open = new Set<string>();
+  const shortlisted = new Set(results.shortlist);
+  for (const p of input.programs)
+    if (shortlisted.has(p.nctId))
+      for (const q of p.soft) if ((verdicts[q.qhash] ?? 'UNKNOWN') === 'UNKNOWN') open.add(q.qhash);
+
   const stats: ScreeningStats = {
     trials: input.programs.length,
     excluded: results.excluded.length,
@@ -226,6 +235,7 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     unknown,
     rulesOnly,
     settledByRules: settledByRules.length,
+    openQuestions: open.size,
   };
   input.onEvent?.({ phase: 'DONE', stats });
   return { results, verdicts, stats, sources, settledByRules };

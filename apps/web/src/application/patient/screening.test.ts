@@ -36,6 +36,9 @@ describe('screening orchestrator', () => {
     expect(out.stats.rulesOnly).toBe(true);
     expect(judge.judge).toHaveBeenCalledTimes(1);
     expect(out.verdicts).toEqual({});
+    // Every question of a shortlisted trial is still open, though none reached a model.
+    expect(out.stats.openQuestions).toBeGreaterThan(0);
+    expect(out.stats.unknown).toBe(0);
   });
 
   it('checkpoints verdicts after every batch and counts where questions ran', async () => {
