@@ -342,10 +342,17 @@ class PatientController(
 
     // ---------- start-up ----------
 
-    /** Loads the trial list, Remote Config and the model's readiness (call at start-up). */
+    /**
+     * Loads the trial list, Remote Config and the model's readiness (call at start-up). When Gemini
+     * Nano can be downloaded, the download starts at once in the background, so the model is ready
+     * by the first screening; nothing waits for it, and its progress shows with the availability.
+     */
     fun start() {
         scope.launch { refreshConfig() }
-        scope.launch { refreshModel() }
+        scope.launch {
+            refreshModel()
+            if (_view.value.modelAvailability == ModelAvailability.DOWNLOADABLE) downloadModel()
+        }
         scope.launch { syncTrials() }
         scope.launch { if (watchOn()) runCatching { services.push?.subscribe() } }
     }
@@ -1068,10 +1075,24 @@ class PatientController(
         _view.update { it.copy(modelAvailability = a) }
     }
 
+    private val downloading = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** Downloads the on-device model (AICore); one download at a time, recorded in the ledger. */
     suspend fun downloadModel() {
-        _view.update { it.copy(modelProgress = 0) }
-        val a = services.device.download { bytes -> _view.update { it.copy(modelProgress = bytes) } }
-        _view.update { it.copy(modelAvailability = a, modelProgress = null) }
+        if (!downloading.compareAndSet(false, true)) return
+        try {
+            _view.update { it.copy(modelProgress = 0, modelAvailability = ModelAvailability.DOWNLOADING) }
+            val a = try {
+                services.device.download { bytes -> _view.update { it.copy(modelProgress = bytes) } }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                runCatching { services.device.availability() }.getOrDefault(ModelAvailability.UNAVAILABLE)
+            }
+            _view.update { it.copy(modelAvailability = a, modelProgress = null) }
+        } finally {
+            downloading.set(false)
+        }
     }
 
     // ---------- brief ----------
