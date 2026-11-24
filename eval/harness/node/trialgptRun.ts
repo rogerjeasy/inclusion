@@ -18,6 +18,7 @@ import {
   fromJudged,
   gpt4Reference,
   judgeBenchmark,
+  normalizeCriterion,
   patientFacts,
   routeOf,
   ruleVerdict,
@@ -320,19 +321,9 @@ export async function runTrialGpt(o: TrialGptRunOptions): Promise<TrialGptRunRes
       items.push(tgItem(pair, 'UNKNOWN', 'NONE', 'QUESTION_TOO_LONG', { measured }));
       continue;
     }
-    const settled = o.settler?.(
-      {
-        id: pair.id,
-        kind: pair.kind,
-        span: pair.criterion,
-        question: route.question,
-        plainQuestion: route.question,
-        facts: ALL_FACTS,
-        qhash: pair.id,
-      },
-      f,
-      TRIALGPT_NOW,
-    );
+    // The settler reads the criterion's own words (its templates are statements about the
+    // patient, which the fixed judge prefix would hide) and may use any fact, as the judge may.
+    const settled = o.settler?.(normalizeCriterion(pair.criterion), ALL_FACTS, f, TRIALGPT_NOW);
     if (settled) {
       items.push(tgItem(pair, settled, 'SETTLER', 'SETTLED', { measured }));
       continue;

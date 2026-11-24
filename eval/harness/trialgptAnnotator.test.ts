@@ -73,12 +73,10 @@ describe('the offline annotator', () => {
 });
 
 describe('the soft-question settler adapter', () => {
-  it('accepts a verdict, a truth, or an object carrying either; anything else is "not settled"', () => {
+  it('keeps only a definite verdict; anything else is "not settled"', () => {
     expect(settledVerdict('APPLIES')).toBe('APPLIES');
-    expect(settledVerdict('FALSE')).toBe('DOES_NOT_APPLY');
-    expect(settledVerdict({ verdict: 'DOES_NOT_APPLY' })).toBe('DOES_NOT_APPLY');
-    expect(settledVerdict({ truth: 'TRUE' })).toBe('APPLIES');
-    for (const open of ['UNKNOWN', null, undefined, 3, { verdict: 'MAYBE' }])
+    expect(settledVerdict('DOES_NOT_APPLY')).toBe('DOES_NOT_APPLY');
+    for (const open of ['UNKNOWN', null, undefined, 3, { verdict: 'APPLIES' }])
       expect(settledVerdict(open)).toBeNull();
   });
 
@@ -86,13 +84,23 @@ describe('the soft-question settler adapter', () => {
     const s = settlerFrom(() => {
       throw new Error('boom');
     });
-    expect(s?.({} as never, {}, '2026-11-24')).toBeNull();
+    expect(s?.('q', [], {}, '2026-11-24')).toBeNull();
     expect(settlerFrom(undefined)).toBeNull();
-    expect(settlerFrom(() => 'APPLIES')?.({} as never, {}, '2026-11-24')).toBe('APPLIES');
   });
 
-  it('loads the app settler when the checkout has one, and null otherwise, without throwing', async () => {
+  it("calls the app's settler as (question, factIds, facts, now)", async () => {
     const s = await loadSettler();
-    expect(s === null || typeof s === 'function').toBe(true);
+    expect(s).not.toBeNull();
+    const facts = { age_years: { value: 58 } };
+    // Whatever it decides, it must only read the facts it is allowed, and never throw.
+    const allowed = s?.(
+      'The patient is at least 18 years old.',
+      ['age_years'],
+      facts,
+      '2026-11-24',
+    );
+    const blocked = s?.('The patient is at least 18 years old.', [], facts, '2026-11-24');
+    expect([null, 'APPLIES']).toContain(allowed);
+    expect(blocked).toBeNull();
   });
 });

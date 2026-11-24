@@ -128,7 +128,7 @@ describe('runTrialGpt', () => {
 
   it('uses the settler before any judge, when the checkout has one', async () => {
     const r = await runTrialGpt(
-      options({ settler: (q) => (q.qhash === 'tg-9' ? 'APPLIES' : null) }),
+      options({ settler: (q) => (q === 'Soft criterion 9' ? 'APPLIES' : null) }),
     );
     expect(r.items.find((i) => i.id === 'tg-9')).toMatchObject({
       by: 'SETTLER',

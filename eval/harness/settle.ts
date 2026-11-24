@@ -1,52 +1,38 @@
-// The soft-question settler, when the app has one: `settleSoftQuestion` decides some soft
-// questions from the facts with no model (apps/web/src/domain/engine/settle.ts, being added
-// separately). The evaluation picks it up if it exists, from the domain index or from that file,
-// and runs it before any judge; until then the rules arm leaves every soft question open.
+// The app's soft-question settler (apps/web/src/domain/engine/settle.ts): it decides some soft
+// questions from the facts with no model, by strict sentence templates, and leaves the rest to
+// the judge. The evaluation picks it up from the domain index when the checkout has it, and runs
+// it before any judge; without it, the rules arm leaves every soft question open.
 //
-// Its signature is not fixed yet. The adapter calls it as (question, facts, now) with the app's
-// SoftQuestion shape and accepts a Verdict, a Truth, an object carrying either, or nothing. If the
-// real signature differs, change `settlerFrom` only; a settler that throws counts as "not settled".
+// Its signature is settleSoftQuestion(question, factIds, facts, now): Verdict | null, where
+// `factIds` are the only facts it may read. The adapter keeps the evaluation working against an
+// older checkout (no settler) and treats a settler that throws as "not settled".
 import * as domain from '../../apps/web/src/domain';
-import type { Facts, SoftQuestion, Truth, Verdict } from '../../apps/web/src/domain';
+import type { Facts, Verdict } from '../../apps/web/src/domain';
 
-export type Settler = (question: SoftQuestion, facts: Facts, now: string) => Verdict | null;
+export type Settler = (
+  question: string,
+  factIds: readonly string[],
+  facts: Facts,
+  now: string,
+) => Verdict | null;
 
-const VERDICTS: readonly string[] = ['APPLIES', 'DOES_NOT_APPLY'];
-const TRUTHS: Readonly<Record<string, Verdict>> = { TRUE: 'APPLIES', FALSE: 'DOES_NOT_APPLY' };
-
-/** A definite verdict from whatever the settler returned, or null (open: send it on). */
+/** A definite verdict, or null (open: send it on). */
 export function settledVerdict(out: unknown): Verdict | null {
-  const v =
-    out !== null && typeof out === 'object'
-      ? ((out as { verdict?: unknown; truth?: unknown }).verdict ??
-        (out as { truth?: unknown }).truth)
-      : out;
-  if (typeof v !== 'string') return null;
-  if (VERDICTS.includes(v)) return v as Verdict;
-  return TRUTHS[v as Truth] ?? null;
+  return out === 'APPLIES' || out === 'DOES_NOT_APPLY' ? out : null;
 }
 
 export function settlerFrom(fn: unknown): Settler | null {
   if (typeof fn !== 'function') return null;
-  return (question, facts, now) => {
+  return (question, factIds, facts, now) => {
     try {
-      return settledVerdict((fn as (...a: unknown[]) => unknown)(question, facts, now));
+      return settledVerdict((fn as (...a: unknown[]) => unknown)(question, factIds, facts, now));
     } catch {
       return null;
     }
   };
 }
 
-/** The app's settler, or null when the checkout does not have one yet. */
+/** The app's settler, or null when the checkout does not have one. */
 export async function loadSettler(): Promise<Settler | null> {
-  const fromIndex = settlerFrom((domain as unknown as Record<string, unknown>).settleSoftQuestion);
-  if (fromIndex) return fromIndex;
-  // A computed specifier, so the type checker does not require the file to exist yet.
-  const path = '../../apps/web/src/domain/engine/settle.ts';
-  try {
-    const mod = (await import(/* @vite-ignore */ path)) as Record<string, unknown>;
-    return settlerFrom(mod.settleSoftQuestion);
-  } catch {
-    return null;
-  }
+  return settlerFrom((domain as unknown as Record<string, unknown>).settleSoftQuestion);
 }
