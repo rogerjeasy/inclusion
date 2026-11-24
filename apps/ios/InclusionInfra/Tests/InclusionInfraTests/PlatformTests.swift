@@ -124,6 +124,11 @@ final class FakeBackend: JudgeBackend, @unchecked Sendable {
     }
 }
 
+final class AskedVersions: @unchecked Sendable {
+    private(set) var list: [Int] = []
+    func add(_ v: Int) { list.append(v) }
+}
+
 final class Settings: ConfigPort, @unchecked Sendable {
     var value = RemoteSettings.defaults
     func settings() -> RemoteSettings { value }
@@ -153,6 +158,27 @@ final class Settings: ConfigPort, @unchecked Sendable {
         c.value.cloudBackupEnabled = false
         let off = await router(b, c).judge(summary, batch, .CLOUD_BACKUP)
         #expect(off.source == nil && off.fallback == .disabled && b.calls.count == 2)
+    }
+
+    @Test func aHybridRetryGoesStraightToTheCloudOnlyWithTheBackupOnAndTheKillSwitchOff() async {
+        let b = FakeBackend()
+        let c = Settings(); c.value.judgeCloudModel = "gemini-x"
+        let retry = await router(b, c).judge(summary, batch, .CLOUD_BACKUP, options: JudgeOptions(cloud: true))
+        #expect(retry.source == .IN_CLOUD && b.calls == ["cloud:gemini-x"], "the device is available, yet the retry skips it")
+        let deviceOnly = await router(b, c).judge(summary, batch, .DEVICE_ONLY, options: JudgeOptions(cloud: true))
+        #expect(deviceOnly.source == nil && deviceOnly.reply == .error(.sdk) && b.calls.count == 1)
+        c.value.cloudBackupEnabled = false
+        let off = await router(b, c).judge(summary, batch, .CLOUD_BACKUP, options: JudgeOptions(cloud: true))
+        #expect(off.source == nil && off.fallback == .disabled && b.calls.count == 1)
+    }
+
+    @Test func aDemoLooksBackAFewTrialListsForAPackNewestFirst() async {
+        let asked = AskedVersions()
+        let pack = await firstDemoPack(demoPackVersions(7)) { v in asked.add(v); return v == 5 ? ["v": 1] : nil }
+        #expect(pack == ["v": 1] && asked.list == [7, 6, 5])
+        let none = AskedVersions()
+        #expect(await firstDemoPack(demoPackVersions(7)) { v in none.add(v); return nil } == nil)
+        #expect(none.list == [7, 6, 5, 4], "the current list and at most three before it")
     }
 
     @Test func theReplyIsTheToolCallsArgumentsAndPassesTheValidator() async {
