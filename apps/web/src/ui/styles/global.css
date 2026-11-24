@@ -1835,6 +1835,10 @@ select.field__input {
 .brief-table th {
   font-weight: 700;
 }
+.brief-trial .fine-print {
+  /* One line each: the rules summary, the site list heading, the sites. */
+  display: block;
+}
 .brief-trial {
   padding: var(--space-3);
   border: 1px solid var(--color-border);
