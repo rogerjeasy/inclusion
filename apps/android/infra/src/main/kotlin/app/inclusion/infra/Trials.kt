@@ -13,6 +13,7 @@ import app.inclusion.application.TrialsPort
 import app.inclusion.application.TrialsSync
 import app.inclusion.application.TrialsUnavailable
 import app.inclusion.application.demoPackPath
+import app.inclusion.application.demoPackVersions
 import app.inclusion.application.installedFrom
 import app.inclusion.application.installedJson
 import app.inclusion.application.isStale
@@ -24,6 +25,8 @@ import app.inclusion.domain.engine.Decode
 import app.inclusion.infra.egress.BundleCache
 import app.inclusion.infra.egress.PublicHttp
 import app.inclusion.infra.egress.PublicPath
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -114,17 +117,36 @@ class BundleTrials(
         if (installed() == null) null else cache.programs(TRIAGE_QUERY).firstOrNull()?.let(::toJson)
     }.getOrNull()
 
-    private val packs = HashMap<Int, JsonElement?>()
-
-    /** The public demo pack for a bundle version, cached in memory; null when not published. */
-    override suspend fun demoPack(bundleVersion: Int): JsonElement? = packs.getOrPut(bundleVersion) {
+    private val packs = DemoPackFetcher { version ->
         runCatching {
-            val res = http.get(PublicPath.of(demoPackPath(bundleVersion)), LedgerPurpose.TRIAL_LIST_DOWNLOAD)
+            val res = http.get(PublicPath.of(demoPackPath(version)), LedgerPurpose.TRIAL_LIST_DOWNLOAD)
             if (res.status in 200..299) Json.parseToJsonElement(String(res.body)) else null
         }.getOrNull()
     }
 
+    /** The public demo pack for a bundle version, or the newest of the few before it; null when none. */
+    override suspend fun demoPack(bundleVersion: Int): JsonElement? = packs.get(bundleVersion)
+
     private companion object { const val KEY = "installed" }
+}
+
+/**
+ * The public demo pack a demo uses (the same file for everyone, each fetched once and kept in
+ * memory). When this trial list has no pack yet, the newest pack of the few lists before it is used:
+ * its answers are keyed by question text, so they still answer every unchanged question.
+ */
+class DemoPackFetcher(private val fetchOne: suspend (bundleVersion: Int) -> JsonElement?) {
+    private val files = HashMap<Int, JsonElement?>()
+    private val lock = Mutex()
+
+    private suspend fun one(version: Int): JsonElement? = lock.withLock {
+        if (version in files) files[version] else fetchOne(version).also { files[version] = it }
+    }
+
+    suspend fun get(bundleVersion: Int): JsonElement? {
+        for (v in demoPackVersions(bundleVersion)) one(v)?.let { return it }
+        return null
+    }
 }
 
 /** The bundle's named query for the Daily Pulse triage program (functions/src/bundle/paths.ts). */
