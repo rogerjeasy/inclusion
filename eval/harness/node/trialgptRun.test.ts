@@ -185,6 +185,7 @@ describe('runTrialGpt', () => {
     );
     expect(calls).toHaveLength(1);
     expect(r.calls.cloud.capped).toBe(3);
+    expect(r.estimate.cloudCalls).toBe(3); // the refused call is still to make
     expect(r.metrics.measured).toBe(2); // the two hard rules
     expect(cache.size()).toBe(0);
     expect(lines.join('\n')).toContain('spend cap');

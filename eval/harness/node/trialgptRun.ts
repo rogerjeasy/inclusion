@@ -232,7 +232,11 @@ export async function runTrialGpt(o: TrialGptRunOptions): Promise<TrialGptRunRes
       // The project's spend cap (429): not a property of the model. Stop calling; the rest stays open.
       spendCapped = true;
       o.log('cloud: 429 spend cap reached; no further cloud calls this run');
+      // Still to make once the cap is raised: it counts in the estimate.
       c.capped++;
+      c.wouldCall++;
+      c.inputTokens += estimate.input;
+      c.outputTokens += estimate.output;
       return notMeasured('CAPPED');
     }
     if (a.reply.kind === 'ERROR') c.errors++;
