@@ -170,9 +170,9 @@ describe('Results', () => {
       },
       programs: FAKE_PROGRAMS,
     });
-    const empty = await screen.findByRole('region', { name: 'No possible matches right now' });
+    const empty = await screen.findByRole('region', { name: 'No trial is a possible match yet' });
     const e = within(empty);
-    expect(e.getByText('That can change. Here is what may help:')).toBeInTheDocument();
+    expect(e.getByText('Your closest trials are listed above. These steps can open more doors:')).toBeInTheDocument();
     expect(e.getByRole('link', { name: 'Widen how far you can travel.' })).toHaveAttribute(
       'href',
       '/facts#travel',

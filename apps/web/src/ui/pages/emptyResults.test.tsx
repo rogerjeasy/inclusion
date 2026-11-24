@@ -17,7 +17,7 @@ describe('Empty-result care path', () => {
       },
     });
     const card = (
-      await screen.findByRole('heading', { name: 'No possible matches right now' })
+      await screen.findByRole('heading', { name: 'No trial is a possible match yet' })
     ).closest('section') as HTMLElement;
     const links = within(card)
       .getAllByRole('link')

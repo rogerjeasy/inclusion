@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   groupFamilies,
   usePatient,
@@ -97,6 +97,14 @@ function ScreeningPanel() {
   const e = screening.event;
   const progress = e?.phase === 'JUDGE' ? Math.round((e.done / Math.max(1, e.total)) * 100) : null;
   const canRun = programs.length > 0 && counts.confirmed > 0;
+  // Opened from the demo rail's "Check trials": start as soon as the facts are confirmed.
+  const [params, setParams] = useSearchParams();
+  const autoRun = params.get('run') === '1';
+  useEffect(() => {
+    if (!autoRun || !canRun || screening.running) return;
+    setParams({}, { replace: true });
+    void actions.runScreening();
+  }, [autoRun, canRun, screening.running, actions, setParams]);
 
   return (
     <section
@@ -225,6 +233,9 @@ function ScreeningPanel() {
   );
 }
 
+/** How many trials of a group show before "Show all". */
+const GROUP_PREVIEW = 10;
+
 function GroupSection({
   group,
   results,
@@ -232,9 +243,12 @@ function GroupSection({
   group: TrialResult['group'];
   results: readonly TrialResult[];
 }) {
-  const { t } = usePreferences();
+  const { t, language } = usePreferences();
   const { programsById } = usePatient();
+  const [all, setAll] = useState(false);
   if (results.length === 0) return null;
+  // The ten best-ranked first; the rest one tap away, so the page never opens on a wall of cards.
+  const shown = all ? results : results.slice(0, GROUP_PREVIEW);
   return (
     <section className="stack stack--sm" aria-labelledby={`g-${group}`}>
       <div className="stack stack--sm">
@@ -245,7 +259,7 @@ function GroupSection({
         <p className="muted">{t(`groupHelp.${group}`)}</p>
       </div>
       <ul className="stack stack--sm">
-        {groupFamilies(results, (r) => programsById.get(r.nctId)?.family).map((row) => {
+        {groupFamilies(shown, (r) => programsById.get(r.nctId)?.family).map((row) => {
           const rowOf = (r: TrialResult) => {
             const p = programsById.get(r.nctId);
             return p ? <TrialRow key={r.nctId} result={r} program={p} /> : null;
@@ -263,6 +277,15 @@ function GroupSection({
           );
         })}
       </ul>
+      {results.length > GROUP_PREVIEW && (
+        <div>
+          <Button variant="secondary" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+            {all
+              ? t('results.showFewer')
+              : t('results.showAll', { count: formatNumber(language, results.length) })}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
@@ -313,6 +336,9 @@ export function ResultsPage() {
             </section>
           )}
 
+          <GroupSection group="POSSIBLE_MATCH" results={possible} />
+          <GroupSection group="NEEDS_CONVERSATION" results={needs} />
+
           {possible.length === 0 && (
             <section className="card stack stack--sm" aria-labelledby="empty-title">
               <h2 id="empty-title" className="title-lg">
@@ -350,9 +376,6 @@ export function ResultsPage() {
               </ul>
             </section>
           )}
-
-          <GroupSection group="POSSIBLE_MATCH" results={possible} />
-          <GroupSection group="NEEDS_CONVERSATION" results={needs} />
 
           {possible.length + needs.length >= 2 && (
             <div>
