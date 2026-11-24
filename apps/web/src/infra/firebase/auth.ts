@@ -4,6 +4,8 @@ import {
   createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
+  inMemoryPersistence,
+  initializeAuth,
   isSignInWithEmailLink,
   OAuthProvider,
   onAuthStateChanged,
@@ -30,6 +32,38 @@ import {
   type SignInProvider,
 } from '../../application';
 import { firebaseErrorCode, toAuthErrorCode, toSession } from './authMapping';
+import { asEphemeralUser } from './ephemeralUser';
+
+/** Runs Firestore work as a throwaway signed-in user of its own Firebase app. */
+export interface ViewerSession {
+  run<T>(work: (app: FirebaseApp) => Promise<T>): Promise<T>;
+}
+
+/**
+ * The clinician viewer's identity (/b/:id has no account). The security rules accept writes only
+ * from a signed-in user, so each reply signs in a new anonymous user of the viewer's own app
+ * (memory only, never persisted), writes, and deletes that user. The patient app's session in the
+ * same browser is never touched. The app is created on first use, so opening a brief costs nothing.
+ */
+export function createViewerSession(viewerApp: () => FirebaseApp): ViewerSession {
+  let handle: { app: FirebaseApp; auth: Auth } | undefined;
+  return {
+    run(work) {
+      if (!handle) {
+        const app = viewerApp();
+        handle = { app, auth: initializeAuth(app, { persistence: inMemoryPersistence }) };
+      }
+      const { app, auth } = handle;
+      return asEphemeralUser(
+        {
+          signIn: async () => (await signInAnonymously(auth)).user,
+          signOut: () => signOut(auth),
+        },
+        () => work(app),
+      );
+    },
+  };
+}
 
 function providerFor(id: SignInProvider): AuthProvider {
   if (id === 'google') {

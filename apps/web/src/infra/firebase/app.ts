@@ -71,6 +71,27 @@ export function initFirebase(env: EnvLike = viteEnv()): FirebaseHandles {
   return handles;
 }
 
+/** The second Firebase app's name: the clinician viewer's own, separate identity. */
+export const VIEWER_APP_NAME = 'brief-viewer';
+let viewerApp: FirebaseApp | undefined;
+
+/**
+ * A second Firebase app, made only when the clinician viewer sends answers. Its Auth instance is
+ * separate from the patient app's, so the viewer's throwaway anonymous user never replaces or
+ * becomes the session of whoever uses this browser. App Check attests it like the main app.
+ */
+export function initViewerApp(env: EnvLike = viteEnv()): FirebaseApp {
+  if (viewerApp) return viewerApp;
+  const { app } = initFirebase(env);
+  const viewer = initializeApp(app.options, VIEWER_APP_NAME);
+  initializeAppCheck(viewer, {
+    provider: new ReCaptchaEnterpriseProvider(readRecaptchaSiteKey(env)),
+    isTokenAutoRefreshEnabled: false,
+  });
+  viewerApp = viewer;
+  return viewer;
+}
+
 /** App Check's token exchange host (reCAPTCHA Enterprise attestation, no app data). */
 export const APP_CHECK_HOST = 'content-firebaseappcheck.googleapis.com';
 

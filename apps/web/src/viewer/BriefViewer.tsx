@@ -1,6 +1,7 @@
 // Clinician brief viewer (route /b/:id, CARE-02/03, ADR-08). No account, no AI code. The key is read
 // from the URL fragment, which browsers never send to a server, and then removed from the address
-// bar. The brief is decrypted here with Web Crypto; answers are encrypted here before they are sent.
+// bar. The brief is decrypted here with Web Crypto; answers are encrypted here before they are sent,
+// by a throwaway anonymous user that is deleted right after (the rules accept only signed-in writes).
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import {

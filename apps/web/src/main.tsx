@@ -4,7 +4,13 @@ import { createFirestoreRelay } from './infra/brief';
 import { createDemoPackFetcher, createFirestoreTrials } from './infra/bundle';
 import { createRemoteConfig } from './infra/config';
 import { createConnectivity, createCounts, createEgress } from './infra/counts';
-import { createFirebaseAuth, initFirebase, recordAppCheckRefreshes } from './infra/firebase';
+import {
+  createFirebaseAuth,
+  createViewerSession,
+  initFirebase,
+  initViewerApp,
+  recordAppCheckRefreshes,
+} from './infra/firebase';
 import { loadZipLookup } from './infra/geo';
 import { createLedger } from './infra/ledger';
 import { createAiLogicModels, createTestExplainer } from './infra/model';
@@ -71,7 +77,12 @@ createRoot(document.getElementById('root')!).render(
           ledger,
           judge: models.judge,
           device: models.device,
-          relay: createFirestoreRelay(app, ledger),
+          // The clinician's reply is written by a throwaway anonymous user of a separate app.
+          relay: createFirestoreRelay(
+            app,
+            ledger,
+            createViewerSession(() => initViewerApp()),
+          ),
           portal: createSmartPortal(ledger),
           reports: createFirestoreReports(app, ledger),
           pressure: createPressure(app, ledger),

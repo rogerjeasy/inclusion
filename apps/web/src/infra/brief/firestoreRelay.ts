@@ -2,7 +2,9 @@
 // briefs/{id} = { ct, iv, v, createdAt, expireAt }; the clinician's browser reads it by id and adds
 // briefs/{id}/answers/{a} = { ct, iv, createdAt }. The id is 128 random bits (the capability), the
 // key is in the #fragment. The id is bound into each ciphertext (AES-GCM associated data), so a
-// ciphertext can't be replayed under another brief. The security rules validate shapes and expiry.
+// ciphertext can't be replayed under another brief. The security rules validate shapes and expiry,
+// and accept writes only from a signed-in user: the patient is (an account or a demo), and the
+// clinician's reply goes through a throwaway anonymous user of the viewer's own app (ViewerSession).
 import type { FirebaseApp } from 'firebase/app';
 import {
   addDoc,
@@ -11,12 +13,14 @@ import {
   doc,
   getDoc,
   getDocs,
+  getFirestore,
   serverTimestamp,
   setDoc,
   Timestamp,
 } from 'firebase/firestore';
 import type { BriefRelayPort, LedgerPort, OpenBriefError } from '../../application';
 import { firestore } from '../bundle/firestoreTrials';
+import type { ViewerSession } from '../firebase/auth';
 import { importKey, newKey, randomId, seal, unseal } from './sealing';
 
 const HOST = 'firestore.googleapis.com';
@@ -24,7 +28,11 @@ const HOST = 'firestore.googleapis.com';
 /** Firestore Bytes → a Uint8Array over a plain ArrayBuffer (what Web Crypto accepts). */
 const bytesOf = (b: Bytes): Uint8Array<ArrayBuffer> => new Uint8Array(b.toUint8Array());
 
-export function createFirestoreRelay(app: FirebaseApp, ledger: LedgerPort): BriefRelayPort {
+export function createFirestoreRelay(
+  app: FirebaseApp,
+  ledger: LedgerPort,
+  viewer: ViewerSession,
+): BriefRelayPort {
   // One Firestore instance with the persistent cache (initialized by the bundle manager).
   const db = () => firestore(app);
   return {
@@ -109,11 +117,13 @@ export function createFirestoreRelay(app: FirebaseApp, ledger: LedgerPort): Brie
     async reply(id, key, reply) {
       const k = await importKey(key);
       const { ct, iv } = await seal(k, reply, `answer:${id}`);
-      await addDoc(collection(db(), 'briefs', id, 'answers'), {
-        ct: Bytes.fromUint8Array(ct),
-        iv: Bytes.fromUint8Array(iv),
-        createdAt: serverTimestamp(),
-      });
+      await viewer.run((viewerApp) =>
+        addDoc(collection(getFirestore(viewerApp), 'briefs', id, 'answers'), {
+          ct: Bytes.fromUint8Array(ct),
+          iv: Bytes.fromUint8Array(iv),
+          createdAt: serverTimestamp(),
+        }),
+      );
     },
   };
 }
