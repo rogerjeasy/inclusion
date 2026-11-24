@@ -10,8 +10,7 @@ describe('demo hybrid inference', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Use Rosa' }));
     await waitFor(async () => {
       const s = (await patient.port.openVault('demo-1').get<PatientState>(PATIENT_KEY)) as
-        | PatientState
-        | undefined;
+        PatientState | undefined;
       expect(s?.sampleId).toBe('rosa');
       expect(s?.privacy).toBe('CLOUD_BACKUP');
       expect(s?.cloudConsentAt).toBeDefined();
@@ -25,8 +24,7 @@ describe('demo hybrid inference', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Use Mei' }));
     await waitFor(async () => {
       const s = (await patient.port.openVault('demo-1').get<PatientState>(PATIENT_KEY)) as
-        | PatientState
-        | undefined;
+        PatientState | undefined;
       expect(s?.sampleId).toBe('mei');
       expect(s?.privacy).toBe('DEVICE_ONLY');
     });
