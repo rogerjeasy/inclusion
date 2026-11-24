@@ -34,6 +34,7 @@ import { ZIP_CENTROIDS } from '../../apps/web/src/records/geo/zipCentroids.data.
 import { SAMPLE_PATIENTS } from '../../apps/web/src/records/samples.ts';
 import { publishShowcase } from '../../functions/src/bundle/showcase.ts';
 
+import { openDeviceRunner } from './lib/deviceRunner.ts';
 import { bundleBucket, clientApp, db, env, Usage } from './lib/operator.ts';
 
 /** Who answers: the cloud judge (default) or Gemini Nano in Chrome (JUDGE=device, no cost). */
@@ -108,71 +109,15 @@ async function cloudJudge(): Promise<{ model: string; ask: Ask; close: () => Pro
   };
 }
 
-/** What apps/web/src/devtools/demoPackRunner.ts puts on the runner page's window. */
-interface RunnerGlobals {
-  inclusionDemoPackJudge?: (
-    summary: Parameters<JudgePort['judge']>[0],
-    batch: Parameters<JudgePort['judge']>[1],
-  ) => Promise<JudgeResult>;
-  inclusionDemoPackModel?: string;
-}
-
 /** Gemini Nano in real Chrome, through the app's own on-device judge on the dev-only runner page. */
 async function deviceJudge(): Promise<{ model: string; ask: Ask; close: () => Promise<void> }> {
-  const profile = process.env.CHROME_PROFILE;
-  if (!profile) throw new Error('JUDGE=device needs CHROME_PROFILE: a Chrome profile directory');
-  const { chromium } = await import('playwright-core');
-  const context = await chromium.launchPersistentContext(profile, {
-    channel: 'chrome',
-    headless: false,
-    // The on-device model arrives through Chrome's component updater.
-    ignoreDefaultArgs: ['--disable-component-update', '--disable-background-networking'],
-    args: [
-      '--enable-features=OptimizationGuideOnDeviceModel:BypassPerfRequirement/true,PromptAPIForGeminiNano',
-    ],
-  });
-  const page = context.pages()[0] ?? (await context.newPage());
-  page.setDefaultTimeout(0);
-  await page.goto(process.env.RUNNER_URL ?? 'http://localhost:5173/demo-pack-runner.html');
-  const ready = () =>
-    page.waitForFunction(
-      () => (globalThis as unknown as RunnerGlobals).inclusionDemoPackJudge !== undefined,
-      null,
-      { timeout: 120_000 },
-    );
-  try {
-    await ready();
-  } catch {
-    const status = await page.locator('#status').innerText();
-    await context.close();
-    throw new Error(`the on-device model is not ready in that profile (${status})`);
-  }
-  const model = await page.evaluate(
-    () => (globalThis as unknown as RunnerGlobals).inclusionDemoPackModel ?? 'Gemini Nano (Chrome)',
-  );
+  const runner = await openDeviceRunner(process.env.CHROME_PROFILE, process.env.RUNNER_URL);
   return {
-    model,
-    close: () => context.close(),
+    model: runner.model,
+    close: () => runner.close(),
     ask: async (_prompt, summary, batch) => {
       deviceCalls++;
-      const once = () =>
-        page.evaluate(
-          ([s, b]) => {
-            const judge = (globalThis as unknown as RunnerGlobals).inclusionDemoPackJudge;
-            if (!judge) throw new Error('the on-device judge went away');
-            return judge(s, b);
-          },
-          [summary, batch] as const,
-        );
-      let result: JudgeResult;
-      try {
-        result = await once();
-      } catch {
-        // The dev server reloaded the page (a source file changed): wait for the judge, ask again.
-        await ready().catch(() => page.reload().then(ready));
-        result = await once();
-      }
-      const { reply, source } = result;
+      const { reply, source } = await runner.judge(summary, batch);
       if (source !== 'ON_DEVICE') return { error: `answered by ${source ?? 'nothing'}` };
       if (reply.kind === 'TEXT') return { text: reply.text };
       return { error: reply.kind === 'ERROR' ? reply.error : 'unexpected tool reply' };
