@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import app.inclusion.BuildConfig
 import app.inclusion.InclusionApplication
 import app.inclusion.R
+import app.inclusion.application.DataClass
 import app.inclusion.application.DoorCheckQuery
 import app.inclusion.application.DoorCheckSummary
 import app.inclusion.application.ModelAvailability
@@ -289,9 +290,10 @@ fun PrivacyScreen(app: InclusionApplication, view: PatientView, onOpen: (String)
                 Muted(t(R.string.privacy_ledgerLede))
                 val l = view.ledger
                 val onDevice = l.count { it.purpose.name == "MODEL_ON_DEVICE" }
-                val carrying = l.count { it.carriesPatientData }
+                val encrypted = l.count { it.dataClass == DataClass.ENCRYPTED }
+                val toCloud = l.count { it.dataClass == DataClass.DEIDENTIFIED }
                 val downloads = l.count { it.dataClass.name == "PUBLIC" }
-                Text(t(R.string.privacy_ledgerSummary, "onDevice" to t(if (onDevice == 1) R.string.privacy_ledgerOnDeviceOne else R.string.privacy_ledgerOnDeviceOther, "count" to onDevice), "patient" to t(if (carrying == 1) R.string.privacy_ledgerPatientOne else R.string.privacy_ledgerPatientOther, "count" to carrying), "public" to t(if (downloads == 1) R.string.privacy_ledgerPublicOne else R.string.privacy_ledgerPublicOther, "count" to downloads)), fontWeight = FontWeight.SemiBold)
+                Text(t(R.string.privacy_ledgerSummary, "onDevice" to t(if (onDevice == 1) R.string.privacy_ledgerOnDeviceOne else R.string.privacy_ledgerOnDeviceOther, "count" to onDevice), "encrypted" to t(if (encrypted == 1) R.string.privacy_ledgerEncryptedOne else R.string.privacy_ledgerEncryptedOther, "count" to encrypted), "cloud" to t(if (toCloud == 1) R.string.privacy_ledgerCloudOne else R.string.privacy_ledgerCloudOther, "count" to toCloud), "public" to t(if (downloads == 1) R.string.privacy_ledgerPublicOne else R.string.privacy_ledgerPublicOther, "count" to downloads)), fontWeight = FontWeight.SemiBold)
                 if (l.isEmpty()) Muted(t(R.string.privacy_ledgerEmpty))
                 for (e in l.take(40)) Column {
                     Text(ctx.key("privacy_purposes_${e.purpose.name}", ctx.key("android_purposes_${e.purpose.name}", e.purpose.name)), fontWeight = FontWeight.Medium)

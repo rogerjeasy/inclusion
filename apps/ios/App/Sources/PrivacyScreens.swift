@@ -84,9 +84,10 @@ struct PrivacyView: View {
                 Muted(t("privacy_ledgerLede"))
                 let l = patient.ledger
                 let onDevice = l.filter { $0.purpose == .MODEL_ON_DEVICE }.count
-                let carrying = l.filter(\.carriesPatientData).count
+                let encrypted = l.filter { $0.dataClass == .ENCRYPTED }.count
+                let toCloud = l.filter { $0.dataClass == .DEIDENTIFIED }.count
                 let downloads = l.filter { $0.dataClass == .PUBLIC }.count
-                Text(t("privacy_ledgerSummary", ["onDevice": t(onDevice == 1 ? "privacy_ledgerOnDeviceOne" : "privacy_ledgerOnDeviceOther", ["count": onDevice]), "patient": t(carrying == 1 ? "privacy_ledgerPatientOne" : "privacy_ledgerPatientOther", ["count": carrying]), "public": t(downloads == 1 ? "privacy_ledgerPublicOne" : "privacy_ledgerPublicOther", ["count": downloads])])).font(.headline)
+                Text(t("privacy_ledgerSummary", ["onDevice": t(onDevice == 1 ? "privacy_ledgerOnDeviceOne" : "privacy_ledgerOnDeviceOther", ["count": onDevice]), "encrypted": t(encrypted == 1 ? "privacy_ledgerEncryptedOne" : "privacy_ledgerEncryptedOther", ["count": encrypted]), "cloud": t(toCloud == 1 ? "privacy_ledgerCloudOne" : "privacy_ledgerCloudOther", ["count": toCloud]), "public": t(downloads == 1 ? "privacy_ledgerPublicOne" : "privacy_ledgerPublicOther", ["count": downloads])])).font(.headline)
                 if l.isEmpty { Muted(t("privacy_ledgerEmpty")) } else {
                     ShareLink(item: ledgerText(l), preview: SharePreview(t("privacy_ledgerExport"))) { Label(t("privacy_ledgerExport"), systemImage: "square.and.arrow.up") }.tapTarget()
                 }
