@@ -19,6 +19,10 @@ public struct PatientState: Sendable, Equatable {
     public var privacy: PrivacyMode = .DEVICE_ONLY
     public var cloudConsentAt: String?
     public var verdicts: Verdicts = [:]
+    /// Where each verdict came from, keyed like `verdicts` (empty for older records).
+    public var verdictBy: VerdictSources = [:]
+    /// The model that prepared a demo's answers in advance (the demo pack), for their label.
+    public var preparedBy: String?
     public var sources: [SourceRecord] = []
     public var saved: [String] = []
     public var trialNotes: [String: String] = [:]
@@ -96,6 +100,8 @@ public enum PatientJSON {
             "travel": s.travel.map { .object(["zip": .string($0.zip), "radiusKm": .number(Double($0.radiusKm)), "lat": .number($0.lat), "lon": .number($0.lon)]) } ?? .null,
         ]
         if let v = s.cloudConsentAt { o["cloudConsentAt"] = .string(v) }
+        if !s.verdictBy.isEmpty { o["verdictBy"] = .object(s.verdictBy.mapValues { .string($0.rawValue) }) }
+        if let v = s.preparedBy { o["preparedBy"] = .string(v) }
         if let g = s.lastGroups { o["lastGroups"] = .object(g.mapValues { .string($0.rawValue) }) }
         if let v = s.lastBundleVersion { o["lastBundleVersion"] = .number(Double(v)) }
         if let r = s.lastScreening {
@@ -129,6 +135,8 @@ public enum PatientJSON {
         s.cloudConsentAt = o["cloudConsentAt"]?.stringValue
         s.privacy = o["privacy"]?.stringValue == "CLOUD_BACKUP" && s.cloudConsentAt != nil ? .CLOUD_BACKUP : .DEVICE_ONLY
         s.verdicts = (o["verdicts"]?.objectValue ?? [:]).compactMapValues { $0.stringValue.flatMap(Verdict.init(rawValue:)) }
+        s.verdictBy = (o["verdictBy"]?.objectValue ?? [:]).compactMapValues { $0.stringValue.flatMap(VerdictSource.init(rawValue:)) }
+        s.preparedBy = o["preparedBy"]?.stringValue
         s.sources = (o["sources"]?.arrayValue ?? []).compactMap { j in
             SourceKind(rawValue: j["kind"]?.stringValue ?? "").map { SourceRecord(kind: $0, label: j["label"]?.stringValue ?? "", at: j["at"]?.stringValue ?? "", facts: int(j["facts"]) ?? 0) }
         }
@@ -172,8 +180,16 @@ public enum PatientJSON {
 public struct ScreeningStats: Sendable, Equatable {
     public let trials, excluded, shortlisted, questions, judgedOnDevice, judgedInCloud, unknown: Int
     public let rulesOnly: Bool
+    /// Soft questions answered by rules before any model call (never sent to a judge).
+    public var settledByRules = 0
+    /// Of judgedInCloud: questions a device answered badly, asked again in the cloud.
+    public var retriedInCloud: Int? = nil
+    /// Hearth: questions answered on a trusted family device (end to end encrypted).
+    public var judgedOnFamily: Int? = nil
     /// Demo only: questions answered in advance by the demo pack (no model call at all).
     public var prepared: Int? = nil
+    /// Demo only: no pack is published for this trial list yet (as opposed to edited facts).
+    public var packMissing: Bool? = nil
 }
 
 public enum ScreeningEvent: Sendable, Equatable {
@@ -182,10 +198,35 @@ public enum ScreeningEvent: Sendable, Equatable {
     case done(ScreeningStats)
 }
 
-public struct ScreeningOutput: Sendable { public let results: ScreeningResults; public let verdicts: Verdicts; public let stats: ScreeningStats }
+public struct ScreeningOutput: Sendable {
+    public let results: ScreeningResults
+    public let verdicts: Verdicts
+    public let stats: ScreeningStats
+    /// Where each verdict this run added came from.
+    public let sources: VerdictSources
+    /// The qhashes this screening settled by rules, sorted (their verdicts are in `verdicts`).
+    public let settledByRules: [String]
+}
+
+/**
+ Hybrid retry: with the cloud backup on, a question a device answered badly goes to the cloud.
+ Badly means the fail-closed validator rejected the answer (or there is none), or the model said
+ Unknown although every fact the question needs is known (the cloud model may still settle it).
+ */
+public func needsCloudRetry(_ v: ValidatedVerdict?, _ q: JudgeQuestion, _ summary: DeidentifiedSummary) -> Bool {
+    guard let v else { return true }
+    if v.reason == .accepted { return false }
+    if v.reason != .modelUnknown { return true }
+    if q.facts.isEmpty { return false }
+    let known = Set(summary.lines.filter { !$0.unknown }.map(\.factId))
+    return q.facts.allSatisfy { known.contains($0) }
+}
 
 /// Rules over every trial, then the shortlist's soft questions to the judge (≤5 per call) from the
 /// de-identified summary only; every reply passes the fail-closed validator; checkpoint each batch.
+/// Before any of that, the soft questions rules can settle (ECOG, lab thresholds, age; the domain's
+/// settler) are answered without a model. With the cloud backup on, what a device answered badly is
+/// asked once more in the cloud (mirror apps/web/src/application/patient/screening.ts).
 public func runScreening(
     facts: Facts, programs: [CriteriaProgram], profile: LocationProfile?, verdicts start: Verdicts, now: String,
     mode: @escaping @Sendable () async -> PrivacyMode, judge: JudgePort, shortlistSize: Int? = nil, batchSize: Int? = nil, rounds: Int = 2,
@@ -196,11 +237,20 @@ public func runScreening(
     func run(_ v: Verdicts) throws -> ScreeningResults {
         try screen(ScreenInput(facts: facts, trials: programs, profile: profile, verdicts: v, now: now, shortlistSize: shortlistSize))
     }
-    var verdicts = start
+    // Rules first: settled questions never reach a model. A rule's answer replaces only a cached
+    // Unknown (a model that couldn't tell), never a cached Applies or Does not apply.
+    let settled = settleQuestions(programs, facts, start, now)
+    let settledByRules = settled.keys.sorted { compareText($0, $1) < 0 }
+    var verdicts = start.merging(settled) { _, rule in rule }
+    var sources: VerdictSources = [:]
+    for q in settledByRules { sources[q] = .RULES }
+    func record(_ validated: [ValidatedVerdict], _ from: VerdictSource) {
+        for v in validated where v.cacheable { sources[v.qhash] = from }
+    }
     var results = try run(verdicts)
     await onEvent(.rules(trials: programs.count, shortlisted: results.shortlist.count))
     let summary = try summarize(facts, now)
-    var questions = 0, onDevice = 0, inCloud = 0, unknown = 0
+    var questions = 0, onDevice = 0, inCloud = 0, onFamily = 0, unknown = 0, retried = 0
     var rulesOnly = false
     for _ in 0..<rounds where !rulesOnly && !Task.isCancelled {
         let batches = planJudging(results, programs, verdicts, batchSize: batchSize)
@@ -209,25 +259,56 @@ public func runScreening(
         var done = 0
         for batch in batches {
             if Task.isCancelled { break }
-            let r = await judge.judge(summary, batch, await mode())
+            let m = await mode()
+            let r = await judge.judge(summary, batch, m)
             if case .error(.sdk) = r.reply, r.source == nil, done == 0, questions == 0 { rulesOnly = true; break }
-            let validated = validateJudgeReply(r.reply, batch, summary)
+            var validated = validateJudgeReply(r.reply, batch, summary)
             await onJudged(r, validated)
             verdicts = mergeVerdicts(verdicts, validated)
             questions += batch.questions.count
             done += batch.questions.count
-            if r.source == .ON_DEVICE { onDevice += batch.questions.count }
+            let viaFamily = r.rung == .FAMILY_DEVICE
+            var failed = false
+            if case .error = r.reply { failed = true }
+            if viaFamily && !failed { onFamily += batch.questions.count }
+            else if r.source == .ON_DEVICE { onDevice += batch.questions.count }
             if r.source == .IN_CLOUD { inCloud += batch.questions.count }
+            if let source = r.source { record(validated, viaFamily ? .FAMILY_DEVICE : source == .IN_CLOUD ? .IN_CLOUD : .ON_DEVICE) }
+            // Hybrid: what a device answered badly goes to the cloud, when the patient allowed it.
+            if m == .CLOUD_BACKUP, r.source == .ON_DEVICE || viaFamily {
+                let byHash = Dictionary(validated.map { ($0.qhash, $0) }, uniquingKeysWith: { a, _ in a })
+                let again = batch.questions.filter { needsCloudRetry(byHash[$0.qhash], $0, summary) }
+                if !again.isEmpty, !Task.isCancelled {
+                    let sub = JudgeBatch(questions: again.enumerated().map { i, q in
+                        JudgeQuestion(label: "q\(i + 1)", qhash: q.qhash, question: q.question, facts: q.facts)
+                    })
+                    // The dial is re-read on every call: switching it off stops the cloud at once.
+                    let r2 = await judge.judge(summary, sub, await mode(), options: JudgeOptions(cloud: true))
+                    if r2.source == .IN_CLOUD {
+                        let v2 = validateJudgeReply(r2.reply, sub, summary)
+                        await onJudged(r2, v2)
+                        verdicts = mergeVerdicts(verdicts, v2)
+                        record(v2, .IN_CLOUD)
+                        inCloud += sub.questions.count
+                        retried += sub.questions.count
+                        let fixed = Dictionary(v2.filter(\.cacheable).map { ($0.qhash, $0) }, uniquingKeysWith: { a, _ in a })
+                        validated = validated.map { fixed[$0.qhash] ?? $0 }
+                    }
+                }
+            }
             unknown += validated.filter { $0.verdict == .unknown }.count
             await onCheckpoint(verdicts)
             await onEvent(.judge(done: done, total: total, source: r.source))
         }
         results = try run(verdicts)
     }
-    let stats = ScreeningStats(trials: programs.count, excluded: results.excluded.count, shortlisted: results.shortlist.count, questions: questions,
+    var stats = ScreeningStats(trials: programs.count, excluded: results.excluded.count, shortlisted: results.shortlist.count, questions: questions,
                                judgedOnDevice: onDevice, judgedInCloud: inCloud, unknown: unknown, rulesOnly: rulesOnly)
+    stats.settledByRules = settledByRules.count
+    if retried > 0 { stats.retriedInCloud = retried }
+    if onFamily > 0 { stats.judgedOnFamily = onFamily }
     await onEvent(.done(stats))
-    return ScreeningOutput(results: results, verdicts: verdicts, stats: stats)
+    return ScreeningOutput(results: results, verdicts: verdicts, stats: stats, sources: sources, settledByRules: settledByRules)
 }
 
 // MARK: - Door Check
