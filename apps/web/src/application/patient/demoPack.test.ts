@@ -1,6 +1,14 @@
 import { listFixtures, loadFixture, loadPersona } from '@inclusion/conformance';
 import type { CriteriaProgram, DeidentifiedSummary, Facts, JudgeBatch } from '../../domain';
-import { factsSignature, packVerdicts, parseDemoPack, type DemoPack } from './demoPack';
+import { summarize } from '../../domain';
+import {
+  demoPackVersions,
+  factsSignature,
+  packModel,
+  packVerdicts,
+  parseDemoPack,
+  type DemoPack,
+} from './demoPack';
 import type { JudgePort, JudgeResult } from './ports';
 import { runScreening } from './screening';
 
@@ -62,18 +70,69 @@ describe('demo pack', () => {
     expect(factsSignature(edited)).not.toBe(factsSignature(facts));
   });
 
-  it('applies only to the same sample, bundle, facts and a recent build', () => {
+  it('applies only to the same sample and facts, from this list or an earlier one', () => {
     expect(packVerdicts(pack(), 'rosa', facts, 4, NOW)).toEqual({ q1: 'DOES_NOT_APPLY' });
     expect(packVerdicts(pack(), 'mei', facts, 4, NOW)).toBeNull();
-    expect(packVerdicts(pack(), 'rosa', facts, 5, NOW)).toBeNull();
+    // Answers are keyed by question text: an earlier list's pack still answers a newer list.
+    expect(packVerdicts(pack(), 'rosa', facts, 5, NOW)).toEqual({ q1: 'DOES_NOT_APPLY' });
+    // Never a pack from a newer list than the one on this device.
+    expect(packVerdicts(pack(), 'rosa', facts, 3, NOW)).toBeNull();
+    expect(packVerdicts(pack(), 'rosa', facts, null, NOW)).toBeNull();
     expect(
       packVerdicts(pack(), 'rosa', { ...facts, ecog: { value: 2 } } as Facts, 4, NOW),
     ).toBeNull();
+    expect(packVerdicts(null, 'rosa', facts, 4, NOW)).toBeNull();
+    expect(packVerdicts(pack(), undefined, facts, 4, NOW)).toBeNull();
+  });
+
+  it('a pack without summaries is used for 14 days only', () => {
     expect(
       packVerdicts(pack({ builtAt: '2026-10-01T00:00:00Z' }), 'rosa', facts, 4, NOW),
     ).toBeNull();
-    expect(packVerdicts(null, 'rosa', facts, 4, NOW)).toBeNull();
-    expect(packVerdicts(pack(), undefined, facts, 4, NOW)).toBeNull();
+  });
+
+  it('a pack with summaries applies while the summary is the same, however old', () => {
+    const today = '2026-11-16';
+    const withSummary = (summary: string) =>
+      pack({
+        builtAt: '2026-09-01T00:00:00Z',
+        samples: {
+          rosa: { signature: factsSignature(facts), verdicts: { q1: 'APPLIES' }, summary },
+        },
+      });
+    const same = withSummary(summarize(facts, today).text);
+    expect(packVerdicts(same, 'rosa', facts, 4, NOW, today)).toEqual({ q1: 'APPLIES' });
+    // A month later "N months since" moves on: the model would see other input, so no answer.
+    expect(packVerdicts(same, 'rosa', facts, 4, NOW, '2027-03-16')).toBeNull();
+    expect(packVerdicts(withSummary('F1 other'), 'rosa', facts, 4, NOW, today)).toBeNull();
+  });
+
+  it('parses which model answered each question', () => {
+    const p = parseDemoPack({
+      v: 1,
+      bundleVersion: 4,
+      builtAt: '2026-11-15T08:00:00Z',
+      model: 'a + b',
+      models: ['gemini-x', 'Gemini Nano', 7],
+      samples: {
+        rosa: {
+          signature: 's',
+          summary: 'F1 x=1',
+          verdicts: { q1: 'APPLIES', q2: 'UNKNOWN' },
+          answeredBy: { q1: 1, q2: -1, q3: 0 },
+        },
+      },
+    });
+    expect(p?.models).toEqual(['gemini-x', 'Gemini Nano']);
+    expect(p?.samples.rosa?.answeredBy).toEqual({ q1: 1 });
+    expect(p?.samples.rosa?.summary).toBe('F1 x=1');
+    expect(p && packModel(p, 'rosa', 'q1')).toBe('Gemini Nano');
+    expect(p && packModel(p, 'rosa', 'q2')).toBe('a + b');
+  });
+
+  it('looks back a few lists for a pack, newest first', () => {
+    expect(demoPackVersions(7)).toEqual([7, 6, 5, 4]);
+    expect(demoPackVersions(2)).toEqual([2, 1]);
   });
 
   it('a demo seeded with the pack screens with zero model calls and the same results', async () => {
@@ -102,7 +161,9 @@ describe('packAvailable', () => {
     const p = parse({ v: 1, bundleVersion: 4, builtAt: '2026-11-10T00:00:00Z', samples: {} });
     const now = new Date('2026-11-15T00:00:00Z');
     expect(packAvailable(p, 4, now)).toBe(true);
-    expect(packAvailable(p, 5, now)).toBe(false);
+    // An earlier list's pack serves a newer list; a newer list's pack never serves an older one.
+    expect(packAvailable(p, 5, now)).toBe(true);
+    expect(packAvailable(p, 3, now)).toBe(false);
     expect(packAvailable(null, 4, now)).toBe(false);
     expect(packAvailable(p, 4, new Date('2026-12-15T00:00:00Z'))).toBe(false);
     // A pack that answered nothing for this sample is not ready for it.

@@ -35,7 +35,7 @@ import { useT } from '../preferences';
 import { isActive, useSession } from '../session';
 import { useTrials } from '../trials';
 import { packVerdicts, parseDemoPack } from '../patient/demoPack';
-import { usePatient } from '../patient/PatientProvider';
+import { localIsoDate, usePatient } from '../patient/PatientProvider';
 import { profileOwner } from '../patient/profiles';
 import type { DeviceModelPort, JudgeRouter, NotifierPort, VaultPort } from '../patient/ports';
 import {
@@ -628,7 +628,14 @@ export function HearthProvider({
           ? null
           : parseDemoPack(await services.demoPack(bundleVersion).catch(() => null));
       const verdicts =
-        packVerdicts(pack, patient.state.sampleId, facts, bundleVersion, services.now()) ?? {};
+        packVerdicts(
+          pack,
+          patient.state.sampleId,
+          facts,
+          bundleVersion,
+          services.now(),
+          localIsoDate(services.now()),
+        ) ?? {};
       const sim: CircleSession = openCircleSession(
         deps,
         laptop,

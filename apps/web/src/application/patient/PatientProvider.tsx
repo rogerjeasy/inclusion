@@ -1013,6 +1013,7 @@ export function PatientProvider({
             facts,
             bundleVersion,
             services.now(),
+            today,
           );
           if (pv) {
             prepared = Object.keys(pv).length;

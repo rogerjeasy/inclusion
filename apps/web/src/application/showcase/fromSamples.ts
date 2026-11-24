@@ -49,7 +49,7 @@ export function showcaseFromSamples(
     for (const [id, f] of Object.entries(store))
       if (f.status === 'CONFIRMED' && f.source.quote) quotes[id] = f.source.quote;
     const point = zip.lookup(s.zip);
-    const verdicts = packVerdicts(pack, s.id, facts, manifest.version, now) ?? {};
+    const verdicts = packVerdicts(pack, s.id, facts, manifest.version, now, today) ?? {};
     const showcase = buildShowcase(
       manifest,
       {
