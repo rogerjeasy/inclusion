@@ -13,10 +13,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,7 +50,12 @@ import app.inclusion.InclusionApplication
 import app.inclusion.R
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
+import app.inclusion.application.AnswerLabel
 import app.inclusion.application.FamilyRow
+import app.inclusion.application.RouteRung
+import app.inclusion.application.ScreeningStats
+import app.inclusion.application.answerLabel
+import app.inclusion.application.routeRows
 import app.inclusion.application.InferenceSource
 import app.inclusion.application.collapseFamilies
 import app.inclusion.application.PatientView
@@ -77,6 +89,44 @@ private fun TrialRow(nav: NavHostController, r: TrialResult, p: CriteriaProgram?
             val spans = r.criteria.filter { it.id in r.reasons }.map { it.span }
             if (spans.isNotEmpty()) Muted("${t(R.string.results_reasons)}: " + spans.take(2).joinToString(" · ") { "“${it.take(140)}”" })
         }
+    }
+}
+
+/** Hybrid routing, made visible: how many answers each rung of the ladder gave in this screening. */
+@Composable
+private fun RouteSummary(nav: NavHostController, stats: ScreeningStats, isDemo: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(t(R.string.results_routeTitle), style = MaterialTheme.typography.titleMedium)
+        for (row in routeRows(stats, isDemo)) {
+            val (label, icon) = when (row.rung) {
+                RouteRung.RULES -> t(R.string.results_routeRules) to Icons.Filled.Checklist
+                RouteRung.PREPARED -> t(R.string.results_routePrepared) to Icons.Filled.AutoAwesome
+                RouteRung.DEVICE -> t(R.string.results_routeDevice) to Icons.Filled.PhoneAndroid
+                RouteRung.FAMILY -> t(R.string.results_routeFamily) to Icons.Filled.People
+                RouteRung.CLOUD -> t(R.string.results_routeCloud) to Icons.Filled.Cloud
+                RouteRung.OPEN -> t(R.string.results_routeOpen) to Icons.Filled.Help
+            }
+            val tint = if (row.count == 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                Icon(icon, contentDescription = null, tint = tint)
+                Text(label, Modifier.weight(1f), color = tint)
+                Text("${row.count}", fontWeight = FontWeight.SemiBold, color = tint)
+            }
+        }
+        if (stats.retriedInCloud > 0) {
+            Muted(t(if (stats.retriedInCloud == 1) R.string.results_routeRetriedOne else R.string.results_routeRetriedOther, "count" to stats.retriedInCloud))
+        }
+        TextButton(onClick = { nav.navigate(Routes.PRIVACY) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.results_routeLedger)) }
+    }
+}
+
+/** Where one AI-checked rule's answer came from (rules, prepared in advance, a device, the cloud). */
+@Composable
+private fun AnsweredBy(view: PatientView, qhash: String) {
+    when (val label = answerLabel(qhash, view.state.verdicts, view.state.verdictBy, view.state.preparedBy)) {
+        null -> Unit
+        AnswerLabel.Generic -> Muted(t(R.string.trial_softLabel))
+        is AnswerLabel.From -> Muted(key("trial_answeredBy_${label.source.name}", t(R.string.trial_softLabel)).let { fill(it, arrayOf("model" to label.model)) })
     }
 }
 
@@ -120,11 +170,11 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
                         }
                     }
                     run.stats?.let { s ->
-                        if (view.isDemo) {
-                            if ((s.prepared ?: 0) > 0) Banner(t(R.string.results_demoSummary, "trials" to t(if (s.trials == 1) R.string.results_checkedTrialsOne else R.string.results_checkedTrialsOther, "count" to s.trials), "prepared" to t(if ((s.prepared ?: 0) == 1) R.string.results_demoPreparedOne else R.string.results_demoPreparedOther, "count" to (s.prepared ?: 0)), "onDevice" to s.judgedOnDevice), Tone.SUCCESS)
-                            else Banner(t(R.string.results_demoNoPack), Tone.WARNING)
-                        } else if (s.rulesOnly) Banner(t(R.string.results_rulesOnly), Tone.WARNING)
-                        else Banner(t(R.string.results_doneSummary, "trials" to t(if (s.trials == 1) R.string.results_checkedTrialsOne else R.string.results_checkedTrialsOther, "count" to s.trials), "onDevice" to t(if (s.judgedOnDevice == 1) R.string.results_doneOnDeviceOne else R.string.results_doneOnDeviceOther, "count" to s.judgedOnDevice), "inCloud" to s.judgedInCloud, "unknown" to t(if (s.unknown == 1) R.string.results_doneUnknownOne else R.string.results_doneUnknownOther, "count" to s.unknown)), Tone.SUCCESS)
+                        val prepared = s.prepared ?: 0
+                        Text(t(if (s.trials == 1) R.string.results_checkedTrialsOne else R.string.results_checkedTrialsOther, "count" to s.trials))
+                        RouteSummary(nav, s, view.isDemo)
+                        if (view.isDemo && prepared == 0) Banner(t(R.string.results_demoNoPack), Tone.WARNING)
+                        if (s.rulesOnly) Banner(t(if (view.isDemo && prepared > 0) R.string.results_rulesOnlyPrepared else R.string.results_rulesOnly), Tone.WARNING)
                     }
                     view.state.lastScreening?.let { Muted(t(R.string.results_lastRun, "date" to ctx.formatDate(it.at))) }
                 }
@@ -262,7 +312,7 @@ fun TrialScreen(app: InclusionApplication, nav: NavHostController, view: Patient
                                 CriterionExplainer(c)
                                 Text(t(R.string.trial_rule), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
                                 GlossaryText(app.glossary, "“${c.span}”", MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic))
-                                if (c.source == CriterionSource.SOFT) Muted(t(R.string.trial_softLabel))
+                                if (c.source == CriterionSource.SOFT) p.soft.firstOrNull { it.id == c.id }?.let { AnsweredBy(view, it.qhash) }
                                 Text(t(R.string.trial_factsUsed), fontWeight = FontWeight.SemiBold)
                                 for (f in c.facts) {
                                     val fact = view.state.facts[f]?.takeIf { it.status == FactStatus.CONFIRMED }
