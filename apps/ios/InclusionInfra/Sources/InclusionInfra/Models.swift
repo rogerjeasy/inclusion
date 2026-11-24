@@ -257,13 +257,27 @@ struct JudgeRouter: JudgePort {
     let clock: Clock
 
     func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode) async -> JudgeResult {
+        await judge(summary, batch, mode, options: JudgeOptions())
+    }
+
+    /// `options.cloud` is the hybrid retry (ONLY_IN_CLOUD): only ever a CLOUD_BACKUP call with the
+    /// kill switch off; otherwise nothing answers and the questions keep the device's answers.
+    func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode, options: JudgeOptions) async -> JudgeResult {
         let s = config.settings()
-        let (route, fallback) = routeJudge(mode: mode, cloudEnabled: s.cloudBackupEnabled, device: backend.availability())
         let source: InferenceSource
-        switch route {
-        case .none(let why): return JudgeResult(reply: .error(.sdk), source: nil, fallback: why)
-        case .device: source = .ON_DEVICE
-        case .cloud: source = .IN_CLOUD
+        var fallback = RouteFallback.none
+        if options.cloud {
+            guard mode == .CLOUD_BACKUP else { return JudgeResult(reply: .error(.sdk), source: nil, fallback: .unavailable) }
+            guard s.cloudBackupEnabled else { return JudgeResult(reply: .error(.sdk), source: nil, fallback: .disabled) }
+            source = .IN_CLOUD
+        } else {
+            let (route, why) = routeJudge(mode: mode, cloudEnabled: s.cloudBackupEnabled, device: backend.availability())
+            fallback = why
+            switch route {
+            case .none(let why): return JudgeResult(reply: .error(.sdk), source: nil, fallback: why)
+            case .device: source = .ON_DEVICE
+            case .cloud: source = .IN_CLOUD
+            }
         }
         _ = JudgePromptVariant.of(s.judgePromptVersion) // one variant ships today: judge-1
         let today = clock.today()
