@@ -242,5 +242,17 @@ describe('Results', () => {
       await screen.findByText(/questions that weren’t answered in advance stay open/),
     ).toBeInTheDocument();
     expect(screen.queryByText(/so only rules were used/)).not.toBeInTheDocument();
+    // Hybrid routing, made visible: each rung with its count.
+    expect(
+      screen.getByRole('heading', { name: 'How each answer was reached' }),
+    ).toBeInTheDocument();
+    const prepared = screen
+      .getByText('Answered in advance for this synthetic patient')
+      .closest('li');
+    expect(prepared).toHaveTextContent('1');
+    expect(screen.getByText('Cloud AI (de-identified summary)')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'See every request in the Privacy ledger' }),
+    ).toBeInTheDocument();
   });
 });

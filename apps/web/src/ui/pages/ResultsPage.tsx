@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { groupFamilies, usePatient, usePreferences, type TrialResult } from '../../application';
-import { Alert, Button, ButtonLink, EmptyState, Icon } from '../components';
+import {
+  groupFamilies,
+  usePatient,
+  usePreferences,
+  type ScreeningStats,
+  type TrialResult,
+} from '../../application';
+import { Alert, Button, ButtonLink, EmptyState, Icon, type IconName } from '../components';
 import { CalendarList, ImpactList, NearMissList } from '../components/patient/insights';
 import { GroupPill, PageHeader, TrialRow } from '../components/patient/bits';
 import { FamilyRow } from '../components/patient/FamilyRow';
@@ -11,6 +17,77 @@ import { PatientShell } from '../components/patient/PatientShell';
 import { useScrollToHash } from '../hooks/useScrollToHash';
 import { formatDate, formatNumber, pluralOf } from '../lib/format';
 import { comparePath, PATHS, trialPath } from '../routing/paths';
+
+/**
+ * Hybrid routing, made visible: how many answers each rung of the ladder gave in this screening
+ * (rules, prepared in advance, this device, a family device, the cloud) and how many stay open.
+ */
+function RouteSummary({ stats, isDemo }: { stats: ScreeningStats; isDemo: boolean }) {
+  const { t, language } = usePreferences();
+  const n = (x: number) => formatNumber(language, x);
+  const rows: { key: string; icon: IconName; label: string; count: number }[] = [
+    {
+      key: 'rules',
+      icon: 'checklist',
+      label: t('results.routeRules'),
+      count: stats.settledByRules ?? 0,
+    },
+    ...(isDemo
+      ? [
+          {
+            key: 'prepared',
+            icon: 'sparkles' as const,
+            label: t('results.routePrepared'),
+            count: stats.prepared ?? 0,
+          },
+        ]
+      : []),
+    { key: 'device', icon: 'device', label: t('results.routeDevice'), count: stats.judgedOnDevice },
+    ...((stats.judgedOnFamily ?? 0) > 0
+      ? [
+          {
+            key: 'family',
+            icon: 'people' as const,
+            label: t('results.routeFamily'),
+            count: stats.judgedOnFamily ?? 0,
+          },
+        ]
+      : []),
+    { key: 'cloud', icon: 'cloud', label: t('results.routeCloud'), count: stats.judgedInCloud },
+    { key: 'open', icon: 'circle-dashed', label: t('results.routeOpen'), count: stats.unknown },
+  ];
+  const retried = stats.retriedInCloud ?? 0;
+  return (
+    <div className="stack stack--sm">
+      <h3 className="title-md">{t('results.routeTitle')}</h3>
+      <ul className="grid route-list">
+        {rows.map((r) => (
+          <li
+            key={r.key}
+            className={`route-list__item${r.count === 0 ? ' route-list__item--zero' : ''}`}
+          >
+            <Icon name={r.icon} />
+            <span>{r.label}</span>
+            <strong className="route-list__count">{n(r.count)}</strong>
+          </li>
+        ))}
+      </ul>
+      {retried > 0 && (
+        <p className="fine-print muted">
+          {t(
+            pluralOf(language, retried) === 'one'
+              ? 'results.routeRetriedOne'
+              : 'results.routeRetriedOther',
+            { count: n(retried) },
+          )}
+        </p>
+      )}
+      <p className="fine-print">
+        <Link to={PATHS.privacy}>{t('results.routeLedger')}</Link>
+      </p>
+    </div>
+  );
+}
 
 function ScreeningPanel() {
   const { t, language } = usePreferences();
@@ -101,52 +178,21 @@ function ScreeningPanel() {
             </progress>
           </>
         )}
-        {e?.phase === 'DONE' && isDemo && (e.stats.prepared ?? 0) > 0 && (
-          <p>
-            {t('results.demoSummary', {
-              trials: t(
+        {e?.phase === 'DONE' && (
+          <>
+            <p>
+              {t(
                 pluralOf(language, e.stats.trials) === 'one'
                   ? 'results.checkedTrialsOne'
                   : 'results.checkedTrialsOther',
                 { count: n(e.stats.trials) },
-              ),
-              prepared: t(
-                pluralOf(language, e.stats.prepared ?? 0) === 'one'
-                  ? 'results.demoPreparedOne'
-                  : 'results.demoPreparedOther',
-                { count: n(e.stats.prepared ?? 0) },
-              ),
-              onDevice: n(e.stats.judgedOnDevice),
-            })}
-          </p>
+              )}
+            </p>
+            <RouteSummary stats={e.stats} isDemo={isDemo} />
+          </>
         )}
         {e?.phase === 'DONE' && isDemo && (e.stats.prepared ?? 0) === 0 && (
           <Alert>{t(e.stats.packMissing ? 'results.demoPackMissing' : 'results.demoNoPack')}</Alert>
-        )}
-        {e?.phase === 'DONE' && !isDemo && (
-          <p>
-            {t('results.doneSummary', {
-              trials: t(
-                pluralOf(language, e.stats.trials) === 'one'
-                  ? 'results.checkedTrialsOne'
-                  : 'results.checkedTrialsOther',
-                { count: n(e.stats.trials) },
-              ),
-              onDevice: t(
-                pluralOf(language, e.stats.judgedOnDevice) === 'one'
-                  ? 'results.doneOnDeviceOne'
-                  : 'results.doneOnDeviceOther',
-                { count: n(e.stats.judgedOnDevice) },
-              ),
-              inCloud: n(e.stats.judgedInCloud),
-              unknown: t(
-                pluralOf(language, e.stats.unknown) === 'one'
-                  ? 'results.doneUnknownOne'
-                  : 'results.doneUnknownOther',
-                { count: n(e.stats.unknown) },
-              ),
-            })}
-          </p>
         )}
         {e?.phase === 'DONE' && e.stats.rulesOnly && (
           <Alert>
