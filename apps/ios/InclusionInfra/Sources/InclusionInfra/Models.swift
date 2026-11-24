@@ -1,7 +1,7 @@
-// The models (ADR-06, PLT-01, PRV-07), through Firebase AI Logic's Foundation Models integration
-// (AILogic.swift): one LanguageModelSession, on Apple's on-device model or on Firebase AI Logic's
+// The models (ADR-06, PLT-01, PRV-07; AILogic.swift): one Foundation Models LanguageModelSession, on
+// Apple's on-device SystemLanguageModel (Foundation Models, not Firebase) or on Firebase AI Logic's
 // GeminiLanguageModel (the private cloud backup, iOS 27+, with the person's consent and the Remote
-// Config kill switch off). Both answer the judge through the same tools and the recordVerdicts output
+// Config kill switch off). The SDK has no hybrid mode, so the app picks the model itself. Both answer the judge through the same tools and the recordVerdicts output
 // channel, so every reply is `JudgeReply.tool(args:)` and passes the fail-closed validator. Every
 // DeviceTask uses guided generation (@Generable readings) in ONLY_ON_DEVICE mode.
 import Foundation
@@ -312,7 +312,7 @@ func withTimeout<T: Sendable>(milliseconds: Int, _ op: @escaping @Sendable () as
     }
 }
 
-// MARK: - The real backends (Firebase AI Logic on iOS: AILogic.swift)
+// MARK: - The real backends (Apple's SystemLanguageModel on the device, GeminiLanguageModel in the cloud)
 
 struct AILogicJudgeBackend: JudgeBackend {
     let egress: Egress
@@ -340,8 +340,8 @@ protocol DeviceGenerator: Sendable {
 }
 
 /// Private text (Lens, interview, Trial Q&A, Crossroads, After-Visit Summary, report narrative,
-/// report photo text, Daily Pulse) in Firebase AI Logic's ONLY_ON_DEVICE mode: the order is the
-/// device or nothing, so it can never fall back to the cloud. Each answer is on the ledger as
+/// report photo text, Daily Pulse) in the ONLY_ON_DEVICE mode, on Apple's SystemLanguageModel: the
+/// order is the device or nothing, so it can never fall back to the cloud. Each answer is on the ledger as
 /// answered on this device, with nothing sent.
 struct AILogicDeviceModel: DeviceModelPort {
     let generator: DeviceGenerator
