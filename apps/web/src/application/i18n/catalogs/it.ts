@@ -15,6 +15,7 @@ import { itHearth } from './itHearth';
 import { itHearthDirect } from './itHearthDirect';
 import { itHearthScan } from './itHearthScan';
 import { itHearthPush } from './itHearthPush';
+import { itLegal } from './itLegal';
 
 export const it: Translation = {
   ...itFacts,
@@ -31,6 +32,7 @@ export const it: Translation = {
   ...itHearthDirect,
   ...itHearthScan,
   ...itHearthPush,
+  ...itLegal,
   app: {
     name: 'Inclusion',
     loading: 'Caricamento…',

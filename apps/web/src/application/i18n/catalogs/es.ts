@@ -15,6 +15,7 @@ import { esHearth } from './esHearth';
 import { esHearthDirect } from './esHearthDirect';
 import { esHearthScan } from './esHearthScan';
 import { esHearthPush } from './esHearthPush';
+import { esLegal } from './esLegal';
 
 export const es: Translation = {
   ...esFacts,
@@ -31,6 +32,7 @@ export const es: Translation = {
   ...esHearthDirect,
   ...esHearthScan,
   ...esHearthPush,
+  ...esLegal,
   app: {
     name: 'Inclusion',
     loading: 'Cargando…',

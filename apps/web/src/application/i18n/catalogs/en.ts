@@ -16,6 +16,7 @@ import { enHearth } from './enHearth';
 import { enHearthDirect } from './enHearthDirect';
 import { enHearthScan } from './enHearthScan';
 import { enHearthPush } from './enHearthPush';
+import { enLegal } from './enLegal';
 
 export const en = {
   ...enFacts,
@@ -32,6 +33,7 @@ export const en = {
   ...enHearthDirect,
   ...enHearthScan,
   ...enHearthPush,
+  ...enLegal,
   app: {
     name: 'Inclusion',
     loading: 'Loading…',

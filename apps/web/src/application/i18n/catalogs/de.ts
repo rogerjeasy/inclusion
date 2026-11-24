@@ -15,6 +15,7 @@ import { deHearth } from './deHearth';
 import { deHearthDirect } from './deHearthDirect';
 import { deHearthScan } from './deHearthScan';
 import { deHearthPush } from './deHearthPush';
+import { deLegal } from './deLegal';
 
 export const de: Translation = {
   ...deFacts,
@@ -31,6 +32,7 @@ export const de: Translation = {
   ...deHearthDirect,
   ...deHearthScan,
   ...deHearthPush,
+  ...deLegal,
   app: {
     name: 'Inclusion',
     loading: 'Wird geladen…',

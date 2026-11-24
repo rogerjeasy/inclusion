@@ -77561,6 +77561,4416 @@
         }
       }
     },
+    "legal_updated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last updated: {date}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière mise à jour : {date}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última actualización: {date}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt aktualisiert: {date}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimo aggiornamento: {date}"
+          }
+        }
+      }
+    },
+    "legal_draftTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft: some details are missing"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brouillon : certaines informations manquent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrador: faltan algunos datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entwurf: Einige Angaben fehlen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bozza: mancano alcuni dati"
+          }
+        }
+      }
+    },
+    "legal_draftBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name, address and contact email of the people who run Inclusion are not filled in yet. The owner of this site must add them before this page is final."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nom, l’adresse et l’e-mail de contact des personnes qui gèrent Inclusion ne sont pas encore indiqués. Le propriétaire de ce site doit les ajouter avant que cette page soit définitive."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no figuran el nombre, la dirección y el correo de contacto de las personas que gestionan Inclusion. El propietario de este sitio debe añadirlos antes de que esta página sea definitiva."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name, Adresse und Kontakt-E-Mail der Personen, die Inclusion betreiben, sind noch nicht eingetragen. Die Inhaberin oder der Inhaber dieser Website muss sie ergänzen, bevor diese Seite endgültig ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il nome, l’indirizzo e l’email di contatto delle persone che gestiscono Inclusion non sono ancora inseriti. Il titolare di questo sito deve aggiungerli prima che questa pagina sia definitiva."
+          }
+        }
+      }
+    },
+    "legal_notSet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not filled in yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore indiqué"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún sin completar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht eingetragen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ancora inserito"
+          }
+        }
+      }
+    },
+    "legal_operatorTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who runs Inclusion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui gère Inclusion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién gestiona Inclusion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer Inclusion betreibt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi gestisce Inclusion"
+          }
+        }
+      }
+    },
+    "legal_operatorName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operator"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exploitant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betreiber"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestore"
+          }
+        }
+      }
+    },
+    "legal_operatorAddress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indirizzo"
+          }
+        }
+      }
+    },
+    "legal_operatorEmail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact email"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail de contact"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo de contacto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontakt-E-Mail"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email di contatto"
+          }
+        }
+      }
+    },
+    "legal_operatorLaw": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Governing law"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Droit applicable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ley aplicable"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anwendbares Recht"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legge applicabile"
+          }
+        }
+      }
+    },
+    "legal_contentsLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On this page"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur cette page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En esta página"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dieser Seite"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In questa pagina"
+          }
+        }
+      }
+    },
+    "legal_linksLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informations légales"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información legal"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtliches"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note legali"
+          }
+        }
+      }
+    },
+    "legal_privacyLink": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informativa sulla privacy"
+          }
+        }
+      }
+    },
+    "legal_termsLink": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of use"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions d’utilisation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condiciones de uso"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungsbedingungen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condizioni d’uso"
+          }
+        }
+      }
+    },
+    "legal_agree": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By signing in or trying the demo, you agree to the terms of use and the privacy policy."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En vous connectant ou en essayant la démo, vous acceptez les conditions d’utilisation et la politique de confidentialité."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al iniciar sesión o probar la demo, usted acepta las condiciones de uso y la política de privacidad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Sie sich anmelden oder die Demo ausprobieren, stimmen Sie den Nutzungsbedingungen und der Datenschutzerklärung zu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedendo o provando la demo, Lei accetta le condizioni d’uso e l’informativa sulla privacy."
+          }
+        }
+      }
+    },
+    "legal_privacy_eyebrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informativa sulla privacy"
+          }
+        }
+      }
+    },
+    "legal_privacy_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your health data stays on your device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données de santé restent sur votre appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus datos de salud se quedan en su dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Gesundheitsdaten bleiben auf Ihrem Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I suoi dati sanitari restano sul suo dispositivo"
+          }
+        }
+      }
+    },
+    "legal_privacy_lede": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Inclusion keeps on your device, what it ever sends, who helps us run it, and how to erase it all."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu’Inclusion garde sur votre appareil, ce qu’elle peut envoyer, qui nous aide à la faire fonctionner, et comment tout effacer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué guarda Inclusion en su dispositivo, qué puede llegar a enviar, quién nos ayuda a gestionarla y cómo borrarlo todo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Inclusion auf Ihrem Gerät speichert, was die App überhaupt sendet, wer uns beim Betrieb hilft und wie Sie alles löschen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa tiene Inclusion sul suo dispositivo, cosa può inviare, chi ci aiuta a gestirla e come cancellare tutto."
+          }
+        }
+      }
+    },
+    "legal_privacy_summary_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The short version"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En bref"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Wichtigste in Kürze"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In breve"
+          }
+        }
+      }
+    },
+    "legal_privacy_summary_li1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your records, facts and results are read and checked on your device. They are not sent to us."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos dossiers, vos données et vos résultats sont lus et vérifiés sur votre appareil. Ils ne nous sont pas envoyés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus registros, datos y resultados se leen y se revisan en su dispositivo. No se nos envían."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Unterlagen, Angaben und Ergebnisse werden auf Ihrem Gerät gelesen und geprüft. Diese Daten werden nicht an uns gesendet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I suoi documenti, i suoi dati e i suoi risultati vengono letti e verificati sul suo dispositivo. Non vengono inviati a noi."
+          }
+        }
+      }
+    },
+    "legal_privacy_summary_li2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you save is locked (encrypted) on your device, with a key that never leaves it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous enregistrez est verrouillé (chiffré) sur votre appareil, avec une clé qui n’en sort jamais."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que usted guarda se bloquea (se cifra) en su dispositivo, con una clave que nunca sale de él."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Sie speichern, wird auf Ihrem Gerät gesperrt (verschlüsselt), mit einem Schlüssel, der das Gerät nie verlässt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che salva viene chiuso a chiave (cifrato) sul suo dispositivo, con una chiave che non lo lascia mai."
+          }
+        }
+      }
+    },
+    "legal_privacy_summary_li3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A few features use the internet. Each one is listed below, and the Privacy Ledger in the app lists every request the app makes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelques fonctions utilisent Internet. Chacune est listée ci-dessous, et le Journal de confidentialité de l’app liste chaque requête que fait l’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas funciones usan internet. Cada una aparece abajo, y el Registro de privacidad de la app muestra cada solicitud que hace la app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Funktionen nutzen das Internet. Jede ist unten aufgeführt, und das Datenschutz-Protokoll in der App zeigt jede Anfrage, die die App stellt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcune funzioni usano internet. Ognuna è elencata qui sotto, e il Registro della privacy nell’app elenca ogni richiesta che l’app fa."
+          }
+        }
+      }
+    },
+    "legal_privacy_summary_li4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health details go to a cloud AI model only if you turn that on, and only as a short summary with no name or other identifiers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des informations de santé vont à un modèle d’IA dans le cloud seulement si vous l’activez, et seulement sous la forme d’un court résumé, sans nom ni autre identifiant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos de salud van a un modelo de IA en la nube solo si usted lo activa, y solo como un resumen breve, sin nombre ni otros datos que le identifiquen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesundheitsangaben gehen nur dann an ein KI-Modell in der Cloud, wenn Sie das einschalten, und nur als kurze Zusammenfassung ohne Namen oder andere Merkmale, die Sie erkennbar machen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dati sanitari vanno a un modello di IA nel cloud solo se Lei lo attiva, e solo come breve riassunto, senza nome né altri dati che la identificano."
+          }
+        }
+      }
+    },
+    "legal_privacy_summary_li5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We never sell your data. There are no ads and no ad trackers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous ne vendons jamais vos données. Il n’y a ni publicité ni traceur publicitaire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca vendemos sus datos. No hay anuncios ni rastreadores publicitarios."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir verkaufen Ihre Daten nie. Es gibt keine Werbung und keine Werbe-Tracker."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non vendiamo mai i suoi dati. Non ci sono pubblicità né tracker pubblicitari."
+          }
+        }
+      }
+    },
+    "legal_privacy_summary_li6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can erase everything on your device at any time with Erase everything (Panic Wipe)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez tout effacer sur votre appareil à tout moment avec Tout effacer (Panic Wipe)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede borrar todo lo que hay en su dispositivo en cualquier momento con Borrarlo todo (Panic Wipe)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie können jederzeit alles auf Ihrem Gerät löschen, mit Alles löschen (Panic Wipe)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Può cancellare tutto sul suo dispositivo in qualsiasi momento con Cancella tutto (Panic Wipe)."
+          }
+        }
+      }
+    },
+    "legal_privacy_device_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What stays on your device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui reste sur votre appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que se queda en su dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was auf Ihrem Gerät bleibt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa resta sul suo dispositivo"
+          }
+        }
+      }
+    },
+    "legal_privacy_device_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion does its main work on your phone or computer: it reads your records, finds the facts, and checks them against the trial list there."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion fait l’essentiel de son travail sur votre téléphone ou votre ordinateur : elle y lit vos dossiers, trouve les données et les compare à la liste des essais."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion hace su trabajo principal en su teléfono o su ordenador: ahí lee sus registros, encuentra los datos y los compara con la lista de ensayos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion erledigt die Hauptarbeit auf Ihrem Handy oder Computer: Dort liest die App Ihre Unterlagen, findet die Angaben und prüft sie gegen die Studienliste."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion fa il suo lavoro principale sul suo telefono o computer: lì legge i suoi documenti, trova i dati e li confronta con l’elenco degli studi."
+          }
+        }
+      }
+    },
+    "legal_privacy_device_li1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records you import or photograph, the facts you confirm, your notes and check-ins, your results and your saved trials."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les dossiers que vous importez ou prenez en photo, les données que vous confirmez, vos notes et vos bilans, vos résultats et vos essais enregistrés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los registros que usted importa o fotografía, los datos que confirma, sus notas y sus registros diarios, sus resultados y sus ensayos guardados."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterlagen, die Sie importieren oder fotografieren, die Angaben, die Sie bestätigen, Ihre Notizen und Einträge, Ihre Ergebnisse und Ihre gemerkten Studien."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I documenti che importa o fotografa, i dati che conferma, le sue note e le sue schede giornaliere, i suoi risultati e gli studi salvati."
+          }
+        }
+      }
+    },
+    "legal_privacy_device_li2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All of this is kept in an encrypted vault on your device. On the web, the lock key can’t be copied out of the browser."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout cela est gardé dans un coffre chiffré sur votre appareil. Sur le web, la clé du verrou ne peut pas être copiée hors du navigateur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo esto se guarda en una bóveda cifrada en su dispositivo. En la web, la clave del bloqueo no se puede copiar fuera del navegador."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All das liegt in einem verschlüsselten Tresor auf Ihrem Gerät. Im Web lässt sich der Schlüssel nicht aus dem Browser herauskopieren."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto questo è tenuto in una cassaforte cifrata sul suo dispositivo. Sul web, la chiave non può essere copiata fuori dal browser."
+          }
+        }
+      }
+    },
+    "legal_privacy_device_li3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI that runs on your device (Gemini Nano in Chrome or on Android, or Apple’s on-device model on iPhone) reads your records there. That text does not leave the device."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’IA qui fonctionne sur votre appareil (Gemini Nano dans Chrome ou sur Android, ou le modèle intégré d’Apple sur iPhone) y lit vos dossiers. Ce texte ne quitte pas l’appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La IA que funciona en su dispositivo (Gemini Nano en Chrome o en Android, o el modelo integrado de Apple en iPhone) lee ahí sus registros. Ese texto no sale del dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI, die auf Ihrem Gerät läuft (Gemini Nano in Chrome oder auf Android, oder das Modell von Apple direkt auf dem iPhone), liest Ihre Unterlagen dort. Dieser Text verlässt das Gerät nicht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’IA che funziona sul suo dispositivo (Gemini Nano in Chrome o su Android, oppure il modello di Apple integrato nell’iPhone) legge lì i suoi documenti. Quel testo non lascia il dispositivo."
+          }
+        }
+      }
+    },
+    "legal_privacy_device_li4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your language, theme and other settings are stored only on your device too."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre langue, votre thème et vos autres réglages sont aussi stockés uniquement sur votre appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su idioma, su tema y sus demás ajustes también se guardan solo en su dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Sprache, Ihr Design und Ihre anderen Einstellungen werden ebenfalls nur auf Ihrem Gerät gespeichert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche la lingua, il tema e le altre impostazioni sono salvati solo sul suo dispositivo."
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What leaves your device, and when"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui quitte votre appareil, et quand"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que sale de su dispositivo, y cuándo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Ihr Gerät verlässt, und wann"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa lascia il suo dispositivo, e quando"
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app needs the internet for a few things. None of them send your records."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app a besoin d’Internet pour quelques tâches. Aucune n’envoie vos dossiers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app necesita internet para algunas cosas. Ninguna de ellas envía sus registros."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App braucht das Internet für einige Dinge. Keines davon sendet Ihre Unterlagen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app ha bisogno di internet per alcune cose. Nessuna di queste invia i suoi documenti."
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_li1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial list: the app downloads the same public trial list everyone gets. Nothing about you is sent to get it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste des essais : l’app télécharge la même liste publique d’essais que tout le monde. Rien sur vous n’est envoyé pour l’obtenir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista de ensayos: la app descarga la misma lista pública de ensayos que recibe todo el mundo. No se envía nada sobre usted para obtenerla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studienliste: Die App lädt dieselbe öffentliche Studienliste herunter, die alle bekommen. Dafür wird nichts über Sie gesendet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elenco degli studi: l’app scarica lo stesso elenco pubblico di studi che ricevono tutti. Per ottenerlo non viene inviato nulla su di Lei."
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_li2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in: if you make an account, Firebase Authentication (by Google) keeps your email address, phone number, or Google or Apple account ID, so you can sign in."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion : si vous créez un compte, Firebase Authentication (de Google) garde votre adresse e-mail, votre numéro de téléphone, ou l’identifiant de votre compte Google ou Apple, pour que vous puissiez vous connecter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio de sesión: si crea una cuenta, Firebase Authentication (de Google) guarda su correo electrónico, su número de teléfono o el ID de su cuenta de Google o Apple, para que pueda iniciar sesión."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung: Wenn Sie ein Konto anlegen, speichert Firebase Authentication (von Google) Ihre E-Mail-Adresse, Ihre Telefonnummer oder die ID Ihres Google- oder Apple-Kontos, damit Sie sich anmelden können."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso: se crea un account, Firebase Authentication (di Google) conserva il suo indirizzo email, il suo numero di telefono o l’ID del suo account Google o Apple, per permetterle di accedere."
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_li3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security check: to block abuse, the app proves it is the real app (reCAPTCHA Enterprise on the web, Play Integrity on Android, App Attest on iPhone). These checks use device and browser signals, never your health data."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrôle de sécurité : pour bloquer les abus, l’app prouve qu’elle est la vraie app (reCAPTCHA Enterprise sur le web, Play Integrity sur Android, App Attest sur iPhone). Ces contrôles utilisent des signaux de l’appareil et du navigateur, jamais vos données de santé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control de seguridad: para frenar el abuso, la app demuestra que es la app real (reCAPTCHA Enterprise en la web, Play Integrity en Android, App Attest en iPhone). Estos controles usan señales del dispositivo y del navegador, nunca sus datos de salud."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherheitsprüfung: Um Missbrauch zu verhindern, weist die App nach, dass sie die echte App ist (reCAPTCHA Enterprise im Web, Play Integrity auf Android, App Attest auf dem iPhone). Diese Prüfungen nutzen Signale von Gerät und Browser, nie Ihre Gesundheitsdaten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controllo di sicurezza: per bloccare gli abusi, l’app dimostra di essere l’app vera (reCAPTCHA Enterprise sul web, Play Integrity su Android, App Attest su iPhone). Questi controlli usano segnali del dispositivo e del browser, mai i suoi dati sanitari."
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_li4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App settings: the app downloads on and off switches and limits from Firebase Remote Config. This uses a random ID for the app install."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages de l’app : l’app télécharge des interrupteurs (activé ou désactivé) et des limites depuis Firebase Remote Config. Cela utilise un identifiant aléatoire pour l’installation de l’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes de la app: la app descarga interruptores (activado o desactivado) y límites desde Firebase Remote Config. Para esto usa un ID aleatorio de la instalación de la app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Einstellungen: Die App lädt Ein- und Aus-Schalter und Grenzwerte von Firebase Remote Config herunter. Dafür wird eine zufällige ID für die App-Installation verwendet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni dell’app: l’app scarica interruttori (acceso o spento) e limiti da Firebase Remote Config. Per questo usa un ID casuale dell’installazione dell’app."
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_li5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lab test explanations: when you ask what a test means, only the public name of the test goes to Google’s cloud AI model, never your result."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explications des examens de laboratoire : quand vous demandez ce que veut dire un examen, seul le nom public de l’examen est envoyé au modèle d’IA cloud de Google, jamais votre résultat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explicaciones de pruebas de laboratorio: cuando usted pregunta qué significa una prueba, solo el nombre público de la prueba va al modelo de IA en la nube de Google, nunca su resultado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erklärungen zu Laborwerten: Wenn Sie fragen, was ein Test bedeutet, geht nur der öffentliche Name des Tests an das Cloud-KI-Modell von Google, nie Ihr Ergebnis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiegazioni degli esami di laboratorio: quando chiede cosa significa un esame, solo il nome pubblico dell’esame va al modello di IA nel cloud di Google, mai il suo risultato."
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_li6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a problem: if you report a mistake in a trial listing, we get the trial ID, the kind of problem and any comment you write. Please don’t put personal details in the comment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaler un problème : si vous signalez une erreur dans la fiche d’un essai, nous recevons l’identifiant de l’essai, le type de problème et le commentaire que vous écrivez, s’il y en a un. Merci de ne pas mettre d’informations personnelles dans le commentaire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informar de un problema: si informa de un error en la ficha de un ensayo, recibimos el ID del ensayo, el tipo de problema y el comentario que escriba, si escribe uno. Por favor, no ponga datos personales en el comentario."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problem melden: Wenn Sie einen Fehler in einem Studieneintrag melden, erhalten wir die Studien-ID, die Art des Problems und Ihren Kommentar, falls Sie einen schreiben. Bitte schreiben Sie keine persönlichen Angaben in den Kommentar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segnalare un problema: se segnala un errore nella scheda di uno studio, riceviamo l’ID dello studio, il tipo di problema e l’eventuale commento che scrive. Per favore non inserisca dati personali nel commento."
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_li7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patient portal: if you connect a patient portal, your records come straight from the portal to your device. They don’t pass through our servers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portail patient : si vous connectez un portail patient, vos dossiers vont directement du portail à votre appareil. Ils ne passent pas par nos serveurs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal del paciente: si conecta un portal del paciente, sus registros van directamente del portal a su dispositivo. No pasan por nuestros servidores."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patientenportal: Wenn Sie ein Patientenportal verbinden, kommen Ihre Unterlagen direkt vom Portal auf Ihr Gerät. Die Unterlagen laufen nicht über unsere Server."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portale paziente: se collega un portale paziente, i suoi documenti arrivano direttamente dal portale al suo dispositivo. Non passano dai nostri server."
+          }
+        }
+      }
+    },
+    "legal_privacy_sent_li8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website visits: like any website, our hosting (Google) sees your internet address and browser type when pages load."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visites du site : comme pour tout site web, notre hébergeur (Google) voit votre adresse Internet et le type de votre navigateur quand les pages se chargent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitas al sitio web: como cualquier sitio web, nuestro servicio de alojamiento (Google) ve su dirección de internet y el tipo de navegador cuando se cargan las páginas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website-Besuche: Wie bei jeder Website sieht unser Hosting-Anbieter (Google) Ihre Internetadresse und Ihren Browsertyp, wenn Seiten geladen werden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visite al sito: come per ogni sito web, il nostro servizio di hosting (Google) vede il suo indirizzo internet e il tipo di browser quando le pagine si caricano."
+          }
+        }
+      }
+    },
+    "legal_privacy_cloud_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud AI backup: only if you turn it on"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secours par l’IA dans le cloud : seulement si vous l’activez"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respaldo de IA en la nube: solo si usted lo activa"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud-KI als Reserve: nur wenn Sie es einschalten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riserva di IA nel cloud: solo se Lei la attiva"
+          }
+        }
+      }
+    },
+    "legal_privacy_cloud_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If your device can’t run AI itself, you can choose “Device first, private cloud backup” in Privacy. Only then may the app send a short summary to Google’s Gemini model, through Firebase AI Logic and the Gemini Developer API."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si votre appareil ne peut pas faire tourner l’IA lui-même, vous pouvez choisir « Appareil d’abord, secours cloud privé » dans Confidentialité. C’est seulement dans ce cas que l’app peut envoyer un court résumé au modèle Gemini de Google, via Firebase AI Logic et la Gemini Developer API."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si su dispositivo no puede ejecutar la IA por sí mismo, puede elegir «Primero el dispositivo, respaldo privado en la nube» en Privacidad. Solo entonces la app puede enviar un resumen breve al modelo Gemini de Google, a través de Firebase AI Logic y la Gemini Developer API."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Ihr Gerät selbst keine KI ausführen kann, können Sie unter Datenschutz „Zuerst das Gerät, private Cloud-Reserve“ wählen. Nur dann darf die App eine kurze Zusammenfassung an das Gemini-Modell von Google senden, über Firebase AI Logic und die Gemini Developer API."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se il suo dispositivo non può eseguire l’IA da solo, può scegliere «Prima il dispositivo, riserva cloud privata» in Privacy. Solo allora l’app può inviare un breve riassunto al modello Gemini di Google, tramite Firebase AI Logic e la Gemini Developer API."
+          }
+        }
+      }
+    },
+    "legal_privacy_cloud_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The summary has no name, birth date, address, ZIP code, record number, notes, quotes or exact dates. It holds the facts the trial rules need (such as cancer type or a lab value) and the rules to check. The Privacy Ledger shows the exact summary each time."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le résumé ne contient ni nom, ni date de naissance, ni adresse, ni code postal, ni numéro de dossier, ni notes, ni citations, ni dates exactes. Il contient les données dont les règles de l’essai ont besoin (comme le type de cancer ou une valeur d’analyse) et les règles à vérifier. Le Journal de confidentialité montre le résumé exact à chaque fois."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen no lleva nombre, fecha de nacimiento, dirección, código postal, número de historia, notas, citas textuales ni fechas exactas. Lleva los datos que necesitan las reglas del ensayo (como el tipo de cáncer o un valor de laboratorio) y las reglas que hay que revisar. El Registro de privacidad muestra el resumen exacto cada vez."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zusammenfassung enthält keinen Namen, kein Geburtsdatum, keine Adresse, keine Postleitzahl, keine Aktennummer, keine Notizen, keine Zitate und keine genauen Daten. Enthalten sind die Angaben, die die Studienregeln brauchen (etwa die Krebsart oder einen Laborwert), und die zu prüfenden Regeln. Das Datenschutz-Protokoll zeigt jedes Mal die genaue Zusammenfassung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il riassunto non contiene nome, data di nascita, indirizzo, CAP, numero di cartella, note, citazioni né date esatte. Contiene i dati che servono alle regole dello studio (come il tipo di tumore o un valore di laboratorio) e le regole da verificare. Il Registro della privacy mostra ogni volta il riassunto esatto."
+          }
+        }
+      }
+    },
+    "legal_privacy_cloud_p3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can turn this off at any time. We switched off Firebase AI monitoring logs for these calls. Google handles each request under the Gemini API terms."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez désactiver cela à tout moment. Nous avons désactivé les journaux de surveillance de Firebase AI pour ces appels. Google traite chaque requête selon les conditions de la Gemini API."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede desactivarlo en cualquier momento. Desactivamos los registros de supervisión de Firebase AI para estas llamadas. Google trata cada solicitud según las condiciones de la Gemini API."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie können das jederzeit ausschalten. Wir haben die Firebase-AI-Überwachungsprotokolle für diese Aufrufe abgeschaltet. Google bearbeitet jede Anfrage nach den Bedingungen der Gemini API."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Può disattivarla in qualsiasi momento. Abbiamo disattivato i log di monitoraggio di Firebase AI per queste chiamate. Google gestisce ogni richiesta secondo i termini della Gemini API."
+          }
+        }
+      }
+    },
+    "legal_privacy_brief_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharing a brief with your care team"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager une synthèse avec votre équipe soignante"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir un resumen con su equipo médico"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Kurzbericht mit Ihrem Behandlungsteam teilen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividere un riepilogo con il suo team di cura"
+          }
+        }
+      }
+    },
+    "legal_privacy_brief_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you share a brief, it is locked on your device first. Our server stores only the locked copy. The key is in the part of the link after the # sign, which browsers never send to a server."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand vous partagez une synthèse, elle est d’abord verrouillée sur votre appareil. Notre serveur ne stocke que la copie verrouillée. La clé se trouve dans la partie du lien après le signe #, que les navigateurs n’envoient jamais à un serveur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando comparte un resumen, primero se bloquea en su dispositivo. Nuestro servidor guarda solo la copia bloqueada. La clave está en la parte del enlace que va después del signo #, que los navegadores nunca envían a un servidor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Sie einen Kurzbericht teilen, wird er zuerst auf Ihrem Gerät gesperrt. Unser Server speichert nur die gesperrte Kopie. Der Schlüssel steht im Teil des Links nach dem Zeichen #, den Browser nie an einen Server senden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando condivide un riepilogo, viene prima chiuso a chiave sul suo dispositivo. Il nostro server conserva solo la copia chiusa a chiave. La chiave è nella parte del link dopo il segno #, che i browser non inviano mai a un server."
+          }
+        }
+      }
+    },
+    "legal_privacy_brief_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anyone with the full link can open the brief, so share it only with your care team. A link works for up to 7 days. Then it stops working and the stored copy is deleted."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute personne qui a le lien complet peut ouvrir la synthèse : ne le partagez donc qu’avec votre équipe soignante. Un lien fonctionne jusqu’à 7 jours. Ensuite, il ne marche plus et la copie stockée est supprimée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cualquier persona con el enlace completo puede abrir el resumen, así que compártalo solo con su equipo médico. Un enlace funciona hasta 7 días. Después deja de funcionar y la copia guardada se elimina."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer den vollständigen Link hat, kann den Kurzbericht öffnen. Teilen Sie ihn daher nur mit Ihrem Behandlungsteam. Ein Link funktioniert bis zu 7 Tage. Danach funktioniert er nicht mehr, und die gespeicherte Kopie wird gelöscht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiunque abbia il link completo può aprire il riepilogo, quindi lo condivida solo con il suo team di cura. Un link funziona fino a 7 giorni. Poi smette di funzionare e la copia salvata viene eliminata."
+          }
+        }
+      }
+    },
+    "legal_privacy_brief_p3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your care team’s answers are locked with the same key. You choose which answers to keep."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réponses de votre équipe soignante sont verrouillées avec la même clé. Vous choisissez les réponses à garder."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las respuestas de su equipo médico se bloquean con la misma clave. Usted elige qué respuestas conservar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Antworten Ihres Behandlungsteams werden mit demselben Schlüssel gesperrt. Sie entscheiden, welche Antworten Sie behalten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le risposte del suo team di cura sono chiuse con la stessa chiave. È Lei a scegliere quali risposte tenere."
+          }
+        }
+      }
+    },
+    "legal_privacy_hearth_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family circle (Hearth)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cercle familial (Hearth)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Círculo familiar (Hearth)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familienkreis (Hearth)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerchia familiare (Hearth)"
+          }
+        }
+      }
+    },
+    "legal_privacy_hearth_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you start a family circle, its devices share facts, results and alerts with each other. Everything is locked on a device before it is sent, with keys that only circle members have. Our server holds locked mailboxes it can’t read, and it doesn’t know who is in the circle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous créez un cercle familial, ses appareils partagent entre eux des données, des résultats et des alertes. Tout est verrouillé sur un appareil avant d’être envoyé, avec des clés que seuls les membres du cercle possèdent. Notre serveur garde des boîtes aux lettres verrouillées qu’il ne peut pas lire, et il ne sait pas qui fait partie du cercle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si crea un círculo familiar, sus dispositivos comparten entre sí datos, resultados y alertas. Todo se bloquea en un dispositivo antes de enviarse, con claves que solo tienen los miembros del círculo. Nuestro servidor guarda buzones bloqueados que no puede leer, y no sabe quién está en el círculo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Sie einen Familienkreis gründen, teilen seine Geräte Angaben, Ergebnisse und Warnungen miteinander. Alles wird auf einem Gerät gesperrt, bevor es gesendet wird, mit Schlüsseln, die nur Mitglieder des Kreises haben. Unser Server hält gesperrte Postfächer, die er nicht lesen kann, und er weiß nicht, wer im Kreis ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se crea una cerchia familiare, i suoi dispositivi condividono tra loro dati, risultati e allerte. Tutto viene chiuso a chiave su un dispositivo prima di essere inviato, con chiavi che hanno solo i membri della cerchia. Il nostro server conserva caselle chiuse a chiave che non può leggere, e non sa chi fa parte della cerchia."
+          }
+        }
+      }
+    },
+    "legal_privacy_hearth_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each mailbox item has an end date of at most 30 days. When two members are online at the same time, data can go straight between their devices. To connect, the devices ask Google’s public STUN server, which sees their internet addresses."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque élément d’une boîte aux lettres a une date de fin de 30 jours au plus. Quand deux membres sont en ligne en même temps, les données peuvent aller directement d’un appareil à l’autre. Pour se connecter, les appareils interrogent le serveur STUN public de Google, qui voit leurs adresses Internet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada elemento de un buzón tiene una fecha de fin de 30 días como máximo. Cuando dos miembros están en línea a la vez, los datos pueden ir directamente de un dispositivo a otro. Para conectarse, los dispositivos consultan el servidor STUN público de Google, que ve sus direcciones de internet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Eintrag in einem Postfach hat ein Enddatum von höchstens 30 Tagen. Wenn zwei Mitglieder gleichzeitig online sind, können Daten direkt zwischen ihren Geräten fließen. Zum Verbinden fragen die Geräte den öffentlichen STUN-Server von Google, der ihre Internetadressen sieht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni elemento di una casella ha una data di fine di al massimo 30 giorni. Quando due membri sono online nello stesso momento, i dati possono passare direttamente tra i loro dispositivi. Per collegarsi, i dispositivi interrogano il server STUN pubblico di Google, che vede i loro indirizzi internet."
+          }
+        }
+      }
+    },
+    "legal_privacy_hearth_p3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If a family device answers your trial questions, it uses its own on-device AI, never the cloud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si un appareil de la famille répond à vos questions sur les essais, il utilise sa propre IA sur l’appareil, jamais le cloud."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si un dispositivo de la familia responde a sus preguntas sobre ensayos, usa su propia IA en el dispositivo, nunca la nube."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ein Familiengerät Ihre Studienfragen beantwortet, nutzt es seine eigene KI auf dem Gerät, nie die Cloud."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se un dispositivo di famiglia risponde alle sue domande sugli studi, usa la propria IA sul dispositivo, mai il cloud."
+          }
+        }
+      }
+    },
+    "legal_privacy_push_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benachrichtigungen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifiche"
+          }
+        }
+      }
+    },
+    "legal_privacy_push_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you turn on circle alerts, your device’s push token (from Firebase Cloud Messaging) is saved under a random slot for the circle, with no name or account. The token stops being used after 30 days unless the app renews it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous activez les alertes du cercle, le jeton de notification de votre appareil (de Firebase Cloud Messaging) est enregistré sous un emplacement aléatoire pour le cercle, sans nom ni compte. Le jeton n’est plus utilisé après 30 jours, sauf si l’app le renouvelle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si activa las alertas del círculo, el token de notificaciones de su dispositivo (de Firebase Cloud Messaging) se guarda en un espacio aleatorio del círculo, sin nombre ni cuenta. El token deja de usarse a los 30 días, salvo que la app lo renueve."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Sie Warnungen für den Kreis einschalten, wird das Push-Token Ihres Geräts (von Firebase Cloud Messaging) unter einem zufälligen Platz für den Kreis gespeichert, ohne Namen und ohne Konto. Das Token wird nach 30 Tagen nicht mehr verwendet, außer die App erneuert es."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se attiva le allerte della cerchia, il token push del suo dispositivo (da Firebase Cloud Messaging) viene salvato in uno spazio casuale per la cerchia, senza nome né account. Il token smette di essere usato dopo 30 giorni, a meno che l’app non lo rinnovi."
+          }
+        }
+      }
+    },
+    "legal_privacy_push_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A notice only says “Inclusion has an update”. It never says what happened or who it is about. The Android and iPhone apps may also get an empty message when a new trial list is ready."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un avis dit seulement « Inclusion a du nouveau ». Il ne dit jamais ce qui s’est passé ni de qui il s’agit. Les apps Android et iPhone peuvent aussi recevoir un message vide quand une nouvelle liste d’essais est prête."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aviso solo dice «Inclusion tiene novedades». Nunca dice qué pasó ni a quién se refiere. Las apps de Android y iPhone también pueden recibir un mensaje vacío cuando hay una nueva lista de ensayos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Hinweis sagt nur „Inclusion hat Neuigkeiten“. Er sagt nie, was passiert ist oder um wen es geht. Die Android- und iPhone-Apps können außerdem eine leere Nachricht bekommen, wenn eine neue Studienliste bereitsteht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un avviso dice solo «Inclusion ha una novità». Non dice mai cosa è successo né di chi si tratta. Le app per Android e iPhone possono anche ricevere un messaggio vuoto quando è pronto un nuovo elenco di studi."
+          }
+        }
+      }
+    },
+    "legal_privacy_pressure_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criteria Pressure Map: only if you join"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte des critères bloquants : seulement si vous participez"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa de criterios que excluyen: solo si usted participa"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte der ausschließenden Kriterien: nur wenn Sie mitmachen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mappa dei criteri che escludono: solo se partecipa"
+          }
+        }
+      }
+    },
+    "legal_privacy_pressure_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you choose to help, once a week your device picks one kind of trial rule that kept you out. It adds random noise on your device before sending (a method called randomized response), so no single answer says anything certain about you."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous choisissez d’aider, une fois par semaine votre appareil choisit un type de règle d’essai qui vous excluait. Il ajoute du bruit aléatoire sur votre appareil avant l’envoi (une méthode appelée réponse randomisée), si bien qu’aucune réponse seule ne dit quoi que ce soit de certain sur vous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si decide ayudar, una vez por semana su dispositivo elige un tipo de regla de ensayo que le dejó fuera. Antes de enviarlo, añade ruido aleatorio en su dispositivo (un método llamado respuesta aleatorizada), así que ninguna respuesta por sí sola dice nada seguro sobre usted."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Sie helfen möchten, wählt Ihr Gerät einmal pro Woche eine Art von Studienregel, die Sie ausgeschlossen hat. Es fügt vor dem Senden auf Ihrem Gerät zufälliges Rauschen hinzu (eine Methode namens Randomized Response), sodass keine einzelne Antwort etwas Sicheres über Sie aussagt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se sceglie di aiutare, una volta alla settimana il suo dispositivo sceglie un tipo di regola di studio che l’ha tenuta fuori. Prima dell’invio aggiunge rumore casuale sul suo dispositivo (un metodo chiamato risposta randomizzata), così nessuna singola risposta dice qualcosa di certo su di Lei."
+          }
+        }
+      }
+    },
+    "legal_privacy_pressure_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server keeps only totals. You can stop at any time."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur ne garde que des totaux. Vous pouvez arrêter à tout moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor guarda solo totales. Puede dejarlo en cualquier momento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server speichert nur Summen. Sie können jederzeit aufhören."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il server conserva solo i totali. Può smettere in qualsiasi momento."
+          }
+        }
+      }
+    },
+    "legal_privacy_counts_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage counts: only if you turn them on"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptages d’utilisation : seulement si vous les activez"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuentos de uso: solo si usted los activa"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungszahlen: nur wenn Sie sie einschalten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conteggi d’uso: solo se Lei li attiva"
+          }
+        }
+      }
+    },
+    "legal_privacy_counts_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can choose to send counts that help us improve the app: where the AI ran (on the device, in the cloud, or rules only), about how long it took, and whether it had to fall back. You can also choose to add to public counts, such as screenings run."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez choisir d’envoyer des comptages qui nous aident à améliorer l’app : où l’IA a tourné (sur l’appareil, dans le cloud, ou règles seules), le temps que cela a pris environ, et si elle a dû passer à une solution de secours. Vous pouvez aussi choisir de contribuer à des comptages publics, comme le nombre de vérifications lancées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede elegir enviar recuentos que nos ayudan a mejorar la app: dónde funcionó la IA (en el dispositivo, en la nube o solo con reglas), cuánto tardó más o menos y si tuvo que recurrir a una alternativa. También puede elegir sumarse a recuentos públicos, como el número de revisiones hechas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie können Zahlen senden, die uns helfen, die App zu verbessern: wo die KI lief (auf dem Gerät, in der Cloud oder nur mit Regeln), wie lange es ungefähr gedauert hat und ob auf eine Ausweichlösung zurückgegriffen werden musste. Sie können auch zu öffentlichen Zahlen beitragen, etwa zur Zahl der durchgeführten Prüfungen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Può scegliere di inviare conteggi che ci aiutano a migliorare l’app: dove ha funzionato l’IA (sul dispositivo, nel cloud o solo con le regole), quanto tempo ha richiesto più o meno e se ha dovuto ripiegare su un’alternativa. Può anche scegliere di contribuire a conteggi pubblici, come il numero di verifiche fatte."
+          }
+        }
+      }
+    },
+    "legal_privacy_counts_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts are added to daily totals. They hold no health data, no trial IDs and no exact times. Demo use never counts. To stop abuse, the server counts how often each account sends counts that day, and deletes that count after two days."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les comptages sont ajoutés à des totaux quotidiens. Ils ne contiennent aucune donnée de santé, aucun identifiant d’essai et aucune heure exacte. L’usage de la démo ne compte jamais. Pour empêcher les abus, le serveur compte combien de fois chaque compte envoie des comptages ce jour-là, et supprime ce décompte après deux jours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los recuentos se suman a totales diarios. No llevan datos de salud, ni IDs de ensayos, ni horas exactas. El uso de la demo nunca cuenta. Para frenar el abuso, el servidor cuenta cuántas veces envía recuentos cada cuenta ese día, y borra ese conteo a los dos días."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zahlen werden zu Tagessummen addiert. Darin sind keine Gesundheitsdaten, keine Studien-IDs und keine genauen Uhrzeiten. Nutzung in der Demo zählt nie. Gegen Missbrauch zählt der Server, wie oft jedes Konto an diesem Tag Zahlen sendet, und löscht diesen Zähler nach zwei Tagen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I conteggi si sommano a totali giornalieri. Non contengono dati sanitari, ID di studi né orari esatti. L’uso della demo non conta mai. Per fermare gli abusi, il server conta quante volte ogni account invia conteggi in quel giorno, e cancella quel conteggio dopo due giorni."
+          }
+        }
+      }
+    },
+    "legal_privacy_demo_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The demo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La démo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Demo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo"
+          }
+        }
+      }
+    },
+    "legal_privacy_demo_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try the demo signs you in as a new anonymous user, with no account. It shows synthetic (made-up) patients only. Please don’t enter real health data in the demo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Essayer la démo » vous connecte comme nouvel utilisateur anonyme, sans compte. La démo ne montre que des patients synthétiques (inventés). Merci de ne pas saisir de vraies données de santé dans la démo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Probar la demo» inicia su sesión como un nuevo usuario anónimo, sin cuenta. Solo muestra pacientes ficticios (inventados). Por favor, no introduzca datos de salud reales en la demo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Demo ausprobieren“ meldet Sie als neue anonyme Person an, ohne Konto. Die Demo zeigt nur synthetische (erfundene) Patientinnen und Patienten. Bitte geben Sie in der Demo keine echten Gesundheitsdaten ein."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Prova la demo» la fa accedere come nuovo utente anonimo, senza account. Mostra solo pazienti sintetici (inventati). Per favore non inserisca dati sanitari reali nella demo."
+          }
+        }
+      }
+    },
+    "legal_privacy_demo_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ending the demo deletes that anonymous user. Any demo user left over is deleted after 30 days."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter la démo supprime cet utilisateur anonyme. Tout utilisateur de démo restant est supprimé après 30 jours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al terminar la demo, se elimina ese usuario anónimo. Cualquier usuario de demo que quede se elimina a los 30 días."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Sie die Demo beenden, wird diese anonyme Person gelöscht. Übrig gebliebene Demo-Personen werden nach 30 Tagen gelöscht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudere la demo elimina quell’utente anonimo. Ogni utente demo rimasto viene eliminato dopo 30 giorni."
+          }
+        }
+      }
+    },
+    "legal_privacy_processors_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who helps us run Inclusion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui nous aide à faire fonctionner Inclusion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién nos ayuda a gestionar Inclusion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer uns beim Betrieb von Inclusion hilft"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi ci aiuta a gestire Inclusion"
+          }
+        }
+      }
+    },
+    "legal_privacy_processors_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We use Google services: Firebase (Authentication, Cloud Firestore, Cloud Functions, Hosting, Remote Config, App Check, Cloud Messaging and AI Logic), Google Cloud, reCAPTCHA Enterprise and the Gemini Developer API. Google processes data for us under its own terms. Our servers are in the United States."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous utilisons des services Google : Firebase (Authentication, Cloud Firestore, Cloud Functions, Hosting, Remote Config, App Check, Cloud Messaging et AI Logic), Google Cloud, reCAPTCHA Enterprise et la Gemini Developer API. Google traite des données pour nous selon ses propres conditions. Nos serveurs sont aux États-Unis."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usamos servicios de Google: Firebase (Authentication, Cloud Firestore, Cloud Functions, Hosting, Remote Config, App Check, Cloud Messaging y AI Logic), Google Cloud, reCAPTCHA Enterprise y la Gemini Developer API. Google trata los datos por nosotros según sus propias condiciones. Nuestros servidores están en Estados Unidos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir nutzen Dienste von Google: Firebase (Authentication, Cloud Firestore, Cloud Functions, Hosting, Remote Config, App Check, Cloud Messaging und AI Logic), Google Cloud, reCAPTCHA Enterprise und die Gemini Developer API. Google verarbeitet Daten für uns nach seinen eigenen Bedingungen. Unsere Server stehen in den USA."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usiamo servizi Google: Firebase (Authentication, Cloud Firestore, Cloud Functions, Hosting, Remote Config, App Check, Cloud Messaging e AI Logic), Google Cloud, reCAPTCHA Enterprise e la Gemini Developer API. Google tratta i dati per noi secondo i propri termini. I nostri server sono negli Stati Uniti."
+          }
+        }
+      }
+    },
+    "legal_privacy_processors_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On phones, Apple and Google also deliver the app, its updates and push notices."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur les téléphones, Apple et Google distribuent aussi l’app, ses mises à jour et les notifications push."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En los teléfonos, Apple y Google también entregan la app, sus actualizaciones y las notificaciones push."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Handys liefern Apple und Google außerdem die App, ihre Updates und Push-Hinweise aus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sui telefoni, anche Apple e Google distribuiscono l’app, i suoi aggiornamenti e gli avvisi push."
+          }
+        }
+      }
+    },
+    "legal_privacy_sale_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We don’t sell your data"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous ne vendons pas vos données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No vendemos sus datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir verkaufen Ihre Daten nicht"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non vendiamo i suoi dati"
+          }
+        }
+      }
+    },
+    "legal_privacy_sale_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We never sell or rent your data, and we don’t use it for ads. We share data only with the services above, or when the law requires it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous ne vendons ni ne louons jamais vos données, et nous ne les utilisons pas pour de la publicité. Nous partageons des données seulement avec les services ci-dessus, ou quand la loi l’exige."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca vendemos ni alquilamos sus datos, y no los usamos para anuncios. Solo compartimos datos con los servicios de arriba, o cuando la ley lo exige."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir verkaufen oder vermieten Ihre Daten nie, und wir nutzen sie nicht für Werbung. Wir geben Daten nur an die oben genannten Dienste weiter, oder wenn das Gesetz es verlangt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non vendiamo né affittiamo mai i suoi dati, e non li usiamo per la pubblicità. Condividiamo dati solo con i servizi indicati sopra, o quando lo richiede la legge."
+          }
+        }
+      }
+    },
+    "legal_privacy_keep_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How long we keep things"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien de temps nous gardons les données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuánto tiempo guardamos los datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie lange wir Daten aufbewahren"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per quanto tempo conserviamo i dati"
+          }
+        }
+      }
+    },
+    "legal_privacy_keep_li1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data on your device: until you erase it, or until auto-erase runs, if you set it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Données sur votre appareil : jusqu’à ce que vous les effaciez, ou jusqu’à l’effacement automatique, si vous l’avez réglé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos en su dispositivo: hasta que usted los borre, o hasta el borrado automático, si lo configuró."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten auf Ihrem Gerät: bis Sie sie löschen, oder bis das automatische Löschen greift, falls Sie es eingestellt haben."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dati sul suo dispositivo: finché non li cancella, o finché non scatta la cancellazione automatica, se l’ha impostata."
+          }
+        }
+      }
+    },
+    "legal_privacy_keep_li2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared briefs: up to 7 days."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synthèses partagées : jusqu’à 7 jours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resúmenes compartidos: hasta 7 días."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geteilte Kurzberichte: bis zu 7 Tage."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riepiloghi condivisi: fino a 7 giorni."
+          }
+        }
+      }
+    },
+    "legal_privacy_keep_li3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family circle items and push tokens: up to 30 days each."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éléments du cercle familial et jetons de notification : jusqu’à 30 jours chacun."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elementos del círculo familiar y tokens de notificaciones: hasta 30 días cada uno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge im Familienkreis und Push-Tokens: jeweils bis zu 30 Tage."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elementi della cerchia familiare e token push: fino a 30 giorni ciascuno."
+          }
+        }
+      }
+    },
+    "legal_privacy_keep_li4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo users: deleted when the demo ends, or after 30 days."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisateurs de démo : supprimés à la fin de la démo, ou après 30 jours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuarios de demo: se eliminan al terminar la demo, o a los 30 días."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo-Personen: gelöscht, wenn die Demo endet, oder nach 30 Tagen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utenti demo: eliminati quando la demo finisce, o dopo 30 giorni."
+          }
+        }
+      }
+    },
+    "legal_privacy_keep_li5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account: until you ask us to delete it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte : jusqu’à ce que vous nous demandiez de le supprimer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su cuenta: hasta que nos pida eliminarla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Konto: bis Sie uns bitten, es zu löschen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo account: finché non ci chiede di eliminarlo."
+          }
+        }
+      }
+    },
+    "legal_privacy_keep_li6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problem reports: as long as we need them to fix the trial listing."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signalements de problème : aussi longtemps que nécessaire pour corriger la fiche de l’essai."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informes de problemas: el tiempo que los necesitemos para corregir la ficha del ensayo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problemmeldungen: so lange, wie wir sie brauchen, um den Studieneintrag zu korrigieren."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segnalazioni di problemi: per il tempo che ci serve a correggere la scheda dello studio."
+          }
+        }
+      }
+    },
+    "legal_privacy_erase_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to delete everything"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment tout supprimer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo borrarlo todo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So löschen Sie alles"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come eliminare tutto"
+          }
+        }
+      }
+    },
+    "legal_privacy_erase_li1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your device: open Privacy and tap Erase everything (Panic Wipe). The key is deleted first, so nothing readable is left. You can also set it to erase on its own after some days without use."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur votre appareil : ouvrez Confidentialité et touchez Tout effacer (Panic Wipe). La clé est supprimée en premier, donc il ne reste rien de lisible. Vous pouvez aussi régler un effacement automatique après quelques jours sans utilisation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En su dispositivo: abra Privacidad y toque Borrarlo todo (Panic Wipe). Primero se borra la clave, así que no queda nada legible. También puede configurar que se borre solo tras algunos días sin uso."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Ihrem Gerät: Öffnen Sie Datenschutz und tippen Sie auf Alles löschen (Panic Wipe). Zuerst wird der Schlüssel gelöscht, sodass nichts Lesbares übrig bleibt. Sie können auch einstellen, dass nach einigen Tagen ohne Nutzung automatisch gelöscht wird."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul suo dispositivo: apra Privacy e tocchi Cancella tutto (Panic Wipe). Per prima cosa viene eliminata la chiave, così non resta nulla di leggibile. Può anche impostare la cancellazione automatica dopo alcuni giorni senza uso."
+          }
+        }
+      }
+    },
+    "legal_privacy_erase_li2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The demo: sign out, or start a new demo. Either one deletes the demo user."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La démo : déconnectez-vous, ou lancez une nouvelle démo. Dans les deux cas, l’utilisateur de démo est supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo: cierre la sesión o empiece una nueva demo. Cualquiera de las dos cosas elimina el usuario de demo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Demo: Melden Sie sich ab oder starten Sie eine neue Demo. Beides löscht die Demo-Person."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo: esca dall’account o avvii una nuova demo. In entrambi i casi l’utente demo viene eliminato."
+          }
+        }
+      }
+    },
+    "legal_privacy_erase_li3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account: email us at the contact address on this page and ask us to delete it. We delete it within 30 days. Your health data was never on our servers, so there is nothing else to remove."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte : écrivez-nous à l’adresse de contact de cette page et demandez-nous de le supprimer. Nous le supprimons sous 30 jours. Vos données de santé n’ont jamais été sur nos serveurs : il n’y a donc rien d’autre à retirer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su cuenta: escríbanos a la dirección de contacto de esta página y pídanos que la eliminemos. La eliminamos en un plazo de 30 días. Sus datos de salud nunca estuvieron en nuestros servidores, así que no hay nada más que quitar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Konto: Schreiben Sie uns an die Kontaktadresse auf dieser Seite und bitten Sie um Löschung. Wir löschen es innerhalb von 30 Tagen. Ihre Gesundheitsdaten waren nie auf unseren Servern, daher gibt es sonst nichts zu entfernen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo account: ci scriva all’indirizzo di contatto in questa pagina e ci chieda di eliminarlo. Lo eliminiamo entro 30 giorni. I suoi dati sanitari non sono mai stati sui nostri server, quindi non c’è altro da rimuovere."
+          }
+        }
+      }
+    },
+    "legal_privacy_rights_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your rights"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos droits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus derechos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Rechte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I suoi diritti"
+          }
+        }
+      }
+    },
+    "legal_privacy_rights_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depending on where you live (for example, the GDPR in Europe or the CCPA in California), you may have the right to see, correct, delete or move your data, and to object to how it is used."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selon l’endroit où vous vivez (par exemple, le RGPD en Europe ou le CCPA en Californie), vous pouvez avoir le droit de voir, corriger, supprimer ou transférer vos données, et de vous opposer à la façon dont elles sont utilisées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Según dónde viva (por ejemplo, el RGPD en Europa o la CCPA en California), puede tener derecho a ver, corregir, eliminar o trasladar sus datos, y a oponerse a la forma en que se usan."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je nachdem, wo Sie wohnen (zum Beispiel nach der DSGVO in Europa oder dem CCPA in Kalifornien), haben Sie vielleicht das Recht, Ihre Daten einzusehen, zu berichtigen, zu löschen oder mitzunehmen, und der Art ihrer Nutzung zu widersprechen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A seconda di dove vive (per esempio, il GDPR in Europa o il CCPA in California), può avere il diritto di vedere, correggere, eliminare o trasferire i suoi dati, e di opporsi al modo in cui sono usati."
+          }
+        }
+      }
+    },
+    "legal_privacy_rights_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most of your data is only on your device, where you control it. For anything else, contact us. You can also complain to your local data protection authority."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plupart de vos données sont seulement sur votre appareil, où vous les contrôlez. Pour tout le reste, contactez-nous. Vous pouvez aussi porter plainte auprès de votre autorité locale de protection des données."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayoría de sus datos están solo en su dispositivo, donde usted los controla. Para todo lo demás, contáctenos. También puede presentar una queja ante la autoridad de protección de datos de su lugar de residencia."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die meisten Ihrer Daten liegen nur auf Ihrem Gerät, wo Sie sie selbst kontrollieren. Für alles andere kontaktieren Sie uns. Sie können sich auch bei Ihrer örtlichen Datenschutzbehörde beschweren."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quasi tutti i suoi dati sono solo sul suo dispositivo, dove li controlla Lei. Per tutto il resto, ci contatti. Può anche presentare un reclamo all’autorità per la protezione dei dati del suo Paese."
+          }
+        }
+      }
+    },
+    "legal_privacy_children_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Children"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enfants"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menores"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinder"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minori"
+          }
+        }
+      }
+    },
+    "legal_privacy_children_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion is for adults 18 and older, and for caregivers who help a patient. It is not meant for children to use on their own."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion s’adresse aux adultes de 18 ans et plus, et aux aidants qui accompagnent un patient. Elle n’est pas faite pour que des enfants l’utilisent seuls."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion es para adultos de 18 años o más, y para cuidadores que ayudan a un paciente. No está pensada para que los menores la usen solos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion ist für Erwachsene ab 18 Jahren und für Betreuungspersonen, die einer Patientin oder einem Patienten helfen. Die App ist nicht dafür gedacht, dass Kinder sie allein nutzen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion è per adulti dai 18 anni in su, e per chi assiste un paziente. Non è pensata perché i minori la usino da soli."
+          }
+        }
+      }
+    },
+    "legal_privacy_changes_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes to this policy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifications de cette politique"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios en esta política"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen dieser Erklärung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifiche a questa informativa"
+          }
+        }
+      }
+    },
+    "legal_privacy_changes_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If we change this policy, we update the date at the top. If a change is important, we also tell you in the app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si nous modifions cette politique, nous mettons à jour la date en haut. Si une modification est importante, nous vous prévenons aussi dans l’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si cambiamos esta política, actualizamos la fecha de arriba. Si un cambio es importante, también se lo decimos en la app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn wir diese Erklärung ändern, aktualisieren wir das Datum oben. Ist eine Änderung wichtig, informieren wir Sie außerdem in der App."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se modifichiamo questa informativa, aggiorniamo la data in alto. Se una modifica è importante, la avvisiamo anche nell’app."
+          }
+        }
+      }
+    },
+    "legal_privacy_contact_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontakt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contatti"
+          }
+        }
+      }
+    },
+    "legal_privacy_contact_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions about your privacy, or want your account deleted? Write to the contact email below."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des questions sur votre vie privée, ou vous voulez supprimer votre compte ? Écrivez à l’e-mail de contact ci-dessous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tiene preguntas sobre su privacidad o quiere eliminar su cuenta? Escriba al correo de contacto que aparece abajo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen zu Ihrem Datenschutz, oder möchten Sie Ihr Konto löschen lassen? Schreiben Sie an die Kontakt-E-Mail unten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domande sulla sua privacy, o vuole che il suo account venga eliminato? Scriva all’email di contatto qui sotto."
+          }
+        }
+      }
+    },
+    "legal_terms_eyebrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of use"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions d’utilisation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condiciones de uso"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungsbedingungen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condizioni d’uso"
+          }
+        }
+      }
+    },
+    "legal_terms_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The rules for using Inclusion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les règles pour utiliser Inclusion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las reglas para usar Inclusion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Regeln für die Nutzung von Inclusion"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le regole per usare Inclusion"
+          }
+        }
+      }
+    },
+    "legal_terms_lede": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Inclusion is, what it is not, and what we ask of you. Please read them before you use the app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu’est Inclusion, ce qu’elle n’est pas, et ce que nous vous demandons. Merci de les lire avant d’utiliser l’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué es Inclusion, qué no es y qué le pedimos a usted. Léalas antes de usar la app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Inclusion ist, was es nicht ist und worum wir Sie bitten. Bitte lesen Sie die Regeln, bevor Sie die App nutzen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cos’è Inclusion, cosa non è e cosa le chiediamo. Le legga prima di usare l’app."
+          }
+        }
+      }
+    },
+    "legal_terms_accept_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agreeing to these terms"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accepter ces conditions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar estas condiciones"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zustimmung zu diesen Bedingungen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accettare queste condizioni"
+          }
+        }
+      }
+    },
+    "legal_terms_accept_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These terms are an agreement between you and the operator named on this page. By using Inclusion, including the demo, you agree to them. If you don’t agree, please don’t use it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces conditions sont un accord entre vous et l’exploitant nommé sur cette page. En utilisant Inclusion, y compris la démo, vous les acceptez. Si vous ne les acceptez pas, merci de ne pas l’utiliser."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas condiciones son un acuerdo entre usted y el operador que figura en esta página. Al usar Inclusion, incluida la demo, usted las acepta. Si no está de acuerdo, por favor no la use."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Bedingungen sind eine Vereinbarung zwischen Ihnen und dem Betreiber, der auf dieser Seite genannt ist. Wenn Sie Inclusion nutzen, auch die Demo, stimmen Sie ihnen zu. Wenn Sie nicht zustimmen, nutzen Sie die App bitte nicht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queste condizioni sono un accordo tra Lei e il gestore indicato in questa pagina. Usando Inclusion, demo compresa, Lei le accetta. Se non è d’accordo, per favore non la usi."
+          }
+        }
+      }
+    },
+    "legal_terms_advice_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not medical advice"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas un avis médical"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es consejo médico"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein medizinischer Rat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è un consiglio medico"
+          }
+        }
+      }
+    },
+    "legal_terms_advice_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion helps you get ready to talk with your care team about clinical trials. It does not give medical advice, a diagnosis or treatment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion vous aide à vous préparer pour parler des essais cliniques avec votre équipe soignante. Elle ne donne pas d’avis médical, de diagnostic ni de traitement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion le ayuda a prepararse para hablar con su equipo médico sobre ensayos clínicos. No da consejo médico, diagnóstico ni tratamiento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion hilft Ihnen, sich auf ein Gespräch mit Ihrem Behandlungsteam über klinische Studien vorzubereiten. Die App gibt keinen medizinischen Rat, stellt keine Diagnose und bietet keine Behandlung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion la aiuta a prepararsi a parlare di studi clinici con il suo team di cura. Non dà consigli medici, diagnosi né cure."
+          }
+        }
+      }
+    },
+    "legal_terms_advice_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always talk to your doctor before you make a health decision. In an emergency, call your local emergency number."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlez toujours à votre médecin avant de prendre une décision de santé. En cas d’urgence, appelez le numéro d’urgence local."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hable siempre con su médico antes de tomar una decisión de salud. En una emergencia, llame al número de emergencias de su zona."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprechen Sie immer mit Ihrer Ärztin oder Ihrem Arzt, bevor Sie eine Gesundheitsentscheidung treffen. Rufen Sie im Notfall Ihre örtliche Notrufnummer an."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parli sempre con il suo medico prima di prendere una decisione sulla salute. In caso di emergenza, chiami il numero di emergenza locale."
+          }
+        }
+      }
+    },
+    "legal_terms_device_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a medical device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas un dispositif médical"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es un producto sanitario"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Medizinprodukt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è un dispositivo medico"
+          }
+        }
+      }
+    },
+    "legal_terms_device_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion is not a medical device. No health authority (such as the FDA) has cleared or approved it. Don’t use it to diagnose, treat or watch over any illness."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion n’est pas un dispositif médical. Aucune autorité de santé (comme la FDA) ne l’a autorisée ni approuvée. Ne l’utilisez pas pour diagnostiquer, traiter ou surveiller une maladie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion no es un producto sanitario. Ninguna autoridad sanitaria (como la FDA) la ha autorizado ni aprobado. No la use para diagnosticar, tratar ni vigilar ninguna enfermedad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion ist kein Medizinprodukt. Keine Gesundheitsbehörde (etwa die FDA) hat es freigegeben oder zugelassen. Nutzen Sie es nicht, um eine Krankheit zu erkennen, zu behandeln oder zu überwachen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion non è un dispositivo medico. Nessuna autorità sanitaria (come la FDA) l’ha autorizzata o approvata. Non la usi per diagnosticare, curare o tenere sotto controllo una malattia."
+          }
+        }
+      }
+    },
+    "legal_terms_results_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What a result means"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que veut dire un résultat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué significa un resultado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ein Ergebnis bedeutet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa significa un risultato"
+          }
+        }
+      }
+    },
+    "legal_terms_results_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Possible match” means none of the trial rules we could check ruled you out. It is not a promise: only the study team can confirm if you can join a trial."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Correspondance possible » veut dire qu’aucune des règles de l’essai que nous avons pu vérifier ne vous exclut. Ce n’est pas une promesse : seule l’équipe de l’étude peut confirmer si vous pouvez participer à un essai."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Posible coincidencia» significa que ninguna de las reglas del ensayo que pudimos revisar le dejó fuera. No es una promesa: solo el equipo del estudio puede confirmar si usted puede participar en un ensayo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Mögliche Übereinstimmung“ heißt, dass keine der Studienregeln, die wir prüfen konnten, Sie ausgeschlossen hat. Das ist kein Versprechen: Nur das Studienteam kann bestätigen, ob Sie an einer Studie teilnehmen können."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Possibile corrispondenza» significa che nessuna delle regole dello studio che abbiamo potuto verificare la esclude. Non è una promessa: solo il team dello studio può confermare se Lei può partecipare a uno studio."
+          }
+        }
+      }
+    },
+    "legal_terms_results_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial details come from ClinicalTrials.gov and can be out of date or wrong. AI can make mistakes, so always check the trial’s own wording with the study team."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les informations sur les essais viennent de ClinicalTrials.gov et peuvent être périmées ou fausses. L’IA peut se tromper : vérifiez donc toujours le texte de l’essai lui-même avec l’équipe de l’étude."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos de los ensayos vienen de ClinicalTrials.gov y pueden estar desactualizados o ser incorrectos. La IA puede equivocarse, así que revise siempre el texto original del ensayo con el equipo del estudio."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studienangaben stammen von ClinicalTrials.gov und können veraltet oder falsch sein. KI kann Fehler machen. Prüfen Sie den Originaltext der Studie daher immer mit dem Studienteam."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dati sugli studi vengono da ClinicalTrials.gov e possono essere vecchi o sbagliati. L’IA può sbagliare, quindi controlli sempre il testo originale dello studio con il team dello studio."
+          }
+        }
+      }
+    },
+    "legal_terms_who_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who can use Inclusion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui peut utiliser Inclusion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién puede usar Inclusion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer Inclusion nutzen darf"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi può usare Inclusion"
+          }
+        }
+      }
+    },
+    "legal_terms_who_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You must be 18 or older. You may use Inclusion for yourself, or as a caregiver for a patient who agrees, or whom you are allowed to act for."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous devez avoir 18 ans ou plus. Vous pouvez utiliser Inclusion pour vous-même, ou comme aidant pour un patient qui est d’accord, ou pour qui vous avez le droit d’agir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debe tener 18 años o más. Puede usar Inclusion para usted, o como cuidador de un paciente que esté de acuerdo, o en cuyo nombre tenga permiso para actuar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie müssen mindestens 18 Jahre alt sein. Sie dürfen Inclusion für sich selbst nutzen, oder als Betreuungsperson für eine Patientin oder einen Patienten, die oder der zustimmt oder für die oder den Sie handeln dürfen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deve avere almeno 18 anni. Può usare Inclusion per sé, oppure come persona che assiste un paziente che è d’accordo, o per conto del quale ha il diritto di agire."
+          }
+        }
+      }
+    },
+    "legal_terms_status_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A research and demo project"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un projet de recherche et de démonstration"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un proyecto de investigación y demostración"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Forschungs- und Demoprojekt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un progetto di ricerca e dimostrativo"
+          }
+        }
+      }
+    },
+    "legal_terms_status_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion is a research and demo project. Features may change, stop working or be removed at any time."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion est un projet de recherche et de démonstration. Des fonctions peuvent changer, cesser de marcher ou être retirées à tout moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion es un proyecto de investigación y demostración. Las funciones pueden cambiar, dejar de funcionar o retirarse en cualquier momento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion ist ein Forschungs- und Demoprojekt. Funktionen können sich jederzeit ändern, nicht mehr funktionieren oder entfernt werden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion è un progetto di ricerca e dimostrativo. Le funzioni possono cambiare, smettere di funzionare o essere rimosse in qualsiasi momento."
+          }
+        }
+      }
+    },
+    "legal_terms_status_p2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The demo uses synthetic (made-up) patients only. Don’t enter a real person’s health data in the demo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La démo n’utilise que des patients synthétiques (inventés). Ne saisissez pas les données de santé d’une vraie personne dans la démo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo usa solo pacientes ficticios (inventados). No introduzca en la demo datos de salud de una persona real."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Demo nutzt nur synthetische (erfundene) Patientinnen und Patienten. Geben Sie in der Demo keine Gesundheitsdaten einer echten Person ein."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demo usa solo pazienti sintetici (inventati). Non inserisca nella demo i dati sanitari di una persona reale."
+          }
+        }
+      }
+    },
+    "legal_terms_care_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account and your device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte et votre appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su cuenta y su dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Konto und Ihr Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo account e il suo dispositivo"
+          }
+        }
+      }
+    },
+    "legal_terms_care_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your sign-in details and your device safe. Your health data is stored only on your device, so if you lose it or erase it, we can’t get the data back."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protégez vos identifiants de connexion et votre appareil. Vos données de santé sont stockées seulement sur votre appareil : si vous le perdez ou l’effacez, nous ne pouvons pas récupérer les données."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteja sus datos de inicio de sesión y su dispositivo. Sus datos de salud se guardan solo en su dispositivo, así que si lo pierde o lo borra, no podemos recuperar los datos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schützen Sie Ihre Anmeldedaten und Ihr Gerät. Ihre Gesundheitsdaten werden nur auf Ihrem Gerät gespeichert. Wenn Sie es verlieren oder löschen, können wir die Daten nicht wiederherstellen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protegga i suoi dati di accesso e il suo dispositivo. I suoi dati sanitari sono salvati solo sul suo dispositivo: se lo perde o lo cancella, non possiamo recuperare i dati."
+          }
+        }
+      }
+    },
+    "legal_terms_fair_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fair use"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bon usage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uso justo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire Nutzung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uso corretto"
+          }
+        }
+      }
+    },
+    "legal_terms_fair_li1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don’t try to break, overload or get around the app’s security."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N’essayez pas de casser ou de surcharger l’app, ni de contourner sa sécurité."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No intente romper ni sobrecargar la app, ni saltarse su seguridad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versuchen Sie nicht, die App zu beschädigen, zu überlasten oder ihre Sicherheit zu umgehen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non provi a rompere o sovraccaricare l’app, né ad aggirarne la sicurezza."
+          }
+        }
+      }
+    },
+    "legal_terms_fair_li2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don’t use Inclusion to harm anyone or to collect other people’s data."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N’utilisez pas Inclusion pour nuire à quelqu’un ni pour collecter les données d’autres personnes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No use Inclusion para hacer daño a nadie ni para recopilar datos de otras personas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzen Sie Inclusion nicht, um jemandem zu schaden oder Daten anderer Menschen zu sammeln."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non usi Inclusion per fare del male a qualcuno o per raccogliere dati di altre persone."
+          }
+        }
+      }
+    },
+    "legal_terms_fair_li3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share a brief link only with people you trust: anyone with the link can open it until it expires."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne partagez un lien de synthèse qu’avec des personnes de confiance : toute personne qui a le lien peut l’ouvrir jusqu’à son expiration."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparta el enlace de un resumen solo con personas de confianza: cualquiera con el enlace puede abrirlo hasta que caduque."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen Sie den Link zu einem Kurzbericht nur mit Menschen, denen Sie vertrauen: Wer den Link hat, kann ihn öffnen, bis er abläuft."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condivida il link di un riepilogo solo con persone di cui si fida: chiunque abbia il link può aprirlo finché non scade."
+          }
+        }
+      }
+    },
+    "legal_terms_fair_li4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don’t put personal details in a problem report."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne mettez pas d’informations personnelles dans un signalement de problème."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ponga datos personales en un informe de problema."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben Sie keine persönlichen Angaben in eine Problemmeldung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inserisca dati personali in una segnalazione di problema."
+          }
+        }
+      }
+    },
+    "legal_terms_code_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-source code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code open source"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código abierto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-Source-Code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice open source"
+          }
+        }
+      }
+    },
+    "legal_terms_code_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Inclusion source code is open under the Apache License 2.0. That license covers the code. These terms cover your use of the service we run. Other names and logos belong to their owners."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le code source d’Inclusion est ouvert sous Apache License 2.0. Cette licence couvre le code. Ces conditions couvrent votre usage du service que nous faisons fonctionner. Les autres noms et logos appartiennent à leurs propriétaires."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código fuente de Inclusion es abierto, bajo la Apache License 2.0. Esa licencia cubre el código. Estas condiciones cubren su uso del servicio que gestionamos. Los demás nombres y logotipos pertenecen a sus dueños."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Quellcode von Inclusion ist offen unter der Apache License 2.0. Diese Lizenz gilt für den Code. Diese Bedingungen gelten für Ihre Nutzung des Dienstes, den wir betreiben. Andere Namen und Logos gehören ihren Inhabern."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il codice sorgente di Inclusion è aperto, con la Apache License 2.0. Quella licenza riguarda il codice. Queste condizioni riguardano il suo uso del servizio che gestiamo. Gli altri nomi e loghi appartengono ai rispettivi proprietari."
+          }
+        }
+      }
+    },
+    "legal_terms_warranty_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No warranty"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune garantie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin garantía"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Gewährleistung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna garanzia"
+          }
+        }
+      }
+    },
+    "legal_terms_warranty_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion is provided “as is” and “as available”, without any warranty, as far as the law allows. We don’t promise that it is correct, complete, always available or free of errors."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion est fournie « en l’état » et « selon disponibilité », sans aucune garantie, dans la mesure permise par la loi. Nous ne promettons pas qu’elle soit exacte, complète, toujours disponible ou sans erreur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion se ofrece «tal cual» y «según disponibilidad», sin ninguna garantía, en la medida en que la ley lo permita. No prometemos que sea correcta, completa, que esté siempre disponible ni que no tenga errores."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion wird „wie besehen“ und „wie verfügbar“ bereitgestellt, ohne jede Gewährleistung, soweit das Gesetz es erlaubt. Wir versprechen nicht, dass es richtig, vollständig, immer verfügbar oder fehlerfrei ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclusion è fornita «così com’è» e «come disponibile», senza alcuna garanzia, nei limiti consentiti dalla legge. Non promettiamo che sia corretta, completa, sempre disponibile o priva di errori."
+          }
+        }
+      }
+    },
+    "legal_terms_liability_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits on our responsibility"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limites de notre responsabilité"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límites de nuestra responsabilidad"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grenzen unserer Haftung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limiti della nostra responsabilità"
+          }
+        }
+      }
+    },
+    "legal_terms_liability_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As far as the law allows, the operator is not responsible for any loss or harm from using Inclusion, or from not being able to use it, including choices made because of its results. Some places don’t allow these limits, so they may not apply to you."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la mesure permise par la loi, l’exploitant n’est pas responsable des pertes ou des dommages liés à l’usage d’Inclusion, ou au fait de ne pas pouvoir l’utiliser, y compris des choix faits à cause de ses résultats. Certains pays n’autorisent pas ces limites : elles peuvent donc ne pas s’appliquer à vous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la medida en que la ley lo permita, el operador no es responsable de ninguna pérdida o daño por usar Inclusion, o por no poder usarla, incluidas las decisiones tomadas por sus resultados. Algunos lugares no permiten estos límites, así que puede que no se apliquen a usted."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soweit das Gesetz es erlaubt, haftet der Betreiber nicht für Verluste oder Schäden durch die Nutzung von Inclusion oder dadurch, dass es nicht genutzt werden kann, auch nicht für Entscheidungen, die wegen seiner Ergebnisse getroffen wurden. Manche Länder erlauben diese Grenzen nicht, daher gelten sie für Sie vielleicht nicht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nei limiti consentiti dalla legge, il gestore non è responsabile di alcuna perdita o danno derivante dall’uso di Inclusion, o dall’impossibilità di usarla, comprese le scelte fatte in base ai suoi risultati. Alcuni Paesi non permettono questi limiti, quindi potrebbero non valere per Lei."
+          }
+        }
+      }
+    },
+    "legal_terms_changes_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes and ending"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifications et fin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios y fin del uso"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen und Ende"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifiche e fine"
+          }
+        }
+      }
+    },
+    "legal_terms_changes_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We may change these terms. We update the date at the top, and tell you in the app if a change is important. You can stop using Inclusion at any time. To remove your data first, use Erase everything."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous pouvons modifier ces conditions. Nous mettons à jour la date en haut, et nous vous prévenons dans l’app si une modification est importante. Vous pouvez arrêter d’utiliser Inclusion à tout moment. Pour retirer d’abord vos données, utilisez Tout effacer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podemos cambiar estas condiciones. Actualizamos la fecha de arriba y se lo decimos en la app si un cambio es importante. Puede dejar de usar Inclusion en cualquier momento. Para quitar antes sus datos, use Borrarlo todo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir können diese Bedingungen ändern. Wir aktualisieren dann das Datum oben und informieren Sie in der App, wenn eine Änderung wichtig ist. Sie können jederzeit aufhören, Inclusion zu nutzen. Um vorher Ihre Daten zu entfernen, nutzen Sie Alles löschen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possiamo modificare queste condizioni. Aggiorniamo la data in alto e la avvisiamo nell’app se una modifica è importante. Può smettere di usare Inclusion in qualsiasi momento. Per rimuovere prima i suoi dati, usi Cancella tutto."
+          }
+        }
+      }
+    },
+    "legal_terms_law_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Governing law"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Droit applicable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ley aplicable"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anwendbares Recht"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legge applicabile"
+          }
+        }
+      }
+    },
+    "legal_terms_law_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These terms are governed by the law named below."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces conditions sont régies par le droit indiqué ci-dessous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas condiciones se rigen por la ley que se indica abajo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diese Bedingungen gilt das unten genannte Recht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queste condizioni sono regolate dalla legge indicata qui sotto."
+          }
+        }
+      }
+    },
+    "legal_terms_contact_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontakt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contatti"
+          }
+        }
+      }
+    },
+    "legal_terms_contact_p1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions about these terms? Write to the contact email below."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des questions sur ces conditions ? Écrivez à l’e-mail de contact ci-dessous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tiene preguntas sobre estas condiciones? Escriba al correo de contacto que aparece abajo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen zu diesen Bedingungen? Schreiben Sie an die Kontakt-E-Mail unten."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domande su queste condizioni? Scriva all’email di contatto qui sotto."
+          }
+        }
+      }
+    },
     "app_name": {
       "extractionState": "manual",
       "localizations": {
