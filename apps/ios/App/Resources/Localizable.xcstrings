@@ -14077,31 +14077,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This device has no on-device AI, so only rules were used. Trials with open questions show as “Not yet checked closely”."
+            "value": "This device has no on-device AI and the private cloud backup is off, so only rules were used. Turn the backup on in Privacy to check the open questions."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet appareil n’a pas d’IA intégrée, donc seules les règles ont été utilisées. Les essais avec des questions ouvertes apparaissent comme « Pas encore examiné en détail »."
+            "value": "Cet appareil n’a pas d’IA intégrée et la sauvegarde cloud privée est désactivée : seules les règles ont été utilisées. Activez la sauvegarde dans Confidentialité pour vérifier les questions ouvertes."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este dispositivo no tiene IA propia, así que solo se usaron reglas. Los ensayos con preguntas abiertas aparecen como «Aún no revisado a fondo»."
+            "value": "Este dispositivo no tiene IA integrada y la copia privada en la nube está desactivada, así que solo se usaron reglas. Active la copia en Privacidad para revisar las preguntas abiertas."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Gerät hat keine KI auf dem Gerät, daher wurden nur Regeln verwendet. Studien mit offenen Fragen erscheinen als „Noch nicht genau geprüft“."
+            "value": "Dieses Gerät hat keine eingebaute KI und die private Cloud-Absicherung ist aus, daher wurden nur Regeln verwendet. Schalten Sie die Absicherung unter Datenschutz ein, um die offenen Fragen zu prüfen."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo dispositivo non ha IA propria, quindi sono state usate solo le regole. Gli studi con domande aperte appaiono come «Non ancora verificato a fondo»."
+            "value": "Questo dispositivo non ha IA integrata e il backup cloud privato è spento, quindi sono state usate solo le regole. Attivi il backup in Privacy per verificare le domande aperte."
           }
         }
       }
@@ -14112,31 +14112,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This device has no on-device AI, so questions that weren’t answered in advance stay open. Those trials show as “Not yet checked closely”."
+            "value": "This device has no on-device AI and the private cloud backup is off, so questions that weren’t answered in advance stay open. Turn the backup on in Privacy to check them."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet appareil n’a pas d’IA intégrée : les questions sans réponse préparée à l’avance restent ouvertes. Ces essais apparaissent comme « Pas encore examiné en détail »."
+            "value": "Cet appareil n’a pas d’IA intégrée et la sauvegarde cloud privée est désactivée : les questions sans réponse préparée restent ouvertes. Activez la sauvegarde dans Confidentialité pour les vérifier."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este dispositivo no tiene IA propia, así que las preguntas que no se respondieron por adelantado quedan abiertas. Esos ensayos aparecen como «Aún no revisado a fondo»."
+            "value": "Este dispositivo no tiene IA integrada y la copia privada en la nube está desactivada, así que las preguntas sin respuesta preparada siguen abiertas. Active la copia en Privacidad para revisarlas."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Gerät hat keine KI auf dem Gerät, daher bleiben Fragen ohne vorab vorbereitete Antwort offen. Diese Studien erscheinen als „Noch nicht genau geprüft“."
+            "value": "Dieses Gerät hat keine eingebaute KI und die private Cloud-Absicherung ist aus, daher bleiben Fragen ohne vorbereitete Antwort offen. Schalten Sie die Absicherung unter Datenschutz ein, um sie zu prüfen."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo dispositivo non ha IA propria, quindi le domande senza una risposta preparata in anticipo restano aperte. Questi studi appaiono come «Non ancora verificato a fondo»."
+            "value": "Questo dispositivo non ha IA integrata e il backup cloud privato è spento, quindi le domande senza risposta preparata restano aperte. Attivi il backup in Privacy per verificarle."
           }
         }
       }
@@ -14287,31 +14287,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The answers prepared for this synthetic patient aren’t ready for the newest trial list yet, so open questions are checked on this device only."
+            "value": "The answers prepared for this synthetic patient aren’t ready for the newest trial list yet, so open questions go to the live AI."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les réponses préparées pour ce patient fictif ne sont pas encore prêtes pour la nouvelle liste d’essais. Les questions ouvertes sont donc vérifiées sur cet appareil seulement."
+            "value": "Les réponses préparées pour ce patient fictif ne sont pas encore prêtes pour la nouvelle liste d’essais : les questions ouvertes passent à l’IA en direct."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las respuestas preparadas para este paciente ficticio aún no están listas para la nueva lista de ensayos, así que las preguntas abiertas se revisan solo en este dispositivo."
+            "value": "Las respuestas preparadas para este paciente ficticio aún no están listas para la nueva lista de ensayos, así que las preguntas abiertas pasan a la IA en vivo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die vorbereiteten Antworten für diese erfundene Person sind für die neue Studienliste noch nicht fertig. Offene Fragen werden daher nur auf diesem Gerät geprüft."
+            "value": "Die für diese fiktive Person vorbereiteten Antworten sind für die neue Studienliste noch nicht bereit, daher gehen offene Fragen an die Live-KI."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le risposte preparate per questo paziente fittizio non sono ancora pronte per il nuovo elenco di studi, quindi le domande aperte vengono verificate solo su questo dispositivo."
+            "value": "Le risposte preparate per questo paziente fittizio non sono ancora pronte per il nuovo elenco di studi, quindi le domande aperte passano all’IA dal vivo."
           }
         }
       }
@@ -14322,31 +14322,381 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The answers prepared for this synthetic patient no longer apply (its facts were edited, or the trial list is new), so open questions are checked on this device only."
+            "value": "The answers prepared for this synthetic patient no longer apply (its facts were edited), so open questions go to the live AI."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les réponses préparées pour ce patient fictif ne s’appliquent plus (ses données ont été modifiées, ou la liste des essais est nouvelle) : les questions ouvertes sont vérifiées sur cet appareil seulement."
+            "value": "Les réponses préparées pour ce patient fictif ne s’appliquent plus (ses données ont été modifiées) : les questions ouvertes passent à l’IA en direct."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las respuestas preparadas para este paciente ficticio ya no se aplican (se editaron sus datos o la lista de ensayos es nueva), así que las preguntas abiertas se revisan solo en este dispositivo."
+            "value": "Las respuestas preparadas para este paciente ficticio ya no se aplican (se editaron sus datos), así que las preguntas abiertas pasan a la IA en vivo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die vorab vorbereiteten Antworten für diese erfundene Person gelten nicht mehr (ihre Angaben wurden geändert oder die Studienliste ist neu). Offene Fragen werden nur auf diesem Gerät geprüft."
+            "value": "Die für diese fiktive Person vorbereiteten Antworten gelten nicht mehr (ihre Angaben wurden geändert), daher gehen offene Fragen an die Live-KI."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le risposte preparate per questo paziente fittizio non valgono più (i suoi dati sono stati modificati o l’elenco degli studi è nuovo), quindi le domande aperte vengono verificate solo su questo dispositivo."
+            "value": "Le risposte preparate per questo paziente fittizio non valgono più (i suoi dati sono stati modificati), quindi le domande aperte passano all’IA dal vivo."
+          }
+        }
+      }
+    },
+    "results_routeTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How each answer was reached"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment chaque réponse a été obtenue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se obtuvo cada respuesta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie jede Antwort zustande kam"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come è stata ottenuta ogni risposta"
+          }
+        }
+      }
+    },
+    "results_routeRules": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules on this device (no AI)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règles sur cet appareil (sans IA)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reglas en este dispositivo (sin IA)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regeln auf diesem Gerät (ohne KI)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regole su questo dispositivo (senza IA)"
+          }
+        }
+      }
+    },
+    "results_routePrepared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answered in advance for this synthetic patient"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponses préparées pour ce patient fictif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondidas de antemano para este paciente ficticio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Voraus für diese fiktive Person beantwortet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risposte preparate per questo paziente fittizio"
+          }
+        }
+      }
+    },
+    "results_routeDevice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA sur cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA en este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI auf diesem Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA su questo dispositivo"
+          }
+        }
+      }
+    },
+    "results_routeFamily": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI on a family device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA sur un appareil de la famille"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA en un dispositivo de la familia"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI auf einem Gerät der Familie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA su un dispositivo di famiglia"
+          }
+        }
+      }
+    },
+    "results_routeCloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud AI (de-identified summary)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA dans le cloud (résumé anonymisé)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA en la nube (resumen anonimizado)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI in der Cloud (anonymisierte Zusammenfassung)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA nel cloud (riepilogo anonimizzato)"
+          }
+        }
+      }
+    },
+    "results_routeRetriedOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} of them asked again in the cloud after the device’s answer failed the checks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} reposée dans le cloud, car la réponse de l’appareil n’a pas passé les contrôles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} se volvió a preguntar en la nube porque la respuesta del dispositivo no pasó los controles"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} davon erneut in der Cloud gefragt, weil die Antwort des Geräts die Prüfung nicht bestand"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} riproposta nel cloud perché la risposta del dispositivo non ha superato i controlli"
+          }
+        }
+      }
+    },
+    "results_routeRetriedOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} of them asked again in the cloud after the device’s answers failed the checks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} reposées dans le cloud, car les réponses de l’appareil n’ont pas passé les contrôles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} se volvieron a preguntar en la nube porque las respuestas del dispositivo no pasaron los controles"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} davon erneut in der Cloud gefragt, weil die Antworten des Geräts die Prüfung nicht bestanden"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} riproposte nel cloud perché le risposte del dispositivo non hanno superato i controlli"
+          }
+        }
+      }
+    },
+    "results_routeOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still open"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours ouvertes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguen abiertas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch offen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora aperte"
+          }
+        }
+      }
+    },
+    "results_routeLedger": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See every request in the Privacy ledger"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir chaque requête dans le registre de confidentialité"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver cada solicitud en el registro de privacidad"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Anfrage im Datenschutzprotokoll ansehen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi ogni richiesta nel registro della privacy"
           }
         }
       }
@@ -16037,31 +16387,206 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Checked by AI on this device"
+            "value": "Checked by AI"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifié par l’IA de cet appareil"
+            "value": "Vérifié par l’IA"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revisado por la IA de este dispositivo"
+            "value": "Revisado por IA"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Von der KI auf diesem Gerät geprüft"
+            "value": "Von KI geprüft"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificato dall’IA di questo dispositivo"
+            "value": "Verificato dall’IA"
+          }
+        }
+      }
+    },
+    "trial_answeredBy_RULES": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settled by the rules on this device, no AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranché par les règles sur cet appareil, sans IA"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resuelto por las reglas en este dispositivo, sin IA"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von den Regeln auf diesem Gerät entschieden, ohne KI"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deciso dalle regole su questo dispositivo, senza IA"
+          }
+        }
+      }
+    },
+    "trial_answeredBy_PREPARED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answered in advance by {model} for this synthetic patient"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse préparée à l’avance par {model} pour ce patient fictif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondido de antemano por {model} para este paciente ficticio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Voraus von {model} für diese fiktive Person beantwortet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risposta preparata in anticipo da {model} per questo paziente fittizio"
+          }
+        }
+      }
+    },
+    "trial_answeredBy_ON_DEVICE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answered by the AI on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse de l’IA de cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondido por la IA de este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von der KI auf diesem Gerät beantwortet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risposta dell’IA di questo dispositivo"
+          }
+        }
+      }
+    },
+    "trial_answeredBy_FAMILY_DEVICE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answered by the AI on a family device, end to end encrypted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse de l’IA d’un appareil de la famille, chiffrée de bout en bout"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondido por la IA de un dispositivo de la familia, cifrado de extremo a extremo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von der KI auf einem Gerät der Familie beantwortet, Ende-zu-Ende-verschlüsselt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risposta dell’IA di un dispositivo di famiglia, cifrata end-to-end"
+          }
+        }
+      }
+    },
+    "trial_answeredBy_IN_CLOUD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answered by the AI in the cloud, from the de-identified summary only"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse de l’IA dans le cloud, à partir du seul résumé anonymisé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondido por la IA en la nube, solo a partir del resumen anonimizado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von der KI in der Cloud beantwortet, nur anhand der anonymisierten Zusammenfassung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risposta dell’IA nel cloud, solo dal riepilogo anonimizzato"
           }
         }
       }
@@ -21252,31 +21777,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In the demo the cloud backup is off. The synthetic patients’ trial questions were answered in advance, so the demo never sends anything to an AI service. Your own account can use the backup."
+            "value": "This is a synthetic patient, so the private cloud backup starts on to show hybrid AI: this device answers first, and only what it can’t settle goes to the cloud, as the summary below. Every request is in the ledger. You can turn the backup off at any time."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans la démo, le secours cloud est désactivé. Les questions des essais pour les patients fictifs ont reçu une réponse à l’avance : la démo n’envoie donc jamais rien à un service d’IA. Votre propre compte peut utiliser le secours."
+            "value": "C’est un patient fictif : la sauvegarde cloud privée démarre activée pour montrer l’IA hybride. Cet appareil répond d’abord ; seul ce qu’il ne peut pas trancher part dans le cloud, sous la forme du résumé ci-dessous. Chaque requête figure dans le registre. Vous pouvez désactiver la sauvegarde à tout moment."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En la demo, el respaldo en la nube está desactivado. Las preguntas de los ensayos para los pacientes ficticios se respondieron de antemano, así que la demo nunca envía nada a un servicio de IA. Su propia cuenta puede usar el respaldo."
+            "value": "Es un paciente ficticio, así que la copia privada en la nube empieza activada para mostrar la IA híbrida: este dispositivo responde primero y solo lo que no puede resolver va a la nube, como el resumen de abajo. Cada solicitud aparece en el registro. Puede desactivar la copia en cualquier momento."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In der Demo ist die Cloud-Reserve aus. Die Studienfragen der erfundenen Personen wurden vorab beantwortet, daher sendet die Demo nie etwas an einen KI-Dienst. Ihr eigenes Konto kann die Reserve nutzen."
+            "value": "Dies ist eine fiktive Person, daher ist die private Cloud-Absicherung zu Beginn an, um hybride KI zu zeigen: Dieses Gerät antwortet zuerst, und nur was es nicht entscheiden kann, geht als die Zusammenfassung unten in die Cloud. Jede Anfrage steht im Protokoll. Sie können die Absicherung jederzeit ausschalten."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nella demo la riserva cloud è disattivata. Le domande degli studi per i pazienti fittizi hanno avuto risposta in anticipo, quindi la demo non invia mai niente a un servizio di IA. Il suo account può usare la riserva."
+            "value": "È un paziente fittizio, quindi il backup cloud privato parte attivo per mostrare l’IA ibrida: questo dispositivo risponde per primo e solo ciò che non riesce a decidere va nel cloud, come il riepilogo qui sotto. Ogni richiesta è nel registro. Può spegnere il backup in qualsiasi momento."
           }
         }
       }
@@ -22022,31 +22547,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} · {patient} · {public}"
+            "value": "{onDevice} · {encrypted} · {cloud} · {public}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} · {patient} · {public}"
+            "value": "{onDevice} · {encrypted} · {cloud} · {public}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} · {patient} · {public}"
+            "value": "{onDevice} · {encrypted} · {cloud} · {public}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} · {patient} · {public}"
+            "value": "{onDevice} · {encrypted} · {cloud} · {public}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{onDevice} · {patient} · {public}"
+            "value": "{onDevice} · {encrypted} · {cloud} · {public}"
           }
         }
       }
@@ -22121,72 +22646,142 @@
         }
       }
     },
-    "privacy_ledgerPatientOne": {
+    "privacy_ledgerEncryptedOne": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} request carrying your data"
+            "value": "{count} encrypted upload (only you hold the key)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} requête avec vos données"
+            "value": "{count} envoi chiffré (vous seul avez la clé)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} solicitud con sus datos"
+            "value": "{count} envío cifrado (solo usted tiene la clave)"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} Anfrage mit Ihren Daten"
+            "value": "{count} verschlüsselte Übertragung (nur Sie haben den Schlüssel)"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} richiesta con i suoi dati"
+            "value": "{count} invio cifrato (solo lei ha la chiave)"
           }
         }
       }
     },
-    "privacy_ledgerPatientOther": {
+    "privacy_ledgerEncryptedOther": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} requests carrying your data"
+            "value": "{count} encrypted uploads (only you hold the key)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} requêtes avec vos données"
+            "value": "{count} envois chiffrés (vous seul avez la clé)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} solicitudes con sus datos"
+            "value": "{count} envíos cifrados (solo usted tiene la clave)"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} Anfragen mit Ihren Daten"
+            "value": "{count} verschlüsselte Übertragungen (nur Sie haben den Schlüssel)"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{count} richieste con i suoi dati"
+            "value": "{count} invii cifrati (solo lei ha la chiave)"
+          }
+        }
+      }
+    },
+    "privacy_ledgerCloudOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} de-identified summary sent to the cloud AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} résumé anonymisé envoyé à l’IA cloud"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} resumen anonimizado enviado a la IA en la nube"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} anonymisierte Zusammenfassung an die Cloud-KI"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} riepilogo anonimizzato inviato all’IA nel cloud"
+          }
+        }
+      }
+    },
+    "privacy_ledgerCloudOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} de-identified summaries sent to the cloud AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} résumés anonymisés envoyés à l’IA cloud"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} resúmenes anonimizados enviados a la IA en la nube"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} anonymisierte Zusammenfassungen an die Cloud-KI"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} riepiloghi anonimizzati inviati all’IA nel cloud"
           }
         }
       }
@@ -43197,31 +43792,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "bytes of your health data reach our servers. Not now, not ever."
+            "value": "bytes of readable health data stored on our servers. Your records are encrypted on your device before anything is saved."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "octet de vos données de santé atteint nos serveurs. Ni maintenant, ni jamais."
+            "value": "octet de données de santé lisibles stocké sur nos serveurs. Vos dossiers sont chiffrés sur votre appareil avant tout enregistrement."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "bytes de sus datos de salud llegan a nuestros servidores. Ni ahora ni nunca."
+            "value": "bytes de datos de salud legibles guardados en nuestros servidores. Sus registros se cifran en su dispositivo antes de guardarse."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bytes Ihrer Gesundheitsdaten erreichen unsere Server. Nicht jetzt und niemals."
+            "value": "Bytes lesbarer Gesundheitsdaten auf unseren Servern. Ihre Unterlagen werden auf Ihrem Gerät verschlüsselt, bevor etwas gespeichert wird."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "byte dei suoi dati sanitari raggiungono i nostri server. Né ora, né mai."
+            "value": "byte di dati sanitari leggibili sui nostri server. I suoi documenti sono cifrati sul dispositivo prima di essere salvati."
           }
         }
       }
