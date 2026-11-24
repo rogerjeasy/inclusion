@@ -1,4 +1,4 @@
-// Visit Loop (GRAND-PRIZE-STRATEGY §4 ★3): upcoming visits, the pre-visit agenda, what the
+// Visit Loop: upcoming visits, the pre-visit agenda, what the
 // After-Visit Summary said, and the proactive Door Check. Everything here is pure: the state lives
 // in the patient's encrypted vault (PatientState.visitLoop), and no model takes part in any
 // decision. The model only reads the After-Visit Summary (records/afterVisit.ts, ONLY_ON_DEVICE).

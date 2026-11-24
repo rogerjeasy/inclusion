@@ -35,7 +35,7 @@ export type Message =
   | "pain";
 
 /**
- * triage-program-1: the Daily Pulse red/amber/green rules (Daily Pulse, GRAND-PRIZE §4.1). Compiled once in the cloud from public-domain US-government guidance (NCI PRO-CTCAE, CDC, NCI patient pages), checked by deterministic gates and shipped in the bundle. Each rule cites verbatim spans of its source text (gate T3). The engine on the device evaluates the rules; no model ever triages. Symptom scores use the PRO-CTCAE five-point scales, 0 (none, never, not at all) to 4 (very severe, almost constantly, very much).
+ * triage-program-1: the Daily Pulse red/amber/green rules. Compiled once in the cloud from public-domain US-government guidance (NCI PRO-CTCAE, CDC, NCI patient pages), checked by deterministic gates and shipped in the bundle. Each rule cites verbatim spans of its source text (gate T3). The engine on the device evaluates the rules; no model ever triages. Symptom scores use the PRO-CTCAE five-point scales, 0 (none, never, not at all) to 4 (very severe, almost constantly, very much).
  */
 export interface TriageProgram1 {
   programVersion: "triage-program-1";

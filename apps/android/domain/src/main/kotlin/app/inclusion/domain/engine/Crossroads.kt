@@ -1,4 +1,4 @@
-// Crossroads (GRAND-PRIZE §4.4): applies each hypothetical path to a copy of the confirmed facts
+// Crossroads: applies each hypothetical path to a copy of the confirmed facts
 // (Door Check's applyPlan), re-runs the engine on the day the path would stop working, and asks the
 // Eligibility Calendar which doors then open on a date. No model, no ranking, no recommendation.
 // See crossroads.ts; the shared `crossroadsPaths` vectors keep the platforms identical.

@@ -1,4 +1,4 @@
-// Pre-visit agenda items (Visit Loop, GRAND-PRIZE-STRATEGY §4 ★3). Every feature that has something
+// Pre-visit agenda items (Visit Loop). Every feature that has something
 // worth raising at the next visit exports items of exactly this shape: Daily Pulse (symptoms),
 // Results Before the Call (results flagged for questions) and Visit Loop itself (open unknowns and
 // doors). The agenda is ranked by deterministic code (rankAgenda), never by a model.

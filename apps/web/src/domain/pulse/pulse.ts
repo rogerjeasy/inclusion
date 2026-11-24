@@ -1,4 +1,4 @@
-// Daily Pulse (GRAND-PRIZE §4.1): the deterministic half. A check-in is one day's PRO-CTCAE
+// Daily Pulse: the deterministic half. A check-in is one day's PRO-CTCAE
 // ratings (0-4 per attribute) and an optional temperature. The triage engine evaluates a
 // triage-program-1 over the check-ins; trends, the weekly Symptom Story and fact-drift proposals
 // are computed from the same data. No model is involved anywhere in this file, and the Kotlin and

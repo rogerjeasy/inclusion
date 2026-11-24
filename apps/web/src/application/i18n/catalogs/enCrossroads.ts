@@ -1,4 +1,4 @@
-// English copy for Crossroads (GRAND-PRIZE §4.4). Part of the English source catalog (AGENTS.md §5).
+// English copy for Crossroads. Part of the English source catalog (AGENTS.md §5).
 // Grade 6–8 reading level. Never a recommendation, never "eligible" (invariant I7), and no
 // survival or efficacy numbers.
 

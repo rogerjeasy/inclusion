@@ -1,4 +1,4 @@
-// Visit Loop (GRAND-PRIZE-STRATEGY §4 ★3): before the visit, the agenda; after it, the summary
+// Visit Loop: before the visit, the agenda; after it, the summary
 // read on the device; in between, the proactive Door Check alert before a first dose.
 import { usePatient, usePreferences, useVisitLoop } from '../../application';
 import { Icon } from '../components';

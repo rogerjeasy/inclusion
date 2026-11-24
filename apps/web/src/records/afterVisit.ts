@@ -1,4 +1,4 @@
-// After-Visit Summary reader (Visit Loop, GRAND-PRIZE-STRATEGY §4 ★3). A photo of the printed
+// After-Visit Summary reader (Visit Loop). A photo of the printed
 // summary, or the patient's own notes, is read ON THE DEVICE ONLY, in three fact groups:
 //   1. answers to the open unknowns ("Echo 2026-10: LVEF 58%"),
 //   2. new or planned medicines, mapped to drug classes with the bundled RxNorm table,

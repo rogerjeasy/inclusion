@@ -1,4 +1,4 @@
-// Daily Pulse free text (GRAND-PRIZE §4.1). The patient's own words ("mouth sores, can't eat much,
+// Daily Pulse free text. The patient's own words ("mouth sores, can't eat much,
 // felt hot last night 38.4") are read ONLY_ON_DEVICE into graded PRO-CTCAE items. The quote check
 // is the Pathology Lens's: every item must quote the patient's words verbatim, or it is dropped.
 // A temperature is read by a deterministic rule first, never by the model; nothing here triages.

@@ -1,4 +1,4 @@
-// Visit Loop (GRAND-PRIZE-STRATEGY §4 ★3): walk in with the right questions, walk out with the doors
+// Visit Loop: walk in with the right questions, walk out with the doors
 // updated. Its state lives in the patient's encrypted vault (PatientState.visitLoop, saved by
 // PatientProvider); this provider adds the device-only reading of the After-Visit Summary, the
 // morning-of reminder, the ranked agenda and the proactive Door Check. No decision here is a

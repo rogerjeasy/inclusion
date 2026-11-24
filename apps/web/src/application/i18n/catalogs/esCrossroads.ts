@@ -1,4 +1,4 @@
-// Español: Crossroads (GRAND-PRIZE §4.4). Nunca una recomendación, nunca «elegible».
+// Español: Crossroads. Nunca una recomendación, nunca «elegible».
 
 export const esCrossroads = {
   crossroads: {

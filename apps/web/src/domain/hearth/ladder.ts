@@ -1,4 +1,4 @@
-// Hearth privacy ladder (PRV-14, GRAND-PRIZE-STRATEGY §4.5): where the soft-criteria judge runs.
+// Hearth privacy ladder (PRV-14): where the soft-criteria judge runs.
 // One deterministic choice per judge call, highest rung first:
 //   1. this device (Firebase AI Logic ONLY_ON_DEVICE)
 //   2. a trusted family device in the patient's circle (end-to-end encrypted, never a cloud model)

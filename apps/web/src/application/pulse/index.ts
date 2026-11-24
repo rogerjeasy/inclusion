@@ -1,4 +1,4 @@
-// Daily Pulse (GRAND-PRIZE §4.1): check-ins, triage, trends, Symptom Story, fact drift, reminder.
+// Daily Pulse: check-ins, triage, trends, Symptom Story, fact drift, reminder.
 export * from './state';
 export * from './agenda';
 export * from './reminder';

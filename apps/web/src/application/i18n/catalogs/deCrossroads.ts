@@ -1,4 +1,4 @@
-// Deutsch: Crossroads (GRAND-PRIZE §4.4). Nie eine Empfehlung, nie „geeignet“ als Urteil.
+// Deutsch: Crossroads. Nie eine Empfehlung, nie „geeignet“ als Urteil.
 
 export const deCrossroads = {
   crossroads: {

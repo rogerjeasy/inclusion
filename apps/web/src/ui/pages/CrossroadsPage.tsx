@@ -1,4 +1,4 @@
-// Crossroads (GRAND-PRIZE §4.4): "which choice keeps my options alive?" Two to four paths side by
+// Crossroads: "which choice keeps my options alive?" Two to four paths side by
 // side, each with the trial doors it leaves open, its burden, travel and a timeline. Computed on
 // the device by the deterministic simulator. For a conversation with the oncologist: it never
 // recommends a path and shows no survival or efficacy numbers.

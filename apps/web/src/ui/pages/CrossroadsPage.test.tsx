@@ -1,4 +1,4 @@
-// Crossroads (GRAND-PRIZE §4.4): Rosa's paths after progression, side by side, with what each
+// Crossroads: Rosa's paths after progression, side by side, with what each
 // leaves open; a table alternative; a template summary that cites cells; saving and the brief.
 import { fireEvent, screen, within } from '@testing-library/react';
 import { loadFixture } from '@inclusion/conformance';

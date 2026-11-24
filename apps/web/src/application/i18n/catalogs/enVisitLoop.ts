@@ -1,4 +1,4 @@
-// English copy for Visit Loop (GRAND-PRIZE-STRATEGY §4 ★3): visits, the pre-visit agenda, the
+// English copy for Visit Loop: visits, the pre-visit agenda, the
 // After-Visit Summary and the proactive Door Check. Part of the English source catalog
 // (AGENTS.md §5). Grade 6–8 reading level; never "eligible" (invariant I7); never advice.
 

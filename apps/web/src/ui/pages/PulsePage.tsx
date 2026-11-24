@@ -1,4 +1,4 @@
-// Daily Pulse (GRAND-PRIZE §4.1): today's check-in and its triage, the clinic's numbers, fact drift,
+// Daily Pulse: today's check-in and its triage, the clinic's numbers, fact drift,
 // two weeks of trends, the visit agenda, the weekly Symptom Story and the reminder.
 import { useState } from 'react';
 import { usePreferences, usePulse } from '../../application';

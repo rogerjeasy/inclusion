@@ -1,4 +1,4 @@
-// Crossroads scenarios (GRAND-PRIZE §4.4): the two to four paths the patient builds, the defaults
+// Crossroads scenarios: the two to four paths the patient builds, the defaults
 // offered from today's results, and the saved copies kept in the encrypted vault. Pure helpers.
 import {
   factDef,

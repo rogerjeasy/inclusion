@@ -1,4 +1,4 @@
-// Crossroads (GRAND-PRIZE §4.4): "which choice keeps my options alive?" A deterministic simulator
+// Crossroads: "which choice keeps my options alive?" A deterministic simulator
 // that applies each hypothetical path to a copy of the confirmed facts (Door Check's applyPlan),
 // re-runs the three-valued engine over the bundle on the day the path would stop working, and
 // asks the Eligibility Calendar which doors would then open on a date. No model, no ranking and no

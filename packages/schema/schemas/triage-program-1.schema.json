@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://inclusion.example/schemas/triage-program-1.schema.json",
   "title": "TriageProgram1",
-  "description": "triage-program-1: the Daily Pulse red/amber/green rules (Daily Pulse, GRAND-PRIZE §4.1). Compiled once in the cloud from public-domain US-government guidance (NCI PRO-CTCAE, CDC, NCI patient pages), checked by deterministic gates and shipped in the bundle. Each rule cites verbatim spans of its source text (gate T3). The engine on the device evaluates the rules; no model ever triages. Symptom scores use the PRO-CTCAE five-point scales, 0 (none, never, not at all) to 4 (very severe, almost constantly, very much).",
+  "description": "triage-program-1: the Daily Pulse red/amber/green rules. Compiled once in the cloud from public-domain US-government guidance (NCI PRO-CTCAE, CDC, NCI patient pages), checked by deterministic gates and shipped in the bundle. Each rule cites verbatim spans of its source text (gate T3). The engine on the device evaluates the rules; no model ever triages. Symptom scores use the PRO-CTCAE five-point scales, 0 (none, never, not at all) to 4 (very severe, almost constantly, very much).",
   "type": "object",
   "required": [
     "programVersion",

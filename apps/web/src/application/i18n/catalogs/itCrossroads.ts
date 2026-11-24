@@ -1,4 +1,4 @@
-// Italiano: Crossroads (GRAND-PRIZE §4.4). Mai una raccomandazione, mai «idoneo».
+// Italiano: Crossroads. Mai una raccomandazione, mai «idoneo».
 
 export const itCrossroads = {
   crossroads: {

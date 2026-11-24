@@ -1,4 +1,4 @@
-// English copy for Daily Pulse (GRAND-PRIZE §4.1), shared by web, Android and iOS. Part of the
+// English copy for Daily Pulse, shared by web, Android and iOS. Part of the
 // English source catalog (AGENTS.md §5). Grade 6–8 reading level. Never "you're fine", never
 // "eligible" (invariant I7), never a diagnosis or a treatment: the care team decides. The
 // notification text carries nothing medical (PRV-11).

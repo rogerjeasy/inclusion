@@ -1,4 +1,4 @@
-// Daily Pulse (GRAND-PRIZE §4.1) for the open workspace. Check-ins live in the patient's encrypted
+// Daily Pulse for the open workspace. Check-ins live in the patient's encrypted
 // vault record (PatientState.pulse) and every decision is computed on the device: the free text is
 // read ONLY_ON_DEVICE (DeviceModelPort), the temperature by a rule, and red/amber/green by the
 // deterministic triage engine over triage-program-1. The model never triages.
