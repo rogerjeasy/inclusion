@@ -80,12 +80,19 @@ public final class BundleTrials: TrialsPort, @unchecked Sendable {
 
     private let packCache = NSCache<NSNumber, NSString>()
 
-    /// The public demo pack for a bundle version, cached in memory; nil when not published.
+    /// The public demo pack for a bundle version (answers prepared in advance for the synthetic demo
+    /// patients), the same file for everyone, cached in memory. When this trial list has no pack yet,
+    /// the newest pack of the few lists before it is used (demoPackVersions): its answers are keyed by
+    /// question text, so they still answer every unchanged question. Nil when none is published.
     public func demoPack(_ bundleVersion: Int) async -> InclusionDomain.JSONValue? {
-        if let s = packCache.object(forKey: NSNumber(value: bundleVersion)) { return try? JSONValue.parse(s as String) }
-        guard let (code, body) = try? await egress.get(demoPackPath(bundleVersion), purpose: .TRIAL_LIST_DOWNLOAD), (200..<300).contains(code),
+        await firstDemoPack(demoPackVersions(bundleVersion)) { await self.demoPackFile($0) }
+    }
+
+    private func demoPackFile(_ version: Int) async -> InclusionDomain.JSONValue? {
+        if let s = packCache.object(forKey: NSNumber(value: version)) { return try? JSONValue.parse(s as String) }
+        guard let (code, body) = try? await egress.get(demoPackPath(version), purpose: .TRIAL_LIST_DOWNLOAD), (200..<300).contains(code),
               let text = String(data: body.value, encoding: .utf8) else { return nil }
-        packCache.setObject(text as NSString, forKey: NSNumber(value: bundleVersion))
+        packCache.setObject(text as NSString, forKey: NSNumber(value: version))
         return try? JSONValue.parse(text)
     }
 
@@ -107,4 +114,12 @@ public final class BundleTrials: TrialsPort, @unchecked Sendable {
 
 enum SHA256Hex {
     static func of(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
+}
+
+/// The first pack found, trying `versions` in order (newest first).
+func firstDemoPack(_ versions: [Int], _ fetch: (Int) async -> InclusionDomain.JSONValue?) async -> InclusionDomain.JSONValue? {
+    for v in versions {
+        if let pack = await fetch(v) { return pack }
+    }
+    return nil
 }
