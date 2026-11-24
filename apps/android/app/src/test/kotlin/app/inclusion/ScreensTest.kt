@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import app.inclusion.application.AppConfig
 import app.inclusion.application.Feature
+import app.inclusion.application.ModelAvailability
 import app.inclusion.application.PortalError
 import app.inclusion.application.PortalStatus
 import app.inclusion.ui.InclusionApp
@@ -135,6 +136,26 @@ class ScreensTest {
         assertCalm()
         val texts = all().flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty().map { t -> t.text } }
         assertTrue(texts.none { Regex("""\d+\s*%""").containsMatchIn(it) && it.contains(app.getString(R.string.groups_POSSIBLE_MATCH)) })
+    }
+
+    @Test
+    fun `after a screening, results show how each answer was reached`() {
+        // Gemini Nano only runs in the foreground, and a test app never is: without a model here the
+        // screening runs to the end instead of pausing for the app to come back.
+        app.deviceModel = ModelAvailability.UNAVAILABLE
+        runBlocking { app.patient.refreshModel() }
+        app.patient.runScreening()
+        idle()
+        assertTrue(app.patient.view.value.screening.stats != null, "the screening finished")
+        show()
+        tab(R.string.appNav_results)
+        compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(app.getString(R.string.results_routeTitle)))
+        for (label in listOf(R.string.results_routeRules, R.string.results_routeDevice, R.string.results_routeCloud, R.string.results_routeOpen)) {
+            compose.onAllNodesWithText(app.getString(label))[0].assertExists()
+        }
+        assertTrue(compose.onAllNodesWithText(app.getString(R.string.results_routeFamily)).fetchSemanticsNodes().isEmpty(), "no family row without a family device")
+        assertTappable("results routing")
+        assertCalm()
     }
 
     @Test
