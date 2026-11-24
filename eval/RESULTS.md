@@ -275,14 +275,26 @@ different measurement.
   left open and 20 too long. It never falsely reassures (0 unsafe; the 95% interval reaches 0.8%).
   Agreement is the share of pairs whose right answer is Unknown, plus the hard rules it decides.
   This is the floor a model arm must beat.
-- **Device, cloud and hybrid arms:** not measured (see the table).
+- **Device arm (2026-11-24, test):** Gemini Nano in Chrome 158 on macOS, in a fresh profile whose
+  model was downloaded for this run.
+  - It answered all 102 batches. 17 hit the app's 60 s device timeout (they count as model errors,
+    so Unknown). The median batch took 26 s.
+  - The validator accepted 5 definite soft verdicts. The other soft answers were Unknown: 374 from
+    the model itself, 79 from timeouts, 4 missing from the reply.
+  - Still 0 unsafe; there was 1 wrong exclusion. Before the validator, the model was never unsafe
+    either.
+  - The soft statements carry every fact as citable, which makes the prompts long. That is the
+    likely cause of the timeouts; the app's compiled questions name only 1 to 8 facts.
+- **Cloud and hybrid arms:** not measured (the spend cap). One live call on 2026-11-24 confirmed
+  the 429, and the harness stopped as designed.
 
 **Calls a full run makes** (dry runs, test split):
 
 - **Cloud:** 102 judge calls, about 107k input and 18k output tokens (a conservative estimate: 3
   bytes per token).
 - **With `--facts annotator`:** 30 more calls.
-- **Hybrid:** reuses the device arm's cached replies and pays only for failed batches, at most 102.
+- **Hybrid:** reuses the device arm's cached replies, so it needs only **18 cloud calls**: the 17
+  timeouts plus 1 unreadable reply. That is about 19k input and 3k output tokens.
 - The script prints a USD figure from `PRICE_IN_PER_M` / `PRICE_OUT_PER_M`. Its defaults are
   placeholders, not the model's real price.
 
@@ -310,11 +322,12 @@ Held-out test split only (`benchmarks/trialgpt-split.json`, never tuned on). Agr
 | Arm                       | Facts     | Judge model                   | Pairs | Agreement (95% CI)  | Unsafe (95% CI)  | Unknown (95% CI)    | Wrong exclusions | Agreement when decided | Measured                                                                                                         |
 | ------------------------- | --------- | ----------------------------- | ----- | ------------------- | ---------------- | ------------------- | ---------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | rules (no model)          | rules     | none                          | 489   | 32.3% (28.3%-36.6%) | 0.0% (0.0%-0.8%) | 98.8% (97.4%-99.4%) | 0.0%             | 100.0% of 6            | 2026-11-24                                                                                                       |
-| device                    | rules     | -                             | -     | Not measured yet    | -                | -                   | -                | -                      | `CHROME_PROFILE=<dir> pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm device`               |
+| device                    | rules     | Gemini Nano (Chrome 158)      | 489   | 32.9% (28.9%-37.2%) | 0.0% (0.0%-0.8%) | 97.8% (96.0%-98.7%) | 0.2%             | 90.9% of 11            | 2026-11-24                                                                                                       |
 | cloud                     | rules     | -                             | -     | Not measured yet    | -                | -                   | -                | -                      | `MAX_CALLS=300 pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm cloud`                       |
 | hybrid                    | rules     | -                             | -     | Not measured yet    | -                | -                   | -                | -                      | `CHROME_PROFILE=<dir> MAX_CALLS=300 pnpm --filter @inclusion/eval exec tsx scripts/run-trialgpt.ts --arm hybrid` |
 | reference: TrialGPT GPT-4 | full note | GPT-4 (labels in the dataset) | 489   | 90.0% (87.0%-92.3%) | 4.3% (2.8%-6.5%) | 30.7% (26.8%-34.9%) | 1.4%             | 91.7% of 339           | 4-way labels equal: 83.2%                                                                                        |
 
 - rules (no model), facts from rules: decided by none 482 (agreement 31.3%, unsafe 0); rule 7 (agreement 100.0%, unsafe 0). Without the "not applicable" labels: n 477, agreement 32.9%, unsafe 0.0%, unknown 99.0%. No soft-question settler in this checkout.
+- device, facts from rules: decided by judge 462 (agreement 31.6%, unsafe 0); none 20 (agreement 40.0%, unsafe 0); rule 7 (agreement 100.0%, unsafe 0). Without the "not applicable" labels: n 477, agreement 33.5%, unsafe 0.0%, unknown 97.9%. No soft-question settler in this checkout.
 
 <!-- trialgpt:end -->
