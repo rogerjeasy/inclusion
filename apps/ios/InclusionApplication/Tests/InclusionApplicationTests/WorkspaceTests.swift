@@ -223,14 +223,14 @@ struct WorkspaceTests {
         #expect(c.ready && c.state.saved == ["NCT1"])
     }
 
-    @Test func theDemoIsForcedOnTheDeviceWhateverItsStateSays() async {
-        // Even a demo vault that somehow carries the cloud setting judges device-only.
-        var s = PatientState(); s.privacy = .CLOUD_BACKUP; s.cloudConsentAt = "t"
-        await t.box.vaultFor("demo3").set(PATIENT_KEY, PatientJSON.encode(s))
+    @Test func aDemoJudgesWithTheDialsModeAndSwitchingItOffKeepsItOnTheDevice() async {
+        // A demo's privacy dial works like an account's: Device only never reaches the cloud.
         let c = t.controller()
         c.start(); c.bindSession(SessionUser(uid: "demo3", anonymous: true))
         for _ in 0..<100 where !(c.ready && !c.trialsLoading) { await t.settle() }
         c.loadSample("rosa"); c.confirmAllFacts()
+        #expect(c.state.privacy == .CLOUD_BACKUP)
+        c.setPrivacy(.DEVICE_ONLY)
         await screened(c)
         #expect(!t.judge.modes.isEmpty && t.judge.modes.allSatisfy { $0 == .DEVICE_ONLY })
     }

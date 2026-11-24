@@ -189,11 +189,30 @@ struct PatientControllerTests {
         c.runScreening()
         for _ in 0..<100 where c.running { await settle() }
         #expect(c.stats?.trials == Files.programs.count)
-        #expect(judge.calls > 0 && judge.modes.allSatisfy { $0 == .DEVICE_ONLY })
+        // A demo starts with the cloud backup on: device first, then the de-identified cloud.
+        #expect(judge.calls > 0 && judge.modes.allSatisfy { $0 == .CLOUD_BACKUP })
         #expect(c.stats?.judgedOnDevice == c.stats?.questions)
+        #expect((c.stats?.settledByRules ?? 0) > 0, "the settle-* fixtures hold questions rules answer")
+        #expect(c.state.verdictBy.values.contains(.RULES) && c.state.verdictBy.values.contains(.ON_DEVICE))
         await settle()
         let saved = PatientJSON.decode(await box.vaults["demo"]!.get(PATIENT_KEY))
         #expect(saved.verdicts == c.state.verdicts && saved.lastScreening != nil)
+        #expect(saved.verdictBy == c.state.verdictBy)
+    }
+
+    @Test func aDemoStartsOnTheCloudBackupAndALaterSampleKeepsThePersonsChoice() async {
+        let c = await started()
+        #expect(c.state.privacy == .DEVICE_ONLY)
+        c.loadSample("rosa")
+        #expect(c.state.privacy == .CLOUD_BACKUP && c.state.cloudConsentAt != nil)
+        c.setPrivacy(.DEVICE_ONLY)
+        c.loadSample("mei")
+        #expect(c.state.privacy == .DEVICE_ONLY, "the person switched it off; a later sample keeps that")
+        c.setPrivacy(.CLOUD_BACKUP)
+        #expect(c.state.privacy == .CLOUD_BACKUP, "the dial works in a demo")
+        let account = await started(SessionUser(uid: "acct", anonymous: false))
+        account.loadSample("rosa")
+        #expect(account.state.privacy == .DEVICE_ONLY, "only a demo turns the backup on by itself")
     }
 
     @Test func withoutAModelScreeningIsRulesOnly() async {
@@ -260,13 +279,20 @@ struct PatientControllerTests {
                                                                    "verdicts": .object(server.state.verdicts.mapValues { .string($0.rawValue) })])])])
         let c = await started()
         c.loadSample("rosa"); c.confirmAllFacts()
-        c.setPrivacy(.CLOUD_BACKUP)
-        #expect(c.state.privacy == .DEVICE_ONLY)
         c.runScreening()
         for _ in 0..<100 where c.running || c.stats == nil { await settle() }
         #expect(judge.calls == callsBefore)
-        #expect((c.stats?.prepared ?? 0) > 0)
+        #expect((c.stats?.prepared ?? 0) > 0 && c.stats?.packMissing == false)
         #expect(c.insights?.results.trials.map(\.group) == server.insights?.results.trials.map(\.group))
+        #expect(c.state.verdictBy.values.contains(.PREPARED) && c.state.preparedBy == "m")
+    }
+
+    @Test func aDemoWithoutAPackSaysSoAndJudgesLive() async {
+        let c = await started()
+        c.loadSample("rosa"); c.confirmAllFacts(); c.runScreening()
+        for _ in 0..<100 where c.running || c.stats == nil { await settle() }
+        #expect(c.stats?.prepared == 0 && c.stats?.packMissing == true)
+        #expect(judge.calls > 0)
     }
 
     @Test func factsSignaturesMatchTheWeb() throws {
@@ -314,6 +340,7 @@ struct PatientControllerTests {
     @Test func stateRoundTripsAndManifestRules() {
         var s = PatientState()
         s.privacy = .CLOUD_BACKUP; s.cloudConsentAt = "t"; s.saved = ["NCT1"]; s.autoWipeDays = 30
+        s.verdicts = ["q1": .applies, "q2": .unknown]; s.verdictBy = ["q1": .PREPARED, "q2": .IN_CLOUD]; s.preparedBy = "gemini-x"
         s.shares = [SharedBrief(id: "a", key: "b", createdAt: "c", expiresAt: "d")]
         #expect(PatientJSON.decode(PatientJSON.encode(s)) == s)
         s.cloudConsentAt = nil

@@ -431,6 +431,10 @@ public final class PatientController {
         next.travel = services.data.zip.lookup(s.zip).map { TravelProfile(zip: s.zip, radiusKm: s.radiusKm, lat: $0.lat, lon: $0.lon) }
         next.lastUsedAt = at
         next.sampleId = s.id
+        // A demo is a synthetic patient, so it starts with the cloud backup on to show hybrid
+        // inference: device first, then the de-identified cloud, each call in the ledger. The person
+        // can switch to Device only on the Privacy screen; a later sample keeps that choice.
+        if isDemo && state.sampleId == nil { next.privacy = .CLOUD_BACKUP; next.cloudConsentAt = at }
         stats = nil; event = nil; doorChecks = []; timeline = imp.timeline
         commit(next)
         return ImportSummary(facts: Set(imp.candidates.map(\.id)).count, notes: imp.notes.count, fromModel: 0)
@@ -559,8 +563,6 @@ public final class PatientController {
     public func clearTravel() { update { $0.travel = nil } }
 
     public func setPrivacy(_ mode: PrivacyMode) {
-        // The demo never uses the cloud: its questions are answered by the demo pack (cost control).
-        if isDemo && mode == .CLOUD_BACKUP { return }
         if mode == .DEVICE_ONLY {
             // Takes effect immediately, even mid-screening: the running batch is dropped and the
             // screening carries on from its last checkpoint on this device only.
@@ -617,20 +619,29 @@ public final class PatientController {
         screeningTask = Task {
             defer { running = false }
             if availability == .available { await services.device.prewarm(); modelWarm = true }
-            // Demo: answers prepared in advance replace model calls; leftovers stay on the device.
+            // Demo: answers prepared in advance for the synthetic patient replace model calls; anything
+            // left goes to the live judge, with the dial deciding device only or device then cloud.
             var verdicts = state.verdicts
             var prepared = 0
+            var packMissing = false
+            var preparedBy: String?
+            var preparedKeys: [String] = []
             if demo, !routerHandlesPack, let version {
                 let pack = parseDemoPack(await services.trials.demoPack(version))
-                if let pv = packVerdicts(pack, sampleId: state.sampleId, facts: input.facts, bundleVersion: version, nowIso: services.clock.nowIso()) {
+                let now = services.clock.nowIso()
+                packMissing = !packAvailable(pack, bundleVersion: version, nowIso: now, sampleId: state.sampleId)
+                if let pv = packVerdicts(pack, sampleId: state.sampleId, facts: input.facts, bundleVersion: version, nowIso: now, today: input.now) {
                     prepared = pv.count
+                    preparedKeys = pv.keys.filter { verdicts[$0] == nil }
                     verdicts = pv.merging(verdicts) { _, mine in mine }
+                    preparedBy = pack?.model
                 }
             }
             guard gen == generation else { return }
             guard let out = try? await InclusionApplication.runScreening(
                 facts: input.facts, programs: input.trials, profile: input.profile, verdicts: verdicts, now: input.now,
-                mode: { await MainActor.run { demo ? .DEVICE_ONLY : self.state.privacy } },
+                // The dial is re-read on every call, so switching it off stops the cloud at once.
+                mode: { await MainActor.run { self.state.privacy } },
                 judge: judge, shortlistSize: input.shortlistSize, batchSize: batchSize,
                 onEvent: { e in await MainActor.run { self.event = e } },
                 onCheckpoint: { v in await MainActor.run { if self.generation == gen { self.update { $0.verdicts = v } } } },
@@ -638,13 +649,18 @@ public final class PatientController {
             ) else { return }
             guard gen == generation, !Task.isCancelled else { return }
             let at = services.clock.nowIso()
+            var by = state.verdictBy
+            for q in preparedKeys { by[q] = .PREPARED }
+            by.merge(out.sources) { _, latest in latest }
             update {
                 $0.verdicts = out.verdicts
+                $0.verdictBy = by
+                if let preparedBy { $0.preparedBy = preparedBy }
                 $0.screeningPending = false
                 $0.lastScreening = ScreeningRecord(at: at, trials: out.stats.trials, judgedOnDevice: out.stats.judgedOnDevice, judgedInCloud: out.stats.judgedInCloud, unknown: out.stats.unknown, bundleVersion: version)
             }
             var s = out.stats
-            if demo { s.prepared = prepared }
+            if demo { s.prepared = prepared; s.packMissing = packMissing }
             stats = s
             event = .done(s)
             if let e = tally.value.event(availability, rulesOnly: s.rulesOnly) { sendRouting(e) }
