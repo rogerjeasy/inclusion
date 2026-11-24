@@ -1,8 +1,8 @@
 // Results Before the Call (RBC): new lab values and reports, read on this device, with calm mode,
 // trends against the lab's range, verbatim report sentences with glossary terms, the public test
 // explainer (its badge says which ran), questions for the care team, and the trial doors the new
-// values moved. A photo of a paper report stays on the web and Android (Report Snap is text-only on
-// iOS: Apple's on-device model takes no images).
+// values moved. A photo of a paper report is read as text: Apple Vision recognizes the words on the
+// device (Apple’s on-device model takes no images) and the text pipeline reads them.
 import AuthenticationServices
 import Charts
 import InclusionApplication
