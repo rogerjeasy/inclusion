@@ -2185,3 +2185,72 @@ select.field__input {
 .snap-fact q {
   overflow-wrap: anywhere;
 }
+
+/* ---------- Demo rail: the three demo steps, the next action always in reach ---------- */
+.demo-rail {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--space-2));
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.demo-rail__steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-rail__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+}
+.demo-rail__step--current {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.demo-rail__num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+}
+.demo-rail__step--current .demo-rail__num {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.demo-rail__step--done .demo-rail__num {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+/* Narrow screens: only the current step keeps its words, so the rail stays one short row. */
+@media (max-width: 40rem) {
+  .demo-rail__step:not(.demo-rail__step--current) .demo-rail__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -5,6 +5,7 @@ import { ButtonLink } from '../Button';
 import { DemoButton } from '../DemoButton';
 import { Icon } from '../Icon';
 import { LockScreen } from './AppLock';
+import { DemoRail } from './DemoRail';
 import { ReminderWatcher } from './Reminders';
 import { HearthPrompts } from '../hearth/HearthPrompts';
 
@@ -42,6 +43,7 @@ export function PatientShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
+      {isDemo && !patient.lock.locked && patient.ready && <DemoRail />}
       {!patient.lock.locked && <HearthPrompts />}
       {!patient.lock.locked && <ReminderWatcher />}
       {patient.lock.locked ? (
