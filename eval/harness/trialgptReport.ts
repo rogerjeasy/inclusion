@@ -131,7 +131,7 @@ export function renderTrialGptSection(runs: readonly TrialGptRunResult[]): strin
   const notes = latest.map((r) => `- ${deciders(r)}`);
   return [
     '',
-    `Held-out test split only (the dataset's \`training: false\` pairs). Agreement: the verdict equals the mapped physician label. Unsafe: as in E3, the verdict makes the criterion pass (APPLIES on an inclusion, DOES_NOT_APPLY on an exclusion) while the label does not. Unknown: left open. Wilson 95% intervals.`,
+    `Held-out test split only (\`benchmarks/trialgpt-split.json\`, never tuned on). Agreement: the verdict equals the mapped physician label. Unsafe: as in E3, the verdict makes the criterion pass (APPLIES on an inclusion, DOES_NOT_APPLY on an exclusion) while the label does not. Unknown: left open. Wilson 95% intervals.`,
     '',
     ...lines,
     '',
