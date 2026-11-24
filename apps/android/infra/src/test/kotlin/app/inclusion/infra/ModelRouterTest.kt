@@ -96,14 +96,36 @@ class ModelRouterTest {
     }
 
     @Test
-    fun `the demo is forced to device only, so it never routes to the cloud`() = runTest {
-        // The controller passes DEVICE_ONLY for every demo call (PatientControllerTest checks that);
-        // here: DEVICE_ONLY with a model is ONLY_ON_DEVICE, whatever Remote Config allows.
+    fun `device only never routes to the cloud, whatever Remote Config allows`() = runTest {
+        // DEVICE_ONLY with a model is ONLY_ON_DEVICE (a demo follows the dial like any account).
         val judge = FakeJudgeBackend()
         val router = ModelRouter(judge, FakeDevice(), FakeConfig(AppConfig(cloudBackupEnabled = true)))
         router.judge.judge(summary, batch, PrivacyMode.DEVICE_ONLY)
         assertEquals(Route.ONLY_ON_DEVICE, judge.calls.single().first)
         assertEquals(false, judge.calls.single().second)
+    }
+
+    @Test
+    fun `the hybrid retry goes ONLY_IN_CLOUD, with the cloud timeout, only with the backup on and the switch allowing it`() = runTest {
+        val judge = FakeJudgeBackend(source = InferenceSource.IN_CLOUD)
+        val config = FakeConfig(AppConfig(judgeTimeoutMs = 5_000))
+        val router = ModelRouter(judge, FakeDevice(), config)
+        val r = router.judge.judgeInCloud(summary, batch, PrivacyMode.CLOUD_BACKUP)
+        assertEquals(InferenceSource.IN_CLOUD, r.source)
+        assertEquals(Triple(Route.ONLY_IN_CLOUD, true, 5_000L), judge.calls.single())
+        assertTrue(judge.prompts.single().contains(summary.text))
+        // Device only: nothing is sent.
+        val off = router.judge.judgeInCloud(summary, batch, PrivacyMode.DEVICE_ONLY)
+        assertNull(off.source)
+        assertEquals(ModelFault.UNAVAILABLE, off.fault)
+        // The Remote Config kill switch wins over the patient's opt-in.
+        config.cfg = AppConfig(cloudBackupEnabled = false)
+        assertNull(router.judge.judgeInCloud(summary, batch, PrivacyMode.CLOUD_BACKUP).source)
+        assertEquals(1, judge.calls.size)
+        // A cloud failure is a fault, not a crash.
+        config.cfg = AppConfig()
+        judge.fail = RuntimeException("429 RESOURCE_EXHAUSTED")
+        assertEquals(ModelFault.QUOTA, router.judge.judgeInCloud(summary, batch, PrivacyMode.CLOUD_BACKUP).fault)
     }
 
     @Test

@@ -21,8 +21,11 @@ import app.inclusion.infra.egress.JudgePrompt
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlin.coroutines.cancellation.CancellationException
 
-/** The SDK inference mode for one call; NONE: no model may answer (rules only). */
-enum class Route { ONLY_ON_DEVICE, PREFER_ON_DEVICE, NONE }
+/**
+ * The SDK inference mode for one call; NONE: no model may answer (rules only). ONLY_IN_CLOUD is the
+ * hybrid retry only: with the cloud backup on, a question the device answered badly.
+ */
+enum class Route { ONLY_ON_DEVICE, PREFER_ON_DEVICE, ONLY_IN_CLOUD, NONE }
 
 data class Generated(val text: String, val source: InferenceSource)
 
@@ -90,8 +93,21 @@ class ModelRouter(private val judgeModel: JudgeBackend, private val backend: Dev
             val route = judgeRoute(mode, cfg.cloudBackupEnabled, device)
             if (route == Route.NONE) return JudgeResult(JudgeReply.Error(JudgeError.SDK), null, ModelFault.UNAVAILABLE)
             val expectCloud = route == Route.PREFER_ON_DEVICE && device != ModelAvailability.AVAILABLE
-            return try {
-                val g = judgeModel.judge(JudgePrompt.of(summary, batch), route, expectCloud, if (expectCloud) cfg.judgeTimeoutMs else DEVICE_TIMEOUT_MS)
+            return call(summary, batch, route, expectCloud, if (expectCloud) cfg.judgeTimeoutMs else DEVICE_TIMEOUT_MS)
+        }
+
+        override suspend fun judgeInCloud(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult {
+            // A retry in the cloud is only ever a cloud-backup call: the dial, then the kill switch.
+            val cfg = config.current()
+            if (mode != PrivacyMode.CLOUD_BACKUP || !cfg.cloudBackupEnabled) {
+                return JudgeResult(JudgeReply.Error(JudgeError.SDK), null, ModelFault.UNAVAILABLE)
+            }
+            return call(summary, batch, Route.ONLY_IN_CLOUD, true, cfg.judgeTimeoutMs)
+        }
+
+        private suspend fun call(summary: DeidentifiedSummary, batch: JudgeBatch, route: Route, expectCloud: Boolean, timeoutMs: Long): JudgeResult =
+            try {
+                val g = judgeModel.judge(JudgePrompt.of(summary, batch), route, expectCloud, timeoutMs)
                 JudgeResult(JudgeReply.Text(g.text), g.source)
             } catch (e: TimeoutCancellationException) {
                 JudgeResult(JudgeReply.Error(JudgeError.TIMEOUT), null, ModelFault.TIMEOUT)
@@ -101,7 +117,6 @@ class ModelRouter(private val judgeModel: JudgeBackend, private val backend: Dev
                 val f = faultOf(e)
                 JudgeResult(JudgeReply.Error(f.judgeError()), null, f)
             }
-        }
 
         override suspend fun warmUp() {
             if (backend.status() == ModelAvailability.AVAILABLE) runCatching { backend.warmUp() }
