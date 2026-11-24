@@ -2,7 +2,8 @@
 // trial. Then the soft questions of the shortlist go to the judge, at most 5 per call, built only
 // from the de-identified summary. Every reply passes the fail-closed validator; verdicts are
 // checkpointed after each batch, so a paused or closed tab resumes where it left off. Finally the
-// trials are screened again with the new verdicts.
+// trials are screened again with the new verdicts. Before any of that, the soft questions rules can
+// settle (ECOG, lab thresholds, age; domain/engine/settle.ts) are answered without a model.
 import {
   mergeVerdicts,
   planJudging,
@@ -11,6 +12,7 @@ import {
   type JudgeQuestion,
   type ValidatedVerdict,
   screenIncremental,
+  settleQuestions,
   summarize,
   validateJudgeReply,
   type CriteriaProgram,
@@ -52,8 +54,6 @@ export interface ScreeningStats {
   readonly questions: number;
   readonly judgedOnDevice: number;
   readonly judgedInCloud: number;
-  /** Questions settled by the deterministic rules without any model (soft-question settler). */
-  readonly settledByRules?: number;
   /** Of judgedInCloud: questions a device answered badly, asked again in the cloud. */
   readonly retriedInCloud?: number;
   /** Hearth: questions answered on a trusted family device (end to end encrypted). */
@@ -62,6 +62,8 @@ export interface ScreeningStats {
   readonly unknown: number;
   /** The judge was not available (no on-device model and no cloud backup). */
   readonly rulesOnly: boolean;
+  /** Soft questions answered by rules before any model call (never sent to a judge). */
+  readonly settledByRules: number;
   /** Demo only: questions answered in advance by the demo pack (no model call at all). */
   readonly prepared?: number;
   /** Demo only: no pack is published for this trial list yet (as opposed to edited facts). */
@@ -103,6 +105,8 @@ export interface ScreeningOutput {
   readonly stats: ScreeningStats;
   /** Where each verdict this run added came from. */
   readonly sources: VerdictSources;
+  /** The qhashes this screening settled by rules, sorted (their verdicts are in `verdicts`). */
+  readonly settledByRules: readonly string[];
 }
 
 export async function runScreening(input: ScreeningInput): Promise<ScreeningOutput> {
@@ -113,7 +117,11 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     now: input.now,
     ...(input.shortlistSize !== undefined && { config: { shortlistSize: input.shortlistSize } }),
   };
-  let verdicts = input.verdicts;
+  // Rules first: settled questions never reach a model. A rule's answer replaces only a cached
+  // Unknown (a model that couldn't tell), never a cached Applies or Does not apply.
+  const settled = settleQuestions(input.programs, input.facts, input.verdicts, input.now);
+  const settledByRules = Object.keys(settled).sort();
+  let verdicts: Verdicts = { ...input.verdicts, ...settled };
   // MAT-11: after each round only the trials whose questions got a verdict are checked again.
   let inc = screenIncremental(null, { ...base, verdicts });
   let results = inc.results;
@@ -132,6 +140,7 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
   let retried = 0;
   let rulesOnly = false;
   const sources: Record<string, VerdictSource> = {};
+  for (const q of settledByRules) sources[q] = 'RULES';
   const record = (validated: readonly ValidatedVerdict[], from: VerdictSource) => {
     for (const v of validated) if (v.cacheable) sources[v.qhash] = from;
   };
@@ -216,7 +225,8 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     ...(onFamily > 0 && { judgedOnFamily: onFamily }),
     unknown,
     rulesOnly,
+    settledByRules: settledByRules.length,
   };
   input.onEvent?.({ phase: 'DONE', stats });
-  return { results, verdicts, stats, sources };
+  return { results, verdicts, stats, sources, settledByRules };
 }
