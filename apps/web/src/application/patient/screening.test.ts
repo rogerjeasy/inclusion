@@ -139,3 +139,74 @@ describe('needsCloudRetry', async () => {
     ).toBe(false);
   });
 });
+
+describe('screening orchestrator: questions rules can settle', () => {
+  const ECOG_QHASH = 'sha256:settle-ecog-0-2';
+  const question =
+    'The patient has an ECOG performance status of 0-2, or a Lansky or Karnofsky performance status of at least 50%.';
+  const withEcogQuestion = programs.map((p) =>
+    p.nctId === 'NCT99000002'
+      ? {
+          ...p,
+          soft: [
+            ...p.soft,
+            {
+              id: 's9',
+              kind: 'INCLUSION' as const,
+              span: 'ECOG 0-2, or Lansky/Karnofsky >= 50%',
+              question,
+              plainQuestion: question,
+              facts: ['ecog'],
+              qhash: ECOG_QHASH,
+            },
+          ],
+        }
+      : p,
+  );
+  const asked = (judge: JudgePort) =>
+    vi.mocked(judge.judge).mock.calls.flatMap(([, batch]) => batch.questions.map((q) => q.qhash));
+
+  it('answers them by rules before any model call, and reports which', async () => {
+    const judge = answering('UNKNOWN');
+    const out = await runScreening({
+      ...base,
+      programs: withEcogQuestion,
+      mode: 'DEVICE_ONLY',
+      judge,
+    });
+    expect(out.verdicts[ECOG_QHASH]).toBe('APPLIES');
+    expect(asked(judge)).not.toContain(ECOG_QHASH);
+    expect(asked(judge).length).toBeGreaterThan(0);
+    expect(out.settledByRules).toEqual([ECOG_QHASH]);
+    expect(out.stats.settledByRules).toBe(1);
+    expect(out.stats.questions).toBe(asked(judge).length);
+  });
+
+  it('settles them even when no model is available', async () => {
+    const judge: JudgePort = {
+      judge: vi.fn(
+        async () => ({ reply: { kind: 'ERROR', error: 'SDK' }, source: null }) as JudgeResult,
+      ),
+    };
+    const out = await runScreening({
+      ...base,
+      programs: withEcogQuestion,
+      mode: 'DEVICE_ONLY',
+      judge,
+    });
+    expect(out.stats.rulesOnly).toBe(true);
+    expect(out.verdicts).toEqual({ [ECOG_QHASH]: 'APPLIES' });
+  });
+
+  it('never replaces a cached verdict', async () => {
+    const out = await runScreening({
+      ...base,
+      programs: withEcogQuestion,
+      verdicts: { [ECOG_QHASH]: 'UNKNOWN' },
+      mode: 'DEVICE_ONLY',
+      judge: answering('UNKNOWN'),
+    });
+    expect(out.verdicts[ECOG_QHASH]).toBe('UNKNOWN');
+    expect(out.settledByRules).toEqual([]);
+  });
+});
