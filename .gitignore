@@ -8,11 +8,10 @@ coverage/
 .env.*
 !.env.example
 
-# Firebase
+# Firebase (the emulators write firestore-debug.log, ui-debug.log, database-debug.log, …)
 .firebase/
 firebase-debug.log*
-firestore-debug.log
-ui-debug.log
+*-debug.log
 *.local
 
 # Android / Gradle
@@ -36,6 +35,9 @@ GoogleService-Info.plist
 
 # OS
 .DS_Store
+
+# Local agent worktrees
+.claude/worktrees/
 
 # Secrets: service-account keys and credentials must NEVER be committed
 inclusion-2fd28-firebase-adminsdk-*.json
