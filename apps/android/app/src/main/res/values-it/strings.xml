@@ -428,6 +428,8 @@
     <string name="results_showNotMatchOne">Mostra {count} studio che non corrisponde</string>
     <string name="results_showNotMatchOther">Mostra {count} studi che non corrispondono</string>
     <string name="results_hideNotMatch">Nascondi gli studi che non corrispondono</string>
+    <string name="results_showAll">Mostra tutti ({count})</string>
+    <string name="results_showFewer">Mostra i primi 10</string>
     <string name="results_whyOrder">Perché questo ordine?</string>
     <string name="results_whyOrderBody">Gli studi sono ordinati con una regola fissa e pubblica: prima le possibili corrispondenze, poi meno domande aperte, centri più vicini, fase più avanzata, più centri vicini e infine l’aggiornamento più recente. Nessuno può pagare per un posto migliore.</string>
     <string name="results_saved">Salvato</string>
@@ -435,8 +437,8 @@
     <string name="results_unsave">Rimuovi dai salvati</string>
     <string name="results_excludedOne">{count} studio non aveva nessun centro che recluta entro la sua distanza.</string>
     <string name="results_excludedOther">{count} studi non avevano nessun centro che recluta entro la sua distanza.</string>
-    <string name="results_emptyTitle">Per ora nessuna possibile corrispondenza</string>
-    <string name="results_emptyBody">Può cambiare. Ecco cosa può aiutare:</string>
+    <string name="results_emptyTitle">Nessuno studio è ancora una possibile corrispondenza</string>
+    <string name="results_emptyBody">Gli studi più vicini sono elencati sopra. Questi passi possono aprire altre porte:</string>
     <string name="results_emptyRadius">Aumenti la distanza che può percorrere.</string>
     <string name="results_emptyFacts">Porti al suo team di cura le domande che chiariscono più studi.</string>
     <string name="results_emptyCalendar">Guardi gli studi che potrebbero aprirsi presto.</string>
@@ -1161,6 +1163,7 @@
     <string name="shell_groupTrials">Studi</string>
     <string name="shell_groupCare">Cura e informazione</string>
     <string name="shell_groupSettings">Impostazioni</string>
+    <string name="shell_groupMore">Altri strumenti</string>
     <string name="shell_timeline">Cronologia</string>
     <string name="shell_interview">Domande guidate</string>
     <string name="shell_people">Persone</string>
@@ -2365,6 +2368,16 @@
     <string name="demo_end">Termina la demo</string>
     <string name="demo_badge">Demo</string>
     <string name="demo_banner">Sta vedendo un paziente fittizio. Questa demo è privata e non viene salvata in un account.</string>
+    <string name="demo_railLabel">Passi della demo</string>
+    <string name="demo_step1">Scegliere un paziente fittizio</string>
+    <string name="demo_step2">Confermare i dati</string>
+    <string name="demo_step3">Verificare gli studi</string>
+    <string name="demo_next1">Scegli un paziente</string>
+    <string name="demo_next2">Rivedi i dati</string>
+    <string name="demo_next2Here">Conferma tutto e verifica gli studi</string>
+    <string name="demo_next3">Verifica gli studi</string>
+    <string name="demo_done">Vedi cosa ha lasciato questo dispositivo</string>
+    <string name="demo_stepDone">fatto</string>
     <string name="auth_signInTitle">Accedi</string>
     <string name="auth_createTitle">Crea un account</string>
     <string name="auth_signInSubmit">Accedi</string>

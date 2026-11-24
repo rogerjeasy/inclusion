@@ -428,6 +428,8 @@
     <string name="results_showNotMatchOne">Afficher {count} essai qui ne correspond pas</string>
     <string name="results_showNotMatchOther">Afficher les {count} essais qui ne correspondent pas</string>
     <string name="results_hideNotMatch">Masquer les essais qui ne correspondent pas</string>
+    <string name="results_showAll">Tout afficher ({count})</string>
+    <string name="results_showFewer">Afficher les 10 premiers</string>
     <string name="results_whyOrder">Pourquoi cet ordre ?</string>
     <string name="results_whyOrderBody">Les essais sont classés selon une règle fixe et publique : d’abord les correspondances possibles, puis moins de questions ouvertes, des centres plus proches, une phase plus avancée, plus de centres proches, puis la mise à jour la plus récente. Personne ne peut payer pour être mieux placé.</string>
     <string name="results_saved">Enregistré</string>
@@ -435,8 +437,8 @@
     <string name="results_unsave">Retirer des essais enregistrés</string>
     <string name="results_excludedOne">{count} essai n’avait aucun centre qui recrute dans votre zone de déplacement.</string>
     <string name="results_excludedOther">{count} essais n’avaient aucun centre qui recrute dans votre zone de déplacement.</string>
-    <string name="results_emptyTitle">Aucune correspondance possible pour l’instant</string>
-    <string name="results_emptyBody">Cela peut changer. Voici ce qui peut aider :</string>
+    <string name="results_emptyTitle">Aucun essai n’est encore une correspondance possible</string>
+    <string name="results_emptyBody">Vos essais les plus proches sont listés ci-dessus. Ces étapes peuvent ouvrir d’autres portes :</string>
     <string name="results_emptyRadius">Élargissez votre zone de déplacement.</string>
     <string name="results_emptyFacts">Apportez à votre équipe soignante les questions qui tranchent le plus d’essais.</string>
     <string name="results_emptyCalendar">Regardez les essais qui pourraient s’ouvrir bientôt.</string>
@@ -1161,6 +1163,7 @@
     <string name="shell_groupTrials">Essais</string>
     <string name="shell_groupCare">Soins et apprentissage</string>
     <string name="shell_groupSettings">Réglages</string>
+    <string name="shell_groupMore">Autres outils</string>
     <string name="shell_timeline">Historique</string>
     <string name="shell_interview">Questions guidées</string>
     <string name="shell_people">Personnes</string>
@@ -2365,6 +2368,16 @@
     <string name="demo_end">Quitter la démo</string>
     <string name="demo_badge">Démo</string>
     <string name="demo_banner">Vous voyez un patient fictif. Cette démo est privée et n’est pas enregistrée dans un compte.</string>
+    <string name="demo_railLabel">Étapes de la démo</string>
+    <string name="demo_step1">Choisir un patient fictif</string>
+    <string name="demo_step2">Confirmer les données</string>
+    <string name="demo_step3">Vérifier les essais</string>
+    <string name="demo_next1">Choisir un patient</string>
+    <string name="demo_next2">Revoir les données</string>
+    <string name="demo_next2Here">Tout confirmer et vérifier les essais</string>
+    <string name="demo_next3">Vérifier les essais</string>
+    <string name="demo_done">Voir ce qui a quitté cet appareil</string>
+    <string name="demo_stepDone">fait</string>
     <string name="auth_signInTitle">Se connecter</string>
     <string name="auth_createTitle">Créer un compte</string>
     <string name="auth_signInSubmit">Se connecter</string>

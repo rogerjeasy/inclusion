@@ -14946,6 +14946,76 @@
         }
       }
     },
+    "results_showAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all {count}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout afficher ({count})"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar los {count}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle {count} anzeigen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra tutti ({count})"
+          }
+        }
+      }
+    },
+    "results_showFewer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the top 10"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les 10 premiers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar los 10 primeros"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ersten 10 anzeigen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra i primi 10"
+          }
+        }
+      }
+    },
     "results_whyOrder": {
       "extractionState": "manual",
       "localizations": {
@@ -15197,31 +15267,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No possible matches right now"
+            "value": "No trial is a possible match yet"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune correspondance possible pour l’instant"
+            "value": "Aucun essai n’est encore une correspondance possible"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Por ahora no hay posibles coincidencias"
+            "value": "Ningún ensayo es todavía una posible coincidencia"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gerade keine möglichen Übereinstimmungen"
+            "value": "Noch keine Studie ist ein möglicher Treffer"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per ora nessuna possibile corrispondenza"
+            "value": "Nessuno studio è ancora una possibile corrispondenza"
           }
         }
       }
@@ -15232,31 +15302,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That can change. Here is what may help:"
+            "value": "Your closest trials are listed above. These steps can open more doors:"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cela peut changer. Voici ce qui peut aider :"
+            "value": "Vos essais les plus proches sont listés ci-dessus. Ces étapes peuvent ouvrir d’autres portes :"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eso puede cambiar. Esto puede ayudar:"
+            "value": "Sus ensayos más cercanos están arriba. Estos pasos pueden abrir más puertas:"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das kann sich ändern. Das kann helfen:"
+            "value": "Ihre nächstliegenden Studien stehen oben. Diese Schritte können weitere Türen öffnen:"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Può cambiare. Ecco cosa può aiutare:"
+            "value": "Gli studi più vicini sono elencati sopra. Questi passi possono aprire altre porte:"
           }
         }
       }
@@ -40597,6 +40667,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impostazioni"
+          }
+        }
+      }
+    },
+    "shell_groupMore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More tools"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres outils"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más herramientas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Werkzeuge"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altri strumenti"
           }
         }
       }
@@ -82737,6 +82842,356 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sta vedendo un paziente fittizio. Questa demo è privata e non viene salvata in un account."
+          }
+        }
+      }
+    },
+    "demo_railLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo steps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étapes de la démo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasos de la demo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritte der Demo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passi della demo"
+          }
+        }
+      }
+    },
+    "demo_step1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a synthetic patient"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un patient fictif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir un paciente ficticio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiktive Person wählen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegliere un paziente fittizio"
+          }
+        }
+      }
+    },
+    "demo_step2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm the facts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer les données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar los datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angaben bestätigen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confermare i dati"
+          }
+        }
+      }
+    },
+    "demo_step3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check trials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier les essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studien prüfen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificare gli studi"
+          }
+        }
+      }
+    },
+    "demo_next1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a patient"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un patient"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir un paciente"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Person wählen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un paziente"
+          }
+        }
+      }
+    },
+    "demo_next2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review the facts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoir les données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar los datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angaben ansehen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rivedi i dati"
+          }
+        }
+      }
+    },
+    "demo_next2Here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm all and check trials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout confirmer et vérifier les essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar todo y revisar ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle bestätigen und Studien prüfen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma tutto e verifica gli studi"
+          }
+        }
+      }
+    },
+    "demo_next3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check trials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier les essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studien prüfen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica gli studi"
+          }
+        }
+      }
+    },
+    "demo_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See what left this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir ce qui a quitté cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver qué salió de este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sehen, was dieses Gerät verlassen hat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi cosa ha lasciato questo dispositivo"
+          }
+        }
+      }
+    },
+    "demo_stepDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fait"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hecho"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "erledigt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fatto"
           }
         }
       }

@@ -428,6 +428,8 @@
     <string name="results_showNotMatchOne">{count} Studie zeigen, die nicht passt</string>
     <string name="results_showNotMatchOther">{count} Studien zeigen, die nicht passen</string>
     <string name="results_hideNotMatch">Studien ausblenden, die nicht passen</string>
+    <string name="results_showAll">Alle {count} anzeigen</string>
+    <string name="results_showFewer">Die ersten 10 anzeigen</string>
     <string name="results_whyOrder">Warum diese Reihenfolge?</string>
     <string name="results_whyOrderBody">Studien werden nach einer festen, veröffentlichten Regel sortiert: zuerst mögliche Übereinstimmungen, dann weniger offene Fragen, nähere Zentren, spätere Phase, mehr Zentren in der Nähe und zuletzt die neueste Aktualisierung. Niemand kann für einen besseren Platz bezahlen.</string>
     <string name="results_saved">Gemerkt</string>
@@ -435,8 +437,8 @@
     <string name="results_unsave">Aus Merkliste entfernen</string>
     <string name="results_excludedOne">{count} Studie hatte kein rekrutierendes Zentrum in Ihrer Reiseentfernung.</string>
     <string name="results_excludedOther">{count} Studien hatten kein rekrutierendes Zentrum in Ihrer Reiseentfernung.</string>
-    <string name="results_emptyTitle">Gerade keine möglichen Übereinstimmungen</string>
-    <string name="results_emptyBody">Das kann sich ändern. Das kann helfen:</string>
+    <string name="results_emptyTitle">Noch keine Studie ist ein möglicher Treffer</string>
+    <string name="results_emptyBody">Ihre nächstliegenden Studien stehen oben. Diese Schritte können weitere Türen öffnen:</string>
     <string name="results_emptyRadius">Vergrößern Sie Ihre Reiseentfernung.</string>
     <string name="results_emptyFacts">Bringen Sie die Fragen, die die meisten Studien klären, zu Ihrem Behandlungsteam.</string>
     <string name="results_emptyCalendar">Sehen Sie sich Studien an, die sich bald öffnen könnten.</string>
@@ -1161,6 +1163,7 @@
     <string name="shell_groupTrials">Studien</string>
     <string name="shell_groupCare">Versorgung und Wissen</string>
     <string name="shell_groupSettings">Einstellungen</string>
+    <string name="shell_groupMore">Weitere Werkzeuge</string>
     <string name="shell_timeline">Verlauf</string>
     <string name="shell_interview">Geführte Fragen</string>
     <string name="shell_people">Personen</string>
@@ -2365,6 +2368,16 @@
     <string name="demo_end">Demo beenden</string>
     <string name="demo_badge">Demo</string>
     <string name="demo_banner">Sie sehen eine erfundene Person. Diese Demo gehört nur Ihnen und wird in keinem Konto gespeichert.</string>
+    <string name="demo_railLabel">Schritte der Demo</string>
+    <string name="demo_step1">Fiktive Person wählen</string>
+    <string name="demo_step2">Angaben bestätigen</string>
+    <string name="demo_step3">Studien prüfen</string>
+    <string name="demo_next1">Person wählen</string>
+    <string name="demo_next2">Angaben ansehen</string>
+    <string name="demo_next2Here">Alle bestätigen und Studien prüfen</string>
+    <string name="demo_next3">Studien prüfen</string>
+    <string name="demo_done">Sehen, was dieses Gerät verlassen hat</string>
+    <string name="demo_stepDone">erledigt</string>
     <string name="auth_signInTitle">Anmelden</string>
     <string name="auth_createTitle">Konto erstellen</string>
     <string name="auth_signInSubmit">Anmelden</string>

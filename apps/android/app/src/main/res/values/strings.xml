@@ -428,6 +428,8 @@
     <string name="results_showNotMatchOne">Show {count} trial that is not a match</string>
     <string name="results_showNotMatchOther">Show {count} trials that are not a match</string>
     <string name="results_hideNotMatch">Hide trials that are not a match</string>
+    <string name="results_showAll">Show all {count}</string>
+    <string name="results_showFewer">Show the top 10</string>
     <string name="results_whyOrder">Why this order?</string>
     <string name="results_whyOrderBody">Trials are ordered by a fixed, published rule: possible matches first, then fewer open questions, nearer sites, later phase, more nearby sites, then the most recently updated. Nobody can pay for a higher place.</string>
     <string name="results_saved">Saved</string>
@@ -435,8 +437,8 @@
     <string name="results_unsave">Remove from saved</string>
     <string name="results_excludedOne">{count} trial had no recruiting site within your travel distance.</string>
     <string name="results_excludedOther">{count} trials had no recruiting site within your travel distance.</string>
-    <string name="results_emptyTitle">No possible matches right now</string>
-    <string name="results_emptyBody">That can change. Here is what may help:</string>
+    <string name="results_emptyTitle">No trial is a possible match yet</string>
+    <string name="results_emptyBody">Your closest trials are listed above. These steps can open more doors:</string>
     <string name="results_emptyRadius">Widen how far you can travel.</string>
     <string name="results_emptyFacts">Take the questions that settle the most trials to your care team.</string>
     <string name="results_emptyCalendar">Check the trials that may open soon.</string>
@@ -1161,6 +1163,7 @@
     <string name="shell_groupTrials">Trials</string>
     <string name="shell_groupCare">Care and learning</string>
     <string name="shell_groupSettings">Settings</string>
+    <string name="shell_groupMore">More tools</string>
     <string name="shell_timeline">Timeline</string>
     <string name="shell_interview">Guided questions</string>
     <string name="shell_people">People</string>
@@ -2365,6 +2368,16 @@
     <string name="demo_end">End demo</string>
     <string name="demo_badge">Demo</string>
     <string name="demo_banner">You’re seeing a synthetic patient. This demo is private to you and isn’t saved to an account.</string>
+    <string name="demo_railLabel">Demo steps</string>
+    <string name="demo_step1">Pick a synthetic patient</string>
+    <string name="demo_step2">Confirm the facts</string>
+    <string name="demo_step3">Check trials</string>
+    <string name="demo_next1">Choose a patient</string>
+    <string name="demo_next2">Review the facts</string>
+    <string name="demo_next2Here">Confirm all and check trials</string>
+    <string name="demo_next3">Check trials</string>
+    <string name="demo_done">See what left this device</string>
+    <string name="demo_stepDone">done</string>
     <string name="auth_signInTitle">Sign in</string>
     <string name="auth_createTitle">Create an account</string>
     <string name="auth_signInSubmit">Sign in</string>

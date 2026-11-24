@@ -428,6 +428,8 @@
     <string name="results_showNotMatchOne">Mostrar {count} ensayo que no coincide</string>
     <string name="results_showNotMatchOther">Mostrar {count} ensayos que no coinciden</string>
     <string name="results_hideNotMatch">Ocultar los ensayos que no coinciden</string>
+    <string name="results_showAll">Mostrar los {count}</string>
+    <string name="results_showFewer">Mostrar los 10 primeros</string>
     <string name="results_whyOrder">¿Por qué este orden?</string>
     <string name="results_whyOrderBody">Los ensayos se ordenan con una regla fija y pública: primero las posibles coincidencias, luego menos preguntas abiertas, centros más cercanos, fase más avanzada, más centros cercanos y, por último, la actualización más reciente. Nadie puede pagar por un puesto más alto.</string>
     <string name="results_saved">Guardado</string>
@@ -435,8 +437,8 @@
     <string name="results_unsave">Quitar de guardados</string>
     <string name="results_excludedOne">{count} ensayo no tenía ningún centro que reclute dentro de su distancia.</string>
     <string name="results_excludedOther">{count} ensayos no tenían ningún centro que reclute dentro de su distancia.</string>
-    <string name="results_emptyTitle">Por ahora no hay posibles coincidencias</string>
-    <string name="results_emptyBody">Eso puede cambiar. Esto puede ayudar:</string>
+    <string name="results_emptyTitle">Ningún ensayo es todavía una posible coincidencia</string>
+    <string name="results_emptyBody">Sus ensayos más cercanos están arriba. Estos pasos pueden abrir más puertas:</string>
     <string name="results_emptyRadius">Amplíe la distancia a la que puede viajar.</string>
     <string name="results_emptyFacts">Lleve a su equipo médico las preguntas que resuelven más ensayos.</string>
     <string name="results_emptyCalendar">Revise los ensayos que podrían abrirse pronto.</string>
@@ -1161,6 +1163,7 @@
     <string name="shell_groupTrials">Ensayos</string>
     <string name="shell_groupCare">Cuidados y aprendizaje</string>
     <string name="shell_groupSettings">Ajustes</string>
+    <string name="shell_groupMore">Más herramientas</string>
     <string name="shell_timeline">Cronología</string>
     <string name="shell_interview">Preguntas guiadas</string>
     <string name="shell_people">Personas</string>
@@ -2365,6 +2368,16 @@
     <string name="demo_end">Terminar demo</string>
     <string name="demo_badge">Demo</string>
     <string name="demo_banner">Está viendo un paciente ficticio. Esta demo es privada y no se guarda en ninguna cuenta.</string>
+    <string name="demo_railLabel">Pasos de la demo</string>
+    <string name="demo_step1">Elegir un paciente ficticio</string>
+    <string name="demo_step2">Confirmar los datos</string>
+    <string name="demo_step3">Revisar ensayos</string>
+    <string name="demo_next1">Elegir un paciente</string>
+    <string name="demo_next2">Revisar los datos</string>
+    <string name="demo_next2Here">Confirmar todo y revisar ensayos</string>
+    <string name="demo_next3">Revisar ensayos</string>
+    <string name="demo_done">Ver qué salió de este dispositivo</string>
+    <string name="demo_stepDone">hecho</string>
     <string name="auth_signInTitle">Iniciar sesión</string>
     <string name="auth_createTitle">Crear una cuenta</string>
     <string name="auth_signInSubmit">Iniciar sesión</string>
