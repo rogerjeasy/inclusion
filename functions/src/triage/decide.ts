@@ -1,5 +1,5 @@
 // What validateTriage does with one Daily Pulse triage candidate: publish it if every gate passes
-// (schema, public-domain sources, verbatim spans, references, the fever floor) and it is newer than
+// (schema, CDC/NCI sources only, verbatim spans, references, the fever floor) and it is newer than
 // the program already published; otherwise send it to review or drop it as stale. Deterministic,
 // no AI (ADR-01): the model only proposed the rules, in the console.
 import {

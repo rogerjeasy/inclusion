@@ -68,8 +68,9 @@ which a topoisomerase-I ADC closes every open door and waiting keeps them all op
 
 ### Daily Pulse
 
-Twenty seconds a day (`/pulse`): a PRO-CTCAE tap scale for 11 core symptoms (frequency, severity and
-interference where PRO-CTCAE rates them), a temperature, and optional words in the patient's own voice.
+Twenty seconds a day (`/pulse`): a tap scale for 11 core symptoms, with items adapted from NCI's
+PRO-CTCAE (frequency, severity and interference where PRO-CTCAE rates them; see [NOTICE](NOTICE) for its
+terms), a temperature, and optional words in the patient's own voice.
 
 | Step                                              | Where it runs                                                                                                                                                                                                                                   |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,8 +81,8 @@ interference where PRO-CTCAE rates them), a temperature, and optional words in t
 
 - **The program.** `packages/schema/schemas/triage-program-1.schema.json`; the hand-curated revision 1 is
   `packages/conformance/records/triage-program-1.json`, with 14 rules citing verbatim spans of CDC
-  "Preventing Infections in Cancer Patients" (fever ≥100.4 °F / 38.0 °C), NCI side-effect pages and NCI
-  PRO-CTCAE. Gates (`packages/trials/src/triage.ts`): schema, public-domain US-government sources only,
+  "Preventing Infections in Cancer Patients" (fever ≥100.4 °F / 38.0 °C), NCI side-effect pages and NCI's
+  PRO-CTCAE overview. Gates (`packages/trials/src/triage.ts`): schema, CDC and NCI sources only,
   every span verbatim in its source, symptom/attribute references, and a fever floor no compiled program
   can drop or loosen. Apps take a newer bundled revision only if it parses; otherwise they keep the one
   they ship.

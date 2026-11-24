@@ -166,7 +166,7 @@ describe('triage-program-1', () => {
     ).toBe(false);
   });
 
-  it('only accepts public-domain US-government sources', () => {
+  it('only accepts CDC and NCI sources', () => {
     const p = structuredClone(program) as unknown as { sources: { url: string }[] };
     p.sources[0]!.url = 'https://example.com/fever';
     expect(validateTriageProgram(p).ok).toBe(false);

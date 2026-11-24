@@ -5,8 +5,8 @@
 //
 // Gates:
 //   T1 schema       the program validates against triage-program-1.
-//   T2 sources      every source is a public-domain US-government page, ids are unique, and every
-//                   cite names a listed source.
+//   T2 sources      every source is a CDC or NCI page (an allow-listed host), ids are unique, and
+//                   every cite names a listed source. NOTICE lists each source's terms.
 //   T3 spans        every cited span is a verbatim substring of its source's text.
 //   T4 references   rule ids are unique; every scored symptom is in the program and is rated on
 //                   that attribute; `sustained` does not nest.
@@ -35,7 +35,8 @@ export interface TriageGateResult {
   readonly failures: readonly TriageGateFailure[];
 }
 
-const PUBLIC_DOMAIN_HOSTS = ['www.cdc.gov', 'www.cancer.gov', 'healthcaredelivery.cancer.gov'];
+/** The US-government hosts a triage source may come from (CDC and NCI). */
+const SOURCE_HOSTS = ['www.cdc.gov', 'www.cancer.gov', 'healthcaredelivery.cancer.gov'];
 /** CDC: "Call your doctor immediately if you have a temperature of 100.4ºF (38ºC) or higher." */
 export const FEVER_FLOOR_C = 38.0;
 
@@ -70,7 +71,7 @@ export function runTriageGates(input: unknown): TriageGateResult {
   const sources = new Map<string, string>();
   for (const s of p.sources) {
     const host = hostOf(s.url);
-    if (host === null || !PUBLIC_DOMAIN_HOSTS.includes(host))
+    if (host === null || !SOURCE_HOSTS.includes(host))
       failures.push({ gate: 'T2', code: 'NOT_PUBLIC_DOMAIN', detail: s.id });
     if (sources.has(s.id)) failures.push({ gate: 'T2', code: 'DUPLICATE_SOURCE', detail: s.id });
     sources.set(s.id, normalizeText(s.text));

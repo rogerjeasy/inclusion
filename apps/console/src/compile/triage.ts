@@ -1,6 +1,6 @@
 // Daily Pulse: compile the triage program (triage-program-1) from public guidance, ONLY_IN_CLOUD.
 // The operator supplies the public sources (verbatim excerpts of CDC and NCI pages); the model
-// proposes rules that cite them; the same gates validateTriage runs (schema, public-domain sources,
+// proposes rules that cite them; the same gates validateTriage runs (schema, CDC/NCI sources only,
 // verbatim spans, references, fever floor) run here first, so a candidate that would fail is never
 // written. No patient data exists anywhere in this path.
 import {
