@@ -1,0 +1,25 @@
+{
+  "id": "settle-007-age-17",
+  "description": "At 17 the plain age rules do not apply; \"at least 18, or 12 to 17 with committee approval\" is left to the model.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 17
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    }
+  },
+  "profile": null,
+  "trials": ["NCT99000503-settle-age.json"],
+  "expect": {
+    "verdictsAfter": {
+      "sha256:f4e66f48d847a6ef33c57862e2d6776a4ab687c03a2752174a1b5168c2fa545e": "DOES_NOT_APPLY",
+      "sha256:9f0da1f6b0bebfdcd4d227aee6c6d8395f47c16267c0186f9e517a78f8763481": "DOES_NOT_APPLY",
+      "sha256:867626f0f55787010e55a01701bce4b46f07b9f275717a3c3d29a20e8ea7e1f2": "DOES_NOT_APPLY"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "settle-009-unknown-facts",
+  "description": "Unknown facts settle nothing: ECOG older than its 3-month window, labs missing, an observation in the future.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 47
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    },
+    "ecog": {
+      "value": 1,
+      "observedAt": "2026-07-01"
+    },
+    "anc": {
+      "value": 2.1,
+      "observedAt": "2026-12-01"
+    }
+  },
+  "profile": null,
+  "trials": ["NCT99000501-settle-ecog.json", "NCT99000502-settle-labs.json"],
+  "expect": {
+    "verdictsAfter": {}
+  }
+}

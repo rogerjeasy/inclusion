@@ -1,0 +1,81 @@
+{
+  "id": "settle-008-left-to-the-model",
+  "description": "Every fact is known and fresh, yet nothing is settled: a qualifier (no deterioration, without filgrastim, transfusion allowed), a conjunction with something unread (life expectancy), a condition (if age >= 16, in Japan), a stricter alternative (arm-specific modification), units that do not map (mg/dL bilirubin, creatinine clearance in mL/min/1.73 m2), a different measure (WBC), a negation, and a Karnofsky question that does not list ecog. All reach the judge.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 47
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    },
+    "ecog": {
+      "value": 1,
+      "observedAt": "2026-11-01"
+    },
+    "anc": {
+      "value": 2.1,
+      "observedAt": "2026-11-01"
+    },
+    "platelets": {
+      "value": 210,
+      "observedAt": "2026-11-01"
+    },
+    "hemoglobin": {
+      "value": 11.4,
+      "observedAt": "2026-11-01"
+    },
+    "creatinine_clearance": {
+      "value": 88,
+      "observedAt": "2026-11-01"
+    },
+    "estimated_gfr": {
+      "value": 70,
+      "observedAt": "2026-11-01"
+    },
+    "bilirubin_x_uln": {
+      "value": 0.6,
+      "observedAt": "2026-11-01"
+    },
+    "ast_x_uln": {
+      "value": 0.9,
+      "observedAt": "2026-11-01"
+    },
+    "alt_x_uln": {
+      "value": 0.8,
+      "observedAt": "2026-11-01"
+    },
+    "lvef_percent": {
+      "value": 55,
+      "observedAt": "2026-11-01"
+    }
+  },
+  "profile": null,
+  "trials": ["NCT99000504-settle-open.json"],
+  "expect": {
+    "verdictsAfter": {},
+    "judgeBatches": [
+      [
+        "sha256:b54bc2e679178c9ea146e727055ce8adcd2a681f3128d8c2319f13cf57a7149f",
+        "sha256:db937f45aa730b9cbdd1481247bee07fb5cedb5eecb35e10a993a358bb9759da",
+        "sha256:3ac328bc5c3d0ffdc11786a503ef3aee8d5a504cc89b97e1d4b04100331b383a",
+        "sha256:6c85bdf2495ef4d87b7f1f82a033256df44a2da4cbffd238a2d38e404e21db62",
+        "sha256:abacc65e7b761c0a19e2d81f146f57ebaa7d26b2a57295bce34c02bd7983d4d3"
+      ],
+      [
+        "sha256:c26d1964112534f143a2da650956762bd9370a11a4092941df315f6bca94f102",
+        "sha256:4c75bc477c19cfed63eef590bc1420e246de3451dd583f9c89df73e81a228e65",
+        "sha256:ae16074de07820e1b5e3c383490578768d9c6e755c22dbc45a57ef23b4b0ee96",
+        "sha256:752b3ee9329d291c21f7b0f53239c23c0e7e94cff4b44e47640606f373222fb9",
+        "sha256:f863024f587dd011f88ce580cc4ef5f1b01b7ff63f332d875ebad02d99383308"
+      ],
+      [
+        "sha256:d925b6f17120aab24529e83ffa70a9a6383d51f4c638b087dff86770a2cfa186",
+        "sha256:987b2839ab3ee47d1d1046df4b9d6f2833616179cb58d0e57e085f779153dc0b"
+      ]
+    ]
+  }
+}

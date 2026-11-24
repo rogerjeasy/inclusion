@@ -1,0 +1,67 @@
+{
+  "id": "settle-005-labs-boundaries",
+  "description": "Boundaries and disagreements: ANC 1.5 meets >= 1,500/mm3; platelets 74 fail >= 75,000; AST 4 and ALT 1 make \"AST or ALT > 3 x ULN\" undecided (read either way) and leave \"(or <= 5 x ULN if liver metastases)\" to the model; creatinine clearance 60 is not greater than 60 but meets >= 60, so the creatinine either-or applies; LVEF 50 meets at least 50%.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 47
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    },
+    "anc": {
+      "value": 1.5,
+      "observedAt": "2026-11-01"
+    },
+    "platelets": {
+      "value": 74,
+      "observedAt": "2026-11-01"
+    },
+    "hemoglobin": {
+      "value": 8.9,
+      "observedAt": "2026-11-01"
+    },
+    "creatinine_clearance": {
+      "value": 60,
+      "observedAt": "2026-11-01"
+    },
+    "estimated_gfr": {
+      "value": 29,
+      "observedAt": "2026-11-01"
+    },
+    "bilirubin_x_uln": {
+      "value": 1.6,
+      "observedAt": "2026-11-01"
+    },
+    "ast_x_uln": {
+      "value": 4,
+      "observedAt": "2026-11-01"
+    },
+    "alt_x_uln": {
+      "value": 1,
+      "observedAt": "2026-11-01"
+    },
+    "lvef_percent": {
+      "value": 50,
+      "observedAt": "2026-11-01"
+    }
+  },
+  "profile": null,
+  "trials": ["NCT99000502-settle-labs.json"],
+  "expect": {
+    "verdictsAfter": {
+      "sha256:82e1dfc57a315fc325c0e34e8d971742ff02fc5c928ed5152f2d5f3e3f78cd86": "APPLIES",
+      "sha256:a8d58c9d3a2cd6a1083189bd77eec07520527b16a247b9b0d35858a77ab4fcb0": "DOES_NOT_APPLY",
+      "sha256:87a762bd537649090988a33c468ea4d07cd02ebe90a905527381ae60d9acbbed": "DOES_NOT_APPLY",
+      "sha256:1dc617f8c1d0b6baf238535a29021b9f39107adfad4dc68ad798b687b46f5c96": "DOES_NOT_APPLY",
+      "sha256:80a8afaf5b7e92a11bb1c75593d8e608679d06057921ab1f54e4331bf84bb073": "DOES_NOT_APPLY",
+      "sha256:44098315bfc3d0595e33b817d5ea302bbd444435197bbf4fc9afe22228322cfb": "DOES_NOT_APPLY",
+      "sha256:dd2fdf5aea31076fcc2eccdd1302c3a50674b4682acdc5dd2c49f80637fc47d7": "DOES_NOT_APPLY",
+      "sha256:55ba6531c552ea4daa5fd25686bb7b35765b9e96532cfb91124e94185b6db1e6": "APPLIES",
+      "sha256:3fc8155ead58a5f02fd367fc37d8e6393297953354fc67d20bfa6113bafdd744": "APPLIES"
+    }
+  }
+}

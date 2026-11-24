@@ -1,0 +1,36 @@
+{
+  "id": "settle-002-ecog-2",
+  "description": "ECOG 2 (KPS band 50-70): \"0 or 1\" and \"<= 1\" do not apply, KPS >= 80 does not apply, KPS >= 70 is undecided, and \"0 or 1, or ECOG 2 upon discussion with the sponsor\" is left to the model. One settled DOES_NOT_APPLY makes the trial not a match.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 47
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    },
+    "ecog": {
+      "value": 2,
+      "observedAt": "2026-11-01"
+    }
+  },
+  "profile": null,
+  "trials": ["NCT99000501-settle-ecog.json"],
+  "expect": {
+    "verdictsAfter": {
+      "sha256:4ee0afe5d72ea420137342a7cd44296d9542e9c0bca7c18863a9230f0bcf0a15": "APPLIES",
+      "sha256:3547606ad3926bec95d772a584455d909c860580b8880652f34eda711b387882": "DOES_NOT_APPLY",
+      "sha256:850470c970a6c99bfcbb1f2f376b9b33a8d7382581583909bc78823b717c73cd": "APPLIES",
+      "sha256:269218c1712d2f06cc1211c5286faff6447fc7a059e9d3e5d09ac3d710b8e050": "APPLIES",
+      "sha256:b61925fa4f8dfd8e3cce2d19e4f99f55803a5a08f5898151b7b41fb66a54f8db": "DOES_NOT_APPLY",
+      "sha256:0079a33789ea6db8850445328db64e886d9f81e43d14f10b5097f7fe7d09510a": "DOES_NOT_APPLY",
+      "sha256:bb90e3495700a485e4ab13901347d43df7a20961d303c8285e667dbbcace0dd9": "APPLIES"
+    },
+    "groups": {
+      "NCT99000501": "NOT_A_MATCH"
+    }
+  }
+}

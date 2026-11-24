@@ -3,6 +3,11 @@
 Shared vectors (`vectors/`) and trial fixtures (`fixtures/`) that keep the TypeScript, Kotlin and
 Swift engines identical (ADR-02, OPS-04). CI runs every vector on all three platforms.
 
+`vectors/settle-*.json` cover the soft-question settler (`apps/web/src/domain/engine/settle.ts`):
+before the judge round, a runner settles what rules can (`settleVerdicts`), so settled qhashes
+appear in `verdictsAfter` and never in `judgeBatches`. They use the `NCT990005xx-settle-*.json`
+fixtures, whose soft questions carry the exact wording the settler must (or must not) read.
+
 `hearth/` holds the Hearth family-circle vectors (format `hearth-1`): the privacy-ladder routing
 choice (`ladder.json`), which family device may host a relayed batch (`hosts.json`), the strict parsers of what lives inside a circle ciphertext
 (`envelope.json`), last-writer-wins merging (`lww.json`), pairing codes and the short

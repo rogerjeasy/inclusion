@@ -1,0 +1,35 @@
+{
+  "id": "settle-001-ecog-1",
+  "description": "Rules settle performance-status questions before any model call. ECOG 1: \"ECOG 0-2, or a Lansky or Karnofsky status of at least 50%\" APPLIES (the regression); Karnofsky is read from ECOG through bands (ECOG 1 = KPS 70-90), so KPS >= 70 applies and KPS >= 80 is left to the model.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 47
+    },
+    "sex_at_birth": {
+      "value": "FEMALE"
+    },
+    "primary_cancer": {
+      "value": "BREAST"
+    },
+    "ecog": {
+      "value": 1,
+      "observedAt": "2026-11-01"
+    }
+  },
+  "profile": null,
+  "trials": ["NCT99000501-settle-ecog.json"],
+  "expect": {
+    "verdictsAfter": {
+      "sha256:4ee0afe5d72ea420137342a7cd44296d9542e9c0bca7c18863a9230f0bcf0a15": "APPLIES",
+      "sha256:3547606ad3926bec95d772a584455d909c860580b8880652f34eda711b387882": "APPLIES",
+      "sha256:850470c970a6c99bfcbb1f2f376b9b33a8d7382581583909bc78823b717c73cd": "APPLIES",
+      "sha256:269218c1712d2f06cc1211c5286faff6447fc7a059e9d3e5d09ac3d710b8e050": "APPLIES",
+      "sha256:b61925fa4f8dfd8e3cce2d19e4f99f55803a5a08f5898151b7b41fb66a54f8db": "APPLIES",
+      "sha256:476f2248079c6ad2e02909930f914e6c0a1450d78f23c66025f3c2e2f8abf05b": "APPLIES",
+      "sha256:bb90e3495700a485e4ab13901347d43df7a20961d303c8285e667dbbcace0dd9": "APPLIES",
+      "sha256:b8f323e6167a2dd6016c55cf27e0e0b0c32e05852ea5f28351a8fd305d15027b": "APPLIES"
+    },
+    "judgeBatches": [["sha256:0079a33789ea6db8850445328db64e886d9f81e43d14f10b5097f7fe7d09510a"]]
+  }
+}
