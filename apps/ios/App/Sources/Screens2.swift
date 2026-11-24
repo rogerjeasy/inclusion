@@ -36,14 +36,13 @@ struct ResultsView: View {
                     Button(t(patient.state.lastScreening == nil ? "results_run" : "results_rerun")) { patient.runScreening() }.buttonStyle(.borderedProminent).tapTarget()
                 }
                 if let s = patient.stats {
-                    if patient.isDemo {
-                        if (s.prepared ?? 0) > 0 { Banner(text: t("results_demoSummary", ["trials": t(s.trials == 1 ? "results_checkedTrialsOne" : "results_checkedTrialsOther", ["count": s.trials]), "prepared": t((s.prepared ?? 0) == 1 ? "results_demoPreparedOne" : "results_demoPreparedOther", ["count": (s.prepared ?? 0)]), "onDevice": s.judgedOnDevice]), tone: .success) }
-                        else { Banner(text: t("results_demoNoPack"), tone: .warning) }
-                    } else if s.rulesOnly { Banner(text: t("results_rulesOnly"), tone: .warning) }
-                    else { Banner(text: t("results_doneSummary", ["trials": t(s.trials == 1 ? "results_checkedTrialsOne" : "results_checkedTrialsOther", ["count": s.trials]), "onDevice": t(s.judgedOnDevice == 1 ? "results_doneOnDeviceOne" : "results_doneOnDeviceOther", ["count": s.judgedOnDevice]), "inCloud": s.judgedInCloud, "unknown": t(s.unknown == 1 ? "results_doneUnknownOne" : "results_doneUnknownOther", ["count": s.unknown])]), tone: .success) }
+                    Banner(text: t(s.trials == 1 ? "results_checkedTrialsOne" : "results_checkedTrialsOther", ["count": formatNumber(Double(s.trials))]), tone: .success)
+                    if patient.isDemo && (s.prepared ?? 0) == 0 { Banner(text: t(s.packMissing == true ? "results_demoPackMissing" : "results_demoNoPack"), tone: .warning) }
+                    if s.rulesOnly { Banner(text: t("results_rulesOnly"), tone: .warning) }
                 }
                 if let r = patient.state.lastScreening { Muted(t("results_lastRun", ["date": formatDate(r.at)])) }
             }
+            if let s = patient.stats, !patient.running { RouteSummary(stats: s, isDemo: patient.isDemo) }
             if let results, let insights = patient.insights {
                 if !results.excluded.isEmpty, patient.state.travel != nil { Muted(t(results.excluded.count == 1 ? "results_excludedOne" : "results_excludedOther", ["count": results.excluded.count])) }
                 // MAT-10: the published, deterministic order.
@@ -302,13 +301,79 @@ struct CriterionRow: View {
             .accessibilityAddTraits(open == c.id ? .isSelected : [])
             if open == c.id {
                 Text("\(t("trial_rule")): “\(c.span)”").italic().font(.footnote)
-                if c.source == .soft { Muted(t("trial_softLabel")) }
+                if c.source == .soft, let soft = program.soft.first(where: { $0.id == c.id }) { AnsweredBy(qhash: soft.qhash) }
                 ForEach(c.facts, id: \.self) { f in
                     let fact = patient.state.facts[f].flatMap { $0.status == .CONFIRMED ? $0 : nil }
                     Muted("\(factLabel(f)): " + (fact.map { valueLabel(f, $0.value) + " · " + key("documents_\($0.source.document.rawValue)") + ($0.source.quote.map { " “\($0)”" } ?? "") } ?? t("trial_noFact")))
                 }
                 ForEach(c.unknownReasons, id: \.self) { Muted(key("trial_unknownReasons_\($0.rawValue)")) }
             }
+        }
+    }
+}
+
+/// Hybrid routing, made visible: how many answers each rung of the ladder gave in this screening
+/// (rules, prepared in advance, this device, a family device, the cloud) and how many stay open.
+struct RouteSummary: View {
+    let stats: ScreeningStats
+    let isDemo: Bool
+    struct Row: Identifiable {
+        let id: String, icon: String, label: String, count: Int
+    }
+
+    var rows: [Row] {
+        var out = [Row(id: "rules", icon: sourceIcon(.RULES), label: t("results_routeRules"), count: stats.settledByRules)]
+        if isDemo { out.append(Row(id: "prepared", icon: sourceIcon(.PREPARED), label: t("results_routePrepared"), count: stats.prepared ?? 0)) }
+        out.append(Row(id: "device", icon: sourceIcon(.ON_DEVICE), label: t("results_routeDevice"), count: stats.judgedOnDevice))
+        if let family = stats.judgedOnFamily, family > 0 {
+            out.append(Row(id: "family", icon: sourceIcon(.FAMILY_DEVICE), label: t("results_routeFamily"), count: family))
+        }
+        out.append(Row(id: "cloud", icon: sourceIcon(.IN_CLOUD), label: t("results_routeCloud"), count: stats.judgedInCloud))
+        out.append(Row(id: "open", icon: "circle.dashed", label: t("results_routeOpen"), count: stats.unknown))
+        return out
+    }
+
+    var body: some View {
+        let retried = stats.retriedInCloud ?? 0
+        Section(t("results_routeTitle")) {
+            ForEach(rows) { r in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Label(r.label, systemImage: r.icon)
+                    Spacer(minLength: 8)
+                    Text(formatNumber(Double(r.count))).fontWeight(.semibold).monospacedDigit()
+                }
+                .foregroundStyle(r.count == 0 ? .secondary : .primary)
+                .accessibilityElement(children: .combine)
+            }
+            if retried > 0 {
+                Muted(t(retried == 1 ? "results_routeRetriedOne" : "results_routeRetriedOther", ["count": formatNumber(Double(retried))]))
+            }
+            NavigationLink(t("results_routeLedger")) { PrivacyView() }
+        }
+    }
+}
+
+/// The SF Symbol for where an answer came from (never the only signal: the label says it too).
+func sourceIcon(_ s: VerdictSource) -> String {
+    switch s {
+    case .RULES: "checklist"
+    case .PREPARED: "sparkles"
+    case .ON_DEVICE: "iphone"
+    case .FAMILY_DEVICE: "person.2"
+    case .IN_CLOUD: "cloud"
+    }
+}
+
+/// The source line on a soft question in the Evidence Trail: where its answer came from.
+struct AnsweredBy: View {
+    @Environment(PatientController.self) private var patient
+    let qhash: String
+    var body: some View {
+        if patient.state.verdicts[qhash] != nil {
+            let by = patient.state.verdictBy[qhash]
+            Label(by.map { t("trial_answeredBy_\($0.rawValue)", ["model": patient.state.preparedBy ?? "AI"]) } ?? t("trial_softLabel"),
+                  systemImage: by.map(sourceIcon) ?? "sparkles")
+                .font(.callout).foregroundStyle(.secondary)
         }
     }
 }
