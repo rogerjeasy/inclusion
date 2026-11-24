@@ -13,15 +13,23 @@ export interface WorkspaceNavItem {
 export interface WorkspaceNavGroup {
   readonly label: MessageKey;
   readonly items: readonly WorkspaceNavItem[];
+  /** Folded away under its heading until opened (or until one of its pages is open). */
+  readonly more?: boolean;
 }
 
-/** The signed-in sections, grouped as the sidebar shows them. One source for sidebar and topbar. */
+/**
+ * The signed-in sections, grouped as the sidebar shows them. One source for sidebar and topbar.
+ * The core path comes first (facts, results, where the AI runs); the long tail is folded under
+ * "More tools" so a first visit sees twelve places, not eighteen.
+ */
 export const WORKSPACE_NAV: readonly WorkspaceNavGroup[] = [
   {
     label: 'shell.groupOverview',
     items: [
       { to: PATHS.dashboard, label: 'appNav.home', icon: 'dashboard' },
-      { to: PATHS.pulse, label: 'pulse.nav', icon: 'activity', also: ['/pulse/'] },
+      { to: PATHS.facts, label: 'appNav.facts', icon: 'checklist' },
+      { to: PATHS.results, label: 'appNav.results', icon: 'flask', also: ['/trials/'] },
+      { to: PATHS.privacy, label: 'appNav.privacy', icon: 'shield' },
     ],
   },
   {
@@ -29,15 +37,11 @@ export const WORKSPACE_NAV: readonly WorkspaceNavGroup[] = [
     items: [
       { to: PATHS.records, label: 'appNav.records', icon: 'file' },
       { to: PATHS.inbox, label: 'inbox.nav', icon: 'trend' },
-      { to: PATHS.facts, label: 'appNav.facts', icon: 'checklist' },
-      { to: PATHS.timeline, label: 'shell.timeline', icon: 'route' },
-      { to: PATHS.interview, label: 'shell.interview', icon: 'interview' },
     ],
   },
   {
     label: 'shell.groupTrials',
     items: [
-      { to: PATHS.results, label: 'appNav.results', icon: 'flask', also: ['/trials/'] },
       { to: PATHS.browse, label: 'browse.nav', icon: 'search' },
       { to: PATHS.compare, label: 'compare.nav', icon: 'bookmark' },
       { to: PATHS.doorCheck, label: 'appNav.doorCheck', icon: 'door' },
@@ -48,15 +52,20 @@ export const WORKSPACE_NAV: readonly WorkspaceNavGroup[] = [
     label: 'shell.groupCare',
     items: [
       { to: PATHS.careBrief, label: 'appNav.brief', icon: 'stethoscope' },
-      { to: PATHS.visits, label: 'visitLoop.nav', icon: 'calendar' },
-      { to: PATHS.profiles, label: 'shell.people', icon: 'people' },
       { to: PATHS.circle, label: 'hearth.nav', icon: 'heart', also: [PATHS.circleJoin] },
-      { to: PATHS.glossary, label: 'glossary.nav', icon: 'book' },
     ],
   },
   {
-    label: 'shell.groupSettings',
-    items: [{ to: PATHS.privacy, label: 'appNav.privacy', icon: 'shield' }],
+    label: 'shell.groupMore',
+    more: true,
+    items: [
+      { to: PATHS.pulse, label: 'pulse.nav', icon: 'activity', also: ['/pulse/'] },
+      { to: PATHS.visits, label: 'visitLoop.nav', icon: 'calendar' },
+      { to: PATHS.timeline, label: 'shell.timeline', icon: 'route' },
+      { to: PATHS.interview, label: 'shell.interview', icon: 'interview' },
+      { to: PATHS.profiles, label: 'shell.people', icon: 'people' },
+      { to: PATHS.glossary, label: 'glossary.nav', icon: 'book' },
+    ],
   },
 ];
 

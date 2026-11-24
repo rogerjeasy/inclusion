@@ -114,6 +114,33 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+.side-nav__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  cursor: pointer;
+  list-style: none;
+}
+.side-nav__summary::-webkit-details-marker {
+  display: none;
+}
+.side-nav__summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.side-nav__chevron {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.side-nav__more[open] .side-nav__chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-nav__chevron {
+    transition: none;
+  }
+}
 .side-nav__list {
   display: flex;
   flex-direction: column;

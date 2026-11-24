@@ -17,3 +17,18 @@ describe('activeNavItem', () => {
     expect(new Set(routes).size).toBe(routes.length);
   });
 });
+
+describe('WORKSPACE_NAV', () => {
+  it('shows the core path first and folds the long tail away', () => {
+    const [first] = WORKSPACE_NAV;
+    expect(first?.items.map((i) => i.to)).toEqual([
+      PATHS.dashboard,
+      PATHS.facts,
+      PATHS.results,
+      PATHS.privacy,
+    ]);
+    const visible = WORKSPACE_NAV.filter((g) => !g.more).flatMap((g) => g.items);
+    expect(visible.length).toBeLessThanOrEqual(12);
+    expect(WORKSPACE_NAV.filter((g) => g.more)).toHaveLength(1);
+  });
+});
