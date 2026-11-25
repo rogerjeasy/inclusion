@@ -7,9 +7,10 @@
 //   T1 schema       the program validates against triage-program-1.
 //   T2 sources      every source is a CDC or NCI page (an allow-listed host), ids are unique, and
 //                   every cite names a listed source. NOTICE lists each source's terms.
-//   T3 spans        every cited span is a verbatim substring of its source's text.
-//   T4 references   rule ids are unique; every scored symptom is in the program and is rated on
-//                   that attribute; `sustained` does not nest.
+//   T3 spans        every cited span (rules and self-care tips) is a verbatim substring of its
+//                   source's text.
+//   T4 references   rule and tip ids are unique; every scored symptom is in the program and is
+//                   rated on that attribute; `sustained` does not nest.
 //   T5 safety floor the CDC fever rule is present: RED at 38.0 °C or lower (a compiled program can
 //                   never drop or loosen it).
 import type {
@@ -81,6 +82,7 @@ export function runTriageGates(input: unknown): TriageGateResult {
   const cites = [
     { owner: 'scale', cite: p.scale.cite },
     ...p.rules.flatMap((r) => r.cites.map((cite) => ({ owner: r.id, cite }))),
+    ...(p.tips ?? []).flatMap((t) => t.cites.map((cite) => ({ owner: t.id, cite }))),
   ];
   for (const { owner, cite } of cites) {
     const text = sources.get(cite.source);
@@ -99,16 +101,24 @@ export function runTriageGates(input: unknown): TriageGateResult {
     if (symptoms.has(s.id)) failures.push({ gate: 'T4', code: 'DUPLICATE_SYMPTOM', detail: s.id });
     symptoms.set(s.id, s.attributes);
   }
+  const references = (id: string, when: Condition) =>
+    walk(when, (c, depth) => {
+      if (c.op === 'scoreAtLeast' && !(symptoms.get(c.symptom) ?? []).includes(c.attribute))
+        failures.push({ gate: 'T4', code: 'UNRATED_ATTRIBUTE', detail: id });
+      if (c.op === 'sustained' && depth > 0)
+        failures.push({ gate: 'T4', code: 'NESTED_SUSTAINED', detail: id });
+    });
   const ruleIds = new Set<string>();
   for (const r of p.rules) {
     if (ruleIds.has(r.id)) failures.push({ gate: 'T4', code: 'DUPLICATE_RULE', detail: r.id });
     ruleIds.add(r.id);
-    walk(r.when, (c, depth) => {
-      if (c.op === 'scoreAtLeast' && !(symptoms.get(c.symptom) ?? []).includes(c.attribute))
-        failures.push({ gate: 'T4', code: 'UNRATED_ATTRIBUTE', detail: r.id });
-      if (c.op === 'sustained' && depth > 0)
-        failures.push({ gate: 'T4', code: 'NESTED_SUSTAINED', detail: r.id });
-    });
+    references(r.id, r.when);
+  }
+  const tipIds = new Set<string>();
+  for (const t of p.tips ?? []) {
+    if (tipIds.has(t.id)) failures.push({ gate: 'T4', code: 'DUPLICATE_TIP', detail: t.id });
+    tipIds.add(t.id);
+    references(t.id, t.when);
   }
 
   // T5
@@ -126,7 +136,10 @@ export function runTriageGates(input: unknown): TriageGateResult {
 /** A public page the operator gives the compiler: its metadata and verbatim excerpts. */
 export type TriageSource = TriageProgram1['sources'][number];
 
-/** The fixed parts of every compiled program: the compiler proposes only the rules. */
+/**
+ * The fixed parts of every compiled program: the compiler proposes the rules and the self-care
+ * tips. `tips` are the shipped ones, kept when a reply proposes none.
+ */
 export interface TriageCompileBase {
   readonly revision: number;
   readonly compilerVersion: string;
@@ -135,6 +148,7 @@ export interface TriageCompileBase {
   readonly scale: TriageProgram1['scale'];
   readonly symptoms: TriageProgram1['symptoms'];
   readonly sources: readonly TriageSource[];
+  readonly tips?: TriageProgram1['tips'];
 }
 
 /** The prompt for the compile pass: public guidance only, no patient data of any kind. */
@@ -150,6 +164,7 @@ export function triageCompilePrompt(base: TriageCompileBase): string {
     'Write only rules the sources state. Every rule must cite one to four spans, copied word for word from one source.',
     'Levels: RED means "call your oncology team now"; AMBER means "tell your care team today".',
     'Ratings use the PRO-CTCAE scales from 0 (none) to 4 (very severe, almost constantly, very much).',
+    'Also write self-care tips: plain things the person can do themselves that the sources state, each with a condition for when it shows and one to four spans copied word for word. Tips never change the level.',
     'Conditions: {"op":"temperatureAtLeast","celsius":n}, {"op":"scoreAtLeast","symptom":id,"attribute":a,"value":1-4},',
     '{"op":"sustained","days":2-14,"when":condition}, {"op":"any"|"all","args":[conditions]}.',
     '',
@@ -158,15 +173,19 @@ export function triageCompilePrompt(base: TriageCompileBase): string {
     '',
     sources,
     '',
-    'Return JSON: {"rules":[{"id":"kebab-case","level":"RED"|"AMBER","when":{...},"message":"<one of the advice names>","cites":[{"source":"id","span":"..."}]}]}.',
+    'Return JSON: {"rules":[{"id":"kebab-case","level":"RED"|"AMBER","when":{...},"message":"<one of the advice names>","cites":[{"source":"id","span":"..."}]}],',
+    '"tips":[{"id":"kebab-case","when":{...},"message":"<one of the tip names>","cites":[{"source":"id","span":"..."}]}]}.',
   ].join('\n');
 }
 
-/** The response schema for the compile pass (only the rules array). */
+/** The response schema for the compile pass (the rules and the self-care tips). */
 export function triageCompileSchema(): object {
   return {
     type: 'object',
-    properties: { rules: { type: 'array', items: { type: 'object' } } },
+    properties: {
+      rules: { type: 'array', items: { type: 'object' } },
+      tips: { type: 'array', items: { type: 'object' } },
+    },
     required: ['rules'],
   };
 }
@@ -190,6 +209,8 @@ export function assembleTriageProgram(reply: string, base: TriageCompileBase): u
   }
   const rules = (payload as { rules?: unknown } | null)?.rules;
   if (!Array.isArray(rules)) return null;
+  const proposed = (payload as { tips?: unknown }).tips;
+  const tips = Array.isArray(proposed) && proposed.length > 0 ? proposed : base.tips;
   return {
     programVersion: 'triage-program-1',
     revision: base.revision,
@@ -199,6 +220,7 @@ export function assembleTriageProgram(reply: string, base: TriageCompileBase): u
     symptoms: base.symptoms,
     sources: base.sources,
     rules,
+    ...(tips !== undefined && { tips }),
     green: { message: 'keepLogging' },
   };
 }

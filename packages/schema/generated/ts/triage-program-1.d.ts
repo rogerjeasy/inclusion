@@ -33,6 +33,10 @@ export type Message =
   | "mouthEating"
   | "mouthSore"
   | "pain";
+/**
+ * A closed list of self-care tips, translated in the apps' catalogs (pulse.tip.<message>).
+ */
+export type TipMessage = "takeTemperature" | "keepNumbers";
 
 /**
  * triage-program-1: the Daily Pulse red/amber/green rules. Compiled once in the cloud from US-government guidance (CDC and NCI pages), checked by deterministic gates and shipped in the bundle. Each rule cites verbatim spans of its source text (gate T3). The engine on the device evaluates the rules; no model ever triages. Symptom terms and their five-point scores, 0 (none, never, not at all) to 4 (very severe, almost constantly, very much), are adapted from NCI's PRO-CTCAE; see NOTICE for its terms.
@@ -2423,6 +2427,12 @@ export interface TriageProgram1 {
    */
   rules: [Rule, ...Rule[]];
   /**
+   * Plain-language self-care tips from the same public sources, compiled once and shipped with the rules. A tip shows under the day's triage when its condition holds. Tips never change the level and never replace the call to the care team; every tip cites verbatim spans (gate T3).
+   *
+   * @maxItems 40
+   */
+  tips?: Tip[];
+  /**
    * What the patient sees when no rule fires. Never "you're fine".
    */
   green: {
@@ -2517,4 +2527,14 @@ export interface AllOf {
     | [Condition, Condition, Condition, Condition, Condition, Condition]
     | [Condition, Condition, Condition, Condition, Condition, Condition, Condition]
     | [Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition];
+}
+export interface Tip {
+  id: string;
+  when: Condition;
+  message: TipMessage;
+  /**
+   * @minItems 1
+   * @maxItems 4
+   */
+  cites: [Cite] | [Cite, Cite] | [Cite, Cite, Cite] | [Cite, Cite, Cite, Cite];
 }

@@ -76,6 +76,44 @@ describe('triage gates', () => {
     loosened.rules[0]!.when = { op: 'temperatureAtLeast', celsius: 38.5 };
     expect(codes(loosened)).toContain('T5:FEVER_RULE_MISSING');
   });
+
+  it('ships self-care tips that cite their sources', () => {
+    expect(shipped.tips?.map((t) => t.id)).toEqual(['take-temperature', 'keep-numbers']);
+  });
+
+  it('T1: a tip must use a known tip message', () => {
+    const p = clone();
+    (p.tips![0] as { message: string }).message = 'restAndYoullBeFine';
+    expect(codes(p)[0]).toBe('T1:SCHEMA');
+  });
+
+  it('T2/T3: a tip span must be verbatim in a listed source', () => {
+    const unknown = clone();
+    unknown.tips![0]!.cites[0]!.source = 'blog';
+    expect(runTriageGates(unknown).failures).toContainEqual({
+      gate: 'T2',
+      code: 'UNKNOWN_SOURCE',
+      detail: 'take-temperature',
+    });
+    const invented = clone();
+    invented.tips![1]!.cites[0]!.span = 'A fever usually goes away on its own.';
+    expect(runTriageGates(invented).failures).toContainEqual({
+      gate: 'T3',
+      code: 'SPAN_NOT_VERBATIM',
+      detail: 'keep-numbers',
+    });
+  });
+
+  it('T4: rejects duplicate tips and attributes a symptom is not rated on', () => {
+    const p = clone();
+    p.tips!.push({ ...p.tips![0]! });
+    p.tips!.push({
+      ...p.tips![1]!,
+      id: 'constipation-often',
+      when: { op: 'scoreAtLeast', symptom: 'constipation', attribute: 'frequency', value: 1 },
+    });
+    expect(codes(p)).toEqual(expect.arrayContaining(['T4:DUPLICATE_TIP', 'T4:UNRATED_ATTRIBUTE']));
+  });
 });
 
 describe('triage compile contract', () => {
@@ -86,12 +124,14 @@ describe('triage compile contract', () => {
     scale: shipped.scale,
     symptoms: shipped.symptoms,
     sources: shipped.sources,
+    ...(shipped.tips && { tips: shipped.tips }),
   };
 
   it('puts only public guidance in the prompt', () => {
     const prompt = triageCompilePrompt(base);
     expect(prompt).toContain('SOURCE cdc-fever');
     expect(prompt).toContain('100.4ºF (38ºC)');
+    expect(prompt).toContain('self-care tips');
   });
 
   it('assembles the model rules onto the fixed base, then the gates decide', () => {
@@ -99,6 +139,18 @@ describe('triage compile contract', () => {
     const p = assembleTriageProgram(reply, base) as TriageProgram1;
     expect(p.revision).toBe(2);
     expect(runTriageGates(p).pass).toBe(true);
+  });
+
+  it('keeps the shipped tips when the reply proposes none, and takes proposed ones', () => {
+    const kept = assembleTriageProgram(JSON.stringify({ rules: shipped.rules }), base);
+    expect((kept as TriageProgram1).tips).toEqual(shipped.tips);
+    const one = shipped.tips!.slice(0, 1);
+    const proposed = assembleTriageProgram(
+      JSON.stringify({ rules: shipped.rules, tips: one }),
+      base,
+    );
+    expect((proposed as TriageProgram1).tips).toEqual(one);
+    expect(runTriageGates(proposed).pass).toBe(true);
   });
 
   it('returns null for a reply that is not a rules object', () => {

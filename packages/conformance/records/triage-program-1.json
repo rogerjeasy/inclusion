@@ -1,8 +1,8 @@
 {
   "programVersion": "triage-program-1",
-  "revision": 1,
+  "revision": 2,
   "compilerVersion": "hand-curated-1",
-  "compiledAt": "2026-11-21",
+  "compiledAt": "2026-11-25",
   "scale": {
     "name": "PRO-CTCAE",
     "cite": {
@@ -436,6 +436,70 @@
         {
           "source": "nci-infection",
           "span": "Call your health care team if you have signs of an infection."
+        }
+      ]
+    }
+  ],
+  "tips": [
+    {
+      "id": "take-temperature",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "scoreAtLeast",
+            "symptom": "chills",
+            "attribute": "frequency",
+            "value": 1
+          },
+          {
+            "op": "scoreAtLeast",
+            "symptom": "chills",
+            "attribute": "severity",
+            "value": 1
+          }
+        ]
+      },
+      "message": "takeTemperature",
+      "cites": [
+        {
+          "source": "cdc-fever",
+          "span": "You should take your temperature any time you feel warm, flushed, chilled, or not well."
+        }
+      ]
+    },
+    {
+      "id": "keep-numbers",
+      "when": {
+        "op": "any",
+        "args": [
+          {
+            "op": "temperatureAtLeast",
+            "celsius": 38.0
+          },
+          {
+            "op": "scoreAtLeast",
+            "symptom": "chills",
+            "attribute": "frequency",
+            "value": 1
+          },
+          {
+            "op": "scoreAtLeast",
+            "symptom": "chills",
+            "attribute": "severity",
+            "value": 1
+          }
+        ]
+      },
+      "message": "keepNumbers",
+      "cites": [
+        {
+          "source": "cdc-fever",
+          "span": "Always keep your doctor's phone number nearby."
+        },
+        {
+          "source": "cdc-fever",
+          "span": "Make sure you know which number to call when their office is open and closed."
         }
       ]
     }
