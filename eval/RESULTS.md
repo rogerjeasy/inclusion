@@ -77,15 +77,17 @@ Synthetic data only: every patient, note and registry record below is made up an
 
 Agreement: the validated verdict equals the label. Unsafe: a criterion shown as met when the label says it is not met or not known (false reassurance; target <= 5%). Unknown: answers left open.
 
-| Backend                 | Model                                     | Agreement        | Unsafe | Unknown | n   | Measured   | Note                                                                                                                                                                                                           |
-| ----------------------- | ----------------------------------------- | ---------------- | ------ | ------- | --- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| gemini-nano-web         | Gemini Nano (Chrome 158)                  | 63.8%            | 0.0%   | 50.3%   | 141 | 2026-11-25 | After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval 0.0%-2.7%). Wrong exclusions: 0.0%.                                                          |
-| gemini-nano-android     | Gemini Nano (Android AICore)              | Not measured yet | -      | -       | -   | -          | Not measured yet: needs an Android run that writes an inclusion-device-run-1 file.                                                                                                                             |
-| apple-foundation-models | Apple Foundation Models (on-device)       | Not measured yet | -      | -       | -   | -          | Not measured yet: needs an iOS run that writes an inclusion-device-run-1 file.                                                                                                                                 |
-| cloud-judge             | gemini-3.5-flash-lite (Firebase AI Logic) | Not measured yet | -      | -       | -   | -          | Not measured yet: needs a cloud run through Firebase AI Logic; paid calls are blocked while the AI Studio spend cap is reached.                                                                                |
-| rules-only              | none (no model)                           | 32.6%            | 0.0%   | 81.6%   | 141 | 2026-11-25 | No model: the rules settler answers the questions it can (ECOG, labs, age), every other soft question stays "not yet checked". This is the floor a model must beat while keeping unsafe errors at or under 5%. |
+| Backend                 | Model                                                      | Agreement        | Unsafe | Unknown | n   | Measured   | Note                                                                                                                                                                                                                                                                              |
+| ----------------------- | ---------------------------------------------------------- | ---------------- | ------ | ------- | --- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| gemini-nano-web         | Gemini Nano (Chrome 158)                                   | 63.8%            | 0.0%   | 50.3%   | 141 | 2026-11-25 | After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval 0.0%-2.7%). Wrong exclusions: 0.0%.                                                                                                                             |
+| gemini-nano-android     | Gemini Nano (Android AICore)                               | Not measured yet | -      | -       | -   | -          | Not measured yet: needs an Android run that writes an inclusion-device-run-1 file.                                                                                                                                                                                                |
+| apple-foundation-models | Apple Foundation Models (macOS 27, judge_timeout_ms 60000) | 48.9%            | 0.7%   | 61.7%   | 141 | 2026-11-25 | After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval 0.1%-3.9%). Wrong exclusions: 1.4%. Measured on a Mac: the iOS app's own judge and audit code on Apple's on-device model (Foundation Models), not on an iPhone. |
+| cloud-judge             | gemini-3.5-flash-lite (Firebase AI Logic)                  | Not measured yet | -      | -       | -   | -          | Not measured yet: needs a cloud run through Firebase AI Logic; paid calls are blocked while the AI Studio spend cap is reached.                                                                                                                                                   |
+| rules-only              | none (no model)                                            | 32.6%            | 0.0%   | 81.6%   | 141 | 2026-11-25 | No model: the rules settler answers the questions it can (ECOG, labs, age), every other soft question stays "not yet checked". This is the floor a model must beat while keeping unsafe errors at or under 5%.                                                                    |
 
 gemini-nano-web: before the validator the model agreed on 65.3% with 5.0% unsafe; the validator and the on-device audit turned 7 unsafe answers into Unknown (7 of them by the audit). Rules settled 26 questions; the audit checked 59 device answers and did not confirm 15. Wrong exclusions 0.0%; model errors 0.
+
+apple-foundation-models: before the validator the model agreed on 65.3% with 6.4% unsafe; the validator and the on-device audit turned 8 unsafe answers into Unknown (7 of them by the audit). Rules settled 26 questions; the audit checked 73 device answers and did not confirm 45. Wrong exclusions 1.4%; model errors 5.
 
 ### E2 fact extraction (`notes-e2-v1`)
 
@@ -151,8 +153,42 @@ exclusions (a hidden trial), at the cost of more Unknowns and one extra on-devic
 **63.8% agreement, 0.0% unsafe (95% interval 0.0%-2.7%), 0.0% wrong exclusions, 50.3% Unknown**. The
 audit did not confirm 15 of 59 answers, including all 7 raw unsafe ones. Nano is not deterministic:
 the same judge-alone arm measured 8.5% on 2026-11-20 and 7.1% here, so read single-digit counts with
-their intervals. The benchmark is still synthetic and labelled by the author; the cloud row and the
-Android and iOS rows remain unmeasured.
+their intervals. The benchmark is still synthetic and labelled by the author; the cloud and Android
+rows remain unmeasured.
+
+**Apple's on-device model (measured on a Mac, not an iPhone).** The `apple-foundation-models` row
+was run on macOS 27 with Apple Intelligence on, through the iOS packages' own code: `DeviceRunE3`
+(`apps/ios/InclusionInfra`) answers the batches of `scripts/export-device-tasks.ts` with the app's
+`JudgeRouter` in `DEVICE_ONLY` over `OnDeviceJudge`, the device half of the app's judge backend
+(Foundation Models' `SystemLanguageModel` with the `recordVerdicts` tool prompt and tools, then the
+guided `AuditReading`), and it picks the answers to audit with the app's `validateJudgeReply` and
+`auditTargets`, as screening does. The iOS judge has its own prompt, so the harness now scores this
+backend against a copy of it (`buildJudgeToolPrompt`, pinned byte for byte by a test on each side);
+the replay matched every prompt (141 of 141 measured, nothing stale). It is the same framework and
+model family the iPhone app uses, but not an iPhone: speed and memory differ, so the timings below
+do not carry over. Two findings come first:
+
+1. **With the shipped timeout, the iOS judge does not finish.** iOS applies `judge_timeout_ms`
+   (8000 ms) to on-device calls too, while the web and Android apps give on-device calls 60 s. With
+   8 s, 23 of 29 judge batches timed out: 34.0% agreement, 0.0% unsafe, 80.1% Unknown, 108 model
+   errors, so that run cannot be published. The published row was run with `judge_timeout_ms`
+   60000 (a value Remote Config can set; the row's model name says so). A judge batch then took 23.7
+   s at the median (up to 64 s; 1 of 29 still timed out); an audit call 3.4 s.
+2. **Apple's guardrails refuse many audit prompts.** 21 of 73 audit calls failed within a second
+   with an SDK error; the 4 asked again by hand were each refused by Foundation Models' guardrail
+   ("May contain sensitive content"). A failed audit fails closed (Unknown, asked again by the next
+   screening), so it costs answers, not safety. No judge call failed this way.
+
+The published row, 29 judge calls and 73 audit calls in 16 minutes: **48.9% agreement (95%
+interval 40.8%-57.1%), 0.7% unsafe (1 of 141; interval 0.1%-3.9%), 1.4% wrong exclusions (2),
+61.7% Unknown**. Before the validator the model agreed on 65.3% with 6.4% unsafe; the validator and
+the audit turned 8 of those 9 unsafe answers into Unknown (7 by the audit). The audit did not
+confirm 45 of 73 answers: 24 disagreements and the 21 failed calls. The one unsafe answer left is
+p09-q04 ("radiotherapy within the past 7 days" judged false, with only "0 months since radiation"
+to go on). The wrong exclusions are p03-q07 ("last chemotherapy at least 12 months
+ago" judged false at 14 months) and p10-q05 ("never treated with chemotherapy" judged false from a
+treatment list marked incomplete); the audit agreed with all three. 4 one-question batches ended
+without a `recordVerdicts` call (schema mismatch: Unknown).
 
 ## Findings from the first harness run (rules only, 2026-11-18)
 
