@@ -187,6 +187,11 @@ public enum HearthEnvelope {
     /// How many days of Daily Pulse the patient's device shares (older days are withdrawn).
     public static let pulseShareDays = 14
 
+    /// The owner's sharing switches, in the circle document (every member reads them): shareRecords
+    /// covers facts, results and the screening summary, sharePulse the Daily Pulse days. Missing
+    /// means on; false means the owner withdrew that kind. Alerts are never covered.
+    public static let sharingKeys: Set<String> = ["shareRecords", "sharePulse"]
+
     /// One day of Daily Pulse as the circle sees it: the triage level shown that day, the worst
     /// rating (1 to 4) of each symptom felt and the temperature. Never the patient's words or a note.
     public static func parsePulseDay(_ v: JSONValue?) -> Bool {
@@ -224,6 +229,7 @@ public enum HearthEnvelope {
         switch kind {
         case .members: return matches(key, "^[A-Za-z0-9_-]{11}$") && parseMember(v)
         case .circle: return (key == "name" && isName(v)) || (key == "clinicPhone" && matches(str(v), "^[+0-9 ()-]{3,24}$"))
+            || (sharingKeys.contains(key) && bool(v) != nil)
         case .caps: return key == "device" && parseCaps(v)
         case .alerts: return matches(key, "^[A-Za-z0-9_-]{8,22}$") && parseAlert(v)
         case .facts: return matches(key, "^[a-z][a-z0-9_]{1,63}$") && factValue(v)
