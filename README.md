@@ -184,14 +184,20 @@ deterministic and uses no model: it applies each path to a copy of the confirmed
 on the day the path is assumed to stop working (3, 6 or 12 months), and asks the Eligibility Calendar
 which doors then open on a date. Each path shows the doors open today, closed, still open and opening on
 dates, the trial's Burden Profile, and travel from site coordinates (straight-line distance at 60 km/h
-times the listing's visit schedule), with a horizontal timeline and an accessible table whose cells have
+times the listing's visit schedule, shown as the time of each round trip and hours of travel a month),
+with a horizontal timeline and an accessible table whose cells have
 IDs. An optional summary is written `ONLY_ON_DEVICE` from the table alone; each sentence must cite a cell
 and quote only its numbers, or it is dropped (fail closed to the template wording). The header says _For a
 conversation with your oncologist_; there is no ranking, recommendation, survival or efficacy figure.
-Scenarios are saved in the encrypted vault, and _Add to the brief_ puts a Keep-doors-open section in the
+Door Check opens Crossroads with the checked drug as the first path ("Compare paths in Crossroads"; the
+drug is handed over in memory, never in a URL). The summary check reads word edges in every script, so
+French or German advice words with accents are dropped as English ones are. Scenarios are saved in the
+encrypted vault, and _Add to the brief_ puts a Keep-doors-open section in the
 printed brief, its PDF and the encrypted share link (same JSON on all three platforms). Conformance:
 `packages/conformance/vectors/crossroads-*.json`, with five synthetic fixtures for Rosa's progression in
-which a topoisomerase-I ADC closes every open door and waiting keeps them all open.
+which a topoisomerase-I ADC closes every open door and waiting keeps them all open; the table cells,
+template, brief JSON, summary validator and Door Check hand-off are pinned by
+`packages/conformance/crossroads/crossroads.json`.
 
 | Platform | Crossroads                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------------------ |
@@ -212,13 +218,18 @@ terms), a temperature, and optional words in the patient's own voice.
 | Red / amber / green                               | No model: a deterministic engine over `triage-program-1`                                                                                                                                                                                        |
 | Compiling the triage program from public guidance | `ONLY_IN_CLOUD`, once, in the console; then `validateTriage` gates it and the next bundle ships it                                                                                                                                              |
 
-- **The program.** `packages/schema/schemas/triage-program-1.schema.json`; the hand-curated revision 1 is
+- **The program.** `packages/schema/schemas/triage-program-1.schema.json`; the hand-curated revision 2 is
   `packages/conformance/records/triage-program-1.json`, with 14 rules citing verbatim spans of CDC
   "Preventing Infections in Cancer Patients" (fever ≥100.4 °F / 38.0 °C), NCI side-effect pages and NCI's
   PRO-CTCAE overview. Gates (`packages/trials/src/triage.ts`): schema, CDC and NCI sources only,
   every span verbatim in its source, symptom/attribute references, and a fever floor no compiled program
   can drop or loosen. Apps take a newer bundled revision only if it parses; otherwise they keep the one
-  they ship.
+  they ship. Revision 2 adds plain-language **self-care tips**, each citing verbatim CDC spans and gated
+  like the rules; every triage card shows the tips that apply, the line "This doesn't replace your
+  clinic's instructions", and, under a red card, the quieter activity line when tiring days are on
+  the agenda.
+- **Weight.** An optional weight (kg or lb) with the check-in; a 30-day trend, and a visit-agenda item
+  at 5% lost (raised at 10%). Weight is not a trial fact yet.
 - **Safety copy.** RED shows the clinic's after-hours number first (set at first use, kept in the
   encrypted vault). GREEN never says "you're fine": "Keep logging. Call if anything changes." Every card
   says the app doesn't replace the clinic's instructions.
@@ -267,10 +278,12 @@ Open **Visits** (web `/visits`, Android and iOS from Home).
 
   Every value carries a verbatim quote that is checked against the text (a number must appear in its quote, and a medicine's quote must name it). Each item is confirmed before saving. Saving re-screens incrementally: "Trials re-screened: X. Now a possible match: Y."
 
+- **What is this drug?** Each medicine found in the After-Visit Summary, and the Door Check alert, has a public explainer: the same `PREFER_IN_CLOUD` → on-device → glossary path as "What is a CEA test?", with a prompt type that can only be built from an exact name in the bundled RxNorm table (no dose, no free text), logged on the Privacy Ledger as public (`MODEL_PUBLIC_DRUG_EXPLAINER`). A demo never asks the cloud.
+- **Polished wording (optional, on the device).** The agenda's lines can be reworded by the on-device model; a rewrite is kept only if it keeps every number and shown value and adds no "eligible" or guarantee wording. The original wording is one tap away, and the shared link keeps the standard wording.
 - **Proactive Door Check.** A confirmed planned or started medicine runs Door Check for its class. When trials would close, a time-boxed alert ("Starting capecitabine would close 3 trials you match today…") runs until the first dose (or for 14 days), links the trials and tops the agenda.
 - **Demo.** Rosa's synthetic After-Visit Summary ("Echo 2026-10: LVEF 58%", "Plan: start capecitabine") plays the whole loop without a model. A demo reads only its synthetic summary.
 
-Conformance: `packages/conformance/visits` (agenda ranking, proactive Door Check trigger, After-Visit Summary rules) runs on all three platforms.
+The alert names the nearest closing trial's distance ("…including one 64 km away"). Conformance: `packages/conformance/visits` (agenda ranking, proactive Door Check trigger and nearest distance, After-Visit Summary rules, the drug prompt, agenda polishing) runs on all three platforms.
 
 | Platform | After-Visit Summary                                                                  | Reminder                             | Print / share                 |
 | -------- | ------------------------------------------------------------------------------------ | ------------------------------------ | ----------------------------- |
@@ -335,17 +348,19 @@ Every model call on iOS goes through one adapter, `apps/ios/InclusionInfra/Sourc
 - **Calm mode (opt-in).** Immediately released results that are potentially cancer-diagnostic carry higher odds of more worry (OR 1.55), and the authors recommend identifying and supporting anxious patients before and during release ([Suresh et al., JAMA Netw Open 2026](https://doi.org/10.1001/jamanetworkopen.2026.40246)). Results can wait until the care team has called, followed by a reminder after 2 days: a card in the app and, on Android, one quiet system notification (WorkManager; the job sees only an opaque key and a time, and the lock screen shows only "Inclusion has an update").
 - **Trial doors.** Adding the values re-screens the trials and says which doors opened or closed, for example "Your ANC is back to 1.8. 2 trials' blood-count rules now pass."
 - **"What is a CEA test?"** This question goes to a separate model instance set to `PREFER_IN_CLOUD`. Its prompt type (`PublicTestPrompt`) can only be built from the public test table. It falls back to the on-device model, then to the built-in glossary. A badge on the same screen as the private, on-device reading says which one ran, and the Privacy Ledger records it as public.
+- **The Doors tab.** When new values open or close trial doors, the Doors tab carries a count ("4 trials changed with your new results" for screen readers; the pulse stops under reduced motion) until a Doors screen is opened.
+- **Questions for the next visit's clinician.** The neutral questions are headed with the clinician of the next visit ("Questions for Dr. Patel") when one is set.
 - **Visit agenda.** `resultsAgendaItems(results, now)` exports the same results to the visit agenda (`AgendaContribution`).
 
 **Demo:** the synthetic portal sends Rosa's low CBC from 6 Nov, then her recovered CBC and a CT report with a new 6 mm nodule. Daniel and Mei each get one delivery.
 
 **Conformance:** the diff, trend, door-change, narrative-reading and report-term logic is checked on all three platforms by `packages/conformance/results/results.json`. The web generates it with `UPDATE_FIXTURES=1`.
 
-| Platform | New results from                                                                                                                                                                                                  | Public explainer                                                                                        | Gaps                                                                                                                                                                                          |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                                                                                                                                               | `PREFER_IN_CLOUD` → on-device → glossary                                                                | Photo needs Chrome's on-device model; sentences need the text detector                                                                                                                        |
-| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery)                                                                                                                             | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                         | No Health Connect change token for medical records, so each check re-reads them; no background check                                                                                          |
-| iOS      | SMART portal re-pull (refresh token or reconnect), HealthKit anchored and observer queries with background delivery (a quiet generic notification when the vault is locked), FHIR file, photo (camera or library) | `PREFER_IN_CLOUD` (iOS 27+) → on-device → glossary, applied by the app (the iOS SDK has no hybrid mode) | The photo's words are read by Apple Vision on the device, not by the model (Apple's on-device model takes no images); the calm-mode reminder is posted when New results opens, not on a timer |
+| Platform | New results from                                                                                                                                                                                                  | Public explainer                                                                                        | Gaps                                                                                                                                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                                                                                                                                               | `PREFER_IN_CLOUD` → on-device → glossary                                                                | Photo needs Chrome's on-device model; sentences need the text detector                                                                                                                                             |
+| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery)                                                                                                                             | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                         | No Health Connect change token for medical records, so each check re-reads them. A connected portal is checked in the background every 6 hours (WorkManager, one quiet notification; calm mode holds results back) |
+| iOS      | SMART portal re-pull (refresh token or reconnect), HealthKit anchored and observer queries with background delivery (a quiet generic notification when the vault is locked), FHIR file, photo (camera or library) | `PREFER_IN_CLOUD` (iOS 27+) → on-device → glossary, applied by the app (the iOS SDK has no hybrid mode) | The photo's words are read by Apple Vision on the device, not by the model (Apple's on-device model takes no images); the calm-mode reminder is a quiet local notification at its time                             |
 
 ## Hearth: the family circle that lends its intelligence (PRV-14)
 
@@ -368,15 +383,21 @@ answer the patient's trial questions when the patient's own device has no model.
   rotates every key to a new circle id at once.
 - **The privacy ladder.** This device, then a trusted family device (the same de-identified
   `buildJudgePrompt` batch, sealed to the host's roster key; the host runs it with `ONLY_ON_DEVICE`;
-  the requester runs the same fail-closed validator; a timeout or refusal stays Unknown), then the
+  the requester runs the same fail-closed validator; a timeout or refusal stays Unknown; the host also
+  runs the on-device audit on its own definite answers, and the requester keeps only what both readings
+  agree on), then the
   opt-in de-identified cloud, then rules only. The capability badge says "AI on Ana's laptop:
   end-to-end encrypted, never the cloud"; the ledger records the rung and shows "0 bytes sent to any
   cloud model". Routing and host selection are conformance vectors (`ladder.json`, `hosts.json`).
+- **Daily Pulse in the circle.** The patient's device shares the last 14 days of Pulse with the owner
+  and caregivers (level, worst rating per symptom, temperature; never the patient's words). Viewers get
+  alerts only.
 - **Alerts.** `publishCircleAlert(kind, messageKey, params)` (web `useCircleAlerts()`, Android
   `HearthController.publishCircleAlert`, iOS `HearthController.publishCircleAlert`) is the integration
   point for Daily Pulse's red flag: a newly saved RED check-in sends one quiet alert (web
   `PulseAlertBridge`, Android `pulse.onRedFlag`, iOS `PulseAlertBridge` in `HearthWiring`). Alerts carry message keys only, so the lock screen says just "Inclusion:
-  Rosa may need a call."; the alert opens with a "Call the clinic" button.
+  Rosa may need a call."; tapping the notice opens the Family circle at the alert, with a "Call the
+  clinic" button (the owner sets the clinic phone in the circle).
 - **Direct link (WebRTC fast path).** When two members are open at the same time, a WebRTC data
   channel opens between them; the relay goes only over it, and shared documents go over it at once
   as well as to the mailbox (which keeps them for members who are offline). Signalling (hello, offer,
@@ -395,11 +416,11 @@ answer the patient's trial questions when the patient's own device has no model.
   model, or the prepared demo pack). Two demo tabs can also pair over Firestore: they are separate
   anonymous users, which capability mailboxes allow.
 
-| Platform | Circle and sync                                                                                                                                                            | Relay client | Relay host                                             | Not yet                                                             |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------ | ------------------------------------------------------------------- |
-| Web      | Create, pair (QR, code, SAS), roles, revoke, sync, caregiver fact review, direct link (RTCPeerConnection, public STUN only)                                                | Yes          | Yes (Gemini Nano in Chrome)                            | Push while closed (lane D)                                          |
-| Android  | Create, pair (QR drawn and scanned with CameraX + ZXing, code, SAS), roles, revoke, sync, alerts, caregiver fact review, direct link (`stream-webrtc-android`)             | Yes          | Yes (Gemini Nano, with consent)                        | No simulated laptop in the demo (the direct link needs two devices) |
-| iOS      | Create, pair (QR drawn with CoreImage, camera scan with VisionKit, code, SAS), roles (change by rotation), revoke, sync, caregiver fact review, alerts with a quiet notice | Yes          | Yes (Apple's on-device model, `DeviceTask.relayJudge`) | Direct link (mailbox only)                                          |
+| Platform | Circle and sync                                                                                                                                                                                                                                                                                              | Relay client | Relay host                                             | Not yet                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------ | ------------------------------------------------------------------- |
+| Web      | Create, pair (QR, code, SAS), roles, revoke, sync, caregiver fact review, direct link (RTCPeerConnection, public STUN only)                                                                                                                                                                                  | Yes          | Yes (Gemini Nano in Chrome)                            | Push while closed (lane D)                                          |
+| Android  | Create, pair (QR drawn and scanned with CameraX + ZXing, code, SAS), roles, revoke, sync of facts, results, the screening summary and Pulse (the patient's device publishes them), alerts with an in-app notice that opens the circle, caregiver view and fact review, direct link (`stream-webrtc-android`) | Yes          | Yes (Gemini Nano, with consent)                        | No simulated laptop in the demo (the direct link needs two devices) |
+| iOS      | Create, pair (QR drawn with CoreImage, camera scan with VisionKit, code, SAS), roles (change by rotation), revoke, sync, caregiver fact review, alerts with a quiet notice                                                                                                                                   | Yes          | Yes (Apple's on-device model, `DeviceTask.relayJudge`) | Direct link (mailbox only)                                          |
 
 ### Hearth push: alerts that reach a family member while the app is closed
 
