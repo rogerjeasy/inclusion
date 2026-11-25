@@ -31,6 +31,8 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +46,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -95,6 +100,10 @@ fun NewResultsScreen(app: InclusionApplication, nav: NavHostController, view: Pa
     var busy by remember { mutableStateOf(false) }
     var outcome by remember { mutableStateOf<CheckOutcome?>(null) }
     val portalOutcome by app.results.lastOutcome.collectAsState()
+    // Leaving the inbox: what it showed as new is now opened (the Today count goes back to zero).
+    DisposableEffect(Unit) { onDispose { app.results.markAllSeen() } }
+    // Reports that came in while nothing could read them (a background check) are read now.
+    LaunchedEffect(Unit) { app.results.rereadPending() }
 
     fun go(block: suspend () -> CheckOutcome) {
         busy = true; outcome = null
@@ -148,7 +157,7 @@ fun NewResultsScreen(app: InclusionApplication, nav: NavHostController, view: Pa
                         modifier = Modifier.heightIn(min = Tap),
                     ) { Text(t(R.string.inbox_sources_photo)) }
                 }
-                if (inbox.portalConnected && !view.isDemo) Muted(t(R.string.inbox_sources_connected))
+                if (inbox.portalConnected && !view.isDemo) Muted(t(R.string.android_resultsCheck_connected))
                 Muted(t(R.string.inbox_sources_photoBody) + if (view.modelAvailability != ModelAvailability.AVAILABLE) " " + t(R.string.inbox_sources_photoNeedsModel) else "")
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 (outcome ?: portalOutcome)?.let { OutcomeBanner(it) }
@@ -416,7 +425,9 @@ private fun DeliveryCard(app: InclusionApplication, nav: NavHostController, view
         Muted(t(R.string.inbox_notMeaning))
         val questions = app.results.questions(d, view.state)
         if (questions.isNotEmpty()) {
-            Text(t(R.string.inbox_questions_title), style = MaterialTheme.typography.titleSmall)
+            // "Questions for Dr. Patel" when the next visit names who it is with.
+            val title = app.results.questionsHeading(app.visits.next())
+            Text(fill(ctx.key(title.key.replace('.', '_')), title.params.toList().toTypedArray()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             Muted(t(R.string.inbox_questions_hint))
             questions.forEachIndexed { i, q -> Text("${i + 1}. " + fill(ctx.key(q.key.replace('.', '_')), q.params.toList().toTypedArray())) }
         }
@@ -430,9 +441,17 @@ private fun DeliveryCard(app: InclusionApplication, nav: NavHostController, view
 
 @Composable
 private fun Doors(nav: NavHostController, view: PatientView, d: Delivery, history: List<LabValue>) {
-    val ctx = LocalContext.current
     val doors = d.doors ?: run { Muted(t(R.string.inbox_addedNoTrials)); return }
     val lines = doorAnnouncements(d, history)
+    // TalkBack announces the door changes as they appear (opened and closed doors are announced).
+    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        DoorLines(nav, view, d, doors, lines)
+    }
+}
+
+@Composable
+private fun DoorLines(nav: NavHostController, view: PatientView, d: Delivery, doors: app.inclusion.domain.results.ResultDoorChanges, lines: List<app.inclusion.application.DoorAnnouncement>) {
+    val ctx = LocalContext.current
     if (lines.isEmpty() && doors.opened.isEmpty() && doors.closed.isEmpty()) { Banner(t(R.string.inbox_addedNone)); return }
     for (a in lines) {
         val group = ctx.key("inbox_doors_groups_${a.category.name}")

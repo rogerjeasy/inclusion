@@ -16,6 +16,7 @@ import app.inclusion.application.CalmMode
 import app.inclusion.application.CheckOutcome
 import app.inclusion.application.Explanation
 import app.inclusion.application.InferenceSource
+import app.inclusion.application.VisitInput
 import app.inclusion.records.demoFeed
 import app.inclusion.ui.InclusionApp
 import app.inclusion.ui.InclusionTheme
@@ -85,6 +86,24 @@ class NewResultsScreenTest {
         idle()
         scrollTo(app.getString(R.string.inbox_explain_cloud))
         compose.onNodeWithText("A CEA test measures a protein in the blood.").assertExists()
+    }
+
+    @Test
+    fun `Today counts new results, the questions name the next visit's clinician, and leaving clears the count`() {
+        kotlin.test.assertNull(app.visits.addVisit(VisitInput("2999-01-01", clinician = "Dr. Patel")))
+        compose.setContent { InclusionTheme(ThemeChoice.LIGHT) { InclusionApp(app) } }
+        idle()
+        val count = app.getString(R.string.inbox_today_newOne)
+        compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(count))
+        val open = app.getString(R.string.inbox_nav)
+        compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(open))
+        compose.onAllNodesWithText(open)[0].performClick()
+        idle()
+        scrollTo("Questions for Dr. Patel")
+        // Back to Today: what the inbox showed is now opened.
+        compose.onAllNodes(hasText(app.getString(R.string.appNav_today)))[0].performClick()
+        idle()
+        kotlin.test.assertEquals(0, app.results.inbox(app.patient.view.value.state).unread)
     }
 
     @Test

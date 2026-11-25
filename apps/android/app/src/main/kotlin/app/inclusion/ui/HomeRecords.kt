@@ -95,6 +95,8 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
             val inbox = app.results.inbox(s)
             SectionCard(t(R.string.inbox_title)) {
                 Muted(t(R.string.inbox_sources_body))
+                // "1 new result to read.": never a value here; results are read on their own screen.
+                if (inbox.unread > 0) Text(fill(key("inbox_today_new${if (inbox.unread == 1) "One" else "Other"}"), arrayOf("count" to inbox.unread)), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 if (inbox.held > 0) Text(fill(key("inbox_held_body${if (inbox.held == 1) "One" else "Other"}"), arrayOf("count" to inbox.held)))
                 Button(onClick = { nav.navigate(Routes.NEW_RESULTS) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.inbox_nav)) }
             }
