@@ -227,10 +227,12 @@ struct HomeView: View {
                 if patient.isDemo { Synthetic() }
                 Header(eyebrow: t("home_eyebrow"), title: s.sources.first { $0.kind == .SAMPLE }.map { t("home_titleSample", ["name": $0.label]) } ?? t("home_title"), lede: t("home_lede"))
                 if let p = patient.activeProfile { Banner(text: t("profiles_active", ["name": p.label])) }
-                // Results Before the Call: new lab values and reports.
-                NavigationLink { NewResultsView() } label: {
-                    Label(t("inbox_nav") + (patient.resultsUnread > 0 ? " (\(patient.resultsUnread))" : ""), systemImage: "chart.line.uptrend.xyaxis")
-                }.buttonStyle(.bordered).tapTarget()
+                // A demo with no patient yet starts by choosing one, as on the web.
+                if s.facts.isEmpty && patient.isDemo { Card(title: t("home_pickSample")) { Muted(t("home_pickSampleBody")); SamplePicker() } }
+                // Today: the day comes first. The Daily Pulse check-in, new results (Results Before
+                // the Call), the next visit and door alerts; then the trial-matching summary.
+                SectionLinks(tab: .today, prominent: .pulse)
+                NextVisitCard()
                 if !patient.alerts.isEmpty {
                     Card(title: t("ios_amend_homeTitle")) {
                         Muted(t("ios_amend_homeBody"))
@@ -251,10 +253,10 @@ struct HomeView: View {
                         Button(t("home_dismiss")) { patient.dismissChanges() }.tapTarget()
                     }
                 }
+                HearthAlertsCard()
                 if !patient.answers.isEmpty { Card(title: t("home_answersTitle")) { Muted(t("home_answersBody")); NavigationLink(t("home_reviewAnswers")) { BriefView() } } }
                 if s.facts.isEmpty {
-                    if patient.isDemo { Card(title: t("home_pickSample")) { Muted(t("home_pickSampleBody")); SamplePicker() } }
-                    else {
+                    if !patient.isDemo {
                         Card(title: t("home_startTitle")) {
                             Muted(t("home_startBody"))
                             ButtonRow {
@@ -282,24 +284,6 @@ struct HomeView: View {
                             ForEach(impacts.prefix(3), id: \.fact) { i in Text("• \(factLabel(i.fact)): \(t(i.settles == 1 ? "impact_settlesOne" : "impact_settlesOther", ["count": i.settles]))") }
                         }
                     }
-                }
-                if !patient.programs.isEmpty {
-                    ButtonRow {
-                        NavigationLink(t("browse_fromHome")) { BrowseView() }.buttonStyle(.bordered).tapTarget()
-                        NavigationLink(t("compare_nav")) { SavedCompareView() }.buttonStyle(.bordered).tapTarget()
-                        NavigationLink(t("glossary_nav")) { GlossaryView() }.buttonStyle(.bordered).tapTarget()
-                    }
-                }
-                NextVisitCard()
-                HearthAlertsCard()
-                ButtonRow {
-                    NavigationLink(t("pulse_nav")) { PulseView() }.buttonStyle(.borderedProminent).tapTarget()
-                    NavigationLink(t("hearth_nav")) { HearthView() }.buttonStyle(.bordered).tapTarget()
-                    NavigationLink(t("appNav_records")) { RecordsView() }.buttonStyle(.bordered).tapTarget()
-                    NavigationLink(t("appNav_brief")) { BriefView() }.buttonStyle(.bordered).tapTarget()
-                    NavigationLink(t("crossroads_nav")) { CrossroadsView() }.buttonStyle(.bordered).tapTarget()
-                    NavigationLink(t("visitLoop_nav")) { VisitsView() }.buttonStyle(.bordered).tapTarget()
-                    NavigationLink(t("preferences_label")) { SettingsView() }.buttonStyle(.bordered).tapTarget()
                 }
                 if !s.airplaneOffered && !s.facts.isEmpty {
                     Card(title: t("home_airplaneTitle")) {
