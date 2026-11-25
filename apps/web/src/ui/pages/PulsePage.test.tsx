@@ -19,6 +19,13 @@ async function saved(
   return (await patient.port.openVault(uid).get(PATIENT_KEY)) as PatientState;
 }
 
+/** The local date `ago` days before the fake clock's day (fakePatient: 2026-11-15). */
+const localDay = (ago: number): string => {
+  const d = new Date(AT);
+  d.setDate(d.getDate() - ago);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 const deviceModel = (reply: object) => ({
   availability: vi.fn(async () => 'available' as const),
   download: vi.fn(async () => 'available' as const),
@@ -64,6 +71,17 @@ describe('Daily Pulse', () => {
     expect(within(card).getByText('Call your oncology team now')).toBeInTheDocument();
     expect(within(card).getByText(/38.0 °C \(100.4 °F\) or higher/)).toBeInTheDocument();
     expect(within(card).getAllByText(/CDC: “Call your doctor immediately/)[0]).toBeInTheDocument();
+    // A self-care tip from the same public source, below the decision; and the card itself says
+    // it does not replace the clinic's instructions.
+    expect(within(card).getByRole('heading', { name: 'What you can do now' })).toBeInTheDocument();
+    expect(within(card).getByText(/Keep your clinic’s numbers nearby/)).toBeInTheDocument();
+    expect(
+      within(card).getByText(/CDC: “Always keep your doctor's phone number nearby/),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByText(/does not replace your clinic’s own instructions/),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/does not replace your clinic’s own instructions/)).toHaveLength(1);
 
     await waitFor(async () => {
       const c = (await saved(patient)).pulse?.checkins[0];
@@ -71,7 +89,7 @@ describe('Daily Pulse', () => {
       expect(c?.triage).toEqual({
         level: 'RED',
         rules: ['fever', 'mouth-eating', 'mouth-sore'],
-        revision: 1,
+        revision: 2,
       });
       expect(c?.items).toHaveLength(2);
     });
@@ -106,6 +124,58 @@ describe('Daily Pulse', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save today’s check-in' }));
     const card = await screen.findByRole('status', { name: 'Tell your care team today' });
     expect(within(card).getByText(/A new mouth sore can be a sign/)).toBeInTheDocument();
+  });
+
+  it('adds a quieter line under the triage when tiring days are on the visit agenda', async () => {
+    const tired = { fatigue: { severity: 2 } };
+    await renderPatient('/pulse', {
+      state: {
+        pulse: {
+          ...CLINIC,
+          checkins: [
+            { date: localDay(2), at: `${localDay(2)}T19:00:00.000Z`, ratings: tired },
+            { date: localDay(1), at: `${localDay(1)}T19:00:00.000Z`, ratings: tired },
+          ],
+        },
+      },
+    });
+    fireEvent.click(await screen.findByLabelText('Tiredness or lack of energy: Moderate'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save today’s check-in' }));
+    const card = await screen.findByRole('status', {
+      name: 'Keep logging. Call if anything changes.',
+    });
+    expect(
+      within(card).getByText(/Your energy has been low for 3 days in a row\. .*ECOG.*next visit/),
+    ).toBeInTheDocument();
+  });
+
+  it('saves a weight typed in pounds as kilograms, and rejects an impossible one', async () => {
+    const { patient } = await renderPatient('/pulse', { state: { pulse: CLINIC } });
+    const weight = await screen.findByLabelText('Weight (optional)');
+    fireEvent.change(weight, { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save today’s check-in' }));
+    expect(await screen.findByText(/Enter a body weight/)).toBeInTheDocument();
+    fireEvent.change(weight, { target: { value: '150' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save today’s check-in' }));
+    await waitFor(async () => expect((await saved(patient)).pulse?.checkins[0]?.weightKg).toBe(68));
+  });
+
+  it('puts weight lost over the last 30 days on the visit agenda', async () => {
+    await renderPatient('/pulse', {
+      state: {
+        pulse: {
+          ...CLINIC,
+          checkins: [
+            { date: localDay(20), at: `${localDay(20)}T19:00:00.000Z`, ratings: {}, weightKg: 70 },
+            { date: localDay(1), at: `${localDay(1)}T19:00:00.000Z`, ratings: {}, weightKg: 63 },
+          ],
+        },
+      },
+    });
+    expect(
+      await screen.findByText(/Weight down 10% in the last 30 days: 70 kg on/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Weight: 154\.3 lb on .*, 138\.9 lb on/)).toBeInTheDocument();
   });
 
   it('rejects an impossible temperature', async () => {

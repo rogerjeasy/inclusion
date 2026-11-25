@@ -3,10 +3,12 @@
 // readers, so nothing depends on seeing the colours.
 import {
   FEVER_C,
+  kgToPounds,
   lastDays,
   SYMPTOMS,
   symptomSeries,
   temperatureSeries,
+  weightChange,
   usePreferences,
   usePulse,
   type AgendaContribution,
@@ -84,6 +86,13 @@ export function PulseTrends() {
     symptomSeries(checkins, s, today, TREND_DAYS).some((v) => v !== null && v > 0),
   );
   const level = (v: number) => t(`pulse.scale.severity${v}` as MessageKey);
+  const weight = weightChange(checkins, today);
+  // Shown in the unit the check-in offers first (pounds in English, else kilograms).
+  const mass = (kg: number) =>
+    language === 'en'
+      ? `${formatNumber(language, kgToPounds(kg))} lb`
+      : `${formatNumber(language, kg)} kg`;
+  const day = (iso: string) => formatDate(language, iso, { day: 'numeric', month: 'short' });
   return (
     <section className="stack" aria-labelledby="pulse-trends-title">
       <div className="stack stack--sm">
@@ -92,6 +101,16 @@ export function PulseTrends() {
           {t('pulse.trends.title')}
         </h2>
         <p className="muted">{t('pulse.trends.lede')}</p>
+        {weight && (
+          <p>
+            {t('pulse.trends.weight', {
+              from: mass(weight.fromKg),
+              fromDate: day(weight.fromDate),
+              to: mass(weight.toKg),
+              toDate: day(weight.toDate),
+            })}
+          </p>
+        )}
       </div>
       <div className="grid trend-grid">
         {temps.some((v) => v !== null) && (

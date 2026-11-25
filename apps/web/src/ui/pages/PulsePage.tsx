@@ -18,8 +18,9 @@ export function PulsePage() {
   const [editing, setEditing] = useState(false);
   const [clinicOpen, setClinicOpen] = useState(false);
   if (!pulse.ready) return <PageStatus />;
-  const { result, todayCheckIn, clinic, drift, program } = pulse;
+  const { result, todayCheckIn, clinic, drift, program, activityDays } = pulse;
   const showForm = editing || todayCheckIn === undefined;
+  const showResult = result !== null && !editing;
   const time = todayCheckIn
     ? formatDate(language, todayCheckIn.at, {
         hour: 'numeric',
@@ -31,15 +32,23 @@ export function PulsePage() {
   return (
     <PatientShell>
       <PageHeader eyebrow={t('pulse.eyebrow')} title={t('pulse.title')} lede={t('pulse.lede')} />
-      <p className="fine-print muted cluster cluster--sm">
-        <Icon name="info" />
-        {t('pulse.notInstead')}
-      </p>
+      {/* The triage card carries this line itself once it shows. */}
+      {!showResult && (
+        <p className="fine-print muted cluster cluster--sm">
+          <Icon name="info" />
+          {t('pulse.notInstead')}
+        </p>
+      )}
       {pulse.isDemo && <p className="fine-print muted">{t('pulse.demoNote')}</p>}
 
-      {result && !editing && (
+      {showResult && (
         <div className="stack stack--sm">
-          <TriageCard result={result} clinic={clinic} program={program} />
+          <TriageCard
+            result={result}
+            clinic={clinic}
+            program={program}
+            activityDays={activityDays}
+          />
           <div className="cluster cluster--sm">
             <span className="fine-print muted">{t('pulse.result.savedAt', { time })}</span>
             <Button variant="ghost" onClick={() => setEditing(true)}>

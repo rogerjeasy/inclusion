@@ -46,6 +46,12 @@ describe('Today', () => {
     expect(
       await screen.findByRole('heading', { name: 'Keep logging. Call if anything changes.' }),
     ).toBeInTheDocument();
+    // The card on Today, too, says it does not replace the clinic's own instructions.
+    expect(
+      within(
+        screen.getByRole('status', { name: 'Keep logging. Call if anything changes.' }),
+      ).getByText(/does not replace your clinic’s own instructions/),
+    ).toBeInTheDocument();
     expect(screen.queryByText('You haven’t checked in today.')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open Daily Pulse' })).toHaveAttribute(
       'href',

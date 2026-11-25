@@ -1,11 +1,14 @@
 // Today's check-in: a PRO-CTCAE tap scale (the first attribute of each symptom; the others open once
-// it is above "none"), an optional temperature, and optional words read on this device. Items read
-// from the words are shown with their quotes and saved only after the person keeps them.
+// it is above "none"), an optional temperature and weight, and optional words read on this device.
+// Items read from the words are shown with their quotes and saved only after the person keeps them.
 import { useState, type FormEvent } from 'react';
 import {
   celsiusToFahrenheit,
   cleanTemperature,
+  cleanWeight,
   fahrenheitToCelsius,
+  kgToPounds,
+  poundsToKg,
   MAX_PULSE_TEXT,
   ROSA_DEMO_TEXT,
   SYMPTOM_ATTRIBUTES,
@@ -30,6 +33,7 @@ import { Icon } from '../Icon';
 
 const LEVELS = [0, 1, 2, 3, 4] as const;
 type Unit = 'C' | 'F';
+type WeightUnit = 'kg' | 'lb';
 type Mutable = Partial<Record<SymptomId, Partial<Record<Attribute, number>>>>;
 
 export const levelKey = (a: Attribute, v: number): MessageKey =>
@@ -182,6 +186,13 @@ export function CheckInForm({
           language === 'en' ? celsiusToFahrenheit(initial.temperatureC) : initial.temperatureC,
         ),
   );
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>(language === 'en' ? 'lb' : 'kg');
+  const [weight, setWeight] = useState(() =>
+    initial?.weightKg === undefined
+      ? ''
+      : String(language === 'en' ? kgToPounds(initial.weightKg) : initial.weightKg),
+  );
+  const [weightError, setWeightError] = useState(false);
   const [note, setNote] = useState(initial?.note ?? '');
   const [items, setItems] = useState<readonly PulseItem[]>(initial?.items ?? []);
   const [reading, setReading] = useState<TextReading | ReadTextError | null>(null);
@@ -199,6 +210,14 @@ export function CheckInForm({
       ? cleanTemperature(unit === 'F' ? fahrenheitToCelsius(n) : n)
       : null;
     return c ?? 'INVALID';
+  };
+
+  const kilograms = (): number | null | 'INVALID' => {
+    const raw = weight.trim().replace(',', '.');
+    if (raw === '') return null;
+    const n = Number(raw);
+    const kg = Number.isFinite(n) ? cleanWeight(weightUnit === 'lb' ? poundsToKg(n) : n) : null;
+    return kg ?? 'INVALID';
   };
 
   const read = async () => {
@@ -231,14 +250,14 @@ export function CheckInForm({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const c = celsius();
-    if (c === 'INVALID') {
-      setTempError(true);
-      return;
-    }
-    setTempError(false);
+    const kg = kilograms();
+    setTempError(c === 'INVALID');
+    setWeightError(kg === 'INVALID');
+    if (c === 'INVALID' || kg === 'INVALID') return;
     const draft: CheckInDraft = {
       ratings: ratings as Ratings,
       ...(c !== null && { temperatureC: c }),
+      ...(kg !== null && { weightKg: kg }),
       ...(note.trim() !== '' && { note: note.trim() }),
       ...(items.length > 0 && { items }),
     };
@@ -322,6 +341,45 @@ export function CheckInForm({
           {t('pulse.form.temperatureHint')}
         </p>
         {tempError && <Alert tone="error">{t('pulse.form.temperatureInvalid')}</Alert>}
+      </div>
+
+      <div className="stack stack--sm">
+        <div className="pulse-temp">
+          <div className="field">
+            <label className="field__label" htmlFor="pulse-weight">
+              {t('pulse.form.weight')}
+            </label>
+            <input
+              id="pulse-weight"
+              className="field__input"
+              inputMode="decimal"
+              value={weight}
+              aria-invalid={weightError}
+              aria-describedby="pulse-weight-hint"
+              onChange={(e) => setWeight(e.target.value)}
+            />
+          </div>
+          <fieldset className="segmented">
+            <legend className="visually-hidden">{t('pulse.form.unit')}</legend>
+            <div className="segmented__options">
+              {(['kg', 'lb'] as const).map((u) => (
+                <label key={u} className="segmented__option">
+                  <input
+                    type="radio"
+                    name="pulse-weight-unit"
+                    checked={weightUnit === u}
+                    onChange={() => setWeightUnit(u)}
+                  />
+                  <span>{t(u === 'kg' ? 'pulse.form.unitKg' : 'pulse.form.unitLb')}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <p id="pulse-weight-hint" className="fine-print muted">
+          {t('pulse.form.weightHint')}
+        </p>
+        {weightError && <Alert tone="error">{t('pulse.form.weightInvalid')}</Alert>}
       </div>
 
       <div className="stack stack--sm own-words">

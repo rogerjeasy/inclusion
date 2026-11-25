@@ -90,6 +90,8 @@ export interface PulseContextValue {
   readonly story: SymptomStory;
   readonly drift: readonly DriftProposal[];
   readonly agenda: readonly AgendaContribution[];
+  /** Tiring days in a row, when the agenda asks about daily activity (else null). */
+  readonly activityDays: number | null;
   readonly modelReady: boolean;
   readonly actions: PulseActions;
 }
@@ -190,6 +192,7 @@ export function PulseProvider({
     [pulse.checkins, pulse.dismissed, today, currentEcog],
   );
   const agenda = useMemo(() => pulseAgendaItems(pulse.checkins, today), [pulse.checkins, today]);
+  const activity = agenda.find((a) => a.id === 'pulse-activity')?.params.days;
 
   // The daily reminder: one quiet notification a day while the app is open (no health detail).
   const reminder = pulse.reminder;
@@ -234,6 +237,7 @@ export function PulseProvider({
         at: services.now().toISOString(),
         ratings: mergeItems(draft.ratings, items),
         ...(draft.temperatureC !== undefined && { temperatureC: draft.temperatureC }),
+        ...(draft.weightKg !== undefined && { weightKg: draft.weightKg }),
         ...(draft.note !== undefined && draft.note.trim() !== '' && { note: draft.note.trim() }),
         ...(items.length > 0 && { items }),
       };
@@ -301,6 +305,7 @@ export function PulseProvider({
     story,
     drift,
     agenda,
+    activityDays: typeof activity === 'number' ? activity : null,
     modelReady: patient.device.availability === 'available',
     actions,
   };

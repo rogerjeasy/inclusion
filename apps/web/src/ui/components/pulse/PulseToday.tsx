@@ -10,7 +10,7 @@ import { TriageCard } from './TriageCard';
 /** Today's triage, with when it was saved and the way back to Daily Pulse. Null until checked in. */
 export function PulseTodayResult() {
   const { t, language } = usePreferences();
-  const { ready, result, todayCheckIn, clinic, program } = usePulse();
+  const { ready, result, todayCheckIn, clinic, program, activityDays } = usePulse();
   if (!ready || !result || !todayCheckIn) return null;
   const time = formatDate(language, todayCheckIn.at, {
     hour: 'numeric',
@@ -19,7 +19,7 @@ export function PulseTodayResult() {
   });
   return (
     <div className="stack stack--sm">
-      <TriageCard result={result} clinic={clinic} program={program} />
+      <TriageCard result={result} clinic={clinic} program={program} activityDays={activityDays} />
       <div className="cluster cluster--sm">
         <span className="fine-print muted">{t('pulse.result.savedAt', { time })}</span>
         <ButtonLink to={PATHS.pulse} variant="ghost">
