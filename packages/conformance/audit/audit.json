@@ -1,0 +1,367 @@
+{
+  "format": "audit-1",
+  "description": "On-device audit of the judge: the prompt (byte for byte), which verdicts are audited, how an audit reply is read, and how it combines with the first verdict.",
+  "now": "2026-11-20",
+  "facts": {
+    "age_years": {
+      "value": 75
+    },
+    "lvef_percent": {
+      "value": 50,
+      "observedAt": "2026-10-01"
+    },
+    "ecog": {
+      "value": 1,
+      "observedAt": "2026-11-01"
+    },
+    "anc": {
+      "value": 1.9,
+      "observedAt": "2025-01-01"
+    }
+  },
+  "prompts": [
+    {
+      "question": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "question": "The patient's LVEF is greater than 50%.",
+        "facts": ["lvef_percent"]
+      },
+      "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\nSteps: 1) copy the fact value the statement depends on into \"value\". 2) in \"check\", compare it with the statement exactly: watch units, \"at least\" (>=) vs \"more than\" (>), equal values, and months vs days. 3) verdict TRUE only if the facts prove the statement, FALSE only if they disprove it, otherwise UNKNOWN.\n\nFACTS\nF34 lvef_percent=50 (1 month old)\n\nSTATEMENT\nThe patient's LVEF is greater than 50%.\n\nReturn only JSON: {\"value\":\"…\",\"check\":\"…\",\"verdict\":\"TRUE|FALSE|UNKNOWN\"}"
+    },
+    {
+      "question": {
+        "label": "q2",
+        "qhash": "sha256:a2",
+        "question": "The patient is younger than 75.",
+        "facts": ["age_years"]
+      },
+      "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\nSteps: 1) copy the fact value the statement depends on into \"value\". 2) in \"check\", compare it with the statement exactly: watch units, \"at least\" (>=) vs \"more than\" (>), equal values, and months vs days. 3) verdict TRUE only if the facts prove the statement, FALSE only if they disprove it, otherwise UNKNOWN.\n\nFACTS\nF1 age_years=75\n\nSTATEMENT\nThe patient is younger than 75.\n\nReturn only JSON: {\"value\":\"…\",\"check\":\"…\",\"verdict\":\"TRUE|FALSE|UNKNOWN\"}"
+    },
+    {
+      "question": {
+        "label": "q3",
+        "qhash": "sha256:a3",
+        "question": "The patient's ANC is at least 1.5 x 10^9/L.",
+        "facts": ["anc"]
+      },
+      "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\nSteps: 1) copy the fact value the statement depends on into \"value\". 2) in \"check\", compare it with the statement exactly: watch units, \"at least\" (>=) vs \"more than\" (>), equal values, and months vs days. 3) verdict TRUE only if the facts prove the statement, FALSE only if they disprove it, otherwise UNKNOWN.\n\nFACTS\nF35 anc=UNKNOWN\n\nSTATEMENT\nThe patient's ANC is at least 1.5 x 10^9/L.\n\nReturn only JSON: {\"value\":\"…\",\"check\":\"…\",\"verdict\":\"TRUE|FALSE|UNKNOWN\"}"
+    },
+    {
+      "question": {
+        "label": "q4",
+        "qhash": "sha256:a4",
+        "question": "The patient has no brain metastases.",
+        "facts": []
+      },
+      "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\nSteps: 1) copy the fact value the statement depends on into \"value\". 2) in \"check\", compare it with the statement exactly: watch units, \"at least\" (>=) vs \"more than\" (>), equal values, and months vs days. 3) verdict TRUE only if the facts prove the statement, FALSE only if they disprove it, otherwise UNKNOWN.\n\nFACTS\n(none)\n\nSTATEMENT\nThe patient has no brain metastases.\n\nReturn only JSON: {\"value\":\"…\",\"check\":\"…\",\"verdict\":\"TRUE|FALSE|UNKNOWN\"}"
+    }
+  ],
+  "targets": {
+    "questions": [
+      {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "question": "The patient's LVEF is greater than 50%.",
+        "facts": ["lvef_percent"]
+      },
+      {
+        "label": "q2",
+        "qhash": "sha256:a2",
+        "question": "The patient is younger than 75.",
+        "facts": ["age_years"]
+      },
+      {
+        "label": "q3",
+        "qhash": "sha256:a3",
+        "question": "The patient's ANC is at least 1.5 x 10^9/L.",
+        "facts": ["anc"]
+      },
+      {
+        "label": "q4",
+        "qhash": "sha256:a4",
+        "question": "The patient has no brain metastases.",
+        "facts": []
+      }
+    ],
+    "validated": [
+      {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "APPLIES",
+        "reason": "ACCEPTED",
+        "facts": ["lvef_percent"],
+        "cacheable": true
+      },
+      {
+        "label": "q2",
+        "qhash": "sha256:a2",
+        "verdict": "DOES_NOT_APPLY",
+        "reason": "ACCEPTED",
+        "facts": ["age_years"],
+        "cacheable": true
+      },
+      {
+        "label": "q3",
+        "qhash": "sha256:a3",
+        "verdict": "UNKNOWN",
+        "reason": "CITED_UNAVAILABLE_FACT",
+        "facts": [],
+        "cacheable": true
+      },
+      {
+        "label": "q4",
+        "qhash": "sha256:a4",
+        "verdict": "UNKNOWN",
+        "reason": "MODEL_UNKNOWN",
+        "facts": [],
+        "cacheable": true
+      }
+    ],
+    "expect": ["sha256:a1", "sha256:a2"]
+  },
+  "replies": [
+    {
+      "name": "true",
+      "reply": {
+        "kind": "TEXT",
+        "text": "{\"value\":\"58\",\"check\":\"58 >= 50\",\"verdict\":\"TRUE\"}"
+      },
+      "expect": "APPLIES"
+    },
+    {
+      "name": "false",
+      "reply": {
+        "kind": "TEXT",
+        "text": "{\"value\":\"50\",\"check\":\"50 is not > 50\",\"verdict\":\"FALSE\"}"
+      },
+      "expect": "DOES_NOT_APPLY"
+    },
+    {
+      "name": "unknown",
+      "reply": {
+        "kind": "TEXT",
+        "text": "{\"value\":\"\",\"check\":\"not stated\",\"verdict\":\"UNKNOWN\"}"
+      },
+      "expect": "UNKNOWN"
+    },
+    {
+      "name": "fenced",
+      "reply": {
+        "kind": "TEXT",
+        "text": "```json\n{\"value\":\"1\",\"check\":\"ok\",\"verdict\":\"TRUE\"}\n```"
+      },
+      "expect": "APPLIES"
+    },
+    {
+      "name": "tool call",
+      "reply": {
+        "kind": "TOOL",
+        "args": {
+          "value": "1",
+          "check": "ok",
+          "verdict": "FALSE"
+        }
+      },
+      "expect": "DOES_NOT_APPLY"
+    },
+    {
+      "name": "judge vocabulary",
+      "reply": {
+        "kind": "TEXT",
+        "text": "{\"value\":\"1\",\"check\":\"ok\",\"verdict\":\"APPLIES\"}"
+      },
+      "expect": null
+    },
+    {
+      "name": "extra field",
+      "reply": {
+        "kind": "TEXT",
+        "text": "{\"value\":\"1\",\"check\":\"ok\",\"verdict\":\"TRUE\",\"x\":1}"
+      },
+      "expect": null
+    },
+    {
+      "name": "missing check",
+      "reply": {
+        "kind": "TEXT",
+        "text": "{\"value\":\"1\",\"verdict\":\"TRUE\"}"
+      },
+      "expect": null
+    },
+    {
+      "name": "number value",
+      "reply": {
+        "kind": "TEXT",
+        "text": "{\"value\":1,\"check\":\"ok\",\"verdict\":\"TRUE\"}"
+      },
+      "expect": null
+    },
+    {
+      "name": "array",
+      "reply": {
+        "kind": "TEXT",
+        "text": "[{\"value\":\"1\",\"check\":\"ok\",\"verdict\":\"TRUE\"}]"
+      },
+      "expect": null
+    },
+    {
+      "name": "prose",
+      "reply": {
+        "kind": "TEXT",
+        "text": "The statement is TRUE."
+      },
+      "expect": null
+    },
+    {
+      "name": "error",
+      "reply": {
+        "kind": "ERROR",
+        "error": "TIMEOUT"
+      },
+      "expect": null
+    }
+  ],
+  "combine": [
+    {
+      "name": "agree applies",
+      "first": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "APPLIES",
+        "reason": "ACCEPTED",
+        "facts": ["lvef_percent"],
+        "cacheable": true
+      },
+      "audit": "APPLIES",
+      "expect": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "APPLIES",
+        "reason": "ACCEPTED",
+        "facts": ["lvef_percent"],
+        "cacheable": true
+      }
+    },
+    {
+      "name": "agree does not apply",
+      "first": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "DOES_NOT_APPLY",
+        "reason": "ACCEPTED",
+        "facts": ["lvef_percent"],
+        "cacheable": true
+      },
+      "audit": "DOES_NOT_APPLY",
+      "expect": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "DOES_NOT_APPLY",
+        "reason": "ACCEPTED",
+        "facts": ["lvef_percent"],
+        "cacheable": true
+      }
+    },
+    {
+      "name": "flip",
+      "first": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "APPLIES",
+        "reason": "ACCEPTED",
+        "facts": ["lvef_percent"],
+        "cacheable": true
+      },
+      "audit": "DOES_NOT_APPLY",
+      "expect": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "UNKNOWN",
+        "reason": "AUDIT_DISAGREED",
+        "facts": [],
+        "cacheable": true
+      }
+    },
+    {
+      "name": "audit unknown",
+      "first": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "DOES_NOT_APPLY",
+        "reason": "ACCEPTED",
+        "facts": ["lvef_percent"],
+        "cacheable": true
+      },
+      "audit": "UNKNOWN",
+      "expect": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "UNKNOWN",
+        "reason": "AUDIT_DISAGREED",
+        "facts": [],
+        "cacheable": true
+      }
+    },
+    {
+      "name": "audit unreadable",
+      "first": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "APPLIES",
+        "reason": "ACCEPTED",
+        "facts": ["lvef_percent"],
+        "cacheable": true
+      },
+      "audit": null,
+      "expect": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "UNKNOWN",
+        "reason": "AUDIT_FAILED",
+        "facts": [],
+        "cacheable": false
+      }
+    },
+    {
+      "name": "not accepted passes through",
+      "first": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "UNKNOWN",
+        "reason": "MODEL_UNKNOWN",
+        "facts": [],
+        "cacheable": true
+      },
+      "audit": "APPLIES",
+      "expect": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "UNKNOWN",
+        "reason": "MODEL_UNKNOWN",
+        "facts": [],
+        "cacheable": true
+      }
+    },
+    {
+      "name": "rejected passes through",
+      "first": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "UNKNOWN",
+        "reason": "UNCITED",
+        "facts": [],
+        "cacheable": true
+      },
+      "audit": null,
+      "expect": {
+        "label": "q1",
+        "qhash": "sha256:a1",
+        "verdict": "UNKNOWN",
+        "reason": "UNCITED",
+        "facts": [],
+        "cacheable": true
+      }
+    }
+  ]
+}

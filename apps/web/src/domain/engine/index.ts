@@ -34,6 +34,13 @@ export {
   type ValidatedVerdict,
   type ValidationReason,
 } from './judge';
+export {
+  applyAudit,
+  auditTargets,
+  AUDIT_RESPONSE_SCHEMA,
+  buildAuditPrompt,
+  readAuditReply,
+} from './audit';
 export { settleSoftQuestion, settleQuestions, settleVerdicts, KPS_BANDS } from './settle';
 export {
   doorCheck,

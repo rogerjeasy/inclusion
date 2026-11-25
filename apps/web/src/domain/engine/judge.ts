@@ -135,7 +135,11 @@ export type ValidationReason =
   | 'INVALID_VERDICT'
   | 'UNCITED'
   | 'CITED_UNAVAILABLE_FACT'
-  | 'CITED_FACT_NOT_IN_QUESTION';
+  | 'CITED_FACT_NOT_IN_QUESTION'
+  /** The on-device audit (audit.ts) gave a different answer: definitive UNKNOWN. */
+  | 'AUDIT_DISAGREED'
+  /** The on-device audit could not be read: UNKNOWN, retried by the next screening. */
+  | 'AUDIT_FAILED';
 
 export interface ValidatedVerdict {
   readonly label: string;
