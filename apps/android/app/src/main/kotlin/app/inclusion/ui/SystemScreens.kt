@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -35,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,30 +58,39 @@ import app.inclusion.application.PatientView
 import app.inclusion.application.PrivacyMode
 import app.inclusion.system.Notifications
 
-enum class Capability { DEVICE, CLOUD, RULES }
+enum class Capability { DEVICE, FAMILY, CLOUD, RULES }
 
-/** Where trial questions are answered right now (the same rule as the web's badge). */
-fun capabilityOf(v: PatientView): Capability = when {
+/**
+ * Where trial questions are answered right now (the same rule as the web's badge). [familyHost]:
+ * the family device this one would borrow (Hearth), when the circle allows it.
+ */
+fun capabilityOf(v: PatientView, familyHost: String? = null): Capability = when {
     v.modelAvailability == ModelAvailability.AVAILABLE -> Capability.DEVICE
+    familyHost != null -> Capability.FAMILY
     v.state.privacy == PrivacyMode.CLOUD_BACKUP && v.config.cloudBackupEnabled -> Capability.CLOUD
     else -> Capability.RULES
 }
 
 /** PRV-08: always visible in the top app bar. Tapping it explains the state in one sentence. */
 @Composable
-fun CapabilityBadge(view: PatientView) {
-    val kind = capabilityOf(view)
+fun CapabilityBadge(view: PatientView, hearth: app.inclusion.application.HearthController? = null) {
+    val circle = hearth?.ui?.collectAsState()?.value
+    val host = circle?.host?.name?.takeIf { circle.membership?.familyRelay != false }
+    val kind = capabilityOf(view, host)
     var open by remember { mutableStateOf(false) }
     val (label, hint, icon) = when (kind) {
         Capability.DEVICE -> Triple(t(R.string.capability_device), t(R.string.capability_deviceHint), Icons.Filled.PhoneAndroid)
+        // Hearth: "AI on Ana's laptop: end-to-end encrypted, never the cloud" (short on the bar).
+        Capability.FAMILY -> Triple(t(R.string.hearth_badgeShort, "name" to host), t(R.string.hearth_badgeHint, "name" to host), Icons.Filled.Favorite)
         Capability.CLOUD -> Triple(t(R.string.capability_cloud), t(R.string.capability_cloudHint), Icons.Filled.Cloud)
         Capability.RULES -> Triple(t(R.string.capability_rules), t(R.string.android_capabilityRulesHint), Icons.Filled.Checklist)
     }
-    val description = t(R.string.android_capabilityLabel, "state" to label)
+    val full = if (kind == Capability.FAMILY) t(R.string.hearth_badge, "name" to host) else label
+    val description = t(R.string.android_capabilityLabel, "state" to full)
     Surface(
         onClick = { open = true },
-        color = if (kind == Capability.DEVICE) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = if (kind == Capability.DEVICE) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+        color = if (kind == Capability.DEVICE || kind == Capability.FAMILY) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = if (kind == Capability.DEVICE || kind == Capability.FAMILY) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
         shape = MaterialTheme.shapes.small,
         modifier = Modifier.heightIn(min = Tap).widthIn(max = 220.dp).semantics { contentDescription = description; role = Role.Button },
     ) {
@@ -91,7 +102,7 @@ fun CapabilityBadge(view: PatientView) {
     }
     if (open) AlertDialog(
         onDismissRequest = { open = false },
-        title = { Text(label) },
+        title = { Text(full) },
         text = { Text(hint) },
         confirmButton = { TextButton(onClick = { open = false }) { Text(t(R.string.common_close)) } },
     )

@@ -40,6 +40,7 @@ import app.inclusion.R
 import app.inclusion.application.PortalStatus
 import app.inclusion.application.SessionUser
 import app.inclusion.application.TherapySeed
+import app.inclusion.system.HearthPushNotice
 
 object Routes {
     const val WELCOME = "welcome"
@@ -117,7 +118,7 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
                 },
                 actions = {
                     // PRV-08: where trial questions are answered, always visible.
-                    CapabilityBadge(view)
+                    CapabilityBadge(view, app.hearth)
                     IconButton(onClick = { nav.navigate(Routes.SETTINGS) }) { Icon(Icons.Filled.Settings, t(R.string.preferences_label)) }
                 },
             )
@@ -144,6 +145,14 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
             if (!view.ready) { Screen { item { Muted(t(R.string.app_loading)) } }; return@Column }
             // Back from the patient portal's sign-in (REC-03): show the read where it was started.
             LaunchedEffect(portal) { if (portal == PortalStatus.Reading && route != Routes.RECORDS) nav.navigate(Routes.RECORDS) }
+            // A tap on a circle alert's notice: the Family circle, with the alert and Call the clinic.
+            val open by app.openRequest.collectAsState()
+            LaunchedEffect(open) {
+                if (open == HearthPushNotice.OPEN_CIRCLE) {
+                    app.openRequest.value = null
+                    nav.navigate(Routes.CIRCLE) { launchSingleTop = true }
+                }
+            }
             NavHost(nav, startDestination = Routes.HOME) {
                 composable(Routes.HOME) { HomeScreen(app, nav, view) }
                 composable(Routes.RECORDS) { RecordsScreen(app, nav, view) }
