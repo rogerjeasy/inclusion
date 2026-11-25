@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useSettings, useT } from '../../../application';
 import { cn } from '../../lib/utils';
 import { Icon } from '../Icon';
+import { DoorNewsBadge, useDoorNews } from './DoorNews';
 import { activeNavItem, visibleNav } from './workspaceNav';
 
 /**
@@ -20,6 +21,7 @@ export function SidebarNav({
   const { features } = useSettings();
   const { pathname } = useLocation();
   const active = activeNavItem(pathname);
+  const news = useDoorNews().length;
   return (
     <nav aria-label={t('appNav.label')} className="side-nav">
       {visibleNav(features).map((group) => (
@@ -39,6 +41,10 @@ export function SidebarNav({
                   >
                     <Icon name={item.icon} />
                     <span className="side-nav__label">{t(item.label)}</span>
+                    {/* Door news sits on the Doors section's landing page, also in the rail. */}
+                    {group.id === 'doors' && item.to === group.items[0].to && (
+                      <DoorNewsBadge count={news} />
+                    )}
                   </Link>
                 </li>
               );

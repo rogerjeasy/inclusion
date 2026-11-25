@@ -8,6 +8,7 @@ import { Icon } from '../Icon';
 import { CapabilityBadge } from '../patient/CapabilityBadge';
 import { HeaderPreferences } from '../preferences/HeaderPreferences';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '../ui/sheet';
+import { useDoorNewsSeen } from './DoorNews';
 import { SidebarBody } from './SidebarBody';
 import { TabBar } from './TabBar';
 import { TopbarSearch } from './TopbarSearch';
@@ -27,6 +28,7 @@ export function WorkspaceLayout() {
   const [drawer, setDrawer] = useState(false);
   const active = activeNavItem(pathname);
   useScrollToTop();
+  useDoorNewsSeen();
 
   return (
     <div className={cn('ws', rail && 'ws--rail')}>
