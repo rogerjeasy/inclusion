@@ -5,8 +5,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -78,8 +80,9 @@ class ScreensTest {
         idle()
     }
 
+    /** A bottom tab (Today, Doors, Records, Circle), found by its tab role. */
     private fun tab(label: Int) {
-        compose.onAllNodesWithText(app.getString(label))[0].performClick()
+        compose.onNode(hasText(app.getString(label)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
         idle()
     }
 
@@ -130,7 +133,7 @@ class ScreensTest {
     @Test
     fun `results say only the study team can confirm, with no match percentages`() {
         show()
-        tab(R.string.appNav_results)
+        tab(R.string.appNav_doors)
         compose.onAllNodesWithText(app.getString(R.string.common_onlyTeam))[0].assertExists()
         assertTappable("results")
         assertCalm()
@@ -148,7 +151,7 @@ class ScreensTest {
         idle()
         assertTrue(app.patient.view.value.screening.stats != null, "the screening finished")
         show()
-        tab(R.string.appNav_results)
+        tab(R.string.appNav_doors)
         compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(app.getString(R.string.results_routeTitle)))
         for (label in listOf(R.string.results_routeRules, R.string.results_routeDevice, R.string.results_routeCloud, R.string.results_routeOpen)) {
             compose.onAllNodesWithText(app.getString(label))[0].assertExists()
@@ -161,7 +164,8 @@ class ScreensTest {
     @Test
     fun `privacy lists the lock, Amendment Watch, anonymous counts and the Model Report Card`() {
         show()
-        tab(R.string.appNav_privacy)
+        tab(R.string.appNav_circle)
+        open(R.string.appNav_privacy)
         val list = compose.onAllNodes(hasScrollAction())[0]
         for (k in listOf(R.string.android_lock_title, R.string.android_watch_title, R.string.android_counts_title, R.string.android_reportCard_title)) {
             list.performScrollToNode(hasText(app.getString(k)))
@@ -232,8 +236,8 @@ class ScreensTest {
     @Test
     fun `screens still render at 200 percent text`() {
         show(fontScale = 2f)
-        compose.onAllNodesWithText(app.getString(R.string.appNav_home))[0].assertExists()
-        tab(R.string.appNav_results)
+        compose.onAllNodesWithText(app.getString(R.string.appNav_today))[0].assertExists()
+        tab(R.string.appNav_doors)
         compose.onAllNodesWithText(app.getString(R.string.results_title))[0].assertExists()
     }
 
