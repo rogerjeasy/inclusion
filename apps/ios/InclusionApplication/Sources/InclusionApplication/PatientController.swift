@@ -724,6 +724,12 @@ public final class PatientController {
         return runDoorCheck(screenInput(), q, drugs: services.data.drugs, currentOpen: insights.results.trials.filter { $0.group != .notAMatch }.count, newLine: newLine)
     }
 
+    /// Door Check opened from the Visit Loop's proactive alert: the alert's drug, or its class when the
+    /// drug's name isn't in the table, so the screen shows the same doors the alert counted.
+    public func doorCheck(alert: DoorAlert, newLine: Bool = true) -> DoorCheckSummary? {
+        doorCheck(.drug(alert.drug), newLine: newLine) ?? doorCheck(.therapyClass(alert.therapyClass), newLine: newLine)
+    }
+
     public func rememberDoorCheck(_ s: DoorCheckSummary) { doorChecks = Array(([s] + doorChecks.filter { $0.therapyClass != s.therapyClass }).prefix(3)) }
 
     // MARK: Crossroads

@@ -457,11 +457,14 @@ struct TrialQaSection: View {
 
 struct DoorCheckView: View {
     @Environment(PatientController.self) private var patient
+    /// Opened from the Visit Loop's proactive alert: its drug is filled in and checked.
+    var alert: DoorAlert?
     @State private var drug = ""
     @State private var newLine = true
     @State private var result: DoorCheckSummary?
     @State private var unknown = false
     @State private var added = false
+    @State private var seeded = false
     private let classes = ["ADC_TOPO1", "ADC_OTHER", "PD1_PDL1_INHIBITOR", "CDK46_INHIBITOR", "PLATINUM", "TAXANE", "ANTI_HER2_ANTIBODY", "EGFR_TKI", "PARP_INHIBITOR", "INVESTIGATIONAL"]
     private func check(_ q: DoorCheckQuery) { added = false; result = patient.doorCheck(q, newLine: newLine); unknown = result == nil }
     var body: some View {
@@ -500,6 +503,13 @@ struct DoorCheckView: View {
                 }
             }
             Section { Muted(t("common_notAdvice")) }
+        }
+        .onAppear {
+            guard let alert, !seeded, patient.insights != nil else { return }
+            seeded = true
+            drug = alert.drug
+            result = patient.doorCheck(alert: alert, newLine: newLine)
+            unknown = result == nil
         }
     }
 }

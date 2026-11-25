@@ -102,6 +102,8 @@ struct VisitsView: View {
                     Text(t("visitLoop_alertAsk"))
                     DrugExplainerView(drug: a.drug)
                     Muted(t("visitLoop_alertUntil", ["date": formatDate(a.expiresOn)]))
+                    // As on the web and Android: Door Check, with the alert's drug already checked.
+                    NavigationLink { DoorCheckView(alert: a) } label: { Label(t("visitLoop_openDoorCheck"), systemImage: "door.left.hand.open") }.tapTarget()
                     Button(t("visitLoop_dismiss")) { loop.dismissAlert(a.therapyClass) }.tapTarget()
                 }
             }

@@ -139,6 +139,10 @@ struct VisitLoopControllerTests {
         #expect(out.nowPossible == 1)
         #expect(out.alerts.first?.closes.map(\.nctId) == ["NCT93000002"])
         #expect(out.alerts.first?.expiresOn == "2026-11-29")
+        // "Open Door Check" on the alert: Door Check for capecitabine shows the same closing door.
+        let door = try #require(c.doorCheck(alert: out.alerts[0]))
+        #expect(door.closes.map(\.nctId) == out.alerts[0].closes.map(\.nctId))
+        #expect(door.label == "capecitabine" || door.therapyClass == "ANTIMETABOLITE")
         #expect(loop.agenda.first?.id == "door:alert:ANTIMETABOLITE")
         #expect(!loop.agenda.contains { $0.id == "unknown:lvef_percent" })
         #expect(loop.upcoming.contains { $0.date == "2026-12-15" })
