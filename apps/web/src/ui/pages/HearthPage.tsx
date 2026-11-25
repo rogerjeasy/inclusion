@@ -14,6 +14,7 @@ import {
   usePreferences,
   type CircleRole,
   type FactInput,
+  type MessageKey,
 } from '../../application';
 import { Alert, Button, buttonClass, Icon, SelectField, TextField } from '../components';
 import { QrCode } from '../components/hearth/QrCode';
@@ -518,8 +519,15 @@ function SuggestionsCard() {
 
 function SharedCard({ onNotice }: { onNotice: (s: string) => void }) {
   const { t, language } = usePreferences();
-  const { membership, sharedFacts, sharedResults, sharedScreening, localChanges, actions } =
-    useHearth();
+  const {
+    membership,
+    sharedFacts,
+    sharedResults,
+    sharedScreening,
+    sharedPulse,
+    localChanges,
+    actions,
+  } = useHearth();
   const { programsById } = usePatient();
   if (!membership) return null;
   const name = membership.keys.name;
@@ -531,7 +539,10 @@ function SharedCard({ onNotice }: { onNotice: (s: string) => void }) {
         <Icon name="files" />
         {t('hearth.sharedTitle', { name })}
       </h2>
-      {facts.length === 0 && results.length === 0 && !sharedScreening ? (
+      {facts.length === 0 &&
+      results.length === 0 &&
+      !sharedScreening &&
+      sharedPulse.length === 0 ? (
         <p className="muted">{t('hearth.sharedEmpty')}</p>
       ) : (
         <>
@@ -555,6 +566,7 @@ function SharedCard({ onNotice }: { onNotice: (s: string) => void }) {
               ))}
             </ul>
           )}
+          {sharedPulse.length > 0 && <SharedPulse name={name} days={sharedPulse} />}
           <p>{t('hearth.sharedFacts', { count: formatNumber(language, facts.length) })}</p>
           <ul className="stack stack--sm" role="list">
             {facts.map(([id, f]) => (
@@ -591,6 +603,58 @@ function SharedCard({ onNotice }: { onNotice: (s: string) => void }) {
       </div>
       {localChanges === 0 && <p className="fine-print muted">{t('hearth.sendNone', { name })}</p>}
     </section>
+  );
+}
+
+/** Daily Pulse as the patient shares it: each day's level and its worst symptoms, as words. */
+function SharedPulse({
+  name,
+  days,
+}: {
+  name: string;
+  days: ReturnType<typeof useHearth>['sharedPulse'];
+}) {
+  const { t, language } = usePreferences();
+  const list = new Intl.ListFormat(language, { style: 'long', type: 'conjunction' });
+  return (
+    <div className="stack stack--sm">
+      <h3 className="title-md">{t('hearth.pulseTitle')}</h3>
+      <ul className="stack stack--sm" role="list">
+        {days.slice(0, 7).map(({ date, day }) => {
+          const worst = Object.entries(day.worst).sort((a, b) => b[1] - a[1]);
+          return (
+            <li key={date} className="stack">
+              <strong>
+                {t('hearth.pulseDay', {
+                  date: formatDate(language, date, { dateStyle: 'medium' }),
+                  level: t(`hearth.pulseLevel.${day.level ?? 'NONE'}`),
+                })}
+              </strong>
+              {worst.length > 0 && (
+                <span>
+                  {t('hearth.pulseWorst', {
+                    list: list.format(
+                      worst.map(([s, n]) =>
+                        t('hearth.pulseSymptom', {
+                          symptom: t(`pulse.symptoms.${s}` as MessageKey),
+                          level: t(`pulse.scale.severity${n}` as MessageKey),
+                        }),
+                      ),
+                    ),
+                  })}
+                </span>
+              )}
+              {day.temperatureC !== undefined && (
+                <span>
+                  {t('hearth.pulseTemp', { value: formatNumber(language, day.temperatureC) })}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="fine-print muted">{t('hearth.pulseNote', { name })}</p>
+    </div>
   );
 }
 

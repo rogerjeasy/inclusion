@@ -9,8 +9,14 @@ import {
   HEARTH_KEY,
   parseHearth,
   PROFILES_KEY,
+  answerInvite,
+  normalizePairCode,
   publish,
   readAnswer,
+  readView,
+  readWelcome,
+  type HearthMembership,
+  type Joining,
   startInvite,
   type MailItem,
   type ProfilesIndex,
@@ -162,6 +168,67 @@ describe('Hearth page', { timeout: 60_000 }, () => {
     expect(screen.queryByRole('heading', { name: 'Shared by Rosa' })).not.toBeInTheDocument();
     expect(screen.queryByText(h.hostToggle)).not.toBeInTheDocument();
     expect(screen.queryByText(h.hostNoModel)).not.toBeInTheDocument();
+  });
+
+  it('the patient’s Daily Pulse reaches a caregiver as levels and ratings, not words', async () => {
+    const pulse = {
+      v: 1,
+      checkins: [
+        {
+          date: '2026-11-15',
+          at: '2026-11-15T09:00:00.000Z',
+          ratings: { mouth_sores: { severity: 3 } },
+          note: 'cannot eat much',
+          triage: { level: 'AMBER', rules: ['mouthSores'], revision: 1 },
+        },
+      ],
+    };
+    const { hearth } = await renderPatient('/circle', {
+      account: true,
+      uid: 'u6',
+      state: { pulse } as never,
+    });
+    fireEvent.change(await screen.findByLabelText(h.createName), { target: { value: 'Rosa' } });
+    fireEvent.change(screen.getAllByLabelText(h.createDevice)[0] as HTMLElement, {
+      target: { value: 'Rosa’s phone' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: h.create }));
+    expect(await screen.findByRole('heading', { name: 'Rosa’s circle' }, SLOW)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: h.invite }));
+    const code = (
+      await screen.findByText(/^[0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4}$/, {}, SLOW)
+    ).textContent as string;
+    // The page's own clock (the invite expires 15 minutes after it, on that clock).
+    const deps = { crypto: hearth.port.crypto, mailbox: hearth.mailbox, now: hearth.port.now };
+    const joining = (await answerInvite(
+      deps,
+      normalizePairCode(code) as string,
+      'Ana’s phone',
+    )) as Joining;
+    fireEvent.click(await screen.findByRole('button', { name: h.sasMatch }, SLOW));
+    const ana = await new Promise<HearthMembership>((resolve) => {
+      const stop = hearth.mailbox.watch(joining.pairId, 'hearthPair', null, (x) => {
+        void readWelcome(deps, joining, x).then((m) => {
+          if (!m) return;
+          stop();
+          resolve(m);
+        });
+      });
+    });
+    // Ana's device reads the circle: one day of Daily Pulse, its level and rating only.
+    await waitFor(async () => {
+      const items = await new Promise<readonly MailItem[]>((resolve) => {
+        const stop = hearth.mailbox.watch(ana.keys.circle, 'hearthDocs', null, (x) => {
+          stop();
+          resolve(x);
+        });
+      });
+      const view = await readView(deps, ana, items);
+      expect(view.merged.pulse?.['2026-11-15']?.v).toEqual({
+        level: 'AMBER',
+        worst: { mouth_sores: 3 },
+      });
+    }, SLOW);
   });
 
   it('refuses a code that is not one', async () => {
