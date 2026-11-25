@@ -235,15 +235,26 @@ fun narrativePrompt(t: ComparisonTable, language: String): String {
         ).joinToString("\n")
 }
 
-private val FORBIDDEN = listOf(
-    "\\b(?:recommend\\w*|should|best|better|worse|prefer\\w*|ideal|optimal|choose|wisest)\\b",
-    "\\b(?:survival|survive|efficacy|effective\\w*|response rate|cure\\w*|prognosis|life expectancy)\\b",
-    "\\b(?:eligible|ineligible|qualif\\w+)\\b",
-    "\\b(?:recommand\\w*|devriez|meilleur\\w*|pire|survie|efficacit\\w*|éligible)\\b",
-    "\\b(?:recomiend\\w*|recomend\\w*|debería\\w*|mejor\\w*|peor|supervivencia|eficacia|elegible)\\b",
-    "\\b(?:empfehl\\w*|sollten|besser\\w*|beste\\w*|schlechter\\w*|überleben\\w*|wirksam\\w*|geeignet)\\b",
-    "\\b(?:raccomand\\w*|dovrebbe|miglior\\w*|peggior\\w*|sopravvivenza|efficacia|idone\\w*)\\b",
-).map { Regex(it, RegexOption.IGNORE_CASE) }
+/**
+ * Advice, ranking, prognosis or a verdict about the reader, in the five app languages: the web's
+ * word lists, checked equal by the shared vectors (packages/conformance/crossroads).
+ */
+val FORBIDDEN_WORDS = listOf(
+    "recommend\\w*|should|best|better|worse|prefer\\w*|ideal|optimal|choose|wisest",
+    "survival|survive|efficacy|effective\\w*|response rate|cure\\w*|prognosis|life expectancy",
+    "eligible|ineligible|qualif\\w+",
+    "recommand\\w*|devriez|meilleur\\w*|pire|survie|efficacit\\w*|éligible",
+    "recomiend\\w*|recomend\\w*|debería\\w*|mejor\\w*|peor|supervivencia|eficacia|elegible",
+    "empfehl\\w*|sollten|besser\\w*|beste\\w*|schlechter\\w*|überleben\\w*|wirksam\\w*|geeignet",
+    "raccomand\\w*|dovrebbe|miglior\\w*|peggior\\w*|sopravvivenza|efficacia|idone\\w*",
+)
+
+/**
+ * A word character in any script. `\b` and `\w` are ASCII-only on the JVM (and in JavaScript), so
+ * the edges are spelled out: the same on the JVM, on ART and on the web.
+ */
+private const val WORD = "[\\p{L}\\p{N}_]"
+private val FORBIDDEN = FORBIDDEN_WORDS.map { Regex("(?<!$WORD)(?:${it.replace("\\w", WORD)})(?!$WORD)", RegexOption.IGNORE_CASE) }
 
 private val NUMBER = Regex("\\d+(?:[.,]\\d+)?")
 private val CELL_REF = Regex("\\b[A-D]\\.[a-z]+\\b")
