@@ -389,6 +389,13 @@ answer the patient's trial questions when the patient's own device has no model.
   opt-in de-identified cloud, then rules only. The capability badge says "AI on Ana's laptop:
   end-to-end encrypted, never the cloud"; the ledger records the rung and shows "0 bytes sent to any
   cloud model". Routing and host selection are conformance vectors (`ladder.json`, `hosts.json`).
+- **The patient decides what is shared.** Two switches in the Family circle: facts, results and the
+  screening summary; and Daily Pulse. Turning one off withdraws what the circle holds of that kind (a
+  sealed, empty write) and caregivers see a plain "isn't sharing this right now" line; turning it back
+  on shares again. Red-flag alerts are never covered by the switches. A circle saved before the Pulse
+  switch existed keeps an earlier "off" for Pulse too (fails closed), and every membership change runs
+  one at a time, only in the profile it started in, so a late share never undoes a switch or lands in
+  another profile's circle.
 - **Daily Pulse in the circle.** The patient's device shares the last 14 days of Pulse with the owner
   and caregivers (level, worst rating per symptom, temperature; never the patient's words). Viewers get
   alerts only.
