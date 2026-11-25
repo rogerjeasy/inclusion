@@ -54,13 +54,25 @@ class HybridScreeningTest {
         private val deviceReply: (JudgeBatch, DeidentifiedSummary) -> String = { _, _ -> "not json" },
         private val rung: JudgeRung? = null,
         private val cloudSource: InferenceSource? = InferenceSource.IN_CLOUD,
+        /** The device's source for the judge call (IN_CLOUD: the SDK answered in the cloud). */
+        private val deviceSource: InferenceSource = InferenceSource.ON_DEVICE,
+        /** The audit's verdict (TRUE, FALSE, UNKNOWN), or null for a port without an audit. */
+        private val auditVerdict: String? = null,
+        private val auditSource: InferenceSource? = InferenceSource.ON_DEVICE,
     ) : JudgePort {
+        val audits = ArrayList<JudgeQuestion>()
         val device = ArrayList<String>()
         val cloud = ArrayList<List<String>>()
         val cloudModes = ArrayList<PrivacyMode>()
         override suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult {
             device += batch.questions.map { it.qhash }
-            return JudgeResult(JudgeReply.Text(deviceReply(batch, summary)), InferenceSource.ON_DEVICE, rung = rung)
+            return JudgeResult(JudgeReply.Text(deviceReply(batch, summary)), deviceSource, rung = rung)
+        }
+        override suspend fun audit(summary: DeidentifiedSummary, question: JudgeQuestion): JudgeResult? {
+            val verdict = auditVerdict ?: return null
+            audits += question
+            val text = buildJsonObject { put("value", "x"); put("check", "x"); put("verdict", verdict) }.toString()
+            return JudgeResult(JudgeReply.Text(text), auditSource)
         }
         override suspend fun judgeInCloud(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult {
             cloud += batch.questions.map { it.label }
@@ -167,6 +179,68 @@ class HybridScreeningTest {
         assertEquals(0, out.stats.judgedOnDevice)
         assertTrue(out.sources.values.any { it == VerdictSource.FAMILY_DEVICE })
         assertTrue(out.sources.values.none { it == VerdictSource.ON_DEVICE })
+    }
+
+    // ---------- on-device audit ----------
+
+    @Test
+    fun `the audit keeps a device answer it confirms, asking one question at a time`() = runTest {
+        val plain = run(HybridJudge(deviceReply = ::goodReply), PrivacyMode.DEVICE_ONLY)
+        val judge = HybridJudge(deviceReply = ::goodReply, auditVerdict = "TRUE")
+        val out = run(judge, PrivacyMode.DEVICE_ONLY)
+        assertEquals(plain.verdicts, out.verdicts)
+        val definite = plain.verdicts.filterKeys { it !in plain.settledByRules }.values.count { it != Verdict.UNKNOWN }
+        assertTrue(definite > 0)
+        assertEquals(definite, out.stats.audited)
+        assertEquals(judge.audits.size, out.stats.audited)
+        assertEquals(0, out.stats.auditDropped)
+        assertEquals(judge.audits.size, judge.audits.map { it.qhash }.toSet().size, "each answer is audited once")
+        assertEquals(0, plain.stats.audited, "a port without an audit audits nothing")
+    }
+
+    @Test
+    fun `an answer the audit contradicts becomes Unknown, and is cached as such`() = runTest {
+        val judge = HybridJudge(deviceReply = ::goodReply, auditVerdict = "FALSE")
+        val out = run(judge, PrivacyMode.DEVICE_ONLY)
+        assertTrue(out.stats.audited > 0)
+        assertEquals(out.stats.audited, out.stats.auditDropped)
+        val judged = out.verdicts.filterKeys { it !in out.settledByRules }
+        assertTrue(judged.values.all { it == Verdict.UNKNOWN })
+        assertTrue(judge.audits.all { it.qhash in out.verdicts }, "a disagreement is a definitive Unknown")
+    }
+
+    @Test
+    fun `an answer whose audit did not run on the device is never cached`() = runTest {
+        val judge = HybridJudge(deviceReply = ::goodReply, auditVerdict = "TRUE", auditSource = null)
+        val out = run(judge, PrivacyMode.DEVICE_ONLY)
+        assertTrue(out.stats.audited > 0)
+        assertEquals(out.stats.audited, out.stats.auditDropped)
+        assertTrue(out.verdicts.filterKeys { it !in out.settledByRules }.values.none { it == Verdict.APPLIES })
+        assertTrue(judge.audits.none { it.qhash in out.verdicts }, "the next screening asks again")
+    }
+
+    @Test
+    fun `with the cloud backup, what the audit dropped is asked again in the cloud`() = runTest {
+        val judge = HybridJudge(deviceReply = ::goodReply, auditVerdict = "FALSE")
+        val out = run(judge, PrivacyMode.CLOUD_BACKUP)
+        assertTrue(out.stats.auditDropped > 0)
+        assertTrue(out.stats.retriedInCloud >= out.stats.auditDropped)
+        val retried = judge.cloud.size
+        assertTrue(retried > 0)
+        assertTrue(judge.audits.all { out.sources[it.qhash] == VerdictSource.IN_CLOUD }, "every dropped answer came back from the cloud")
+    }
+
+    @Test
+    fun `cloud and family-device answers are not audited`() = runTest {
+        val cloud = HybridJudge(deviceReply = ::goodReply, deviceSource = InferenceSource.IN_CLOUD, auditVerdict = "FALSE")
+        val c = run(cloud, PrivacyMode.CLOUD_BACKUP)
+        assertTrue(cloud.audits.isEmpty())
+        assertEquals(0, c.stats.audited)
+        val family = HybridJudge(deviceReply = ::goodReply, rung = JudgeRung.FAMILY_DEVICE, auditVerdict = "FALSE")
+        val f = run(family, PrivacyMode.DEVICE_ONLY)
+        assertTrue(family.audits.isEmpty())
+        assertEquals(0, f.stats.audited)
+        assertTrue(f.verdicts.values.any { it == Verdict.APPLIES })
     }
 
     // ---------- routing summary and labels ----------
