@@ -6,6 +6,9 @@
 package app.inclusion.ui
 
 import android.content.Context
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,6 +71,19 @@ import java.time.Instant
 
 private fun Context.months(n: Int) = t(if (n == 1) R.string.crossroads_monthsOne else R.string.crossroads_monthsOther, "n" to n)
 
+/** A travel time in the device language's short units: "45 min", "2 hr", "9 hr, 20 min" (ICU). */
+private fun Context.duration(minutes: Int): String {
+    val total = maxOf(0, minutes)
+    val f = MeasureFormat.getInstance(resources.configuration.locales[0], MeasureFormat.FormatWidth.SHORT)
+    val h = total / 60
+    val m = total % 60
+    return when {
+        h == 0 -> f.format(Measure(m, MeasureUnit.MINUTE))
+        m == 0 -> f.format(Measure(h, MeasureUnit.HOUR))
+        else -> f.formatMeasures(Measure(h, MeasureUnit.HOUR), Measure(m, MeasureUnit.MINUTE))
+    }
+}
+
 private fun kindLabel(k: CrossroadsPathKind) = when (k) {
     CrossroadsPathKind.THERAPY -> R.string.crossroads_kindTHERAPY
     CrossroadsPathKind.TRIAL -> R.string.crossroads_kindTRIAL
@@ -88,7 +104,7 @@ fun Context.crossroadsPathName(kind: CrossroadsPathKind, label: String?, therapy
 private val ROW_LABEL = mapOf(
     CellRow.OPEN to R.string.crossroads_rowOpen, CellRow.CLOSED to R.string.crossroads_rowClosed, CellRow.AFTER to R.string.crossroads_rowAfter,
     CellRow.DATES to R.string.crossroads_rowDates, CellRow.START to R.string.crossroads_rowStart, CellRow.STOP to R.string.crossroads_rowStop,
-    CellRow.VISITS to R.string.crossroads_rowVisits, CellRow.TRAVEL to R.string.crossroads_rowTravel, CellRow.DISTANCE to R.string.crossroads_rowDistance,
+    CellRow.VISITS to R.string.crossroads_rowVisits, CellRow.TRIP to R.string.crossroads_rowTrip, CellRow.TRAVEL to R.string.crossroads_rowTravel, CellRow.DISTANCE to R.string.crossroads_rowDistance,
     CellRow.BIOPSY to R.string.crossroads_rowBiopsy, CellRow.PLACEBO to R.string.crossroads_rowPlacebo,
 )
 
@@ -274,9 +290,12 @@ private fun PathCard(c: PathColumn, months: Int, span: Long) {
                 c.kind == CrossroadsPathKind.THERAPY || c.kind == CrossroadsPathKind.WATCH -> t(R.string.crossroads_usualClinic)
                 travel == null -> t(R.string.crossroads_noTravel)
                 travel.monthlyMinutes == null -> t(R.string.crossroads_travelKmOnly, "km" to Math.round(travel.km))
-                else -> t(R.string.crossroads_travelLine, "km" to Math.round(travel.km), "minutes" to travel.monthlyMinutes)
+                else -> t(R.string.crossroads_travelLine, "km" to Math.round(travel.km), "duration" to ctx.duration(travel.monthlyMinutes ?: 0))
             },
         )
+        if (travel != null && c.kind != CrossroadsPathKind.THERAPY && c.kind != CrossroadsPathKind.WATCH) {
+            Muted(t(R.string.crossroads_travelTrip, "duration" to ctx.duration(travel.roundTripMinutes)))
+        }
         if (c.closed.isNotEmpty()) {
             Text("${t(R.string.crossroads_closedList)} (${c.closed.size})", fontWeight = FontWeight.SemiBold)
             for (d in c.closed) Column {
@@ -344,7 +363,7 @@ private fun CrossroadsTableCard(table: ComparisonTable) {
                     when (row) {
                         CellRow.START, CellRow.STOP -> ctx.formatDate(value)
                         CellRow.BIOPSY, CellRow.PLACEBO -> burdenValue(ctx, value)
-                        CellRow.TRAVEL -> ctx.t(R.string.crossroads_minutes, "minutes" to value)
+                        CellRow.TRIP, CellRow.TRAVEL -> value.toIntOrNull()?.let { ctx.duration(it) } ?: value
                         CellRow.DISTANCE -> ctx.t(R.string.common_km, "km" to value)
                         else -> value
                     }
@@ -373,7 +392,7 @@ fun Context.crossroadsBriefSection(json: JsonObject?): BriefSection? {
             indent = true,
         )
         p.i("km")?.let { km ->
-            lines += BriefLine(p.i("monthlyMinutes")?.let { t(R.string.crossroads_travelLine, "km" to km, "minutes" to it) } ?: t(R.string.crossroads_travelKmOnly, "km" to km), indent = true)
+            lines += BriefLine(p.i("monthlyMinutes")?.let { t(R.string.crossroads_travelLine, "km" to km, "duration" to duration(it)) } ?: t(R.string.crossroads_travelKmOnly, "km" to km), indent = true)
         }
         val closed = p.list("closed").mapNotNull { it as? JsonObject }
         if (closed.isNotEmpty()) lines += BriefLine(getString(R.string.crossroads_briefClosed) + " " + closed.joinToString("; ") { d ->
