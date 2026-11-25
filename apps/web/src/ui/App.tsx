@@ -5,6 +5,7 @@ import {
   ConfigProvider,
   NO_RESULTS_SERVICES,
   PulseAlertBridge,
+  PulseShareBridge,
   PatientProvider,
   PreferencesProvider,
   PulseProvider,
@@ -176,6 +177,7 @@ export function AppRoutes({
                                       {hearth ? (
                                         <HearthRoot services={hearth}>
                                           <PulseAlertBridge />
+                                          <PulseShareBridge />
                                           <WorkspaceLayout />
                                         </HearthRoot>
                                       ) : (

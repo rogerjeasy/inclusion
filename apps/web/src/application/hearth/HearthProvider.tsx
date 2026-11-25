@@ -28,6 +28,7 @@ import {
   type LadderChoice,
   type LwwMap,
   type MemberInfo,
+  type PulseDay,
   type RelayRequest,
   type ScreeningInfo,
 } from '../../domain';
@@ -59,6 +60,7 @@ import {
 } from './circle';
 import type { CircleMailboxPort, HearthCryptoPort, MailItem } from './ports';
 import { ladderJudge, packReply, pickHost, type HostInfo } from './relay';
+import { sharedPulseDays } from './pulseShare';
 import { openCircleSession, type DirectLinkPort } from './direct';
 import type { CircleSession } from './session';
 import { HearthPushHost } from './HearthPush';
@@ -122,6 +124,8 @@ export interface HearthValue {
   readonly sharedFacts: Readonly<Record<string, FactInput>>;
   readonly sharedResults: Readonly<Record<string, string>>;
   readonly sharedScreening: ScreeningInfo | null;
+  /** Daily Pulse as the patient's device shares it (level and worst ratings per day), newest first. */
+  readonly sharedPulse: readonly { readonly date: string; readonly day: PulseDay }[];
   readonly alerts: readonly SharedAlert[];
   readonly clinicPhone: string | null;
   /** Caregiver: facts in this profile that differ from the shared ones. */
@@ -154,6 +158,8 @@ export interface HearthActions {
   copySharedFacts(): number;
   sendLocalChanges(): Promise<number>;
   setClinicPhone(phone: string): Promise<void>;
+  /** Owner: shares these Daily Pulse days (by date); a day no longer listed is withdrawn. */
+  sharePulse(days: Readonly<Record<string, PulseDay>>): Promise<void>;
   /** Demo: pairs a simulated family laptop (in this browser) that answers with the demo pack. */
   simulateLaptop(patientName: string, phoneName: string, laptopName: string): Promise<void>;
 }
@@ -412,6 +418,10 @@ export function HearthProvider({
     [merged.results],
   );
   const sharedScreening = screeningOf(merged.screening?.last?.v) ?? null;
+  const sharedPulse = useMemo(
+    () => sharedPulseDays(lwwValues((merged.pulse ?? {}) as LwwMap<unknown>)),
+    [merged.pulse],
+  );
   const clinicPhone =
     typeof merged.circle?.clinicPhone?.v === 'string' ? merged.circle.clinicPhone.v : null;
   const alerts = useMemo(() => {
@@ -604,6 +614,17 @@ export function HearthProvider({
     async setClinicPhone(phone) {
       await sessionRef.current?.publish('circle', { clinicPhone: phone.trim() || null });
     },
+    async sharePulse(days) {
+      const s = sessionRef.current;
+      const m = mRef.current;
+      if (!s || !m || m.keys.role !== 'owner' || m.settings.share === false) return;
+      const current = lwwValues(m.own.pulse ?? {});
+      const fields: Record<string, unknown> = {};
+      for (const [date, day] of Object.entries(days))
+        if (!same(current[date], day)) fields[date] = day;
+      for (const date of Object.keys(current)) if (!(date in days)) fields[date] = null;
+      if (Object.keys(fields).length > 0) await s.publish('pulse', fields);
+    },
     async simulateLaptop(patientName, phoneName, laptopName) {
       if (!isDemo) return;
       const ws = wsRef.current;
@@ -715,6 +736,7 @@ export function HearthProvider({
     sharedFacts,
     sharedResults,
     sharedScreening,
+    sharedPulse,
     alerts,
     clinicPhone,
     localChanges: Object.keys(localChanges).length,

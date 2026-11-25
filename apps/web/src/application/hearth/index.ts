@@ -6,7 +6,8 @@ export * from './relay';
 export * from './session';
 export * from './direct';
 export * from './HearthProvider';
-export { PulseAlertBridge } from './PulseAlertBridge';
+export { PulseAlertBridge, PulseShareBridge } from './PulseAlertBridge';
+export * from './pulseShare';
 export * from './push';
 export {
   HearthPushHost,
