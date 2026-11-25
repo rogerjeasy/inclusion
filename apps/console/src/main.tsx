@@ -98,6 +98,7 @@ const deps: AppDeps = {
             scale: shippedTriage.scale,
             symptoms: shippedTriage.symptoms,
             sources: shippedTriage.sources,
+            ...(shippedTriage.tips && { tips: shippedTriage.tips }),
           },
           settings.model,
           shippedTriage.revision,
