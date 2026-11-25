@@ -32,6 +32,7 @@ import type { Candidate } from '../../records/facts';
 import { useSettings } from '../config';
 import { usePreferences, useT } from '../preferences';
 import type { TestExplainerPort } from '../results/ports';
+import { polishPrompt, polishSchema, validatePolish, type AgendaLine } from './agendaPolish';
 import { AGENDA_CONTRIBUTORS } from './agendaContributors';
 import type { AgendaContribution, AgendaContributor } from './agendaContribution';
 import { careTeamQuestions, type BriefExtras } from './brief';
@@ -122,6 +123,9 @@ export type DrugExplainOutcome =
   | { readonly kind: 'MODEL'; readonly source: InferenceSource; readonly text: string }
   | { readonly kind: 'GLOSSARY'; readonly therapyClass: string | null };
 
+/** The agenda's wording, polished on the device: accepted rewrites by line ID. */
+export type PolishOutcome = Readonly<Record<string, string>> | 'UNAVAILABLE';
+
 export interface VisitLoopValue {
   readonly loop: VisitLoopState;
   readonly upcoming: readonly Visit[];
@@ -149,6 +153,11 @@ export interface VisitLoopValue {
     briefExtras(visit: Visit | null): BriefExtras;
     /** The public drug explainer (public name only; never the patient's dose, dates or notes). */
     explainDrug(drug: string): Promise<DrugExplainOutcome>;
+    /**
+     * Optional polishing of the agenda's wording, ON THE DEVICE only. Lines whose rewrite fails the
+     * validator keep their original wording (absent from the result).
+     */
+    polishAgenda(lines: readonly AgendaLine[]): Promise<PolishOutcome>;
   };
 }
 
@@ -473,6 +482,21 @@ export function VisitLoopProvider({
         // Public text only, and nothing is written; still, an answer is not shown in another workspace.
         if (!still() || !r) return { kind: 'GLOSSARY', therapyClass: prompt.therapyClass };
         return { kind: 'MODEL', source: r.source, text: r.text };
+      },
+      async polishAgenda(lines) {
+        const prompt = polishPrompt(lines, language);
+        if (!prompt) return {};
+        if ((await services.device.availability().catch(() => 'unsupported')) !== 'available')
+          return 'UNAVAILABLE';
+        const still = pa.workspaceGuard();
+        try {
+          // readText is the device-only port: the agenda's lines never go to the cloud.
+          const reply = await services.device.readText(prompt, polishSchema());
+          if (!still()) return {};
+          return validatePolish(lines, JSON.parse(reply) as unknown);
+        } catch {
+          return {};
+        }
       },
     },
   };

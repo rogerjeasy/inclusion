@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { publicDrugPrompt } from '../../records/drugExplainer';
 import type { AgendaContribution } from './agendaContribution';
+import { polishPrompt, validatePolish, type AgendaLine } from './agendaPolish';
 import type { DoorCheckSummary } from './doorCheck';
 import {
   buildAgenda,
@@ -96,3 +97,8 @@ run<{ drug: string; language: string }>('drug-explainer.json', (input) => {
   const p = publicDrugPrompt(input.drug, input.language);
   return p ? { drug: p.drug, therapyClass: p.therapyClass, text: p.text } : null;
 });
+
+run<{ language: string; lines: AgendaLine[]; reply: unknown }>('agenda-polish.json', (input) => ({
+  prompt: polishPrompt(input.lines, input.language),
+  accepted: validatePolish(input.lines, input.reply),
+}));

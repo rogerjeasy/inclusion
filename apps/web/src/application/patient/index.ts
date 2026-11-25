@@ -33,6 +33,7 @@ export {
 export { RelayProvider, useRelay } from './RelayContext';
 export * from './agendaContribution';
 export * from './visitLoop';
+export * from './agendaPolish';
 export {
   VisitLoopProvider,
   useVisitLoop,
@@ -44,4 +45,5 @@ export {
   type SummaryChoice,
   type SaveOutcome,
   type DrugExplainOutcome,
+  type PolishOutcome,
 } from './VisitLoopProvider';

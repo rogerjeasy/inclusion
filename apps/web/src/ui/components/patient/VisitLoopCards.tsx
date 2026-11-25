@@ -21,7 +21,7 @@ import { Alert } from '../Alert';
 import { Button, ButtonLink } from '../Button';
 import { Icon } from '../Icon';
 import { TextField } from '../TextField';
-import { AgendaList } from './AgendaList';
+import { AgendaList, agendaLine } from './AgendaList';
 import { DrugExplainer } from './DrugExplainer';
 
 export const longDate = (language: Language, iso: string) =>
@@ -285,6 +285,33 @@ export function AgendaCard() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Optional polishing of the wording, on this device only; the ranking and the link are unchanged.
+  const [polish, setPolish] = useState<{
+    readonly agenda: typeof agenda;
+    readonly lines: Readonly<Record<string, string>>;
+  } | null>(null);
+  const [polishNote, setPolishNote] = useState<'UNAVAILABLE' | 'NOTHING' | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const [polishing, setPolishing] = useState(false);
+  // A new agenda (a save, a new symptom) means the old rewrites no longer match it.
+  const polished = polish && polish.agenda === agenda && !showOriginal ? polish.lines : undefined;
+  const hasPolish = polish !== null && polish.agenda === agenda;
+  const runPolish = async () => {
+    setPolishing(true);
+    setPolishNote(null);
+    try {
+      const lines = agenda.flatMap((a) => agendaLine(t, language, a) ?? []);
+      const r = await actions.polishAgenda(lines);
+      if (r === 'UNAVAILABLE') setPolishNote('UNAVAILABLE');
+      else if (Object.keys(r).length === 0) setPolishNote('NOTHING');
+      else {
+        setPolish({ agenda, lines: r });
+        setShowOriginal(false);
+      }
+    } finally {
+      setPolishing(false);
+    }
+  };
   const share = async () => {
     setBusy(true);
     setFailed(false);
@@ -311,9 +338,38 @@ export function AgendaCard() {
       {agenda.length === 0 ? (
         <p className="muted">{t('visitLoop.agendaEmpty')}</p>
       ) : (
-        <AgendaList items={agenda} />
+        <AgendaList items={agenda} polished={polished} />
+      )}
+      {polished && (
+        <p className="fine-print muted cluster cluster--sm">
+          <Icon name="device" />
+          {t('visitLoop.polished')}
+        </p>
       )}
       <p className="fine-print">{t('visitLoop.careTeamDecides')}</p>
+      {agenda.length > 0 && (
+        <div className="cluster cluster--sm no-print">
+          {hasPolish ? (
+            <Button variant="ghost" onClick={() => setShowOriginal((x) => !x)}>
+              {t(showOriginal ? 'visitLoop.polishShow' : 'visitLoop.polishOriginal')}
+            </Button>
+          ) : (
+            <Button variant="ghost" busy={polishing} onClick={() => void runPolish()}>
+              <Icon name="device" />
+              {t('visitLoop.polish')}
+            </Button>
+          )}
+        </div>
+      )}
+      {polishNote && (
+        <p className="fine-print muted no-print" aria-live="polite">
+          {t(
+            polishNote === 'UNAVAILABLE'
+              ? 'visitLoop.polishUnavailable'
+              : 'visitLoop.polishNothing',
+          )}
+        </p>
+      )}
       {agenda.length > 0 && (
         <div className="cluster cluster--sm no-print">
           <Button variant="secondary" onClick={() => window.print()}>
@@ -359,6 +415,7 @@ export function AgendaCard() {
             </ButtonLink>
           </div>
           <p className="fine-print muted">{t('visitLoop.answersHint')}</p>
+          {hasPolish && <p className="fine-print muted">{t('visitLoop.polishShareNote')}</p>}
         </div>
       )}
     </section>
