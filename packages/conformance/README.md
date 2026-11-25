@@ -17,3 +17,10 @@ WebRTC fast path: the signalling messages (hello, offer, answer, bye) carried si
 the circle inbox, the one-SHA-256-fingerprint SDP rule, who offers, signal freshness, the route
 decision, and the data-channel frame (a mailbox item moved as it is), so iOS can join the same
 protocol.
+
+`crossroads/crossroads.json` covers Crossroads above the engine (the engine is in
+`vectors/crossroads-*.json`): the comparison table's cell IDs and values, the template paragraph,
+the Keep-doors-open brief JSON, the on-device narrative validator (cited sentences only, no advice
+or prognosis in any app language, numbers only from the cited cells) and the Door Check hand-off
+that opens Crossroads on the drug the patient checked. Generated from the web by
+`apps/web/src/application/crossroads/conformance.test.ts` (`UPDATE_FIXTURES=1`).

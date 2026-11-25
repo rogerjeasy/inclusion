@@ -1,0 +1,751 @@
+{
+  "_note": "Crossroads application conformance. Generated from apps/web by src/application/crossroads/conformance.test.ts. Do not edit.",
+  "setup": {
+    "now": "2026-11-20",
+    "persona": "rosa",
+    "profile": {
+      "lat": 39.96,
+      "lon": -83,
+      "radiusKm": 160
+    },
+    "trials": [
+      "NCT99000401.json",
+      "NCT99000402.json",
+      "NCT99000403.json",
+      "NCT99000404.json",
+      "NCT99000405.json"
+    ],
+    "stopAfterMonths": 6,
+    "createdAt": "2026-11-20T10:00:00Z",
+    "paths": [
+      {
+        "kind": "THERAPY",
+        "therapyClass": "ADC_TOPO1",
+        "label": "Sacituzumab govitecan"
+      },
+      {
+        "kind": "TRIAL",
+        "nctId": "NCT99000401"
+      },
+      {
+        "kind": "TRIAL_ON_DATE",
+        "nctId": "NCT99000405"
+      },
+      {
+        "kind": "WATCH"
+      }
+    ]
+  },
+  "rows": [
+    "open",
+    "closed",
+    "after",
+    "dates",
+    "start",
+    "stop",
+    "visits",
+    "trip",
+    "travel",
+    "distance",
+    "biopsy",
+    "placebo"
+  ],
+  "cells": {
+    "A.open": "3",
+    "A.closed": "3",
+    "A.after": "2",
+    "A.dates": "0",
+    "A.start": "2026-11-20",
+    "A.stop": "2027-05-20",
+    "A.visits": null,
+    "A.trip": null,
+    "A.travel": null,
+    "A.distance": null,
+    "A.biopsy": null,
+    "A.placebo": null,
+    "B.open": "2",
+    "B.closed": "1",
+    "B.after": "0",
+    "B.dates": "1",
+    "B.start": "2026-11-20",
+    "B.stop": "2027-05-20",
+    "B.visits": "1.4",
+    "B.trip": "208",
+    "B.travel": "297",
+    "B.distance": "104",
+    "B.biopsy": "REQUIRED",
+    "B.placebo": null,
+    "C.open": "3",
+    "C.closed": "1",
+    "C.after": "1",
+    "C.dates": "1",
+    "C.start": "2027-01-02",
+    "C.stop": "2027-07-02",
+    "C.visits": "1.4",
+    "C.trip": "0",
+    "C.travel": "0",
+    "C.distance": "0",
+    "C.biopsy": null,
+    "C.placebo": null,
+    "D.open": "3",
+    "D.closed": "0",
+    "D.after": "4",
+    "D.dates": "0",
+    "D.start": null,
+    "D.stop": "2027-05-20",
+    "D.visits": null,
+    "D.trip": null,
+    "D.travel": null,
+    "D.distance": null,
+    "D.biopsy": null,
+    "D.placebo": null
+  },
+  "template": [
+    {
+      "key": "crossroads.tplCloses",
+      "letter": "A",
+      "params": {
+        "closed": 3,
+        "open": 3
+      },
+      "cites": [
+        "A.closed",
+        "A.open"
+      ]
+    },
+    {
+      "key": "crossroads.tplKeeps",
+      "letter": "A",
+      "params": {
+        "after": 2,
+        "months": 6
+      },
+      "cites": [
+        "A.after"
+      ]
+    },
+    {
+      "key": "crossroads.tplCloses",
+      "letter": "B",
+      "params": {
+        "closed": 1,
+        "open": 2
+      },
+      "cites": [
+        "B.closed",
+        "B.open"
+      ]
+    },
+    {
+      "key": "crossroads.tplKeeps",
+      "letter": "B",
+      "params": {
+        "after": 0,
+        "months": 6
+      },
+      "cites": [
+        "B.after"
+      ]
+    },
+    {
+      "key": "crossroads.tplDates",
+      "letter": "B",
+      "params": {
+        "dates": 1
+      },
+      "cites": [
+        "B.dates"
+      ]
+    },
+    {
+      "key": "crossroads.tplTravel",
+      "letter": "B",
+      "params": {
+        "minutes": 297
+      },
+      "cites": [
+        "B.travel"
+      ]
+    },
+    {
+      "key": "crossroads.tplCloses",
+      "letter": "C",
+      "params": {
+        "closed": 1,
+        "open": 3
+      },
+      "cites": [
+        "C.closed",
+        "C.open"
+      ]
+    },
+    {
+      "key": "crossroads.tplKeeps",
+      "letter": "C",
+      "params": {
+        "after": 1,
+        "months": 6
+      },
+      "cites": [
+        "C.after"
+      ]
+    },
+    {
+      "key": "crossroads.tplDates",
+      "letter": "C",
+      "params": {
+        "dates": 1
+      },
+      "cites": [
+        "C.dates"
+      ]
+    },
+    {
+      "key": "crossroads.tplTravel",
+      "letter": "C",
+      "params": {
+        "minutes": 0
+      },
+      "cites": [
+        "C.travel"
+      ]
+    },
+    {
+      "key": "crossroads.tplWatch",
+      "letter": "D",
+      "params": {
+        "open": 3,
+        "after": 4,
+        "months": 6
+      },
+      "cites": [
+        "D.open",
+        "D.after"
+      ]
+    }
+  ],
+  "brief": {
+    "createdAt": "2026-11-20T10:00:00Z",
+    "stopAfterMonths": 6,
+    "openNow": 3,
+    "paths": [
+      {
+        "letter": "A",
+        "kind": "THERAPY",
+        "label": "Sacituzumab govitecan",
+        "therapyClass": "ADC_TOPO1",
+        "nctId": null,
+        "startDate": "2026-11-20",
+        "stopDate": "2027-05-20",
+        "openNow": 3,
+        "closed": [
+          {
+            "nctId": "NCT99000401",
+            "spans": [
+              "Prior treatment with a topoisomerase-I inhibitor antibody–drug conjugate"
+            ]
+          },
+          {
+            "nctId": "NCT99000402",
+            "spans": [
+              "Prior treatment with any antibody–drug conjugate",
+              "At least 21 days since last systemic therapy"
+            ]
+          },
+          {
+            "nctId": "NCT99000403",
+            "spans": [
+              "No more than 2 prior lines of therapy for metastatic disease"
+            ]
+          }
+        ],
+        "stillOpen": [],
+        "opened": [
+          "NCT99000404",
+          "NCT99000405"
+        ],
+        "opensOn": [],
+        "km": null,
+        "monthlyMinutes": null
+      },
+      {
+        "letter": "B",
+        "kind": "TRIAL",
+        "label": "NCT99000401",
+        "therapyClass": "INVESTIGATIONAL",
+        "nctId": "NCT99000401",
+        "startDate": "2026-11-20",
+        "stopDate": "2027-05-20",
+        "openNow": 2,
+        "closed": [
+          {
+            "nctId": "NCT99000403",
+            "spans": [
+              "No more than 2 prior lines of therapy for metastatic disease"
+            ]
+          }
+        ],
+        "stillOpen": [],
+        "opened": [],
+        "opensOn": [
+          {
+            "nctId": "NCT99000402",
+            "date": "2027-06-10"
+          }
+        ],
+        "km": 104,
+        "monthlyMinutes": 297
+      },
+      {
+        "letter": "C",
+        "kind": "TRIAL_ON_DATE",
+        "label": "NCT99000405",
+        "therapyClass": "INVESTIGATIONAL",
+        "nctId": "NCT99000405",
+        "startDate": "2027-01-02",
+        "stopDate": "2027-07-02",
+        "openNow": 3,
+        "closed": [
+          {
+            "nctId": "NCT99000403",
+            "spans": [
+              "No more than 2 prior lines of therapy for metastatic disease"
+            ]
+          }
+        ],
+        "stillOpen": [
+          "NCT99000401"
+        ],
+        "opened": [],
+        "opensOn": [
+          {
+            "nctId": "NCT99000402",
+            "date": "2027-07-23"
+          }
+        ],
+        "km": 0,
+        "monthlyMinutes": 0
+      },
+      {
+        "letter": "D",
+        "kind": "WATCH",
+        "label": null,
+        "therapyClass": null,
+        "nctId": null,
+        "startDate": null,
+        "stopDate": "2027-05-20",
+        "openNow": 3,
+        "closed": [],
+        "stillOpen": [
+          "NCT99000401",
+          "NCT99000402",
+          "NCT99000403"
+        ],
+        "opened": [
+          "NCT99000405"
+        ],
+        "opensOn": [],
+        "km": null,
+        "monthlyMinutes": null
+      }
+    ]
+  },
+  "forbiddenWords": [
+    "recommend\\w*|should|best|better|worse|prefer\\w*|ideal|optimal|choose|wisest",
+    "survival|survive|efficacy|effective\\w*|response rate|cure\\w*|prognosis|life expectancy",
+    "eligible|ineligible|qualif\\w+",
+    "recommand\\w*|devriez|meilleur\\w*|pire|survie|efficacit\\w*|éligible",
+    "recomiend\\w*|recomend\\w*|debería\\w*|mejor\\w*|peor|supervivencia|eficacia|elegible",
+    "empfehl\\w*|sollten|besser\\w*|beste\\w*|schlechter\\w*|überleben\\w*|wirksam\\w*|geeignet",
+    "raccomand\\w*|dovrebbe|miglior\\w*|peggior\\w*|sopravvivenza|efficacia|idone\\w*"
+  ],
+  "narrative": [
+    {
+      "id": "narrative-001-cited-only",
+      "description": "Cited sentences with the cells’ own numbers stay; advice, prognosis, a wrong number, no cite or an unknown cell are dropped.",
+      "reply": "{\"sentences\":[{\"text\":\"Path A would close 3 of the 3 trials open today.\",\"cites\":[\"A.closed\",\"A.open\"]},{\"text\":\"Path D keeps 4 trials open after 6 months.\",\"cites\":[\"D.after\"]},{\"text\":\"Path B is the best choice.\",\"cites\":[\"B.closed\"]},{\"text\":\"Path C closes 9 trials.\",\"cites\":[\"C.closed\"]},{\"text\":\"Nothing cited here.\",\"cites\":[]},{\"text\":\"A made-up cell.\",\"cites\":[\"Z.open\"]},{\"text\":\"Survival is longer on path D.\",\"cites\":[\"D.after\"]}]}",
+      "expect": [
+        {
+          "text": "Path A would close 3 of the 3 trials open today.",
+          "cites": [
+            "A.closed",
+            "A.open"
+          ]
+        },
+        {
+          "text": "Path D keeps 4 trials open after 6 months.",
+          "cites": [
+            "D.after"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "narrative-002-five-languages",
+      "description": "The word lists hold in every app language, including words that start with an accented letter (éligible, Überleben).",
+      "reply": "{\"sentences\":[{\"text\":\"Le chemin D garde 4 essais ouverts.\",\"cites\":[\"D.after\"]},{\"text\":\"Avec le chemin A, vous êtes éligible à 3 essais.\",\"cites\":[\"A.open\"]},{\"text\":\"Weg D lässt 4 Studien offen.\",\"cites\":[\"D.after\"]},{\"text\":\"Das Überleben ist auf Weg D länger, 4 Studien bleiben offen.\",\"cites\":[\"D.after\"]},{\"text\":\"El camino A es mejor: cierra 3 ensayos.\",\"cites\":[\"A.closed\"]},{\"text\":\"Il percorso D è il migliore.\",\"cites\":[\"D.after\"]},{\"text\":\"Usted debería elegir el camino D.\",\"cites\":[\"D.after\"]}]}",
+      "expect": [
+        {
+          "text": "Le chemin D garde 4 essais ouverts.",
+          "cites": [
+            "D.after"
+          ]
+        },
+        {
+          "text": "Weg D lässt 4 Studien offen.",
+          "cites": [
+            "D.after"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "narrative-003-numbers-and-dates",
+      "description": "Every number must come from a cited cell or the horizon: the trip and visit cells, a date’s parts, a decimal comma; an hour count the cells never hold is dropped.",
+      "reply": "{\"sentences\":[{\"text\":\"Path B takes about 208 minutes for each round trip.\",\"cites\":[\"B.trip\"]},{\"text\":\"Path B takes about 3 hours each round trip.\",\"cites\":[\"B.trip\"]},{\"text\":\"Path B has about 1.4 study visits a month.\",\"cites\":[\"B.visits\"]},{\"text\":\"Le chemin B compte environ 1,4 visite par mois.\",\"cites\":[\"B.visits\"]},{\"text\":\"Path A is assumed to stop working on 2027-05-20.\",\"cites\":[\"A.stop\"]},{\"text\":\"Path C starts on 2027-01-04.\",\"cites\":[\"C.start\"]}]}",
+      "expect": [
+        {
+          "text": "Path B takes about 208 minutes for each round trip.",
+          "cites": [
+            "B.trip"
+          ]
+        },
+        {
+          "text": "Path B has about 1.4 study visits a month.",
+          "cites": [
+            "B.visits"
+          ]
+        },
+        {
+          "text": "Le chemin B compte environ 1,4 visite par mois.",
+          "cites": [
+            "B.visits"
+          ]
+        },
+        {
+          "text": "Path A is assumed to stop working on 2027-05-20.",
+          "cites": [
+            "A.stop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "narrative-004-cells-without-a-value",
+      "description": "A sentence that cites a cell with no value (therapy travel), or a cite that is not text, is dropped.",
+      "reply": "{\"sentences\":[{\"text\":\"Path A takes 0 minutes of travel.\",\"cites\":[\"A.trip\"]},{\"text\":\"Path D keeps 4 trials open.\",\"cites\":[4]},{\"text\":\"  Path D   keeps 4 trials\\nopen.  \",\"cites\":[\"D.after\",\"D.after\"]}]}",
+      "expect": [
+        {
+          "text": "Path D keeps 4 trials open.",
+          "cites": [
+            "D.after"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "narrative-005-fenced-json",
+      "description": "A reply wrapped in a ```json fence is read; anything that is not the expected JSON keeps nothing.",
+      "reply": "```json\n{\"sentences\":[{\"text\":\"Path D keeps 4 trials open.\",\"cites\":[\"D.after\"]}]}\n```",
+      "expect": [
+        {
+          "text": "Path D keeps 4 trials open.",
+          "cites": [
+            "D.after"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "narrative-006-not-json",
+      "description": "Not JSON at all.",
+      "reply": "Path D keeps 4 trials open.",
+      "expect": []
+    },
+    {
+      "id": "narrative-007-no-list",
+      "description": "JSON without a sentence list.",
+      "reply": "{\"sentences\":\"Path D\"}",
+      "expect": []
+    },
+    {
+      "id": "narrative-008-at-most-six",
+      "description": "At most six sentences are kept, and one longer than 260 characters is dropped.",
+      "reply": "{\"sentences\":[{\"text\":\"Path D keeps 4 trials open and that is all and that is all and that is all and that is all and that is all and that is all and that is all and that is all and that is all and that is all and that is all and that is all and that is all and that is all and that is all and that is all.\",\"cites\":[\"D.after\"]},{\"text\":\"Path D keeps 4 trials open (sentence one).\",\"cites\":[\"D.after\"]},{\"text\":\"Path D keeps 4 trials open (sentence two).\",\"cites\":[\"D.after\"]},{\"text\":\"Path D keeps 4 trials open (sentence three).\",\"cites\":[\"D.after\"]},{\"text\":\"Path D keeps 4 trials open (sentence four).\",\"cites\":[\"D.after\"]},{\"text\":\"Path D keeps 4 trials open (sentence five).\",\"cites\":[\"D.after\"]},{\"text\":\"Path D keeps 4 trials open (sentence six).\",\"cites\":[\"D.after\"]},{\"text\":\"Path D keeps 4 trials open (sentence seven).\",\"cites\":[\"D.after\"]},{\"text\":\"Path D keeps 4 trials open (sentence eight).\",\"cites\":[\"D.after\"]}]}",
+      "expect": [
+        {
+          "text": "Path D keeps 4 trials open (sentence one).",
+          "cites": [
+            "D.after"
+          ]
+        },
+        {
+          "text": "Path D keeps 4 trials open (sentence two).",
+          "cites": [
+            "D.after"
+          ]
+        },
+        {
+          "text": "Path D keeps 4 trials open (sentence three).",
+          "cites": [
+            "D.after"
+          ]
+        },
+        {
+          "text": "Path D keeps 4 trials open (sentence four).",
+          "cites": [
+            "D.after"
+          ]
+        },
+        {
+          "text": "Path D keeps 4 trials open (sentence five).",
+          "cites": [
+            "D.after"
+          ]
+        },
+        {
+          "text": "Path D keeps 4 trials open (sentence six).",
+          "cites": [
+            "D.after"
+          ]
+        }
+      ]
+    }
+  ],
+  "seed": [
+    {
+      "id": "seed-001-fills-the-open-therapy",
+      "description": "Outside a demo the therapy path has no class yet: the checked drug takes its place as path A.",
+      "paths": [
+        {
+          "kind": "THERAPY"
+        },
+        {
+          "kind": "TRIAL",
+          "nctId": "NCT99000402"
+        },
+        {
+          "kind": "TRIAL_ON_DATE",
+          "nctId": "NCT99000405"
+        },
+        {
+          "kind": "WATCH"
+        }
+      ],
+      "raw": {
+        "therapyClass": "ADC_TOPO1",
+        "label": "trastuzumab deruxtecan"
+      },
+      "expect": {
+        "seed": {
+          "therapyClass": "ADC_TOPO1",
+          "label": "trastuzumab deruxtecan"
+        },
+        "paths": [
+          {
+            "kind": "THERAPY",
+            "therapyClass": "ADC_TOPO1",
+            "label": "trastuzumab deruxtecan"
+          },
+          {
+            "kind": "TRIAL",
+            "nctId": "NCT99000402"
+          },
+          {
+            "kind": "TRIAL_ON_DATE",
+            "nctId": "NCT99000405"
+          },
+          {
+            "kind": "WATCH"
+          }
+        ]
+      }
+    },
+    {
+      "id": "seed-002-same-class-as-the-story",
+      "description": "A demo story’s therapy of the same class gives way to the drug the patient checked.",
+      "paths": [
+        {
+          "kind": "THERAPY",
+          "therapyClass": "ADC_TOPO1",
+          "label": "Sacituzumab govitecan"
+        },
+        {
+          "kind": "THERAPY",
+          "therapyClass": "CHEMOTHERAPY",
+          "label": "Eribulin"
+        },
+        {
+          "kind": "TRIAL",
+          "nctId": "NCT99000402"
+        },
+        {
+          "kind": "WATCH"
+        }
+      ],
+      "raw": {
+        "therapyClass": "ADC_TOPO1",
+        "label": "Enhertu"
+      },
+      "expect": {
+        "seed": {
+          "therapyClass": "ADC_TOPO1",
+          "label": "Enhertu"
+        },
+        "paths": [
+          {
+            "kind": "THERAPY",
+            "therapyClass": "ADC_TOPO1",
+            "label": "Enhertu"
+          },
+          {
+            "kind": "THERAPY",
+            "therapyClass": "CHEMOTHERAPY",
+            "label": "Eribulin"
+          },
+          {
+            "kind": "TRIAL",
+            "nctId": "NCT99000402"
+          },
+          {
+            "kind": "WATCH"
+          }
+        ]
+      }
+    },
+    {
+      "id": "seed-003-one-path-too-many",
+      "description": "A new class makes five paths: the last other therapy gives way, so the trial and waiting stay.",
+      "paths": [
+        {
+          "kind": "THERAPY",
+          "therapyClass": "ADC_TOPO1",
+          "label": "Sacituzumab govitecan"
+        },
+        {
+          "kind": "THERAPY",
+          "therapyClass": "CHEMOTHERAPY",
+          "label": "Eribulin"
+        },
+        {
+          "kind": "TRIAL",
+          "nctId": "NCT99000402"
+        },
+        {
+          "kind": "WATCH"
+        }
+      ],
+      "raw": {
+        "therapyClass": "PLATINUM",
+        "label": "  Carboplatin  "
+      },
+      "expect": {
+        "seed": {
+          "therapyClass": "PLATINUM",
+          "label": "Carboplatin"
+        },
+        "paths": [
+          {
+            "kind": "THERAPY",
+            "therapyClass": "PLATINUM",
+            "label": "Carboplatin"
+          },
+          {
+            "kind": "THERAPY",
+            "therapyClass": "ADC_TOPO1",
+            "label": "Sacituzumab govitecan"
+          },
+          {
+            "kind": "TRIAL",
+            "nctId": "NCT99000402"
+          },
+          {
+            "kind": "WATCH"
+          }
+        ]
+      }
+    },
+    {
+      "id": "seed-004-class-only",
+      "description": "A drug type picked from the list, with no name: the class is its label.",
+      "paths": [
+        {
+          "kind": "THERAPY"
+        },
+        {
+          "kind": "WATCH"
+        }
+      ],
+      "raw": {
+        "therapyClass": "PARP_INHIBITOR"
+      },
+      "expect": {
+        "seed": {
+          "therapyClass": "PARP_INHIBITOR",
+          "label": "PARP_INHIBITOR"
+        },
+        "paths": [
+          {
+            "kind": "THERAPY",
+            "therapyClass": "PARP_INHIBITOR",
+            "label": "PARP_INHIBITOR"
+          },
+          {
+            "kind": "WATCH"
+          }
+        ]
+      }
+    },
+    {
+      "id": "seed-005-unknown-class",
+      "description": "Anything but a known drug type is ignored and the paths stay as they are.",
+      "paths": [
+        {
+          "kind": "THERAPY"
+        },
+        {
+          "kind": "WATCH"
+        }
+      ],
+      "raw": {
+        "therapyClass": "MAGIC",
+        "label": "x"
+      },
+      "expect": {
+        "seed": null,
+        "paths": [
+          {
+            "kind": "THERAPY"
+          },
+          {
+            "kind": "WATCH"
+          }
+        ]
+      }
+    },
+    {
+      "id": "seed-006-not-an-object",
+      "description": "No hand-off at all.",
+      "paths": [
+        {
+          "kind": "THERAPY"
+        },
+        {
+          "kind": "WATCH"
+        }
+      ],
+      "raw": null,
+      "expect": {
+        "seed": null,
+        "paths": [
+          {
+            "kind": "THERAPY"
+          },
+          {
+            "kind": "WATCH"
+          }
+        ]
+      }
+    }
+  ]
+}
