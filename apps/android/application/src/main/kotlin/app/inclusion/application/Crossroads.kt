@@ -101,7 +101,7 @@ fun defaultPaths(
 
 // ---------- the comparison table ----------
 
-enum class CellRow(val key: String) { OPEN("open"), CLOSED("closed"), AFTER("after"), DATES("dates"), START("start"), STOP("stop"), VISITS("visits"), TRAVEL("travel"), DISTANCE("distance"), BIOPSY("biopsy"), PLACEBO("placebo") }
+enum class CellRow(val key: String) { OPEN("open"), CLOSED("closed"), AFTER("after"), DATES("dates"), START("start"), STOP("stop"), VISITS("visits"), TRIP("trip"), TRAVEL("travel"), DISTANCE("distance"), BIOPSY("biopsy"), PLACEBO("placebo") }
 
 data class Cell(val id: String, val row: CellRow, val value: String?)
 
@@ -168,6 +168,7 @@ fun buildTable(result: CrossroadsResult, specs: List<PathSpec>, programs: Map<St
                 CellRow.START to cell(CellRow.START, o.startDate),
                 CellRow.STOP to cell(CellRow.STOP, o.stopDate),
                 CellRow.VISITS to cell(CellRow.VISITS, visits?.let { "%d.%d".format(it / 10, it % 10) }),
+                CellRow.TRIP to cell(CellRow.TRIP, o.travel?.roundTripMinutes?.let(::numText)),
                 CellRow.TRAVEL to cell(CellRow.TRAVEL, o.travel?.monthlyMinutes?.let(::numText)),
                 CellRow.DISTANCE to cell(CellRow.DISTANCE, o.travel?.let { numText(Math.round(it.km)) }),
                 CellRow.BIOPSY to cell(CellRow.BIOPSY, burden("NEW_BIOPSY")),
@@ -193,7 +194,8 @@ private val ROW_MEANING = mapOf(
     CellRow.OPEN to "trials open today", CellRow.CLOSED to "of those, trials that would close",
     CellRow.AFTER to "trials still open if the path stops working", CellRow.DATES to "trials that would open later on a date",
     CellRow.START to "start date", CellRow.STOP to "date the path is assumed to stop working",
-    CellRow.VISITS to "study visits per month", CellRow.TRAVEL to "travel minutes per month",
+    CellRow.VISITS to "study visits per month", CellRow.TRIP to "travel minutes for each round trip to the study site",
+    CellRow.TRAVEL to "travel minutes per month",
     CellRow.DISTANCE to "km to the nearest study site", CellRow.BIOPSY to "new biopsy", CellRow.PLACEBO to "placebo",
 )
 

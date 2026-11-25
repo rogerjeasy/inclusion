@@ -65,6 +65,8 @@ class CrossroadsTest {
     fun tableCellsMatchTheWeb() {
         assertEquals(Cell("A.closed", CellRow.CLOSED, "3"), table.columns[0].cells[CellRow.CLOSED])
         assertEquals("297", table.columns[1].cells[CellRow.TRAVEL]?.value)
+        assertEquals(Cell("B.trip", CellRow.TRIP, "208"), table.columns[1].cells[CellRow.TRIP])
+        assertNull(table.columns[0].cells[CellRow.TRIP]?.value)
         assertEquals("1.4", table.columns[1].cells[CellRow.VISITS]?.value)
         assertEquals("4", table.columns[3].cells[CellRow.AFTER]?.value)
     }
