@@ -7,11 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.DoorFront
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,6 +25,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -70,16 +68,6 @@ object Routes {
     fun trial(id: String) = "trial/$id"
 }
 
-private data class Tab(val route: String, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
-
-private val TABS = listOf(
-    Tab(Routes.HOME, R.string.appNav_home, Icons.Filled.Home),
-    Tab(Routes.FACTS, R.string.appNav_facts, Icons.Filled.Checklist),
-    Tab(Routes.RESULTS, R.string.appNav_results, Icons.Filled.Search),
-    Tab(Routes.DOOR, R.string.appNav_doorCheck, Icons.Filled.DoorFront),
-    Tab(Routes.PRIVACY, R.string.appNav_privacy, Icons.Filled.Lock),
-)
-
 @Composable
 fun InclusionApp(app: InclusionApplication) {
     var user by remember { mutableStateOf(app.auth.current) }
@@ -109,7 +97,8 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
     val view by app.patient.view.collectAsState()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: Routes.HOME
-    val isTab = TABS.any { it.route == route }
+    val isTab = Section.isLanding(route)
+    val section = Section.of(route)
     val portal by app.patient.portal.collectAsState()
     Scaffold(
         topBar = {
@@ -126,12 +115,15 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
             )
         },
         bottomBar = {
-            NavigationBar {
-                for (tab in TABS) {
+            // Today, Doors, Records, Circle: a tab stays selected on every screen of its section.
+            val tabsLabel = t(R.string.appNav_tabsLabel)
+            NavigationBar(Modifier.semantics { isTraversalGroup = true; contentDescription = tabsLabel }) {
+                for (tab in Section.entries) {
+                    val selected = section == tab
                     NavigationBarItem(
-                        selected = route == tab.route,
-                        onClick = { nav.navigate(tab.route) { popUpTo(Routes.HOME); launchSingleTop = true } },
-                        icon = { Icon(tab.icon, null) },
+                        selected = selected,
+                        onClick = { nav.navigate(tab.landing) { popUpTo(Routes.HOME); launchSingleTop = true } },
+                        icon = { Icon(tab.icon(selected), null) },
                         label = { Text(t(tab.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
