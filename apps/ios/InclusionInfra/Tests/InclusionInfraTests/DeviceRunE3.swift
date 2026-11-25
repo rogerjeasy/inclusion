@@ -142,7 +142,8 @@ let deviceTasksPath = ProcessInfo.processInfo.environment["INCLUSION_DEVICE_TASK
         }
         let timeout = config.value.judgeTimeoutMs
         let ledger = CountingLedger()
-        let router = JudgeRouter(backend: DeviceOnlyJudgeBackend(device: OnDeviceJudge(ledger: ledger)), config: config, clock: BenchmarkClock(day: tasks.today))
+        var router = JudgeRouter(backend: DeviceOnlyJudgeBackend(device: OnDeviceJudge(ledger: ledger)), config: config, clock: BenchmarkClock(day: tasks.today))
+        router.deviceTimeoutMs = timeout // on-device calls use the device timeout (60 s by default)
 
         let os = ProcessInfo.processInfo.operatingSystemVersion
         let startedAt = ISO8601DateFormatter.withFractionalSeconds.string(from: Date())

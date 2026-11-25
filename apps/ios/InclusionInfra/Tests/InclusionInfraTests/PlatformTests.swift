@@ -199,9 +199,9 @@ final class Settings: ConfigPort, @unchecked Sendable {
 
     @Test func aSlowOrFailingModelBecomesAnErrorNeverAGuess() async {
         let slow = FakeBackend(); slow.delayMs = 3000
-        let c = Settings(); c.value.judgeTimeoutMs = 1000
+        var device = router(slow); device.deviceTimeoutMs = 1000
         let started = Date()
-        let r = await router(slow, c).judge(summary, batch, .DEVICE_ONLY)
+        let r = await device.judge(summary, batch, .DEVICE_ONLY)
         #expect(r.reply == .error(.timeout) && r.fallback == .timeout && Date().timeIntervalSince(started) < 2.5)
         let busy = FakeBackend(); busy.error = NSError(domain: "x", code: 1, userInfo: [NSLocalizedDescriptionKey: "Quota exceeded (429)"])
         #expect(await router(busy).judge(summary, batch, .DEVICE_ONLY).reply == .error(.quota))
@@ -232,11 +232,23 @@ final class Settings: ConfigPort, @unchecked Sendable {
         #expect(b.auditPrompts == [buildAuditPrompt(summary, q)])
     }
 
+    @Test func onDeviceCallsGetTheDeviceTimeoutAndTheCloudGetsJudgeTimeoutMs() async {
+        #expect(router(FakeBackend()).deviceTimeoutMs == 60_000, "as on the web and Android")
+        let c = Settings(); c.value.judgeTimeoutMs = 1000; c.value.cloudBackupEnabled = true
+        // A device answer slower than judge_timeout_ms still arrives: that limit is the cloud's.
+        let slowDevice = FakeBackend(); slowDevice.delayMs = 1500
+        #expect(await router(slowDevice, c).judge(summary, batch, .DEVICE_ONLY).source == .ON_DEVICE)
+        #expect(await router(slowDevice, c).audit(summary, batch.questions[0])?.source == .ON_DEVICE)
+        // The cloud stays bounded by judge_timeout_ms.
+        let slowCloud = FakeBackend(); slowCloud.device = .notEnabled; slowCloud.delayMs = 3000
+        #expect(await router(slowCloud, c).judge(summary, batch, .CLOUD_BACKUP).reply == .error(.timeout))
+    }
+
     @Test func aSlowOrFailingAuditBecomesAnErrorNeverAGuess() async {
         let q = batch.questions[0]
         let slow = FakeBackend(); slow.delayMs = 3000
-        let c = Settings(); c.value.judgeTimeoutMs = 1000
-        let r = await router(slow, c).audit(summary, q)
+        var device = router(slow); device.deviceTimeoutMs = 1000
+        let r = await device.audit(summary, q)
         #expect(r?.reply == .error(.timeout) && r?.source == nil)
         let busy = FakeBackend(); busy.error = NSError(domain: "x", code: 1, userInfo: [NSLocalizedDescriptionKey: "busy"])
         let e = await router(busy).audit(summary, q)

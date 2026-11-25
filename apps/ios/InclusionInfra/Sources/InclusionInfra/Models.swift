@@ -262,13 +262,19 @@ protocol JudgeBackend: Sendable {
 
 struct JudgeTimeout: Error {}
 
+/// On-device calls can be slow on the first prompt (session warm-up) and on long batches, so they get
+/// the same 60 s as on the web and Android; `judge_timeout_ms` bounds the cloud path only.
+let DEVICE_JUDGE_TIMEOUT_MS = 60_000
+
 /// The Privacy Dial as the inference mode (PRV-01): Device only never reaches the cloud; the backup
 /// needs consent, an unavailable device model and the kill switch off. Every call is bounded by
-/// `judge_timeout_ms`, and every failure is an error reply (questions stay unknown), never a guess.
+/// `judge_timeout_ms` in the cloud and `deviceTimeoutMs` on the device, and every failure is an
+/// error reply (questions stay unknown), never a guess.
 struct JudgeRouter: JudgePort {
     let backend: JudgeBackend
     let config: ConfigPort
     let clock: Clock
+    var deviceTimeoutMs: Int = DEVICE_JUDGE_TIMEOUT_MS
 
     func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode) async -> JudgeResult {
         await judge(summary, batch, mode, options: JudgeOptions())
@@ -298,7 +304,7 @@ struct JudgeRouter: JudgePort {
         let started = Date()
         let ms = { Int(Date().timeIntervalSince(started) * 1000) }
         do {
-            let args = try await withTimeout(milliseconds: s.judgeTimeoutMs) {
+            let args = try await withTimeout(milliseconds: source == .ON_DEVICE ? deviceTimeoutMs : s.judgeTimeoutMs) {
                 source == .ON_DEVICE ? try await backend.onDevice(summary, batch, today: today)
                     : try await backend.inCloud(summary, batch, today: today, model: s.judgeCloudModel)
             }
@@ -320,7 +326,7 @@ struct JudgeRouter: JudgePort {
         let started = Date()
         let ms = { Int(Date().timeIntervalSince(started) * 1000) }
         do {
-            let args = try await withTimeout(milliseconds: config.settings().judgeTimeoutMs) {
+            let args = try await withTimeout(milliseconds: deviceTimeoutMs) {
                 try await backend.audit(summary, question)
             }
             return JudgeResult(reply: .tool(args: args), source: .ON_DEVICE, latencyMs: ms())
