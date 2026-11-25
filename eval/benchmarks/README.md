@@ -129,3 +129,16 @@ Chrome with Gemini Nano available, run E3 (and E2), download the file and import
 file (`inclusion-device-run-1`, see `../harness/device.ts`) holds only raw model replies with a
 hash of the prompt each one answered; the harness re-scores them and rejects any reply to a
 different prompt or from the cloud. An Android or iOS runner writes the same file.
+
+Apple's on-device model (E3 only), on a Mac with Apple Intelligence or from the iOS packages: the
+runner is a test in `apps/ios/InclusionInfra` (`DeviceRunE3.swift`) that answers the batches of
+`scripts/export-device-tasks.ts` through the iOS app's own judge and audit code, `DEVICE_ONLY`.
+The iOS judge uses its own prompt (the `recordVerdicts` tool), so the harness scores that backend
+against it (`e3Pipeline`).
+
+```sh
+pnpm --filter @inclusion/eval exec tsx scripts/export-device-tasks.ts --out /tmp/e3-tasks.json
+cd apps/ios/InclusionInfra && INCLUSION_DEVICE_TASKS=/tmp/e3-tasks.json INCLUSION_DEVICE_RUN=/tmp/run.json \
+  swift test --filter DeviceRunE3
+pnpm --filter @inclusion/eval exec tsx scripts/run-eval.ts --backend device --import /tmp/run.json
+```
