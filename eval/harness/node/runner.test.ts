@@ -8,7 +8,7 @@ import { DEVICE_RUN_FORMAT, Recorder } from '../device';
 import { E3_PIPELINE, runE3 } from '../e3';
 import { auditOracle, promptOracle } from '../fakes';
 import { fakeBackend, type ModelBackend } from '../model';
-import type { ReportCard } from '../report';
+import { RUN_FORMAT, type ReportCard } from '../report';
 import { cloudErrorCode } from './cloud';
 import { ALL_BENCHMARKS, latestResults, runEval, type RunOptions } from './runner';
 
@@ -138,6 +138,34 @@ describe('run-eval', () => {
     expect(out.cardBlocker).toBeNull();
     const row = card(dir).rows.find((r) => r.backend === 'gemini-nano-web');
     expect(row).toMatchObject({ status: 'measured', agreement: 1, model: 'Gemini Nano (test)' });
+  });
+});
+
+describe('latestResults', () => {
+  it('keeps each benchmark from the newest file that has it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'harness-'));
+    const run = (finishedAt: string, keys: Record<string, unknown>) => ({
+      format: RUN_FORMAT,
+      backend: 'gemini-nano-web',
+      model: 'm',
+      startedAt: finishedAt,
+      finishedAt,
+      calls: { judge: 0, lens: 0, compile: 0, total: 0, capped: 0 },
+      ...keys,
+    });
+    writeFileSync(
+      join(dir, '2026-11-20-gemini-nano-web.json'),
+      JSON.stringify(run('2026-11-20T10:00:00Z', { e2: { old: true }, e3: { old: true } })),
+    );
+    writeFileSync(
+      join(dir, '2026-11-25-gemini-nano-web.json'),
+      JSON.stringify(run('2026-11-25T10:00:00Z', { e3: { old: false } })),
+    );
+    const got = latestResults(dir) as unknown as Record<string, unknown>[];
+    expect(got.map((r) => [r.finishedAt, 'e2' in r, 'e3' in r])).toEqual([
+      ['2026-11-20T10:00:00Z', true, false],
+      ['2026-11-25T10:00:00Z', false, true],
+    ]);
   });
 });
 

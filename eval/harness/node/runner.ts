@@ -88,25 +88,50 @@ export const SIZES: BenchmarkSizes = {
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 
 /** The latest result file per backend (`YYYY-MM-DD-<backend>.json`, newest date wins). */
+/**
+ * The latest result of each backend, per benchmark: a device run that covered only E3 keeps the
+ * backend's earlier E2 result (with its own date), instead of hiding it. One entry per source file,
+ * holding only the benchmarks it is the latest for.
+ */
 export function latestResults(dir: string): RunResult[] {
   if (!existsSync(dir)) return [];
-  const byBackend = new Map<string, { date: string; r: RunResult }>();
-  for (const f of readdirSync(dir)) {
+  const KEYS = ['e1', 'e2', 'e3', 'e4'] as const;
+  const files: { date: string; r: RunResult }[] = [];
+  for (const f of readdirSync(dir).sort()) {
     const m = /^(\d{4}-\d{2}-\d{2})-(.+)\.json$/.exec(f);
     if (!m) continue;
     const r = readJson(join(dir, f)) as RunResult;
     if (r.format !== RUN_FORMAT) continue;
-    const date = m[1] as string;
-    const prev = byBackend.get(r.backend);
-    if (!prev || prev.date < date) byBackend.set(r.backend, { date, r });
+    files.push({ date: m[1] as string, r });
+  }
+  // backend -> benchmark -> the file that is latest for it
+  const pick = new Map<string, Map<(typeof KEYS)[number], { date: string; r: RunResult }>>();
+  for (const x of files) {
+    const per = pick.get(x.r.backend) ?? new Map();
+    for (const k of KEYS) {
+      if (x.r[k] === undefined) continue;
+      const prev = per.get(k);
+      if (!prev || prev.date <= x.date) per.set(k, x);
+    }
+    pick.set(x.r.backend, per);
+  }
+  const out: RunResult[] = [];
+  for (const per of pick.values()) {
+    const bySource = new Map<RunResult, (typeof KEYS)[number][]>();
+    for (const [k, x] of per) bySource.set(x.r, [...(bySource.get(x.r) ?? []), k]);
+    for (const [r, keys] of bySource) {
+      const kept: Record<string, unknown> = { ...r };
+      for (const k of KEYS) if (!keys.includes(k)) delete kept[k];
+      out.push(kept as unknown as RunResult);
+    }
   }
   const order = (b: string) => {
     const i = (CARD_BACKENDS as readonly string[]).indexOf(b);
     return i < 0 ? 99 : i;
   };
-  return [...byBackend.values()]
-    .map((x) => x.r)
-    .sort((a, b) => order(a.backend) - order(b.backend));
+  return out.sort(
+    (a, b) => order(a.backend) - order(b.backend) || a.finishedAt.localeCompare(b.finishedAt),
+  );
 }
 
 function pct(x: number | null | undefined): string {
