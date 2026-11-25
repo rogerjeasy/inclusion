@@ -41,7 +41,8 @@ struct HearthView: View {
                 } else {
                     CircleSummaryCard()
                     HearthAlertsCard(manage: true)
-                    if hearth.role == .owner { SuggestionsCard(note: $note) } else { SharedCard(note: $note) }
+                    // A viewer gets alerts only: nothing shared is sealed to it, so there is no shared card.
+                    if hearth.role == .owner { SuggestionsCard(note: $note) } else if hearth.role == .caregiver { SharedCard(note: $note) }
                     RelayRequestsCard()
                     MembersCard(note: $note)
                     if hearth.role == .owner { InviteCard() }
@@ -429,9 +430,12 @@ struct RelaySettingsCard: View {
                 Toggle(t("hearth_familyToggle"), isOn: Binding(get: { m.familyRelay }, set: { v in Task { await hearth.setSettings(familyRelay: v) } }))
                 Muted(t("hearth_familyToggleBody"))
                 Muted(t("hearthIos_relayNote"))
-                Toggle(t("hearth_hostToggle"), isOn: Binding(get: { m.host && hearth.hostReadiness == .ready }, set: { v in Task { await hearth.setSettings(host: v) } }))
-                    .disabled(hearth.hostReadiness != .ready)
-                if let why = hostBlockText(hearth.hostReadiness) { Banner(text: why) } else { Muted(t("hearth_hostToggleBody")) }
+                // A viewer never hosts (the roster gives it no say over the patient's questions).
+                if hearth.role != .viewer {
+                    Toggle(t("hearth_hostToggle"), isOn: Binding(get: { m.host && hearth.hostReadiness == .ready }, set: { v in Task { await hearth.setSettings(host: v) } }))
+                        .disabled(hearth.hostReadiness != .ready)
+                    if let why = hostBlockText(hearth.hostReadiness) { Banner(text: why) } else { Muted(t("hearth_hostToggleBody")) }
+                }
                 if hearth.hosting {
                     Toggle(t("hearth_autoServe"), isOn: Binding(get: { m.autoServe }, set: { v in Task { await hearth.setSettings(autoServe: v) } }))
                 }
