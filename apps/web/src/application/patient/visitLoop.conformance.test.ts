@@ -9,6 +9,7 @@ import type { DoorCheckSummary } from './doorCheck';
 import {
   buildAgenda,
   doorAlert,
+  nearestClosingKm,
   proactiveDoorChecks,
   type DoorAlert,
   type MedicationMention,
@@ -54,7 +55,9 @@ interface DoorInput {
 }
 run<DoorInput>('proactive-door-check.json', (input) => {
   const checks = proactiveDoorChecks(input.meds, input.alerted);
-  const alerts: Pick<DoorAlert, 'therapyClass' | 'drug' | 'closes' | 'expiresOn'>[] = [];
+  const alerts: (Pick<DoorAlert, 'therapyClass' | 'drug' | 'closes' | 'expiresOn'> & {
+    nearestKm: number | null;
+  })[] = [];
   for (const c of checks) {
     const summary: DoorCheckSummary = {
       label: c.drug,
@@ -82,6 +85,7 @@ run<DoorInput>('proactive-door-check.json', (input) => {
         drug: a.drug,
         closes: a.closes,
         expiresOn: a.expiresOn,
+        nearestKm: nearestClosingKm(a),
       });
   }
   return { checks, alerts };

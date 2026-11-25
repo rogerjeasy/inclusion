@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  nearestClosingKm,
   reminderIcs,
   usePatient,
   usePreferences,
@@ -211,6 +212,15 @@ export function DoorAlertCard({ alert }: { alert: DoorAlert }) {
   const { actions } = useVisitLoop();
   const n = (x: number) => formatNumber(language, x);
   const one = pluralOf(language, alert.closes.length) === 'one';
+  const nearest = nearestClosingKm(alert);
+  const body =
+    nearest === null
+      ? one
+        ? 'visitLoop.alertBodyOne'
+        : 'visitLoop.alertBody'
+      : one
+        ? 'visitLoop.alertBodyOneNear'
+        : 'visitLoop.alertBodyNear';
   return (
     <section
       className="card door-alert stack stack--sm"
@@ -226,9 +236,10 @@ export function DoorAlertCard({ alert }: { alert: DoorAlert }) {
       </h2>
       <p>
         <strong>
-          {t(one ? 'visitLoop.alertBodyOne' : 'visitLoop.alertBody', {
+          {t(body, {
             drug: alert.drug,
             count: n(alert.closes.length),
+            ...(nearest !== null && { km: n(Math.round(nearest)) }),
           })}
         </strong>
       </p>

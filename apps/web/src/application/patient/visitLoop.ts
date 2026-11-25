@@ -265,6 +265,19 @@ export function doorAlert(
   };
 }
 
+/**
+ * How far the nearest trial the alert would close is (km), for the headline ("including one 64 km
+ * away"); null when no closing trial has a known distance.
+ */
+export function nearestClosingKm(alert: Pick<DoorAlert, 'closes'>): number | null {
+  let best: number | null = null;
+  for (const c of alert.closes) {
+    if (c.distanceKm === null || !Number.isFinite(c.distanceKm)) continue;
+    if (best === null || c.distanceKm < best) best = c.distanceKm;
+  }
+  return best;
+}
+
 /** Alerts still running today and not dismissed. */
 export const activeAlerts = (s: VisitLoopState, today: IsoDate): DoorAlert[] =>
   s.alerts.filter((a) => a.expiresOn >= today && a.dismissedAt === undefined);
