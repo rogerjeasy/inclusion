@@ -116,6 +116,20 @@ export const frHearth = {
     sharedScreening:
       'Dernière vérification des essais : {date}. Correspondances possibles : {possible}. À discuter : {conversation}.',
     sharedFacts: 'Faits partagés : {count}.',
+    pulseTitle: 'Pouls du jour',
+    pulseEmpty: 'Aucun bilan partagé pour l’instant.',
+    pulseDay: '{date} : {level}',
+    pulseWorst: 'Le plus fort : {list}.',
+    pulseSymptom: '{symptom} ({level})',
+    pulseTemp: 'Température : {value} °C.',
+    pulseNote:
+      'Seulement le niveau et l’intensité de chaque symptôme. Les mots de {name} restent sur son appareil.',
+    pulseLevel: {
+      RED: 'appeler l’équipe soignante maintenant',
+      AMBER: 'prévenir l’équipe soignante aujourd’hui',
+      GREEN: 'aucun signe d’alerte',
+      NONE: 'bilan fait',
+    },
     copyFacts: 'Copier dans ce profil',
     copyDone: '{count} faits copiés dans ce profil.',
     sendChanges: 'Envoyer mes changements ({count})',

@@ -116,6 +116,20 @@ export const deHearth = {
     sharedScreening:
       'Letzte Studienprüfung: {date}. Mögliche Treffer: {possible}. Zu besprechen: {conversation}.',
     sharedFacts: 'Geteilte Fakten: {count}.',
+    pulseTitle: 'Tagespuls',
+    pulseEmpty: 'Noch keine Einträge geteilt.',
+    pulseDay: '{date}: {level}',
+    pulseWorst: 'Am stärksten: {list}.',
+    pulseSymptom: '{symptom} ({level})',
+    pulseTemp: 'Temperatur: {value} °C.',
+    pulseNote:
+      'Nur die Stufe und wie stark jedes Symptom war. Die eigenen Worte von {name} bleiben auf dem Gerät.',
+    pulseLevel: {
+      RED: 'jetzt das Behandlungsteam anrufen',
+      AMBER: 'heute das Behandlungsteam informieren',
+      GREEN: 'kein Warnzeichen',
+      NONE: 'eingetragen',
+    },
     copyFacts: 'In dieses Profil kopieren',
     copyDone: '{count} Fakten in dieses Profil kopiert.',
     sendChanges: 'Meine Änderungen senden ({count})',

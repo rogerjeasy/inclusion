@@ -114,6 +114,20 @@ export const esHearth = {
     sharedScreening:
       'Última revisión de ensayos: {date}. Posibles coincidencias: {possible}. Para hablar: {conversation}.',
     sharedFacts: 'Datos compartidos: {count}.',
+    pulseTitle: 'Pulso diario',
+    pulseEmpty: 'Todavía no se ha compartido ningún registro.',
+    pulseDay: '{date}: {level}',
+    pulseWorst: 'Lo peor: {list}.',
+    pulseSymptom: '{symptom} ({level})',
+    pulseTemp: 'Temperatura: {value} °C.',
+    pulseNote:
+      'Solo el nivel y la intensidad de cada síntoma. Las palabras de {name} se quedan en su dispositivo.',
+    pulseLevel: {
+      RED: 'llamar al equipo médico ahora',
+      AMBER: 'avisar al equipo médico hoy',
+      GREEN: 'ninguna señal de alerta',
+      NONE: 'registro hecho',
+    },
     copyFacts: 'Copiar a este perfil',
     copyDone: 'Se copiaron {count} datos a este perfil.',
     sendChanges: 'Enviar mis cambios ({count})',

@@ -115,6 +115,20 @@ export const itHearth = {
     sharedScreening:
       'Ultima verifica degli studi: {date}. Possibili corrispondenze: {possible}. Da discutere: {conversation}.',
     sharedFacts: 'Dati condivisi: {count}.',
+    pulseTitle: 'Polso quotidiano',
+    pulseEmpty: 'Nessun controllo condiviso per ora.',
+    pulseDay: '{date}: {level}',
+    pulseWorst: 'Il più forte: {list}.',
+    pulseSymptom: '{symptom} ({level})',
+    pulseTemp: 'Temperatura: {value} °C.',
+    pulseNote:
+      'Solo il livello e quanto era forte ogni sintomo. Le parole di {name} restano sul suo dispositivo.',
+    pulseLevel: {
+      RED: 'chiamare subito l’équipe di cura',
+      AMBER: 'avvisare oggi l’équipe di cura',
+      GREEN: 'nessun segnale d’allarme',
+      NONE: 'controllo fatto',
+    },
     copyFacts: 'Copia in questo profilo',
     copyDone: '{count} dati copiati in questo profilo.',
     sendChanges: 'Invia le mie modifiche ({count})',

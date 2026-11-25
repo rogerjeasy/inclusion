@@ -120,6 +120,20 @@ export const enHearth = {
     sharedScreening:
       'Last trial check: {date}. Possible matches: {possible}. To talk about: {conversation}.',
     sharedFacts: 'Shared facts: {count}.',
+    pulseTitle: 'Daily Pulse',
+    pulseEmpty: 'No check-ins shared yet.',
+    pulseDay: '{date}: {level}',
+    pulseWorst: 'Worst: {list}.',
+    pulseSymptom: '{symptom} ({level})',
+    pulseTemp: 'Temperature: {value} °C.',
+    pulseNote:
+      'Only the level and how bad each symptom was. {name}’s own words stay on their device.',
+    pulseLevel: {
+      RED: 'call the care team now',
+      AMBER: 'tell the care team today',
+      GREEN: 'no warning sign',
+      NONE: 'checked in',
+    },
     copyFacts: 'Copy into this profile',
     copyDone: 'Copied {count} facts into this profile.',
     sendChanges: 'Send my changes ({count})',
