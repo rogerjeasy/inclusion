@@ -107,6 +107,48 @@ export function defaultPaths(input: DefaultsInput): PathSpec[] {
   return out.slice(0, MAX_PATHS);
 }
 
+/** A standard treatment the patient already looked at (Door Check), to open Crossroads on. */
+export interface TherapySeed {
+  readonly therapyClass: string;
+  readonly label: string;
+}
+
+/**
+ * The starting paths with the patient's own treatment as path A: the drug they checked in Door
+ * Check leads, and a therapy path it would duplicate (same class, or no class picked yet) gives
+ * way. When that makes one path too many, the last other therapy path gives way, so the trial and
+ * waiting stay to compare against. Nothing is ranked or chosen for the patient.
+ */
+export function withTherapy(paths: readonly PathSpec[], seed: TherapySeed): PathSpec[] {
+  const lead: PathSpec = { kind: 'THERAPY', therapyClass: seed.therapyClass, label: seed.label };
+  const out = [
+    lead,
+    ...paths.filter(
+      (p) =>
+        p.kind !== 'THERAPY' ||
+        (p.therapyClass !== undefined && p.therapyClass !== seed.therapyClass),
+    ),
+  ];
+  if (out.length > MAX_PATHS) {
+    const last = out.findLastIndex((p, i) => i > 0 && p.kind === 'THERAPY');
+    if (last > 0) out.splice(last, 1);
+  }
+  return out.slice(0, MAX_PATHS);
+}
+
+/**
+ * What Door Check hands to Crossroads (router state, never the URL), checked like a vault read:
+ * a known drug type and a short label, or nothing.
+ */
+export function parseTherapySeed(raw: unknown): TherapySeed | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  const classes = factDef('prior_therapy_classes')?.domain ?? [];
+  if (typeof r.therapyClass !== 'string' || !classes.includes(r.therapyClass)) return null;
+  const label = typeof r.label === 'string' && r.label.trim() ? r.label.trim().slice(0, 80) : null;
+  return { therapyClass: r.therapyClass, label: label ?? r.therapyClass };
+}
+
 /**
  * The therapy a demo's synthetic story names at progression. Only for the demo patients: Rosa's
  * oncologist mentions sacituzumab govitecan (a topoisomerase-I ADC) in her synthetic story.
