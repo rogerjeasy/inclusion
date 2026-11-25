@@ -29,6 +29,11 @@ public struct RoutedJudge: JudgePort {
     public func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode, options: JudgeOptions) async -> JudgeResult {
         options.cloud ? await local.judge(summary, batch, mode, options: options) : await judge(summary, batch, mode)
     }
+    /// The audit is this device's own second reading, so it skips the ladder too (never a family
+    /// device, never the cloud).
+    public func audit(_ summary: DeidentifiedSummary, _ question: JudgeQuestion) async -> JudgeResult? {
+        await local.audit(summary, question)
+    }
 }
 
 // MARK: - Lending this device's model (hosting)

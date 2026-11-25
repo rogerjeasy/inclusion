@@ -144,6 +144,10 @@ public struct JudgeOptions: Sendable, Equatable {
 public protocol JudgePort: Sendable {
     func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode) async -> JudgeResult
     func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode, options: JudgeOptions) async -> JudgeResult
+    /// On-device audit (InclusionDomain's Audit.swift): asks this device's model one question again
+    /// with the stricter audit prompt, ONLY_ON_DEVICE whatever the dial says. nil where no on-device
+    /// model can run it (then device answers are not audited).
+    func audit(_ summary: DeidentifiedSummary, _ question: JudgeQuestion) async -> JudgeResult?
 }
 
 public extension JudgePort {
@@ -151,6 +155,9 @@ public extension JudgePort {
     func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode, options: JudgeOptions) async -> JudgeResult {
         options.cloud ? JudgeResult(reply: .error(.sdk), source: nil, fallback: .unavailable) : await judge(summary, batch, mode)
     }
+
+    /// A judge with no on-device audit of its own: its answers are not audited.
+    func audit(_ summary: DeidentifiedSummary, _ question: JudgeQuestion) async -> JudgeResult? { nil }
 }
 
 /// What a device-only model call is for; each has its own structured (@Generable) reading.
