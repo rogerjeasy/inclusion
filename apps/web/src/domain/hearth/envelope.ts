@@ -42,7 +42,15 @@ export const BOX_INFO = 'hearth-box-v1';
 
 export type CircleRole = 'owner' | 'caregiver' | 'viewer';
 
-export type DocKind = 'members' | 'circle' | 'caps' | 'alerts' | 'facts' | 'results' | 'screening';
+export type DocKind =
+  | 'members'
+  | 'circle'
+  | 'caps'
+  | 'alerts'
+  | 'facts'
+  | 'results'
+  | 'screening'
+  | 'pulse';
 
 export const DOC_KINDS: readonly DocKind[] = [
   'members',
@@ -52,6 +60,7 @@ export const DOC_KINDS: readonly DocKind[] = [
   'facts',
   'results',
   'screening',
+  'pulse',
 ];
 
 /** Kinds sealed with the alert key (every member); the rest use the full key (no viewers). */
@@ -131,6 +140,41 @@ export interface ScreeningInfo {
   readonly conversation: number;
   readonly unknown: number;
   readonly rung: 'THIS_DEVICE' | 'FAMILY_DEVICE' | 'CLOUD' | 'RULES_ONLY';
+}
+
+/**
+ * One day of the patient's Daily Pulse as the circle sees it (kind `pulse`, keyed by the local
+ * date): the triage level shown that day and the worst rating (1 to 4) of each symptom felt. Never
+ * the patient's own words, a quote or a note.
+ */
+export interface PulseDay {
+  readonly level?: 'RED' | 'AMBER' | 'GREEN';
+  readonly worst: Readonly<Record<string, number>>;
+  readonly temperatureC?: number;
+}
+
+/** How many days of Daily Pulse the patient's device shares (older days are withdrawn). */
+export const PULSE_SHARE_DAYS = 14;
+
+const PULSE_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const SYMPTOM_ID = /^[a-z_]{1,32}$/;
+
+export function parsePulseDay(v: unknown): PulseDay | null {
+  if (!isObject(v) || !onlyKeys(v, ['level', 'worst', 'temperatureC'])) return null;
+  const { level, worst, temperatureC } = v;
+  if (level !== undefined && level !== 'RED' && level !== 'AMBER' && level !== 'GREEN') return null;
+  if (!isObject(worst)) return null;
+  const entries = Object.entries(worst);
+  if (entries.length > 20) return null;
+  for (const [k, n] of entries)
+    if (!SYMPTOM_ID.test(k) || !Number.isInteger(n) || (n as number) < 1 || (n as number) > 4)
+      return null;
+  if (
+    temperatureC !== undefined &&
+    (typeof temperatureC !== 'number' || temperatureC < 30 || temperatureC > 45)
+  )
+    return null;
+  return v as unknown as PulseDay;
 }
 
 export interface CircleDoc {
@@ -242,6 +286,8 @@ function validField(kind: DocKind, key: string, v: unknown): boolean {
       return NCT.test(key) && GROUPS.includes(v as string);
     case 'screening':
       return key === 'last' && parseScreening(v) !== null;
+    case 'pulse':
+      return PULSE_DATE.test(key) && parsePulseDay(v) !== null;
   }
 }
 
