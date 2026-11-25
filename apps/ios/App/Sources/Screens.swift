@@ -1,5 +1,5 @@
-// Root (guests see welcome and sign-in; a session sees the workspace), welcome, sign-in, home,
-// records and facts. Mirrors the web and Android screens.
+// Root (guests see welcome and sign-in; a session sees the workspace, in Workspace.swift), welcome,
+// sign-in, Today (home), records and facts. Mirrors the web and Android screens.
 import InclusionApplication
 import InclusionDomain
 import InclusionRecords
@@ -16,23 +16,6 @@ struct RootView: View {
     @Environment(AppModel.self) private var app
     var body: some View {
         if app.user == nil { NavigationStack { WelcomeView() } } else { Workspace() }
-    }
-}
-
-struct Workspace: View {
-    @Environment(PatientController.self) private var patient
-    var body: some View {
-        if !patient.ready { ProgressView(t("app_loading")) } else {
-            TabView {
-                Tab(t("appNav_home"), systemImage: "house") { NavigationStack { HomeView() } }
-                Tab(t("appNav_facts"), systemImage: "checklist") { NavigationStack { FactsView() } }
-                Tab(t("appNav_results"), systemImage: "magnifyingglass") { NavigationStack { ResultsView() } }
-                Tab(t("appNav_doorCheck"), systemImage: "door.left.hand.open") { NavigationStack { DoorCheckView() } }
-                Tab(t("appNav_privacy"), systemImage: "lock") { NavigationStack { PrivacyView() } }
-            }
-            // PRV-08: where the AI runs, on every screen.
-            .tabViewBottomAccessory { CapabilityBadge() }
-        }
     }
 }
 
