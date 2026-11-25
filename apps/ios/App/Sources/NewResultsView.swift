@@ -88,6 +88,8 @@ struct NewResultsView: View {
         }
         .navigationTitle(t("inbox_nav"))
         .task { await patient.markHeldReminderGiven() }
+        // Leaving the inbox: what it showed as new is now opened (the unread count goes to zero).
+        .onDisappear { patient.resultsMarkAllSeen() }
         .fileImporter(isPresented: $pickerOpen, allowedContentTypes: [.json, .plainText, .data]) { res in
             guard case .success(let url) = res else { return }
             Task {
@@ -163,6 +165,7 @@ private struct DeliveryCard: View {
             Text(t(d.status == .ADDED ? "inbox_delivery_statusAdded" : d.status == .SEEN ? "inbox_delivery_statusSeen" : "inbox_delivery_statusNew"))
                 .font(.caption.weight(.semibold))
             if d.backfill > 0 { Muted(t(plural("inbox_delivery_backfill", d.backfill), ["count": d.backfill])) }
+            if let n = d.dropped, n > 0 { Muted(t(plural("inbox_delivery_dropped", n), ["count": n])) }
             if !d.labs.isEmpty {
                 Text(t("inbox_labs_title")).font(.subheadline.weight(.semibold))
                 ForEach(d.labs, id: \.self) { l in LabRow(lab: l, history: history.filter { $0.date <= l.date }) }
@@ -177,7 +180,9 @@ private struct DeliveryCard: View {
             Label(t("inbox_notMeaning"), systemImage: "info.circle").font(.footnote)
             let qs = patient.resultsQuestions(d)
             if !qs.isEmpty {
-                Text(t("inbox_questions_title")).font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                // "Questions for Dr. Patel" when the next visit names who it is with.
+                let heading = patient.resultsQuestionsHeading()
+                Text(t(heading.key.replacingOccurrences(of: ".", with: "_"), heading.params)).font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 Muted(t("inbox_questions_hint"))
                 ForEach(Array(qs.enumerated()), id: \.element.id) { i, q in
                     Text("\(i + 1). \(t(q.key.replacingOccurrences(of: ".", with: "_"), q.params))")
@@ -186,7 +191,13 @@ private struct DeliveryCard: View {
             if d.status == .ADDED {
                 DoorNews(delivery: d, history: history)
             } else if !d.candidates.isEmpty {
-                Button(t("inbox_add")) { patient.addResultsToFacts(d.id) }.buttonStyle(.borderedProminent).tapTarget()
+                Button(t("inbox_add")) {
+                    // VoiceOver hears the opened and closed doors at once.
+                    if let added = patient.addResultsToFacts(d.id) {
+                        let lines = doorAnnouncements(added, history: history).map(doorLine)
+                        if !lines.isEmpty { AccessibilityNotification.Announcement(lines.joined(separator: " ")).post() }
+                    }
+                }.buttonStyle(.borderedProminent).tapTarget()
                 Muted(t("inbox_addHint"))
             }
         }
@@ -374,7 +385,17 @@ private struct ExplainerButton: View {
     }
 }
 
-/// "Your ANC is back to 1.8. 2 trials' blood-count rules now pass." with links to the trials.
+/// "Your ANC is back to 1.8. 2 trials' blood-count rules now pass."
+private func doorLine(_ a: DoorAnnouncement) -> String {
+    let group = t("inbox_doors_groups_\(a.category.rawValue)")
+    let test = publicTest(a.lab.code)?.abbr ?? a.lab.code
+    let lead = t(a.back ? "inbox_doors_leadBack" : "inbox_doors_leadNow", ["test": test, "value": num(a.lab.value)])
+    let pass = a.nowPass.isEmpty ? "" : " " + t(plural("inbox_doors_pass", a.nowPass.count), ["count": a.nowPass.count, "group": group])
+    let fail = a.nowFail.isEmpty ? "" : " " + t(plural("inbox_doors_fail", a.nowFail.count), ["count": a.nowFail.count, "group": group])
+    return lead + pass + fail
+}
+
+/// The door announcements with links to the trials.
 private struct DoorNews: View {
     @Environment(PatientController.self) private var patient
     let delivery: Delivery
@@ -386,12 +407,7 @@ private struct DoorNews: View {
             VStack(alignment: .leading, spacing: 8) {
                 if lines.isEmpty && doors.opened.isEmpty && doors.closed.isEmpty { Text(t("inbox_addedNone")) }
                 ForEach(lines, id: \.category) { a in
-                    let group = t("inbox_doors_groups_\(a.category.rawValue)")
-                    let test = publicTest(a.lab.code)?.abbr ?? a.lab.code
-                    let lead = t(a.back ? "inbox_doors_leadBack" : "inbox_doors_leadNow", ["test": test, "value": num(a.lab.value)])
-                    let pass = a.nowPass.isEmpty ? "" : " " + t(plural("inbox_doors_pass", a.nowPass.count), ["count": a.nowPass.count, "group": group])
-                    let fail = a.nowFail.isEmpty ? "" : " " + t(plural("inbox_doors_fail", a.nowFail.count), ["count": a.nowFail.count, "group": group])
-                    Label(lead + pass + fail, systemImage: "door.left.hand.open").font(.callout.weight(.semibold))
+                    Label(doorLine(a), systemImage: "door.left.hand.open").font(.callout.weight(.semibold))
                     ForEach(a.nowPass + a.nowFail, id: \.self) { id in NavigationLink(id) { TrialView(id: id) } }
                 }
                 if !doors.opened.isEmpty {
