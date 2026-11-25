@@ -130,6 +130,21 @@ export const frHearth = {
       GREEN: 'aucun signe d’alerte',
       NONE: 'bilan fait',
     },
+    shareTitle: 'Partager avec votre cercle',
+    shareBody:
+      'Votre cercle ne voit que ce que vous choisissez ici. Tout est chiffré sur cet appareil avant de partir.',
+    shareRecords: 'Faits, résultats et votre dernière vérification des essais',
+    shareRecordsBody:
+      'Vos faits de santé, vos correspondances possibles et un court résumé de votre dernière vérification des essais.',
+    sharePulse: 'Pouls du jour',
+    sharePulseBody:
+      'Comment se sont passés vos {days} derniers jours : le niveau et l’intensité de chaque symptôme. Jamais vos propres mots.',
+    shareOffNote:
+      'Couper un partage retire aussi ce que vous avez déjà partagé. Le rallumer le partage à nouveau.',
+    shareAlertsNote:
+      'Les alertes disant que vous avez peut-être besoin d’un appel vont toujours à votre cercle.',
+    notSharingRecords: '{name} ne partage pas ses faits et résultats pour le moment.',
+    notSharingPulse: '{name} ne partage pas son Pouls du jour pour le moment.',
     copyFacts: 'Copier dans ce profil',
     copyDone: '{count} faits copiés dans ce profil.',
     sendChanges: 'Envoyer mes changements ({count})',

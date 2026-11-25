@@ -128,6 +128,20 @@ export const esHearth = {
       GREEN: 'ninguna señal de alerta',
       NONE: 'registro hecho',
     },
+    shareTitle: 'Compartir con su círculo',
+    shareBody:
+      'Su círculo solo ve lo que usted elige aquí. Se cifra en este dispositivo antes de salir.',
+    shareRecords: 'Datos, resultados y su última revisión de ensayos',
+    shareRecordsBody:
+      'Sus datos de salud, sus posibles coincidencias y un breve resumen de su última revisión de ensayos.',
+    sharePulse: 'Pulso diario',
+    sharePulseBody:
+      'Cómo fueron sus últimos {days} días: el nivel y la intensidad de cada síntoma. Nunca sus propias palabras.',
+    shareOffNote:
+      'Al desactivar un interruptor también se retira lo que ya compartió. Al activarlo de nuevo, se vuelve a compartir.',
+    shareAlertsNote: 'Las alertas de que quizá necesite una llamada siempre llegan a su círculo.',
+    notSharingRecords: '{name} no está compartiendo datos ni resultados ahora.',
+    notSharingPulse: '{name} no está compartiendo el Pulso diario ahora.',
     copyFacts: 'Copiar a este perfil',
     copyDone: 'Se copiaron {count} datos a este perfil.',
     sendChanges: 'Enviar mis cambios ({count})',

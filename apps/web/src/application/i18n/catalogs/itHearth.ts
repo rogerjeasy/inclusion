@@ -129,6 +129,21 @@ export const itHearth = {
       GREEN: 'nessun segnale d’allarme',
       NONE: 'controllo fatto',
     },
+    shareTitle: 'Condividi con la tua cerchia',
+    shareBody:
+      'La tua cerchia vede solo ciò che scegli qui. Viene cifrato su questo dispositivo prima di partire.',
+    shareRecords: 'Dati, risultati e la tua ultima verifica degli studi',
+    shareRecordsBody:
+      'I tuoi dati di salute, le tue possibili corrispondenze e un breve riepilogo della tua ultima verifica degli studi.',
+    sharePulse: 'Polso quotidiano',
+    sharePulseBody:
+      'Com’erano i tuoi ultimi {days} giorni: il livello e quanto era forte ogni sintomo. Mai le tue parole.',
+    shareOffNote:
+      'Spegnere un interruttore toglie anche ciò che hai già condiviso. Riaccenderlo lo condivide di nuovo.',
+    shareAlertsNote:
+      'Gli avvisi che potresti aver bisogno di una telefonata arrivano sempre alla tua cerchia.',
+    notSharingRecords: '{name} non sta condividendo dati e risultati in questo momento.',
+    notSharingPulse: '{name} non sta condividendo il Polso quotidiano in questo momento.',
     copyFacts: 'Copia in questo profilo',
     copyDone: '{count} dati copiati in questo profilo.',
     sendChanges: 'Invia le mie modifiche ({count})',

@@ -134,6 +134,20 @@ export const enHearth = {
       GREEN: 'no warning sign',
       NONE: 'checked in',
     },
+    shareTitle: 'Share with your circle',
+    shareBody:
+      'Your circle sees only what you choose here. It is encrypted on this device before it goes.',
+    shareRecords: 'Facts, results and your last trial check',
+    shareRecordsBody:
+      'Your health facts, your possible trial matches and a short summary of your last trial check.',
+    sharePulse: 'Daily Pulse',
+    sharePulseBody:
+      'How your last {days} days went: the level and how bad each symptom was. Never your own words.',
+    shareOffNote:
+      'Turning a switch off also removes what you already shared. Turning it back on shares it again.',
+    shareAlertsNote: 'Alerts that you may need a call always go to your circle.',
+    notSharingRecords: '{name} isn’t sharing facts and results right now.',
+    notSharingPulse: '{name} isn’t sharing Daily Pulse right now.',
     copyFacts: 'Copy into this profile',
     copyDone: 'Copied {count} facts into this profile.',
     sendChanges: 'Send my changes ({count})',

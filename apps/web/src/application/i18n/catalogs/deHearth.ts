@@ -130,6 +130,21 @@ export const deHearth = {
       GREEN: 'kein Warnzeichen',
       NONE: 'eingetragen',
     },
+    shareTitle: 'Mit Ihrem Kreis teilen',
+    shareBody:
+      'Ihr Kreis sieht nur, was Sie hier wählen. Es wird auf diesem Gerät verschlüsselt, bevor es geht.',
+    shareRecords: 'Fakten, Ergebnisse und Ihre letzte Studienprüfung',
+    shareRecordsBody:
+      'Ihre Gesundheitsfakten, Ihre möglichen Studientreffer und eine kurze Zusammenfassung Ihrer letzten Studienprüfung.',
+    sharePulse: 'Tagespuls',
+    sharePulseBody:
+      'Wie Ihre letzten {days} Tage waren: die Stufe und wie stark jedes Symptom war. Nie Ihre eigenen Worte.',
+    shareOffNote:
+      'Wenn Sie einen Schalter ausschalten, wird auch entfernt, was Sie schon geteilt haben. Wieder eingeschaltet, wird es erneut geteilt.',
+    shareAlertsNote:
+      'Meldungen, dass Sie vielleicht einen Anruf brauchen, gehen immer an Ihren Kreis.',
+    notSharingRecords: '{name} teilt gerade keine Fakten und Ergebnisse.',
+    notSharingPulse: '{name} teilt gerade den Tagespuls nicht.',
     copyFacts: 'In dieses Profil kopieren',
     copyDone: '{count} Fakten in dieses Profil kopiert.',
     sendChanges: 'Meine Änderungen senden ({count})',
