@@ -55,6 +55,11 @@ export const enPulse = {
       unitF: '°F',
       unit: 'Unit',
       temperatureInvalid: 'Enter a body temperature, such as 37.2 °C or 99.0 °F.',
+      weight: 'Weight (optional)',
+      weightHint: 'Weigh yourself at about the same time of day, so the trend means something.',
+      unitKg: 'kg',
+      unitLb: 'lb',
+      weightInvalid: 'Enter a body weight, such as 62.5 kg or 138 lb.',
       ownWords: 'Anything else, in your own words (optional)',
       ownWordsHint:
         'For example: “mouth sores, can’t eat much, felt hot last night 38.4”. Read on this device only.',
@@ -96,6 +101,9 @@ export const enPulse = {
       openSource: 'Read the source',
       savedAt: 'Saved today at {time}.',
       rulesVersion: 'Checked against triage rules version {revision}, on this device.',
+      tipsTitle: 'What you can do now',
+      activity:
+        'Your energy has been low for {days} days in a row. Some trials ask about daily activity (ECOG). It’s on your list for your next visit.',
     },
     rule: {
       fever:
@@ -114,6 +122,12 @@ export const enPulse = {
         'Mouth or throat pain that makes it hard to eat, drink or sleep is a reason to call.',
       mouthSore: 'A new mouth sore can be a sign of infection. Tell your team.',
       pain: 'Severe or new pain is a reason to let your team know.',
+    },
+    tip: {
+      takeTemperature:
+        'Take your temperature any time you feel warm, flushed, chilled or not well.',
+      keepNumbers:
+        'Keep your clinic’s numbers nearby, and know which one to call when the office is open and when it is closed.',
     },
     clinic: {
       title: 'Your clinic’s numbers',
@@ -146,6 +160,7 @@ export const enPulse = {
       lede: 'Each bar is one day. A gap means no check-in that day.',
       temperature: 'Temperature',
       feverLine: 'Fever line: 38.0 °C',
+      weight: 'Weight: {from} on {fromDate}, {to} on {toDate}.',
       none: 'No check-ins yet. Your trends start with your first one.',
       dayValue: '{date}: {value}',
       noEntry: '{date}: no check-in',
@@ -155,6 +170,8 @@ export const enPulse = {
       title: 'For your next visit',
       lede: 'Things from your check-ins worth bringing up. Your care team decides what they mean.',
       fever: 'Fever on {days} of the last 14 days; the highest was {max} °C (last on {date}).',
+      weight:
+        'Weight down {percent}% in the last {window} days: {from} kg on {date}, {to} kg now. Ask your team about it.',
       activity:
         'You’ve felt tired for {days} days in a row. Some trials ask about daily activity (ECOG). Ask your team about it.',
       symptoms: {

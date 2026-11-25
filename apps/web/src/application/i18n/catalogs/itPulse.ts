@@ -55,6 +55,11 @@ export const itPulse = {
       unitF: '°F',
       unit: 'Unità',
       temperatureInvalid: 'Inserisca una temperatura corporea, per esempio 37,2 °C o 99,0 °F.',
+      weight: 'Peso (facoltativo)',
+      weightHint: 'Si pesi più o meno alla stessa ora del giorno, così l’andamento ha un senso.',
+      unitKg: 'kg',
+      unitLb: 'lb',
+      weightInvalid: 'Inserisca un peso corporeo, per esempio 62,5 kg o 138 lb.',
       ownWords: 'Altro, con parole sue (facoltativo)',
       ownWordsHint:
         'Per esempio: «piaghe in bocca, riesco a mangiare poco, stanotte caldo 38,4». Letto solo su questo dispositivo.',
@@ -99,6 +104,9 @@ export const itPulse = {
       savedAt: 'Salvato oggi alle {time}.',
       rulesVersion:
         'Controllato con le regole di triage versione {revision}, su questo dispositivo.',
+      tipsTitle: 'Cosa può fare adesso',
+      activity:
+        'Ha poca energia da {days} giorni di fila. Alcuni studi chiedono dell’attività quotidiana (ECOG). È nella sua lista per la prossima visita.',
     },
     rule: {
       fever:
@@ -118,6 +126,12 @@ export const itPulse = {
         'Il dolore a bocca o gola che rende difficile mangiare, bere o dormire è un motivo per chiamare.',
       mouthSore: 'Una nuova piaga in bocca può essere un segno di infezione. Avvisi la sua équipe.',
       pain: 'Un dolore forte o nuovo è un motivo per avvisare la sua équipe.',
+    },
+    tip: {
+      takeTemperature:
+        'Si misuri la temperatura ogni volta che si sente accaldato, arrossato, con brividi o non sta bene.',
+      keepNumbers:
+        'Tenga a portata di mano i numeri del suo centro di cura, e sappia quale chiamare quando l’ambulatorio è aperto e quando è chiuso.',
     },
     clinic: {
       title: 'I numeri del suo centro di cura',
@@ -152,6 +166,7 @@ export const itPulse = {
       lede: 'Ogni barra è un giorno. Uno spazio vuoto significa nessuna scheda quel giorno.',
       temperature: 'Temperatura',
       feverLine: 'Soglia di febbre: 38,0 °C',
+      weight: 'Peso: {from} il {fromDate}, {to} il {toDate}.',
       none: 'Ancora nessuna scheda. Gli andamenti iniziano con la prima.',
       dayValue: '{date}: {value}',
       noEntry: '{date}: nessuna scheda',
@@ -164,6 +179,8 @@ export const itPulse = {
         'Febbre in {days} degli ultimi 14 giorni; la più alta è stata {max} °C (l’ultima il {date}).',
       activity:
         'Si sente stanco/a da {days} giorni di fila. Alcuni studi chiedono dell’attività quotidiana (ECOG). Ne parli con la sua équipe.',
+      weight:
+        'Peso sceso del {percent}% negli ultimi {window} giorni: {from} kg il {date}, {to} kg ora. Ne parli con la sua équipe.',
       symptoms: {
         mouth_sores:
           'Piaghe in bocca o in gola: moderate o peggio in {days} degli ultimi {window} giorni.',

@@ -55,6 +55,12 @@ export const frPulse = {
       unitF: '°F',
       unit: 'Unité',
       temperatureInvalid: 'Saisissez une température corporelle, par exemple 37,2 °C ou 99,0 °F.',
+      weight: 'Poids (facultatif)',
+      weightHint:
+        'Pesez-vous à peu près à la même heure de la journée, pour que la tendance ait un sens.',
+      unitKg: 'kg',
+      unitLb: 'lb',
+      weightInvalid: 'Saisissez un poids, par exemple 62,5 kg ou 138 lb.',
       ownWords: 'Autre chose, avec vos propres mots (facultatif)',
       ownWordsHint:
         'Par exemple : « plaies dans la bouche, j’arrive à peine à manger, chaud cette nuit 38,4 ». Lu sur cet appareil uniquement.',
@@ -99,6 +105,9 @@ export const frPulse = {
       openSource: 'Lire la source',
       savedAt: 'Enregistré aujourd’hui à {time}.',
       rulesVersion: 'Vérifié avec les règles de tri version {revision}, sur cet appareil.',
+      tipsTitle: 'Ce que vous pouvez faire maintenant',
+      activity:
+        'Votre énergie est basse depuis {days} jours de suite. Certains essais posent des questions sur l’activité quotidienne (ECOG). C’est sur votre liste pour votre prochain rendez-vous.',
     },
     rule: {
       fever:
@@ -121,6 +130,12 @@ export const frPulse = {
       mouthSore:
         'Une nouvelle plaie dans la bouche peut être un signe d’infection. Prévenez votre équipe.',
       pain: 'Une douleur forte ou nouvelle est une raison de prévenir votre équipe.',
+    },
+    tip: {
+      takeTemperature:
+        'Prenez votre température chaque fois que vous avez chaud, le visage rouge, des frissons ou que vous ne vous sentez pas bien.',
+      keepNumbers:
+        'Gardez les numéros de votre clinique à portée de main, et sachez lequel appeler quand le cabinet est ouvert et quand il est fermé.',
     },
     clinic: {
       title: 'Les numéros de votre centre de soins',
@@ -154,6 +169,7 @@ export const frPulse = {
       lede: 'Chaque barre est un jour. Un vide signifie qu’il n’y a pas eu de bilan ce jour-là.',
       temperature: 'Température',
       feverLine: 'Seuil de fièvre : 38,0 °C',
+      weight: 'Poids : {from} le {fromDate}, {to} le {toDate}.',
       none: 'Pas encore de bilan. Vos tendances commencent avec le premier.',
       dayValue: '{date} : {value}',
       noEntry: '{date} : pas de bilan',
@@ -166,6 +182,8 @@ export const frPulse = {
         'Fièvre sur {days} des 14 derniers jours ; la plus haute était {max} °C (la dernière le {date}).',
       activity:
         'Vous vous sentez fatigué(e) depuis {days} jours de suite. Certains essais posent des questions sur l’activité quotidienne (ECOG). Parlez-en à votre équipe.',
+      weight:
+        'Poids en baisse de {percent} % sur les {window} derniers jours : {from} kg le {date}, {to} kg maintenant. Parlez-en à votre équipe.',
       symptoms: {
         mouth_sores:
           'Plaies dans la bouche ou la gorge : modérées ou pires {days} jours sur les {window} derniers.',

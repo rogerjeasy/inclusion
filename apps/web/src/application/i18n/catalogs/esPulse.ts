@@ -55,6 +55,12 @@ export const esPulse = {
       unitF: '°F',
       unit: 'Unidad',
       temperatureInvalid: 'Escriba una temperatura corporal, por ejemplo 37,2 °C o 99,0 °F.',
+      weight: 'Peso (opcional)',
+      weightHint:
+        'Pésese más o menos a la misma hora del día, para que la tendencia tenga sentido.',
+      unitKg: 'kg',
+      unitLb: 'lb',
+      weightInvalid: 'Escriba un peso corporal, por ejemplo 62,5 kg o 138 lb.',
       ownWords: 'Algo más, con sus propias palabras (opcional)',
       ownWordsHint:
         'Por ejemplo: «llagas en la boca, casi no puedo comer, anoche sentí calor 38,4». Se lee solo en este dispositivo.',
@@ -97,6 +103,9 @@ export const esPulse = {
       openSource: 'Leer la fuente',
       savedAt: 'Guardado hoy a las {time}.',
       rulesVersion: 'Revisado con las reglas de triaje versión {revision}, en este dispositivo.',
+      tipsTitle: 'Lo que puede hacer ahora',
+      activity:
+        'Ha tenido poca energía {days} días seguidos. Algunos ensayos preguntan por la actividad diaria (ECOG). Está en su lista para la próxima consulta.',
     },
     rule: {
       fever:
@@ -118,6 +127,12 @@ export const esPulse = {
         'El dolor de boca o garganta que dificulta comer, beber o dormir es un motivo para llamar.',
       mouthSore: 'Una llaga nueva en la boca puede ser una señal de infección. Avise a su equipo.',
       pain: 'Un dolor fuerte o nuevo es motivo para avisar a su equipo.',
+    },
+    tip: {
+      takeTemperature:
+        'Tómese la temperatura siempre que sienta calor, enrojecimiento, escalofríos o que no se encuentre bien.',
+      keepNumbers:
+        'Tenga a mano los números de su clínica y sepa a cuál llamar cuando la consulta está abierta y cuando está cerrada.',
     },
     clinic: {
       title: 'Los números de su clínica',
@@ -152,6 +167,7 @@ export const esPulse = {
       lede: 'Cada barra es un día. Un hueco significa que ese día no hubo registro.',
       temperature: 'Temperatura',
       feverLine: 'Línea de fiebre: 38,0 °C',
+      weight: 'Peso: {from} el {fromDate}, {to} el {toDate}.',
       none: 'Aún no hay registros. Sus tendencias empiezan con el primero.',
       dayValue: '{date}: {value}',
       noEntry: '{date}: sin registro',
@@ -164,6 +180,8 @@ export const esPulse = {
         'Fiebre en {days} de los últimos 14 días; la más alta fue {max} °C (la última el {date}).',
       activity:
         'Se ha sentido cansado(a) {days} días seguidos. Algunos estudios preguntan por la actividad diaria (ECOG). Pregúntele a su equipo.',
+      weight:
+        'Peso un {percent} % más bajo en los últimos {window} días: {from} kg el {date}, {to} kg ahora. Pregunte a su equipo.',
       symptoms: {
         mouth_sores:
           'Llagas en la boca o la garganta: moderadas o peor {days} de los últimos {window} días.',

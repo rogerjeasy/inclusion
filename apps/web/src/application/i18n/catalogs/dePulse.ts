@@ -54,6 +54,12 @@ export const dePulse = {
       unitF: '°F',
       unit: 'Einheit',
       temperatureInvalid: 'Geben Sie eine Körpertemperatur ein, zum Beispiel 37,2 °C oder 99,0 °F.',
+      weight: 'Gewicht (optional)',
+      weightHint:
+        'Wiegen Sie sich etwa zur gleichen Tageszeit, damit der Verlauf aussagekräftig ist.',
+      unitKg: 'kg',
+      unitLb: 'lb',
+      weightInvalid: 'Geben Sie ein Körpergewicht ein, zum Beispiel 62,5 kg oder 138 lb.',
       ownWords: 'Sonst noch etwas, mit Ihren eigenen Worten (freiwillig)',
       ownWordsHint:
         'Zum Beispiel: „wunder Mund, kann kaum essen, letzte Nacht heiß 38,4“. Wird nur auf diesem Gerät gelesen.',
@@ -98,6 +104,9 @@ export const dePulse = {
       openSource: 'Quelle lesen',
       savedAt: 'Heute um {time} gespeichert.',
       rulesVersion: 'Mit den Triage-Regeln Version {revision} auf diesem Gerät geprüft.',
+      tipsTitle: 'Was Sie jetzt tun können',
+      activity:
+        'Ihre Energie ist seit {days} Tagen in Folge niedrig. Manche Studien fragen nach der Aktivität im Alltag (ECOG). Das steht auf Ihrer Liste für den nächsten Termin.',
     },
     rule: {
       fever:
@@ -119,6 +128,12 @@ export const dePulse = {
       mouthSore:
         'Eine neue wunde Stelle im Mund kann ein Zeichen einer Infektion sein. Sagen Sie Ihrem Team Bescheid.',
       pain: 'Starke oder neue Schmerzen sind ein Grund, Ihrem Team Bescheid zu sagen.',
+    },
+    tip: {
+      takeTemperature:
+        'Messen Sie Ihre Temperatur, wann immer Ihnen warm ist, Sie gerötet sind, frösteln oder sich nicht wohlfühlen.',
+      keepNumbers:
+        'Halten Sie die Nummern Ihrer Klinik griffbereit und wissen Sie, welche Sie anrufen, wenn die Praxis geöffnet und wenn sie geschlossen ist.',
     },
     clinic: {
       title: 'Die Nummern Ihrer Klinik',
@@ -152,6 +167,7 @@ export const dePulse = {
       lede: 'Jeder Balken ist ein Tag. Eine Lücke heißt: an diesem Tag kein Eintrag.',
       temperature: 'Temperatur',
       feverLine: 'Fiebergrenze: 38,0 °C',
+      weight: 'Gewicht: {from} am {fromDate}, {to} am {toDate}.',
       none: 'Noch keine Einträge. Ihre Verläufe beginnen mit dem ersten.',
       dayValue: '{date}: {value}',
       noEntry: '{date}: kein Eintrag',
@@ -163,6 +179,8 @@ export const dePulse = {
       fever: 'Fieber an {days} der letzten 14 Tage; am höchsten {max} °C (zuletzt am {date}).',
       activity:
         'Sie fühlen sich seit {days} Tagen in Folge müde. Manche Studien fragen nach der täglichen Aktivität (ECOG). Fragen Sie Ihr Team danach.',
+      weight:
+        'Gewicht in den letzten {window} Tagen um {percent} % gesunken: {from} kg am {date}, jetzt {to} kg. Fragen Sie Ihr Team danach.',
       symptoms: {
         mouth_sores:
           'Wunde Stellen in Mund oder Rachen: mittel oder stärker an {days} der letzten {window} Tage.',
