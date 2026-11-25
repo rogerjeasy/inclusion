@@ -10,6 +10,11 @@ import SwiftUI
 
 private func months(_ n: Int) -> String { t(n == 1 ? "crossroads_monthsOne" : "crossroads_monthsOther", ["n": n]) }
 
+/// A travel time in the device language's short units: "45 min", "2 hr", "9 hr, 20 min".
+func crossroadsDuration(_ minutes: Int) -> String {
+    Duration.seconds(Int64(max(0, minutes)) * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+}
+
 private func kindKey(_ k: CrossroadsPathKind) -> String {
     switch k {
     case .therapy: "crossroads_kindTHERAPY"
@@ -33,7 +38,7 @@ func crossroadsPathName(_ kind: CrossroadsPathKind, label: String?, therapyClass
 
 private let rowKey: [CellRow: String] = [
     .open: "crossroads_rowOpen", .closed: "crossroads_rowClosed", .after: "crossroads_rowAfter", .dates: "crossroads_rowDates",
-    .start: "crossroads_rowStart", .stop: "crossroads_rowStop", .visits: "crossroads_rowVisits", .travel: "crossroads_rowTravel",
+    .start: "crossroads_rowStart", .stop: "crossroads_rowStop", .visits: "crossroads_rowVisits", .trip: "crossroads_rowTrip", .travel: "crossroads_rowTravel",
     .distance: "crossroads_rowDistance", .biopsy: "crossroads_rowBiopsy", .placebo: "crossroads_rowPlacebo",
 ]
 
@@ -157,7 +162,7 @@ struct CrossroadsView: View {
         switch c.row {
         case .start, .stop: return formatDate(v)
         case .biopsy, .placebo: return burdenValue(v)
-        case .travel: return t("crossroads_minutes", ["minutes": v])
+        case .trip, .travel: return Int(v).map(crossroadsDuration) ?? v
         case .distance: return t("common_km", ["km": v])
         default: return v
         }
@@ -265,6 +270,9 @@ private struct PathCardSection: View {
                 }
                 Text(t("crossroads_travel")).font(.subheadline.weight(.semibold))
                 Muted(travelText(c))
+                if let tr = c.outcome.travel, c.kind != .therapy, c.kind != .watch {
+                    Muted(t("crossroads_travelTrip", ["duration": crossroadsDuration(tr.roundTripMinutes)]))
+                }
                 doors(t("crossroads_closedList"), c.closed, quotes: true)
                 doors(t("crossroads_stillOpenList"), c.stillOpen)
                 doors(t("crossroads_openedList"), c.opened)
@@ -280,7 +288,7 @@ private struct PathCardSection: View {
         if c.kind == .therapy || c.kind == .watch { return t("crossroads_usualClinic") }
         guard let tr = c.outcome.travel else { return t("crossroads_noTravel") }
         let km = Int((tr.km).rounded())
-        return tr.monthlyMinutes.map { t("crossroads_travelLine", ["km": km, "minutes": $0]) } ?? t("crossroads_travelKmOnly", ["km": km])
+        return tr.monthlyMinutes.map { t("crossroads_travelLine", ["km": km, "duration": crossroadsDuration($0)]) } ?? t("crossroads_travelKmOnly", ["km": km])
     }
 
     private func eventLine(_ e: CrossroadsEvent) -> String? {
@@ -346,7 +354,7 @@ func crossroadsBriefLines(_ json: JSONValue?) -> [(text: String, strong: Bool)] 
         let open: Int = if case .number(let n)? = p["openNow"] { Int(n) } else { 0 }
         out.append((t("crossroads_briefLine", ["closed": count(p["closed"]), "open": open, "months": months(stop), "after": count(p["stillOpen"]) + count(p["opened"]), "dates": count(p["opensOn"])]), false))
         if case .number(let km)? = p["km"] {
-            let line = if case .number(let m)? = p["monthlyMinutes"] { t("crossroads_travelLine", ["km": Int(km), "minutes": Int(m)]) } else { t("crossroads_travelKmOnly", ["km": Int(km)]) }
+            let line = if case .number(let m)? = p["monthlyMinutes"] { t("crossroads_travelLine", ["km": Int(km), "duration": crossroadsDuration(Int(m))]) } else { t("crossroads_travelKmOnly", ["km": Int(km)]) }
             out.append((line, false))
         }
         let closed = (p["closed"]?.arrayValue ?? []).map { d in (d["nctId"]?.stringValue ?? "") + (d["spans"]?.arrayValue?.first?.stringValue.map { ": \($0.prefix(160))" } ?? "") }
