@@ -136,6 +136,34 @@ describe('Hearth page', { timeout: 60_000 }, () => {
     ).toBeInTheDocument();
   });
 
+  it('a viewer sees alerts only: no shared facts and no lending its AI', async () => {
+    const { hearth } = await renderPatient('/circle', { account: true, uid: 'u5' });
+    const deps = { crypto: hearth.port.crypto, mailbox: hearth.mailbox, now: () => new Date() };
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Rosa’s phone'));
+    owner = await publish(deps, owner, 'facts', { ecog: { value: 1 } });
+    const invite = await startInvite(deps, owner, 'viewer');
+    fireEvent.change(await screen.findByLabelText(h.joinCode), { target: { value: invite.code } });
+    fireEvent.change(screen.getAllByLabelText(h.createDevice)[1] as HTMLElement, {
+      target: { value: 'Neighbour’s tablet' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: h.join }));
+    fireEvent.click(await screen.findByRole('button', { name: h.sasMatch }, SLOW));
+    const items = await new Promise<readonly MailItem[]>((resolve) => {
+      const stop = hearth.mailbox.watch(invite.pairId, 'hearthPair', null, (x) => {
+        if (!x.some((i) => i.id === 'answer')) return;
+        stop();
+        resolve(x);
+      });
+    });
+    const joiner = await readAnswer(deps, owner, invite, items);
+    await admit(deps, owner, invite, joiner as NonNullable<typeof joiner>);
+    expect(await screen.findByRole('heading', { name: 'Rosa’s circle' }, SLOW)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: h.alertsTitle })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Shared by Rosa' })).not.toBeInTheDocument();
+    expect(screen.queryByText(h.hostToggle)).not.toBeInTheDocument();
+    expect(screen.queryByText(h.hostNoModel)).not.toBeInTheDocument();
+  });
+
   it('refuses a code that is not one', async () => {
     await renderPatient('/circle', { account: true, uid: 'u2' });
     fireEvent.change(await screen.findByLabelText(h.joinCode), { target: { value: 'nope' } });

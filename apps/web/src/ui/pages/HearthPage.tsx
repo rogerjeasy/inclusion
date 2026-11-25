@@ -616,7 +616,8 @@ function RelayCard() {
         <span>{t('hearth.familyToggle')}</span>
       </label>
       <p className="fine-print muted">{t('hearth.familyToggleBody')}</p>
-      {canHost ? (
+      {/* A viewer gets alerts only: it never hosts. */}
+      {membership.keys.role === 'viewer' ? null : canHost ? (
         <>
           <label className="check">
             <input
