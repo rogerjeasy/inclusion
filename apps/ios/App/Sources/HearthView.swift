@@ -272,6 +272,28 @@ struct SuggestionsCard: View {
 }
 
 /// A caregiver's or viewer's view of what the patient shares.
+/// Daily Pulse as the patient shares it: each day's level and its worst symptoms, as words.
+struct SharedPulseList: View {
+    let name: String
+    let days: [HearthPulseDay]
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(t("hearth_pulseTitle")).font(.headline)
+            ForEach(days.prefix(7), id: \.date) { d in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t("hearth_pulseDay", ["date": formatDate(d.date), "level": t("hearth_pulseLevel_\(d.level ?? "NONE")")])).bold()
+                    let worst = d.worst.sorted { $0.value > $1.value }.map { s, n in
+                        t("hearth_pulseSymptom", ["symptom": t("pulse_symptoms_\(s)"), "level": t("pulse_scale_severity\(n)")])
+                    }
+                    if !worst.isEmpty { Text(t("hearth_pulseWorst", ["list": worst.formatted(.list(type: .and))])) }
+                    if let c = d.temperatureC { Text(t("hearth_pulseTemp", ["value": c.formatted()])) }
+                }
+            }
+            Muted(t("hearth_pulseNote", ["name": name]))
+        }
+    }
+}
+
 struct SharedCard: View {
     @Environment(PatientController.self) private var patient
     @Environment(HearthController.self) private var hearth
@@ -282,10 +304,11 @@ struct SharedCard: View {
             let mine = engineFacts(patient.state.facts)
             let changes = hearth.localChanges(mine).count
             Card(title: t("hearth_sharedTitle", ["name": m.keys.name])) {
-                if shared.isEmpty && hearth.sharedScreening == nil { Muted(t("hearth_sharedEmpty")) }
+                if shared.isEmpty && hearth.sharedScreening == nil && hearth.sharedPulse.isEmpty { Muted(t("hearth_sharedEmpty")) }
                 if let s = hearth.sharedScreening {
                     Text(t("hearth_sharedScreening", ["date": formatDate(s.at), "possible": s.possible, "conversation": s.conversation]))
                 }
+                if !hearth.sharedPulse.isEmpty { SharedPulseList(name: m.keys.name, days: hearth.sharedPulse) }
                 if !shared.isEmpty {
                     Text(t("hearth_sharedFacts", ["count": shared.count]))
                     ForEach(shared.keys.sorted(), id: \.self) { id in
