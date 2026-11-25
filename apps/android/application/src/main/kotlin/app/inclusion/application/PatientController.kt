@@ -14,6 +14,7 @@ import app.inclusion.domain.engine.FactInput
 import app.inclusion.domain.engine.Group
 import app.inclusion.domain.engine.IncrementalScreen
 import app.inclusion.domain.engine.JudgeBatch
+import app.inclusion.domain.engine.JudgeQuestion
 import app.inclusion.domain.engine.LocationProfile
 import app.inclusion.domain.engine.NearMiss
 import app.inclusion.domain.engine.ScreenInput
@@ -823,6 +824,9 @@ class PatientController(
                         // A hybrid retry is the cloud rung itself, so it skips the family-device ladder.
                         override suspend fun judgeInCloud(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode) =
                             services.judge.judgeInCloud(summary, batch, mode())
+                        // On-device audit of this device's answers (never a family device's or the cloud's).
+                        override suspend fun audit(summary: DeidentifiedSummary, question: JudgeQuestion) =
+                            services.judge.audit(summary, question)
                         override suspend fun warmUp() = services.judge.warmUp()
                     },
                     config = input.config,
