@@ -297,7 +297,14 @@ export interface NotifierPort {
   /** Asks the browser; must follow a user gesture. */
   request(): Promise<NotificationState>;
   /** Shows one notification with the given (quiet) text. False when not allowed. */
-  show(title: string, body: string): boolean;
+  show(title: string, body: string, options?: NotifyOptions): boolean;
+}
+
+export interface NotifyOptions {
+  /** Notifications with the same tag replace each other (each feature has its own). */
+  readonly tag?: string;
+  /** A tap on the notification: the app comes to the front, then this runs. */
+  readonly onClick?: () => void;
 }
 
 // ---------- App lock (PRV-09): the device's own fingerprint, face or PIN (WebAuthn) ----------
