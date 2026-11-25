@@ -16,6 +16,8 @@ import app.inclusion.application.LedgerPurpose
 import app.inclusion.application.NewLedgerEntry
 import app.inclusion.domain.DeidentifiedSummary
 import app.inclusion.domain.engine.JudgeBatch
+import app.inclusion.domain.engine.JudgeQuestion
+import app.inclusion.domain.engine.buildAuditPrompt
 import app.inclusion.domain.engine.buildJudgePrompt
 import app.inclusion.infra.Generated
 import app.inclusion.infra.JudgeBackend
@@ -36,6 +38,9 @@ import com.google.firebase.ai.InferenceSource as SdkSource
 class JudgePrompt private constructor(val text: String) {
     companion object {
         fun of(summary: DeidentifiedSummary, batch: JudgeBatch) = JudgePrompt(buildJudgePrompt(summary, batch))
+
+        /** The on-device audit's prompt for one question (Audit.kt): the same two inputs only. */
+        fun audit(summary: DeidentifiedSummary, question: JudgeQuestion) = JudgePrompt(buildAuditPrompt(summary, question))
     }
 }
 
@@ -74,6 +79,16 @@ class AiLogicGateway(
             ledger.record(NewLedgerEntry(Hosts.THIS_DEVICE, LedgerPurpose.MODEL_ON_DEVICE, 0, 0, DataClass.NONE, false))
             Generated(text, InferenceSource.ON_DEVICE)
         }
+    }
+
+    // The audit is a second reading by THIS device's model only: the ONLY_ON_DEVICE judge model,
+    // whatever the dial says, so it can never reach the cloud. Like the judge it asks for JSON
+    // (responseMimeType) and passes no response schema; Audit.kt's reader is strict instead.
+    override suspend fun audit(prompt: JudgePrompt, timeoutMs: Long): Generated {
+        val res = withTimeout(timeoutMs) { judgeModel(Route.ONLY_ON_DEVICE).generateContent(prompt.text) }
+        check(res.inferenceSource == SdkSource.ON_DEVICE) { "not-on-device" }
+        ledger.record(NewLedgerEntry(Hosts.THIS_DEVICE, LedgerPurpose.MODEL_ON_DEVICE, 0, 0, DataClass.NONE, false))
+        return Generated(res.text ?: "", InferenceSource.ON_DEVICE)
     }
 }
 

@@ -15,6 +15,7 @@ import app.inclusion.domain.engine.JudgeReply
 import app.inclusion.domain.engine.summarize
 import app.inclusion.domain.engine.FactInput
 import app.inclusion.domain.engine.RawValue
+import app.inclusion.domain.engine.buildAuditPrompt
 import app.inclusion.infra.egress.JudgePrompt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
@@ -42,6 +43,14 @@ private class FakeJudgeBackend(var source: InferenceSource = InferenceSource.ON_
         fail?.let { throw it }
         if (slowMs > 0) withTimeout(timeoutMs) { delay(slowMs) }
         return Generated("[]", source)
+    }
+
+    val audits = ArrayList<Pair<String, Long>>()
+    var auditSource: InferenceSource = InferenceSource.ON_DEVICE
+    override suspend fun audit(prompt: JudgePrompt, timeoutMs: Long): Generated {
+        audits += prompt.text to timeoutMs
+        fail?.let { throw it }
+        return Generated("""{"value":"x","check":"x","verdict":"TRUE"}""", auditSource)
     }
 }
 
@@ -162,6 +171,34 @@ class ModelRouterTest {
         // No model: refused before anything is read.
         device.availability = ModelAvailability.DOWNLOADABLE
         assertFailsWith<IllegalStateException> { router.device.readImage("p", phi(Any())) }
+    }
+
+    @Test
+    fun `the audit asks this device only, with the audit prompt, whatever the dial says`() = runTest {
+        val judge = FakeJudgeBackend()
+        val router = ModelRouter(judge, FakeDevice(), FakeConfig(AppConfig(cloudBackupEnabled = true)))
+        val q = batch.questions.single()
+        val r = router.judge.audit(summary, q)
+        assertEquals(InferenceSource.ON_DEVICE, r?.source)
+        assertEquals(JudgeReply.Text("""{"value":"x","check":"x","verdict":"TRUE"}"""), r?.reply)
+        assertEquals(buildAuditPrompt(summary, q) to DEVICE_TIMEOUT_MS, judge.audits.single())
+        assertTrue(judge.calls.isEmpty(), "the audit never goes through the judge's routes")
+        // A reply that did not come from this device fails closed.
+        judge.auditSource = InferenceSource.IN_CLOUD
+        assertNull(router.judge.audit(summary, q)?.source)
+        // A failure is a fault, not a crash.
+        judge.fail = RuntimeException("AICore BUSY")
+        assertEquals(ModelFault.BUSY, router.judge.audit(summary, q)?.fault)
+    }
+
+    @Test
+    fun `without an on-device model the audit sends nothing`() = runTest {
+        val judge = FakeJudgeBackend()
+        val router = ModelRouter(judge, FakeDevice(ModelAvailability.DOWNLOADABLE), FakeConfig(AppConfig(cloudBackupEnabled = true)))
+        val r = router.judge.audit(summary, batch.questions.single())
+        assertNull(r?.source)
+        assertEquals(JudgeReply.Error(JudgeError.SDK), r?.reply)
+        assertTrue(judge.audits.isEmpty())
     }
 
     @Test

@@ -16,6 +16,7 @@ import app.inclusion.application.PrivacyMode
 import app.inclusion.domain.DeidentifiedSummary
 import app.inclusion.domain.engine.JudgeBatch
 import app.inclusion.domain.engine.JudgeError
+import app.inclusion.domain.engine.JudgeQuestion
 import app.inclusion.domain.engine.JudgeReply
 import app.inclusion.infra.egress.JudgePrompt
 import kotlinx.coroutines.TimeoutCancellationException
@@ -32,6 +33,9 @@ data class Generated(val text: String, val source: InferenceSource)
 /** The judge model (egress/AiLogicGateway.kt): may reach the cloud, takes only a JudgePrompt. */
 interface JudgeBackend {
     suspend fun judge(prompt: JudgePrompt, route: Route, expectCloud: Boolean, timeoutMs: Long): Generated
+
+    /** The on-device audit: ONLY_ON_DEVICE always; throws when the reply did not come from this device. */
+    suspend fun audit(prompt: JudgePrompt, timeoutMs: Long): Generated
 }
 
 /** The device-only model (device/OnDeviceModel.kt): reads Phi, never leaves the device. */
@@ -117,6 +121,24 @@ class ModelRouter(private val judgeModel: JudgeBackend, private val backend: Dev
                 val f = faultOf(e)
                 JudgeResult(JudgeReply.Error(f.judgeError()), null, f)
             }
+
+        // The audit is a second reading by this device's model, ONLY_ON_DEVICE whatever the dial
+        // says; without an on-device model there is nothing to audit with, and the answer fails closed.
+        override suspend fun audit(summary: DeidentifiedSummary, question: JudgeQuestion): JudgeResult {
+            if (backend.status() != ModelAvailability.AVAILABLE) return JudgeResult(JudgeReply.Error(JudgeError.SDK), null, ModelFault.UNAVAILABLE)
+            return try {
+                val g = judgeModel.audit(JudgePrompt.audit(summary, question), DEVICE_TIMEOUT_MS)
+                if (g.source != InferenceSource.ON_DEVICE) JudgeResult(JudgeReply.Error(JudgeError.SDK), null, ModelFault.UNAVAILABLE)
+                else JudgeResult(JudgeReply.Text(g.text), InferenceSource.ON_DEVICE)
+            } catch (e: TimeoutCancellationException) {
+                JudgeResult(JudgeReply.Error(JudgeError.TIMEOUT), null, ModelFault.TIMEOUT)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val f = faultOf(e)
+                JudgeResult(JudgeReply.Error(f.judgeError()), null, f)
+            }
+        }
 
         override suspend fun warmUp() {
             if (backend.status() == ModelAvailability.AVAILABLE) runCatching { backend.warmUp() }
