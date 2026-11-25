@@ -54,6 +54,21 @@ describe('AI Logic models', () => {
     const [e] = await ledger.list();
     expect(e?.dataClass).toBe('DEIDENTIFIED');
     expect(e?.carriesPatientData).toBe(true);
+    // The ledger names the rung of the privacy ladder that answered.
+    expect(e?.rung).toBe('CLOUD');
+  });
+
+  it('records an on-device judge call as rung one, this device', async () => {
+    (globalThis as { LanguageModel?: unknown }).LanguageModel = {
+      availability: async () => 'available',
+    };
+    const ledger = createLedger();
+    const { judge } = createAiLogicModels({} as never, ledger);
+    const r = await judge.judge(summarize({}, '2026-11-15'), batch, 'DEVICE_ONLY');
+    expect(r.source).toBe('ON_DEVICE');
+    expect(await ledger.list()).toMatchObject([
+      { purpose: 'MODEL_ON_DEVICE', rung: 'THIS_DEVICE', bytesOut: 0 },
+    ]);
   });
 
   it('honours the Remote Config kill switch for the cloud backup', async () => {

@@ -146,7 +146,8 @@ export function createAiLogicModels(
   const getAi = () => (ai ??= getAI(app, { backend: new GoogleAIBackend() }));
   const cloudModel = () => options.judgeCloudModel?.() ?? DEFAULT_JUDGE_CLOUD_MODEL;
 
-  const onDevice = (): Promise<void> =>
+  /** `judged`: a trial-question call, so the entry names its rung of the privacy ladder. */
+  const onDevice = (judged = false): Promise<void> =>
     ledger.append({
       host: 'this device',
       purpose: 'MODEL_ON_DEVICE',
@@ -154,6 +155,7 @@ export function createAiLogicModels(
       bytesIn: 0,
       dataClass: 'NONE',
       carriesPatientData: false,
+      ...(judged && { rung: 'THIS_DEVICE' as const }),
     });
 
   // The ONE place a device-only model is constructed (unit test pins the mode).
@@ -241,9 +243,10 @@ export function createAiLogicModels(
             bytesIn: byteLength(text),
             dataClass: 'DEIDENTIFIED',
             carriesPatientData: true,
+            rung: 'CLOUD',
           });
         } else {
-          await onDevice();
+          await onDevice(true);
         }
         return { reply: { kind: 'TEXT', text }, source };
       } catch (e) {
@@ -256,6 +259,7 @@ export function createAiLogicModels(
             bytesIn: 0,
             dataClass: 'DEIDENTIFIED',
             carriesPatientData: true,
+            rung: 'CLOUD',
           });
         }
         return { reply: { kind: 'ERROR', error: errorCode(e) }, source: null };
@@ -276,7 +280,7 @@ export function createAiLogicModels(
         );
         if (sourceOf(res.response.inferenceSource) !== 'ON_DEVICE')
           return { reply: { kind: 'ERROR', error: 'SDK' }, source: null };
-        await onDevice();
+        await onDevice(true);
         return { reply: { kind: 'TEXT', text: res.response.text() }, source: 'ON_DEVICE' };
       } catch (e) {
         return { reply: { kind: 'ERROR', error: errorCode(e) }, source: null };
