@@ -88,7 +88,7 @@ public enum HearthPairing {
 // MARK: - Envelope
 
 public enum CircleRole: String, Sendable, CaseIterable { case owner, caregiver, viewer }
-public enum DocKind: String, Sendable, CaseIterable { case members, circle, caps, alerts, facts, results, screening }
+public enum DocKind: String, Sendable, CaseIterable { case members, circle, caps, alerts, facts, results, screening, pulse }
 
 public struct HearthField: Sendable, Equatable {
     public let v: JSONValue
@@ -184,6 +184,21 @@ public enum HearthEnvelope {
 
     static func count(_ v: JSONValue?) -> Bool { int(v).map { $0 >= 0 && $0 < 1_000_000 } ?? false }
 
+    /// How many days of Daily Pulse the patient's device shares (older days are withdrawn).
+    public static let pulseShareDays = 14
+
+    /// One day of Daily Pulse as the circle sees it: the triage level shown that day, the worst
+    /// rating (1 to 4) of each symptom felt and the temperature. Never the patient's words or a note.
+    public static func parsePulseDay(_ v: JSONValue?) -> Bool {
+        guard let o = v?.objectValue, only(o, ["level", "worst", "temperatureC"]) else { return false }
+        if o["level"] != nil, !["RED", "AMBER", "GREEN"].contains(str(o["level"]) ?? "") { return false }
+        guard let worst = o["worst"]?.objectValue, worst.count <= 20,
+              worst.allSatisfy({ k, n in matches(k, "^[a-z_]{1,32}$") && (int(n).map { (1...4).contains($0) } ?? false) }) else { return false }
+        guard let t = o["temperatureC"] else { return true }
+        guard case .number(let c) = t else { return false }
+        return c >= 30 && c <= 45
+    }
+
     public static func parseScreening(_ v: JSONValue?) -> Bool {
         guard let o = v?.objectValue, only(o, ["at", "trials", "possible", "conversation", "unknown", "rung"]) else { return false }
         return isTime(o["at"]) && count(o["trials"]) && count(o["possible"]) && count(o["conversation"]) && count(o["unknown"])
@@ -214,6 +229,7 @@ public enum HearthEnvelope {
         case .facts: return matches(key, "^[a-z][a-z0-9_]{1,63}$") && factValue(v)
         case .results: return matches(key, "^NCT\\d{8}$") && ["POSSIBLE_MATCH", "NEEDS_CONVERSATION", "NOT_A_MATCH"].contains(str(v) ?? "")
         case .screening: return key == "last" && parseScreening(v)
+        case .pulse: return matches(key, "^\\d{4}-\\d{2}-\\d{2}$") && parsePulseDay(v)
         }
     }
 
