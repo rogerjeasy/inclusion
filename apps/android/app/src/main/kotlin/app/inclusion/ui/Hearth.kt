@@ -188,7 +188,7 @@ fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) 
                 val facts = engineFacts(view.state.facts)
                 var notice by remember { mutableStateOf<String?>(null) }
                 SectionCard(t(R.string.hearth_sharedTitle, "name" to m.keys.name)) {
-                    if (shared.facts.isEmpty() && shared.results.isEmpty() && shared.screening == null) Muted(t(R.string.hearth_sharedEmpty))
+                    if (shared.facts.isEmpty() && shared.results.isEmpty() && shared.screening == null && shared.pulse.isEmpty()) Muted(t(R.string.hearth_sharedEmpty))
                     shared.screening?.let { s ->
                         Text(t(R.string.hearth_sharedScreening, "date" to ctx.formatDate(s.at), "possible" to s.possible, "conversation" to s.conversation))
                     }
@@ -196,6 +196,7 @@ fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) 
                         runCatching { Group.valueOf(group) }.getOrNull()?.let { GroupChip(it) }
                         Text(view.programsById[nct]?.title ?: nct, modifier = Modifier.align(Alignment.CenterVertically))
                     }
+                    if (shared.pulse.isNotEmpty()) SharedPulse(m.keys.name, shared.pulse)
                     if (shared.facts.isNotEmpty()) {
                         Text(t(R.string.hearth_sharedFacts, "count" to shared.facts.size), fontWeight = FontWeight.SemiBold)
                         for ((id, f) in shared.facts) Text("${ctx.factLabel(id)}: ${ctx.valueLabel(id, f.value)}")
@@ -278,6 +279,23 @@ fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) 
         }
         item { Muted(t(R.string.hearth_careTeam)) }
     }
+}
+
+/** Daily Pulse as the patient shares it: each day's level and its worst symptoms, as words. */
+@Composable
+private fun SharedPulse(name: String, days: List<app.inclusion.application.HearthPulseDay>) {
+    val ctx = LocalContext.current
+    Text(t(R.string.hearth_pulseTitle), fontWeight = FontWeight.SemiBold)
+    for (d in days.take(7)) {
+        val level = ctx.key("hearth_pulseLevel_${d.level ?: "NONE"}")
+        Text(t(R.string.hearth_pulseDay, "date" to ctx.formatDate(d.date), "level" to level), fontWeight = FontWeight.SemiBold)
+        val worst = d.worst.entries.sortedByDescending { it.value }.joinToString(", ") { (s, n) ->
+            ctx.t(R.string.hearth_pulseSymptom, "symptom" to ctx.key("pulse_symptoms_$s", s), "level" to ctx.key("pulse_scale_severity$n"))
+        }
+        if (worst.isNotEmpty()) Text(t(R.string.hearth_pulseWorst, "list" to worst))
+        d.temperatureC?.let { Text(t(R.string.hearth_pulseTemp, "value" to ctx.formatNumber(it))) }
+    }
+    Muted(t(R.string.hearth_pulseNote, "name" to name))
 }
 
 @Composable
