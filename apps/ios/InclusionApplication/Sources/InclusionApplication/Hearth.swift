@@ -170,8 +170,10 @@ public struct HearthMembership: Sendable, Equatable {
     /// Lend this device's on-device model to the circle.
     public var host = false
     public var autoServe = false
-    /// Owner: share facts, results and the screening summary with caregivers.
+    /// Owner: share facts, results and the screening summary with caregivers (default on).
     public var share = true
+    /// Owner: share the last days of Daily Pulse with caregivers (default on).
+    public var sharePulse = true
     /// Demo only: this phone plays one without a model, so the family rung is used.
     public var simulateNoModel = false
     public var seenAlerts: [String] = []

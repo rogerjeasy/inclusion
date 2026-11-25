@@ -81,6 +81,8 @@ public final class HearthController: JudgeRouting {
     @MainActor final class Ws {
         let vault: VaultPort?
         let demo: Bool
+        /// The patient workspace this circle belongs to (PatientController.hearthWorkspace), when known.
+        let workspace: Int?
         var circleWatches: [HearthWatch] = []
         var pairWatches: [HearthWatch] = []
         var tasks: [Task<Void, Never>] = []
@@ -90,7 +92,7 @@ public final class HearthController: JudgeRouting {
         var seen: Set<String> = []
         var syncing = false
         var syncAgain = false
-        init(vault: VaultPort?, demo: Bool) { self.vault = vault; self.demo = demo }
+        init(vault: VaultPort?, demo: Bool, workspace: Int? = nil) { self.vault = vault; self.demo = demo; self.workspace = workspace }
         func close() {
             (circleWatches + pairWatches).forEach { $0.cancel() }
             circleWatches = []; pairWatches = []
@@ -123,6 +125,8 @@ public final class HearthController: JudgeRouting {
     /// Daily Pulse as the patient's device shares it, newest day first.
     public var sharedPulse: [HearthPulseDay] { hearthPulseDays(HearthLww.values(view.merged[.pulse] ?? [:])) }
     public var clinicPhone: String? { view.merged[.circle]?["clinicPhone"]?.v.stringValue }
+    /// What the patient shares with the circle right now (both on unless the patient turned one off).
+    public var sharing: HearthSharing { HearthShareSwitches.sharing(view.merged[.circle]) }
 
     public var alerts: [Alert] {
         guard let m = membership else { return [] }
@@ -155,9 +159,11 @@ public final class HearthController: JudgeRouting {
     // MARK: The workspace
 
     /// Opens the circle stored in this workspace's vault (nil: signed out or none open yet).
-    public func bind(_ vault: VaultPort?, demo: Bool) async {
+    /// `workspace` names the patient workspace it is (PatientController.hearthWorkspace), so a share
+    /// read from another workspace is never published into this one's circle.
+    public func bind(_ vault: VaultPort?, demo: Bool, workspace: Int? = nil) async {
         ws?.close()
-        let w = Ws(vault: vault, demo: demo)
+        let w = Ws(vault: vault, demo: demo, workspace: workspace)
         ws = w
         generation += 1
         loaded = false; membership = nil; view = CircleView(); invite = nil; pending = nil; joining = nil; joinConfirmed = false
@@ -440,10 +446,13 @@ public final class HearthController: JudgeRouting {
 
     /// Owner: shares the confirmed facts (as the engine reads them), the possible results and the
     /// last screening's counts with caregivers, when they changed and sharing is on.
-    public func share(facts: Facts, results: [String: String], screening: HearthScreening?) async {
-        guard let w = ws, let m = membership, m.keys.role == .owner, m.share else { return }
+    /// `workspace`: the patient workspace the input was read from; nothing is shared into another's circle.
+    public func share(facts: Facts, results: [String: String], screening: HearthScreening?, workspace: Int? = nil) async {
+        guard let w = ws, workspace == nil || w.workspace == workspace, let m = membership, m.keys.role == .owner, m.share else { return }
         await mutate(w) { [weak self] m in
-            guard let self else { return nil }
+            // Checked again in turn (mutate runs only while w is the open workspace): a switch
+            // turned off while this waited wins.
+            guard let self, m.share else { return nil }
             let c = self.circle(w, m)
             var next = m
             let ownFacts = HearthLww.values(m.own[.facts] ?? [:])
@@ -468,10 +477,10 @@ public final class HearthController: JudgeRouting {
     }
 
     /// Owner: shares these Daily Pulse days (by date); a day no longer listed is withdrawn.
-    public func sharePulse(_ days: [String: JSONValue]) async {
-        guard let w = ws, let m = membership, m.keys.role == .owner, m.share else { return }
+    public func sharePulse(_ days: [String: JSONValue], workspace: Int? = nil) async {
+        guard let w = ws, workspace == nil || w.workspace == workspace, let m = membership, m.keys.role == .owner, m.sharePulse else { return }
         await mutate(w) { [weak self] m in
-            guard let self else { return nil }
+            guard let self, m.sharePulse else { return nil }
             let current = HearthLww.values(m.own[.pulse] ?? [:])
             guard current != days else { return nil }
             var fields: [String: JSONValue?] = days.mapValues { Optional($0) }
@@ -486,7 +495,8 @@ public final class HearthController: JudgeRouting {
         guard let w = ws else { return }
         await mutate(w) { [weak self] m in
             guard let self, m.keys.role == .owner else { return nil }
-            return await self.circle(w, m).publish(m, .facts, [id: current.map(hearthFactJSON)], restamp: true)
+            // With sharing off, a newer tombstone settles it, so "Keep mine" never shares the value.
+            return await self.circle(w, m).publish(m, .facts, [id: m.share ? current.map(hearthFactJSON) : nil], restamp: true)
         }
     }
 
@@ -570,7 +580,24 @@ public final class HearthController: JudgeRouting {
         await transact(w) { _ in .some(nil) }
     }
 
+    /// Owner: the switches for what the circle sees (nil keeps one as it is). Off withdraws what was
+    /// shared of that kind and tells the circle; back on, the usual sharing publishes it again.
+    /// Alerts are never covered.
+    public func setSharing(records: Bool? = nil, pulse: Bool? = nil) async {
+        guard let w = ws, membership?.keys.role == .owner else { return }
+        await mutate(w) { [weak self] m in
+            guard let self, m.keys.role == .owner else { return nil }
+            var next = m
+            next.share = records ?? m.share
+            next.sharePulse = pulse ?? m.sharePulse
+            let c = self.circle(w, m)
+            for write in HearthShareSwitches.writes(next) { next = await c.publish(next, write.kind, write.fields) }
+            return next == m ? nil : next
+        }
+    }
+
     public func setSettings(familyRelay: Bool? = nil, host: Bool? = nil, autoServe: Bool? = nil, share: Bool? = nil) async {
+        if let share { await setSharing(records: share) }
         guard let w = ws else { return }
         await refreshHost()
         let canHost = hostReadiness == .ready
@@ -580,7 +607,6 @@ public final class HearthController: JudgeRouting {
             next.familyRelay = familyRelay ?? m.familyRelay
             next.host = host ?? m.host
             next.autoServe = autoServe ?? m.autoServe
-            next.share = share ?? m.share
             guard host != nil || autoServe != nil else { return next }
             // Announces (or withdraws) this device's model under its roster key.
             return await self.circle(w, m).publish(next, .caps, ["device": .object([

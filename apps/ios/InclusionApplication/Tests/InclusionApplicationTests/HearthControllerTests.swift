@@ -200,6 +200,72 @@ struct HearthControllerTests {
         #expect(b.sharedFacts.keys.sorted() == ["ecog"] && b.sharedResults.isEmpty)
     }
 
+    @Test func theOwnersSwitchesWithdrawWhatWasSharedKeepAlertsAndShareAgainWhenBackOn() async throws {
+        let (a, av, b, _) = try await paired(.caregiver)
+        let facts: Facts = ["ecog": FactInput(value: 1)]
+        let screening = HearthScreening(at: "2026-11-21T10:00:00.000Z", trials: 40, possible: 3, conversation: 5, unknown: 2, rung: .THIS_DEVICE)
+        let days: [String: JSONValue] = ["2026-11-21": .object(["level": "GREEN", "worst": .object([:])])]
+        #expect(a.membership?.share == true && a.membership?.sharePulse == true)
+        await a.share(facts: facts, results: ["NCT01234567": "POSSIBLE_MATCH"], screening: screening)
+        await a.sharePulse(days)
+        #expect(await a.publishCircleAlert(kind: "RED_FLAG", messageKey: "hearth.alertMsg.redFlag"))
+        await b.sync()
+        #expect(b.sharing == HearthSharing() && b.sharedFacts == facts && b.sharedPulse.count == 1)
+
+        // Facts, results and the summary off: withdrawn and said; Daily Pulse and the alert stay.
+        await a.setSharing(records: false)
+        await b.sync()
+        #expect(b.sharing == HearthSharing(records: false, pulse: true))
+        #expect(b.sharedFacts.isEmpty && b.sharedResults.isEmpty && b.sharedScreening == nil)
+        #expect(b.sharedPulse.count == 1 && b.alerts.count == 1)
+        #expect(HearthJSON.decode(await av.get(HEARTH_KEY))?.share == false)
+        // While off, nothing goes out, and "Keep mine" sends a removal, never the value.
+        await a.share(facts: facts, results: [:], screening: screening)
+        await a.ignoreSuggestion("ecog", current: facts["ecog"])
+        await b.sync()
+        #expect(b.sharedFacts.isEmpty && b.sharedScreening == nil)
+
+        await a.setSharing(pulse: false)
+        await a.sharePulse(days)
+        await b.sync()
+        #expect(b.sharing == HearthSharing(records: false, pulse: false) && b.sharedPulse.isEmpty)
+
+        // Back on: the switches say so, and the usual sharing publishes everything again.
+        await a.setSharing(records: true, pulse: true)
+        await a.share(facts: facts, results: ["NCT01234567": "POSSIBLE_MATCH"], screening: screening)
+        await a.sharePulse(days)
+        await b.sync()
+        #expect(b.sharing == HearthSharing())
+        #expect(b.sharedFacts == facts && b.sharedScreening == screening && b.sharedPulse.count == 1)
+    }
+
+    @Test func aCaregiverNeverPublishesSwitchesAndAnOldSingleSwitchFailsClosedForPulse() async throws {
+        let (_, _, b, _) = try await paired(.caregiver)
+        var m = try #require(b.membership)
+        m.share = false; m.sharePulse = false
+        #expect(HearthShareSwitches.writes(m).isEmpty)
+        // A circle saved before Daily Pulse had its own switch keeps an earlier "off".
+        guard case .object(var root) = HearthJSON.encode(m), case .object(var o)? = root["membership"],
+              case .object(var settings)? = o["settings"] else { Issue.record("vault shape"); return }
+        settings["sharePulse"] = nil
+        o["settings"] = .object(settings); root["membership"] = .object(o)
+        #expect(HearthJSON.decode(.object(root))?.sharePulse == false)
+        settings["share"] = true
+        o["settings"] = .object(settings); root["membership"] = .object(o)
+        #expect(HearthJSON.decode(.object(root))?.sharePulse == true)
+    }
+
+    @Test func aShareReadFromAnotherWorkspaceIsDropped() async throws {
+        let (a, _) = await device()
+        await a.bind(MemoryVault(), demo: false, workspace: 3)
+        #expect(await a.create(name: "Rosa", deviceName: "Rosa's phone"))
+        await a.share(facts: ["ecog": FactInput(value: 1)], results: [:], screening: nil, workspace: 5)
+        await a.sharePulse(["2026-11-21": .object(["worst": .object([:])])], workspace: 5)
+        #expect(a.membership?.own[.facts] == nil && a.membership?.own[.pulse] == nil)
+        await a.share(facts: ["ecog": FactInput(value: 1)], results: [:], screening: nil, workspace: 3)
+        #expect(a.membership?.own[.facts]?["ecog"] != nil)
+    }
+
     @Test func anAlertShowsOnceWithOneQuietNoticeAndAViewerCantRaiseOne() async throws {
         let notifications = FakeNotifications()
         let (a, _, b, _) = try await paired(.viewer, notifications: notifications)

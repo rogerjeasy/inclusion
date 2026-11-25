@@ -23,7 +23,8 @@ public enum HearthJSON {
             .object(["at": .string($0.at), "dir": .string($0.dir.rawValue), "peer": .string($0.peer), "questions": .number(Double($0.questions)),
                      "outcome": .string($0.outcome.rawValue), "rung": .string($0.rung.rawValue)])
         }
-        var settings: [String: JSONValue] = ["familyRelay": .bool(m.familyRelay), "host": .bool(m.host), "autoServe": .bool(m.autoServe), "share": .bool(m.share)]
+        var settings: [String: JSONValue] = ["familyRelay": .bool(m.familyRelay), "host": .bool(m.host), "autoServe": .bool(m.autoServe), "share": .bool(m.share),
+                                               "sharePulse": .bool(m.sharePulse)]
         if m.simulateNoModel { settings["simulateNoModel"] = true }
         var o: [String: JSONValue] = [
             "v": 1,
@@ -64,6 +65,8 @@ public enum HearthJSON {
         func flag(_ k: String, _ d: Bool) -> Bool { if case .bool(let b)? = s[k] { return b }; return d }
         m.familyRelay = flag("familyRelay", true); m.host = flag("host", false); m.autoServe = flag("autoServe", false)
         m.share = flag("share", true); m.simulateNoModel = flag("simulateNoModel", false)
+        // Fails closed: a circle saved with only the one switch keeps an earlier "off" for Pulse too.
+        m.sharePulse = flag("sharePulse", m.share)
         m.seenAlerts = Array((o["seenAlerts"]?.arrayValue ?? []).compactMap(\.stringValue).suffix(HearthMembership.seenAlertsMax))
         m.dismissedAlerts = Array((o["dismissedAlerts"]?.arrayValue ?? []).compactMap(\.stringValue).suffix(HearthMembership.seenAlertsMax))
         m.relayLog = Array((o["relayLog"]?.arrayValue ?? []).compactMap { e -> RelayLogEntry? in
