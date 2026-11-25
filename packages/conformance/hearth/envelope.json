@@ -917,6 +917,87 @@
         "audits": {}
       },
       "valid": false
+    },
+    {
+      "name": "pulse doc keeps each valid day (level and worst ratings only)",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "pulse",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "2026-11-15": {
+            "v": {
+              "level": "RED",
+              "worst": {
+                "mouth_sores": 3,
+                "fatigue": 1
+              },
+              "temperatureC": 38.4
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "2026-11-14": {
+            "v": {
+              "worst": {}
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "2026-11-13": {
+            "v": null,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "2026-11-12": {
+            "v": {
+              "level": "PURPLE",
+              "worst": {}
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "2026-11-11": {
+            "v": {
+              "worst": {
+                "pain": 5
+              }
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "2026-11-10": {
+            "v": {
+              "worst": {
+                "pain": 2
+              },
+              "note": "felt awful"
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "2026-11-09": {
+            "v": {
+              "worst": {
+                "pain": 2
+              },
+              "temperatureC": 51
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "yesterday": {
+            "v": {
+              "worst": {}
+            },
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": ["2026-11-13", "2026-11-14", "2026-11-15"]
     }
   ],
   "auditLabels": {
