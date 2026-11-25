@@ -300,6 +300,8 @@ export const enPatient = {
       '{count} of them asked again in the cloud after the device’s answer failed the checks',
     routeRetriedOther:
       '{count} of them asked again in the cloud after the device’s answers failed the checks',
+    routeAudited:
+      'Answers this device checked a second time, comparing the numbers: {checked}. Not confirmed, so not used: {dropped}.',
     routeOpen: 'Still open',
     routeLedger: 'See every request in the Privacy ledger',
     notChecked: 'Not yet checked closely',

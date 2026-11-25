@@ -310,6 +310,8 @@ export const itPatient = {
       '{count} riproposta nel cloud perché la risposta del dispositivo non ha superato i controlli',
     routeRetriedOther:
       '{count} riproposte nel cloud perché le risposte del dispositivo non hanno superato i controlli',
+    routeAudited:
+      'Risposte che questo dispositivo ha verificato una seconda volta, confrontando i numeri: {checked}. Non confermate, quindi non usate: {dropped}.',
     routeOpen: 'Ancora aperte',
     routeLedger: 'Vedi ogni richiesta nel registro della privacy',
     notChecked: 'Non ancora verificato a fondo',

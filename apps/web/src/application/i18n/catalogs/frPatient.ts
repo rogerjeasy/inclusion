@@ -313,6 +313,8 @@ export const frPatient = {
       '{count} reposée dans le cloud, car la réponse de l’appareil n’a pas passé les contrôles',
     routeRetriedOther:
       '{count} reposées dans le cloud, car les réponses de l’appareil n’ont pas passé les contrôles',
+    routeAudited:
+      'Réponses vérifiées une deuxième fois sur cet appareil, chiffres comparés : {checked}. Non confirmées, donc non utilisées : {dropped}.',
     routeOpen: 'Toujours ouvertes',
     routeLedger: 'Voir chaque requête dans le registre de confidentialité',
     notChecked: 'Pas encore examiné en détail',

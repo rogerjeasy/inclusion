@@ -311,6 +311,8 @@ export const dePatient = {
       '{count} davon erneut in der Cloud gefragt, weil die Antwort des Geräts die Prüfung nicht bestand',
     routeRetriedOther:
       '{count} davon erneut in der Cloud gefragt, weil die Antworten des Geräts die Prüfung nicht bestanden',
+    routeAudited:
+      'Antworten, die dieses Gerät ein zweites Mal geprüft hat, mit Vergleich der Zahlen: {checked}. Nicht bestätigt und daher nicht verwendet: {dropped}.',
     routeOpen: 'Noch offen',
     routeLedger: 'Jede Anfrage im Datenschutzprotokoll ansehen',
     notChecked: 'Noch nicht genau geprüft',

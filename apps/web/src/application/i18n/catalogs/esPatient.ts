@@ -304,6 +304,8 @@ export const esPatient = {
       '{count} se volvió a preguntar en la nube porque la respuesta del dispositivo no pasó los controles',
     routeRetriedOther:
       '{count} se volvieron a preguntar en la nube porque las respuestas del dispositivo no pasaron los controles',
+    routeAudited:
+      'Respuestas que este dispositivo comprobó una segunda vez, comparando las cifras: {checked}. Sin confirmar, así que no se usan: {dropped}.',
     routeOpen: 'Siguen abiertas',
     routeLedger: 'Ver cada solicitud en el registro de privacidad',
     notChecked: 'Aún no revisado a fondo',
