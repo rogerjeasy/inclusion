@@ -392,6 +392,15 @@ class PatientController(
         return watchNotify.also { watchNotify = false }
     }
 
+    /**
+     * Started in the background (a WorkManager job): waits for the vault to open. False on a
+     * signed-out device, or when it does not open in time.
+     */
+    suspend fun awaitWorkspace(timeoutMs: Long = 20_000): Boolean {
+        withTimeoutOrNull(timeoutMs) { _view.first { it.ready || owner == null } } ?: return false
+        return _view.value.ready
+    }
+
     // ---------- state ----------
 
     private fun commit(isDemo: Boolean = _view.value.isDemo, f: (PatientState) -> PatientState) {

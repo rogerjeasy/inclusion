@@ -100,6 +100,7 @@ object ResultsJson {
         r.portal?.let { put("portal", it) }
         r.remindAt?.let { put("remindAt", it) }
         r.remindedAt?.let { put("remindedAt", it) }
+        r.doorsSeenAt?.let { put("doorsSeenAt", it) }
     }
 
     fun decode(raw: JsonElement?): ResultsVault? {
@@ -115,6 +116,7 @@ object ResultsJson {
                 portal = o["portal"] as? JsonObject,
                 remindAt = o.s("remindAt"),
                 remindedAt = o.s("remindedAt"),
+                doorsSeenAt = o.s("doorsSeenAt"),
             )
         }.getOrNull()
     }

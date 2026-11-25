@@ -64,6 +64,8 @@ class ResultsServices(
     /** Calm mode: a quiet system notification when results have been held for two days. */
     val reminders: RemindersPort? = null,
     val newId: () -> String = { "d-" + java.util.UUID.randomUUID().toString().take(12) },
+    /** Whether the app is visible: Gemini Nano only answers then, so a background check skips it. */
+    val foreground: StateFlow<Boolean>? = null,
 )
 
 sealed interface CheckOutcome {
@@ -86,6 +88,8 @@ data class ResultsInbox(
     val held: Int,
     val reminderDue: Boolean,
     val portalConnected: Boolean,
+    /** Trials whose doors moved with results added since the Doors section was last opened. */
+    val doorNews: List<String> = emptyList(),
 )
 
 class ResultsController(private val patient: PatientController, private val services: ResultsServices) {
@@ -106,7 +110,7 @@ class ResultsController(private val patient: PatientController, private val serv
         val waiting = unread(r)
         val held = waiting.count { it.status == DeliveryStatus.HELD }
         val due = reminderDue(r, services.clock.nowIso()) || (r.remindedAt != null && held > 0)
-        return ResultsInbox(r, waiting.count { it.status == DeliveryStatus.NEW }, held, due, r.portal != null)
+        return ResultsInbox(r, waiting.count { it.status == DeliveryStatus.NEW }, held, due, r.portal != null, doorNews(r))
     }
 
     private val state get() = patient.view.value.state
@@ -149,6 +153,8 @@ class ResultsController(private val patient: PatientController, private val serv
     }
 
     private suspend fun readWithModel(text: String): String? {
+        // In the background Gemini Nano refuses to run; the report is read again when the inbox opens.
+        if (services.foreground?.value == false) return null
         if (services.device.availability() != ModelAvailability.AVAILABLE) return null
         // ONLY_ON_DEVICE: a report's text never leaves this device.
         return services.device.readText(phi(narrativePrompt(text)))
@@ -278,6 +284,53 @@ class ResultsController(private val patient: PatientController, private val serv
     private fun change(f: (ResultsVault) -> ResultsVault) = write(patient.workspaceToken()) { r, _ -> f(r) to null }
 
     fun markSeen(id: String) = change { markSeen(it, id) }
+
+    /** The patient left the inbox: what it showed as new is now opened. */
+    fun markAllSeen() {
+        if (resultsOf(state).deliveries.any { it.status == DeliveryStatus.NEW }) change { app.inclusion.application.markAllSeen(it) }
+    }
+
+    /** The patient opened the Doors section: the Doors tab stops showing door news. */
+    fun doorsSeen() {
+        if (doorNews(resultsOf(state)).isNotEmpty()) change { markDoorsSeen(it, services.clock.nowIso()) }
+    }
+
+    /** Reports that arrived while nothing could read them are read on the device when the inbox opens. */
+    suspend fun rereadPending() {
+        val token = patient.workspaceToken()
+        if (rereadReportsNeeded(resultsOf(state)).not()) return
+        if (services.device.availability() != ModelAvailability.AVAILABLE) return
+        val changed = rereadReports(resultsOf(state), ::readWithModel).associateBy { it.id }
+        if (changed.isEmpty()) return
+        write(token) { latest, _ ->
+            latest.copy(deliveries = latest.deliveries.map { d -> changed[d.id]?.let { d.copy(reports = it.reports) } ?: d }) to null
+        }
+    }
+
+    private fun rereadReportsNeeded(r: ResultsVault) = r.deliveries.any { d ->
+        (d.status == DeliveryStatus.NEW || d.status == DeliveryStatus.HELD) && d.reports.any { it.reading.method == app.inclusion.records.ReadingMethod.NONE }
+    }
+
+    /**
+     * The periodic background check (Android has no Health Connect change notice for medical
+     * records, so only a connected portal is re-pulled, with its refresh token, on the device).
+     * Never in a demo. True when something arrived that the patient may see now: results calm mode
+     * holds are not announced (its own reminder comes after two days).
+     */
+    suspend fun backgroundCheck(): Boolean {
+        if (!patient.awaitWorkspace()) return false
+        val v = patient.view.value
+        if (v.isDemo || services.portal == null || resultsOf(v.state).portal == null) return false
+        val out = check() as? CheckOutcome.New ?: return false
+        return resultsOf(state).deliveries.firstOrNull { it.id == out.id }?.status == DeliveryStatus.NEW
+    }
+
+    /** Whether the background check has anything to do here (an account with a connected portal). */
+    fun backgroundCheckWanted(v: PatientView = patient.view.value): Boolean =
+        v.ready && !v.isDemo && services.portal != null && resultsOf(v.state).portal != null
+
+    /** The heading of the questions for the care team (names the next visit's clinician). */
+    fun questionsHeading(next: Visit?): ResultQuestion = app.inclusion.application.questionsHeading(next)
     fun setCalm(mode: CalmMode) = change { setCalm(it, mode) }
     fun teamCalled() = change(::release)
     fun remindLater() = change { snooze(it, services.clock.nowIso()) }

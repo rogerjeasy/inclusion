@@ -78,6 +78,8 @@ data class ResultsVault(
     val portal: JsonObject? = null,
     val remindAt: String? = null,
     val remindedAt: String? = null,
+    /** When the patient last opened the Doors section (its tab shows door news added after this). */
+    val doorsSeenAt: String? = null,
 )
 
 const val MAX_DELIVERIES = 20
@@ -118,6 +120,37 @@ fun setCalm(r: ResultsVault, calm: CalmMode) = if (calm == CalmMode.EXPLAIN) rel
 
 fun markSeen(r: ResultsVault, id: String) =
     r.copy(deliveries = r.deliveries.map { if (it.id == id && it.status == DeliveryStatus.NEW) it.copy(status = DeliveryStatus.SEEN) else it })
+
+private fun instant(iso: String?): Instant = iso?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: Instant.MIN
+
+/**
+ * Door news for the Doors tab (mirror web doorNews): the trials whose doors moved (opened, closed,
+ * shifted, or a rule that now passes or no longer passes) with results added since the Doors
+ * section was last opened. Sorted, without repeats.
+ */
+fun doorNews(r: ResultsVault): List<String> {
+    val seen = instant(r.doorsSeenAt)
+    val ids = sortedSetOf<String>()
+    for (d in r.deliveries) {
+        val doors = d.doors ?: continue
+        if (d.status != DeliveryStatus.ADDED || instant(d.addedAt) <= seen) continue
+        for (x in doors.opened + doors.closed + doors.shifted) ids += x.nctId
+        for (g in doors.rules) ids += g.nowPass + g.nowFail
+    }
+    return ids.toList()
+}
+
+/** The Doors section was opened; never earlier than the newest addition (clock skew). */
+fun markDoorsSeen(r: ResultsVault, at: String): ResultsVault {
+    var seen = at
+    for (d in r.deliveries) if (d.status == DeliveryStatus.ADDED && d.addedAt != null && instant(d.addedAt) > instant(seen)) seen = d.addedAt
+    return r.copy(doorsSeenAt = seen)
+}
+
+/** The patient left the inbox: every delivery shown as new is now opened. */
+fun markAllSeen(r: ResultsVault): ResultsVault =
+    if (r.deliveries.none { it.status == DeliveryStatus.NEW }) r
+    else r.copy(deliveries = r.deliveries.map { if (it.status == DeliveryStatus.NEW) it.copy(status = DeliveryStatus.SEEN) else it })
 
 fun snooze(r: ResultsVault, nowIso: String) =
     r.copy(remindedAt = null, remindAt = Instant.parse(nowIso).plusSeconds(HOLD_REMINDER_DAYS * 86_400).toString())
@@ -177,6 +210,22 @@ private suspend fun readReport(text: String, model: (suspend (String) -> String?
         EMPTY_READING
     }
 }
+
+/**
+ * Reads again the reports of unread deliveries that nothing could read when they arrived (no
+ * section headers, and no on-device model then: a background check runs without Gemini Nano).
+ * Returns only the deliveries whose reading changed; empty when nothing did.
+ */
+suspend fun rereadReports(r: ResultsVault, model: suspend (String) -> String?): List<Delivery> =
+    r.deliveries.filter { d ->
+        (d.status == DeliveryStatus.NEW || d.status == DeliveryStatus.HELD) &&
+            d.reports.any { it.reading.method == app.inclusion.records.ReadingMethod.NONE }
+    }.mapNotNull { d ->
+        val reports = d.reports.map { rr ->
+            if (rr.reading.method != app.inclusion.records.ReadingMethod.NONE) rr else rr.copy(reading = readReport(rr.report.text, model))
+        }
+        d.copy(reports = reports).takeIf { reports != d.reports }
+    }
 
 suspend fun ingest(results: ResultsVault, facts: FactStore, drugs: DrugTable, input: IngestInput): IngestOutcome {
     val incoming = resultsOf(input.resources)
@@ -293,6 +342,19 @@ fun labQuestions(labs: List<LabValue>, history: List<LabValue>, doors: ResultDoo
 
 fun deliveryQuestions(d: Delivery, history: List<LabValue>, terms: ReportGlossary): List<ResultQuestion> =
     (labQuestions(d.labs, history, d.doors) + d.reports.flatMap { reportQuestions(it, terms) }).distinctBy { it.id }
+
+private const val MAX_CLINICIAN = 60
+
+/**
+ * The questions' heading (mirror web questionsHeading): "Questions for Dr. Patel" when the next
+ * visit names who it is with, otherwise "Questions for your care team". Keys use the web's dots.
+ */
+fun questionsHeading(next: Visit?): ResultQuestion {
+    val name = next?.clinician?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
+    if (name.isEmpty()) return ResultQuestion("heading", "inbox.questions.title")
+    val clipped = if (name.length > MAX_CLINICIAN) name.take(MAX_CLINICIAN - 1).trimEnd() + "…" else name
+    return ResultQuestion("heading", "inbox.questions.titleFor", mapOf("name" to clipped))
+}
 
 // ---------- door announcements ----------
 
