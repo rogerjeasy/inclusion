@@ -6,6 +6,7 @@
   "expect": {
     "level": "RED",
     "rules": ["fever"],
+    "tips": ["keep-numbers"],
     "fatigueStreak": 0,
     "drift": [],
     "agenda": [

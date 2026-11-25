@@ -3,6 +3,7 @@
 // Pure helpers: every change returns a new state.
 import {
   cleanTemperature,
+  cleanWeight,
   type CheckIn,
   type IsoDate,
   type PulseItem,
@@ -75,12 +76,14 @@ export function parsePulse(raw: unknown): PulseState {
     if (typeof c !== 'object' || c === null) return [];
     if (typeof c.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(c.date)) return [];
     const t = typeof c.temperatureC === 'number' ? cleanTemperature(c.temperatureC) : null;
+    const w = typeof c.weightKg === 'number' ? cleanWeight(c.weightKg) : null;
     return [
       {
         date: c.date,
         at: typeof c.at === 'string' ? c.at : `${c.date}T12:00:00.000Z`,
         ratings: parseRatings(c.ratings),
         ...(t !== null && { temperatureC: t }),
+        ...(w !== null && { weightKg: w }),
         ...(typeof c.note === 'string' && c.note !== '' && { note: c.note }),
         ...(Array.isArray(c.items) && { items: c.items }),
         ...(c.triage !== undefined && { triage: c.triage }),
@@ -96,6 +99,7 @@ const sortCheckins = (xs: readonly CheckIn[]): CheckIn[] =>
 export interface CheckInDraft {
   readonly ratings: Ratings;
   readonly temperatureC?: number;
+  readonly weightKg?: number;
   readonly note?: string;
   readonly items?: readonly PulseItem[];
 }
@@ -119,4 +123,3 @@ export function cleanPhone(raw: string): string | null {
   const digits = t.replace(/\D/g, '');
   return /^[+\d\s().-]+$/.test(t) && digits.length >= 3 && digits.length <= 15 ? t : null;
 }
-

@@ -68,6 +68,8 @@ export interface CheckIn {
   readonly ratings: Ratings;
   /** Degrees Celsius, one decimal. */
   readonly temperatureC?: number;
+  /** Body weight in kilograms, one decimal (optional; the trend goes to the visit agenda). */
+  readonly weightKg?: number;
   /** The patient's own words (read on this device only). */
   readonly note?: string;
   /** Items the patient confirmed from their words (already merged into `ratings`). */
@@ -88,6 +90,20 @@ export function cleanTemperature(c: number): number | null {
   if (!Number.isFinite(c)) return null;
   const r = round1(c);
   return r >= MIN_TEMPERATURE_C && r <= MAX_TEMPERATURE_C ? r : null;
+}
+
+export const MIN_WEIGHT_KG = 20;
+export const MAX_WEIGHT_KG = 300;
+const KG_PER_POUND = 0.45359237;
+
+export const poundsToKg = (lb: number): number => round1(lb * KG_PER_POUND);
+export const kgToPounds = (kg: number): number => round1(kg / KG_PER_POUND);
+
+/** A plausible body weight in kg (one decimal), or null. */
+export function cleanWeight(kg: number): number | null {
+  if (!Number.isFinite(kg)) return null;
+  const r = round1(kg);
+  return r >= MIN_WEIGHT_KG && r <= MAX_WEIGHT_KG ? r : null;
 }
 
 const validScore = (v: unknown): v is number =>
@@ -144,10 +160,19 @@ export interface FiredRule {
   readonly cites: readonly TriageCite[];
 }
 
+/** A self-care tip from the program whose condition holds today. It never changes the level. */
+export interface ShownTip {
+  readonly id: string;
+  readonly message: NonNullable<TriageProgram1['tips']>[number]['message'];
+  readonly cites: readonly TriageCite[];
+}
+
 export interface TriageResult {
   readonly level: TriageLevel;
   /** RED rules first, then AMBER, each in program order. */
   readonly fired: readonly FiredRule[];
+  /** The program's self-care tips that hold today, in program order. */
+  readonly tips: readonly ShownTip[];
   readonly revision: number;
 }
 
@@ -192,17 +217,21 @@ export function triage(
 ): TriageResult {
   const days = byDate(checkins.filter((c) => c.date <= date));
   const fired: FiredRule[] = [];
+  const tips: ShownTip[] = [];
   if (days.has(date)) {
     for (const r of program.rules)
       if (holds(r.when, date, days, 0))
         fired.push({ id: r.id, level: r.level, message: r.message, cites: r.cites });
+    for (const tip of program.tips ?? [])
+      if (holds(tip.when, date, days, 0))
+        tips.push({ id: tip.id, message: tip.message, cites: tip.cites });
   }
   const ordered = [
     ...fired.filter((f) => f.level === 'RED'),
     ...fired.filter((f) => f.level === 'AMBER'),
   ];
   const level: TriageLevel = ordered[0]?.level ?? 'GREEN';
-  return { level, fired: ordered, revision: program.revision };
+  return { level, fired: ordered, tips, revision: program.revision };
 }
 
 const CONDITION_OPS = new Set(['temperatureAtLeast', 'scoreAtLeast', 'sustained', 'any', 'all']);
@@ -242,7 +271,21 @@ export function parseTriageProgram(raw: unknown): TriageProgram | null {
       r.cites.length > 0 &&
       knownCondition(r.when),
   );
+  const tipsOk =
+    p.tips === undefined ||
+    (Array.isArray(p.tips) &&
+      p.tips.every(
+        (x) =>
+          typeof x === 'object' &&
+          x !== null &&
+          typeof x.id === 'string' &&
+          typeof x.message === 'string' &&
+          Array.isArray(x.cites) &&
+          x.cites.length > 0 &&
+          knownCondition(x.when),
+      ));
   const fever =
+    tipsOk &&
     ok &&
     p.rules.some(
       (r) => r.level === 'RED' && r.when.op === 'temperatureAtLeast' && r.when.celsius <= FEVER_C,
@@ -295,6 +338,45 @@ export function fatigueStreak(checkins: readonly CheckIn[], end: IsoDate): numbe
     n++;
     d = shift(d, -1);
   }
+}
+
+export interface WeightChange {
+  /** The first weight logged in the window, and its day. */
+  readonly fromKg: number;
+  readonly fromDate: IsoDate;
+  /** The latest weight logged in the window, and its day. */
+  readonly toKg: number;
+  readonly toDate: IsoDate;
+  /** Weight lost since the first one, in percent of it (one decimal; negative is a gain). */
+  readonly lossPercent: number;
+}
+
+export const WEIGHT_WINDOW_DAYS = 30;
+
+/**
+ * The change between the first and the latest weight logged in the last `n` days ending on `end`.
+ * Null with fewer than two weights.
+ */
+export function weightChange(
+  checkins: readonly CheckIn[],
+  end: IsoDate,
+  n = WEIGHT_WINDOW_DAYS,
+): WeightChange | null {
+  const days = byDate(checkins);
+  const weighed = lastDays(end, n).flatMap((d) => {
+    const w = days.get(d)?.weightKg;
+    return w === undefined ? [] : [{ date: d, kg: w }];
+  });
+  const first = weighed[0];
+  const last = weighed.at(-1);
+  if (!first || !last || weighed.length < 2) return null;
+  return {
+    fromKg: first.kg,
+    fromDate: first.date,
+    toKg: last.kg,
+    toDate: last.date,
+    lossPercent: round1(((first.kg - last.kg) / first.kg) * 100),
+  };
 }
 
 // ---------- Fact drift (ECOG) ----------

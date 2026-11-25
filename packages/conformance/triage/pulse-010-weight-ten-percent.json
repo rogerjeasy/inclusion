@@ -1,0 +1,46 @@
+{
+  "id": "pulse-010-weight-ten-percent",
+  "description": "10% or more lost (70 kg to 63 kg) raises the weight item to 'raise at this visit'; it ranks above a moderate symptom. Pounds convert to kg at one decimal.",
+  "today": "2026-11-21",
+  "checkins": [
+    { "date": "2026-11-01", "ratings": {}, "weightKg": 70 },
+    { "date": "2026-11-15", "ratings": {}, "weightKg": 66.5 },
+    {
+      "date": "2026-11-21",
+      "ratings": { "decreased_appetite": { "severity": 2 } },
+      "weightKg": 63
+    }
+  ],
+  "pounds": [
+    [150, 68],
+    [138.9, 63]
+  ],
+  "expect": {
+    "level": "GREEN",
+    "rules": [],
+    "tips": [],
+    "fatigueStreak": 0,
+    "drift": [],
+    "agenda": [
+      {
+        "id": "pulse-weight",
+        "kind": "symptom",
+        "urgency": 2,
+        "messageKey": "pulse.agenda.weight"
+      },
+      {
+        "id": "pulse-symptom-decreased_appetite",
+        "kind": "symptom",
+        "urgency": 1,
+        "messageKey": "pulse.agenda.symptoms.decreased_appetite"
+      }
+    ],
+    "weight": { "fromKg": 70, "toKg": 63, "lossPercent": 10 },
+    "story": {
+      "logged": 2,
+      "feverDays": 0,
+      "maxTemperature": null,
+      "symptoms": ["decreased_appetite"]
+    }
+  }
+}

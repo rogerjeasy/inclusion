@@ -1,11 +1,14 @@
 // Daily Pulse → visit agenda (Visit Loop integration point). Deterministic: fever episodes first,
-// then each symptom rated "moderate" or worse in the last two weeks, then a run of tiring days
-// (a question about daily activity, which some trials ask about as ECOG).
+// then each symptom rated "moderate" or worse in the last two weeks, then weight lost over the last
+// 30 days, then a run of tiring days (a question about daily activity, which some trials ask about
+// as ECOG).
 import {
   FEVER_C,
   SYMPTOMS,
+  WEIGHT_WINDOW_DAYS,
   fatigueStreak,
   lastDays,
+  weightChange,
   worst,
   type CheckIn,
   type IsoDate,
@@ -15,6 +18,12 @@ import type { AgendaContribution, AgendaUrgency } from '../patient/agendaContrib
 export const AGENDA_WINDOW_DAYS = 14;
 /** Tiring days in a row before the agenda asks about daily activity. */
 export const ACTIVITY_STREAK_DAYS = 3;
+/**
+ * Weight lost (percent of the first weight in the window) before the agenda raises it: 5% is where
+ * CTCAE starts grading weight loss (grade 1), 10% is grade 2 and asks sooner.
+ */
+export const WEIGHT_LOSS_PERCENT = 5;
+export const WEIGHT_LOSS_SOONER_PERCENT = 10;
 
 /**
  * The agenda items from the check-ins of the last two weeks. `now` is the device's local date
@@ -60,6 +69,24 @@ export function pulseAgendaItems(checkins: readonly CheckIn[], now: string): Age
       messageKey: `pulse.agenda.symptoms.${symptom}`,
       params: { days, window: AGENDA_WINDOW_DAYS },
       sourceRef: `pulse:symptom:${symptom}`,
+    });
+  }
+
+  const weight = weightChange(checkins, today);
+  if (weight && weight.lossPercent >= WEIGHT_LOSS_PERCENT) {
+    out.push({
+      id: 'pulse-weight',
+      kind: 'symptom',
+      urgency: weight.lossPercent >= WEIGHT_LOSS_SOONER_PERCENT ? 2 : 1,
+      messageKey: 'pulse.agenda.weight',
+      params: {
+        percent: weight.lossPercent,
+        from: weight.fromKg,
+        to: weight.toKg,
+        date: weight.fromDate,
+        window: WEIGHT_WINDOW_DAYS,
+      },
+      sourceRef: 'pulse:trend:weight',
     });
   }
 

@@ -1,0 +1,20 @@
+{
+  "id": "pulse-008-chills-tips",
+  "description": "Mild chills only: AMBER, with the two CDC self-care tips (take your temperature; keep the clinic's numbers nearby). Tips never change the level.",
+  "today": "2026-11-21",
+  "checkins": [{ "date": "2026-11-21", "ratings": { "chills": { "frequency": 1 } } }],
+  "expect": {
+    "level": "AMBER",
+    "rules": ["chills-mild"],
+    "tips": ["take-temperature", "keep-numbers"],
+    "fatigueStreak": 0,
+    "drift": [],
+    "agenda": [],
+    "story": {
+      "logged": 1,
+      "feverDays": 0,
+      "maxTemperature": null,
+      "symptoms": ["chills"]
+    }
+  }
+}

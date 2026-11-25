@@ -98,12 +98,17 @@ export interface TriageVector {
     readonly date: string;
     readonly ratings: Readonly<Record<string, Readonly<Record<string, number>>>>;
     readonly temperatureC?: number;
+    readonly weightKg?: number;
   }[];
   /** [°F, expected °C] pairs for the converter. */
   readonly fahrenheit?: readonly (readonly [number, number])[];
+  /** [lb, expected kg] pairs for the converter. */
+  readonly pounds?: readonly (readonly [number, number])[];
   readonly expect: {
     readonly level: 'RED' | 'AMBER' | 'GREEN';
     readonly rules: readonly string[];
+    /** The self-care tips that hold today, in program order. */
+    readonly tips: readonly string[];
     readonly fatigueStreak: number;
     readonly drift: readonly {
       readonly fact: string;
@@ -116,6 +121,12 @@ export interface TriageVector {
       readonly urgency: number;
       readonly messageKey: string;
     }[];
+    /** The weight change over the last 30 days, when the vector checks it. */
+    readonly weight?: {
+      readonly fromKg: number;
+      readonly toKg: number;
+      readonly lossPercent: number;
+    };
     readonly story: {
       readonly logged: number;
       readonly feverDays: number;

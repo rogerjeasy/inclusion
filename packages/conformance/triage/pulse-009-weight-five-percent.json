@@ -1,0 +1,27 @@
+{
+  "id": "pulse-009-weight-five-percent",
+  "description": "Weight goes on the agenda from 5% lost over the last 30 days (64 kg to 60.8 kg is exactly 5.0%). A weight older than the window does not count. Weight never triages.",
+  "today": "2026-11-21",
+  "checkins": [
+    { "date": "2026-10-20", "ratings": {}, "weightKg": 70 },
+    { "date": "2026-10-25", "ratings": {}, "weightKg": 64 },
+    { "date": "2026-11-21", "ratings": {}, "weightKg": 60.8 }
+  ],
+  "expect": {
+    "level": "GREEN",
+    "rules": [],
+    "tips": [],
+    "fatigueStreak": 0,
+    "drift": [],
+    "agenda": [
+      { "id": "pulse-weight", "kind": "symptom", "urgency": 1, "messageKey": "pulse.agenda.weight" }
+    ],
+    "weight": { "fromKg": 64, "toKg": 60.8, "lossPercent": 5 },
+    "story": {
+      "logged": 1,
+      "feverDays": 0,
+      "maxTemperature": null,
+      "symptoms": []
+    }
+  }
+}

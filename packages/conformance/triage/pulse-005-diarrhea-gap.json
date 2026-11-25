@@ -9,6 +9,7 @@
   "expect": {
     "level": "AMBER",
     "rules": ["diarrhea"],
+    "tips": [],
     "fatigueStreak": 0,
     "drift": [],
     "agenda": [],

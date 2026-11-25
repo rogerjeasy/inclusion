@@ -12,11 +12,18 @@ describe('Daily Pulse state', () => {
       checkins: [
         { date: '2026-11-21', at: 'x', ratings: { fatigue: { severity: 9, interference: 2 } } },
         { date: 'yesterday', ratings: {} },
-        { date: '2026-11-20', ratings: { pain: { severity: 0 } }, temperatureC: 120 },
+        {
+          date: '2026-11-20',
+          ratings: { pain: { severity: 0 } },
+          temperatureC: 120,
+          weightKg: 900,
+        },
+        { date: '2026-11-19', ratings: {}, weightKg: 61.26 },
         null,
       ],
     });
     expect(parsed.checkins).toEqual([
+      { date: '2026-11-19', at: '2026-11-19T12:00:00.000Z', ratings: {}, weightKg: 61.3 },
       { date: '2026-11-20', at: '2026-11-20T12:00:00.000Z', ratings: {} },
       { date: '2026-11-21', at: 'x', ratings: { fatigue: { interference: 2 } } },
     ]);

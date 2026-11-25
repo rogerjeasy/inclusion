@@ -16,6 +16,7 @@
   "expect": {
     "level": "RED",
     "rules": ["breath-severe", "vomiting-severe", "chills-mild", "breath", "vomiting", "nausea"],
+    "tips": ["take-temperature", "keep-numbers"],
     "fatigueStreak": 0,
     "drift": [],
     "agenda": [

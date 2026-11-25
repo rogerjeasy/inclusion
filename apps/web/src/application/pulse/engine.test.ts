@@ -3,11 +3,15 @@ import { describe, expect, it } from 'vitest';
 import {
   celsiusToFahrenheit,
   cleanTemperature,
+  cleanWeight,
+  kgToPounds,
   mergeItems,
   newestProgram,
   parseTriageProgram,
+  poundsToKg,
   symptomStory,
   triage,
+  weightChange,
   type CheckIn,
   type TriageProgram,
 } from '../../domain';
@@ -21,7 +25,7 @@ const day = (date: string, extra: Partial<CheckIn> = {}): CheckIn => ({
 });
 
 describe('triage program parsing (fail closed to the shipped program)', () => {
-  it('accepts the shipped program', () => expect(shipped?.revision).toBe(1));
+  it('accepts the shipped program', () => expect(shipped?.revision).toBe(2));
 
   it('rejects unknown operators and a program without the fever rule', () => {
     const unknownOp = {
@@ -38,9 +42,25 @@ describe('triage program parsing (fail closed to the shipped program)', () => {
     expect(parseTriageProgram('nonsense')).toBeNull();
   });
 
+  it('rejects a program whose self-care tips are malformed', () => {
+    expect(parseTriageProgram({ ...shipped, tips: 'rest' })).toBeNull();
+    expect(
+      parseTriageProgram({
+        ...shipped,
+        tips: [{ ...shipped.tips?.[0], when: { op: 'modelSays' } }],
+      }),
+    ).toBeNull();
+    expect(
+      parseTriageProgram({ ...shipped, tips: [{ ...shipped.tips?.[0], cites: [] }] }),
+    ).toBeNull();
+    const withoutTips = { ...shipped, tips: undefined };
+    expect(parseTriageProgram(withoutTips)).not.toBeNull();
+  });
+
   it('only takes a newer, valid revision from the bundle', () => {
-    expect(newestProgram(shipped, { ...shipped, revision: 2 }).revision).toBe(2);
-    expect(newestProgram(shipped, { ...shipped, revision: 1 })).toBe(shipped);
+    const next = shipped.revision + 1;
+    expect(newestProgram(shipped, { ...shipped, revision: next }).revision).toBe(next);
+    expect(newestProgram(shipped, { ...shipped, revision: shipped.revision })).toBe(shipped);
     expect(newestProgram(shipped, { revision: 9 })).toBe(shipped);
     expect(newestProgram(shipped, undefined)).toBe(shipped);
   });
@@ -52,6 +72,49 @@ describe('check-in helpers', () => {
     expect(cleanTemperature(100.4)).toBeNull();
     expect(cleanTemperature(Number.NaN)).toBeNull();
     expect(celsiusToFahrenheit(38)).toBe(100.4);
+  });
+
+  it('keeps only plausible weights, to one decimal, and converts pounds', () => {
+    expect(cleanWeight(61.26)).toBe(61.3);
+    expect(cleanWeight(5)).toBeNull();
+    expect(cleanWeight(Number.NaN)).toBeNull();
+    expect(poundsToKg(150)).toBe(68);
+    expect(kgToPounds(68)).toBe(149.9);
+  });
+
+  it('measures weight lost between the first and latest weights of the last 30 days', () => {
+    const checkins = [
+      day('2026-10-01', { weightKg: 80 }),
+      day('2026-10-30', { weightKg: 64 }),
+      day('2026-11-01', { weightKg: 64 }),
+      day('2026-11-10'),
+      day('2026-11-20', { weightKg: 60.8 }),
+    ];
+    expect(weightChange(checkins, '2026-11-21')).toEqual({
+      fromKg: 64,
+      fromDate: '2026-10-30',
+      toKg: 60.8,
+      toDate: '2026-11-20',
+      lossPercent: 5,
+    });
+    expect(weightChange([day('2026-11-20', { weightKg: 60 })], '2026-11-21')).toBeNull();
+  });
+
+  it('shows the self-care tips that hold today, without changing the level', () => {
+    const chills = triage(
+      shipped,
+      [day('2026-11-21', { ratings: { chills: { frequency: 1 } } })],
+      '2026-11-21',
+    );
+    expect(chills.level).toBe('AMBER');
+    expect(chills.tips.map((t) => t.id)).toEqual(['take-temperature', 'keep-numbers']);
+    expect(chills.tips[0]?.cites[0]?.source).toBe('cdc-fever');
+    const fatigue = triage(
+      shipped,
+      [day('2026-11-21', { ratings: { fatigue: { severity: 1 } } })],
+      '2026-11-21',
+    );
+    expect([fatigue.level, fatigue.tips]).toEqual(['GREEN', []]);
   });
 
   it('merges confirmed items: the higher rating wins', () => {
@@ -75,7 +138,8 @@ describe('check-in helpers', () => {
     expect(triage(shipped, [day('2026-11-20', { temperatureC: 39 })], '2026-11-21')).toEqual({
       level: 'GREEN',
       fired: [],
-      revision: 1,
+      tips: [],
+      revision: 2,
     });
   });
 

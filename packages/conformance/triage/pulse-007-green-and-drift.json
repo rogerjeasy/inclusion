@@ -13,6 +13,7 @@
   "expect": {
     "level": "GREEN",
     "rules": [],
+    "tips": [],
     "fatigueStreak": 1,
     "drift": [{ "fact": "ecog", "value": 3, "days": 5 }],
     "agenda": [

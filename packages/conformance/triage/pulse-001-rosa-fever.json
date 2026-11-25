@@ -37,6 +37,7 @@
   "expect": {
     "level": "RED",
     "rules": ["fever", "mouth-eating", "mouth-sore"],
+    "tips": ["keep-numbers"],
     "fatigueStreak": 5,
     "drift": [{ "fact": "ecog", "value": 2, "days": 5 }],
     "agenda": [
