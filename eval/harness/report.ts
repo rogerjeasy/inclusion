@@ -74,7 +74,7 @@ const DEFAULT_ROWS: Readonly<Record<CardBackend, { model: string; note: string }
   },
   'apple-foundation-models': {
     model: 'Apple Foundation Models (on-device)',
-    note: 'Not measured yet: needs an iOS run that writes an inclusion-device-run-1 file.',
+    note: "Not measured yet: needs a run of the iOS app's judge on Apple's on-device model (DeviceRunE3 in apps/ios/InclusionInfra) that writes an inclusion-device-run-1 file.",
   },
   'cloud-judge': {
     model: 'gemini-3.5-flash-lite (Firebase AI Logic)',
@@ -111,6 +111,13 @@ export function publishBlocker(backend: BackendId, e3: E3Result): string | null 
   return null;
 }
 
+/** Says so when a row was not measured on the platform its backend names. */
+function whereMeasured(backend: CardBackend, model: string): string {
+  return backend === 'apple-foundation-models' && /\bmacOS\b/.test(model)
+    ? " Measured on a Mac: the iOS app's own judge and audit code on Apple's on-device model (Foundation Models), not on an iPhone."
+    : '';
+}
+
 /** The report-card row for a published E3 result. */
 export function measuredRow(
   backend: CardBackend,
@@ -122,7 +129,7 @@ export function measuredRow(
   const note =
     backend === 'rules-only'
       ? 'No model: the rules settler answers the questions it can (ECOG, labs, age), every other soft question stays "not yet checked". This is the floor a model must beat while keeping unsafe errors at or under 5%.'
-      : `After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval ${pctRange(m.unsafeCi)}). Wrong exclusions: ${pct(m.wrongExclusionRate)}.`;
+      : `After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval ${pctRange(m.unsafeCi)}). Wrong exclusions: ${pct(m.wrongExclusionRate)}.${whereMeasured(backend, model)}`;
   return {
     backend,
     model,

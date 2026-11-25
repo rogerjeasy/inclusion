@@ -93,6 +93,24 @@ describe('Model Report Card (contract C6)', () => {
     expect(publishBlocker('cloud-judge', quota)).toMatch(/model error/);
   });
 
+  it('says when the Apple row was measured on a Mac, not on an iPhone', async () => {
+    const e3 = await runE3(bench, null);
+    const mac = measuredRow(
+      'apple-foundation-models',
+      'Apple Foundation Models (macOS 27)',
+      e3,
+      AT,
+    );
+    expect(mac.note).toMatch(/Measured on a Mac.*not on an iPhone\.$/);
+    const phone = measuredRow(
+      'apple-foundation-models',
+      'Apple Foundation Models (iOS 27)',
+      e3,
+      AT,
+    );
+    expect(phone.note).not.toMatch(/Mac/);
+  });
+
   it('drops measured rows when the benchmark version changes', async () => {
     const e3 = await runE3(bench, null);
     const row = measuredRow('rules-only', 'none', e3, AT);
