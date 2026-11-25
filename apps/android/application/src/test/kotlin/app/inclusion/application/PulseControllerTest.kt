@@ -142,9 +142,42 @@ class PulseControllerTest {
     }
 
     @Test
+    fun `chills bring the program's self-care tips, a run of tiring days the activity line`() = runTest(StandardTestDispatcher()) {
+        val (patient, pulse) = pair(this, Device(null))
+        patient.start(); patient.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        val r = pulse.save(CheckInDraft(mapOf("chills" to mapOf("frequency" to 1), "fatigue" to mapOf("severity" to 2))))
+        assertEquals(TriageLevel.AMBER, r.level)
+        assertEquals(listOf("take-temperature", "keep-numbers"), r.tips.map { it.id })
+        assertEquals("cdc-fever", r.tips.first().cites.single().source)
+        advanceUntilIdle()
+        assertNull(pulse.view.value.activityDays, "one tiring day is not a run")
+        val earlier = PulseJson.decode(patient.view.value.state.pulse).let { s ->
+            s.copy(checkins = listOf("2026-11-19", "2026-11-20").map { d -> app.inclusion.domain.pulse.CheckIn(d, "${d}T19:00:00Z", mapOf("fatigue" to mapOf("severity" to 2))) } + s.checkins)
+        }
+        patient.updatePulse { PulseJson.encode(earlier) }; advanceUntilIdle()
+        assertEquals(3, pulse.view.value.activityDays)
+    }
+
+    @Test
+    fun `a weight is saved in kg, and 10 percent lost over 30 days goes on the agenda`() = runTest(StandardTestDispatcher()) {
+        val (patient, pulse) = pair(this, Device(null))
+        patient.start(); patient.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        val first = app.inclusion.domain.pulse.CheckIn("2026-11-01", "2026-11-01T19:00:00Z", emptyMap(), weightKg = 70.0)
+        patient.updatePulse { PulseJson.encode(PulseState(listOf(first))) }; advanceUntilIdle()
+        pulse.save(CheckInDraft(emptyMap(), weightKg = 63.0)); advanceUntilIdle()
+        assertEquals(63.0, PulseJson.decode(patient.view.value.state.pulse).checkins.last().weightKg)
+        val item = pulse.view.value.agenda.first { it.id == "pulse-weight" }
+        assertEquals(2, item.urgency)
+        assertEquals(10.0, item.params["percent"])
+    }
+
+    @Test
     fun `the pulse record keeps the web's JSON shape`() {
         val s = samplePulse("mei", "2026-11-21", program)
         assertEquals(s, PulseJson.decode(PulseJson.encode(s)))
+        val weighed = s.copy(checkins = s.checkins.map { it.copy(weightKg = 61.3) })
+        assertEquals(weighed, PulseJson.decode(PulseJson.encode(weighed)))
+        assertEquals(null, PulseJson.decode(PulseJson.encode(s.copy(checkins = s.checkins.map { it.copy(weightKg = 900.0) }))).checkins.first().weightKg)
         assertEquals(listOf("diarrhea-lasting", "diarrhea"), s.checkins.last().triage?.rules)
         assertEquals("(555) 010-0142", cleanPhone(" (555) 010-0142 "))
         assertNull(cleanPhone("12"))

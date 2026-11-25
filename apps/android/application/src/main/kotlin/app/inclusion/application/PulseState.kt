@@ -8,6 +8,7 @@ import app.inclusion.domain.pulse.StoredTriage
 import app.inclusion.domain.pulse.TriageLevel
 import app.inclusion.domain.pulse.TriageProgram
 import app.inclusion.domain.pulse.cleanTemperature
+import app.inclusion.domain.pulse.cleanWeight
 import app.inclusion.domain.pulse.lastDays
 import app.inclusion.domain.pulse.mergeItems
 import app.inclusion.domain.pulse.triage
@@ -78,7 +79,7 @@ object PulseJson {
             val triage = (c["triage"] as? JsonObject)?.let { t ->
                 runCatching { StoredTriage(TriageLevel.valueOf(t.str("level")!!), (t["rules"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }, t.int("revision") ?: 0) }.getOrNull()
             }
-            CheckIn(date, c.str("at") ?: "${date}T12:00:00.000Z", ratings, c.num("temperatureC")?.let(::cleanTemperature), c.str("note")?.takeIf { it.isNotEmpty() }, items, triage)
+            CheckIn(date, c.str("at") ?: "${date}T12:00:00.000Z", ratings, c.num("temperatureC")?.let(::cleanTemperature), c.str("note")?.takeIf { it.isNotEmpty() }, items, triage, c.num("weightKg")?.let(::cleanWeight))
         }.sortedBy { it.date }
         return PulseState(
             checkins = checkins,
@@ -101,6 +102,7 @@ object PulseJson {
                 put("at", c.at)
                 put("ratings", JsonObject(c.ratings.mapValues { (_, r) -> JsonObject(r.filterValues { it > 0 }.mapValues { JsonPrimitive(it.value) }) }.filterValues { it.isNotEmpty() }))
                 c.temperatureC?.let { put("temperatureC", it) }
+                c.weightKg?.let { put("weightKg", it) }
                 c.note?.let { put("note", it) }
                 if (c.items.isNotEmpty()) put("items", JsonArray(c.items.map { i -> buildJsonObject { put("symptom", i.symptom); put("attribute", i.attribute); put("value", i.value); put("quote", i.quote) } }))
                 c.triage?.let { t -> put("triage", buildJsonObject { put("level", t.level.name); put("rules", JsonArray(t.rules.map(::JsonPrimitive))); put("revision", t.revision) }) }

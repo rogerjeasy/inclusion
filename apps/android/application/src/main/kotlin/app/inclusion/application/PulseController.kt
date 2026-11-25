@@ -45,9 +45,11 @@ data class PulseView(
     val story: SymptomStory? = null,
     val drift: List<DriftProposal> = emptyList(),
     val agenda: List<AgendaContribution> = emptyList(),
+    /** Tiring days in a row, when the visit agenda asks about daily activity (else null). */
+    val activityDays: Int? = null,
 )
 
-data class CheckInDraft(val ratings: Ratings, val temperatureC: Double? = null, val note: String? = null, val items: List<PulseItem> = emptyList())
+data class CheckInDraft(val ratings: Ratings, val temperatureC: Double? = null, val note: String? = null, val items: List<PulseItem> = emptyList(), val weightKg: Double? = null)
 
 data class TextReading(val items: List<PulseItem>, val rejected: Int, val temperature: TemperatureReading?, val model: Boolean)
 
@@ -83,6 +85,7 @@ class PulseController(
         val todayCheckIn = pulse.checkins.firstOrNull { it.date == today }
         val ecog = v.state.facts["ecog"]?.takeIf { it.status == FactStatus.CONFIRMED }?.candidate?.value
         val current = (ecog as? RawValue.Num)?.value?.toInt()
+        val agenda = pulseAgendaItems(pulse.checkins, today)
         return PulseView(
             ready = v.ready,
             isDemo = v.isDemo,
@@ -95,7 +98,8 @@ class PulseController(
             drift = driftProposals(pulse.checkins, today, current).filter { p ->
                 pulse.dismissed.none { it.fact == p.fact && it.value == p.value && it.until >= today }
             },
-            agenda = pulseAgendaItems(pulse.checkins, today),
+            agenda = agenda,
+            activityDays = (agenda.firstOrNull { it.id == "pulse-activity" }?.params?.get("days") as? Int),
         )
     }
 
@@ -145,6 +149,7 @@ class PulseController(
             temperatureC = draft.temperatureC,
             note = draft.note?.trim()?.takeIf { it.isNotEmpty() },
             items = draft.items,
+            weightKg = draft.weightKg,
         )
         val program = program()
         val others = PulseJson.decode(patient.view.value.state.pulse).checkins.filter { it.date != today }
