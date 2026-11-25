@@ -69,10 +69,18 @@ struct FakeHearthCrypto: HearthCryptoPort {
 final class FakeHost: HearthHostPort, @unchecked Sendable {
     var ready = false
     var prompts: [String] = []
+    var reply = #"[{"id":"q1","verdict":"UNKNOWN","facts":[]}]"#
+    /// The host's own audit reading (nil: this host runs no audit).
+    var auditReading: String?
+    var auditPrompts: [String] = []
     func readiness() async -> HostReadiness { ready ? .ready : .cannot(.notSupported) }
     func answer(_ prompt: String) async throws -> String {
         prompts.append(prompt)
-        return #"[{"id":"q1","verdict":"UNKNOWN","facts":[]}]"#
+        return reply
+    }
+    var audit: (@Sendable (String) async throws -> String)? {
+        guard let auditReading else { return nil }
+        return { prompt in self.auditPrompts.append(prompt); return auditReading }
     }
 }
 
@@ -264,6 +272,32 @@ struct HearthControllerTests {
         #expect(hb.membership?.relayLog.last?.dir == .SERVED)
     }
 
+    @Test func theHostAuditsOnItsOwnDeviceOnlyWhatItAnsweredDefinitely() async throws {
+        let (a, _, b, _) = try await paired(.caregiver)
+        let host = FakeHost()
+        host.ready = true
+        host.reply = #"[{"id":"q1","verdict":"APPLIES","facts":["F1"]},{"id":"q2","verdict":"UNKNOWN","facts":[]}]"#
+        let reading = #"{"value":"60","check":"60 is at least 18","verdict":"TRUE"}"#
+        host.auditReading = reading
+        let hb = HearthController(services: .init(crypto: crypto, mailbox: mailbox, device: FakeDevice(), host: host, notifications: nil,
+                                                  live: false, relayTimeout: .seconds(3), relayPoll: .milliseconds(10)))
+        let bv = MemoryVault()
+        await bv.set(HEARTH_KEY, HearthJSON.encode(b.membership))
+        await hb.bind(bv, demo: false)
+        await hb.setSettings(host: true, autoServe: true)
+        await a.sync()
+        let (summary, batch) = try batch()
+        let asking = Task { await a.route(summary, batch, .DEVICE_ONLY, local: FakeJudge()) }
+        for _ in 0..<100 { await hb.sync(); try await Task.sleep(for: .milliseconds(10)) }
+        let r = await asking.value
+        #expect(r.rung == .FAMILY_DEVICE)
+        // Only q1 (definite) is asked again, with the requester's own audit prompt for it.
+        let q1 = try #require(batch.questions.first { $0.label == "q1" })
+        #expect(host.auditPrompts == [buildAuditPrompt(summary, q1)])
+        #expect(r.audits?.count == 1)
+        if case .text(let t)? = r.audits?[q1.qhash] { #expect(t == reading) } else { Issue.record("no reading for q1") }
+    }
+
     @Test func aHostThatCantLendItsAIAnswersUnavailableAndTheBatchStaysUnknown() async throws {
         let (a, _, b, _) = try await paired(.caregiver)
         // B advertises by hand (as a web host would), but its own model is not ready to serve.
@@ -367,6 +401,17 @@ struct HearthControllerTests {
         #expect(await host.readiness() == .cannot(.unavailable))
         #expect(await DeviceModelHearthHost(device: FakeDevice()).readiness() == .cannot(.notSupported))
         #expect(await DeviceModelHearthHost(device: FakeDevice(), judgeText: { _ in "[]" }).readiness() == .ready)
+    }
+
+    @Test func aPhoneWithAModelAuditsARelayedAnswerOnTheDevice() async throws {
+        let device = FakeDevice()
+        device.readings[.relayAudit] = ["value": "60", "check": "60 is at least 18", "verdict": "TRUE"]
+        #expect(DeviceModelHearthHost(device: device, judgeText: relayJudgeText(device)).audit == nil, "no audit task: answers go back unaudited")
+        let host = DeviceModelHearthHost(device: device, judgeText: relayJudgeText(device), auditText: relayAuditText(device))
+        let audit = try #require(host.audit)
+        let text = try await audit(HearthEnvelope.auditPromptPrefix + " …")
+        #expect(device.calls == [.relayAudit], "only the on-device audit task runs")
+        #expect(readAuditReply(.text(text)) == .applies)
     }
 
     @Test func aPhoneWithAModelLendsItOnTheDevice() async throws {

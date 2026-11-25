@@ -80,7 +80,8 @@ final class AppModel {
         pulse = PulseController(patient: patient, device: services.device, clock: services.clock, notifications: services.notifications,
                                 shipped: Self.shippedTriageProgram(), reminderBody: t("pulse_notify_body"))
         hearth = HearthController(services: .init(crypto: infra.hearthCrypto, mailbox: infra.hearthMailbox ?? MemoryCircleMailbox(), device: services.device,
-                                                  host: DeviceModelHearthHost(device: services.device, judgeText: relayJudgeText(services.device)), notifications: services.notifications))
+                                                  host: DeviceModelHearthHost(device: services.device, judgeText: relayJudgeText(services.device),
+                                                                              auditText: relayAuditText(services.device)), notifications: services.notifications))
         hearth.notifyBody = { t("hearth_notifyBody", ["name": $0]) }
         // Content-free push for circle alerts (lane D): pings on alert, slots refreshed when a circle opens.
         hearth.push = hearthPush

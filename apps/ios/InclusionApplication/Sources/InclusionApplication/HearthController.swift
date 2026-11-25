@@ -352,7 +352,8 @@ public final class HearthController: JudgeRouting {
         guard let m = membership else { return }
         let c = circle(w, m)
         let host = services.host
-        let final = await c.answerRelay(m, r, status: status) { req in try await host.answer(req.prompt) }
+        // The audit of its own definite answers runs on this device too (ONLY_ON_DEVICE).
+        let final = await c.answerRelay(m, r, status: status, audit: host.audit) { req in try await host.answer(req.prompt) }
         let at = HearthCircle.iso(services.now())
         await mutate(w) { m in
             var next = m
@@ -657,8 +658,10 @@ public final class HearthController: JudgeRouting {
         lastChoice = choice
         guard choice.rung == .FAMILY_DEVICE, let h = host else { return await local.judge(summary, batch, mode) }
         let started = Date()
+        // The audit prompts come from the same de-identified summary: nothing new leaves.
+        let audits = batch.questions.map { ($0.label, buildAuditPrompt(summary, $0)) }.filter { $0.1.count <= HearthEnvelope.maxAuditPromptChars }
         let out = await circle(w, m).sendRelay(m, host: h, prompt: buildJudgePrompt(summary, batch), questions: batch.questions.map { ($0.label, $0.qhash) },
-                                               timeout: services.relayTimeout, poll: services.relayPoll)
+                                               audits: audits, timeout: services.relayTimeout, poll: services.relayPoll)
         let at = HearthCircle.iso(services.now())
         await mutate(w) { m in
             var next = m
@@ -667,7 +670,11 @@ public final class HearthController: JudgeRouting {
         }
         let ms = Int(Date().timeIntervalSince(started) * 1000)
         switch out {
-        case .ok(let text): return JudgeResult(reply: .text(text), source: .ON_DEVICE, latencyMs: ms, rung: .FAMILY_DEVICE)
+        case .ok(let text, let byLabel):
+            let audits = byLabel.map { r in
+                Dictionary(batch.questions.compactMap { q in r[q.label].map { (q.qhash, JudgeReply.text($0)) } }, uniquingKeysWith: { a, _ in a })
+            }
+            return JudgeResult(reply: .text(text), source: .ON_DEVICE, latencyMs: ms, rung: .FAMILY_DEVICE, audits: audits)
         // Fail closed: a timeout or a refusal leaves this batch Unknown (and retried next time).
         case .timeout: return JudgeResult(reply: .error(.timeout), source: nil, fallback: .timeout, latencyMs: ms, rung: .FAMILY_DEVICE)
         case .declined, .unavailable: return JudgeResult(reply: .error(.busy), source: nil, fallback: .unavailable, latencyMs: ms, rung: .FAMILY_DEVICE)

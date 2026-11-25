@@ -29,8 +29,8 @@ public struct RoutedJudge: JudgePort {
     public func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, _ mode: PrivacyMode, options: JudgeOptions) async -> JudgeResult {
         options.cloud ? await local.judge(summary, batch, mode, options: options) : await judge(summary, batch, mode)
     }
-    /// The audit is this device's own second reading, so it skips the ladder too (never a family
-    /// device, never the cloud).
+    /// The audit is this device's own second reading, so it skips the ladder too (never the cloud;
+    /// a family device audits its own answers and sends the readings back with them).
     public func audit(_ summary: DeidentifiedSummary, _ question: JudgeQuestion) async -> JudgeResult? {
         await local.audit(summary, question)
     }
@@ -52,6 +52,13 @@ public protocol HearthHostPort: Sendable {
     func readiness() async -> HostReadiness
     /// The model's reply text (the requester validates it).
     func answer(_ prompt: String) async throws -> String
+    /// One relayed audit prompt read on this device (the audit reading as JSON text); nil: this
+    /// host can't audit, so its answers go back unaudited.
+    var audit: (@Sendable (String) async throws -> String)? { get }
+}
+
+public extension HearthHostPort {
+    var audit: (@Sendable (String) async throws -> String)? { nil }
 }
 
 /**
@@ -65,8 +72,20 @@ public protocol HearthHostPort: Sendable {
 public struct DeviceModelHearthHost: HearthHostPort {
     let device: DeviceModelPort
     let judgeText: (@Sendable (String) async throws -> String)?
-    public init(device: DeviceModelPort, judgeText: (@Sendable (String) async throws -> String)? = nil) {
-        self.device = device; self.judgeText = judgeText
+    let auditText: (@Sendable (String) async throws -> String)?
+    public init(device: DeviceModelPort, judgeText: (@Sendable (String) async throws -> String)? = nil,
+                auditText: (@Sendable (String) async throws -> String)? = nil) {
+        self.device = device; self.judgeText = judgeText; self.auditText = auditText
+    }
+
+    /// The on-device audit of a relayed answer (DeviceTask.relayAudit), when this device has the task.
+    public var audit: (@Sendable (String) async throws -> String)? {
+        guard let auditText else { return nil }
+        let device = self.device
+        return { prompt in
+            guard await device.availability() == .available else { throw HostUnavailable() }
+            return try await auditText(prompt)
+        }
     }
 
     public func readiness() async -> HostReadiness {
@@ -91,6 +110,12 @@ public struct HostUnavailable: Error { public init() {} }
 /// requester's fail-closed validator expects: [{"id","verdict","facts"}].
 public func relayJudgeText(_ device: DeviceModelPort) -> @Sendable (String) async throws -> String {
     { prompt in HearthCircle.text(try await device.generate(.relayJudge, prompt)) }
+}
+
+/// A relayed audit prompt read on this device (DeviceTask.relayAudit), as the audit reading's JSON
+/// text ({"value","check","verdict"}) that the requester's strict reader expects.
+public func relayAuditText(_ device: DeviceModelPort) -> @Sendable (String) async throws -> String {
+    { prompt in HearthCircle.text(try await device.generate(.relayAudit, prompt)) }
 }
 
 // MARK: - The demo's simulated laptop: answers from the prepared demo pack

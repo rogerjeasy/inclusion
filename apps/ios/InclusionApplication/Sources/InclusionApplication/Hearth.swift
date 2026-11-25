@@ -222,11 +222,15 @@ public struct PendingJoiner: Sendable, Equatable {
 /// A judge batch another member asked this device to answer (verified against the roster).
 public struct RelayRequest: Sendable, Equatable, Identifiable {
     public let id: String, from: String, name: String, prompt: String, questions: [(label: String, qhash: String)], at: String
+    /// The requester's audit prompt per question label (empty: no audit asked for).
+    public var audits: [(label: String, prompt: String)] = []
     public static func == (a: Self, b: Self) -> Bool { a.id == b.id && a.from == b.from && a.prompt == b.prompt }
 }
 
 public enum JoinResult: Sendable { case ok(Joining), notFound, expired }
-public enum RelayOutcome: Sendable, Equatable { case ok(String), timeout, declined, unavailable
+public enum RelayOutcome: Sendable, Equatable {
+    /// `audits`: the host's own audit readings by label, when it ran the audit (nil: it didn't).
+    case ok(String, audits: [String: String]? = nil), timeout, declined, unavailable
     public var status: RelayStatus {
         switch self { case .ok: .OK; case .timeout: .TIMEOUT; case .declined: .DECLINED; case .unavailable: .UNAVAILABLE }
     }
@@ -547,13 +551,18 @@ public struct HearthCircle: Sendable {
 
     // MARK: Relay (client)
 
+    /// `audits`: an audit prompt per question label, from the same de-identified summary, so the
+    /// host can audit its own definite answers on its device.
     public func sendRelay(_ m: HearthMembership, host: HostInfo, prompt: String, questions: [(label: String, qhash: String)],
+                          audits: [(label: String, prompt: String)] = [],
                           timeout: Duration = .seconds(90), poll: Duration = .seconds(2)) async -> RelayOutcome {
         let id = crypto.randomId()
-        let req: JSONValue = .object([
+        var fields: [String: JSONValue] = [
             "t": "judge-req", "v": 1, "id": .string(id), "from": .string(m.device.pub), "name": .string(m.deviceName), "prompt": .string(prompt),
             "questions": .array(questions.map { .object(["label": .string($0.label), "qhash": .string($0.qhash)]) }), "at": .string(iso()),
-        ])
+        ]
+        if !audits.isEmpty { fields["audits"] = .array(audits.map { .object(["label": .string($0.label), "prompt": .string($0.prompt)]) }) }
+        let req: JSONValue = .object(fields)
         let aad = HearthEnvelope.inboxAad(m.keys.circle, id)
         guard let sealed = try? crypto.sealTo(pub: host.pub, aad: aad, signed(m.device, aad, req)) else { return .unavailable }
         do {
@@ -569,7 +578,9 @@ public struct HearthCircle: Sendable {
                       HearthEnvelope.str(res["id"]) == id else { continue }
                 await mailbox.remove(circle: m.keys.circle, box: "hearthInbox", id: it.id)
                 switch HearthEnvelope.str(res["status"]) {
-                case "OK": return .ok(HearthEnvelope.str(res["text"]) ?? "")
+                case "OK":
+                    let audits = res["audits"]?.objectValue.map { o in o.compactMapValues { HearthEnvelope.str($0) } }
+                    return .ok(HearthEnvelope.str(res["text"]) ?? "", audits: audits)
                 case "DECLINED": return .declined
                 default: return .unavailable
                 }
@@ -581,6 +592,17 @@ public struct HearthCircle: Sendable {
     }
 
     // MARK: Relay (host)
+
+    /// The host's audit: a reading per definite answer; one that fails or runs long is left out (fails closed).
+    static func relayAudits(_ text: String, _ prompts: [(label: String, prompt: String)], _ audit: @Sendable (String) async throws -> String) async -> [String: String] {
+        let definite = Set(HearthEnvelope.relayAuditLabels(text))
+        var out: [String: String] = [:]
+        for (label, prompt) in prompts where definite.contains(label) {
+            guard let r = try? await audit(prompt), r.count <= HearthEnvelope.maxAuditReplyChars else { continue }
+            out[label] = r
+        }
+        return out
+    }
 
     /**
      The requests addressed to this device. One is kept only when a roster member signed it with the
@@ -604,13 +626,18 @@ public struct HearthCircle: Sendable {
             }
             out.append(RelayRequest(id: it.id, from: HearthEnvelope.str(r["from"])!, name: HearthEnvelope.str(r["name"])!, prompt: HearthEnvelope.str(r["prompt"])!,
                                     questions: (r["questions"]?.arrayValue ?? []).map { ($0["label"]!.stringValue!, $0["qhash"]!.stringValue!) },
-                                    at: HearthEnvelope.str(r["at"])!))
+                                    at: HearthEnvelope.str(r["at"])!,
+                                    audits: (r["audits"]?.arrayValue ?? []).map { ($0["label"]!.stringValue!, $0["prompt"]!.stringValue!) }))
         }
         return out
     }
 
     /// Answers one request: OK runs `model` on this device only; any failure becomes UNAVAILABLE.
-    public func answerRelay(_ m: HearthMembership, _ req: RelayRequest, status asked: RelayStatus, model: @Sendable (RelayRequest) async throws -> String) async -> RelayStatus {
+    /// With `audit` and a request that carries audit prompts, each question this device answered
+    /// definitely is asked again with its audit prompt, on this device only, and the readings go back.
+    public func answerRelay(_ m: HearthMembership, _ req: RelayRequest, status asked: RelayStatus,
+                            audit: (@Sendable (String) async throws -> String)? = nil,
+                            model: @Sendable (RelayRequest) async throws -> String) async -> RelayStatus {
         var status: RelayStatus = asked == .TIMEOUT ? .UNAVAILABLE : asked
         var text: String?
         if status == .OK {
@@ -619,6 +646,9 @@ public struct HearthCircle: Sendable {
         }
         var res: [String: JSONValue] = ["t": "judge-res", "v": 1, "id": .string(req.id), "status": .string(status.rawValue)]
         if status == .OK, let text { res["text"] = .string(text) }
+        if status == .OK, let text, let audit, !req.audits.isEmpty {
+            res["audits"] = .object(await Self.relayAudits(text, req.audits, audit).mapValues(JSONValue.string))
+        }
         let id = crypto.randomId()
         let aad = HearthEnvelope.inboxAad(m.keys.circle, id)
         if let sealed = try? crypto.sealTo(pub: req.from, aad: aad, signed(m.device, aad, .object(res))) {

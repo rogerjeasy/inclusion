@@ -131,8 +131,12 @@ public struct JudgeResult: Sendable {
     public var latencyMs: Int
     /// Hearth: the ladder rung that answered (nil = this device or the cloud, as before).
     public var rung: JudgeRung?
-    public init(reply: JudgeReply, source: InferenceSource?, fallback: RouteFallback = .none, latencyMs: Int = 0, rung: JudgeRung? = nil) {
-        self.reply = reply; self.source = source; self.fallback = fallback; self.latencyMs = latencyMs; self.rung = rung
+    /// Hearth: the family device's own audit readings by question hash, when it ran the audit (nil:
+    /// not audited). A definite answer with no reading here fails closed to Unknown.
+    public var audits: [String: JudgeReply]?
+    public init(reply: JudgeReply, source: InferenceSource?, fallback: RouteFallback = .none, latencyMs: Int = 0, rung: JudgeRung? = nil,
+                audits: [String: JudgeReply]? = nil) {
+        self.reply = reply; self.source = source; self.fallback = fallback; self.latencyMs = latencyMs; self.rung = rung; self.audits = audits
     }
 }
 
@@ -163,7 +167,11 @@ public extension JudgePort {
 }
 
 /// What a device-only model call is for; each has its own structured (@Generable) reading.
-public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, crossroads, afterVisit, narrative, reportPhoto, pulse, relayJudge, agendaPolish }
+public enum DeviceTask: String, Sendable, CaseIterable {
+    case lens, interview, qa, crossroads, afterVisit, narrative, reportPhoto, pulse, relayJudge, agendaPolish
+    /// Hearth: the audit of a relayed judge answer, for a family member (the audit reading's shape).
+    case relayAudit
+}
 
 /// Always on-device, whatever the Privacy Dial says (Pathology Lens, interview, Trial Q&A). It can
 /// never fall back to the cloud (ONLY_ON_DEVICE, on Apple's Foundation Models SystemLanguageModel). Text only on iOS: a photo is

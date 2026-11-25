@@ -474,6 +474,8 @@ struct FoundationModelsGenerator: DeviceGenerator {
         case .relayJudge: return try await session.respond(to: prompt, generating: RelayJudgeReply.self).content.json
         // Visit Loop: the agenda's wording, polished here; the caller validates every line.
         case .agendaPolish: return try await session.respond(to: prompt, generating: AgendaPolishReply.self).content.json
+        // Hearth: the audit of a relayed answer, read here for a family member (ONLY_ON_DEVICE).
+        case .relayAudit: return try await session.respond(to: prompt, generating: AuditReading.self).content.json
         }
     }
 }

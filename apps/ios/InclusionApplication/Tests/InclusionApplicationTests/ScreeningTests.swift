@@ -38,6 +38,9 @@ final class AnsweringJudge: JudgePort, @unchecked Sendable {
     /// The on-device audit's answer to each question, when set (nil: this judge has no audit).
     var auditAnswer: ((JudgeQuestion) -> JudgeResult)?
     private(set) var audits: [JudgeQuestion] = []
+    /// A family host's own audit readings sent with its answers: a verdict for every question, ""
+    /// for none at all, nil for a host that ran no audit.
+    var familyReading: String?
 
     init(_ verdict: Verdict, _ source: InferenceSource = .ON_DEVICE) { self.verdict = verdict; self.source = source }
 
@@ -59,7 +62,10 @@ final class AnsweringJudge: JudgePort, @unchecked Sendable {
             return JudgeResult(reply: reply(s, b), source: .IN_CLOUD)
         }
         if let deviceReply { return JudgeResult(reply: deviceReply, source: .ON_DEVICE, rung: rung) }
-        return JudgeResult(reply: reply(s, b), source: source, rung: rung)
+        let readings = familyReading.map { v in
+            v.isEmpty ? [:] : Dictionary(b.questions.map { ($0.qhash, JudgeReply.text(#"{"value":"x","check":"x","verdict":"\#(v)"}"#)) }, uniquingKeysWith: { a, _ in a })
+        }
+        return JudgeResult(reply: reply(s, b), source: source, rung: rung, audits: readings)
     }
 
     private func reply(_ s: DeidentifiedSummary, _ b: JudgeBatch) -> JudgeReply {
@@ -206,6 +212,32 @@ func auditReply(_ verdict: String, _ source: InferenceSource? = .ON_DEVICE) -> (
         judge.auditAnswer = auditReply("FALSE")
         let out = try await Screening.run(judge, mode: .CLOUD_BACKUP)
         #expect(judge.audits.isEmpty && out.stats.audited == nil)
+    }
+
+    @Test func keepsAFamilyAnswerItsHostsAuditConfirmsWithoutAskingThisDevice() async throws {
+        let judge = AnsweringJudge(.applies)
+        judge.rung = .FAMILY_DEVICE
+        judge.familyReading = "TRUE"
+        judge.auditAnswer = auditReply("FALSE")
+        let out = try await Screening.run(judge, mode: .DEVICE_ONLY)
+        #expect((out.stats.audited ?? 0) > 0 && out.stats.auditDropped == 0)
+        #expect(judge.audits.isEmpty, "this device's model is never asked about a family answer")
+        #expect(out.verdicts.values.contains(.applies))
+    }
+
+    @Test func aFamilyAnswerItsHostsAuditContradictsOrLeftUnreadBecomesUnknown() async throws {
+        let no = AnsweringJudge(.applies)
+        no.rung = .FAMILY_DEVICE
+        no.familyReading = "FALSE"
+        let a = try await Screening.run(no, mode: .DEVICE_ONLY)
+        #expect((a.stats.audited ?? 0) > 0 && a.stats.auditDropped == a.stats.audited)
+        #expect(!no.asked.contains { a.verdicts[$0] == .applies })
+        let unread = AnsweringJudge(.applies)
+        unread.rung = .FAMILY_DEVICE
+        unread.familyReading = ""
+        let b = try await Screening.run(unread, mode: .DEVICE_ONLY)
+        #expect(b.stats.auditDropped == b.stats.audited)
+        #expect(!unread.asked.contains { b.verdicts[$0] == .applies })
     }
 
     @Test func doesNotAuditAFamilyDevicesAnswers() async throws {

@@ -270,16 +270,27 @@ public func runScreening(
             var validated = validateJudgeReply(r.reply, batch, summary)
             await onJudged(r, validated)
             let viaFamily = r.rung == .FAMILY_DEVICE
-            // On-device audit: every definite answer this device gave is asked again, one at a time,
+            // On-device audit: every definite answer a device gave is asked again, one at a time,
             // with the stricter audit prompt; it stays only if both readings agree (fail closed).
-            if r.source == .ON_DEVICE, !viaFamily {
+            // This device asks its own model. A family device that ran the audit sent its readings
+            // with its answers (a definite answer it sent none for becomes Unknown).
+            var failedReply = false
+            if case .error = r.reply { failedReply = true }
+            let familyAudits = viaFamily && !failedReply ? r.audits : nil
+            if familyAudits != nil || (r.source == .ON_DEVICE && !viaFamily) {
                 var checked: [String: ValidatedVerdict] = [:]
                 for q in auditTargets(validated, batch) {
                     if Task.isCancelled { break }
-                    // nil: this judge has no on-device audit, so its answers are not audited.
-                    guard let a = await judge.audit(summary, q) else { break }
+                    let reading: Verdict?
+                    if let familyAudits {
+                        reading = familyAudits[q.qhash].flatMap(readAuditReply)
+                    } else {
+                        // nil: this judge has no on-device audit, so its answers are not audited.
+                        guard let a = await judge.audit(summary, q) else { break }
+                        reading = a.source == .ON_DEVICE ? readAuditReply(a.reply) : nil
+                    }
                     guard let first = validated.first(where: { $0.qhash == q.qhash }) else { continue }
-                    let second = applyAudit(first, a.source == .ON_DEVICE ? readAuditReply(a.reply) : nil)
+                    let second = applyAudit(first, reading)
                     audited += 1
                     if second != first { auditDropped += 1 }
                     checked[q.qhash] = second
