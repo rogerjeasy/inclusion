@@ -184,6 +184,10 @@ public struct ScreeningStats: Sendable, Equatable {
     public var settledByRules = 0
     /// Of judgedInCloud: questions a device answered badly, asked again in the cloud.
     public var retriedInCloud: Int? = nil
+    /// On-device audit: definite device answers asked again on the device.
+    public var audited: Int? = nil
+    /// Of audited: answers the audit did not confirm, turned into Unknown (or retried in the cloud).
+    public var auditDropped: Int? = nil
     /// Hearth: questions answered on a trusted family device (end to end encrypted).
     public var judgedOnFamily: Int? = nil
     /// Demo only: questions answered in advance by the demo pack (no model call at all).
@@ -226,7 +230,8 @@ public func needsCloudRetry(_ v: ValidatedVerdict?, _ q: JudgeQuestion, _ summar
 /// de-identified summary only; every reply passes the fail-closed validator; checkpoint each batch.
 /// Before any of that, the soft questions rules can settle (ECOG, lab thresholds, age; the domain's
 /// settler) are answered without a model. With the cloud backup on, what a device answered badly is
-/// asked once more in the cloud (mirror apps/web/src/application/patient/screening.ts).
+/// asked once more in the cloud (mirror apps/web/src/application/patient/screening.ts). Every definite
+/// answer this device gave is audited on the device first (never a family device's or the cloud's).
 public func runScreening(
     facts: Facts, programs: [CriteriaProgram], profile: LocationProfile?, verdicts start: Verdicts, now: String,
     mode: @escaping @Sendable () async -> PrivacyMode, judge: JudgePort, shortlistSize: Int? = nil, batchSize: Int? = nil, rounds: Int = 2,
@@ -250,7 +255,7 @@ public func runScreening(
     var results = try run(verdicts)
     await onEvent(.rules(trials: programs.count, shortlisted: results.shortlist.count))
     let summary = try summarize(facts, now)
-    var questions = 0, onDevice = 0, inCloud = 0, onFamily = 0, unknown = 0, retried = 0
+    var questions = 0, onDevice = 0, inCloud = 0, onFamily = 0, unknown = 0, retried = 0, audited = 0, auditDropped = 0
     var rulesOnly = false
     for _ in 0..<rounds where !rulesOnly && !Task.isCancelled {
         let batches = planJudging(results, programs, verdicts, batchSize: batchSize)
@@ -264,10 +269,26 @@ public func runScreening(
             if case .error(.sdk) = r.reply, r.source == nil, done == 0, questions == 0 { rulesOnly = true; break }
             var validated = validateJudgeReply(r.reply, batch, summary)
             await onJudged(r, validated)
+            let viaFamily = r.rung == .FAMILY_DEVICE
+            // On-device audit: every definite answer this device gave is asked again, one at a time,
+            // with the stricter audit prompt; it stays only if both readings agree (fail closed).
+            if r.source == .ON_DEVICE, !viaFamily {
+                var checked: [String: ValidatedVerdict] = [:]
+                for q in auditTargets(validated, batch) {
+                    if Task.isCancelled { break }
+                    // nil: this judge has no on-device audit, so its answers are not audited.
+                    guard let a = await judge.audit(summary, q) else { break }
+                    guard let first = validated.first(where: { $0.qhash == q.qhash }) else { continue }
+                    let second = applyAudit(first, a.source == .ON_DEVICE ? readAuditReply(a.reply) : nil)
+                    audited += 1
+                    if second != first { auditDropped += 1 }
+                    checked[q.qhash] = second
+                }
+                validated = validated.map { checked[$0.qhash] ?? $0 }
+            }
             verdicts = mergeVerdicts(verdicts, validated)
             questions += batch.questions.count
             done += batch.questions.count
-            let viaFamily = r.rung == .FAMILY_DEVICE
             var failed = false
             if case .error = r.reply { failed = true }
             if viaFamily && !failed { onFamily += batch.questions.count }
@@ -306,6 +327,7 @@ public func runScreening(
                                judgedOnDevice: onDevice, judgedInCloud: inCloud, unknown: unknown, rulesOnly: rulesOnly)
     stats.settledByRules = settledByRules.count
     if retried > 0 { stats.retriedInCloud = retried }
+    if audited > 0 { stats.audited = audited; stats.auditDropped = auditDropped }
     if onFamily > 0 { stats.judgedOnFamily = onFamily }
     await onEvent(.done(stats))
     return ScreeningOutput(results: results, verdicts: verdicts, stats: stats, sources: sources, settledByRules: settledByRules)
