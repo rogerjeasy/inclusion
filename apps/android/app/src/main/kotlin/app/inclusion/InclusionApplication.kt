@@ -45,6 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -68,6 +69,10 @@ open class InclusionApplication : Application() {
 
     /** Hearth, the family circle (PRV-14); null where the platform services don't provide one. */
     var hearth: app.inclusion.application.HearthController? = null
+    /** A screen a notification asked to open (a circle alert opens the Family circle), then cleared. */
+    val openRequest = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    /** The vault of the open workspace, for Hearth sharing (only into the circle bound to it). */
+    @Volatile private var workspaceVault: app.inclusion.application.VaultPort? = null
     lateinit var preferences: Preferences
     /** Opt-ins and the app lock, on this device (not health data). */
     lateinit var devicePrefs: SharedPrefsPreferences
@@ -121,6 +126,7 @@ open class InclusionApplication : Application() {
     }
 
     /** Builds the real adapters; tests override this with fakes. */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
     protected open fun wire() {
         val infra = createInfra(this, BuildConfig.PUBLIC_APP_URL, AppCheckSetup::install, allowSyntheticHealthWrite = BuildConfig.DEBUG)
         medicalPermissionContract = infra.medicalPermissionContract
@@ -183,12 +189,23 @@ open class InclusionApplication : Application() {
             scope,
             direct = infra.directLinks,
             push = push,
+            // A new alert from someone else: one quiet notice; a tap opens the circle's alerts.
+            onAlert = { name -> app.inclusion.system.HearthPushNotice.showAlert(this, name) },
         )
         hearth = circle
         // Daily Pulse → Hearth: a red check-in sends the family circle one quiet alert.
         pulse.onRedFlag = { scope.launch { circle.publishCircleAlert("RED_FLAG", "hearth.alertMsg.redFlag", emptyMap()) } }
         patient.judgeRouter = circle
-        patient.onWorkspace = { v -> scope.launch { circle.bind(v) } }
+        patient.onWorkspace = { v -> workspaceVault = v; scope.launch { circle.bind(v) } }
+        // The patient's own device shares facts, results and the screening summary with the circle,
+        // a moment after they change (as the web does), and only into the circle of the workspace they come from.
+        scope.launch {
+            kotlinx.coroutines.flow.combine(patient.view, circle.ui) { v, h ->
+                val m = h.membership
+                if (!v.ready || m == null || m.keys.role != app.inclusion.domain.hearth.CircleRole.owner) null
+                else m.keys.circle to app.inclusion.application.HearthShare.snapshot(v, v.screening.stats?.judgedOnFamily ?: 0)
+            }.distinctUntilChanged().debounce(1_500).collect { s -> if (s != null) circle.share(s.second, workspaceVault) }
+        }
     }
 
     /** Hearth push from the infra adapters; null where they are missing. */

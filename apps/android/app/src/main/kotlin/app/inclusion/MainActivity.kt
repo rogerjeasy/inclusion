@@ -1,5 +1,6 @@
 package app.inclusion
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -11,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
 import app.inclusion.application.PortalStatus
 import app.inclusion.system.AppLock
+import app.inclusion.system.HearthPushNotice
 import app.inclusion.ui.InclusionApp
 import app.inclusion.ui.InclusionTheme
 import app.inclusion.ui.LockScreen
@@ -41,9 +43,22 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** A notice's tap (a circle alert opens the Family circle): the workspace navigates there. */
+    private fun handleOpen(intent: Intent?) {
+        val open = intent?.getStringExtra(HearthPushNotice.EXTRA_OPEN) ?: return
+        intent.removeExtra(HearthPushNotice.EXTRA_OPEN)
+        (application as InclusionApplication).openRequest.value = open
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleOpen(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) handleOpen(intent)
         val app = application as InclusionApplication
         setContent {
             val theme by app.preferences.theme.collectAsState()
