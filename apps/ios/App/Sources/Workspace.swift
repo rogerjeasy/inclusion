@@ -6,6 +6,7 @@ import SwiftUI
 
 struct Workspace: View {
     @Environment(PatientController.self) private var patient
+    @Environment(AppModel.self) private var model
     @State private var tab: WorkspaceTab = .today
     var body: some View {
         if !patient.ready { ProgressView(t("app_loading")) } else {
@@ -27,6 +28,10 @@ struct Workspace: View {
             }
             // PRV-08: where the AI runs, on every screen.
             .tabViewBottomAccessory { CapabilityBadge() }
+            // A tap on a circle alert's notice: the Family circle, with the alert and Call the clinic.
+            .onChange(of: model.openCircle, initial: true) { _, open in
+                if open { tab = .circle; model.openCircle = false }
+            }
         }
     }
 }

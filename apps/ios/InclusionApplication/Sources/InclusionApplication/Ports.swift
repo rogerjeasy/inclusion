@@ -280,10 +280,18 @@ public protocol NotificationsPort: Sendable {
     func scheduleDaily(id: String, hour: Int, minute: Int, body: String) async -> Bool
     /// One quiet notification at an exact moment (calm mode's reminder). False when unsupported.
     func scheduleAt(id: String, at: Date, body: String) async -> Bool
+    /// Hearth: the quiet notice for a new circle alert ("Rosa may need a call."). A tap opens the
+    /// Family circle (`circleAlertOpen`), where the alert has its Call the clinic button.
+    func postCircleAlert(_ body: String) async
 }
+
+/// What a circle alert's notice carries so a tap opens the Family circle (userInfo["open"]).
+public let circleAlertOpen = "circle"
 
 extension NotificationsPort {
     public func scheduleAt(id: String, at: Date, body: String) async -> Bool { false }
+    /// An adapter without its own circle notice posts the quiet update.
+    public func postCircleAlert(_ body: String) async { await postQuietUpdate(body) }
 
     /// Daily Pulse: one repeating local reminder at `hour`:`minute` with quiet text. False when the
     /// adapter has no repeating reminders.

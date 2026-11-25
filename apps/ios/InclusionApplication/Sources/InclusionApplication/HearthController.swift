@@ -345,7 +345,7 @@ public final class HearthController: JudgeRouting {
             next.seenAlerts = Array((m.seenAlerts + ids.filter { !m.seenAlerts.contains($0) }).suffix(HearthMembership.seenAlertsMax))
             return next
         }
-        if saved, w === ws { await services.notifications?.postQuietUpdate(notifyBody(m.keys.name)) }
+        if saved, w === ws { await services.notifications?.postCircleAlert(notifyBody(m.keys.name)) }
     }
 
     private func serve(_ w: Ws, _ r: RelayRequest, _ status: RelayStatus) async {

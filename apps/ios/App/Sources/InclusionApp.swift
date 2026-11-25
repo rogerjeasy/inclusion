@@ -46,6 +46,8 @@ final class AppModel {
     var user: SessionUser?
     /// PRV-09: covering the app until Face ID (or the passcode) unlocks it.
     var locked = false
+    /// A tap on a circle alert's notice: the workspace opens its Circle tab, then clears this.
+    var openCircle = false
     /// PRV-04: whether any network path is usable (airplane mode turns it off).
     var online = true
     private(set) var lockPolicy: LockPolicy
@@ -179,6 +181,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
         let patient = await MainActor.run { AppModel.shared.patient }
         return await patient.backgroundRefresh() ? .newData : .noData
+    }
+
+    /// A tap on a circle alert's notice (or a Hearth push) opens the Family circle and its alerts.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let info = response.notification.request.content.userInfo
+        guard info["open"] as? String == circleAlertOpen || info["t"] as? String == "hearth" else { return }
+        await MainActor.run { AppModel.shared.openCircle = true }
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {

@@ -89,6 +89,15 @@ public final class LocalNotifications: NotificationsPort, @unchecked Sendable {
         let request = UNNotificationRequest(identifier: "amendment-watch", content: content(body, passive: true), trigger: nil)
         try? await center.add(request)
     }
+
+    /// Hearth: its own notice (it never replaces another feature's), quiet like the others; a tap
+    /// opens the Family circle. The app name heads it, so the lock screen reads "Inclusion: Rosa may
+    /// need a call."
+    public func postCircleAlert(_ body: String) async {
+        let c = content(body, passive: true)
+        c.userInfo = ["open": circleAlertOpen]
+        try? await center.add(UNNotificationRequest(identifier: "hearth-alert", content: c, trigger: nil))
+    }
 }
 
 // MARK: - App lock
