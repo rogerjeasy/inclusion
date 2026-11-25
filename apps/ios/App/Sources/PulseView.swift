@@ -22,9 +22,10 @@ struct PulseView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if patient.isDemo { Synthetic() }
                 Header(eyebrow: t("pulse_eyebrow"), title: t("pulse_title"), lede: t("pulse_lede"))
-                Muted(t("pulse_notInstead"))
+                // The triage card carries this line itself once it shows.
+                if pulse.result == nil || editing { Muted(t("pulse_notInstead")) }
                 if let r = pulse.result, !editing {
-                    TriageCard(result: r, clinic: s.clinic, program: pulse.program)
+                    TriageCard(result: r, clinic: s.clinic, program: pulse.program, activityDays: pulse.activityDays)
                     Button(t("pulse_form_edit")) { editing = true }.tapTarget()
                 }
                 if s.clinic == nil || clinicOpen { ClinicForm(initial: s.clinic) { clinicOpen = false } }
@@ -73,6 +74,8 @@ private struct TriageCard: View {
     let result: TriageResult
     let clinic: ClinicContact?
     let program: TriageProgram
+    /// Tiring days in a row when the visit agenda asks about daily activity.
+    let activityDays: Int?
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -106,6 +109,17 @@ private struct TriageCard: View {
                 }
             }
             if result.level == .RED { Muted(t("pulse_result_emergency")) }
+            if !result.tips.isEmpty {
+                Text(t("pulse_result_tipsTitle")).bold().accessibilityAddTraits(.isHeader)
+                ForEach(result.tips, id: \.id) { tip in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(key("pulse_tip_\(tip.message)", tip.message))
+                        ForEach(tip.cites, id: \.span) { c in Muted(t("pulse_result_source", ["publisher": sources[c.source]?.publisher ?? "", "span": c.span])) }
+                    }
+                }
+            }
+            if let days = activityDays { Muted(t("pulse_result_activity", ["days": days])) }
+            Muted(t("pulse_notInstead"))
             Muted(t("pulse_result_rulesVersion", ["revision": result.revision]))
         }
         .accessibilityElement(children: .contain)
@@ -139,6 +153,9 @@ private struct CheckInForm: View {
     @State private var nothing = false
     @State private var busy = false
     @State private var tempError = false
+    @State private var pounds = Locale.current.measurementSystem == .us
+    @State private var weight = ""
+    @State private var weightError = false
 
     private func binding(_ s: String, _ a: String) -> Binding<Int> {
         Binding(get: { ratings["\(s):\(a)"] ?? 0 }, set: { ratings["\(s):\(a)"] = $0 })
@@ -167,6 +184,16 @@ private struct CheckInForm: View {
             }
             Muted(t("pulse_form_temperatureHint"))
             if tempError { Banner(text: t("pulse_form_temperatureInvalid"), tone: .error) }
+            Text(t("pulse_form_weight")).bold()
+            HStack {
+                TextField(t("pulse_form_weight"), text: $weight).keyboardType(.decimalPad).textFieldStyle(.roundedBorder)
+                Picker(t("pulse_form_unit"), selection: $pounds) {
+                    Text(t("pulse_form_unitKg")).tag(false)
+                    Text(t("pulse_form_unitLb")).tag(true)
+                }.pickerStyle(.segmented).fixedSize()
+            }
+            Muted(t("pulse_form_weightHint"))
+            if weightError { Banner(text: t("pulse_form_weightInvalid"), tone: .error) }
             Text(t("pulse_form_ownWords")).bold()
             TextField(t("pulse_form_ownWords"), text: $note, axis: .vertical).lineLimit(2...5).textFieldStyle(.roundedBorder)
                 .onChange(of: note) { _, v in if v.count > maxPulseText { note = String(v.prefix(maxPulseText)) } }
@@ -190,6 +217,7 @@ private struct CheckInForm: View {
             guard let c = initial else { return }
             for (s, r) in c.ratings { for (a, n) in r { ratings["\(s):\(a)"] = n } }
             if let tc = c.temperatureC { temp = formatNumber(fahrenheit ? celsiusToFahrenheit(tc) : tc) }
+            if let w = c.weightKg { weight = formatNumber(pounds ? kgToPounds(w) : w) }
             note = c.note ?? ""
             items = c.items
         }
@@ -205,17 +233,23 @@ private struct CheckInForm: View {
     private func save() {
         let raw = temp.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
         var c: Double?
-        if !raw.isEmpty {
-            guard let n = Double(raw), let v = cleanTemperature(fahrenheit ? fahrenheitToCelsius(n) : n) else { tempError = true; return }
-            c = v
-        }
         tempError = false
+        if !raw.isEmpty {
+            if let n = Double(raw), let v = cleanTemperature(fahrenheit ? fahrenheitToCelsius(n) : n) { c = v } else { tempError = true }
+        }
+        let rawWeight = weight.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        var kg: Double?
+        weightError = false
+        if !rawWeight.isEmpty {
+            if let n = Double(rawWeight), let v = cleanWeight(pounds ? poundsToKg(n) : n) { kg = v } else { weightError = true }
+        }
+        if tempError || weightError { return }
         var map: PulseRatings = [:]
         for (k, n) in ratings where n > 0 {
             let parts = k.split(separator: ":").map(String.init)
             map[parts[0], default: [:]][parts[1]] = n
         }
-        app.pulse.save(CheckInDraft(ratings: map, temperatureC: c, note: note, items: items))
+        app.pulse.save(CheckInDraft(ratings: map, temperatureC: c, note: note, items: items, weightKg: kg))
         onSaved()
     }
 }
@@ -326,6 +360,12 @@ private struct Trends: View {
         Card(title: t("pulse_trends_title")) {
             if checkins.isEmpty { Muted(t("pulse_trends_none")) } else {
                 Muted(t("pulse_trends_lede"))
+                if let w = weightChange(checkins, today) {
+                    // Shown in the unit the check-in offers first (pounds where the US system is used).
+                    let lb = Locale.current.measurementSystem == .us
+                    let mass = { (kg: Double) in lb ? "\(formatNumber(kgToPounds(kg))) lb" : "\(formatNumber(kg)) kg" }
+                    Text(t("pulse_trends_weight", ["from": mass(w.fromKg), "fromDate": formatDate(w.fromDate), "to": mass(w.toKg), "toDate": formatDate(w.toDate)]))
+                }
                 let temps = temperatureSeries(checkins, today, trendDays)
                 if temps.contains(where: { $0 != nil }) {
                     Bars(label: t("pulse_trends_temperature"), values: temps.map { $0.map { Swift.max(0, $0 - 35) } }, max: 5,
