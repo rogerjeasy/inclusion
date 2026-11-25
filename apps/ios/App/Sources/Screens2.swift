@@ -16,6 +16,8 @@ struct ResultsView: View {
                 Header(eyebrow: t("results_eyebrow"), title: t("results_title"), lede: t("results_lede"))
                 Banner(text: t("common_onlyTeam"))
             }
+            // Doors: the section's other screens (browse, saved, Door Check, Crossroads, glossary).
+            Section { ForEach(WorkspaceTab.doors.links, id: \.self) { ScreenLink(screen: $0) } }
             Section {
                 if patient.programs.isEmpty { Banner(text: patient.trialsLoading ? t("trials_loading") : t("results_noTrials"), tone: .warning) }
                 else if patient.counts.confirmed == 0 {

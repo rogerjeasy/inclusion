@@ -30,6 +30,7 @@ struct HearthView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Header(eyebrow: t("hearth_eyebrow"), title: t("hearth_title"), lede: t("hearth_lede"))
+                SectionLinks(tab: .circle)
                 if patient.isDemo { Synthetic() }
                 Muted(t("hearth_profileNote", ["name": patient.activeProfile?.label ?? t("hearth_profileSelf")]))
                 if let note { Banner(text: note, tone: .success) }

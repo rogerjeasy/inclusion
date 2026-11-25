@@ -332,6 +332,7 @@ struct RecordsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if patient.isDemo { Synthetic() }
                 Header(eyebrow: t("records_eyebrow"), title: t("records_title"), lede: t("records_lede"))
+                SectionLinks(tab: .records)
                 switch result {
                 case .success(let s)?: Banner(text: t(s.facts == 1 ? "records_importedOne" : "records_importedOther", ["facts": s.facts]) + (s.fromModel > 0 ? " " + t(s.fromModel == 1 ? "records_importedModelOne" : "records_importedModelOther", ["count": s.fromModel]) : ""), tone: .success)
                 case .failure(let e)?: Banner(text: importMessage(e), tone: .error)
