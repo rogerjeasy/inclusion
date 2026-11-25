@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -103,6 +104,10 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
     val portal by app.patient.portal.collectAsState()
     // Door Check hands the checked drug to Crossroads in memory (never in a route string).
     var crossroadsSeed by remember { mutableStateOf<TherapySeed?>(null) }
+    // Results Before the Call: door news on the Doors tab until the Doors section is opened.
+    val doorNews = if (view.ready) app.results.inbox(view.state).doorNews.size else 0
+    LaunchedEffect(section, doorNews) { if (section == Section.DOORS && doorNews > 0) app.results.doorsSeen() }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Scaffold(
         topBar = {
             TopAppBar(
@@ -123,10 +128,12 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
             NavigationBar(Modifier.semantics { isTraversalGroup = true; contentDescription = tabsLabel }) {
                 for (tab in Section.entries) {
                     val selected = section == tab
+                    val news = if (tab == Section.DOORS) doorNews else 0
                     NavigationBarItem(
                         selected = selected,
                         onClick = { nav.navigate(tab.landing) { popUpTo(Routes.HOME); launchSingleTop = true } },
-                        icon = { Icon(tab.icon(selected), null) },
+                        icon = { DoorNewsIcon(tab.icon(selected), news) },
+                        modifier = if (news > 0) Modifier.semantics { stateDescription = ctx.doorNewsLabel(news) } else Modifier,
                         label = { Text(t(tab.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
