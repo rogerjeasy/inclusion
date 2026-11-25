@@ -188,6 +188,11 @@
     <string name="appNav_doorCheck">Door Check</string>
     <string name="appNav_brief">Brief</string>
     <string name="appNav_privacy">Privacy</string>
+    <string name="appNav_today">Today</string>
+    <string name="appNav_doors">Doors</string>
+    <string name="appNav_recordsTab">Records</string>
+    <string name="appNav_circle">Circle</string>
+    <string name="appNav_tabsLabel">Main sections</string>
     <string name="capability_device">AI on this device</string>
     <string name="capability_cloud">Private cloud backup on</string>
     <string name="capability_rules">Rules only</string>
@@ -1159,12 +1164,7 @@
     <string name="site_faqMore_q10">How do I delete my data?</string>
     <string name="site_faqMore_a10">Open Privacy in your workspace and erase everything at once. You can also set the app to erase itself after days without use.</string>
     <string name="shell_workspace">Workspace</string>
-    <string name="shell_groupOverview">Overview</string>
-    <string name="shell_groupHealth">Your health</string>
-    <string name="shell_groupTrials">Trials</string>
-    <string name="shell_groupCare">Care and learning</string>
     <string name="shell_groupSettings">Settings</string>
-    <string name="shell_groupMore">More tools</string>
     <string name="shell_timeline">Timeline</string>
     <string name="shell_interview">Guided questions</string>
     <string name="shell_people">People</string>
@@ -1746,6 +1746,10 @@
     <string name="inbox_calm_explainHint">New results appear at once, with plain words and questions for your team.</string>
     <string name="inbox_calm_current">Your choice: {choice}</string>
     <string name="inbox_calm_change">Change</string>
+    <string name="inbox_today_none">Nothing new since you last looked.</string>
+    <string name="inbox_today_newOne">1 new result to read.</string>
+    <string name="inbox_today_newOther">{count} new results to read.</string>
+    <string name="inbox_today_open">Open new results</string>
     <string name="inbox_held_title">Results are waiting for you</string>
     <string name="inbox_held_bodyOne">1 new result is waiting. You chose to see results after your team has called.</string>
     <string name="inbox_held_bodyOther">{count} new results are waiting. You chose to see results after your team has called.</string>
@@ -2065,6 +2069,7 @@
     <string name="pulse_dashboard_due">You haven’t checked in today.</string>
     <string name="pulse_dashboard_done">Checked in today.</string>
     <string name="pulse_dashboard_open">Check in</string>
+    <string name="pulse_dashboard_openPage">Open Daily Pulse</string>
     <string name="hearth_nav">Family circle</string>
     <string name="hearth_eyebrow">Hearth</string>
     <string name="hearth_title">Your family circle</string>

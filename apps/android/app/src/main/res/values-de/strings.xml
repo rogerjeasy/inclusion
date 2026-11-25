@@ -188,6 +188,11 @@
     <string name="appNav_doorCheck">Door Check</string>
     <string name="appNav_brief">Kurzbericht</string>
     <string name="appNav_privacy">Datenschutz</string>
+    <string name="appNav_today">Heute</string>
+    <string name="appNav_doors">Türen</string>
+    <string name="appNav_recordsTab">Unterlagen</string>
+    <string name="appNav_circle">Kreis</string>
+    <string name="appNav_tabsLabel">Hauptbereiche</string>
     <string name="capability_device">KI auf diesem Gerät</string>
     <string name="capability_cloud">Private Cloud-Reserve an</string>
     <string name="capability_rules">Nur Regeln</string>
@@ -1159,12 +1164,7 @@
     <string name="site_faqMore_q10">Wie lösche ich meine Daten?</string>
     <string name="site_faqMore_a10">Öffnen Sie Datenschutz in Ihrem Bereich und löschen Sie alles auf einmal. Sie können die App auch so einstellen, dass sie sich nach Tagen ohne Nutzung selbst löscht.</string>
     <string name="shell_workspace">Bereich</string>
-    <string name="shell_groupOverview">Überblick</string>
-    <string name="shell_groupHealth">Ihre Gesundheit</string>
-    <string name="shell_groupTrials">Studien</string>
-    <string name="shell_groupCare">Versorgung und Wissen</string>
     <string name="shell_groupSettings">Einstellungen</string>
-    <string name="shell_groupMore">Weitere Werkzeuge</string>
     <string name="shell_timeline">Verlauf</string>
     <string name="shell_interview">Geführte Fragen</string>
     <string name="shell_people">Personen</string>
@@ -1746,6 +1746,10 @@
     <string name="inbox_calm_explainHint">Neue Ergebnisse erscheinen sofort, mit einfachen Worten und Fragen für Ihr Team.</string>
     <string name="inbox_calm_current">Ihre Wahl: {choice}</string>
     <string name="inbox_calm_change">Ändern</string>
+    <string name="inbox_today_none">Nichts Neues seit Ihrem letzten Blick.</string>
+    <string name="inbox_today_newOne">1 neues Ergebnis zum Lesen.</string>
+    <string name="inbox_today_newOther">{count} neue Ergebnisse zum Lesen.</string>
+    <string name="inbox_today_open">Neue Ergebnisse öffnen</string>
     <string name="inbox_held_title">Ergebnisse warten auf Sie</string>
     <string name="inbox_held_bodyOne">1 neues Ergebnis wartet. Sie haben gewählt, Ergebnisse erst nach dem Anruf Ihres Teams zu sehen.</string>
     <string name="inbox_held_bodyOther">{count} neue Ergebnisse warten. Sie haben gewählt, Ergebnisse erst nach dem Anruf Ihres Teams zu sehen.</string>
@@ -2065,6 +2069,7 @@
     <string name="pulse_dashboard_due">Sie haben heute noch keinen Eintrag gemacht.</string>
     <string name="pulse_dashboard_done">Heute eingetragen.</string>
     <string name="pulse_dashboard_open">Eintragen</string>
+    <string name="pulse_dashboard_openPage">Tagespuls öffnen</string>
     <string name="hearth_nav">Familienkreis</string>
     <string name="hearth_eyebrow">Hearth</string>
     <string name="hearth_title">Ihr Familienkreis</string>

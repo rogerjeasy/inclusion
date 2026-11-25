@@ -188,6 +188,11 @@
     <string name="appNav_doorCheck">Door Check</string>
     <string name="appNav_brief">Riepilogo</string>
     <string name="appNav_privacy">Privacy</string>
+    <string name="appNav_today">Oggi</string>
+    <string name="appNav_doors">Porte</string>
+    <string name="appNav_recordsTab">Documenti</string>
+    <string name="appNav_circle">Cerchia</string>
+    <string name="appNav_tabsLabel">Sezioni principali</string>
     <string name="capability_device">IA su questo dispositivo</string>
     <string name="capability_cloud">Riserva cloud privata attiva</string>
     <string name="capability_rules">Solo regole</string>
@@ -1159,12 +1164,7 @@
     <string name="site_faqMore_q10">Come cancello i miei dati?</string>
     <string name="site_faqMore_a10">Apra Privacy nel suo spazio e cancelli tutto in una volta. Può anche impostare l’app perché si cancelli da sola dopo giorni senza uso.</string>
     <string name="shell_workspace">Spazio</string>
-    <string name="shell_groupOverview">Panoramica</string>
-    <string name="shell_groupHealth">La sua salute</string>
-    <string name="shell_groupTrials">Studi</string>
-    <string name="shell_groupCare">Cura e informazione</string>
     <string name="shell_groupSettings">Impostazioni</string>
-    <string name="shell_groupMore">Altri strumenti</string>
     <string name="shell_timeline">Cronologia</string>
     <string name="shell_interview">Domande guidate</string>
     <string name="shell_people">Persone</string>
@@ -1746,6 +1746,10 @@
     <string name="inbox_calm_explainHint">I nuovi risultati compaiono subito, con parole semplici e domande per il Suo team.</string>
     <string name="inbox_calm_current">La Sua scelta: {choice}</string>
     <string name="inbox_calm_change">Cambia</string>
+    <string name="inbox_today_none">Niente di nuovo dall’ultima volta.</string>
+    <string name="inbox_today_newOne">1 nuovo risultato da leggere.</string>
+    <string name="inbox_today_newOther">{count} nuovi risultati da leggere.</string>
+    <string name="inbox_today_open">Apri i nuovi risultati</string>
     <string name="inbox_held_title">Ci sono risultati che La aspettano</string>
     <string name="inbox_held_bodyOne">1 nuovo risultato La aspetta. Ha scelto di vedere i risultati dopo la chiamata del Suo team.</string>
     <string name="inbox_held_bodyOther">{count} nuovi risultati La aspettano. Ha scelto di vedere i risultati dopo la chiamata del Suo team.</string>
@@ -2065,6 +2069,7 @@
     <string name="pulse_dashboard_due">Oggi non ha ancora compilato la scheda.</string>
     <string name="pulse_dashboard_done">Scheda di oggi compilata.</string>
     <string name="pulse_dashboard_open">Compila la scheda</string>
+    <string name="pulse_dashboard_openPage">Apri il Polso quotidiano</string>
     <string name="hearth_nav">Cerchia familiare</string>
     <string name="hearth_eyebrow">Hearth</string>
     <string name="hearth_title">La tua cerchia familiare</string>
