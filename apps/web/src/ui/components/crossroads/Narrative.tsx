@@ -9,7 +9,7 @@ import {
   type ComparisonTable,
   type NarrativeSentence,
 } from '../../../application';
-import { templateText } from '../../lib/crossroads';
+import { cellAnchor, templateText } from '../../lib/crossroads';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
 
@@ -24,7 +24,7 @@ function Cites({ ids, tableId }: { ids: readonly string[]; tableId: string }) {
       {ids.map((id) => (
         <a
           key={id}
-          href={`#${tableId}`}
+          href={`#${cellAnchor(tableId, id)}`}
           className="crossroads-cite"
           aria-label={t('crossroads.cite', { id })}
         >

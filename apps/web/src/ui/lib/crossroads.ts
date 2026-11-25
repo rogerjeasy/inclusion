@@ -26,6 +26,10 @@ export function durationText(language: Language, minutes: number): string {
   return m === 0 ? unit('hour', h) : `${unit('hour', h)} ${unit('minute', m)}`;
 }
 
+/** The element ID of one table cell, so a summary sentence links to the very cell it cites. */
+export const cellAnchor = (tableId: string, cellId: string): string =>
+  `${tableId}-${cellId.replace('.', '-')}`;
+
 /** "6 months" / "1 month". */
 export function monthsText(t: Translate, language: Language, n: number): string {
   return t(pluralOf(language, n) === 'one' ? 'crossroads.monthsOne' : 'crossroads.monthsOther', {

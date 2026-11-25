@@ -9,7 +9,7 @@ import {
   type MessageKey,
 } from '../../../application';
 import { burdenValue } from '../../lib/burden';
-import { durationText, pathName } from '../../lib/crossroads';
+import { cellAnchor, durationText, pathName } from '../../lib/crossroads';
 import { formatDate, formatNumber } from '../../lib/format';
 
 const ROW_KEY = {
@@ -68,7 +68,7 @@ export function CrossroadsTable({ table, id }: { table: ComparisonTable; id: str
             <tr key={row}>
               <th scope="row">{t(ROW_KEY[row])}</th>
               {table.columns.map((c) => (
-                <td key={c.letter} id={`table-${c.cells[row].id}`}>
+                <td key={c.letter} id={cellAnchor(id, c.cells[row].id)}>
                   {show(c.cells[row])} <span className="crossroads-cell-id">{c.cells[row].id}</span>
                 </td>
               ))}

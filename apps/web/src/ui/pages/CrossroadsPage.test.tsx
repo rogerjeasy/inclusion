@@ -90,7 +90,12 @@ describe('Crossroads', () => {
     expect(
       within(summary).getByText(/3 of the 3 trials open today would close/),
     ).toBeInTheDocument();
-    expect(within(summary).getAllByRole('link', { name: 'Table cell A.closed' })).toHaveLength(1);
+    const cite = within(summary).getAllByRole('link', { name: 'Table cell A.closed' });
+    expect(cite).toHaveLength(1);
+    // The citation goes to the very cell it quotes.
+    const target = document.getElementById(cite[0]?.getAttribute('href')?.slice(1) ?? '');
+    expect(target?.tagName).toBe('TD');
+    expect(target).toHaveTextContent(/^3 A\.closed$/);
   });
 
   it('writes the summary on the device and drops sentences without a cited cell', async () => {
