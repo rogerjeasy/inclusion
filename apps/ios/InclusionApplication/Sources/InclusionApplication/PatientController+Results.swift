@@ -36,7 +36,10 @@ extension PatientController {
 
     public var resultsUnread: Int { unread(results).filter { $0.status == .NEW }.count }
     public var resultsHeld: Int { unread(results).filter { $0.status == .HELD }.count }
-    public var resultsReminderDue: Bool { reminderDue(results, nowIso: services.clock.nowIso()) }
+    /// Calm mode's reminder is due, or was given while results are still held (as on the web).
+    public var resultsReminderDue: Bool {
+        reminderDue(results, nowIso: services.clock.nowIso()) || (results.remindedAt != nil && resultsHeld > 0)
+    }
     /// Trials whose doors moved with results added since the Doors section was last opened.
     public var resultsDoorNews: [String] { doorNews(results) }
 
@@ -189,12 +192,15 @@ extension PatientController {
         questionsHeading(nextVisit(state.visitLoop, today: today))
     }
 
-    /// Calm mode's reminder: one quiet notification, no health information on the lock screen.
-    public func notifyHeldResultsIfDue() async {
-        guard resultsReminderDue else { return }
+    /**
+     Calm mode's reminder, when New results opens after it is due: the timed notification already
+     came (syncHoldReminder), and the person is looking at the inbox, so nothing more is posted. This
+     notes that it was given; the card keeps asking whether the team has called.
+     */
+    public func markHeldReminderGiven() async {
+        guard reminderDue(results, nowIso: services.clock.nowIso()) else { return }
         let now = services.clock.nowIso()
         changeResults { var r = $0; r.remindedAt = now; return r }
-        await services.notifications?.postQuietUpdate(services.copy.quiet)
     }
 
     /// "What is a CEA test?": only the test's public name is ever asked.

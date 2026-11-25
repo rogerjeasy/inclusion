@@ -87,7 +87,7 @@ struct NewResultsView: View {
             }.padding()
         }
         .navigationTitle(t("inbox_nav"))
-        .task { await patient.notifyHeldResultsIfDue() }
+        .task { await patient.markHeldReminderGiven() }
         .fileImporter(isPresented: $pickerOpen, allowedContentTypes: [.json, .plainText, .data]) { res in
             guard case .success(let url) = res else { return }
             Task {

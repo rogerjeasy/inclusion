@@ -212,6 +212,19 @@ struct ResultsInboxTests {
         #expect(t.notifications.cancelled.contains(HOLD_REMINDER_ID))
     }
 
+    @Test func openingTheInboxAfterTheReminderKeepsAskingAndPostsNothingMore() async {
+        let c = await started(SessionUser(uid: "demo", anonymous: true))
+        c.loadSample("rosa")
+        c.setCalmMode(.AFTER_CALL)
+        _ = await c.checkResults()
+        c.update { s in var r = s.results ?? ResultsVault(); r.remindAt = "2026-11-14T10:00:00Z"; s.results = r }
+        #expect(c.resultsReminderDue)
+        await c.markHeldReminderGiven()
+        await t.settle()
+        #expect(c.results.remindedAt != nil && c.resultsReminderDue, "the card still asks whether the team has called")
+        #expect(t.notifications.quiet.isEmpty)
+    }
+
     @Test func theQuestionsNameTheNextVisitsClinician() async {
         let visit = Visit(id: "v1", date: "2026-11-20", time: nil, clinician: "  Dr.  Patel ", place: "", createdAt: "2026-11-15T10:00:00Z", notifiedAt: nil)
         #expect(questionsHeading(visit) == ResultQuestion(id: "heading", key: "inbox.questions.titleFor", params: ["name": "Dr. Patel"]))
