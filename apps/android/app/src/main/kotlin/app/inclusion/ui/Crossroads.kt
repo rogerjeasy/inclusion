@@ -56,8 +56,10 @@ import app.inclusion.application.PathColumn
 import app.inclusion.application.PathSpec
 import app.inclusion.application.PatientView
 import app.inclusion.application.STOP_CHOICES
+import app.inclusion.application.TherapySeed
 import app.inclusion.application.pathLetter
 import app.inclusion.application.templateSentences
+import app.inclusion.application.withTherapy
 import app.inclusion.domain.engine.CrossroadsEventKind
 import app.inclusion.domain.engine.CrossroadsPathKind
 import app.inclusion.domain.engine.CrossroadsStatus
@@ -109,7 +111,13 @@ private val ROW_LABEL = mapOf(
 )
 
 @Composable
-fun CrossroadsScreen(app: InclusionApplication, view: PatientView, onOpenBrief: () -> Unit) {
+fun CrossroadsScreen(
+    app: InclusionApplication,
+    view: PatientView,
+    seed: TherapySeed? = null,
+    onSeedUsed: () -> Unit = {},
+    onOpenBrief: () -> Unit,
+) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var paths by remember { mutableStateOf<List<PathSpec>>(emptyList()) }
@@ -119,7 +127,14 @@ fun CrossroadsScreen(app: InclusionApplication, view: PatientView, onOpenBrief: 
     var notice by remember { mutableStateOf<Int?>(null) }
     var narrative by remember { mutableStateOf<List<NarrativeSentence>?>(null) }
     var narrativeNote by remember { mutableIntStateOf(R.string.crossroads_summaryTemplate) }
-    LaunchedEffect(view.insights) { if (paths.isEmpty()) paths = app.patient.crossroadsDefaults() }
+    // Start from sensible paths; opened from Door Check, the drug just checked is path A.
+    LaunchedEffect(view.insights) {
+        if (paths.isEmpty()) {
+            val defaults = app.patient.crossroadsDefaults()
+            paths = if (seed != null && defaults.isNotEmpty()) withTherapy(defaults, seed) else defaults
+            if (defaults.isNotEmpty()) onSeedUsed()
+        }
+    }
     val table = remember(paths, months, view.insights) { app.patient.crossroadsCompare(paths, months) }
     LaunchedEffect(table) { narrative = null; narrativeNote = R.string.crossroads_summaryTemplate }
     fun change(next: List<PathSpec>) { notice = null; paths = next }

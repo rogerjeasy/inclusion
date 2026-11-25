@@ -38,6 +38,7 @@ import app.inclusion.InclusionApplication
 import app.inclusion.R
 import app.inclusion.application.PortalStatus
 import app.inclusion.application.SessionUser
+import app.inclusion.application.TherapySeed
 
 object Routes {
     const val WELCOME = "welcome"
@@ -100,6 +101,8 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
     val isTab = Section.isLanding(route)
     val section = Section.of(route)
     val portal by app.patient.portal.collectAsState()
+    // Door Check hands the checked drug to Crossroads in memory (never in a route string).
+    var crossroadsSeed by remember { mutableStateOf<TherapySeed?>(null) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -141,8 +144,8 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
                 composable(Routes.TIMELINE) { TimelineScreen(app, view) }
                 composable(Routes.RESULTS) { ResultsScreen(app, nav, view) }
                 composable(Routes.TRIAL) { e -> TrialScreen(app, nav, view, e.arguments?.getString("id") ?: "") }
-                composable(Routes.DOOR) { DoorCheckScreen(app, view) }
-                composable(Routes.CROSSROADS) { CrossroadsScreen(app, view) { nav.navigate(Routes.BRIEF) } }
+                composable(Routes.DOOR) { DoorCheckScreen(app, view) { seed -> crossroadsSeed = seed; nav.navigate(Routes.CROSSROADS) } }
+                composable(Routes.CROSSROADS) { CrossroadsScreen(app, view, crossroadsSeed, { crossroadsSeed = null }) { nav.navigate(Routes.BRIEF) } }
                 composable(Routes.BRIEF) { BriefScreen(app, view) }
                 composable(Routes.PRIVACY) { PrivacyScreen(app, view) { nav.navigate(it) } }
                 composable(Routes.SETTINGS) { SettingsScreen(app, user) { nav.navigate(it) } }

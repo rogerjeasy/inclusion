@@ -55,6 +55,8 @@ import app.inclusion.application.PatientView
 import app.inclusion.application.PrivacyMode
 import app.inclusion.application.SessionUser
 import app.inclusion.application.SharedBrief
+import app.inclusion.application.TherapySeed
+import app.inclusion.application.therapySeed
 import app.inclusion.application.Feature
 import app.inclusion.application.briefSymptomStory
 import app.inclusion.application.careTeamQuestions
@@ -69,7 +71,7 @@ import java.time.Instant
 private val DOOR_CLASSES = listOf("ADC_TOPO1", "ADC_OTHER", "PD1_PDL1_INHIBITOR", "CDK46_INHIBITOR", "PLATINUM", "TAXANE", "ANTI_HER2_ANTIBODY", "EGFR_TKI", "PARP_INHIBITOR", "INVESTIGATIONAL")
 
 @Composable
-fun DoorCheckScreen(app: InclusionApplication, view: PatientView) {
+fun DoorCheckScreen(app: InclusionApplication, view: PatientView, onCrossroads: (TherapySeed) -> Unit = {}) {
     val ctx = LocalContext.current
     var drug by remember { mutableStateOf("") }
     var newLine by remember { mutableStateOf(true) }
@@ -114,6 +116,10 @@ fun DoorCheckScreen(app: InclusionApplication, view: PatientView) {
                     Banner(t(R.string.door_talk))
                     OutlinedButton(onClick = { app.patient.rememberDoorCheck(r); added = true }) { Text(t(R.string.door_addToBrief)) }
                     if (added) Banner(t(R.string.door_added), Tone.SUCCESS)
+                    therapySeed(r.therapyClass, r.label)?.let { seed ->
+                        OutlinedButton(onClick = { onCrossroads(seed) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.crossroads_fromDoor)) }
+                        Muted(t(R.string.crossroads_fromDoorHint))
+                    }
                 }
             }
         }
