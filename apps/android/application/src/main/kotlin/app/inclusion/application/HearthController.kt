@@ -319,6 +319,17 @@ class HearthController(
         if (m !== start) save(w, m)
     }
 
+    /** Owner: shares these Daily Pulse days (by date); a day no longer listed is withdrawn. */
+    suspend fun sharePulse(days: Map<String, JsonElement>, vault: VaultPort?) {
+        val w = ws
+        if (vault == null || w.vault !== vault) return
+        val m = _ui.value.membership ?: return
+        if (m.keys.role != CircleRole.owner) return
+        val current = Lww.values(m.own[DocKind.pulse].orEmpty())
+        if (current == days) return
+        save(w, circle.publish(m, DocKind.pulse, HearthShare.fields(current, days)))
+    }
+
     /** Caregiver: sends the facts this profile holds that differ from the shared ones; the patient approves each. */
     suspend fun sendLocalChanges(facts: app.inclusion.domain.engine.Facts): Int {
         val w = ws

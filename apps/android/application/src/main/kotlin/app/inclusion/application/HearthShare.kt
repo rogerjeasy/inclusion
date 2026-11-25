@@ -13,6 +13,10 @@ import app.inclusion.domain.hearth.DocKind
 import app.inclusion.domain.hearth.Envelope
 import app.inclusion.domain.hearth.JudgeRung
 import app.inclusion.domain.hearth.Lww
+import app.inclusion.domain.pulse.CheckIn
+import app.inclusion.domain.pulse.SYMPTOMS
+import app.inclusion.domain.pulse.lastDays
+import app.inclusion.domain.pulse.worst
 import app.inclusion.records.engineFacts
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -37,7 +41,12 @@ data class HearthShared(
     val facts: Map<String, FactInput> = emptyMap(),
     val results: Map<String, String> = emptyMap(),
     val screening: HearthScreening? = null,
+    /** Daily Pulse, newest day first. */
+    val pulse: List<HearthPulseDay> = emptyList(),
 )
+
+/** One shared Daily Pulse day: the level shown (null: none saved) and the worst rating per symptom. */
+data class HearthPulseDay(val date: String, val level: String?, val worst: Map<String, Int>, val temperatureC: Double?)
 
 data class HearthScreening(val at: String, val trials: Int, val possible: Int, val conversation: Int, val unknown: Int, val rung: JudgeRung)
 
@@ -91,7 +100,31 @@ object HearthShare {
                 )
             }.getOrNull()
         }
-        return HearthShared(facts, results, screening)
+        val pulse = view.merged[DocKind.pulse].orEmpty().mapNotNull { (date, f) ->
+            val o = f.v as? JsonObject ?: return@mapNotNull null
+            if (!Envelope.parsePulseDay(o)) return@mapNotNull null
+            HearthPulseDay(
+                date, Envelope.str(o["level"]),
+                (o["worst"] as JsonObject).mapValues { it.value.jsonPrimitive.int },
+                (o["temperatureC"] as? JsonPrimitive)?.content?.toDoubleOrNull(),
+            )
+        }.sortedByDescending { it.date }
+        return HearthShared(facts, results, screening, pulse)
+    }
+
+    /** One check-in as the circle sees it: never the patient's words, a quote or a note. */
+    fun pulseDay(c: CheckIn): JsonObject = buildJsonObject {
+        c.triage?.let { put("level", it.level.name) }
+        put("worst", buildJsonObject { for (s in SYMPTOMS) worst(c, s).takeIf { it > 0 }?.let { put(s, it) } })
+        c.temperatureC?.let { put("temperatureC", it) }
+    }
+
+    /** The last [Envelope.PULSE_SHARE_DAYS] days with a check-in, by local date (the newest of a day wins). */
+    fun pulseDays(checkins: List<CheckIn>, today: String): Map<String, JsonElement> {
+        val window = lastDays(today, Envelope.PULSE_SHARE_DAYS).toSet()
+        return checkins.filter { it.date in window }.groupBy { it.date }
+            .mapValues { (_, cs) -> pulseDay(cs.maxBy { it.at }) }
+            .filterValues { Envelope.parsePulseDay(it) }
     }
 
     /** Caregiver: the facts this profile holds that differ from what the circle shares. */

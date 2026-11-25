@@ -206,6 +206,14 @@ open class InclusionApplication : Application() {
                 else m.keys.circle to app.inclusion.application.HearthShare.snapshot(v, v.screening.stats?.judgedOnFamily ?: 0)
             }.distinctUntilChanged().debounce(1_500).collect { s -> if (s != null) circle.share(s.second, workspaceVault) }
         }
+        // Daily Pulse → Hearth: the last two weeks of check-ins (levels and ratings, never words).
+        scope.launch {
+            kotlinx.coroutines.flow.combine(pulse.view, circle.ui) { p, h ->
+                val m = h.membership
+                if (!p.ready || m == null || m.keys.role != app.inclusion.domain.hearth.CircleRole.owner) null
+                else m.keys.circle to app.inclusion.application.HearthShare.pulseDays(p.state.checkins, p.today)
+            }.distinctUntilChanged().debounce(1_500).collect { s -> if (s != null) circle.sharePulse(s.second, workspaceVault) }
+        }
     }
 
     /** Hearth push from the infra adapters; null where they are missing. */

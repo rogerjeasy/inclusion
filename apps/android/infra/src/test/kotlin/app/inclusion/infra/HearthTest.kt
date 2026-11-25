@@ -223,6 +223,10 @@ class HearthTest {
         owner.share(snapshot.copy(results = emptyMap()), a)
         val after = c.readView(ana, mailbox.list(m.keys.circle, "hearthDocs"))
         assertTrue(app.inclusion.application.HearthShare.shared(after).results.isEmpty())
+        // Daily Pulse: one day, its level and worst ratings.
+        owner.sharePulse(mapOf("2026-11-15" to buildJsonObject { put("level", "AMBER"); put("worst", buildJsonObject { put("pain", 2) }) }), a)
+        val pulse = app.inclusion.application.HearthShare.shared(c.readView(ana, mailbox.list(m.keys.circle, "hearthDocs"))).pulse
+        assertEquals(listOf(app.inclusion.application.HearthPulseDay("2026-11-15", "AMBER", mapOf("pain" to 2), null)), pulse)
         scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 

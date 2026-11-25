@@ -31,6 +31,22 @@ class HearthShareTest {
     }
 
     @Test
+    fun `Daily Pulse goes out as the level and worst ratings of the last 14 days, never words`() {
+        val c = app.inclusion.domain.pulse.CheckIn(
+            "2026-11-15", "2026-11-15T09:00:00.000Z", mapOf("mouth_sores" to mapOf("severity" to 3, "frequency" to 2), "fatigue" to mapOf("severity" to 1)),
+            temperatureC = 38.4, note = "felt hot last night",
+            items = listOf(app.inclusion.domain.pulse.PulseItem("mouth_sores", "severity", 3, "mouth sores")),
+            triage = app.inclusion.domain.pulse.StoredTriage(app.inclusion.domain.pulse.TriageLevel.RED, listOf("fever"), 1),
+        )
+        val old = c.copy(date = "2026-10-20")
+        val days = HearthShare.pulseDays(listOf(c, old), "2026-11-15")
+        assertEquals(setOf("2026-11-15"), days.keys)
+        val text = days.values.single().toString()
+        assertEquals("""{"level":"RED","worst":{"fatigue":1,"mouth_sores":3},"temperatureC":38.4}""", text)
+        kotlin.test.assertFalse("felt hot" in text || "quote" in text)
+    }
+
+    @Test
     fun `a caregiver sends what differs and copies what it lacks`() {
         val one = FactInput(RawValue.Num(1.0))
         val two = FactInput(RawValue.Num(2.0))
