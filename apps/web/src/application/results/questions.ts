@@ -1,8 +1,16 @@
 // Questions for the care team (RBC-04): a fixed set of neutral templates, filled deterministically.
 // The model never writes a question. No template interprets a result or hints at a prognosis; each
 // asks the care team to explain, because only they can (AGENTS.md §4.8).
-import { flagOf, publicTest, trendOf, type LabValue, type ResultDoorChanges } from '../../domain';
+import {
+  flagOf,
+  publicTest,
+  trendOf,
+  type IsoDate,
+  type LabValue,
+  type ResultDoorChanges,
+} from '../../domain';
 import type { MessageKey, Params } from '../i18n';
+import { nextVisit, parseVisitLoop } from '../patient/visitLoop';
 import { reportSegments } from './reportTerms';
 import type { Delivery, ReadReport } from './state';
 
@@ -80,4 +88,21 @@ export function labQuestions(
 export function deliveryQuestions(d: Delivery, history: readonly LabValue[]): ResultQuestion[] {
   const all = [...labQuestions(d.labs, history, d.doors), ...d.reports.flatMap(reportQuestions)];
   return all.filter((q, i) => all.findIndex((o) => o.id === q.id) === i);
+}
+
+/** Longest clinician name shown in the heading (the rest is cut with an ellipsis). */
+const MAX_NAME = 60;
+
+/**
+ * The questions' heading: "Questions for Dr. Patel" when the next visit names who it is with (as
+ * the patient typed it in Visits), otherwise "Questions for your care team".
+ */
+export function questionsHeading(
+  visitLoop: unknown,
+  today: IsoDate,
+): { readonly key: MessageKey; readonly params: Params } {
+  const name = nextVisit(parseVisitLoop(visitLoop), today)?.clinician.replace(/\s+/g, ' ').trim();
+  if (!name) return { key: 'inbox.questions.title', params: {} };
+  const clipped = name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).trimEnd()}…` : name;
+  return { key: 'inbox.questions.titleFor', params: { name: clipped } };
 }

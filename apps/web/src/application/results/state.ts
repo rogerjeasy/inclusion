@@ -54,6 +54,8 @@ export interface ResultsVault {
   /** Calm mode: when to remind the patient that results are waiting. */
   readonly remindAt?: string;
   readonly remindedAt?: string;
+  /** When the patient last opened the Doors section (its tab shows door news added after this). */
+  readonly doorsSeenAt?: string;
 }
 
 export const MAX_DELIVERIES = 20;
@@ -119,6 +121,48 @@ export function markSeen(r: ResultsVault, id: string): ResultsVault {
     ),
   };
 }
+
+const instant = (iso: string | undefined): number => {
+  const t = iso === undefined ? NaN : Date.parse(iso);
+  return Number.isFinite(t) ? t : -Infinity;
+};
+
+/**
+ * Door news for the Doors tab: the trials whose doors moved (opened, closed, shifted, or a rule that
+ * now passes or no longer passes) with results added since the Doors section was last opened.
+ * Sorted, without repeats. Timestamps are compared as instants (platforms write them differently).
+ */
+export function doorNews(r: ResultsVault): readonly string[] {
+  const seen = instant(r.doorsSeenAt);
+  const ids = new Set<string>();
+  for (const d of r.deliveries) {
+    if (d.status !== 'ADDED' || !d.doors || instant(d.addedAt) <= seen) continue;
+    for (const x of [...d.doors.opened, ...d.doors.closed, ...d.doors.shifted]) ids.add(x.nctId);
+    for (const g of d.doors.rules) for (const id of [...g.nowPass, ...g.nowFail]) ids.add(id);
+  }
+  return [...ids].sort();
+}
+
+/**
+ * The patient opened the Doors section: its door news is read. The mark is never earlier than the
+ * newest addition, so a clock behind the device that added the values still clears it.
+ */
+export function markDoorsSeen(r: ResultsVault, at: string): ResultsVault {
+  let seen = at;
+  for (const d of r.deliveries)
+    if (d.status === 'ADDED' && d.addedAt !== undefined && instant(d.addedAt) > instant(seen))
+      seen = d.addedAt;
+  return { ...r, doorsSeenAt: seen };
+}
+
+/** The patient left the inbox: every delivery shown as new is now opened. */
+export const markAllSeen = (r: ResultsVault): ResultsVault =>
+  r.deliveries.some((d) => d.status === 'NEW')
+    ? {
+        ...r,
+        deliveries: r.deliveries.map((d) => (d.status === 'NEW' ? { ...d, status: 'SEEN' } : d)),
+      }
+    : r;
 
 export function snooze(r: ResultsVault, now: Date): ResultsVault {
   const rest: ResultsVault = { ...r };

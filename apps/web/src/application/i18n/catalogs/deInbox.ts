@@ -131,6 +131,11 @@ export const deInbox = {
     questions: {
       title: 'Fragen für Ihr Behandlungsteam',
       hint: 'Bereit für Ihren nächsten Anruf oder Termin.',
+      titleFor: 'Fragen für {name}',
+    },
+    doorNews: {
+      one: '1 Studie hat sich mit Ihren neuen Ergebnissen geändert',
+      other: '{count} Studien haben sich mit Ihren neuen Ergebnissen geändert',
     },
     notMeaning: 'Inclusion sagt nicht, was das für Sie bedeutet. Das tut Ihr Behandlungsteam.',
     add: 'Diese Werte zu meinen Angaben hinzufügen',

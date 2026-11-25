@@ -132,6 +132,11 @@ export const frInbox = {
     questions: {
       title: 'Questions pour votre équipe soignante',
       hint: 'Prêtes pour votre prochain appel ou rendez-vous.',
+      titleFor: 'Questions pour {name}',
+    },
+    doorNews: {
+      one: '1 essai a changé avec vos nouveaux résultats',
+      other: '{count} essais ont changé avec vos nouveaux résultats',
     },
     notMeaning:
       'Inclusion ne dit pas ce que cela signifie pour vous. Votre équipe soignante le fera.',

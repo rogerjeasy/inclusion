@@ -35,6 +35,9 @@ import {
 } from './inbox';
 import type { ResultsPortalPort, TestExplainerPort } from './ports';
 import {
+  doorNews,
+  markAllSeen,
+  markDoorsSeen,
   markSeen,
   parseResults,
   release,
@@ -104,6 +107,8 @@ export interface ResultsContextValue {
   readonly reminderDue: boolean;
   /** Whether a portal is connected for re-pulls. */
   readonly portalConnected: boolean;
+  /** Trials whose doors moved with results added since the Doors section was last opened. */
+  readonly doorNews: readonly string[];
   readonly actions: {
     check(): Promise<CheckOutcome>;
     connectPortal(returnPath: string): Promise<void>;
@@ -120,6 +125,10 @@ export interface ResultsContextValue {
     /** The patient adds a delivery's values to their facts; returns the door changes. */
     addToFacts(id: string): Delivery | null;
     markSeen(id: string): void;
+    /** The patient left the inbox: what it showed as new is now opened. */
+    markAllSeen(): void;
+    /** The patient opened the Doors section: the Doors tab stops showing door news. */
+    doorsSeen(): void;
     setCalm(mode: CalmMode): void;
     teamCalled(): void;
     remindLater(): void;
@@ -352,6 +361,17 @@ export function ResultsProvider({
     },
     markSeen: (id) =>
       p.updateResults((r) => ({ results: markSeen(parseResults(r) ?? ref.current.results, id) })),
+    markAllSeen: () => {
+      if (!ref.current.results.deliveries.some((d) => d.status === 'NEW')) return;
+      p.updateResults((r) => ({ results: markAllSeen(parseResults(r) ?? ref.current.results) }));
+    },
+    doorsSeen: () => {
+      if (doorNews(ref.current.results).length === 0) return;
+      const at = device.now().toISOString();
+      p.updateResults((r) => ({
+        results: markDoorsSeen(parseResults(r) ?? ref.current.results, at),
+      }));
+    },
     setCalm: (mode) =>
       p.updateResults((r) => ({ results: setCalm(parseResults(r) ?? ref.current.results, mode) })),
     teamCalled: () =>
@@ -387,6 +407,7 @@ export function ResultsProvider({
   }, [due]);
 
   const waiting = unread(results);
+  const news = useMemo(() => doorNews(results), [results]);
   const value: ResultsContextValue = {
     ready,
     results,
@@ -395,6 +416,7 @@ export function ResultsProvider({
     reminderDue:
       due || (results.remindedAt !== undefined && waiting.some((d) => d.status === 'HELD')),
     portalConnected: results.portal !== undefined,
+    doorNews: news,
     actions,
   };
   return <ResultsContext.Provider value={value}>{children}</ResultsContext.Provider>;

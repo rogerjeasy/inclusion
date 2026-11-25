@@ -130,6 +130,11 @@ export const itInbox = {
     questions: {
       title: 'Domande per il Suo team di cura',
       hint: 'Pronte per la Sua prossima chiamata o visita.',
+      titleFor: 'Domande per {name}',
+    },
+    doorNews: {
+      one: '1 studio è cambiato con i Suoi nuovi risultati',
+      other: '{count} studi sono cambiati con i Suoi nuovi risultati',
     },
     notMeaning: 'Inclusion non dice cosa significa questo per Lei. Lo farà il Suo team di cura.',
     add: 'Aggiungi questi valori ai miei dati',

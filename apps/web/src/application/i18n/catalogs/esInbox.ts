@@ -129,6 +129,11 @@ export const esInbox = {
     questions: {
       title: 'Preguntas para su equipo médico',
       hint: 'Listas para su próxima llamada o consulta.',
+      titleFor: 'Preguntas para {name}',
+    },
+    doorNews: {
+      one: '1 ensayo cambió con sus nuevos resultados',
+      other: '{count} ensayos cambiaron con sus nuevos resultados',
     },
     notMeaning: 'Inclusion no dice lo que esto significa para usted. Su equipo médico se lo dirá.',
     add: 'Añadir estos valores a mis datos',

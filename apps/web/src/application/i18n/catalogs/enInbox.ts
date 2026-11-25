@@ -125,6 +125,11 @@ export const enInbox = {
     questions: {
       title: 'Questions for your care team',
       hint: 'Ready for your next call or visit.',
+      titleFor: 'Questions for {name}',
+    },
+    doorNews: {
+      one: '1 trial changed with your new results',
+      other: '{count} trials changed with your new results',
     },
     notMeaning: 'Inclusion doesn’t say what this means for you. Your care team will.',
     add: 'Add these values to my facts',
