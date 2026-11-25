@@ -45,7 +45,7 @@ struct HearthView: View {
                     if hearth.role == .owner { SuggestionsCard(note: $note) } else if hearth.role == .caregiver { SharedCard(note: $note) }
                     RelayRequestsCard()
                     MembersCard(note: $note)
-                    if hearth.role == .owner { InviteCard() }
+                    if hearth.role == .owner { InviteCard(); ShareSettingsCard() }
                     RelaySettingsCard()
                     HearthPushCard()
                     Card(title: t("hearth_ladderTitle")) { HearthLadder() }
@@ -300,22 +300,28 @@ struct SharedCard: View {
     @Binding var note: String?
     var body: some View {
         if let m = hearth.membership {
-            let shared = hearth.sharedFacts
+            // A kind the patient turned off shows as one plain line, never as an empty list.
+            let sharing = hearth.sharing
+            let shared = sharing.records ? hearth.sharedFacts : [:]
+            let screening = sharing.records ? hearth.sharedScreening : nil
+            let pulse = sharing.pulse ? hearth.sharedPulse : []
             let mine = engineFacts(patient.state.facts)
             let changes = hearth.localChanges(mine).count
             Card(title: t("hearth_sharedTitle", ["name": m.keys.name])) {
-                if shared.isEmpty && hearth.sharedScreening == nil && hearth.sharedPulse.isEmpty { Muted(t("hearth_sharedEmpty")) }
-                if let s = hearth.sharedScreening {
+                if !sharing.records { Muted(t("hearth_notSharingRecords", ["name": m.keys.name])) }
+                if !sharing.pulse { Muted(t("hearth_notSharingPulse", ["name": m.keys.name])) }
+                if sharing.records && sharing.pulse && shared.isEmpty && screening == nil && pulse.isEmpty { Muted(t("hearth_sharedEmpty")) }
+                if let s = screening {
                     Text(t("hearth_sharedScreening", ["date": formatDate(s.at), "possible": s.possible, "conversation": s.conversation]))
                 }
-                if !hearth.sharedPulse.isEmpty { SharedPulseList(name: m.keys.name, days: hearth.sharedPulse) }
+                if !pulse.isEmpty { SharedPulseList(name: m.keys.name, days: pulse) }
                 if !shared.isEmpty {
                     Text(t("hearth_sharedFacts", ["count": shared.count]))
                     ForEach(shared.keys.sorted(), id: \.self) { id in
                         LabeledContent(factLabel(id), value: valueLabel(id, shared[id]!.value)).font(.callout)
                     }
                 }
-                if m.keys.role == .caregiver {
+                if m.keys.role == .caregiver && sharing.records {
                     ButtonRow {
                         if !shared.isEmpty {
                             Button(t("hearth_copyFacts")) {
@@ -440,6 +446,24 @@ struct InviteCard: View {
             while hearth.invite != nil && hearth.pending == nil && !Task.isCancelled {
                 await hearth.pollInvite()
                 try? await Task.sleep(for: .seconds(3))
+            }
+        }
+    }
+}
+
+/// Owner: what the circle sees. Off withdraws what was shared of that kind; alerts always go.
+struct ShareSettingsCard: View {
+    @Environment(HearthController.self) private var hearth
+    var body: some View {
+        if let m = hearth.membership {
+            Card(title: t("hearth_shareTitle")) {
+                Muted(t("hearth_shareBody"))
+                Toggle(t("hearth_shareRecords"), isOn: Binding(get: { m.share }, set: { v in Task { await hearth.setSharing(records: v) } }))
+                Muted(t("hearth_shareRecordsBody"))
+                Toggle(t("hearth_sharePulse"), isOn: Binding(get: { m.sharePulse }, set: { v in Task { await hearth.setSharing(pulse: v) } }))
+                Muted(t("hearth_sharePulseBody", ["days": HearthEnvelope.pulseShareDays]))
+                Muted(t("hearth_shareOffNote"))
+                Text(t("hearth_shareAlertsNote")).font(.callout)
             }
         }
     }

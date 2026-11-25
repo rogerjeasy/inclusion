@@ -19,24 +19,26 @@ struct HearthWiring: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task(id: Workspace(id: patient.hearthWorkspace, demo: patient.isDemo)) {
-                await hearth.bind(patient.workspaceVault, demo: patient.isDemo)
+                await hearth.bind(patient.workspaceVault, demo: patient.isDemo, workspace: patient.hearthWorkspace)
             }
             .task(id: Share(input: patient.hearthShareInput { r in hearth.screeningRung(at: r.at, judgedOnDevice: r.judgedOnDevice, judgedInCloud: r.judgedInCloud) },
-                            circle: hearth.role == .owner ? hearth.membership?.keys.circle : nil)) {
-                guard hearth.role == .owner else { return }
+                            // Off: nothing is shared (setSharing withdrew it); back on, this runs again and shares it all.
+                            circle: hearth.role == .owner && hearth.membership?.share == true ? hearth.membership?.keys.circle : nil)) {
+                guard hearth.role == .owner, hearth.membership?.share == true else { return }
                 // Settle first: a burst of edits is shared once.
                 try? await Task.sleep(for: .milliseconds(1_500))
                 guard !Task.isCancelled else { return }
                 let input = patient.hearthShareInput { r in hearth.screeningRung(at: r.at, judgedOnDevice: r.judgedOnDevice, judgedInCloud: r.judgedInCloud) }
-                await hearth.share(facts: input.facts, results: input.results, screening: input.screening)
+                // Read together with the input: a share is never published into another profile's circle.
+                await hearth.share(facts: input.facts, results: input.results, screening: input.screening, workspace: patient.hearthWorkspace)
             }
             // Daily Pulse → Hearth: the last two weeks' levels and ratings (never the patient's words).
             .task(id: PulseShare(days: patient.ready ? hearthPulseShare(pulse.state.checkins, today: pulse.today) : [:],
-                                 circle: hearth.role == .owner ? hearth.membership?.keys.circle : nil)) {
-                guard hearth.role == .owner, patient.ready else { return }
+                                 circle: hearth.role == .owner && hearth.membership?.sharePulse == true ? hearth.membership?.keys.circle : nil)) {
+                guard hearth.role == .owner, hearth.membership?.sharePulse == true, patient.ready else { return }
                 try? await Task.sleep(for: .milliseconds(1_500))
                 guard !Task.isCancelled else { return }
-                await hearth.sharePulse(hearthPulseShare(pulse.state.checkins, today: pulse.today))
+                await hearth.sharePulse(hearthPulseShare(pulse.state.checkins, today: pulse.today), workspace: patient.hearthWorkspace)
             }
             .onChange(of: CheckIn(workspace: patient.hearthWorkspace, at: patient.ready ? pulse.todayCheckIn?.at : nil, level: pulse.todayCheckIn?.triage?.level),
                       initial: true) { _, c in
