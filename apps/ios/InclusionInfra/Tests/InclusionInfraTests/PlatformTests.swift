@@ -116,6 +116,13 @@ final class FakeBackend: JudgeBackend, @unchecked Sendable {
     func availability() -> ModelAvailability { device }
     func onDevice(_ s: DeidentifiedSummary, _ b: JudgeBatch, today: String) async throws -> InclusionDomain.JSONValue? { try await run("device") }
     func inCloud(_ s: DeidentifiedSummary, _ b: JudgeBatch, today: String, model: String) async throws -> InclusionDomain.JSONValue? { try await run("cloud:\(model)") }
+    var auditReply: InclusionDomain.JSONValue = ["value": "1", "check": "1 <= 1", "verdict": "TRUE"]
+    private(set) var auditPrompts: [String] = []
+    func audit(_ s: DeidentifiedSummary, _ q: JudgeQuestion) async throws -> InclusionDomain.JSONValue {
+        auditPrompts.append(buildAuditPrompt(s, q))
+        _ = try await run("audit")
+        return auditReply
+    }
     private func run(_ where_: String) async throws -> InclusionDomain.JSONValue? {
         calls.append(where_)
         if delayMs > 0 { try await Task.sleep(nanoseconds: UInt64(delayMs) * 1_000_000) }
@@ -210,6 +217,35 @@ final class Settings: ConfigPort, @unchecked Sendable {
         #expect(try await LookUpFactTool(summary: summary).call(arguments: .init(id: "F33")) == "F33 ecog=1")
         #expect(try await DaysSinceTool(today: "2026-11-18").call(arguments: .init(date: "2026-11-08")) == "10 days have passed since 2026-11-08.")
         #expect(try await LatestLabTool(summary: summary).call(arguments: .init(name: "performance status")) == "F33 ecog=1")
+    }
+
+    @Test func theAuditRunsOnTheDeviceOnlyNeverTheCloudAndNotWithoutADeviceModel() async {
+        let q = batch.questions[0]
+        let none = FakeBackend(); none.device = .notEnabled
+        let c = Settings(); c.value.cloudBackupEnabled = true
+        let off = await router(none, c).audit(summary, q)
+        #expect(off?.reply == .error(.sdk) && off?.source == nil && none.calls.isEmpty, "no device model: an error, never the cloud")
+        let b = FakeBackend()
+        let r = await router(b, c).audit(summary, q)
+        #expect(r?.source == .ON_DEVICE && b.calls == ["audit"])
+        #expect(r.map { readAuditReply($0.reply) } == .applies)
+        #expect(b.auditPrompts == [buildAuditPrompt(summary, q)])
+    }
+
+    @Test func aSlowOrFailingAuditBecomesAnErrorNeverAGuess() async {
+        let q = batch.questions[0]
+        let slow = FakeBackend(); slow.delayMs = 3000
+        let c = Settings(); c.value.judgeTimeoutMs = 1000
+        let r = await router(slow, c).audit(summary, q)
+        #expect(r?.reply == .error(.timeout) && r?.source == nil)
+        let busy = FakeBackend(); busy.error = NSError(domain: "x", code: 1, userInfo: [NSLocalizedDescriptionKey: "busy"])
+        let e = await router(busy).audit(summary, q)
+        #expect(e?.reply == .error(.busy) && e?.source == nil)
+    }
+
+    @Test func theAuditReadingIsTheJsonTheAuditReaderReads() {
+        let reading = AuditReading(value: "50", check: "50 is not > 50", verdict: "FALSE")
+        #expect(readAuditReply(.tool(args: reading.json)) == .doesNotApply)
     }
 
     @Test func guidedReadingsBecomeTheJsonTheValidatorsRead() {
