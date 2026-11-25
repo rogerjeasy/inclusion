@@ -231,6 +231,139 @@ describe('Hearth page', { timeout: 60_000 }, () => {
     }, SLOW);
   });
 
+  it('the patient turns off Daily Pulse: the days are withdrawn from the circle, and back on they return', async () => {
+    const pulse = {
+      v: 1,
+      checkins: [
+        {
+          date: '2026-11-15',
+          at: '2026-11-15T09:00:00.000Z',
+          ratings: { mouth_sores: { severity: 3 } },
+          triage: { level: 'AMBER', rules: ['mouthSores'], revision: 1 },
+        },
+      ],
+    };
+    const { patient, hearth } = await renderPatient('/circle', {
+      account: true,
+      uid: 'u7',
+      state: { pulse } as never,
+    });
+    fireEvent.change(await screen.findByLabelText(h.createName), { target: { value: 'Rosa' } });
+    fireEvent.change(screen.getAllByLabelText(h.createDevice)[0] as HTMLElement, {
+      target: { value: 'Rosa’s phone' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: h.create }));
+    expect(await screen.findByRole('heading', { name: h.shareTitle }, SLOW)).toBeInTheDocument();
+    // Both switches start on, and alerts are never part of them.
+    expect(screen.getByLabelText(h.shareRecords)).toBeChecked();
+    expect(screen.getByLabelText(h.sharePulse)).toBeChecked();
+    expect(screen.getByText(h.shareAlertsNote)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: h.invite }));
+    const code = (
+      await screen.findByText(/^[0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4}$/, {}, SLOW)
+    ).textContent as string;
+    const deps = { crypto: hearth.port.crypto, mailbox: hearth.mailbox, now: hearth.port.now };
+    const joining = (await answerInvite(
+      deps,
+      normalizePairCode(code) as string,
+      'Ana’s phone',
+    )) as Joining;
+    fireEvent.click(await screen.findByRole('button', { name: h.sasMatch }, SLOW));
+    const ana = await new Promise<HearthMembership>((resolve) => {
+      const stop = hearth.mailbox.watch(joining.pairId, 'hearthPair', null, (x) => {
+        void readWelcome(deps, joining, x).then((m) => {
+          if (!m) return;
+          stop();
+          resolve(m);
+        });
+      });
+    });
+    const anaSees = async () => {
+      const items = await new Promise<readonly MailItem[]>((resolve) => {
+        const stop = hearth.mailbox.watch(ana.keys.circle, 'hearthDocs', null, (x) => {
+          stop();
+          resolve(x);
+        });
+      });
+      return (await readView(deps, ana, items)).merged;
+    };
+    const day = { level: 'AMBER', worst: { mouth_sores: 3 } };
+    await waitFor(
+      async () => expect((await anaSees()).pulse?.['2026-11-15']?.v).toEqual(day),
+      SLOW,
+    );
+
+    fireEvent.click(screen.getByLabelText(h.sharePulse));
+    await waitFor(async () => {
+      const merged = await anaSees();
+      expect(merged.pulse?.['2026-11-15']?.v).toBeNull();
+      expect(merged.circle?.sharePulse?.v).toBe(false);
+      expect(merged.circle?.shareRecords).toBeUndefined();
+    }, SLOW);
+    await waitFor(async () => {
+      const m = parseHearth(await patient.port.openVault('u7').get(HEARTH_KEY)).membership;
+      expect(m?.settings).toMatchObject({ share: true, sharePulse: false });
+    }, SLOW);
+
+    fireEvent.click(screen.getByLabelText(h.sharePulse));
+    await waitFor(async () => {
+      const merged = await anaSees();
+      expect(merged.pulse?.['2026-11-15']?.v).toEqual(day);
+      expect(merged.circle?.sharePulse?.v).toBe(true);
+    }, SLOW);
+  });
+
+  it('a caregiver sees a plain line for what the patient isn’t sharing, and the alerts still', async () => {
+    const { hearth } = await renderPatient('/circle', { account: true, uid: 'u8' });
+    const deps = { crypto: hearth.port.crypto, mailbox: hearth.mailbox, now: () => new Date() };
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Rosa’s phone'));
+    const invite = await startInvite(deps, owner, 'caregiver');
+    fireEvent.change(await screen.findByLabelText(h.joinCode), { target: { value: invite.code } });
+    fireEvent.change(screen.getAllByLabelText(h.createDevice)[1] as HTMLElement, {
+      target: { value: 'Ana’s phone' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: h.join }));
+    fireEvent.click(await screen.findByRole('button', { name: h.sasMatch }, SLOW));
+    const items = await new Promise<readonly MailItem[]>((resolve) => {
+      const stop = hearth.mailbox.watch(invite.pairId, 'hearthPair', null, (x) => {
+        if (!x.some((i) => i.id === 'answer')) return;
+        stop();
+        resolve(x);
+      });
+    });
+    const joiner = await readAnswer(deps, owner, invite, items);
+    owner = await admit(deps, owner, invite, joiner as NonNullable<typeof joiner>);
+    owner = await publish(deps, owner, 'facts', { ecog: { value: 1 } });
+    expect(await screen.findByText('Shared facts: 1.', {}, SLOW)).toBeInTheDocument();
+    // Rosa turns off facts and results: her device says so and withdraws them.
+    owner = await publish(deps, owner, 'circle', { shareRecords: false });
+    owner = await publish(deps, owner, 'facts', { ecog: null });
+    expect(
+      await screen.findByText('Rosa isn’t sharing facts and results right now.', {}, SLOW),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Shared facts:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(h.sharedEmpty)).not.toBeInTheDocument();
+    expect(screen.queryByText('Rosa isn’t sharing Daily Pulse right now.')).not.toBeInTheDocument();
+    // An alert still reaches the circle.
+    await publish(deps, owner, 'alerts', {
+      redflag00002: {
+        kind: 'RED_FLAG',
+        key: 'hearth.alertMsg.redFlag',
+        params: {},
+        at: new Date().toISOString(),
+      },
+    });
+    expect(
+      await screen.findByText(
+        'Rosa may need a call. Check in, and call the care team if anything is worse.',
+        {},
+        SLOW,
+      ),
+    ).toBeInTheDocument();
+    // The switches are the patient's: a caregiver has none.
+    expect(screen.queryByRole('heading', { name: h.shareTitle })).not.toBeInTheDocument();
+  });
+
   it('refuses a code that is not one', async () => {
     await renderPatient('/circle', { account: true, uid: 'u2' });
     fireEvent.change(await screen.findByLabelText(h.joinCode), { target: { value: 'nope' } });

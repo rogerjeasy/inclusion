@@ -9,6 +9,7 @@ import {
   formatPairCode,
   joinFragment,
   normalizePairCode,
+  PULSE_SHARE_DAYS,
   useHearth,
   usePatient,
   usePreferences,
@@ -81,6 +82,7 @@ export function HearthPage() {
         <>
           <CircleCard onNotice={setNotice} />
           {membership.keys.role === 'owner' && <InviteCard />}
+          {membership.keys.role === 'owner' && <ShareCard />}
           <AlertsCard onNotice={setNotice} />
           <HearthPushCard />
           {membership.keys.role === 'owner' && <SuggestionsCard />}
@@ -517,6 +519,45 @@ function SuggestionsCard() {
   );
 }
 
+/** Owner: what the circle sees. Off withdraws what was shared; alerts always go. */
+function ShareCard() {
+  const { t, language } = usePreferences();
+  const { membership, actions } = useHearth();
+  if (!membership) return null;
+  const s = membership.settings;
+  return (
+    <section className="card stack stack--sm" aria-labelledby="share-title">
+      <h2 id="share-title" className="title-lg cluster cluster--sm">
+        <Icon name="eye" />
+        {t('hearth.shareTitle')}
+      </h2>
+      <p className="muted">{t('hearth.shareBody')}</p>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={s.share}
+          onChange={(e) => void actions.setSettings({ share: e.target.checked })}
+        />
+        <span>{t('hearth.shareRecords')}</span>
+      </label>
+      <p className="fine-print muted">{t('hearth.shareRecordsBody')}</p>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={s.sharePulse}
+          onChange={(e) => void actions.setSettings({ sharePulse: e.target.checked })}
+        />
+        <span>{t('hearth.sharePulse')}</span>
+      </label>
+      <p className="fine-print muted">
+        {t('hearth.sharePulseBody', { days: formatNumber(language, PULSE_SHARE_DAYS) })}
+      </p>
+      <p className="fine-print muted">{t('hearth.shareOffNote')}</p>
+      <p className="fine-print">{t('hearth.shareAlertsNote')}</p>
+    </section>
+  );
+}
+
 function SharedCard({ onNotice }: { onNotice: (s: string) => void }) {
   const { t, language } = usePreferences();
   const {
@@ -524,34 +565,37 @@ function SharedCard({ onNotice }: { onNotice: (s: string) => void }) {
     sharedFacts,
     sharedResults,
     sharedScreening,
-    sharedPulse,
+    sharedPulse: pulseDays,
+    sharing,
     localChanges,
     actions,
   } = useHearth();
   const { programsById } = usePatient();
   if (!membership) return null;
   const name = membership.keys.name;
-  const facts = Object.entries(sharedFacts);
-  const results = Object.entries(sharedResults);
+  // A kind the patient turned off shows as one plain line, never as an empty list.
+  const facts = sharing.records ? Object.entries(sharedFacts) : [];
+  const results = sharing.records ? Object.entries(sharedResults) : [];
+  const screening = sharing.records ? sharedScreening : null;
+  const sharedPulse = sharing.pulse ? pulseDays : [];
   return (
     <section className="card stack stack--sm" aria-labelledby="shared-title">
       <h2 id="shared-title" className="title-lg cluster cluster--sm">
         <Icon name="files" />
         {t('hearth.sharedTitle', { name })}
       </h2>
-      {facts.length === 0 &&
-      results.length === 0 &&
-      !sharedScreening &&
-      sharedPulse.length === 0 ? (
-        <p className="muted">{t('hearth.sharedEmpty')}</p>
+      {!sharing.records && <p className="muted">{t('hearth.notSharingRecords', { name })}</p>}
+      {!sharing.pulse && <p className="muted">{t('hearth.notSharingPulse', { name })}</p>}
+      {facts.length === 0 && results.length === 0 && !screening && sharedPulse.length === 0 ? (
+        sharing.records && sharing.pulse && <p className="muted">{t('hearth.sharedEmpty')}</p>
       ) : (
         <>
-          {sharedScreening && (
+          {screening && (
             <p>
               {t('hearth.sharedScreening', {
-                date: formatDate(language, sharedScreening.at, { dateStyle: 'medium' }),
-                possible: formatNumber(language, sharedScreening.possible),
-                conversation: formatNumber(language, sharedScreening.conversation),
+                date: formatDate(language, screening.at, { dateStyle: 'medium' }),
+                possible: formatNumber(language, screening.possible),
+                conversation: formatNumber(language, screening.conversation),
               })}
             </p>
           )}
@@ -567,41 +611,53 @@ function SharedCard({ onNotice }: { onNotice: (s: string) => void }) {
             </ul>
           )}
           {sharedPulse.length > 0 && <SharedPulse name={name} days={sharedPulse} />}
-          <p>{t('hearth.sharedFacts', { count: formatNumber(language, facts.length) })}</p>
-          <ul className="stack stack--sm" role="list">
-            {facts.map(([id, f]) => (
-              <li key={id}>
-                {factLabel(t, id)}:{' '}
-                <strong>
-                  <FactValue id={id} value={f} />
-                </strong>
-              </li>
-            ))}
-          </ul>
+          {sharing.records && (
+            <>
+              <p>{t('hearth.sharedFacts', { count: formatNumber(language, facts.length) })}</p>
+              <ul className="stack stack--sm" role="list">
+                {facts.map(([id, f]) => (
+                  <li key={id}>
+                    {factLabel(t, id)}:{' '}
+                    <strong>
+                      <FactValue id={id} value={f} />
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
-      <div className="cluster cluster--sm">
-        <Button
-          variant="secondary"
-          disabled={facts.length === 0}
-          onClick={() =>
-            onNotice(
-              t('hearth.copyDone', { count: formatNumber(language, actions.copySharedFacts()) }),
-            )
-          }
-        >
-          {t('hearth.copyFacts')}
-        </Button>
-        <Button
-          disabled={localChanges === 0}
-          onClick={() =>
-            void actions.sendLocalChanges().then(() => onNotice(t('hearth.sendDone', { name })))
-          }
-        >
-          {t('hearth.sendChanges', { count: formatNumber(language, localChanges) })}
-        </Button>
-      </div>
-      {localChanges === 0 && <p className="fine-print muted">{t('hearth.sendNone', { name })}</p>}
+      {sharing.records && (
+        <>
+          <div className="cluster cluster--sm">
+            <Button
+              variant="secondary"
+              disabled={facts.length === 0}
+              onClick={() =>
+                onNotice(
+                  t('hearth.copyDone', {
+                    count: formatNumber(language, actions.copySharedFacts()),
+                  }),
+                )
+              }
+            >
+              {t('hearth.copyFacts')}
+            </Button>
+            <Button
+              disabled={localChanges === 0}
+              onClick={() =>
+                void actions.sendLocalChanges().then(() => onNotice(t('hearth.sendDone', { name })))
+              }
+            >
+              {t('hearth.sendChanges', { count: formatNumber(language, localChanges) })}
+            </Button>
+          </div>
+          {localChanges === 0 && (
+            <p className="fine-print muted">{t('hearth.sendNone', { name })}</p>
+          )}
+        </>
+      )}
     </section>
   );
 }
