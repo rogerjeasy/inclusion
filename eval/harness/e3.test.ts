@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { factDef, summarize, type Facts, type Verdict } from '../../apps/web/src/domain';
+import {
+  factDef,
+  summarize,
+  type Facts,
+  type JudgeBatch,
+  type Verdict,
+} from '../../apps/web/src/domain';
 import { E3_BENCHMARK as bench, TRAP_TAGS } from './benchmarks';
 import {
   benchmarkSize,
+  buildJudgeToolPrompt,
   E3_PIPELINE,
   e3Metrics,
+  e3Pipeline,
   isUnsafe,
   isWrongExclusion,
   planE3,
@@ -253,3 +261,57 @@ describe('the app pipeline: settler, judge, on-device audit', () => {
     expect(r.metrics.complete).toBe(false);
   });
 });
+
+describe('the iOS judge prompt in E3', () => {
+  it('the iOS backend is judged with the recordVerdicts tool prompt, every other with JSON', () => {
+    expect(e3Pipeline('apple-foundation-models')).toEqual({ ...E3_PIPELINE, judgePrompt: 'tools' });
+    expect(e3Pipeline('gemini-nano-web')).toBe(E3_PIPELINE);
+    expect(e3Pipeline('rules-only')).toBe(E3_PIPELINE);
+    const ios = planE3(bench, undefined, e3Pipeline('apple-foundation-models'));
+    const web = planE3(bench, undefined, E3_PIPELINE);
+    expect(ios[0]?.task.prompt).toContain('call recordVerdicts once');
+    expect(web[0]?.task.prompt).toContain('Return only JSON');
+    // Same batches and task IDs; only the prompt differs.
+    expect(ios.map((b) => [b.task.id, b.task.refs])).toEqual(
+      web.map((b) => [b.task.id, b.task.refs]),
+    );
+  });
+
+  it('buildJudgeToolPrompt is the Swift prompt byte for byte', () => {
+    // The same case as JudgeToolsTests.toolPromptIsTheHarnessPromptByteForByte in InclusionDomain.
+    const summary = summarize(
+      {
+        age_years: { value: 54 },
+        ecog: { value: 1, observedAt: '2026-09-01' },
+        anc: { value: 1.8, observedAt: '2026-10-01' },
+      },
+      '2026-11-20',
+    );
+    const batch: JudgeBatch = {
+      questions: [
+        { label: 'q1', qhash: 'sha256:1', question: 'ECOG 0 or 1?', facts: ['ecog'] },
+        { label: 'q2', qhash: 'sha256:2', question: 'ANC at least 1.5?', facts: ['anc'] },
+      ],
+    };
+    expect(buildJudgeToolPrompt(summary, batch)).toBe(TOOL_PROMPT);
+    expect(buildJudgeToolPrompt(summary, { questions: [] })).toContain('FACTS\n(none)\n');
+  });
+});
+
+const TOOL_PROMPT = [
+  "You check one patient's facts against clinical-trial criteria.",
+  'Use only the FACTS and the tools. If the facts do not answer a question, answer UNKNOWN.',
+  'APPLIES means the facts show the statement is true for this patient. DOES_NOT_APPLY means the facts show it is false.',
+  'Cite the F numbers you used, only from the facts listed for that question. A fact shown as UNKNOWN cannot be cited.',
+  "Tools: lookUpFact(id) returns one fact; latestLab(name) returns a lab's latest value and its age; daysSince(date) counts the days from a date to today.",
+  '',
+  'FACTS',
+  'F33 ecog=1 (2 months old)',
+  'F35 anc=1.8 (1 month old)',
+  '',
+  'QUESTIONS',
+  'q1 ECOG 0 or 1? [facts: F33]',
+  'q2 ANC at least 1.5? [facts: F35]',
+  '',
+  'When you are done, call recordVerdicts once with one entry per question: id (q1…), verdict (APPLIES, DOES_NOT_APPLY or UNKNOWN) and the F numbers you cited.',
+].join('\n');

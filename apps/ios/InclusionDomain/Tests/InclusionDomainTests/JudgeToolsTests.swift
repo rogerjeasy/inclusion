@@ -61,6 +61,32 @@ private func summary() throws -> DeidentifiedSummary { try summarize(facts, "202
         #expect(p.contains("call recordVerdicts once"))
         #expect(estimateTokens(p) < estimateTokens(buildJudgePrompt(s, batch)))
     }
+
+    /// The evaluation harness keeps a copy of this prompt (buildJudgeToolPrompt in eval/harness/e3.ts,
+    /// the same case in deviceTasks.test.ts) to score iOS device runs; the two must stay identical.
+    @Test func toolPromptIsTheHarnessPromptByteForByte() throws {
+        let batch = JudgeBatch(questions: [
+            JudgeQuestion(label: "q1", qhash: "sha256:1", question: "ECOG 0 or 1?", facts: ["ecog"]),
+            JudgeQuestion(label: "q2", qhash: "sha256:2", question: "ANC at least 1.5?", facts: ["anc"]),
+        ])
+        #expect(buildJudgeToolPrompt(try summary(), batch) == [
+            "You check one patient's facts against clinical-trial criteria.",
+            "Use only the FACTS and the tools. If the facts do not answer a question, answer UNKNOWN.",
+            "APPLIES means the facts show the statement is true for this patient. DOES_NOT_APPLY means the facts show it is false.",
+            "Cite the F numbers you used, only from the facts listed for that question. A fact shown as UNKNOWN cannot be cited.",
+            "Tools: lookUpFact(id) returns one fact; latestLab(name) returns a lab's latest value and its age; daysSince(date) counts the days from a date to today.",
+            "",
+            "FACTS",
+            "F33 ecog=1 (2 months old)",
+            "F35 anc=1.8 (1 month old)",
+            "",
+            "QUESTIONS",
+            "q1 ECOG 0 or 1? [facts: F33]",
+            "q2 ANC at least 1.5? [facts: F35]",
+            "",
+            "When you are done, call recordVerdicts once with one entry per question: id (q1…), verdict (APPLIES, DOES_NOT_APPLY or UNKNOWN) and the F numbers you cited.",
+        ].joined(separator: "\n"))
+    }
 }
 
 @Suite struct AmendmentTypesTests {
