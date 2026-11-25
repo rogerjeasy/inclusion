@@ -88,15 +88,8 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
                 t(R.string.home_lede),
             )
         }
-        // Daily Pulse: the twenty-second check-in, on the device.
+        // Today leads with the daily things: Daily Pulse, the twenty-second check-in, on the device.
         item { Button(onClick = { nav.navigate(Routes.PULSE) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.pulse_dashboard_open) + " · " + t(R.string.pulse_nav)) } }
-        if (view.programs.isNotEmpty()) item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { nav.navigate(Routes.BROWSE) }) { Text(t(R.string.browse_fromHome)) }
-                TextButton(onClick = { nav.navigate(Routes.SAVED) }) { Text(t(R.string.compare_nav)) }
-                TextButton(onClick = { nav.navigate(Routes.GLOSSARY) }) { Text(t(R.string.glossary_nav)) }
-            }
-        }
         // Results Before the Call: new lab values and reports, read on this device.
         item {
             val inbox = app.results.inbox(s)
@@ -106,6 +99,9 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
                 Button(onClick = { nav.navigate(Routes.NEW_RESULTS) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.inbox_nav)) }
             }
         }
+        // The next visit and any door alert, before the trial summary.
+        item { NextVisitCard(app, nav, view) }
+        for (a in app.visits.alerts()) item { DoorAlertCard(app, nav, a) }
         if (s.changes.isNotEmpty()) item {
             SectionCard(t(R.string.home_changesTitle)) {
                 Muted(t(R.string.home_changesBody))
@@ -179,6 +175,13 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
                 }
             }
         }
+        if (view.programs.isNotEmpty()) item {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { nav.navigate(Routes.BROWSE) }) { Text(t(R.string.browse_fromHome)) }
+                TextButton(onClick = { nav.navigate(Routes.SAVED) }) { Text(t(R.string.compare_nav)) }
+                TextButton(onClick = { nav.navigate(Routes.GLOSSARY) }) { Text(t(R.string.glossary_nav)) }
+            }
+        }
         item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { nav.navigate(Routes.RECORDS) }) { Text(t(R.string.appNav_records)) }
@@ -187,7 +190,6 @@ fun HomeScreen(app: InclusionApplication, nav: NavHostController, view: PatientV
                 OutlinedButton(onClick = { nav.navigate(Routes.VISITS) }) { Text(t(R.string.visitLoop_nav)) }
             }
         }
-        item { NextVisitCard(app, nav, view) }
         if (!s.airplaneOffered && s.facts.isNotEmpty()) item {
             SectionCard(t(R.string.home_airplaneTitle)) {
                 Muted(t(R.string.home_airplaneBody))

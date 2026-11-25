@@ -141,8 +141,9 @@ fun VisitsScreen(app: InclusionApplication, nav: NavHostController, view: Patien
     }
 }
 
+/** A running door alert (Visits and Today). */
 @Composable
-private fun DoorAlertCard(app: InclusionApplication, nav: NavHostController, a: DoorAlert) {
+fun DoorAlertCard(app: InclusionApplication, nav: NavHostController, a: DoorAlert) {
     val ctx = LocalContext.current
     SectionCard(t(R.string.visitLoop_alertTitle)) {
         Banner(t(if (a.closes.size == 1) R.string.visitLoop_alertBodyOne else R.string.visitLoop_alertBody, "drug" to a.drug, "count" to ctx.formatNumber(a.closes.size.toDouble())), Tone.ERROR)
