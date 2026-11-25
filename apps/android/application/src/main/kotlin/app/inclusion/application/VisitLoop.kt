@@ -193,6 +193,12 @@ fun doorAlert(summary: DoorCheckSummary, drug: String, distances: Map<String, Do
     return DoorAlert(summary.therapyClass, drug, summary.closes.map { DoorAlertTrial(it.nctId, it.title, distances[it.nctId]) }, summary.before, at, expires)
 }
 
+/**
+ * How far the nearest trial the alert would close is (km), for the headline ("including one 64 km
+ * away"); null when no closing trial has a known distance.
+ */
+fun nearestClosingKm(a: DoorAlert): Double? = a.closes.mapNotNull { it.distanceKm?.takeIf(Double::isFinite) }.minOrNull()
+
 fun activeAlerts(s: VisitLoopState, today: String) = s.alerts.filter { it.expiresOn >= today && it.dismissedAt == null }
 fun withAlerts(s: VisitLoopState, alerts: List<DoorAlert>) =
     s.copy(alerts = (alerts + s.alerts.filter { a -> alerts.none { it.therapyClass == a.therapyClass } }).take(10))

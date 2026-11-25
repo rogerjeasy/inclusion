@@ -9,11 +9,13 @@ import app.inclusion.domain.engine.factsRead
 import app.inclusion.records.AvsReading
 import app.inclusion.records.Candidate
 import app.inclusion.records.DocumentKind
+import app.inclusion.records.PublicDrugPrompt
 import app.inclusion.records.SampleAfterVisits
 import app.inclusion.records.avsPrompt
 import app.inclusion.records.mergeReadings
 import app.inclusion.records.readAvsRules
 import app.inclusion.records.validateAvs
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -34,12 +36,27 @@ data class SummaryChoice(
 
 data class SaveOutcome(val rescreened: Int, val nowPossible: Int, val facts: Int, val medications: Int, val alerts: List<DoorAlert>)
 
+/** "What is capecitabine?": what answered the public question. */
+sealed interface DrugExplainOutcome {
+    data class Model(val source: InferenceSource, val text: String) : DrugExplainOutcome
+    /** No model answered: the built-in entry for the drug's class (visitLoop_drugGlossary_<class>). */
+    data class Glossary(val therapyClass: String?) : DrugExplainOutcome
+}
+
+/** The agenda's wording polished on the device: accepted rewrites by line ID, or no model here. */
+sealed interface PolishOutcome {
+    data class Polished(val lines: Map<String, String>) : PolishOutcome
+    data object Unavailable : PolishOutcome
+}
+
 class VisitLoopController(
     private val patient: PatientController,
     private val services: PatientServices,
     private val contributors: List<AgendaContributor> = AgendaContributors.all,
     /** The local hour now (for the morning-of reminder); injectable for tests. */
     private val hour: () -> Int = { java.time.LocalTime.now().hour },
+    /** The public explainer (the same PREFER_IN_CLOUD instance as Results Before the Call's). */
+    private val explainer: TestExplainerPort? = null,
 ) {
     private val v get() = patient.view.value
     private val today get() = services.clock.today()
@@ -205,4 +222,31 @@ class VisitLoopController(
 
     /** Shares the brief with this agenda through the encrypted Round-Trip link. */
     suspend fun shareAgenda(visit: Visit? = next()): SharedBrief = patient.shareBrief(briefExtras(visit))
+
+    // ---------- the hybrid extras ----------
+
+    /**
+     * The public drug explainer: only the drug's public name from the RxNorm table is asked (never a
+     * dose, a date or a note). A demo never asks the cloud.
+     */
+    suspend fun explainDrug(drug: String, language: String): DrugExplainOutcome {
+        val prompt = PublicDrugPrompt.of(drug, language, services.data.drugs) ?: return DrugExplainOutcome.Glossary(null)
+        val token = patient.workspaceToken()
+        val r = explainer?.let { e -> runCatching { e.explain(prompt, allowCloud = !v.isDemo) }.getOrNull() }
+        // Public text only, and nothing is written; still, an answer is not shown in another workspace.
+        if (r == null || token != patient.workspaceToken()) return DrugExplainOutcome.Glossary(prompt.therapyClass)
+        return DrugExplainOutcome.Model(r.source, r.text)
+    }
+
+    /** Optional polishing of the agenda's wording, ON THE DEVICE only; failed lines keep their wording. */
+    suspend fun polishAgenda(lines: List<AgendaLine>, language: String): PolishOutcome {
+        val prompt = polishPrompt(lines, language) ?: return PolishOutcome.Polished(emptyMap())
+        if (runCatching { services.device.availability() }.getOrNull() != ModelAvailability.AVAILABLE) return PolishOutcome.Unavailable
+        val token = patient.workspaceToken()
+        // readText is the device-only port: the agenda's lines never go to the cloud.
+        val reply = runCatching { services.device.readText(phi(prompt)) }.getOrNull() ?: return PolishOutcome.Polished(emptyMap())
+        if (token != patient.workspaceToken()) return PolishOutcome.Polished(emptyMap())
+        val json = runCatching { Json.parseToJsonElement(reply) }.getOrNull()
+        return PolishOutcome.Polished(validatePolish(lines, json))
+    }
 }

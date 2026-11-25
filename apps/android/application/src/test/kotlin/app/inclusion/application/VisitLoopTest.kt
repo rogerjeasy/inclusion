@@ -9,6 +9,7 @@ import app.inclusion.domain.engine.FactImpact
 import app.inclusion.domain.engine.Group
 import app.inclusion.domain.engine.NearMiss
 import app.inclusion.domain.engine.NearMissReason
+import app.inclusion.records.PublicDrugPrompt
 import app.inclusion.records.SampleAfterVisits
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -82,10 +83,35 @@ class VisitLoopConformanceTest {
                         put("therapyClass", a.therapyClass); put("drug", a.drug)
                         put("closes", buildJsonArray { for (t in a.closes) add(buildJsonObject { put("nctId", t.nctId); put("title", t.title); put("distanceKm", t.distanceKm?.let(::JsonPrimitive) ?: JsonNull) }) })
                         put("expiresOn", a.expiresOn)
+                        put("nearestKm", nearestClosingKm(a)?.let(::JsonPrimitive) ?: JsonNull)
                     })
                 })
             }
             assertEquals(normalizeForTest(c.getValue("expect")), normalizeForTest(got), c.s("id"))
+        }
+    }
+
+    @Test
+    fun `the public drug explainer prompt matches the shared vectors`() {
+        for (c in suite("drug-explainer.json")) {
+            val i = c.getValue("input").jsonObject
+            val p = PublicDrugPrompt.of(i.s("drug"), i.s("language"), Files.data.drugs)
+            val got = p?.let { buildJsonObject { put("drug", it.drug); put("therapyClass", it.therapyClass); put("text", it.text) } } ?: JsonNull
+            assertEquals(c.getValue("expect"), got, c.s("id"))
+        }
+    }
+
+    @Test
+    fun `agenda polishing matches the shared vectors`() {
+        for (c in suite("agenda-polish.json")) {
+            val i = c.getValue("input").jsonObject
+            val lines = i.getValue("lines").jsonArray.map { it.jsonObject }.map { AgendaLine(it.s("id"), it.s("text"), it.strings("keep")) }
+            val prompt = polishPrompt(lines, i.s("language"))
+            val got = buildJsonObject {
+                put("prompt", prompt?.let(::JsonPrimitive) ?: JsonNull)
+                put("accepted", JsonObject(validatePolish(lines, i["reply"]).mapValues { JsonPrimitive(it.value) }))
+            }
+            assertEquals(c.getValue("expect"), got, c.s("id"))
         }
     }
 
@@ -121,7 +147,19 @@ class VisitLoopControllerTest {
         program("NCT93000002", "Study for up to two prior lines", """{"id":"l1","kind":"INCLUSION","span":"No more than two prior lines for metastatic disease","op":"lte","fact":"prior_lines_metastatic","value":2}"""),
     )
 
-    private fun controllers(scope: TestScope, scheduled: MutableList<String>): Pair<PatientController, VisitLoopController> {
+    private val noModel = object : DeviceModelPort {
+        override suspend fun availability() = ModelAvailability.UNAVAILABLE
+        override suspend fun download(onProgress: (Long) -> Unit) = ModelAvailability.UNAVAILABLE
+        override suspend fun readText(prompt: Phi<String>) = error("no model")
+        override suspend fun readImage(prompt: String, image: Phi<Any>) = error("no model")
+    }
+
+    private fun controllers(
+        scope: TestScope,
+        scheduled: MutableList<String>,
+        device: DeviceModelPort = noModel,
+        explainer: TestExplainerPort? = null,
+    ): Pair<PatientController, VisitLoopController> {
         val relay = FakeRelay()
         val services = PatientServices(
             openVault = { MemoryVault() },
@@ -132,12 +170,7 @@ class VisitLoopControllerTest {
                 override suspend fun demoPack(bundleVersion: Int): kotlinx.serialization.json.JsonElement? = null
             },
             judge = FakeJudge(false),
-            device = object : DeviceModelPort {
-                override suspend fun availability() = ModelAvailability.UNAVAILABLE
-                override suspend fun download(onProgress: (Long) -> Unit) = ModelAvailability.UNAVAILABLE
-                override suspend fun readText(prompt: Phi<String>) = error("no model")
-                override suspend fun readImage(prompt: String, image: Phi<Any>) = error("no model")
-            },
+            device = device,
             relay = relay,
             reports = object : ReportsPort { override suspend fun send(nctId: String, category: ReportCategory, comment: String?) {} },
             config = object : ConfigPort {
@@ -157,7 +190,52 @@ class VisitLoopControllerTest {
             },
         )
         val p = PatientController(services, kotlinx.coroutines.CoroutineScope(StandardTestDispatcher(scope.testScheduler) + kotlinx.coroutines.SupervisorJob()))
-        return p to VisitLoopController(p, services, hour = { 9 })
+        return p to VisitLoopController(p, services, hour = { 9 }, explainer = explainer)
+    }
+
+    @Test
+    fun `the drug explainer asks with the public name only, and never the cloud in a demo`() = runTest(StandardTestDispatcher()) {
+        val asked = ArrayList<Pair<String, Boolean>>()
+        val explainer = object : TestExplainerPort {
+            override suspend fun explain(prompt: app.inclusion.domain.results.PublicTestPrompt, allowCloud: Boolean): Explanation? = null
+            override suspend fun explain(prompt: PublicDrugPrompt, allowCloud: Boolean): Explanation? {
+                asked += prompt.text to allowCloud
+                return if (allowCloud) Explanation("Capecitabine is a chemotherapy pill.", InferenceSource.IN_CLOUD) else null
+            }
+        }
+        val (p, loop) = controllers(this, ArrayList(), explainer = explainer)
+        p.start(); p.bindSession(SessionUser("demo-1", anonymous = true)); advanceUntilIdle()
+        assertEquals(DrugExplainOutcome.Glossary("ANTIMETABOLITE"), loop.explainDrug("capecitabine", "en"))
+        assertEquals(false, asked.single().second, "a demo never asks the cloud")
+        assertTrue("the medicine capecitabine" in asked.single().first)
+        assertEquals(DrugExplainOutcome.Glossary(null), loop.explainDrug("capecitabine 1000 mg/m2", "en"), "free text builds no prompt")
+        assertEquals(1, asked.size)
+
+        p.bindSession(SessionUser("u1", anonymous = false)); advanceUntilIdle()
+        assertEquals(DrugExplainOutcome.Model(InferenceSource.IN_CLOUD, "Capecitabine is a chemotherapy pill."), loop.explainDrug("capecitabine", "en"))
+    }
+
+    @Test
+    fun `agenda polishing runs on the device only and keeps only faithful rewrites`() = runTest(StandardTestDispatcher()) {
+        val lines = listOf(AgendaLine("unknown:lvef_percent", "Ask for your LVEF result. It decides 7 trials.", listOf("LVEF")))
+        val (_, none) = controllers(this, ArrayList())
+        assertEquals(PolishOutcome.Unavailable, none.polishAgenda(lines, "en"))
+
+        val prompts = ArrayList<String>()
+        val device = object : DeviceModelPort {
+            override suspend fun availability() = ModelAvailability.AVAILABLE
+            override suspend fun download(onProgress: (Long) -> Unit) = ModelAvailability.AVAILABLE
+            override suspend fun readText(prompt: Phi<String>): String {
+                prompts += prompt.readOnDevice { it }
+                return """{"items":[{"id":"unknown:lvef_percent","text":"Could you share my LVEF result? It decides 7 trials."}]}"""
+            }
+            override suspend fun readImage(prompt: String, image: Phi<Any>) = error("no model")
+        }
+        val (_, loop) = controllers(this, ArrayList(), device = device)
+        assertEquals(PolishOutcome.Polished(mapOf("unknown:lvef_percent" to "Could you share my LVEF result? It decides 7 trials.")), loop.polishAgenda(lines, "en"))
+        assertTrue(prompts.single().startsWith("You polish"))
+        assertEquals(PolishOutcome.Polished(emptyMap()), loop.polishAgenda(lines, "pt"), "an unknown language asks nothing")
+        assertEquals(1, prompts.size)
     }
 
     @Test
