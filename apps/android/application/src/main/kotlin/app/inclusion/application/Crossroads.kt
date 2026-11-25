@@ -99,6 +99,31 @@ fun defaultPaths(
     return out.take(MAX_PATHS)
 }
 
+/** A standard treatment the patient already looked at (Door Check), to open Crossroads on. */
+data class TherapySeed(val therapyClass: String, val label: String)
+
+/** Door Check's hand-off, checked like a vault read: a known drug type and a short label, or null. */
+fun therapySeed(therapyClass: String?, label: String?): TherapySeed? {
+    val classes = factDef("prior_therapy_classes")?.domain.orEmpty()
+    if (therapyClass == null || therapyClass !in classes) return null
+    return TherapySeed(therapyClass, label?.trim()?.takeIf { it.isNotEmpty() }?.take(80) ?: therapyClass)
+}
+
+/**
+ * The starting paths with the patient's own treatment as path A (mirror withTherapy on the web):
+ * a therapy path it would duplicate (same class, or none picked yet) gives way, and when that makes
+ * one path too many, the last other therapy path gives way so the trial and waiting stay.
+ */
+fun withTherapy(paths: List<PathSpec>, seed: TherapySeed): List<PathSpec> {
+    val out = arrayListOf(PathSpec(CrossroadsPathKind.THERAPY, seed.therapyClass, label = seed.label))
+    out += paths.filter { it.kind != CrossroadsPathKind.THERAPY || (it.therapyClass != null && it.therapyClass != seed.therapyClass) }
+    if (out.size > MAX_PATHS) {
+        val last = out.indexOfLast { it.kind == CrossroadsPathKind.THERAPY }
+        if (last > 0) out.removeAt(last)
+    }
+    return out.take(MAX_PATHS)
+}
+
 // ---------- the comparison table ----------
 
 enum class CellRow(val key: String) { OPEN("open"), CLOSED("closed"), AFTER("after"), DATES("dates"), START("start"), STOP("stop"), VISITS("visits"), TRIP("trip"), TRAVEL("travel"), DISTANCE("distance"), BIOPSY("biopsy"), PLACEBO("placebo") }
