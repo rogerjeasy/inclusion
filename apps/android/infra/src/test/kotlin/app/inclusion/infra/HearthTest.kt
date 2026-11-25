@@ -233,4 +233,44 @@ class HearthTest {
         }
         assertEquals(HearthCircle.RelayOutcome.Ok("""[{"id":"q1","verdict":"APPLIES","facts":["F1"]}]"""), reply.await())
     }
+
+    @Test
+    fun `the host audits on its own device only what it answered definitely`() = runBlocking {
+        val mailbox = MemoryMailbox()
+        val c = circle(mailbox)
+        var owner = c.announce(c.create("Rosa", "Rosa's phone"))
+        val (o2, ana) = pair(c, mailbox, owner, CircleRole.caregiver, "Ana's laptop")
+        owner = o2
+        val anaHost = c.publish(ana, DocKind.caps, mapOf("device" to buildJsonObject {
+            put("name", "Ana's laptop"); put("pub", ana.device.pub); put("canHost", true); put("autoServe", true)
+        }))
+        val view = c.readView(owner, mailbox.list(owner.keys.circle, "hearthDocs"))
+        val host = c.pickHost(view, owner.deviceId)!!
+        val prompt = Envelope.JUDGE_PROMPT_PREFIX + "\nFACTS\nF1 age_years=60"
+        val audit1 = Envelope.AUDIT_PROMPT_PREFIX + " q1"
+        val audit2 = Envelope.AUDIT_PROMPT_PREFIX + " q2"
+        val reading = """{"value":"60","check":"60 is at least 18","verdict":"TRUE"}"""
+        val reply = async {
+            c.sendRelay(owner, host, prompt, listOf("q1" to "sha256:aa", "q2" to "sha256:bb"), 10_000, audits = listOf("q1" to audit1, "q2" to audit2))
+        }
+        val asked = ArrayList<String>()
+        var answered = false
+        while (!answered) {
+            val anaView = c.readView(anaHost, mailbox.list(owner.keys.circle, "hearthDocs"))
+            val reqs = c.readInbox(anaHost, mailbox.list(owner.keys.circle, "hearthInbox", crypto.keyId(ana.device.pub)), anaView.members)
+            for (r in reqs) {
+                c.answerRelay(anaHost, r, true, audit = { p -> asked += p; reading }) {
+                    """[{"id":"q1","verdict":"APPLIES","facts":["F1"]},{"id":"q2","verdict":"UNKNOWN","facts":[]}]"""
+                }
+                answered = true
+            }
+            kotlinx.coroutines.delay(10)
+        }
+        while (!reply.isCompleted) {
+            c.readInbox(owner, mailbox.list(owner.keys.circle, "hearthInbox", crypto.keyId(owner.device.pub)), view.members)
+            kotlinx.coroutines.delay(10)
+        }
+        assertEquals(listOf(audit1), asked, "q2 was Unknown: not asked again")
+        assertEquals(mapOf("q1" to reading), (reply.await() as HearthCircle.RelayOutcome.Ok).audits)
+    }
 }

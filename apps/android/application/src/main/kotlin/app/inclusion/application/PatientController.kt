@@ -833,7 +833,8 @@ class PatientController(
                         // A hybrid retry is the cloud rung itself, so it skips the family-device ladder.
                         override suspend fun judgeInCloud(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode) =
                             services.judge.judgeInCloud(summary, batch, mode())
-                        // On-device audit of this device's answers (never a family device's or the cloud's).
+                        // On-device audit of this device's answers. A family device audits its own and
+                        // sends the readings back with them; the cloud's are never audited.
                         override suspend fun audit(summary: DeidentifiedSummary, question: JudgeQuestion) =
                             services.judge.audit(summary, question)
                         override suspend fun warmUp() = services.judge.warmUp()

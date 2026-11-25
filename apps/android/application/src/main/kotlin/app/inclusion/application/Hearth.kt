@@ -367,19 +367,28 @@ class HearthCircle(private val crypto: HearthCryptoPort, private val mailbox: Ci
     }
 
     sealed interface RelayOutcome {
-        data class Ok(val text: String) : RelayOutcome
+        /** [audits]: the host's own audit readings by label, when it ran the audit (null: it didn't). */
+        data class Ok(val text: String, val audits: Map<String, String>? = null) : RelayOutcome
         data object Timeout : RelayOutcome
         data object Declined : RelayOutcome
         data object Unavailable : RelayOutcome
     }
 
-    suspend fun sendRelay(m: HearthMembership, host: HostInfo, prompt: String, questions: List<Pair<String, String>>, timeoutMs: Long = 90_000): RelayOutcome {
+    /**
+     * Sends a judge prompt to a family device. [audits]: an audit prompt per question label (built
+     * from the same de-identified summary), so the host can audit its own definite answers.
+     */
+    suspend fun sendRelay(
+        m: HearthMembership, host: HostInfo, prompt: String, questions: List<Pair<String, String>>,
+        timeoutMs: Long = 90_000, audits: List<Pair<String, String>> = emptyList(),
+    ): RelayOutcome {
         val id = crypto.randomId()
         val req = buildJsonObject {
             put("t", "judge-req"); put("v", Envelope.FORMAT); put("id", id); put("from", m.device.pub); put("name", m.deviceName)
             put("prompt", prompt)
             put("questions", kotlinx.serialization.json.JsonArray(questions.map { (l, q) -> buildJsonObject { put("label", l); put("qhash", q) } }))
             put("at", iso())
+            if (audits.isNotEmpty()) put("audits", kotlinx.serialization.json.JsonArray(audits.map { (l, p) -> buildJsonObject { put("label", l); put("prompt", p) } }))
         }
         val aad = Envelope.inboxAad(m.keys.circle, id)
         val done = CompletableDeferred<JsonObject>()
@@ -397,7 +406,10 @@ class HearthCircle(private val crypto: HearthCryptoPort, private val mailbox: Ci
             return RelayOutcome.Timeout
         }
         return when (Envelope.str(res["status"])) {
-            "OK" -> RelayOutcome.Ok(Envelope.str(res["text"]) ?: "")
+            "OK" -> RelayOutcome.Ok(
+                Envelope.str(res["text"]) ?: "",
+                (res["audits"] as? JsonObject)?.mapNotNull { (k, v) -> Envelope.str(v)?.let { k to it } }?.toMap(),
+            )
             "DECLINED" -> RelayOutcome.Declined
             else -> RelayOutcome.Unavailable
         }
@@ -428,18 +440,47 @@ class HearthCircle(private val crypto: HearthCryptoPort, private val mailbox: Ci
         return requests
     }
 
-    /** Host side: runs the judge prompt on this device only and seals the reply back. */
-    suspend fun answerRelay(m: HearthMembership, req: JsonObject, serve: Boolean, model: suspend (String) -> String): String {
+    /**
+     * Host side: runs the judge prompt on this device only and seals the reply back. With [audit]
+     * and a request that carries audit prompts, each question this device answered definitely is
+     * asked again with its audit prompt, on this device only, and the readings go back too.
+     */
+    suspend fun answerRelay(
+        m: HearthMembership, req: JsonObject, serve: Boolean,
+        audit: (suspend (String) -> String)? = null,
+        model: suspend (String) -> String,
+    ): String {
         var status = if (serve) "OK" else "DECLINED"
         var text: String? = null
         if (serve) text = runCatching { model(Envelope.str(req["prompt"])!!) }.getOrElse { status = "UNAVAILABLE"; null }
+        val prompts = (req["audits"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { a ->
+            val o = a as? JsonObject ?: return@mapNotNull null
+            Envelope.str(o["label"])?.let { l -> Envelope.str(o["prompt"])?.let { l to it } }
+        }
+        val readings = if (status == "OK" && text != null && audit != null && prompts != null) relayAudits(text, prompts, audit) else null
         val id = crypto.randomId()
         val from = Envelope.str(req["from"])!!
-        val res = buildJsonObject { put("t", "judge-res"); put("v", Envelope.FORMAT); put("id", Envelope.str(req["id"])); put("status", status); if (status == "OK") put("text", text) }
+        val res = buildJsonObject {
+            put("t", "judge-res"); put("v", Envelope.FORMAT); put("id", Envelope.str(req["id"])); put("status", status)
+            if (status == "OK") put("text", text)
+            if (readings != null) put("audits", buildJsonObject { readings.forEach { (l, r) -> put(l, r) } })
+        }
         val aad = Envelope.inboxAad(m.keys.circle, id)
         mailbox.put(m.keys.circle, "hearthInbox", id, crypto.sealTo(from, aad, signed(m.device, aad, res)), Envelope.FORMAT, crypto.keyId(from), LedgerPurpose.HEARTH_RELAY_SERVE)
         mailbox.remove(m.keys.circle, "hearthInbox", Envelope.str(req["id"])!!)
         return status
+    }
+
+    /** The host's audit: a reading per definite answer; one that fails or runs long is left out (fails closed). */
+    private suspend fun relayAudits(text: String, prompts: List<Pair<String, String>>, audit: suspend (String) -> String): Map<String, String> {
+        val definite = Envelope.relayAuditLabels(text).toSet()
+        val out = linkedMapOf<String, String>()
+        for ((label, prompt) in prompts) {
+            if (label !in definite) continue
+            val r = runCatching { audit(prompt) }.getOrNull() ?: continue
+            if (r.length <= Envelope.MAX_AUDIT_REPLY_CHARS) out[label] = r
+        }
+        return out
     }
 
     // ---- alerts ----

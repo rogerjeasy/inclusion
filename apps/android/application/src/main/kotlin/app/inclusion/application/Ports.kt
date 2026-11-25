@@ -152,6 +152,11 @@ data class JudgeResult(
     val fault: ModelFault? = null,
     /** Hearth: the rung of the privacy ladder that answered (null without a family circle). */
     val rung: JudgeRung? = null,
+    /**
+     * Hearth: the family device's own audit readings by question hash, when it ran the audit
+     * (null: not audited). A definite answer with no reading here fails closed to Unknown.
+     */
+    val audits: Map<String, JudgeReply>? = null,
 )
 
 /** The judge's prompt can only be built from a DeidentifiedSummary and public questions. */

@@ -59,6 +59,8 @@ class HybridScreeningTest {
         /** The audit's verdict (TRUE, FALSE, UNKNOWN), or null for a port without an audit. */
         private val auditVerdict: String? = null,
         private val auditSource: InferenceSource? = InferenceSource.ON_DEVICE,
+        /** A family host's own audit readings (TRUE, FALSE; "" sends none for any question), or null: no audit. */
+        private val familyReading: String? = null,
     ) : JudgePort {
         val audits = ArrayList<JudgeQuestion>()
         val device = ArrayList<String>()
@@ -66,7 +68,13 @@ class HybridScreeningTest {
         val cloudModes = ArrayList<PrivacyMode>()
         override suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult {
             device += batch.questions.map { it.qhash }
-            return JudgeResult(JudgeReply.Text(deviceReply(batch, summary)), deviceSource, rung = rung)
+            val readings = familyReading?.let { v ->
+                if (v.isEmpty()) emptyMap()
+                else batch.questions.associate { q ->
+                    q.qhash to JudgeReply.Text(buildJsonObject { put("value", "x"); put("check", "x"); put("verdict", v) }.toString())
+                }
+            }
+            return JudgeResult(JudgeReply.Text(deviceReply(batch, summary)), deviceSource, rung = rung, audits = readings)
         }
         override suspend fun audit(summary: DeidentifiedSummary, question: JudgeQuestion): JudgeResult? {
             val verdict = auditVerdict ?: return null
@@ -241,6 +249,30 @@ class HybridScreeningTest {
         assertTrue(family.audits.isEmpty())
         assertEquals(0, f.stats.audited)
         assertTrue(f.verdicts.values.any { it == Verdict.APPLIES })
+    }
+
+    @Test
+    fun `a family host's own audit keeps what it confirms, without asking this device`() = runTest {
+        val judge = HybridJudge(deviceReply = ::goodReply, rung = JudgeRung.FAMILY_DEVICE, auditVerdict = "FALSE", familyReading = "TRUE")
+        val out = run(judge, PrivacyMode.DEVICE_ONLY)
+        assertTrue(out.stats.audited > 0)
+        assertEquals(0, out.stats.auditDropped)
+        assertTrue(judge.audits.isEmpty(), "this device's model is never asked about a family answer")
+        assertTrue(out.verdicts.values.any { it == Verdict.APPLIES })
+    }
+
+    @Test
+    fun `a family answer its host's audit contradicts, or left unread, becomes Unknown`() = runTest {
+        // Rules settle some questions on their own; only what the family device answered counts here.
+        val noJudge = HybridJudge(deviceReply = ::goodReply, rung = JudgeRung.FAMILY_DEVICE, familyReading = "FALSE")
+        val no = run(noJudge, PrivacyMode.DEVICE_ONLY)
+        assertTrue(no.stats.audited > 0)
+        assertEquals(no.stats.audited, no.stats.auditDropped)
+        assertTrue(noJudge.device.none { no.verdicts[it] == Verdict.APPLIES })
+        val unreadJudge = HybridJudge(deviceReply = ::goodReply, rung = JudgeRung.FAMILY_DEVICE, familyReading = "")
+        val unread = run(unreadJudge, PrivacyMode.DEVICE_ONLY)
+        assertEquals(unread.stats.audited, unread.stats.auditDropped)
+        assertTrue(unreadJudge.device.none { unread.verdicts[it] == Verdict.APPLIES })
     }
 
     // ---------- routing summary and labels ----------

@@ -8,6 +8,7 @@ import app.inclusion.domain.DeidentifiedSummary
 import app.inclusion.domain.engine.JudgeBatch
 import app.inclusion.domain.engine.JudgeError
 import app.inclusion.domain.engine.JudgeReply
+import app.inclusion.domain.engine.buildAuditPrompt
 import app.inclusion.domain.engine.buildJudgePrompt
 import app.inclusion.domain.hearth.CircleRole
 import app.inclusion.domain.hearth.DocKind
@@ -177,7 +178,8 @@ class HearthController(
     private suspend fun serve(r: JsonObject, yes: Boolean) {
         val m = _ui.value.membership ?: return
         val ready = device.availability() == ModelAvailability.AVAILABLE
-        circle.answerRelay(m, r, yes && ready) { prompt -> device.readText(phi(prompt)) }
+        // The audit of its own definite answers runs on this device too (readText is ONLY_ON_DEVICE).
+        circle.answerRelay(m, r, yes && ready, audit = { prompt -> device.readText(phi(prompt)) }) { prompt -> device.readText(phi(prompt)) }
     }
 
     // ---- actions ----
@@ -325,9 +327,14 @@ class HearthController(
         return when (rung) {
             JudgeRung.THIS_DEVICE -> local.judge(summary, batch, PrivacyMode.DEVICE_ONLY) to rung
             JudgeRung.FAMILY_DEVICE -> {
-                val out = circle.sendRelay(m!!, host!!, buildJudgePrompt(summary, batch), batch.questions.map { it.label to it.qhash })
+                // The audit prompts come from the same de-identified summary: nothing new leaves.
+                val audits = batch.questions.map { it.label to buildAuditPrompt(summary, it) }.filter { it.second.length <= Envelope.MAX_AUDIT_PROMPT_CHARS }
+                val out = circle.sendRelay(m!!, host!!, buildJudgePrompt(summary, batch), batch.questions.map { it.label to it.qhash }, audits = audits)
                 when (out) {
-                    is HearthCircle.RelayOutcome.Ok -> JudgeResult(JudgeReply.Text(out.text), InferenceSource.ON_DEVICE) to rung
+                    is HearthCircle.RelayOutcome.Ok -> JudgeResult(
+                        JudgeReply.Text(out.text), InferenceSource.ON_DEVICE,
+                        audits = out.audits?.let { byLabel -> batch.questions.mapNotNull { q -> byLabel[q.label]?.let { q.qhash to JudgeReply.Text(it) } }.toMap() },
+                    ) to rung
                     HearthCircle.RelayOutcome.Timeout -> JudgeResult(JudgeReply.Error(JudgeError.TIMEOUT), null) to rung
                     else -> JudgeResult(JudgeReply.Error(JudgeError.BUSY), null) to rung
                 }

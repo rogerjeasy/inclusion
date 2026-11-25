@@ -219,17 +219,24 @@ suspend fun runScreening(
             }
             var validated = validateJudgeReply(reply, batch, summary)
             val viaFamily = result.rung == JudgeRung.FAMILY_DEVICE
-            // On-device audit: every definite answer this device gave is asked again, one at a time,
+            // On-device audit: every definite answer a device gave is asked again, one at a time,
             // with the stricter audit prompt; it stays only if both readings agree (fail closed).
-            // A family device's answers and the cloud's are not audited.
-            if (source == InferenceSource.ON_DEVICE && !viaFamily) {
+            // This device asks its own model. A family device that ran the audit sent its readings
+            // with its answers (a definite answer it sent none for becomes Unknown). The cloud's
+            // answers are not audited.
+            val familyAudits = if (viaFamily && reply !is JudgeReply.Error) result.audits else null
+            if (familyAudits != null || (source == InferenceSource.ON_DEVICE && !viaFamily)) {
                 val targets = auditTargets(validated, batch).map { it.qhash }.toSet()
                 val checked = HashMap<String, ValidatedVerdict>()
                 for (q in batch.questions) {
                     if (q.qhash !in targets || !currentCoroutineContext().isActive) continue
-                    val a = judge.audit(summary, q) ?: break // this port has no audit
+                    val reading = if (familyAudits != null) familyAudits[q.qhash]?.let(::readAuditReply)
+                    else {
+                        val a = judge.audit(summary, q) ?: break // this port has no audit
+                        if (a.source == InferenceSource.ON_DEVICE) readAuditReply(a.reply) else null
+                    }
                     val first = validated.firstOrNull { it.qhash == q.qhash } ?: continue
-                    val second = applyAudit(first, if (a.source == InferenceSource.ON_DEVICE) readAuditReply(a.reply) else null)
+                    val second = applyAudit(first, reading)
                     audited++
                     if (second !== first) auditDropped++
                     checked[q.qhash] = second
