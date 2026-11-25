@@ -350,7 +350,7 @@ export function AgendaCard() {
   );
 }
 
-/** The dashboard's card: the next visit and how many questions are ready. */
+/** Today's card: the next visit and how many questions are ready. */
 export function NextVisitCard() {
   const { t, language } = usePreferences();
   const { next, agenda, alerts } = useVisitLoop();
@@ -379,10 +379,4 @@ export function NextVisitCard() {
       </div>
     </section>
   );
-}
-
-/** On the dashboard (Today): shown only when a visit is planned or a door alert is running. */
-export function VisitLoopToday() {
-  const { next, alerts } = useVisitLoop();
-  return next || alerts.length > 0 ? <NextVisitCard /> : null;
 }

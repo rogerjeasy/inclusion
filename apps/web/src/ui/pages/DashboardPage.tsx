@@ -5,15 +5,18 @@ import {
   usePatient,
   usePreferences,
   useSession,
+  useVisitLoop,
   type MessageKey,
   type SampleId,
 } from '../../application';
 import { Alert, Button, ButtonLink, EmptyState, Icon, TrialListStatus } from '../components';
 import { ChangeSummary } from '../components/patient/Amendment';
 import { ArrivedReminders } from '../components/patient/Reminders';
-import { VisitLoopToday } from '../components/patient/VisitLoopCards';
+import { DoorAlertCard, NextVisitCard } from '../components/patient/VisitLoopCards';
 import { CalendarList, ImpactList } from '../components/patient/insights';
 import { PatientShell } from '../components/patient/PatientShell';
+import { PulseTodayCard, PulseTodayResult } from '../components/pulse/PulseToday';
+import { NewResultsToday } from '../components/results/NewResultsToday';
 import { groupCounts, journeySteps } from '../lib/dashboard';
 import { formatNumber } from '../lib/format';
 import { PATHS, trialPath } from '../routing/paths';
@@ -74,10 +77,16 @@ export function SamplePicker() {
   );
 }
 
+/**
+ * Today: the daily companion's home. The day comes first (today's check-in, new results, the next
+ * visit and any door alerts), then the trial-matching summary. A demo with no patient yet starts
+ * with the patient picker, since its first step is choosing one.
+ */
 export function DashboardPage() {
   const { t, language } = usePreferences();
   const p = usePatient();
   const session = useSession();
+  const { alerts } = useVisitLoop();
   const { state, counts, insights, isDemo } = p;
   const welcome =
     session.status === 'account' && session.displayName
@@ -111,6 +120,17 @@ export function DashboardPage() {
         steps={steps}
       />
 
+      {counts.total === 0 && isDemo && <SamplePicker />}
+
+      <PulseTodayResult />
+      <div className="grid">
+        <PulseTodayCard />
+        <NewResultsToday />
+        <NextVisitCard />
+      </div>
+      {alerts.map((a) => (
+        <DoorAlertCard key={a.therapyClass} alert={a} />
+      ))}
       {state.changes.length > 0 && (
         <section className="card card--accent stack stack--sm" aria-labelledby="changes-title">
           <h2 id="changes-title" className="title-lg cluster cluster--sm">
@@ -139,7 +159,6 @@ export function DashboardPage() {
       )}
 
       <ArrivedReminders />
-      <VisitLoopToday />
 
       {answers > 0 && (
         <Alert>
@@ -148,12 +167,7 @@ export function DashboardPage() {
         </Alert>
       )}
 
-      {counts.total === 0 && isDemo && (
-        <>
-          <SamplePicker />
-          <ShortcutsCard />
-        </>
-      )}
+      {counts.total === 0 && isDemo && <ShortcutsCard />}
       {counts.total === 0 && !isDemo && (
         <div className="dash-row">
           <EmptyState
