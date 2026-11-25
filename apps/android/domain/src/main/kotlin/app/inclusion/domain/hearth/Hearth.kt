@@ -193,6 +193,13 @@ object Envelope {
 
     /** How many days of Daily Pulse the patient's device shares (older days are withdrawn). */
     const val PULSE_SHARE_DAYS = 14
+
+    /**
+     * The owner's sharing switches, in the circle document (every member reads them): shareRecords
+     * covers facts, results and the screening summary, sharePulse the Daily Pulse days. Missing
+     * means on; false means the owner withdrew that kind. Alerts are never covered.
+     */
+    val SHARING_KEYS = setOf("shareRecords", "sharePulse")
     private val PULSE_DATE = Regex("^\\d{4}-\\d{2}-\\d{2}$")
     private val SYMPTOM_ID = Regex("^[a-z_]{1,32}$")
 
@@ -234,7 +241,8 @@ object Envelope {
         return when (kind) {
             DocKind.members -> DEVICE_ID.matches(key) && parseMember(v)
             DocKind.circle -> (key == "name" && isName(v)) ||
-                (key == "clinicPhone" && str(v)?.let { Regex("^[+0-9 ()-]{3,24}$").matches(it) } == true)
+                (key == "clinicPhone" && str(v)?.let { Regex("^[+0-9 ()-]{3,24}$").matches(it) } == true) ||
+                (key in SHARING_KEYS && bool(v) != null)
             DocKind.caps -> key == "device" && parseCaps(v)
             DocKind.alerts -> ALERT_ID.matches(key) && parseAlert(v)
             DocKind.facts -> FACT_ID.matches(key) && factValue(v)
