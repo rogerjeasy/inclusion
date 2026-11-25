@@ -1,0 +1,102 @@
+// Hearth on Android: what the patient's own device shares with the circle, and what a caregiver
+// sees of it (the same documents as the web's HearthProvider). The owner shares the confirmed facts
+// as the engine reads them, the live trial results (Possible match and Needs a conversation, a
+// tombstone for one that is gone) and the last screening's summary. Everything is sealed with the
+// circle's full key, so viewers never open it. A caregiver sees it, copies it into the profile it
+// keeps for the patient, and sends back its own changes for the patient to approve one by one.
+package app.inclusion.application
+
+import app.inclusion.domain.engine.FactInput
+import app.inclusion.domain.engine.Facts
+import app.inclusion.domain.engine.Group
+import app.inclusion.domain.hearth.DocKind
+import app.inclusion.domain.hearth.Envelope
+import app.inclusion.domain.hearth.JudgeRung
+import app.inclusion.domain.hearth.Lww
+import app.inclusion.records.engineFacts
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+
+/** What the owner's device shares right now; each part is published only when it changed. */
+data class HearthSnapshot(
+    val facts: Map<String, JsonElement>,
+    val results: Map<String, JsonElement>,
+    /** The last screening's summary, or null before the first one. */
+    val screening: JsonObject?,
+)
+
+/** What a caregiver sees of the patient's shared documents. */
+data class HearthShared(
+    val facts: Map<String, FactInput> = emptyMap(),
+    val results: Map<String, String> = emptyMap(),
+    val screening: HearthScreening? = null,
+)
+
+data class HearthScreening(val at: String, val trials: Int, val possible: Int, val conversation: Int, val unknown: Int, val rung: JudgeRung)
+
+object HearthShare {
+    /** The owner's snapshot of one workspace. [familyAnswered]: questions a family device answered in the last screening. */
+    fun snapshot(view: PatientView, familyAnswered: Int = 0): HearthSnapshot {
+        val facts = engineFacts(view.state.facts).mapValues { HearthFacts.json(it.value) }
+        val trials = view.insights?.results?.trials.orEmpty()
+        val results = trials.filter { it.group != Group.NOT_A_MATCH }.associate { it.nctId to JsonPrimitive(it.group.name) as JsonElement }
+        val last = view.state.lastScreening
+        val at = last?.let { millis(it.at) }
+        val screening = if (last == null || at == null) null else last.let { r ->
+            buildJsonObject {
+                put("at", at)
+                put("trials", r.trials)
+                put("possible", trials.count { it.group == Group.POSSIBLE_MATCH })
+                put("conversation", trials.count { it.group == Group.NEEDS_CONVERSATION })
+                put("unknown", r.unknown)
+                put("rung", rungOf(familyAnswered, r.judgedOnDevice, r.judgedInCloud).name)
+            }
+        }
+        return HearthSnapshot(facts, results, screening)
+    }
+
+    fun rungOf(onFamily: Int, onDevice: Int, inCloud: Int): JudgeRung = when {
+        onFamily > 0 -> JudgeRung.FAMILY_DEVICE
+        inCloud > 0 -> JudgeRung.CLOUD
+        onDevice > 0 -> JudgeRung.THIS_DEVICE
+        else -> JudgeRung.RULES_ONLY
+    }
+
+    /** The circle's time format: ISO 8601 with milliseconds, in UTC. */
+    fun millis(at: String): String? = runCatching { Instant.parse(at).truncatedTo(ChronoUnit.MILLIS) }.getOrNull()?.let { i ->
+        i.toString().let { if (it.length == 20) it.replace("Z", ".000Z") else it }
+    }
+
+    /** The fields to publish so a document reads [next]: every value, and a tombstone for each one gone. */
+    fun fields(current: Map<String, JsonElement>, next: Map<String, JsonElement>): Map<String, JsonElement?> =
+        next.mapValues<String, JsonElement, JsonElement?> { it.value } + current.keys.filter { it !in next }.associateWith { null }
+
+    /** What this device sees of the circle's shared documents (empty for a viewer: it can't open them). */
+    fun shared(view: CircleView): HearthShared {
+        val facts = Lww.values(view.merged[DocKind.facts].orEmpty()).mapNotNull { (id, v) -> HearthFacts.parse(id, v)?.let { id to it } }.toMap()
+        val results = Lww.values(view.merged[DocKind.results].orEmpty()).mapNotNull { (id, v) -> Envelope.str(v)?.let { id to it } }
+            .filter { it.second != Group.NOT_A_MATCH.name }.toMap()
+        val screening = (view.merged[DocKind.screening]?.get("last")?.v as? JsonObject)?.let { o ->
+            runCatching {
+                HearthScreening(
+                    Envelope.str(o["at"])!!, o["trials"]!!.jsonPrimitive.int, o["possible"]!!.jsonPrimitive.int,
+                    o["conversation"]!!.jsonPrimitive.int, o["unknown"]!!.jsonPrimitive.int, JudgeRung.valueOf(Envelope.str(o["rung"])!!),
+                )
+            }.getOrNull()
+        }
+        return HearthShared(facts, results, screening)
+    }
+
+    /** Caregiver: the facts this profile holds that differ from what the circle shares. */
+    fun localChanges(facts: Facts, shared: Map<String, FactInput>): Map<String, FactInput> = facts.filter { (id, f) -> shared[id] != f }
+
+    /** Caregiver: the shared facts this profile doesn't hold yet, or holds differently. */
+    fun toCopy(facts: Facts, shared: Map<String, FactInput>): Map<String, FactInput> = shared.filter { (id, f) -> facts[id] != f }
+}

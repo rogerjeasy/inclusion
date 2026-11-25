@@ -182,6 +182,85 @@ class HearthTest {
         scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 
+    /** Waits (up to 5 s) for [ok]; the controller syncs on its own coroutines. */
+    private suspend fun until(ok: () -> Boolean) {
+        repeat(250) { if (ok()) return; kotlinx.coroutines.delay(20) }
+        assertTrue(ok(), "timed out")
+    }
+
+    private val snapshot = app.inclusion.application.HearthSnapshot(
+        facts = mapOf("ecog" to buildJsonObject { put("value", 1) }),
+        results = mapOf("NCT01234567" to JsonPrimitive("POSSIBLE_MATCH")),
+        screening = buildJsonObject {
+            put("at", "2026-11-21T10:00:00.000Z"); put("trials", 7); put("possible", 1); put("conversation", 0); put("unknown", 2); put("rung", "THIS_DEVICE")
+        },
+    )
+
+    @Test
+    fun `the owner shares facts, results and the screening, only into the bound workspace's circle`() = runBlocking<Unit> {
+        val mailbox = MemoryMailbox()
+        val c = circle(mailbox)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default + kotlinx.coroutines.SupervisorJob())
+        val owner = app.inclusion.application.HearthController(crypto, mailbox, noModel, scope)
+        val a = Vault()
+        owner.bind(a)
+        owner.create("Rosa", "Rosa's phone")
+        // A snapshot from another workspace never lands in this circle.
+        owner.share(snapshot, Vault())
+        assertNull(owner.ui.value.membership!!.own[DocKind.facts])
+        owner.share(snapshot, a)
+        val m = owner.ui.value.membership!!
+        val (_, ana) = pair(c, mailbox, m, CircleRole.caregiver, "Ana's phone")
+        val view = c.readView(ana, mailbox.list(m.keys.circle, "hearthDocs"))
+        val shared = app.inclusion.application.HearthShare.shared(view)
+        assertEquals(setOf("ecog"), shared.facts.keys)
+        assertEquals(mapOf("NCT01234567" to "POSSIBLE_MATCH"), shared.results)
+        assertEquals(7, shared.screening?.trials)
+        // Unchanged: nothing is published again. A trial that is gone becomes a tombstone.
+        val before = owner.ui.value.membership
+        owner.share(snapshot, a)
+        assertTrue(before === owner.ui.value.membership)
+        owner.share(snapshot.copy(results = emptyMap()), a)
+        val after = c.readView(ana, mailbox.list(m.keys.circle, "hearthDocs"))
+        assertTrue(app.inclusion.application.HearthShare.shared(after).results.isEmpty())
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+    }
+
+    @Test
+    fun `a caregiver sees what is shared, sends its changes, and gets one quiet notice per new alert`() = runBlocking<Unit> {
+        val mailbox = MemoryMailbox()
+        val c = circle(mailbox)
+        var owner = c.announce(c.create("Rosa", "Rosa's phone"))
+        owner = c.publish(owner, DocKind.facts, mapOf("ecog" to buildJsonObject { put("value", 1) }))
+        val (o2, ana) = pair(c, mailbox, owner, CircleRole.caregiver, "Ana's phone")
+        owner = o2
+        val notices = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default + kotlinx.coroutines.SupervisorJob())
+        val hearth = app.inclusion.application.HearthController(crypto, mailbox, noModel, scope, onAlert = { notices += it })
+        val v = Vault().also { it.map[app.inclusion.application.HearthController.KEY] = app.inclusion.application.HearthController.encode(ana) }
+        hearth.bind(v)
+        until { hearth.ui.value.shared.facts.isNotEmpty() }
+        assertEquals(setOf("ecog"), hearth.ui.value.shared.facts.keys)
+        // This profile says ECOG 2: one change goes back for Rosa to approve.
+        val ecog2 = app.inclusion.application.HearthFacts.parse("ecog", buildJsonObject { put("value", 2) })!!
+        assertEquals(1, hearth.sendLocalChanges(mapOf("ecog" to ecog2)))
+        val ownerView = c.readView(owner, mailbox.list(owner.keys.circle, "hearthDocs"))
+        assertEquals(1, app.inclusion.application.HearthFacts.suggestions(owner, ownerView, mapOf("ecog" to app.inclusion.application.HearthFacts.parse("ecog", buildJsonObject { put("value", 1) })!!)).size)
+        // Rosa's red check-in: one notice with the circle's name, and not again on the next sync.
+        owner = c.publishAlert(owner, "RED_FLAG", "hearth.alertMsg.redFlag", emptyMap())!!
+        until { notices.size == 1 }
+        assertEquals("Rosa", notices.single())
+        c.publish(owner, DocKind.circle, mapOf("clinicPhone" to JsonPrimitive("+1 555 0100")))
+        until { hearth.ui.value.clinicPhone != null }
+        assertEquals(1, notices.size)
+        // Its own alert never notifies this device.
+        hearth.publishCircleAlert("TEST", "hearth.alertMsg.test", mapOf("name" to "Rosa"))
+        kotlinx.coroutines.delay(300)
+        assertEquals(1, notices.size)
+        assertTrue(app.inclusion.application.HearthController.decode(v.map[app.inclusion.application.HearthController.KEY]!!.jsonObject).seenAlerts.isNotEmpty())
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+    }
+
     @Test
     fun `a viewer never hosts, and a future-dated note can't pin a host`() = runBlocking {
         val mailbox = MemoryMailbox()

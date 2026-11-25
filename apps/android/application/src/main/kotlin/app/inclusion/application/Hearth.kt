@@ -107,6 +107,8 @@ data class HearthMembership(
     val host: Boolean = false,
     val autoServe: Boolean = false,
     val awaitingRoster: Boolean = false,
+    /** Alerts this device already gave a quiet notice for (the newest few). */
+    val seenAlerts: List<String> = emptyList(),
 )
 
 data class HostInfo(val deviceId: String, val name: String, val pub: String, val sig: String, val at: String)

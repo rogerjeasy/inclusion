@@ -38,7 +38,7 @@ fun interface JudgeRouter {
     suspend fun judge(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode, local: JudgePort): Pair<JudgeResult, JudgeRung>
 }
 
-data class HearthAlert(val id: String, val key: String, val name: String, val at: String, val from: String)
+data class HearthAlert(val id: String, val key: String, val name: String, val at: String, val from: String, val by: String = "")
 
 data class HearthUi(
     val membership: HearthMembership? = null,
@@ -51,6 +51,8 @@ data class HearthUi(
     val requests: List<JsonObject> = emptyList(),
     val alerts: List<HearthAlert> = emptyList(),
     val clinicPhone: String? = null,
+    /** What the patient's device shares (owner and caregivers; a viewer can open none of it). */
+    val shared: HearthShared = HearthShared(),
     val lastRung: JudgeRung? = null,
     /** Per member: reached directly (WebRTC) right now, connecting, or through the mailbox. */
     val routes: Map<String, app.inclusion.domain.hearth.DirectStatus> = emptyMap(),
@@ -66,6 +68,11 @@ class HearthController(
     direct: DirectLinkPort? = null,
     /** Content-free push (optional): registration on open, a ping per alert, removal on leave. */
     val push: HearthPush? = null,
+    /**
+     * A quiet notice for a new alert from another member, with the circle's name ("Rosa may need a
+     * call."); the app posts it and a tap opens the circle, where the Call the clinic button is.
+     */
+    private val onAlert: ((circleName: String) -> Unit)? = null,
 ) : JudgeRouter {
     private val _ui = MutableStateFlow(HearthUi())
     private val hub = direct?.takeIf { it.available }?.let { port ->
@@ -149,11 +156,14 @@ class HearthController(
         val alerts = v.merged[DocKind.alerts].orEmpty().mapNotNull { (id, f) ->
             if (!Envelope.parseAlert(f.v)) return@mapNotNull null
             val o = f.v.jsonObject
-            HearthAlert(id, Envelope.str(o["key"])!!, Envelope.str(o["params"]?.jsonObject?.get("name")) ?: m.keys.name, Envelope.str(o["at"])!!, v.members[f.by]?.name ?: "")
+            HearthAlert(id, Envelope.str(o["key"])!!, Envelope.str(o["params"]?.jsonObject?.get("name")) ?: m.keys.name, Envelope.str(o["at"])!!, v.members[f.by]?.name ?: "", f.by)
         }.sortedByDescending { it.at }
         val phone = Envelope.str(v.merged[DocKind.circle]?.get("clinicPhone")?.v)
         if (w !== ws) return@withLock
-        _ui.update { it.copy(view = v, host = circle.pickHost(v, m.deviceId), alerts = alerts, clinicPhone = phone) }
+        _ui.update { it.copy(view = v, host = circle.pickHost(v, m.deviceId), alerts = alerts, clinicPhone = phone, shared = HearthShare.shared(v)) }
+        // One quiet notice for alerts from someone else this device hasn't shown yet.
+        val fresh = alerts.filter { it.id !in m.seenAlerts && it.by != m.deviceId }
+        if (fresh.isNotEmpty() && save(w, m.copy(seenAlerts = (m.seenAlerts + fresh.map { it.id }).takeLast(SEEN_ALERTS_MAX)))) onAlert?.invoke(m.keys.name)
         if (m.awaitingRoster && circle.rosterListsMe(m, v)) save(w, circle.resumeUploads(m))
         hub?.let { h -> launchIn(w) { runCatching { h.sync() } } }
     }
@@ -288,15 +298,36 @@ class HearthController(
         save(w, circle.publish(m, DocKind.circle, mapOf("clinicPhone" to phone.trim().takeIf { it.isNotEmpty() }?.let(::JsonPrimitive))))
     }
 
-    /** Owner: share the confirmed facts (as the engine reads them) with caregivers. */
-    suspend fun shareFacts(facts: Map<String, JsonElement>) {
+    /**
+     * Owner: shares this workspace's facts (as the engine reads them), live trial results and the
+     * last screening's summary with the circle. Only a part that changed is published.
+     */
+    suspend fun share(s: HearthSnapshot, vault: VaultPort?) {
         val w = ws
-        val m = _ui.value.membership ?: return
+        // Only into the circle of the workspace the snapshot came from.
+        if (vault == null || w.vault !== vault) return
+        var m = _ui.value.membership ?: return
         if (m.keys.role != CircleRole.owner) return
-        val current = Lww.values(m.own[DocKind.facts].orEmpty())
-        if (current == facts) return
-        val fields = facts.mapValues<String, JsonElement, JsonElement?> { it.value } + current.keys.filter { it !in facts }.associateWith { null }
-        save(w, circle.publish(m, DocKind.facts, fields))
+        val start = m
+        val facts = Lww.values(m.own[DocKind.facts].orEmpty())
+        if (facts != s.facts) m = circle.publish(m, DocKind.facts, HearthShare.fields(facts, s.facts))
+        val results = Lww.values(m.own[DocKind.results].orEmpty())
+        if (results != s.results) m = circle.publish(m, DocKind.results, HearthShare.fields(results, s.results))
+        if (s.screening != null && m.own[DocKind.screening]?.get("last")?.v != s.screening) {
+            m = circle.publish(m, DocKind.screening, mapOf("last" to s.screening))
+        }
+        if (m !== start) save(w, m)
+    }
+
+    /** Caregiver: sends the facts this profile holds that differ from the shared ones; the patient approves each. */
+    suspend fun sendLocalChanges(facts: app.inclusion.domain.engine.Facts): Int {
+        val w = ws
+        val m = _ui.value.membership ?: return 0
+        if (m.keys.role != CircleRole.caregiver) return 0
+        val changes = HearthShare.localChanges(facts, _ui.value.shared.facts)
+        if (changes.isEmpty()) return 0
+        save(w, circle.publish(m, DocKind.facts, changes.mapValues { HearthFacts.json(it.value) }))
+        return changes.size
     }
 
     /** Owner: caregiver changes that differ from this profile's [facts], to accept or ignore. */
@@ -348,6 +379,7 @@ class HearthController(
 
     companion object {
         const val KEY = "hearth"
+        const val SEEN_ALERTS_MAX = 50
 
         fun encode(m: HearthMembership): JsonObject = buildJsonObject {
             put("v", 1)
@@ -362,6 +394,7 @@ class HearthController(
                 m.own.forEach { (kind, map) -> put(kind.name, buildJsonObject { map.forEach { (k, f) -> put(k, buildJsonObject { put("v", f.v); put("at", f.at); put("by", f.by) }) } }) }
             })
             put("familyRelay", m.familyRelay); put("host", m.host); put("autoServe", m.autoServe); put("awaitingRoster", m.awaitingRoster)
+            put("seenAlerts", kotlinx.serialization.json.JsonArray(m.seenAlerts.map(::JsonPrimitive)))
         }
 
         fun decode(o: JsonObject): HearthMembership {
@@ -381,6 +414,7 @@ class HearthController(
                 host = Envelope.bool(o["host"]) ?: false,
                 autoServe = Envelope.bool(o["autoServe"]) ?: false,
                 awaitingRoster = Envelope.bool(o["awaitingRoster"]) ?: false,
+                seenAlerts = (o["seenAlerts"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { Envelope.str(it) }.orEmpty(),
             )
         }
     }
