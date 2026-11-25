@@ -144,6 +144,75 @@ export const itVisitLoop = {
     alertUntil: 'Visibile fino al {date}. La domanda è nella tua lista.',
     dismiss: 'Nascondi',
     openDoorCheck: 'Apri Door Check',
+    alertBodyNear:
+      'Iniziare {drug} chiuderebbe {count} studi oggi aperti per te, incluso uno a {km} km.',
+    alertBodyOneNear: 'Iniziare {drug} chiuderebbe {count} studio oggi aperto per te, a {km} km.',
+    drugAsk: 'Che cos’è {drug}?',
+    drugTitle: 'Informazioni su {drug}',
+    drugHint:
+      'Viene chiesto solo il nome pubblico del farmaco. Non viene inviato nulla su di te o sulla tua cura.',
+    drugDisclaimer: 'Informazioni generali, non sulla tua cura.',
+    drugGlossaryNone:
+      'Non c’è ancora una voce integrata per questo farmaco. Il tuo team di cura può spiegarti che cos’è e perché è stato scelto.',
+    polish: 'Migliora la formulazione su questo dispositivo',
+    polished:
+      'Formulazione migliorata dal modello del dispositivo. Le domande e il loro ordine restano gli stessi.',
+    polishOriginal: 'Mostra la formulazione originale',
+    polishShow: 'Mostra la formulazione migliorata',
+    polishUnavailable:
+      'Serve l’IA di questo dispositivo, che qui non è pronta. Le domande sono complete così come sono.',
+    polishNothing:
+      'Il modello del dispositivo non è riuscito a migliorare la formulazione in modo sicuro, quindi resta com’è.',
+    polishShareNote:
+      'Il link per il tuo team di cura mantiene la formulazione standard, nella sua lingua.',
+    drugGlossary: {
+      ADC_OTHER:
+        'Un anticorpo coniugato: un anticorpo che trova un segnale sulle cellule tumorali e porta loro direttamente un farmaco antitumorale potente.',
+      ADC_TOPO1:
+        'Un anticorpo coniugato che porta un inibitore della topoisomerasi I, un farmaco che impedisce alle cellule tumorali di copiare il loro DNA, direttamente alle cellule bersaglio.',
+      ALK_TKI:
+        'Una compressa mirata che blocca la proteina ALK, che spinge alcuni tumori del polmone con un’alterazione di ALK.',
+      ANTHRACYCLINE:
+        'Un tipo di chemioterapia che danneggia il DNA delle cellule che crescono in fretta. Il team spesso controlla il cuore prima e durante la cura.',
+      ANTIMETABOLITE:
+        'Un tipo di chemioterapia che assomiglia ai mattoni che le cellule usano per costruire il DNA, così le cellule tumorali non riescono a copiarsi.',
+      ANTI_HER2_ANTIBODY:
+        'Un anticorpo che si lega alla proteina HER2 delle cellule tumorali e blocca i segnali di crescita che invia.',
+      ANTI_HER2_TKI:
+        'Una compressa mirata che blocca il segnale di crescita HER2 dall’interno della cellula tumorale.',
+      ANTI_VEGF:
+        'Un farmaco che blocca il VEGF, un segnale che i tumori usano per formare nuovi vasi sanguigni.',
+      AROMATASE_INHIBITOR:
+        'Una compressa di terapia ormonale che abbassa gli estrogeni nel corpo bloccando l’enzima aromatasi. Si usa nel tumore al seno con recettori ormonali positivi.',
+      CDK46_INHIBITOR:
+        'Una compressa mirata che blocca CDK4 e CDK6, proteine che aiutano le cellule tumorali a dividersi. Di solito si dà insieme alla terapia ormonale.',
+      CHEMOTHERAPY:
+        'Un farmaco che uccide le cellule che crescono in fretta, come quelle tumorali, o impedisce che si dividano.',
+      CTLA4_INHIBITOR:
+        'Un’immunoterapia che toglie un freno del sistema immunitario chiamato CTLA-4, così può attaccare le cellule tumorali.',
+      EGFR_TKI:
+        'Una compressa mirata che blocca l’EGFR, un segnale di crescita che spinge alcuni tumori del polmone con un’alterazione di EGFR.',
+      ENDOCRINE:
+        'Una terapia ormonale che abbassa ormoni come gli estrogeni, o ne blocca l’effetto sulle cellule tumorali che ne hanno bisogno per crescere.',
+      KRAS_G12C_INHIBITOR:
+        'Una compressa mirata che blocca una precisa alterazione della proteina KRAS, chiamata G12C, presente in alcuni tumori.',
+      MET_INHIBITOR:
+        'Una compressa mirata che blocca la proteina MET, che spinge alcuni tumori con un’alterazione di MET.',
+      OTHER_TARGETED:
+        'Una terapia mirata: un farmaco che blocca una proteina o un segnale preciso che aiuta alcuni tumori a crescere.',
+      PARP_INHIBITOR:
+        'Una compressa mirata che blocca PARP, una proteina che le cellule usano per riparare il loro DNA. Si usa soprattutto nei tumori con un’alterazione di BRCA.',
+      PD1_PDL1_INHIBITOR:
+        'Un’immunoterapia che blocca il checkpoint PD-1 o PD-L1, così il sistema immunitario può riconoscere e attaccare le cellule tumorali.',
+      PI3K_AKT_MTOR_INHIBITOR:
+        'Una compressa mirata che blocca la via PI3K, AKT o mTOR, un segnale di crescita troppo attivo in alcuni tumori.',
+      PLATINUM:
+        'Un tipo di chemioterapia a base di platino. Si lega al DNA così le cellule tumorali non possono dividersi.',
+      RET_INHIBITOR:
+        'Una compressa mirata che blocca la proteina RET, che spinge alcuni tumori con un’alterazione di RET.',
+      SERD: 'Una terapia ormonale che si lega al recettore degli estrogeni e lo distrugge, così gli estrogeni non alimentano più le cellule tumorali.',
+      TAXANE: 'Un tipo di chemioterapia che impedisce alle cellule tumorali di dividersi in due.',
+    },
     nextTitle: 'Prossima visita',
     nextNone: 'Nessuna visita in programma.',
     openVisits: 'Apri le visite',

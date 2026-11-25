@@ -150,6 +150,77 @@ export const frVisitLoop = {
     alertUntil: 'Affiché jusqu’au {date}. La question est sur votre liste.',
     dismiss: 'Masquer',
     openDoorCheck: 'Ouvrir Door Check',
+    alertBodyNear:
+      'Commencer {drug} fermerait {count} essais encore ouverts pour vous aujourd’hui, dont un à {km} km.',
+    alertBodyOneNear:
+      'Commencer {drug} fermerait {count} essai encore ouvert pour vous aujourd’hui, à {km} km.',
+    drugAsk: 'Qu’est-ce que {drug} ?',
+    drugTitle: 'À propos de {drug}',
+    drugHint:
+      'Seul le nom public du médicament est demandé. Rien sur vous ni sur votre traitement n’est envoyé.',
+    drugDisclaimer: 'Information générale, pas sur votre traitement.',
+    drugGlossaryNone:
+      'Il n’y a pas encore de fiche intégrée pour ce médicament. Votre équipe soignante peut vous expliquer ce que c’est et pourquoi il a été choisi.',
+    polish: 'Améliorer la formulation sur cet appareil',
+    polished:
+      'Formulation améliorée par le modèle de l’appareil. Les questions et leur ordre restent les mêmes.',
+    polishOriginal: 'Afficher la formulation d’origine',
+    polishShow: 'Afficher la formulation améliorée',
+    polishUnavailable:
+      'Cela demande l’IA de cet appareil, qui n’est pas prête ici. Les questions sont complètes telles quelles.',
+    polishNothing:
+      'Le modèle de l’appareil n’a pas pu améliorer la formulation sans risque : elle reste telle quelle.',
+    polishShareNote:
+      'Le lien pour votre équipe soignante garde la formulation standard, dans sa propre langue.',
+    drugGlossary: {
+      ADC_OTHER:
+        'Un anticorps conjugué : un anticorps qui repère une cible sur les cellules cancéreuses et leur apporte directement un médicament anticancéreux puissant.',
+      ADC_TOPO1:
+        'Un anticorps conjugué qui transporte un inhibiteur de la topo-isomérase I, un médicament qui empêche les cellules cancéreuses de copier leur ADN, jusqu’aux cellules visées.',
+      ALK_TKI:
+        'Un comprimé ciblé qui bloque la protéine ALK, moteur de certains cancers du poumon avec une anomalie ALK.',
+      ANTHRACYCLINE:
+        'Un type de chimiothérapie qui abîme l’ADN des cellules qui se multiplient vite. L’équipe vérifie souvent le cœur avant et pendant le traitement.',
+      ANTIMETABOLITE:
+        'Un type de chimiothérapie qui ressemble aux briques dont les cellules ont besoin pour fabriquer leur ADN : les cellules cancéreuses ne peuvent plus se copier.',
+      ANTI_HER2_ANTIBODY:
+        'Un anticorps qui se fixe sur la protéine HER2 des cellules cancéreuses et bloque les signaux de croissance qu’elle envoie.',
+      ANTI_HER2_TKI:
+        'Un comprimé ciblé qui bloque le signal de croissance HER2 depuis l’intérieur de la cellule cancéreuse.',
+      ANTI_VEGF:
+        'Un médicament qui bloque le VEGF, un signal que les tumeurs utilisent pour fabriquer de nouveaux vaisseaux sanguins.',
+      AROMATASE_INHIBITOR:
+        'Un comprimé d’hormonothérapie qui fait baisser les œstrogènes en bloquant l’enzyme aromatase. Il sert pour les cancers du sein hormonosensibles.',
+      CDK46_INHIBITOR:
+        'Un comprimé ciblé qui bloque CDK4 et CDK6, des protéines qui aident les cellules cancéreuses à se diviser. Il est souvent donné avec une hormonothérapie.',
+      CHEMOTHERAPY:
+        'Un médicament qui tue les cellules qui se multiplient vite, comme les cellules cancéreuses, ou les empêche de se diviser.',
+      CTLA4_INHIBITOR:
+        'Une immunothérapie qui lève un frein du système immunitaire appelé CTLA-4, pour qu’il puisse attaquer les cellules cancéreuses.',
+      EGFR_TKI:
+        'Un comprimé ciblé qui bloque l’EGFR, un signal de croissance moteur de certains cancers du poumon avec une anomalie EGFR.',
+      ENDOCRINE:
+        'Une hormonothérapie qui fait baisser des hormones comme les œstrogènes, ou bloque leur effet sur les cellules cancéreuses qui en ont besoin pour grandir.',
+      KRAS_G12C_INHIBITOR:
+        'Un comprimé ciblé qui bloque une anomalie précise de la protéine KRAS, appelée G12C, présente dans certains cancers.',
+      MET_INHIBITOR:
+        'Un comprimé ciblé qui bloque la protéine MET, moteur de certains cancers avec une anomalie MET.',
+      OTHER_TARGETED:
+        'Une thérapie ciblée : un médicament qui bloque une protéine ou un signal précis qui aide certains cancers à grandir.',
+      PARP_INHIBITOR:
+        'Un comprimé ciblé qui bloque PARP, une protéine qui sert aux cellules à réparer leur ADN. Il sert surtout pour les cancers avec une anomalie BRCA.',
+      PD1_PDL1_INHIBITOR:
+        'Une immunothérapie qui bloque le point de contrôle PD-1 ou PD-L1, pour que le système immunitaire reconnaisse et attaque les cellules cancéreuses.',
+      PI3K_AKT_MTOR_INHIBITOR:
+        'Un comprimé ciblé qui bloque la voie PI3K, AKT ou mTOR, un signal de croissance trop actif dans certains cancers.',
+      PLATINUM:
+        'Un type de chimiothérapie à base de platine. Il se fixe sur l’ADN pour que les cellules cancéreuses ne puissent plus se diviser.',
+      RET_INHIBITOR:
+        'Un comprimé ciblé qui bloque la protéine RET, moteur de certains cancers avec une anomalie RET.',
+      SERD: 'Une hormonothérapie qui se fixe sur le récepteur des œstrogènes et le détruit, pour que les œstrogènes ne nourrissent plus les cellules cancéreuses.',
+      TAXANE:
+        'Un type de chimiothérapie qui empêche les cellules cancéreuses de se diviser en deux.',
+    },
     nextTitle: 'Prochain rendez-vous',
     nextNone: 'Aucun rendez-vous prévu.',
     openVisits: 'Ouvrir les rendez-vous',

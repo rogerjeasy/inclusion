@@ -614,6 +614,8 @@ export const itPatient = {
       IMPACT_COUNT: 'Totale pubblico: un conteggio in più (senza contenuto)',
       CONNECTIVITY_PROBE: 'Verifica della connessione a internet (senza contenuto)',
       MODEL_PUBLIC_EXPLAINER: 'Spiegare un esame: solo la domanda pubblica, nessun risultato',
+      MODEL_PUBLIC_DRUG_EXPLAINER:
+        'Spiegare un farmaco: solo il suo nome pubblico, niente su di te',
       HEARTH_PAIRING: 'Cerchia familiare: abbinamento di un dispositivo (cifrato)',
       HEARTH_SYNC: 'Cerchia familiare: aggiornamenti condivisi (cifrati)',
       HEARTH_RELAY_REQUEST:

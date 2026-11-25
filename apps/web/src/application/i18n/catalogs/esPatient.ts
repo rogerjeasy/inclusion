@@ -609,6 +609,8 @@ export const esPatient = {
       IMPACT_COUNT: 'Total público: un recuento más (sin contenido)',
       CONNECTIVITY_PROBE: 'Comprobación de internet (sin contenido)',
       MODEL_PUBLIC_EXPLAINER: 'Explicar una prueba: solo la pregunta pública, sin resultados',
+      MODEL_PUBLIC_DRUG_EXPLAINER:
+        'Explicar un medicamento: solo su nombre público, nada sobre usted',
       HEARTH_PAIRING: 'Círculo familiar: vincular un dispositivo (cifrado)',
       HEARTH_SYNC: 'Círculo familiar: novedades compartidas (cifradas)',
       HEARTH_RELAY_REQUEST:

@@ -623,6 +623,8 @@ export const frPatient = {
       IMPACT_COUNT: 'Total public : un comptage de plus (sans contenu)',
       CONNECTIVITY_PROBE: 'Vérification de la connexion Internet (sans contenu)',
       MODEL_PUBLIC_EXPLAINER: 'Expliquer un test : question publique uniquement, sans résultats',
+      MODEL_PUBLIC_DRUG_EXPLAINER:
+        'Expliquer un médicament : son nom public uniquement, rien sur vous',
       HEARTH_PAIRING: 'Cercle familial : appairage d’un appareil (chiffré)',
       HEARTH_SYNC: 'Cercle familial : mises à jour partagées (chiffrées)',
       HEARTH_RELAY_REQUEST:

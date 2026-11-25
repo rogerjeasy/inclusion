@@ -623,6 +623,8 @@ export const dePatient = {
       IMPACT_COUNT: 'Öffentliche Summe: eine Zählung mehr (ohne Inhalt)',
       CONNECTIVITY_PROBE: 'Internetprüfung (ohne Inhalt)',
       MODEL_PUBLIC_EXPLAINER: 'Einen Test erklären: nur die öffentliche Frage, keine Ergebnisse',
+      MODEL_PUBLIC_DRUG_EXPLAINER:
+        'Ein Medikament erklären: nur sein öffentlicher Name, nichts über Sie',
       HEARTH_PAIRING: 'Familienkreis: Gerät koppeln (verschlüsselt)',
       HEARTH_SYNC: 'Familienkreis: geteilte Neuigkeiten (verschlüsselt)',
       HEARTH_RELAY_REQUEST: 'Studienfragen an ein Familiengerät (verschlüsselt, kein Cloud-Modell)',

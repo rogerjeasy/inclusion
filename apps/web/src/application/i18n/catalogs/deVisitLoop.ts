@@ -154,6 +154,77 @@ export const deVisitLoop = {
     alertUntil: 'Angezeigt bis {date}. Die Frage steht auf Ihrer Liste.',
     dismiss: 'Ausblenden',
     openDoorCheck: 'Door Check öffnen',
+    alertBodyNear:
+      'Der Beginn mit {drug} würde {count} Studien schließen, die Ihnen heute offenstehen, darunter eine in {km} km Entfernung.',
+    alertBodyOneNear:
+      'Der Beginn mit {drug} würde {count} Studie schließen, die Ihnen heute offensteht, in {km} km Entfernung.',
+    drugAsk: 'Was ist {drug}?',
+    drugTitle: 'Über {drug}',
+    drugHint:
+      'Gefragt wird nur der öffentliche Name des Medikaments. Nichts über Sie oder Ihre Behandlung wird gesendet.',
+    drugDisclaimer: 'Allgemeine Information, nicht über Ihre Behandlung.',
+    drugGlossaryNone:
+      'Für dieses Medikament gibt es noch keinen eingebauten Eintrag. Ihr Behandlungsteam kann erklären, was es ist und warum es gewählt wurde.',
+    polish: 'Formulierung auf diesem Gerät verbessern',
+    polished:
+      'Formulierung vom Modell auf dem Gerät verbessert. Die Fragen und ihre Reihenfolge bleiben gleich.',
+    polishOriginal: 'Ursprüngliche Formulierung zeigen',
+    polishShow: 'Verbesserte Formulierung zeigen',
+    polishUnavailable:
+      'Dafür braucht es die KI auf diesem Gerät, und sie ist hier nicht bereit. Die Fragen sind so vollständig.',
+    polishNothing:
+      'Das Modell auf dem Gerät konnte die Formulierung nicht sicher verbessern, daher bleibt sie, wie sie ist.',
+    polishShareNote:
+      'Der Link für Ihr Behandlungsteam behält die Standardformulierung, in dessen eigener Sprache.',
+    drugGlossary: {
+      ADC_OTHER:
+        'Ein Antikörper-Wirkstoff-Konjugat: ein Antikörper, der ein Merkmal auf Krebszellen findet und ein starkes Krebsmedikament direkt zu ihnen bringt.',
+      ADC_TOPO1:
+        'Ein Antikörper-Wirkstoff-Konjugat mit einem Topoisomerase-I-Hemmer, einem Medikament, das Krebszellen daran hindert, ihre DNA zu kopieren, direkt zu den Zielzellen.',
+      ALK_TKI:
+        'Eine zielgerichtete Tablette, die das Eiweiß ALK blockiert, das manche Lungenkrebsarten mit einer ALK-Veränderung antreibt.',
+      ANTHRACYCLINE:
+        'Eine Art Chemotherapie, die die DNA schnell wachsender Zellen schädigt. Das Team prüft oft vorher und währenddessen das Herz.',
+      ANTIMETABOLITE:
+        'Eine Art Chemotherapie, die den Bausteinen ähnelt, aus denen Zellen ihre DNA bauen, sodass sich schnell wachsende Krebszellen nicht kopieren können.',
+      ANTI_HER2_ANTIBODY:
+        'Ein Antikörper, der sich an das Eiweiß HER2 auf Krebszellen bindet und dessen Wachstumssignale blockiert.',
+      ANTI_HER2_TKI:
+        'Eine zielgerichtete Tablette, die das HER2-Wachstumssignal im Inneren der Krebszelle blockiert.',
+      ANTI_VEGF:
+        'Ein Medikament, das VEGF blockiert, ein Signal, mit dem Tumoren neue Blutgefäße bilden.',
+      AROMATASE_INHIBITOR:
+        'Eine Tablette zur Hormontherapie, die das Östrogen im Körper senkt, indem sie das Enzym Aromatase blockiert. Sie wird bei hormonrezeptor-positivem Brustkrebs eingesetzt.',
+      CDK46_INHIBITOR:
+        'Eine zielgerichtete Tablette, die CDK4 und CDK6 blockiert, Eiweiße, die Krebszellen bei der Teilung helfen. Sie wird meist mit einer Hormontherapie gegeben.',
+      CHEMOTHERAPY:
+        'Ein Medikament, das schnell wachsende Zellen wie Krebszellen abtötet oder ihre Teilung stoppt.',
+      CTLA4_INHIBITOR:
+        'Eine Immuntherapie, die eine Bremse des Immunsystems namens CTLA-4 löst, damit es Krebszellen angreifen kann.',
+      EGFR_TKI:
+        'Eine zielgerichtete Tablette, die EGFR blockiert, ein Wachstumssignal, das manche Lungenkrebsarten mit einer EGFR-Veränderung antreibt.',
+      ENDOCRINE:
+        'Eine Hormontherapie, die Hormone wie Östrogen senkt oder ihre Wirkung auf Krebszellen blockiert, die sie zum Wachsen brauchen.',
+      KRAS_G12C_INHIBITOR:
+        'Eine zielgerichtete Tablette, die eine bestimmte Veränderung im Eiweiß KRAS blockiert, G12C genannt, die bei manchen Krebsarten vorkommt.',
+      MET_INHIBITOR:
+        'Eine zielgerichtete Tablette, die das Eiweiß MET blockiert, das manche Krebsarten mit einer MET-Veränderung antreibt.',
+      OTHER_TARGETED:
+        'Eine zielgerichtete Therapie: ein Medikament, das ein bestimmtes Eiweiß oder Signal blockiert, das manchen Krebsarten beim Wachsen hilft.',
+      PARP_INHIBITOR:
+        'Eine zielgerichtete Tablette, die PARP blockiert, ein Eiweiß, mit dem Zellen ihre DNA reparieren. Sie wird vor allem bei Krebs mit einer BRCA-Veränderung eingesetzt.',
+      PD1_PDL1_INHIBITOR:
+        'Eine Immuntherapie, die den Kontrollpunkt PD-1 oder PD-L1 blockiert, damit das Immunsystem Krebszellen erkennen und angreifen kann.',
+      PI3K_AKT_MTOR_INHIBITOR:
+        'Eine zielgerichtete Tablette, die den PI3K-, AKT- oder mTOR-Signalweg blockiert, ein Wachstumssignal, das bei manchen Krebsarten zu aktiv ist.',
+      PLATINUM:
+        'Eine Art Chemotherapie mit Platin. Sie bindet sich an die DNA, sodass sich Krebszellen nicht teilen können.',
+      RET_INHIBITOR:
+        'Eine zielgerichtete Tablette, die das Eiweiß RET blockiert, das manche Krebsarten mit einer RET-Veränderung antreibt.',
+      SERD: 'Eine Hormontherapie, die sich an den Östrogenrezeptor bindet und ihn abbaut, damit Östrogen die Krebszellen nicht mehr antreibt.',
+      TAXANE:
+        'Eine Art Chemotherapie, die verhindert, dass sich Krebszellen in zwei Zellen teilen.',
+    },
     nextTitle: 'Nächster Termin',
     nextNone: 'Kein Termin geplant.',
     openVisits: 'Termine öffnen',

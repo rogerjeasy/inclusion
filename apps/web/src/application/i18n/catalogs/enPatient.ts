@@ -602,6 +602,7 @@ export const enPatient = {
       IMPACT_COUNT: 'Public total: one more count (no content)',
       CONNECTIVITY_PROBE: 'Internet check (no content)',
       MODEL_PUBLIC_EXPLAINER: 'Explain a test: public question only, no results',
+      MODEL_PUBLIC_DRUG_EXPLAINER: 'Explain a medicine: its public name only, nothing about you',
       HEARTH_PAIRING: 'Family circle: pairing a device (encrypted)',
       HEARTH_SYNC: 'Family circle: shared updates (encrypted)',
       HEARTH_RELAY_REQUEST: 'Trial questions to a family device (encrypted, no cloud model)',
