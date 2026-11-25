@@ -7,6 +7,7 @@
 package app.inclusion.application
 
 import app.inclusion.domain.results.PublicTestPrompt
+import app.inclusion.records.PublicDrugPrompt
 import app.inclusion.records.ReportGlossary
 import app.inclusion.records.demoFeed
 import app.inclusion.records.narrativePhotoPrompt
@@ -49,6 +50,12 @@ data class Explanation(val text: String, val source: InferenceSource)
 interface TestExplainerPort {
     /** [allowCloud] is false in a demo: a demo never spends on a cloud model (on-device, then the glossary). */
     suspend fun explain(prompt: PublicTestPrompt, allowCloud: Boolean = true): Explanation?
+
+    /**
+     * Visit Loop's "What is capecitabine?" on the same cloud-preferring instance. Its only input is a
+     * [PublicDrugPrompt], buildable from the RxNorm table only. The default answers nothing (glossary).
+     */
+    suspend fun explain(prompt: PublicDrugPrompt, allowCloud: Boolean = true): Explanation? = null
 }
 
 class ResultsServices(

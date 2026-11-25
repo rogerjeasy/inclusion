@@ -85,6 +85,8 @@ enum class LedgerPurpose {
     ROUTING_TELEMETRY, IMPACT_COUNT,
     /** RBC-06: the public test explainer (a test's public name only; PREFER_IN_CLOUD). */
     MODEL_PUBLIC_EXPLAINER,
+    /** Visit Loop: the public drug explainer (a medicine's public name only; PREFER_IN_CLOUD). */
+    MODEL_PUBLIC_DRUG_EXPLAINER,
     /** Hearth (PRV-14): pairing, encrypted shared updates, the relay to and from a family device. */
     HEARTH_PAIRING, HEARTH_SYNC, HEARTH_RELAY_REQUEST, HEARTH_RELAY_VERDICTS, HEARTH_RELAY_SERVE,
     /** Hearth: setting up a direct, encrypted link to a family device (signals and the STUN lookup). */

@@ -10,6 +10,7 @@ import app.inclusion.application.InferenceSource
 import app.inclusion.domain.results.PublicTestPrompt
 import app.inclusion.infra.ExplainerBackend
 import app.inclusion.infra.Generated
+import app.inclusion.records.PublicDrugPrompt
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.GenerativeModel
@@ -38,8 +39,13 @@ class ExplainerGateway(app: FirebaseApp) : ExplainerBackend {
         }
     }
 
-    override suspend fun explain(prompt: PublicTestPrompt, cloud: Boolean, timeoutMs: Long): Generated {
-        val res = withTimeout(timeoutMs) { model(cloud).generateContent(prompt.text) }
+    override suspend fun explain(prompt: PublicTestPrompt, cloud: Boolean, timeoutMs: Long): Generated = generate(prompt.text, cloud, timeoutMs)
+
+    /** Visit Loop's public drug explainer: the same instances, a PublicDrugPrompt only. */
+    override suspend fun explain(prompt: PublicDrugPrompt, cloud: Boolean, timeoutMs: Long): Generated = generate(prompt.text, cloud, timeoutMs)
+
+    private suspend fun generate(publicText: String, cloud: Boolean, timeoutMs: Long): Generated {
+        val res = withTimeout(timeoutMs) { model(cloud).generateContent(publicText) }
         return Generated(res.text ?: "", if (res.inferenceSource == SdkSource.IN_CLOUD) InferenceSource.IN_CLOUD else InferenceSource.ON_DEVICE)
     }
 }
