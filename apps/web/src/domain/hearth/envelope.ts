@@ -177,6 +177,15 @@ export function parsePulseDay(v: unknown): PulseDay | null {
   return v as unknown as PulseDay;
 }
 
+/**
+ * The owner's sharing switches, in the circle document (sealed with the alert key, so every member
+ * reads them): `shareRecords` covers facts, results and the screening summary, `sharePulse` the
+ * Daily Pulse days. A missing field means sharing (the default); false means the owner withdrew
+ * that kind, so a caregiver says so instead of showing an empty list. Alerts are never covered.
+ */
+export const SHARING_KEYS = ['shareRecords', 'sharePulse'] as const;
+export type SharingKey = (typeof SHARING_KEYS)[number];
+
 export interface CircleDoc {
   readonly t: 'doc';
   readonly kind: DocKind;
@@ -274,7 +283,8 @@ function validField(kind: DocKind, key: string, v: unknown): boolean {
     case 'circle':
       return (
         (key === 'name' && isName(v)) ||
-        (key === 'clinicPhone' && typeof v === 'string' && /^[+0-9 ()-]{3,24}$/.test(v))
+        (key === 'clinicPhone' && typeof v === 'string' && /^[+0-9 ()-]{3,24}$/.test(v)) ||
+        (SHARING_KEYS.includes(key as SharingKey) && typeof v === 'boolean')
       );
     case 'caps':
       return key === 'device' && parseCaps(v) !== null;
