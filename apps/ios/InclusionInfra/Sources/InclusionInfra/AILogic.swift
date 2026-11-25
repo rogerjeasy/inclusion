@@ -23,7 +23,9 @@
 //   - the same @Generable types and tools (recordVerdicts) on both, so the output channel is identical.
 // The inference modes of the web and Android SDKs (InferenceMode) are applied here by `inferenceOrder`,
 // because the iOS SDK has no hybrid mode (HybridModel is gone since 13.0.0). Private text only ever reaches
-// `OnDeviceModel`: DeviceTask has no cloud path at all (ONLY_ON_DEVICE by construction).
+// `OnDeviceModel`: DeviceTask has no cloud path at all (ONLY_ON_DEVICE by construction). The judge's
+// on-device audit (JudgeRouter.audit, a guided AuditReading) is ONLY_ON_DEVICE too, whatever the dial
+// says: JudgeBackend.audit has no cloud model to call.
 // AILogicScanTests fails if a model session is opened anywhere else.
 //
 // Not available on the device: image input. Firebase's (pre-13.0) hybrid guide

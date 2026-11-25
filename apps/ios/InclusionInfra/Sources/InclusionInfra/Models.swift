@@ -110,6 +110,18 @@ extension RelayJudgeReply {
     }
 }
 
+/// The on-device audit's reading (the domain's auditResponseSchema as guided generation): the model
+/// copies the fact value and compares it before it answers; only `verdict` is used.
+@Generable struct AuditReading {
+    @Guide(description: "The fact value the statement depends on, copied from the facts") var value: String
+    @Guide(description: "The value compared with the statement: units, at least vs more than, equal values, months vs days") var check: String
+    @Guide(description: "TRUE if the facts prove the statement, FALSE if they disprove it, otherwise UNKNOWN", .anyOf(auditVerdictValues)) var verdict: String
+}
+
+extension AuditReading {
+    var json: JSONValue { ["value": .string(value), "check": .string(check), "verdict": .string(verdict)] }
+}
+
 @Generable struct QaReply {
     @Guide(description: "Whether the sentences answer the question") var found: Bool
     @Guide(description: "One to three short, plain sentences, or empty") var answer: String
@@ -244,6 +256,8 @@ protocol JudgeBackend: Sendable {
     func availability() -> ModelAvailability
     func onDevice(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, today: String) async throws -> JSONValue?
     func inCloud(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, today: String, model: String) async throws -> JSONValue?
+    /// The on-device audit of one question (Apple's SystemLanguageModel only; there is no cloud audit).
+    func audit(_ summary: DeidentifiedSummary, _ question: JudgeQuestion) async throws -> JSONValue
 }
 
 struct JudgeTimeout: Error {}
@@ -295,6 +309,27 @@ struct JudgeRouter: JudgePort {
             return JudgeResult(reply: .error(judgeError(error)), source: nil, fallback: fallback, latencyMs: ms())
         }
     }
+
+    /// The audit is a second reading by THIS device's model only: ONLY_ON_DEVICE whatever the dial
+    /// says, so it can never reach the cloud, and an error when there is no device model (the
+    /// screening then keeps the answer out of the cache). Its prompt, like the judge's, is built only
+    /// from the de-identified summary and a public question.
+    func audit(_ summary: DeidentifiedSummary, _ question: JudgeQuestion) async -> JudgeResult? {
+        let order = inferenceOrder(.onlyOnDevice, deviceAvailable: backend.availability() == .available, cloudAllowed: false)
+        guard order == [.ON_DEVICE] else { return JudgeResult(reply: .error(.sdk), source: nil, fallback: .unavailable) }
+        let started = Date()
+        let ms = { Int(Date().timeIntervalSince(started) * 1000) }
+        do {
+            let args = try await withTimeout(milliseconds: config.settings().judgeTimeoutMs) {
+                try await backend.audit(summary, question)
+            }
+            return JudgeResult(reply: .tool(args: args), source: .ON_DEVICE, latencyMs: ms())
+        } catch is JudgeTimeout {
+            return JudgeResult(reply: .error(.timeout), source: nil, fallback: .timeout, latencyMs: ms())
+        } catch {
+            return JudgeResult(reply: .error(judgeError(error)), source: nil, latencyMs: ms())
+        }
+    }
 }
 
 func judgeError(_ error: Error) -> JudgeError {
@@ -343,6 +378,13 @@ struct AILogicJudgeBackend: JudgeBackend {
         let sink = VerdictSink()
         try await egress.cloudJudge(summary, prompt: buildJudgeToolPrompt(summary, batch), model: model, tools: judgeTools(summary, today: today, sink: sink))
         return sink.payload
+    }
+
+    /// Guided generation on Apple's on-device model, never GeminiLanguageModel.
+    func audit(_ summary: DeidentifiedSummary, _ question: JudgeQuestion) async throws -> JSONValue {
+        let reading = try await OnDeviceModel.session().respond(to: buildAuditPrompt(summary, question), generating: AuditReading.self).content
+        await egress.ledger.append(onDeviceLedgerEntry)
+        return reading.json
     }
 }
 
