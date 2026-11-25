@@ -42,6 +42,7 @@ import app.inclusion.domain.engine.Group
 import app.inclusion.application.PatientView
 import app.inclusion.domain.hearth.CircleRole
 import app.inclusion.domain.hearth.DirectStatus
+import app.inclusion.domain.hearth.Envelope
 import app.inclusion.records.engineFacts
 import app.inclusion.domain.hearth.JudgeRung
 import app.inclusion.domain.hearth.Ladder
@@ -182,13 +183,36 @@ fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) 
                     }
                 }
             }
+            // Owner: what the circle sees. Off withdraws what was shared of that kind; alerts always go.
+            if (m.keys.role == CircleRole.owner) item {
+                SectionCard(t(R.string.hearth_shareTitle)) {
+                    Muted(t(R.string.hearth_shareBody))
+                    Toggle(t(R.string.hearth_shareRecords), m.share) { v -> scope.launch { hearth.setSharing(records = v) } }
+                    Muted(t(R.string.hearth_shareRecordsBody))
+                    Toggle(t(R.string.hearth_sharePulse), m.sharePulse) { v -> scope.launch { hearth.setSharing(pulse = v) } }
+                    Muted(t(R.string.hearth_sharePulseBody, "days" to Envelope.PULSE_SHARE_DAYS))
+                    Muted(t(R.string.hearth_shareOffNote))
+                    Text(t(R.string.hearth_shareAlertsNote))
+                }
+            }
             // Caregiver: what the patient shares, copied into this profile; this profile's changes go back for approval.
             if (m.keys.role == CircleRole.caregiver) item {
-                val shared = ui.shared
+                // A kind the patient turned off shows as one plain line, never as an empty list.
+                val sharing = ui.shared.sharing
+                val shared = ui.shared.let {
+                    it.copy(
+                        facts = if (sharing.records) it.facts else emptyMap(),
+                        results = if (sharing.records) it.results else emptyMap(),
+                        screening = it.screening.takeIf { sharing.records },
+                        pulse = if (sharing.pulse) it.pulse else emptyList(),
+                    )
+                }
                 val facts = engineFacts(view.state.facts)
                 var notice by remember { mutableStateOf<String?>(null) }
                 SectionCard(t(R.string.hearth_sharedTitle, "name" to m.keys.name)) {
-                    if (shared.facts.isEmpty() && shared.results.isEmpty() && shared.screening == null && shared.pulse.isEmpty()) Muted(t(R.string.hearth_sharedEmpty))
+                    if (!sharing.records) Muted(t(R.string.hearth_notSharingRecords, "name" to m.keys.name))
+                    if (!sharing.pulse) Muted(t(R.string.hearth_notSharingPulse, "name" to m.keys.name))
+                    if (sharing.records && sharing.pulse && shared.facts.isEmpty() && shared.results.isEmpty() && shared.screening == null && shared.pulse.isEmpty()) Muted(t(R.string.hearth_sharedEmpty))
                     shared.screening?.let { s ->
                         Text(t(R.string.hearth_sharedScreening, "date" to ctx.formatDate(s.at), "possible" to s.possible, "conversation" to s.conversation))
                     }
@@ -203,7 +227,7 @@ fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) 
                     }
                     val changes = HearthShare.localChanges(facts, shared.facts)
                     val sent = t(R.string.hearth_sendDone, "name" to m.keys.name)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (sharing.records) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(enabled = shared.facts.isNotEmpty(), onClick = {
                             val copy = HearthShare.toCopy(facts, shared.facts)
                             for ((id, f) in copy) app.patient.setFactValue(id, f)
@@ -213,7 +237,7 @@ fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) 
                             scope.launch { if (hearth.sendLocalChanges(facts) > 0) notice = sent }
                         }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_sendChanges, "count" to changes.size)) }
                     }
-                    if (changes.isEmpty()) Muted(t(R.string.hearth_sendNone, "name" to m.keys.name))
+                    if (sharing.records && changes.isEmpty()) Muted(t(R.string.hearth_sendNone, "name" to m.keys.name))
                     notice?.let { Text(it, fontWeight = FontWeight.SemiBold) }
                 }
             }

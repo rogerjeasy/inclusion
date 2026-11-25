@@ -202,7 +202,8 @@ open class InclusionApplication : Application() {
         scope.launch {
             kotlinx.coroutines.flow.combine(patient.view, circle.ui) { v, h ->
                 val m = h.membership
-                if (!v.ready || m == null || m.keys.role != app.inclusion.domain.hearth.CircleRole.owner) null
+                // Off: nothing is shared (setSharing withdrew it); back on, this emits again and shares it all.
+                if (!v.ready || m == null || m.keys.role != app.inclusion.domain.hearth.CircleRole.owner || !m.share) null
                 else m.keys.circle to app.inclusion.application.HearthShare.snapshot(v, v.screening.stats?.judgedOnFamily ?: 0)
             }.distinctUntilChanged().debounce(1_500).collect { s -> if (s != null) circle.share(s.second, workspaceVault) }
         }
@@ -210,7 +211,7 @@ open class InclusionApplication : Application() {
         scope.launch {
             kotlinx.coroutines.flow.combine(pulse.view, circle.ui) { p, h ->
                 val m = h.membership
-                if (!p.ready || m == null || m.keys.role != app.inclusion.domain.hearth.CircleRole.owner) null
+                if (!p.ready || m == null || m.keys.role != app.inclusion.domain.hearth.CircleRole.owner || !m.sharePulse) null
                 else m.keys.circle to app.inclusion.application.HearthShare.pulseDays(p.state.checkins, p.today)
             }.distinctUntilChanged().debounce(1_500).collect { s -> if (s != null) circle.sharePulse(s.second, workspaceVault) }
         }
