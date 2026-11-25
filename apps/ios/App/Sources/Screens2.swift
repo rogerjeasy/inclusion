@@ -492,6 +492,10 @@ struct DoorCheckView: View {
                         Banner(text: t("door_talk"))
                         Button(t("door_addToBrief")) { patient.rememberDoorCheck(r); added = true }.tapTarget()
                         if added { Banner(text: t("door_added"), tone: .success) }
+                        if let seed = therapySeed(therapyClass: r.therapyClass, label: r.label) {
+                            NavigationLink(t("crossroads_fromDoor")) { CrossroadsView(seed: seed) }.tapTarget()
+                            Muted(t("crossroads_fromDoorHint"))
+                        }
                     }
                 }
             }

@@ -44,6 +44,8 @@ private let rowKey: [CellRow: String] = [
 
 struct CrossroadsView: View {
     @Environment(PatientController.self) private var patient
+    /// Opened from Door Check: the drug just checked is path A.
+    var seed: TherapySeed?
     @State private var paths: [PathSpec] = []
     @State private var stop = crossroadsDefaultStopMonths
     @State private var scenarioId: String?
@@ -100,9 +102,16 @@ struct CrossroadsView: View {
                     }
                 }
             }
-            Section { Muted(t("crossroads_notAdvice")) }
+            Section {
+                Muted(t("crossroads_notAdvice"))
+                if let table { Muted(t("crossroads_asOf", ["date": formatDate(table.now)])) }
+            }
         }
-        .onAppear { if paths.isEmpty { paths = patient.crossroadsDefaults() } }
+        .onAppear {
+            guard paths.isEmpty else { return }
+            let defaults = patient.crossroadsDefaults()
+            paths = if let seed, !defaults.isEmpty { withTherapy(defaults, seed) } else { defaults }
+        }
         .onChange(of: paths) { narrative = nil; note = "crossroads_summaryTemplate" }
         .onChange(of: stop) { narrative = nil; note = "crossroads_summaryTemplate" }
         .navigationTitle(t("crossroads_nav"))
