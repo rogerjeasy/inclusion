@@ -112,6 +112,10 @@ enum class ValidationReason {
     UNCITED,
     CITED_UNAVAILABLE_FACT,
     CITED_FACT_NOT_IN_QUESTION,
+    /** The on-device audit (Audit.kt) gave a different answer: definitive UNKNOWN. */
+    AUDIT_DISAGREED,
+    /** The on-device audit could not be read: UNKNOWN, retried by the next screening. */
+    AUDIT_FAILED,
 }
 
 data class ValidatedVerdict(
@@ -164,7 +168,7 @@ private fun parseItems(payload: JsonElement): List<RawItem>? {
 }
 
 /** JSON.parse: strict RFC 8259 text, or null. kotlinx alone accepts some non-JSON literals. */
-private fun parseStrictJson(text: String): JsonElement? {
+internal fun parseStrictJson(text: String): JsonElement? {
     if (!isStrictJson(text)) return null
     return try {
         Json.parseToJsonElement(text)
