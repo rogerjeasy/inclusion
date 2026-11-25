@@ -1,7 +1,8 @@
 // Daily Pulse, deterministic half (mirror apps/web/src/domain/pulse/pulse.ts and
 // apps/web/src/application/pulse/agenda.ts, and the Kotlin :domain pulse package). The triage
-// engine evaluates triage-program-1 over the check-ins; trends, the weekly Symptom Story, ECOG
-// drift proposals and the visit-agenda items come from the same data. No model anywhere.
+// engine evaluates triage-program-1 over the check-ins (its rules and its self-care tips); trends,
+// weight change, the weekly Symptom Story, ECOG drift proposals and the visit-agenda items come from
+// the same data. No model anywhere.
 
 /// The tap-scale symptoms, in the order the check-in shows them.
 public let pulseSymptoms: [String] = [
@@ -54,8 +55,10 @@ public struct CheckIn: Sendable, Equatable {
     public var note: String?
     public var items: [PulseItem]
     public var triage: StoredTriage?
-    public init(date: String, at: String, ratings: PulseRatings, temperatureC: Double? = nil, note: String? = nil, items: [PulseItem] = [], triage: StoredTriage? = nil) {
-        self.date = date; self.at = at; self.ratings = ratings; self.temperatureC = temperatureC; self.note = note; self.items = items; self.triage = triage
+    /// Body weight in kg, one decimal (optional; the trend goes to the visit agenda).
+    public var weightKg: Double?
+    public init(date: String, at: String, ratings: PulseRatings, temperatureC: Double? = nil, note: String? = nil, items: [PulseItem] = [], triage: StoredTriage? = nil, weightKg: Double? = nil) {
+        self.date = date; self.at = at; self.ratings = ratings; self.temperatureC = temperatureC; self.note = note; self.items = items; self.triage = triage; self.weightKg = weightKg
     }
 }
 
@@ -74,8 +77,20 @@ public struct TriageRule: Sendable, Equatable {
     public let id: String, level: TriageLevel, when: TriageCondition, message: String, cites: [TriageCite]
 }
 public struct TriageSource: Sendable, Equatable { public let id: String, publisher: String, title: String, url: String }
+/// A self-care tip: shown under the day's triage when `when` holds; it never changes the level.
+public struct TriageTip: Sendable, Equatable {
+    public let id: String, when: TriageCondition, message: String, cites: [TriageCite]
+}
 public struct TriageProgram: Sendable, Equatable {
     public let revision: Int, rules: [TriageRule], sources: [TriageSource]
+    public var tips: [TriageTip] = []
+
+    static func parseCites(_ x: JSONValue) -> [TriageCite] {
+        (x["cites"]?.arrayValue ?? []).compactMap { c -> TriageCite? in
+            guard let s = c["source"]?.stringValue, let span = c["span"]?.stringValue else { return nil }
+            return TriageCite(source: s, span: span)
+        }
+    }
 
     static func condition(_ j: JSONValue?, _ depth: Int = 0) -> TriageCondition? {
         guard let j, depth <= 6, let op = j["op"]?.stringValue else { return nil }
@@ -106,10 +121,7 @@ public struct TriageProgram: Sendable, Equatable {
         for r in rawRules {
             guard let id = r["id"]?.stringValue, let level = r["level"]?.stringValue.flatMap(TriageLevel.init(rawValue:)), level != .GREEN,
                   let message = r["message"]?.stringValue, let when = condition(r["when"]) else { return nil }
-            let cites = (r["cites"]?.arrayValue ?? []).compactMap { c -> TriageCite? in
-                guard let s = c["source"]?.stringValue, let span = c["span"]?.stringValue else { return nil }
-                return TriageCite(source: s, span: span)
-            }
+            let cites = parseCites(r)
             guard !cites.isEmpty else { return nil }
             rules.append(TriageRule(id: id, level: level, when: when, message: message, cites: cites))
         }
@@ -117,11 +129,21 @@ public struct TriageProgram: Sendable, Equatable {
             guard let id = s["id"]?.stringValue else { return nil }
             return TriageSource(id: id, publisher: s["publisher"]?.stringValue ?? "", title: s["title"]?.stringValue ?? "", url: s["url"]?.stringValue ?? "")
         }
+        var tips: [TriageTip] = []
+        if let rawTips = o["tips"] {
+            guard let list = rawTips.arrayValue else { return nil }
+            for x in list {
+                guard let id = x["id"]?.stringValue, let message = x["message"]?.stringValue, let when = condition(x["when"]) else { return nil }
+                let cites = parseCites(x)
+                guard !cites.isEmpty else { return nil }
+                tips.append(TriageTip(id: id, when: when, message: message, cites: cites))
+            }
+        }
         let fever = rules.contains { r in
             if r.level == .RED, case .temperatureAtLeast(let c) = r.when { return c <= feverC }
             return false
         }
-        return fever ? TriageProgram(revision: revision, rules: rules, sources: sources) : nil
+        return fever ? TriageProgram(revision: revision, rules: rules, sources: sources, tips: tips) : nil
     }
 
     /// The newer valid program (by revision), else `fallback`.
@@ -143,6 +165,20 @@ public func cleanTemperature(_ c: Double) -> Double? {
     guard c.isFinite else { return nil }
     let r = round1(c)
     return r >= minTemperatureC && r <= maxTemperatureC ? r : nil
+}
+
+public let minWeightKg = 20.0
+public let maxWeightKg = 300.0
+private let kgPerPound = 0.45359237
+
+public func poundsToKg(_ lb: Double) -> Double { round1(lb * kgPerPound) }
+public func kgToPounds(_ kg: Double) -> Double { round1(kg / kgPerPound) }
+
+/// A plausible body weight in kg (one decimal), or nil.
+public func cleanWeight(_ kg: Double) -> Double? {
+    guard kg.isFinite else { return nil }
+    let r = round1(kg)
+    return r >= minWeightKg && r <= maxWeightKg ? r : nil
 }
 
 public func pulseScore(_ c: CheckIn?, _ symptom: String, _ attribute: String) -> Int {
@@ -175,7 +211,13 @@ private func byDate(_ checkins: [CheckIn]) -> [String: CheckIn] {
 // MARK: - Triage
 
 public struct FiredRule: Sendable, Equatable { public let id: String, level: TriageLevel, message: String, cites: [TriageCite] }
-public struct TriageResult: Sendable, Equatable { public let level: TriageLevel, fired: [FiredRule], revision: Int }
+/// A self-care tip whose condition holds today.
+public struct ShownTip: Sendable, Equatable { public let id: String, message: String, cites: [TriageCite] }
+public struct TriageResult: Sendable, Equatable {
+    public let level: TriageLevel, fired: [FiredRule], revision: Int
+    /// The program's self-care tips that hold today, in program order.
+    public var tips: [ShownTip] = []
+}
 
 private func holds(_ cond: TriageCondition, _ date: String, _ days: [String: CheckIn], _ depth: Int) -> Bool {
     let today = days[date]
@@ -195,8 +237,10 @@ public func triage(_ program: TriageProgram, _ checkins: [CheckIn], _ date: Stri
     let days = byDate(checkins.filter { $0.date <= date })
     let fired = days[date] == nil ? [] : program.rules.filter { holds($0.when, date, days, 0) }
         .map { FiredRule(id: $0.id, level: $0.level, message: $0.message, cites: $0.cites) }
+    let tips = days[date] == nil ? [] : program.tips.filter { holds($0.when, date, days, 0) }
+        .map { ShownTip(id: $0.id, message: $0.message, cites: $0.cites) }
     let ordered = fired.filter { $0.level == .RED } + fired.filter { $0.level == .AMBER }
-    return TriageResult(level: ordered.first?.level ?? .GREEN, fired: ordered, revision: program.revision)
+    return TriageResult(level: ordered.first?.level ?? .GREEN, fired: ordered, revision: program.revision, tips: tips)
 }
 
 // MARK: - Trends
@@ -217,6 +261,18 @@ public func fatigueStreak(_ checkins: [CheckIn], _ end: String) -> Int {
     var n = 0
     while let c = days[d], pulseScore(c, "fatigue", "severity") >= 2 { n += 1; d = shift(d, -1) }
     return n
+}
+
+/// The first and the latest weight logged in the window, and the percent lost (negative: gained).
+public struct WeightChange: Sendable, Equatable { public let fromKg: Double, fromDate: String, toKg: Double, toDate: String, lossPercent: Double }
+
+public let weightWindowDays = 30
+
+public func weightChange(_ checkins: [CheckIn], _ end: String, _ n: Int = weightWindowDays) -> WeightChange? {
+    let days = byDate(checkins)
+    let weighed = lastDays(end, n).compactMap { d in days[d]?.weightKg.map { (d, $0) } }
+    guard weighed.count >= 2, let first = weighed.first, let last = weighed.last else { return nil }
+    return WeightChange(fromKg: first.1, fromDate: first.0, toKg: last.1, toDate: last.0, lossPercent: round1((first.1 - last.1) / first.1 * 100))
 }
 
 // MARK: - Fact drift (ECOG)
@@ -295,6 +351,9 @@ public struct PulseAgendaItem: Sendable, Equatable {
 
 public let agendaWindowDays = 14
 public let activityStreakDays = 3
+/// Weight lost (percent) before the agenda raises it: CTCAE grade 1 starts at 5%, grade 2 at 10%.
+public let weightLossPercent = 5.0
+public let weightLossSoonerPercent = 10.0
 
 public func pulseAgendaItems(_ checkins: [CheckIn], _ now: String) -> [PulseAgendaItem] {
     let today = String(now.prefix(10))
@@ -314,6 +373,11 @@ public func pulseAgendaItems(_ checkins: [CheckIn], _ now: String) -> [PulseAgen
         out.append(PulseAgendaItem(id: "pulse-symptom-\(s)", kind: .symptom, urgency: (rated.max() ?? 0) >= 3 ? 2 : 1,
                                       messageKey: "pulse.agenda.symptoms.\(s)", params: ["days": .number(Double(days)), "window": .number(Double(agendaWindowDays))],
                                       sourceRef: "pulse:symptom:\(s)"))
+    }
+    if let w = weightChange(checkins, today), w.lossPercent >= weightLossPercent {
+        out.append(PulseAgendaItem(id: "pulse-weight", kind: .symptom, urgency: w.lossPercent >= weightLossSoonerPercent ? 2 : 1, messageKey: "pulse.agenda.weight",
+                                      params: ["percent": .number(w.lossPercent), "from": .number(w.fromKg), "to": .number(w.toKg), "date": .text(w.fromDate), "window": .number(Double(weightWindowDays))],
+                                      sourceRef: "pulse:trend:weight"))
     }
     let streak = fatigueStreak(checkins, today)
     if streak >= activityStreakDays {

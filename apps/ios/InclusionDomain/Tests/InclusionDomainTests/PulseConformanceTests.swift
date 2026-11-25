@@ -15,14 +15,14 @@ struct PulseConformanceTests {
         (v["checkins"]?.arrayValue ?? []).map { c in
             let date = c["date"]?.stringValue ?? ""
             let ratings = (c["ratings"]?.objectValue ?? [:]).mapValues { r in (r.objectValue ?? [:]).compactMapValues { $0.finiteNumber.map { Int($0) } } }
-            return CheckIn(date: date, at: "\(date)T12:00:00.000Z", ratings: ratings, temperatureC: c["temperatureC"]?.finiteNumber)
+            return CheckIn(date: date, at: "\(date)T12:00:00.000Z", ratings: ratings, temperatureC: c["temperatureC"]?.finiteNumber, weightKg: c["weightKg"]?.finiteNumber)
         }
     }
 
     @Test func everyTriageVectorMatches() throws {
         let program = try Self.program()
         let files = ConformanceFiles.jsonFiles(in: Self.triageDir)
-        #expect(files.count >= 7)
+        #expect(files.count >= 10)
         for f in files {
             let v = try ConformanceFiles.decode(JSONValue.self, Self.triageDir.appendingPathComponent(f))
             let id = v["id"]?.stringValue ?? f
@@ -33,6 +33,7 @@ struct PulseConformanceTests {
             let r = triage(program, cs, today)
             #expect(r.level.rawValue == expect["level"]?.stringValue, "\(id) level")
             #expect(r.fired.map(\.id) == (expect["rules"]?.arrayValue ?? []).compactMap(\.stringValue), "\(id) rules")
+            #expect(r.tips.map(\.id) == (expect["tips"]?.arrayValue ?? []).compactMap(\.stringValue), "\(id) tips")
             #expect(fatigueStreak(cs, today) == expect["fatigueStreak"]?.finiteNumber.map { Int($0) }, "\(id) streak")
             let drift = driftProposals(cs, today, ecog).map { "\($0.fact):\($0.value):\($0.days)" }
             let wantDrift = (expect["drift"]?.arrayValue ?? []).map { d in
@@ -50,6 +51,16 @@ struct PulseConformanceTests {
             #expect(story.temperature.feverDays == s["feverDays"]?.finiteNumber.map { Int($0) }, "\(id) feverDays")
             #expect(story.temperature.max == s["maxTemperature"]?.finiteNumber, "\(id) max")
             #expect(story.symptoms.map(\.symptom) == (s["symptoms"]?.arrayValue ?? []).compactMap(\.stringValue), "\(id) story")
+            if let w = expect["weight"] {
+                let got = weightChange(cs, today)
+                #expect(got?.fromKg == w["fromKg"]?.finiteNumber, "\(id) weight from")
+                #expect(got?.toKg == w["toKg"]?.finiteNumber, "\(id) weight to")
+                #expect(got?.lossPercent == w["lossPercent"]?.finiteNumber, "\(id) weight lost")
+            }
+            for pair in v["pounds"]?.arrayValue ?? [] {
+                let xs = (pair.arrayValue ?? []).compactMap(\.finiteNumber)
+                #expect(poundsToKg(xs[0]) == xs[1], "\(id) \(xs[0]) lb")
+            }
             for pair in v["fahrenheit"]?.arrayValue ?? [] {
                 let xs = (pair.arrayValue ?? []).compactMap(\.finiteNumber)
                 #expect(fahrenheitToCelsius(xs[0]) == xs[1], "\(id) \(xs[0]) °F")
