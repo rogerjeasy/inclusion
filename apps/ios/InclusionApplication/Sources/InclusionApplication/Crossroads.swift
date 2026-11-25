@@ -93,6 +93,29 @@ public func defaultPaths(_ results: ScreeningResults, _ calendar: [CalendarEntry
     return Array(out.prefix(crossroadsMaxPaths))
 }
 
+/// A standard treatment the patient already looked at (Door Check), to open Crossroads on.
+public struct TherapySeed: Sendable, Equatable, Hashable {
+    public let therapyClass: String
+    public let label: String
+}
+
+/// Door Check's hand-off, checked like a vault read: a known drug type and a short label, or nil.
+public func therapySeed(therapyClass: String?, label: String?) -> TherapySeed? {
+    guard let therapyClass, (FactCatalog.def("prior_therapy_classes")?.domain ?? []).contains(therapyClass) else { return nil }
+    let name = (label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    return TherapySeed(therapyClass: therapyClass, label: name.isEmpty ? therapyClass : String(name.prefix(80)))
+}
+
+/// The starting paths with the patient's own treatment as path A (mirror withTherapy on the web):
+/// a therapy path it would duplicate (same class, or none picked yet) gives way, and when that makes
+/// one path too many, the last other therapy path gives way so the trial and waiting stay.
+public func withTherapy(_ paths: [PathSpec], _ seed: TherapySeed) -> [PathSpec] {
+    var out = [PathSpec(kind: .therapy, therapyClass: seed.therapyClass, label: seed.label)]
+    out += paths.filter { $0.kind != .therapy || ($0.therapyClass != nil && $0.therapyClass != seed.therapyClass) }
+    if out.count > crossroadsMaxPaths, let last = out.lastIndex(where: { $0.kind == .therapy }), last > 0 { out.remove(at: last) }
+    return Array(out.prefix(crossroadsMaxPaths))
+}
+
 // MARK: - The comparison table
 
 public enum CellRow: String, Sendable, CaseIterable {
