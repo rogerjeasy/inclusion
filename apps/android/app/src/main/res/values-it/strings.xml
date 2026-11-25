@@ -2219,6 +2219,17 @@
     <string name="hearth_sharedEmpty">Ancora niente di condiviso.</string>
     <string name="hearth_sharedScreening">Ultima verifica degli studi: {date}. Possibili corrispondenze: {possible}. Da discutere: {conversation}.</string>
     <string name="hearth_sharedFacts">Dati condivisi: {count}.</string>
+    <string name="hearth_pulseTitle">Polso quotidiano</string>
+    <string name="hearth_pulseEmpty">Nessun controllo condiviso per ora.</string>
+    <string name="hearth_pulseDay">{date}: {level}</string>
+    <string name="hearth_pulseWorst">Il più forte: {list}.</string>
+    <string name="hearth_pulseSymptom">{symptom} ({level})</string>
+    <string name="hearth_pulseTemp">Temperatura: {value} °C.</string>
+    <string name="hearth_pulseNote">Solo il livello e quanto era forte ogni sintomo. Le parole di {name} restano sul suo dispositivo.</string>
+    <string name="hearth_pulseLevel_RED">chiamare subito l’équipe di cura</string>
+    <string name="hearth_pulseLevel_AMBER">avvisare oggi l’équipe di cura</string>
+    <string name="hearth_pulseLevel_GREEN">nessun segnale d’allarme</string>
+    <string name="hearth_pulseLevel_NONE">controllo fatto</string>
     <string name="hearth_copyFacts">Copia in questo profilo</string>
     <string name="hearth_copyDone">{count} dati copiati in questo profilo.</string>
     <string name="hearth_sendChanges">Invia le mie modifiche ({count})</string>

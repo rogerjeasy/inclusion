@@ -2219,6 +2219,17 @@
     <string name="hearth_sharedEmpty">Nothing has been shared yet.</string>
     <string name="hearth_sharedScreening">Last trial check: {date}. Possible matches: {possible}. To talk about: {conversation}.</string>
     <string name="hearth_sharedFacts">Shared facts: {count}.</string>
+    <string name="hearth_pulseTitle">Daily Pulse</string>
+    <string name="hearth_pulseEmpty">No check-ins shared yet.</string>
+    <string name="hearth_pulseDay">{date}: {level}</string>
+    <string name="hearth_pulseWorst">Worst: {list}.</string>
+    <string name="hearth_pulseSymptom">{symptom} ({level})</string>
+    <string name="hearth_pulseTemp">Temperature: {value} °C.</string>
+    <string name="hearth_pulseNote">Only the level and how bad each symptom was. {name}’s own words stay on their device.</string>
+    <string name="hearth_pulseLevel_RED">call the care team now</string>
+    <string name="hearth_pulseLevel_AMBER">tell the care team today</string>
+    <string name="hearth_pulseLevel_GREEN">no warning sign</string>
+    <string name="hearth_pulseLevel_NONE">checked in</string>
     <string name="hearth_copyFacts">Copy into this profile</string>
     <string name="hearth_copyDone">Copied {count} facts into this profile.</string>
     <string name="hearth_sendChanges">Send my changes ({count})</string>

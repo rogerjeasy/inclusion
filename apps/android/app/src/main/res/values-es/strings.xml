@@ -2219,6 +2219,17 @@
     <string name="hearth_sharedEmpty">Todavía no se ha compartido nada.</string>
     <string name="hearth_sharedScreening">Última revisión de ensayos: {date}. Posibles coincidencias: {possible}. Para hablar: {conversation}.</string>
     <string name="hearth_sharedFacts">Datos compartidos: {count}.</string>
+    <string name="hearth_pulseTitle">Pulso diario</string>
+    <string name="hearth_pulseEmpty">Todavía no se ha compartido ningún registro.</string>
+    <string name="hearth_pulseDay">{date}: {level}</string>
+    <string name="hearth_pulseWorst">Lo peor: {list}.</string>
+    <string name="hearth_pulseSymptom">{symptom} ({level})</string>
+    <string name="hearth_pulseTemp">Temperatura: {value} °C.</string>
+    <string name="hearth_pulseNote">Solo el nivel y la intensidad de cada síntoma. Las palabras de {name} se quedan en su dispositivo.</string>
+    <string name="hearth_pulseLevel_RED">llamar al equipo médico ahora</string>
+    <string name="hearth_pulseLevel_AMBER">avisar al equipo médico hoy</string>
+    <string name="hearth_pulseLevel_GREEN">ninguna señal de alerta</string>
+    <string name="hearth_pulseLevel_NONE">registro hecho</string>
     <string name="hearth_copyFacts">Copiar a este perfil</string>
     <string name="hearth_copyDone">Se copiaron {count} datos a este perfil.</string>
     <string name="hearth_sendChanges">Enviar mis cambios ({count})</string>

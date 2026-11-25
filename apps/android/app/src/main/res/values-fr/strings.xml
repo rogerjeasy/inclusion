@@ -2219,6 +2219,17 @@
     <string name="hearth_sharedEmpty">Rien n’a encore été partagé.</string>
     <string name="hearth_sharedScreening">Dernière vérification des essais : {date}. Correspondances possibles : {possible}. À discuter : {conversation}.</string>
     <string name="hearth_sharedFacts">Faits partagés : {count}.</string>
+    <string name="hearth_pulseTitle">Pouls du jour</string>
+    <string name="hearth_pulseEmpty">Aucun bilan partagé pour l’instant.</string>
+    <string name="hearth_pulseDay">{date} : {level}</string>
+    <string name="hearth_pulseWorst">Le plus fort : {list}.</string>
+    <string name="hearth_pulseSymptom">{symptom} ({level})</string>
+    <string name="hearth_pulseTemp">Température : {value} °C.</string>
+    <string name="hearth_pulseNote">Seulement le niveau et l’intensité de chaque symptôme. Les mots de {name} restent sur son appareil.</string>
+    <string name="hearth_pulseLevel_RED">appeler l’équipe soignante maintenant</string>
+    <string name="hearth_pulseLevel_AMBER">prévenir l’équipe soignante aujourd’hui</string>
+    <string name="hearth_pulseLevel_GREEN">aucun signe d’alerte</string>
+    <string name="hearth_pulseLevel_NONE">bilan fait</string>
     <string name="hearth_copyFacts">Copier dans ce profil</string>
     <string name="hearth_copyDone">{count} faits copiés dans ce profil.</string>
     <string name="hearth_sendChanges">Envoyer mes changements ({count})</string>
