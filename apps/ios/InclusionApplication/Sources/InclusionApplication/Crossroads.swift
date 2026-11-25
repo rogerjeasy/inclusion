@@ -232,15 +232,24 @@ public func narrativePrompt(_ t: ComparisonTable, language: String) -> String {
     ] + lines + ["", "Return JSON: {\"sentences\":[{\"text\":\"...\",\"cites\":[\"A.closed\"]}]}"]).joined(separator: "\n")
 }
 
-private let forbidden = [
-    "\\b(?:recommend\\w*|should|best|better|worse|prefer\\w*|ideal|optimal|choose|wisest)\\b",
-    "\\b(?:survival|survive|efficacy|effective\\w*|response rate|cure\\w*|prognosis|life expectancy)\\b",
-    "\\b(?:eligible|ineligible|qualif\\w+)\\b",
-    "\\b(?:recommand\\w*|devriez|meilleur\\w*|pire|survie|efficacit\\w*|éligible)\\b",
-    "\\b(?:recomiend\\w*|recomend\\w*|debería\\w*|mejor\\w*|peor|supervivencia|eficacia|elegible)\\b",
-    "\\b(?:empfehl\\w*|sollten|besser\\w*|beste\\w*|schlechter\\w*|überleben\\w*|wirksam\\w*|geeignet)\\b",
-    "\\b(?:raccomand\\w*|dovrebbe|miglior\\w*|peggior\\w*|sopravvivenza|efficacia|idone\\w*)\\b",
+/// Advice, ranking, prognosis or a verdict about the reader, in the five app languages: the web's
+/// word lists, checked equal by the shared vectors (packages/conformance/crossroads).
+public let crossroadsForbiddenWords = [
+    "recommend\\w*|should|best|better|worse|prefer\\w*|ideal|optimal|choose|wisest",
+    "survival|survive|efficacy|effective\\w*|response rate|cure\\w*|prognosis|life expectancy",
+    "eligible|ineligible|qualif\\w+",
+    "recommand\\w*|devriez|meilleur\\w*|pire|survie|efficacit\\w*|éligible",
+    "recomiend\\w*|recomend\\w*|debería\\w*|mejor\\w*|peor|supervivencia|eficacia|elegible",
+    "empfehl\\w*|sollten|besser\\w*|beste\\w*|schlechter\\w*|überleben\\w*|wirksam\\w*|geeignet",
+    "raccomand\\w*|dovrebbe|miglior\\w*|peggior\\w*|sopravvivenza|efficacia|idone\\w*",
 ]
+
+/// A word character in any script, with the edges spelled out as on the web and Android (where
+/// `\b` and `\w` are ASCII-only), so all three drop the same sentences.
+private let wordChar = "[\\p{L}\\p{N}_]"
+private let forbidden = crossroadsForbiddenWords.map {
+    "(?<!\(wordChar))(?:\($0.replacingOccurrences(of: "\\w", with: wordChar)))(?!\(wordChar))"
+}
 
 private func matches(_ s: String, _ pattern: String) -> [String] {
     guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
