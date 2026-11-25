@@ -329,6 +329,43 @@ class HearthTest {
     }
 
     @Test
+    fun `a share still waiting when the workspace switches is dropped, and never reaches the other profile's circle`() = runBlocking<Unit> {
+        val mailbox = GatedMailbox(MemoryMailbox())
+        val c = circle(mailbox.inner)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default + kotlinx.coroutines.SupervisorJob())
+        val hearth = app.inclusion.application.HearthController(crypto, mailbox, noModel, scope)
+        val a = Vault()
+        hearth.bind(a)
+        hearth.create("Rosa", "Rosa's phone")
+        val circleA = hearth.ui.value.membership!!.keys.circle
+        // Another profile on this device, with its own circle.
+        val other = c.announce(c.create("Ben", "Ben's phone"))
+        val b = Vault().also { it.map[app.inclusion.application.HearthController.KEY] = app.inclusion.application.HearthController.encode(other) }
+
+        // A slow alert holds the turn; the profile switch waits behind it, then Rosa's share.
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        mailbox.gate = gate
+        val alert = async(kotlinx.coroutines.Dispatchers.Default) { hearth.publishCircleAlert("TEST", "hearth.alertMsg.test", mapOf("name" to "Rosa")) }
+        mailbox.waiting.await()
+        val switch = async(kotlinx.coroutines.Dispatchers.Default) { hearth.bind(b) }
+        kotlinx.coroutines.delay(100)
+        val share = async(kotlinx.coroutines.Dispatchers.Default) { hearth.share(snapshot, a) }
+        kotlinx.coroutines.delay(100)
+        gate.complete(Unit)
+        alert.await(); switch.await(); share.await()
+
+        assertEquals(other.keys.circle, hearth.ui.value.membership?.keys?.circle)
+        assertNull(hearth.ui.value.membership!!.own[DocKind.facts])
+        val bDocs = c.readView(other, mailbox.inner.list(other.keys.circle, "hearthDocs"))
+        assertNull(bDocs.merged[DocKind.facts])
+        // Rosa's circle never got the dropped snapshot either.
+        val aOwner = app.inclusion.application.HearthController.decode(a.map[app.inclusion.application.HearthController.KEY]!!.jsonObject)
+        assertNull(aOwner.own[DocKind.facts])
+        assertNull(c.readView(aOwner, mailbox.inner.list(circleA, "hearthDocs")).merged[DocKind.facts])
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+    }
+
+    @Test
     fun `a caregiver sees what is shared, sends its changes, and gets one quiet notice per new alert`() = runBlocking<Unit> {
         val mailbox = MemoryMailbox()
         val c = circle(mailbox)
