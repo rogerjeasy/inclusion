@@ -28,13 +28,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.inclusion.BuildConfig
 import app.inclusion.InclusionApplication
 import app.inclusion.R
+import app.inclusion.application.HearthShare
 import app.inclusion.application.ModelAvailability
+import app.inclusion.domain.engine.Group
 import app.inclusion.application.PatientView
 import app.inclusion.domain.hearth.CircleRole
 import app.inclusion.domain.hearth.DirectStatus
@@ -178,6 +182,40 @@ fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) 
                     }
                 }
             }
+            // Caregiver: what the patient shares, copied into this profile; this profile's changes go back for approval.
+            if (m.keys.role == CircleRole.caregiver) item {
+                val shared = ui.shared
+                val facts = engineFacts(view.state.facts)
+                var notice by remember { mutableStateOf<String?>(null) }
+                SectionCard(t(R.string.hearth_sharedTitle, "name" to m.keys.name)) {
+                    if (shared.facts.isEmpty() && shared.results.isEmpty() && shared.screening == null) Muted(t(R.string.hearth_sharedEmpty))
+                    shared.screening?.let { s ->
+                        Text(t(R.string.hearth_sharedScreening, "date" to ctx.formatDate(s.at), "possible" to s.possible, "conversation" to s.conversation))
+                    }
+                    for ((nct, group) in shared.results) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        runCatching { Group.valueOf(group) }.getOrNull()?.let { GroupChip(it) }
+                        Text(view.programsById[nct]?.title ?: nct, modifier = Modifier.align(Alignment.CenterVertically))
+                    }
+                    if (shared.facts.isNotEmpty()) {
+                        Text(t(R.string.hearth_sharedFacts, "count" to shared.facts.size), fontWeight = FontWeight.SemiBold)
+                        for ((id, f) in shared.facts) Text("${ctx.factLabel(id)}: ${ctx.valueLabel(id, f.value)}")
+                    }
+                    val changes = HearthShare.localChanges(facts, shared.facts)
+                    val sent = t(R.string.hearth_sendDone, "name" to m.keys.name)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(enabled = shared.facts.isNotEmpty(), onClick = {
+                            val copy = HearthShare.toCopy(facts, shared.facts)
+                            for ((id, f) in copy) app.patient.setFactValue(id, f)
+                            notice = ctx.t(R.string.hearth_copyDone, "count" to copy.size)
+                        }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_copyFacts)) }
+                        Button(enabled = changes.isNotEmpty(), onClick = {
+                            scope.launch { if (hearth.sendLocalChanges(facts) > 0) notice = sent }
+                        }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_sendChanges, "count" to changes.size)) }
+                    }
+                    if (changes.isEmpty()) Muted(t(R.string.hearth_sendNone, "name" to m.keys.name))
+                    notice?.let { Text(it, fontWeight = FontWeight.SemiBold) }
+                }
+            }
             item {
                 SectionCard(t(R.string.hearth_alertsTitle)) {
                     if (ui.alerts.isEmpty()) Muted(t(R.string.hearth_alertsEmpty))
@@ -187,6 +225,17 @@ fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) 
                         if (phone != null) Button(onClick = {
                             ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.filter { it.isDigit() || it == '+' })))
                         }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.hearth_callClinic)) } else Muted(t(R.string.hearth_noClinicPhone))
+                    }
+                    // Owner: the clinic's number, so every alert has its Call the clinic button.
+                    if (m.keys.role == CircleRole.owner) {
+                        var phone by remember(ui.clinicPhone) { mutableStateOf(ui.clinicPhone ?: "") }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
+                            OutlinedTextField(phone, { phone = it.take(24) }, label = { Text(t(R.string.hearth_clinicPhone)) }, singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+                            OutlinedButton(onClick = { scope.launch { hearth.setClinicPhone(phone) } }, modifier = Modifier.heightIn(min = Tap).align(Alignment.CenterVertically)) {
+                                Text(t(R.string.hearth_save))
+                            }
+                        }
                     }
                     if (m.keys.role != CircleRole.viewer) OutlinedButton(onClick = {
                         scope.launch { hearth.publishCircleAlert("TEST", "hearth.alertMsg.test", mapOf("name" to m.keys.name)) }
@@ -198,7 +247,9 @@ fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) 
                 SectionCard(t(R.string.hearth_relayTitle)) {
                     Toggle(t(R.string.hearth_familyToggle), m.familyRelay) { v -> scope.launch { hearth.setSettings(familyRelay = v) } }
                     Muted(t(R.string.hearth_familyToggleBody))
-                    if (view.modelAvailability == ModelAvailability.AVAILABLE) {
+                    // A viewer gets alerts only: it never hosts.
+                    if (m.keys.role == CircleRole.viewer) Unit
+                    else if (view.modelAvailability == ModelAvailability.AVAILABLE) {
                         Toggle(t(R.string.hearth_hostToggle), m.host) { v -> scope.launch { hearth.setSettings(host = v) } }
                         if (m.host) Toggle(t(R.string.hearth_autoServe), m.autoServe) { v -> scope.launch { hearth.setSettings(autoServe = v) } }
                     } else Muted(t(R.string.hearth_hostNoModel))
