@@ -18,6 +18,7 @@ import {
   type Joining,
 } from './circle';
 import type { MailItem } from './ports';
+import { CircleSession } from './session';
 import { circleSharing, sharingWrites } from './sharing';
 import { parseHearth, type HearthMembership } from './state';
 
@@ -138,6 +139,31 @@ describe('Hearth sharing switches', () => {
     m = await apply(c.deps, m);
     view = await readView(c.deps, c.ana, await all(c.deps, m.keys.circle, 'hearthDocs'));
     expect(circleSharing(view.merged.circle)).toEqual({ records: true, pulse: true });
+  });
+
+  it('a share queued before the switch went off never goes out after it', async () => {
+    const c = await circleWithCaregiver();
+    const session = new CircleSession(c.deps, c.owner, {
+      onMembership: () => undefined,
+      onView: () => undefined,
+    });
+    const on = (m: HearthMembership) => m.settings.share;
+    // In turn: the switch goes off, then the share that was already on its way comes up.
+    const off = session.update((m) => ({ ...m, settings: { ...m.settings, share: false } }));
+    const late = session.publish('facts', { ecog: { value: 1 } }, on);
+    await Promise.all([off, late]);
+    expect(session.membership.own.facts).toBeUndefined();
+    const view = await readView(
+      c.deps,
+      c.ana,
+      await all(c.deps, c.owner.keys.circle, 'hearthDocs'),
+    );
+    expect(view.merged.facts).toBeUndefined();
+    // Back on, it goes out.
+    await session.update((m) => ({ ...m, settings: { ...m.settings, share: true } }));
+    await session.publish('facts', { ecog: { value: 1 } }, on);
+    expect(session.membership.own.facts?.ecog?.v).toEqual({ value: 1 });
+    session.close();
   });
 
   it('a caregiver never publishes sharing switches', async () => {

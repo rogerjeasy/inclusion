@@ -145,8 +145,19 @@ export class CircleSession {
     void this.processInbox();
   }
 
-  publish(kind: DocKind, fields: Readonly<Record<string, unknown>>): Promise<void> {
-    return this.run(async () => this.set(await publish(this.deps, this.m, kind, fields)));
+  /**
+   * Publishes in turn. `allowed` is checked on the membership as it is when this write's turn
+   * comes, so a share queued before the patient turned sharing off never goes out after it.
+   */
+  publish(
+    kind: DocKind,
+    fields: Readonly<Record<string, unknown>>,
+    allowed?: (m: HearthMembership) => boolean,
+  ): Promise<void> {
+    return this.run(async () => {
+      if (allowed && !allowed(this.m)) return;
+      this.set(await publish(this.deps, this.m, kind, fields));
+    });
   }
 
   /** Runs an async change of the membership in turn (admitting a joiner, for example). */

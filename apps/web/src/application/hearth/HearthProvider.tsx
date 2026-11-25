@@ -391,12 +391,15 @@ export function HearthProvider({
       for (const tr of trialsNow) if (tr.group !== 'NOT_A_MATCH') results[tr.nctId] = tr.group;
       for (const id of Object.keys(m.own.results ?? {})) if (!(id in results)) results[id] = null;
       const last = patient.state.lastScreening;
+      // Checked again at each write's turn: a switch turned off meanwhile wins.
+      const on = (x: HearthMembership) => x.settings.share;
       void (async () => {
-        if (!same(lwwValues(m.own.facts ?? {}), facts)) await s.publish('facts', fields);
+        if (!same(lwwValues(m.own.facts ?? {}), facts)) await s.publish('facts', fields, on);
         const liveResults = Object.fromEntries(
           Object.entries(results).filter(([, v]) => v !== null),
         );
-        if (!same(lwwValues(m.own.results ?? {}), liveResults)) await s.publish('results', results);
+        if (!same(lwwValues(m.own.results ?? {}), liveResults))
+          await s.publish('results', results, on);
         if (last) {
           const info: ScreeningInfo = {
             at: last.at.length === 24 ? last.at : new Date(last.at).toISOString(),
@@ -413,7 +416,8 @@ export function HearthProvider({
                     ? 'THIS_DEVICE'
                     : 'RULES_ONLY',
           };
-          if (!same(m.own.screening?.last?.v, info)) await s.publish('screening', { last: info });
+          if (!same(m.own.screening?.last?.v, info))
+            await s.publish('screening', { last: info }, on);
         }
       })().catch(() => undefined);
     }, PUBLISH_DELAY_MS);
@@ -610,10 +614,12 @@ export function HearthProvider({
       else patientActions.setFact(id, sug.value);
     },
     async ignoreSuggestion(id) {
-      // Re-asserting the patient's own value (newer) settles it; with sharing off, a newer
-      // tombstone does, so "Keep mine" never shares the patient's value.
-      const sharing = mRef.current?.settings.share !== false;
-      await sessionRef.current?.publish('facts', { [id]: sharing ? (facts[id] ?? null) : null });
+      // Re-asserting the patient's own value (newer) settles it; with sharing off (checked at the
+      // write's turn), a newer tombstone does, so "Keep mine" never shares the patient's value.
+      const s = sessionRef.current;
+      if (!s) return;
+      await s.publish('facts', { [id]: facts[id] ?? null }, (x) => x.settings.share);
+      await s.publish('facts', { [id]: null }, (x) => !x.settings.share);
     },
     copySharedFacts() {
       const entries = Object.entries(sharedFacts);
@@ -639,7 +645,8 @@ export function HearthProvider({
       for (const [date, day] of Object.entries(days))
         if (!same(current[date], day)) fields[date] = day;
       for (const date of Object.keys(current)) if (!(date in days)) fields[date] = null;
-      if (Object.keys(fields).length > 0) await s.publish('pulse', fields);
+      if (Object.keys(fields).length > 0)
+        await s.publish('pulse', fields, (x) => x.settings.sharePulse);
     },
     async simulateLaptop(patientName, phoneName, laptopName) {
       if (!isDemo) return;
