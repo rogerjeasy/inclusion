@@ -23,6 +23,7 @@ import { GroupPill, PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { factLabel, formatFactValue } from '../lib/facts';
 import { formatDate, formatNumber } from '../lib/format';
+import { useScrollToHash } from '../hooks/useScrollToHash';
 import { PATHS } from '../routing/paths';
 
 /** A local date and time (alerts and the relay log happen in the person's own time zone). */
@@ -38,6 +39,8 @@ export function HearthPage() {
   const { membership, actions } = hearth;
   const [notice, setNotice] = useState<string | null>(null);
   const profile = patient.profiles.list.find((p) => p.id === patient.profiles.active);
+  // A tap on an alert's notification lands here at #alerts (the Call the clinic button).
+  useScrollToHash();
 
   return (
     <PatientShell>

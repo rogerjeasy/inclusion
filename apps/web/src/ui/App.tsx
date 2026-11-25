@@ -4,7 +4,6 @@ import {
   AppUpdateProvider,
   ConfigProvider,
   NO_RESULTS_SERVICES,
-  HearthProvider,
   PulseAlertBridge,
   PatientProvider,
   PreferencesProvider,
@@ -30,6 +29,7 @@ import {
 import { PageStatus, UpdateBanner } from './components';
 import { UpdateGate } from './components/UpdateGate';
 import { WorkspaceLayout } from './components/workspace/WorkspaceLayout';
+import { HearthRoot } from './components/hearth/HearthRoot';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { FinishEmailLinkPage } from './pages/FinishEmailLinkPage';
@@ -174,10 +174,10 @@ export function AppRoutes({
                                   >
                                     <PulseProvider services={pulse}>
                                       {hearth ? (
-                                        <HearthProvider services={hearth}>
+                                        <HearthRoot services={hearth}>
                                           <PulseAlertBridge />
                                           <WorkspaceLayout />
-                                        </HearthProvider>
+                                        </HearthRoot>
                                       ) : (
                                         <WorkspaceLayout />
                                       )}

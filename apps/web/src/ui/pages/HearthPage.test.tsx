@@ -1,6 +1,7 @@
 // Hearth, the family circle (PRV-14), through the UI with fakes: the real circle protocol and Web
 // Crypto over an in-memory mailbox.
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { vi } from 'vitest';
 import {
   admit,
   announce,
@@ -8,6 +9,7 @@ import {
   HEARTH_KEY,
   parseHearth,
   PROFILES_KEY,
+  publish,
   readAnswer,
   startInvite,
   type MailItem,
@@ -76,6 +78,62 @@ describe('Hearth page', { timeout: 60_000 }, () => {
     expect(await patient.port.openVault('u3').get(HEARTH_KEY)).toBeUndefined();
     expect(await patient.port.openVault(`u3.p.${idx.active}`).get(HEARTH_KEY)).toBeUndefined();
     expect(owner.roster).toBeDefined();
+  });
+
+  it('a caregiver gets a quiet notice for a new alert, and a tap opens the alerts', async () => {
+    const { patient, hearth } = await renderPatient('/circle', { account: true, uid: 'u4' });
+    const deps = { crypto: hearth.port.crypto, mailbox: hearth.mailbox, now: () => new Date() };
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Rosa’s phone'));
+    const invite = await startInvite(deps, owner, 'caregiver');
+    fireEvent.change(await screen.findByLabelText(h.joinCode), { target: { value: invite.code } });
+    fireEvent.change(screen.getAllByLabelText(h.createDevice)[1] as HTMLElement, {
+      target: { value: 'Ana’s phone' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: h.join }));
+    fireEvent.click(await screen.findByRole('button', { name: h.sasMatch }, SLOW));
+    const items = await new Promise<readonly MailItem[]>((resolve) => {
+      const stop = hearth.mailbox.watch(invite.pairId, 'hearthPair', null, (x) => {
+        if (!x.some((i) => i.id === 'answer')) return;
+        stop();
+        resolve(x);
+      });
+    });
+    const joiner = await readAnswer(deps, owner, invite, items);
+    owner = await admit(deps, owner, invite, joiner as NonNullable<typeof joiner>);
+    expect(await screen.findByRole('heading', { name: 'Rosa’s circle' }, SLOW)).toBeInTheDocument();
+    // Rosa's red Daily Pulse check-in raises the circle's alert.
+    await publish(deps, owner, 'alerts', {
+      redflag00001: {
+        kind: 'RED_FLAG',
+        key: 'hearth.alertMsg.redFlag',
+        params: {},
+        at: new Date().toISOString(),
+      },
+    });
+    const show = patient.port.notifier.show as ReturnType<typeof vi.fn>;
+    await waitFor(
+      () =>
+        expect(show).toHaveBeenCalledWith(h.notifyTitle, 'Rosa may need a call.', {
+          tag: 'inclusion-hearth',
+          onClick: expect.any(Function),
+        }),
+      SLOW,
+    );
+    // Away from the circle, a tap on the notice brings back its alerts and the clinic button.
+    fireEvent.click(screen.getByRole('link', { name: en.shell.people }));
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: h.alertsTitle })).not.toBeInTheDocument(),
+    );
+    const options = show.mock.calls.at(-1)?.[2] as { onClick: () => void };
+    act(() => options.onClick());
+    expect(await screen.findByRole('heading', { name: h.alertsTitle }, SLOW)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'Rosa may need a call. Check in, and call the care team if anything is worse.',
+        {},
+        SLOW,
+      ),
+    ).toBeInTheDocument();
   });
 
   it('refuses a code that is not one', async () => {

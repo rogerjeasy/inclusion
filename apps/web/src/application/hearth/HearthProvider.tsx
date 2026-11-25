@@ -162,11 +162,17 @@ const HearthContext = createContext<HearthValue | null>(null);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const PUBLISH_DELAY_MS = 1_500;
 
+/** Tag of the circle's quiet notifications (a new alert replaces the last one, not a reminder). */
+export const HEARTH_NOTIFY_TAG = 'inclusion-hearth';
+
 export function HearthProvider({
   services,
+  onOpenAlerts,
   children,
 }: {
   services: HearthServices;
+  /** A tap on an alert's notification: the UI opens the circle's alerts (Call the clinic). */
+  onOpenAlerts?: () => void;
   children: ReactNode;
 }) {
   const t = useT();
@@ -198,6 +204,8 @@ export function HearthProvider({
   const wsRef = useRef<{ readonly vault: VaultPort } | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
+  const openAlertsRef = useRef(onOpenAlerts);
+  openAlertsRef.current = onOpenAlerts;
   const membership = hearth.membership;
   const mRef = useRef(membership);
   mRef.current = membership;
@@ -445,7 +453,10 @@ export function HearthProvider({
       (a) => !m.seenAlerts.includes(a.id) && merged.alerts?.[a.id]?.by !== m.deviceId,
     );
     if (fresh.length === 0) return;
-    services.notifier.show(t('hearth.notifyTitle'), t('hearth.notifyBody', { name: m.keys.name }));
+    services.notifier.show(t('hearth.notifyTitle'), t('hearth.notifyBody', { name: m.keys.name }), {
+      tag: HEARTH_NOTIFY_TAG,
+      onClick: () => openAlertsRef.current?.(),
+    });
     void s.update((x) => ({
       ...x,
       seenAlerts: [...x.seenAlerts, ...fresh.map((a) => a.id)].slice(-SEEN_ALERTS_MAX),
