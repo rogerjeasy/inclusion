@@ -120,6 +120,8 @@ public final class HearthController: JudgeRouting {
 
     public var sharedResults: [String: String] { HearthLww.values(view.merged[.results] ?? [:]).compactMapValues(\.stringValue) }
     public var sharedScreening: HearthScreening? { HearthScreening.of(view.merged[.screening]?["last"]?.v) }
+    /// Daily Pulse as the patient's device shares it, newest day first.
+    public var sharedPulse: [HearthPulseDay] { hearthPulseDays(HearthLww.values(view.merged[.pulse] ?? [:])) }
     public var clinicPhone: String? { view.merged[.circle]?["clinicPhone"]?.v.stringValue }
 
     public var alerts: [Alert] {
@@ -461,6 +463,20 @@ public final class HearthController: JudgeRouting {
             if let screening, m.own[.screening]?["last"]?.v != screening.json {
                 next = await c.publish(next, .screening, ["last": screening.json])
             }
+            return next == m ? nil : next
+        }
+    }
+
+    /// Owner: shares these Daily Pulse days (by date); a day no longer listed is withdrawn.
+    public func sharePulse(_ days: [String: JSONValue]) async {
+        guard let w = ws, let m = membership, m.keys.role == .owner, m.share else { return }
+        await mutate(w) { [weak self] m in
+            guard let self else { return nil }
+            let current = HearthLww.values(m.own[.pulse] ?? [:])
+            guard current != days else { return nil }
+            var fields: [String: JSONValue?] = days.mapValues { Optional($0) }
+            for date in current.keys where days[date] == nil { fields[date] = .some(nil) }
+            let next = await self.circle(w, m).publish(m, .pulse, fields)
             return next == m ? nil : next
         }
     }

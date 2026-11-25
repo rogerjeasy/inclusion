@@ -154,6 +154,44 @@ public func hearthPackReply(_ prompt: String, _ req: RelayRequest, _ verdictOf: 
 
 // MARK: - Daily Pulse → Hearth
 
+/// One shared Daily Pulse day: the level shown (nil: none saved) and the worst rating per symptom.
+public struct HearthPulseDay: Sendable, Equatable {
+    public let date: String, level: String?, worst: [String: Int], temperatureC: Double?
+}
+
+/// One check-in as the circle sees it: never the patient's words, a quote or a note.
+public func hearthPulseDay(_ c: CheckIn) -> JSONValue {
+    var o: [String: JSONValue] = [:]
+    if let level = c.triage?.level { o["level"] = .string(level.rawValue) }
+    var worst: [String: JSONValue] = [:]
+    for s in pulseSymptoms { let n = pulseWorst(c, s); if n > 0 { worst[s] = .number(Double(n)) } }
+    o["worst"] = .object(worst)
+    if let t = c.temperatureC { o["temperatureC"] = .number(t) }
+    return .object(o)
+}
+
+/// The last two weeks' days with a check-in, by local date (the newest of a day wins).
+public func hearthPulseShare(_ checkins: [CheckIn], today: String) -> [String: JSONValue] {
+    let window = Set(lastDays(today, HearthEnvelope.pulseShareDays))
+    var newest: [String: CheckIn] = [:]
+    for c in checkins where window.contains(c.date) {
+        if let prev = newest[c.date], prev.at > c.at { continue }
+        newest[c.date] = c
+    }
+    return newest.mapValues(hearthPulseDay).filter { HearthEnvelope.parsePulseDay($0.value) }
+}
+
+/// The shared days as a caregiver reads them, newest first.
+public func hearthPulseDays(_ values: [String: JSONValue]) -> [HearthPulseDay] {
+    values.compactMap { date, v -> HearthPulseDay? in
+        guard HearthEnvelope.parsePulseDay(v), let o = v.objectValue else { return nil }
+        let worst = (o["worst"]?.objectValue ?? [:]).compactMapValues { HearthEnvelope.int($0) }
+        var t: Double?
+        if case .number(let n)? = o["temperatureC"] { t = n }
+        return HearthPulseDay(date: date, level: HearthEnvelope.str(o["level"]), worst: worst, temperatureC: t)
+    }.sorted { $0.date > $1.date }
+}
+
 /**
  Mirrors apps/web/src/application/hearth/PulseAlertBridge.tsx: a newly saved check-in that triages
  RED sends the circle one quiet alert. The first check-in seen in a workspace is the baseline (a

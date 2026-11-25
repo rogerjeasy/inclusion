@@ -14,6 +14,7 @@ struct HearthWiring: ViewModifier {
     private struct Workspace: Equatable { let id: Int; let demo: Bool }
     private struct Share: Equatable { let input: HearthShareInput; let circle: String? }
     private struct CheckIn: Equatable { let workspace: Int; let at: String?; let level: TriageLevel? }
+    private struct PulseShare: Equatable { let days: [String: JSONValue]; let circle: String? }
 
     func body(content: Content) -> some View {
         content
@@ -28,6 +29,14 @@ struct HearthWiring: ViewModifier {
                 guard !Task.isCancelled else { return }
                 let input = patient.hearthShareInput { r in hearth.screeningRung(at: r.at, judgedOnDevice: r.judgedOnDevice, judgedInCloud: r.judgedInCloud) }
                 await hearth.share(facts: input.facts, results: input.results, screening: input.screening)
+            }
+            // Daily Pulse → Hearth: the last two weeks' levels and ratings (never the patient's words).
+            .task(id: PulseShare(days: patient.ready ? hearthPulseShare(pulse.state.checkins, today: pulse.today) : [:],
+                                 circle: hearth.role == .owner ? hearth.membership?.keys.circle : nil)) {
+                guard hearth.role == .owner, patient.ready else { return }
+                try? await Task.sleep(for: .milliseconds(1_500))
+                guard !Task.isCancelled else { return }
+                await hearth.sharePulse(hearthPulseShare(pulse.state.checkins, today: pulse.today))
             }
             .onChange(of: CheckIn(workspace: patient.hearthWorkspace, at: patient.ready ? pulse.todayCheckIn?.at : nil, level: pulse.todayCheckIn?.triage?.level),
                       initial: true) { _, c in

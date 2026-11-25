@@ -148,6 +148,29 @@ struct HearthControllerTests {
         #expect(await c.join("not a code", deviceName: "Dad") == .NOT_FOUND)
     }
 
+    @Test func sharesTheLastTwoWeeksOfDailyPulseAsLevelsAndRatingsOnly() async throws {
+        let (a, _, b, _) = try await paired(.viewer)
+        let red = CheckIn(date: "2026-11-21", at: "2026-11-21T09:00:00.000Z", ratings: ["mouth_sores": ["severity": 3]], temperatureC: 38.4,
+                          note: "felt hot last night", items: [PulseItem(symptom: "mouth_sores", attribute: "severity", value: 3, quote: "mouth sores")],
+                          triage: StoredTriage(level: .RED, rules: ["fever"], revision: 1))
+        let old = CheckIn(date: "2026-10-01", at: "2026-10-01T09:00:00.000Z", ratings: ["pain": ["severity": 2]])
+        let days = hearthPulseShare([red, old], today: "2026-11-21")
+        #expect(Array(days.keys) == ["2026-11-21"])
+        #expect(!HearthCircle.text(days["2026-11-21"]!).contains("felt hot") && !HearthCircle.text(days["2026-11-21"]!).contains("quote"))
+        await a.sharePulse(days)
+        await b.sync()
+        // A viewer can open none of it (sealed with the full key).
+        #expect(b.sharedPulse.isEmpty)
+        let (c, _, d, _) = try await paired(.caregiver)
+        await c.sharePulse(days)
+        await d.sync()
+        #expect(d.sharedPulse == [HearthPulseDay(date: "2026-11-21", level: "RED", worst: ["mouth_sores": 3], temperatureC: 38.4)])
+        // A day that leaves the window is withdrawn.
+        await c.sharePulse([:])
+        await d.sync()
+        #expect(d.sharedPulse.isEmpty)
+    }
+
     @Test func sharesFactsAndTheScreeningAndTheOwnerReviewsSuggestions() async throws {
         let (a, _, b, _) = try await paired(.caregiver)
         let facts: Facts = ["ecog": FactInput(value: 1), "her2_status": FactInput(value: "POSITIVE")]
