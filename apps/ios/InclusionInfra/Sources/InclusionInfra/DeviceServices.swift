@@ -77,6 +77,14 @@ public final class LocalNotifications: NotificationsPort, @unchecked Sendable {
         return (try? await center.add(request)) != nil
     }
 
+    /// Calm mode's reminder: one quiet notification at an exact moment, nothing about results.
+    public func scheduleAt(id: String, at: Date, body: String) async -> Bool {
+        let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: at)
+        let request = UNNotificationRequest(identifier: id, content: content(body, passive: false),
+                                            trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))
+        return (try? await center.add(request)) != nil
+    }
+
     public func postQuietUpdate(_ body: String) async {
         let request = UNNotificationRequest(identifier: "amendment-watch", content: content(body, passive: true), trigger: nil)
         try? await center.add(request)

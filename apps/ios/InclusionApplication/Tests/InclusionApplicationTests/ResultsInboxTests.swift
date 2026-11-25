@@ -158,4 +158,72 @@ struct ResultsInboxTests {
         #expect(PatientJSON.decode(PatientJSON.encode(s)).results == outcome.results)
         #expect(outcome.results.deliveries.first?.candidates.isEmpty == false)
     }
+
+    // MARK: - the Doors tab, opened marks, calm mode's timer and the questions heading
+
+    private func added(_ id: String, at: String, _ doors: ResultDoorChanges?) -> Delivery {
+        Delivery(id: id, at: at, source: .DEMO, label: "x", labs: [], reports: [], backfill: 0, candidatesJSON: [],
+                 status: .ADDED, doors: doors, addedAt: at, dropped: nil)
+    }
+    private let flips = ResultDoorChanges(opened: [], closed: [ResultDoor(nctId: "NCT9", from: .possibleMatch, to: .notAMatch)], shifted: [],
+                                          rules: [RuleFlips(category: .bloodCount, nowPass: ["NCT2", "NCT1"], nowFail: [])])
+
+    @Test func doorNewsListsMovedTrialsUntilTheDoorsSectionIsOpened() {
+        var r = ResultsVault()
+        // The web writes milliseconds; as text "...22:05:00Z" sorts after "...22:05:00.500Z".
+        r.deliveries = [added("d1", at: "2026-11-21T22:05:00.500Z", flips),
+                        added("d2", at: "2026-11-21T22:06:00Z", ResultDoorChanges(opened: [], closed: [], shifted: [], rules: []))]
+        r.doorsSeenAt = "2026-11-21T22:05:00Z"
+        #expect(doorNews(r) == ["NCT1", "NCT2", "NCT9"])
+        // A clock behind the device that added the values still clears it.
+        let seen = markDoorsSeen(r, at: "2026-11-15T10:00:00Z")
+        #expect(seen.doorsSeenAt == "2026-11-21T22:06:00Z" && doorNews(seen).isEmpty)
+        #expect(ResultsJSON.decode(ResultsJSON.encode(seen))?.doorsSeenAt == seen.doorsSeenAt)
+        var notAdded = r
+        notAdded.deliveries = [Delivery(id: "d3", at: "2026-11-21T22:00:00Z", source: .DEMO, label: "x", labs: [], reports: [],
+                                        backfill: 0, candidatesJSON: [], status: .NEW, doors: flips)]
+        #expect(doorNews(notAdded).isEmpty)
+    }
+
+    @Test func openingDoorsClearsTheNewsAndLeavingTheInboxMarksItOpened() async {
+        let c = await started(SessionUser(uid: "demo", anonymous: true))
+        c.loadSample("rosa")
+        c.setCalmMode(.EXPLAIN)
+        _ = await c.checkResults()
+        #expect(c.resultsUnread == 1)
+        c.resultsMarkAllSeen()
+        #expect(c.resultsUnread == 0 && c.results.deliveries.first?.status == .SEEN)
+        let news = added("d9", at: "2026-11-15T09:00:00Z", flips)
+        c.update { s in var r = s.results ?? ResultsVault(); r.deliveries.insert(news, at: 0); s.results = r }
+        #expect(c.resultsDoorNews == ["NCT1", "NCT2", "NCT9"])
+        c.resultsDoorsSeen()
+        #expect(c.resultsDoorNews.isEmpty && c.results.doorsSeenAt == "2026-11-15T10:00:00Z")
+    }
+
+    @Test func calmModeSchedulesItsReminderOnATimerAndCancelsIt() async {
+        let c = await started(SessionUser(uid: "demo", anonymous: true))
+        c.loadSample("rosa")
+        c.setCalmMode(.AFTER_CALL)
+        _ = await c.checkResults()
+        await t.settle()
+        #expect(t.notifications.timed[HOLD_REMINDER_ID] == iso("2026-11-17T10:00:00Z"))
+        c.resultsTeamCalled()
+        await t.settle()
+        #expect(t.notifications.cancelled.contains(HOLD_REMINDER_ID))
+    }
+
+    @Test func theQuestionsNameTheNextVisitsClinician() async {
+        let visit = Visit(id: "v1", date: "2026-11-20", time: nil, clinician: "  Dr.  Patel ", place: "", createdAt: "2026-11-15T10:00:00Z", notifiedAt: nil)
+        #expect(questionsHeading(visit) == ResultQuestion(id: "heading", key: "inbox.questions.titleFor", params: ["name": "Dr. Patel"]))
+        #expect(questionsHeading(nil).key == "inbox.questions.title")
+        var blank = visit
+        blank.clinician = " "
+        #expect(questionsHeading(blank).key == "inbox.questions.title")
+        var long = visit
+        long.clinician = String(repeating: "A", count: 100)
+        #expect(questionsHeading(long).params["name"]?.count == 60)
+        let c = await started(SessionUser(uid: "demo", anonymous: true))
+        c.updateVisitLoop { $0.visits = [visit] }
+        #expect(c.resultsQuestionsHeading().params["name"] == "Dr. Patel")
+    }
 }

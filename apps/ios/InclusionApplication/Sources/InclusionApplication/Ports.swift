@@ -268,9 +268,13 @@ public protocol NotificationsPort: Sendable {
     /// Amendment Watch: the quiet copy only, never a trial or a group.
     func postQuietUpdate(_ body: String) async
     func scheduleDaily(id: String, hour: Int, minute: Int, body: String) async -> Bool
+    /// One quiet notification at an exact moment (calm mode's reminder). False when unsupported.
+    func scheduleAt(id: String, at: Date, body: String) async -> Bool
 }
 
 extension NotificationsPort {
+    public func scheduleAt(id: String, at: Date, body: String) async -> Bool { false }
+
     /// Daily Pulse: one repeating local reminder at `hour`:`minute` with quiet text. False when the
     /// adapter has no repeating reminders.
     public func scheduleDaily(id: String, hour: Int, minute: Int, body: String) async -> Bool { false }

@@ -48,6 +48,8 @@ public struct ResultsVault: Sendable, Equatable, Codable {
     public var portal: JSONValue?
     public var remindAt: String?
     public var remindedAt: String?
+    /// When the patient last opened the Doors section (its tab shows door news added after this).
+    public var doorsSeenAt: String?
     public init() {}
 }
 
@@ -97,6 +99,65 @@ public func snooze(_ r: ResultsVault, nowIso: String) -> ResultsVault {
     out.remindedAt = nil
     out.remindAt = isoAdd(nowIso, days: HOLD_REMINDER_DAYS)
     return out
+}
+
+/// The system reminder's id for held results (the notification says nothing about them).
+public let HOLD_REMINDER_ID = "results-hold"
+
+/**
+ When the quiet system reminder for held results should fire (mirror Android holdReminderAt): only
+ while calm mode holds something and the person has not been reminded yet. nil: none scheduled.
+ */
+public func holdReminderAt(_ r: ResultsVault) -> Date? {
+    guard r.calm == .AFTER_CALL, r.remindedAt == nil, r.deliveries.contains(where: { $0.status == .HELD }) else { return nil }
+    return r.remindAt.flatMap(iso)
+}
+
+private func instant(_ s: String?) -> Date { s.flatMap(iso) ?? .distantPast }
+
+/**
+ Door news for the Doors tab (mirror web doorNews): the trials whose doors moved (opened, closed,
+ shifted, or a rule that now passes or no longer passes) with results added since the Doors section
+ was last opened. Sorted, without repeats; timestamps compared as instants.
+ */
+public func doorNews(_ r: ResultsVault) -> [String] {
+    let seen = instant(r.doorsSeenAt)
+    var ids = Set<String>()
+    for d in r.deliveries {
+        guard d.status == .ADDED, let doors = d.doors, instant(d.addedAt) > seen else { continue }
+        for x in doors.opened + doors.closed + doors.shifted { ids.insert(x.nctId) }
+        for g in doors.rules { ids.formUnion(g.nowPass + g.nowFail) }
+    }
+    return ids.sorted()
+}
+
+/// The Doors section was opened; never earlier than the newest addition (another device's clock).
+public func markDoorsSeen(_ r: ResultsVault, at: String) -> ResultsVault {
+    var seen = at
+    for d in r.deliveries where d.status == .ADDED {
+        if let a = d.addedAt, instant(a) > instant(seen) { seen = a }
+    }
+    var out = r
+    out.doorsSeenAt = seen
+    return out
+}
+
+/// The patient left the inbox: every delivery shown as new is now opened.
+public func markAllSeen(_ r: ResultsVault) -> ResultsVault {
+    var out = r
+    out.deliveries = r.deliveries.map { d in var x = d; if x.status == .NEW { x.status = .SEEN }; return x }
+    return out
+}
+
+/**
+ The questions' heading (mirror web questionsHeading): "Questions for Dr. Patel" when the next visit
+ names who it is with, otherwise "Questions for your care team". Keys use the web's dots.
+ */
+public func questionsHeading(_ next: Visit?) -> ResultQuestion {
+    let name = (next?.clinician ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    guard !name.isEmpty else { return ResultQuestion(id: "heading", key: "inbox.questions.title", params: [:]) }
+    let clipped = name.count > 60 ? String(name.prefix(59)).trimmingCharacters(in: .whitespaces) + "…" : name
+    return ResultQuestion(id: "heading", key: "inbox.questions.titleFor", params: ["name": clipped])
 }
 
 // MARK: - Ingest

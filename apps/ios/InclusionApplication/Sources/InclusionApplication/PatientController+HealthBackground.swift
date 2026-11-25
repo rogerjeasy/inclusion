@@ -61,7 +61,10 @@ extension PatientController {
         if ready {
             if isDemo { return .skipped }
             let r = await checkResults()
-            if case .new = r, !inForeground { await services.notifications?.postQuietUpdate(services.copy.quiet) }
+            // Results calm mode holds are not announced: its own reminder comes after two days.
+            if case .new(let id) = r, !inForeground, results.deliveries.first(where: { $0.id == id })?.status == .NEW {
+                await services.notifications?.postQuietUpdate(services.copy.quiet)
+            }
             return .checked(r)
         }
         // Locked: read nothing. Only an account that turned background delivery on is told.

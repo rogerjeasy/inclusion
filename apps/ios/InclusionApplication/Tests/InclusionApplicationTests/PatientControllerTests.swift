@@ -113,6 +113,8 @@ final class FakeNotifications: NotificationsPort, @unchecked Sendable {
     func cancel(_ ids: [String]) async { cancelled += ids }
     func removeAll() async { removedAll = true }
     func postQuietUpdate(_ body: String) async { quiet.append(body) }
+    var timed: [String: Date] = [:]
+    func scheduleAt(id: String, at: Date, body: String) async -> Bool { timed[id] = at; return true }
 }
 final class FakePush: PushPort, @unchecked Sendable { var states: [Bool] = []; func setSubscribed(_ on: Bool) async { states.append(on) } }
 final class FakePressure: PressurePort, @unchecked Sendable {

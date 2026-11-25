@@ -37,6 +37,8 @@ extension PatientController {
     public var resultsUnread: Int { unread(results).filter { $0.status == .NEW }.count }
     public var resultsHeld: Int { unread(results).filter { $0.status == .HELD }.count }
     public var resultsReminderDue: Bool { reminderDue(results, nowIso: services.clock.nowIso()) }
+    /// Trials whose doors moved with results added since the Doors section was last opened.
+    public var resultsDoorNews: [String] { doorNews(results) }
 
     private func newDeliveryId() -> String { "d-\(Int(services.random() * 1e12))-\(results.deliveries.count)" }
 
@@ -66,6 +68,7 @@ extension PatientController {
             s.results = merged
         }
         await refreshLedger()
+        await syncHoldReminder()
         switch outcome {
         case .new(let d, _): return .new(id: d.id)
         case .nothingNew(_, let backfill): return .nothingNew(backfill: backfill)
@@ -146,11 +149,45 @@ extension PatientController {
     private func changeResults(_ f: (ResultsVault) -> ResultsVault) {
         let current = results
         update { s in s.results = f(s.results ?? current) }
+        Task { await syncHoldReminder() }
     }
 
     public func setCalmMode(_ mode: CalmMode) { changeResults { setCalm($0, mode) } }
     public func resultsTeamCalled() { changeResults(release) }
     public func resultsRemindLater() { let now = services.clock.nowIso(); changeResults { snooze($0, nowIso: now) } }
+
+    /// The patient left the inbox: what it showed as new is now opened.
+    public func resultsMarkAllSeen() {
+        guard results.deliveries.contains(where: { $0.status == .NEW }) else { return }
+        changeResults(markAllSeen)
+    }
+
+    /// The patient opened the Doors section: the Doors tab stops showing door news.
+    public func resultsDoorsSeen() {
+        guard !resultsDoorNews.isEmpty else { return }
+        let now = services.clock.nowIso()
+        changeResults { markDoorsSeen($0, at: now) }
+    }
+
+    /**
+     Calm mode's reminder on a timer: one quiet local notification at `remindAt` (two days after
+     results were held), moved by "Remind me later" and cancelled once the team has called or calm
+     mode is off. The notification knows only the quiet copy, never which result.
+     */
+    public func syncHoldReminder() async {
+        guard let n = services.notifications else { return }
+        let now = iso(services.clock.nowIso()) ?? Date()
+        if let at = holdReminderAt(results), at > now {
+            _ = await n.scheduleAt(id: HOLD_REMINDER_ID, at: at, body: services.copy.quiet)
+        } else if holdReminderAt(results) == nil {
+            await n.cancel([HOLD_REMINDER_ID])
+        }
+    }
+
+    /// The questions' heading for the care team, naming the next visit's clinician when known.
+    public func resultsQuestionsHeading() -> ResultQuestion {
+        questionsHeading(nextVisit(state.visitLoop, today: today))
+    }
 
     /// Calm mode's reminder: one quiet notification, no health information on the lock screen.
     public func notifyHeldResultsIfDue() async {
