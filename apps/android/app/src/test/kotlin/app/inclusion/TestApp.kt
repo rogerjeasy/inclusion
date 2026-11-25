@@ -129,7 +129,8 @@ class TestApp : InclusionApplication() {
             app.inclusion.application.ResultsServices(
                 explainer = object : app.inclusion.application.TestExplainerPort {
                     override suspend fun explain(prompt: app.inclusion.domain.results.PublicTestPrompt, allowCloud: Boolean) = explanation
-                },
+                    override suspend fun explain(prompt: app.inclusion.records.PublicDrugPrompt, allowCloud: Boolean) = explanation
+                }.also { publicExplainer = it },
                 device = object : DeviceModelPort {
                     override suspend fun availability() = deviceModel
                     override suspend fun download(onProgress: (Long) -> Unit) = deviceModel

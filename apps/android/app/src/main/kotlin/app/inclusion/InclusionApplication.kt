@@ -63,6 +63,8 @@ open class InclusionApplication : Application() {
     lateinit var pulse: PulseController
     /** The device-only model for Daily Pulse (wire() sets it; tests may leave it unavailable). */
     protected var pulseDevice: DeviceModelPort? = null
+    /** The public explainer (PREFER_IN_CLOUD, public text only) for Visit Loop's drug questions. */
+    protected var publicExplainer: app.inclusion.application.TestExplainerPort? = null
 
     /** Hearth, the family circle (PRV-14); null where the platform services don't provide one. */
     var hearth: app.inclusion.application.HearthController? = null
@@ -99,6 +101,8 @@ open class InclusionApplication : Application() {
                 app.inclusion.application.dailyPulseAgenda,
                 app.inclusion.application.resultsAgenda { results },
             ),
+            // "What is capecitabine?": the same public, cloud-preferring explainer as Results'.
+            explainer = publicExplainer,
         )
         pulse = PulseController(
             patient,
@@ -121,6 +125,7 @@ open class InclusionApplication : Application() {
         val infra = createInfra(this, BuildConfig.PUBLIC_APP_URL, AppCheckSetup::install, allowSyntheticHealthWrite = BuildConfig.DEBUG)
         medicalPermissionContract = infra.medicalPermissionContract
         medicalRecords = infra.medical
+        publicExplainer = infra.explainer
         auth = infra.auth
         pulseDevice = infra.device
         pulseProgram = { infra.trials.triageProgram() }

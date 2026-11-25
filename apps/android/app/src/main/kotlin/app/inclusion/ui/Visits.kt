@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -42,16 +45,22 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import app.inclusion.InclusionApplication
 import app.inclusion.R
 import app.inclusion.application.AgendaContribution
+import app.inclusion.application.AgendaLine
 import app.inclusion.application.DoorAlert
+import app.inclusion.application.DrugExplainOutcome
 import app.inclusion.application.Either
 import app.inclusion.application.Feature
+import app.inclusion.application.InferenceSource
 import app.inclusion.application.PatientView
 import app.inclusion.application.PlannedMedication
+import app.inclusion.application.PolishOutcome
+import app.inclusion.application.nearestClosingKm
 import app.inclusion.application.SaveOutcome
 import app.inclusion.application.SummaryChoice
 import app.inclusion.application.SummaryError
@@ -64,16 +73,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** An item's params as the reader sees them (fact names, dates and numbers formatted). */
+private fun Context.shownParams(c: AgendaContribution): List<Pair<String, String>> = c.params.map { (k, v) ->
+    k to when {
+        k == "fact" && v.isString -> factLabel(v.content)
+        k == "date" && v.isString -> formatDate(v.content)
+        !v.isString -> formatNumber(v.content.toDouble())
+        else -> v.content
+    }
+}
+
 /** An agenda item's text, filled following the web's params convention (fact, date, numbers). */
 fun Context.agendaText(c: AgendaContribution): String? {
-    val params = c.params.map { (k, v) ->
-        k to when {
-            k == "fact" && v.isString -> factLabel(v.content)
-            k == "date" && v.isString -> formatDate(v.content)
-            !v.isString -> formatNumber(v.content.toDouble())
-            else -> v.content
-        }
-    }.toTypedArray()
+    val params = shownParams(c).toTypedArray()
     val n = (c.params["settles"] ?: c.params["count"])?.takeIf { !it.isString }?.content?.toDoubleOrNull()
     val base = c.messageKey.replace('.', '_')
     val name = if (n == 1.0 && key("${base}One", "") != "") "${base}One" else base
@@ -81,15 +93,28 @@ fun Context.agendaText(c: AgendaContribution): String? {
     return if (template.isEmpty()) null else fill(template, params)
 }
 
+/**
+ * An item as one line for the on-device polisher: its text, and the shown values (fact names, trial
+ * IDs, medicines, dates) a rewrite must keep word for word. Numbers are checked separately.
+ */
+fun Context.agendaLine(c: AgendaContribution): AgendaLine? {
+    val text = agendaText(c) ?: return null
+    val strings = c.params.filterValues { it.isString }.keys
+    val keep = shownParams(c).filter { (k, v) -> k in strings && v.isNotEmpty() && v in text }.map { it.second }
+    return AgendaLine(c.id, text, keep)
+}
+
 @Composable
 private fun UrgencyChip(u: Int) = Chip(key("visitLoop_urgency_$u", ""), if (u >= 2) Icons.Filled.Warning else null)
 
+/** [polished]: the on-device rewrites by item ID (Visit Loop's optional polishing); others keep their wording. */
 @Composable
-fun AgendaList(items: List<AgendaContribution>) {
+fun AgendaList(items: List<AgendaContribution>, polished: Map<String, String>? = null) {
     val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEachIndexed { i, c ->
-            val text = ctx.agendaText(c) ?: return@forEachIndexed
+            val original = ctx.agendaText(c) ?: return@forEachIndexed
+            val text = polished?.get(c.id) ?: original
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("${i + 1}.")
                 UrgencyChip(c.urgency)
@@ -99,9 +124,9 @@ fun AgendaList(items: List<AgendaContribution>) {
     }
 }
 
-private fun Context.agendaHtml(items: List<AgendaContribution>, visitDate: String?): String {
+private fun Context.agendaHtml(items: List<AgendaContribution>, visitDate: String?, polished: Map<String, String>? = null): String {
     val esc = { s: String -> Html.escapeHtml(s) }
-    val rows = items.mapNotNull { c -> agendaText(c)?.let { "<li><b>${esc(key("visitLoop_urgency_${c.urgency}", ""))}</b> · ${esc(it)}</li>" } }
+    val rows = items.mapNotNull { c -> agendaText(c)?.let { polished?.get(c.id) ?: it }?.let { "<li><b>${esc(key("visitLoop_urgency_${c.urgency}", ""))}</b> · ${esc(it)}</li>" } }
     return "<html><body style=\"font-family:sans-serif\"><h1>${esc(getString(R.string.visitLoop_agendaTitle))}</h1>" +
         (visitDate?.let { "<p>${esc(t(R.string.visitLoop_agendaFor, "date" to formatDate(it)))}</p>" } ?: "") +
         "<ol>${rows.joinToString("")}</ol><p>${esc(getString(R.string.visitLoop_careTeamDecides))}</p></body></html>"
@@ -146,11 +171,17 @@ fun VisitsScreen(app: InclusionApplication, nav: NavHostController, view: Patien
 fun DoorAlertCard(app: InclusionApplication, nav: NavHostController, a: DoorAlert) {
     val ctx = LocalContext.current
     SectionCard(t(R.string.visitLoop_alertTitle)) {
-        Banner(t(if (a.closes.size == 1) R.string.visitLoop_alertBodyOne else R.string.visitLoop_alertBody, "drug" to a.drug, "count" to ctx.formatNumber(a.closes.size.toDouble())), Tone.ERROR)
+        val one = a.closes.size == 1
+        val count = "count" to ctx.formatNumber(a.closes.size.toDouble())
+        val headline = nearestClosingKm(a)?.let { km ->
+            ctx.t(if (one) R.string.visitLoop_alertBodyOneNear else R.string.visitLoop_alertBodyNear, "drug" to a.drug, count, "km" to ctx.formatNumber(Math.round(km).toDouble()))
+        } ?: ctx.t(if (one) R.string.visitLoop_alertBodyOne else R.string.visitLoop_alertBody, "drug" to a.drug, count)
+        Banner(headline, Tone.ERROR)
         for (c in a.closes) TextButton(onClick = { nav.navigate(Routes.trial(c.nctId)) }, modifier = Modifier.heightIn(min = Tap)) {
             Text(c.title + " · " + c.nctId + (c.distanceKm?.let { " · " + ctx.t(R.string.common_km, "km" to ctx.formatNumber(Math.round(it).toDouble())) } ?: ""))
         }
         Text(t(R.string.visitLoop_alertAsk))
+        DrugExplainer(app, a.drug)
         Muted(t(R.string.visitLoop_alertUntil, "date" to ctx.formatDate(a.expiresOn)))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { nav.navigate(Routes.DOOR) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.visitLoop_openDoorCheck)) }
@@ -166,18 +197,46 @@ private fun AgendaCard(app: InclusionApplication, view: PatientView, next: Visit
     val agenda = app.visits.agenda(view)
     var message by remember { mutableStateOf<Pair<String, Tone>?>(null) }
     var busy by remember { mutableStateOf(false) }
+    // Optional polishing of the wording, on this device only; the ranking and the link are unchanged.
+    var polish by remember { mutableStateOf<Pair<List<AgendaContribution>, Map<String, String>>?>(null) }
+    var polishNote by remember { mutableStateOf<Int?>(null) }
+    var showOriginal by remember { mutableStateOf(false) }
+    var polishing by remember { mutableStateOf(false) }
+    // A new agenda (a save, a new symptom) means the old rewrites no longer match it.
+    val hasPolish = polish?.first == agenda
+    val polished = if (hasPolish && !showOriginal) polish?.second else null
     SectionCard(t(R.string.visitLoop_agendaTitle)) {
         next?.let { Muted(t(R.string.visitLoop_agendaFor, "date" to ctx.formatDate(it.date))) }
         Muted(t(R.string.visitLoop_agendaLede))
-        if (agenda.isEmpty()) Muted(t(R.string.visitLoop_agendaEmpty)) else AgendaList(agenda)
+        if (agenda.isEmpty()) Muted(t(R.string.visitLoop_agendaEmpty)) else AgendaList(agenda, polished)
+        if (polished != null) Muted(t(R.string.visitLoop_polished))
         Text(t(R.string.visitLoop_careTeamDecides), style = MaterialTheme.typography.bodySmall)
+        if (agenda.isNotEmpty()) {
+            if (hasPolish) TextButton(onClick = { showOriginal = !showOriginal }, modifier = Modifier.heightIn(min = Tap)) {
+                Text(t(if (showOriginal) R.string.visitLoop_polishShow else R.string.visitLoop_polishOriginal))
+            } else TextButton(enabled = !polishing, modifier = Modifier.heightIn(min = Tap), onClick = {
+                polishing = true; polishNote = null
+                val language = ctx.resources.configuration.locales[0].language
+                scope.launch {
+                    when (val r = app.visits.polishAgenda(agenda.mapNotNull { ctx.agendaLine(it) }, language)) {
+                        is PolishOutcome.Unavailable -> polishNote = R.string.visitLoop_polishUnavailable
+                        is PolishOutcome.Polished -> if (r.lines.isEmpty()) polishNote = R.string.visitLoop_polishNothing else { polish = agenda to r.lines; showOriginal = false }
+                    }
+                    polishing = false
+                }
+            }) { Text(t(R.string.visitLoop_polish)) }
+            polishNote?.let { Muted(t(it)) }
+        }
         if (agenda.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { printAgenda(ctx, ctx.agendaHtml(agenda, next?.date)) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.visitLoop_print)) }
+            OutlinedButton(onClick = { printAgenda(ctx, ctx.agendaHtml(agenda, next?.date, polished)) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.visitLoop_print)) }
             if (view.insights != null && view.config.on(Feature.SHARE_LINK)) Button(enabled = !busy, modifier = Modifier.heightIn(min = Tap), onClick = {
                 busy = true
                 scope.launch {
                     message = runCatching { app.visits.shareAgenda(next) }.fold(
-                        { s -> ctx.t(R.string.visitLoop_shared, "date" to ctx.formatDate(s.expiresAt)) + " " + ctx.getString(R.string.visitLoop_answersHint) to Tone.SUCCESS },
+                        { s ->
+                            ctx.t(R.string.visitLoop_shared, "date" to ctx.formatDate(s.expiresAt)) + " " + ctx.getString(R.string.visitLoop_answersHint) +
+                                (if (hasPolish) " " + ctx.getString(R.string.visitLoop_polishShareNote) else "") to Tone.SUCCESS
+                        },
                         { ctx.getString(R.string.visitLoop_shareFailed) to Tone.ERROR },
                     )
                     busy = false
@@ -220,7 +279,7 @@ private fun AfterVisitCard(app: InclusionApplication, view: PatientView) {
         }
         val r = reading
         if (r != null) {
-            Review(r, onSave = { choice -> saved = app.visits.save(r, choice, title); reading = null; notes = "" }, onDiscard = { reading = null })
+            Review(app, r, onSave = { choice -> saved = app.visits.save(r, choice, title); reading = null; notes = "" }, onDiscard = { reading = null })
             return@SectionCard
         }
         val sample = app.visits.sample()
@@ -249,7 +308,7 @@ private fun AfterVisitCard(app: InclusionApplication, view: PatientView) {
 }
 
 @Composable
-private fun Review(r: SummaryReading, onSave: (SummaryChoice) -> Unit, onDiscard: () -> Unit) {
+private fun Review(app: InclusionApplication, r: SummaryReading, onSave: (SummaryChoice) -> Unit, onDiscard: () -> Unit) {
     val ctx = LocalContext.current
     val reading = r.reading
     val answers = remember(r) { mutableStateListOf<Int>() }
@@ -280,6 +339,8 @@ private fun Review(r: SummaryReading, onSave: (SummaryChoice) -> Unit, onDiscard
     if (reading.medications.isNotEmpty()) Text(t(R.string.visitLoop_groupMeds), style = MaterialTheme.typography.titleSmall)
     reading.medications.forEachIndexed { i, m ->
         ItemRow(i in meds, "${m.drug} (${ctx.key("values_${m.therapyClass}", m.therapyClass)}) · ${ctx.key("visitLoop_status_${m.status.name}", m.status.name)}", m.quote, m.checked, model(m.fromModel)) { toggle(meds, i) }
+        // The public "what is this drug" question, next to the private reading.
+        DrugExplainer(app, m.drug)
     }
     if (reading.procedures.isNotEmpty() || reading.nextVisit != null) Text(t(R.string.visitLoop_groupPlans), style = MaterialTheme.typography.titleSmall)
     reading.procedures.forEachIndexed { i, p ->
@@ -368,5 +429,44 @@ fun NextVisitCard(app: InclusionApplication, nav: NavHostController, view: Patie
         if (n > 0) Muted(t(R.string.visitLoop_nextQuestions, "count" to ctx.formatNumber(n.toDouble())))
         if (alerts.isNotEmpty()) Banner(t(R.string.visitLoop_alertTitle), Tone.ERROR)
         OutlinedButton(onClick = { nav.navigate(Routes.VISITS) }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.visitLoop_openVisits)) }
+    }
+}
+
+/**
+ * "What is capecitabine?" (Visit Loop): public medicine, so the question may go to the cloud model
+ * (PREFER_IN_CLOUD); only the drug's public name from the RxNorm table is ever asked. The chip says
+ * which answered: the cloud, this device, or the built-in glossary for the drug's class.
+ */
+@Composable
+fun DrugExplainer(app: InclusionApplication, drug: String) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember(drug) { mutableStateOf(false) }
+    var out by remember(drug) { mutableStateOf<DrugExplainOutcome?>(null) }
+    TextButton(onClick = {
+        busy = true
+        scope.launch { out = app.visits.explainDrug(drug, ctx.resources.configuration.locales[0].language); busy = false }
+    }, enabled = !busy, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.visitLoop_drugAsk, "drug" to drug)) }
+    if (busy) Muted(t(R.string.inbox_explain_loading))
+    out?.let { o ->
+        val (label, icon) = when {
+            o is DrugExplainOutcome.Model && o.source == InferenceSource.IN_CLOUD -> t(R.string.inbox_explain_cloud) to Icons.Filled.Cloud
+            o is DrugExplainOutcome.Model -> t(R.string.inbox_explain_device) to Icons.Filled.PhoneAndroid
+            else -> t(R.string.inbox_explain_glossary) to Icons.Filled.MenuBook
+        }
+        val none = ctx.getString(R.string.visitLoop_drugGlossaryNone)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(t(R.string.visitLoop_drugTitle, "drug" to drug), fontWeight = FontWeight.SemiBold)
+                Chip(label, icon)
+            }
+            Text(
+                when (o) {
+                    is DrugExplainOutcome.Model -> o.text
+                    is DrugExplainOutcome.Glossary -> o.therapyClass?.let { ctx.key("visitLoop_drugGlossary_$it", none) } ?: none
+                },
+            )
+            Muted(t(R.string.visitLoop_drugDisclaimer) + " " + t(R.string.visitLoop_drugHint))
+        }
     }
 }
