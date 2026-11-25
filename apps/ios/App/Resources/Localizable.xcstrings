@@ -24081,6 +24081,41 @@
         }
       }
     },
+    "privacy_purposes_MODEL_PUBLIC_DRUG_EXPLAINER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explain a medicine: its public name only, nothing about you"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expliquer un médicament : son nom public uniquement, rien sur vous"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explicar un medicamento: solo su nombre público, nada sobre usted"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Medikament erklären: nur sein öffentlicher Name, nichts über Sie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiegare un farmaco: solo il suo nome pubblico, niente su di te"
+          }
+        }
+      }
+    },
     "privacy_purposes_HEARTH_PAIRING": {
       "extractionState": "manual",
       "localizations": {
@@ -51976,6 +52011,76 @@
         }
       }
     },
+    "crossroads_fromDoor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare paths in Crossroads"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparer les chemins dans Carrefour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar caminos en Encrucijada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wege in der Weggabelung vergleichen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confronta i percorsi nel Bivio"
+          }
+        }
+      }
+    },
+    "crossroads_fromDoorHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Crossroads with this treatment as path A, next to a trial and waiting, to see what each path would leave open."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre Carrefour avec ce traitement comme chemin A, à côté d’un essai et de l’attente, pour voir ce que chaque chemin laisserait ouvert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Encrucijada con este tratamiento como camino A, junto a un ensayo y a esperar, para ver qué dejaría abierto cada camino."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die Weggabelung mit dieser Behandlung als Weg A, neben einer Studie und dem Abwarten, um zu sehen, was jeder Weg offen ließe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre il Bivio con questa terapia come percorso A, accanto a uno studio e all’attesa, per vedere cosa lascerebbe aperto ogni percorso."
+          }
+        }
+      }
+    },
     "crossroads_eyebrow": {
       "extractionState": "manual",
       "localizations": {
@@ -53411,6 +53516,41 @@
         }
       }
     },
+    "crossroads_rowTrip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel each round trip"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trajet aller-retour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaje de ida y vuelta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrzeit hin und zurück"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaggio di andata e ritorno"
+          }
+        }
+      }
+    },
     "crossroads_rowTravel": {
       "extractionState": "manual",
       "localizations": {
@@ -54187,31 +54327,66 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{km} km to the nearest site · about {minutes} min of travel a month"
+            "value": "{km} km to the nearest site · about {duration} of travel a month"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{km} km jusqu’au site le plus proche · environ {minutes} min de trajet par mois"
+            "value": "{km} km jusqu’au site le plus proche · environ {duration} de trajet par mois"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{km} km al sitio más cercano · unos {minutes} min de viaje al mes"
+            "value": "{km} km al sitio más cercano · unos {duration} de viaje al mes"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{km} km zum nächsten Studienort · etwa {minutes} Min. Fahrzeit pro Monat"
+            "value": "{km} km zum nächsten Studienort · etwa {duration} Fahrzeit pro Monat"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{km} km dal centro più vicino · circa {minutes} min di viaggio al mese"
+            "value": "{km} km dal centro più vicino · circa {duration} di viaggio al mese"
+          }
+        }
+      }
+    },
+    "crossroads_travelTrip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About {duration} for each round trip"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ {duration} pour chaque aller-retour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unos {duration} por cada viaje de ida y vuelta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa {duration} für jede Hin- und Rückfahrt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circa {duration} per ogni viaggio di andata e ritorno"
           }
         }
       }
@@ -54282,41 +54457,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "I viaggi sono una stima: distanza in linea d’aria dal centro che recluta più vicino, a 60 km/h, e il calendario delle visite della scheda dello studio."
-          }
-        }
-      }
-    },
-    "crossroads_minutes": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{minutes} min"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{minutes} min"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{minutes} min"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{minutes} Min."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{minutes} min"
           }
         }
       }
@@ -59571,6 +59711,1336 @@
         }
       }
     },
+    "visitLoop_alertBodyNear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting {drug} would close {count} trials that are open to you today, including one {km} km away."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer {drug} fermerait {count} essais encore ouverts pour vous aujourd’hui, dont un à {km} km."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar {drug} cerraría {count} ensayos que hoy están abiertos para usted, incluido uno a {km} km."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Beginn mit {drug} würde {count} Studien schließen, die Ihnen heute offenstehen, darunter eine in {km} km Entfernung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniziare {drug} chiuderebbe {count} studi oggi aperti per te, incluso uno a {km} km."
+          }
+        }
+      }
+    },
+    "visitLoop_alertBodyOneNear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting {drug} would close {count} trial that is open to you today, {km} km away."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer {drug} fermerait {count} essai encore ouvert pour vous aujourd’hui, à {km} km."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar {drug} cerraría {count} ensayo que hoy está abierto para usted, a {km} km."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Beginn mit {drug} würde {count} Studie schließen, die Ihnen heute offensteht, in {km} km Entfernung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniziare {drug} chiuderebbe {count} studio oggi aperto per te, a {km} km."
+          }
+        }
+      }
+    },
+    "visitLoop_drugAsk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is {drug}?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qu’est-ce que {drug} ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué es {drug}?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist {drug}?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che cos’è {drug}?"
+          }
+        }
+      }
+    },
+    "visitLoop_drugTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About {drug}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de {drug}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre {drug}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über {drug}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informazioni su {drug}"
+          }
+        }
+      }
+    },
+    "visitLoop_drugHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the medicine’s public name is asked. Nothing about you or your treatment is sent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul le nom public du médicament est demandé. Rien sur vous ni sur votre traitement n’est envoyé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se pregunta el nombre público del medicamento. No se envía nada sobre usted ni sobre su tratamiento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefragt wird nur der öffentliche Name des Medikaments. Nichts über Sie oder Ihre Behandlung wird gesendet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viene chiesto solo il nome pubblico del farmaco. Non viene inviato nulla su di te o sulla tua cura."
+          }
+        }
+      }
+    },
+    "visitLoop_drugDisclaimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General information, not about your treatment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Information générale, pas sur votre traitement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información general, no sobre su tratamiento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allgemeine Information, nicht über Ihre Behandlung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informazioni generali, non sulla tua cura."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossaryNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no built-in entry for this medicine yet. Your care team can explain what it is and why it was chosen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a pas encore de fiche intégrée pour ce médicament. Votre équipe soignante peut vous expliquer ce que c’est et pourquoi il a été choisi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay una entrada incluida para este medicamento. Su equipo médico puede explicarle qué es y por qué se eligió."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dieses Medikament gibt es noch keinen eingebauten Eintrag. Ihr Behandlungsteam kann erklären, was es ist und warum es gewählt wurde."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non c’è ancora una voce integrata per questo farmaco. Il tuo team di cura può spiegarti che cos’è e perché è stato scelto."
+          }
+        }
+      }
+    },
+    "visitLoop_polish": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polish the wording on this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Améliorer la formulation sur cet appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejorar la redacción en este dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formulierung auf diesem Gerät verbessern"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Migliora la formulazione su questo dispositivo"
+          }
+        }
+      }
+    },
+    "visitLoop_polished": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wording polished by the on-device model. The questions and their order are the same."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formulation améliorée par le modèle de l’appareil. Les questions et leur ordre restent les mêmes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redacción mejorada por el modelo del dispositivo. Las preguntas y su orden son los mismos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formulierung vom Modell auf dem Gerät verbessert. Die Fragen und ihre Reihenfolge bleiben gleich."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formulazione migliorata dal modello del dispositivo. Le domande e il loro ordine restano gli stessi."
+          }
+        }
+      }
+    },
+    "visitLoop_polishOriginal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the original wording"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la formulation d’origine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver la redacción original"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ursprüngliche Formulierung zeigen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra la formulazione originale"
+          }
+        }
+      }
+    },
+    "visitLoop_polishShow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the polished wording"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la formulation améliorée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver la redacción mejorada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbesserte Formulierung zeigen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra la formulazione migliorata"
+          }
+        }
+      }
+    },
+    "visitLoop_polishUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polishing needs the AI on this device, and it is not ready here. The questions are complete as they are."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela demande l’IA de cet appareil, qui n’est pas prête ici. Les questions sont complètes telles quelles."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto necesita la IA de este dispositivo, que aquí no está lista. Las preguntas están completas tal como están."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dafür braucht es die KI auf diesem Gerät, und sie ist hier nicht bereit. Die Fragen sind so vollständig."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve l’IA di questo dispositivo, che qui non è pronta. Le domande sono complete così come sono."
+          }
+        }
+      }
+    },
+    "visitLoop_polishNothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device model could not improve the wording safely, so it stays as it is."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle de l’appareil n’a pas pu améliorer la formulation sans risque : elle reste telle quelle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo del dispositivo no pudo mejorar la redacción de forma segura, así que se queda como está."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell auf dem Gerät konnte die Formulierung nicht sicher verbessern, daher bleibt sie, wie sie ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello del dispositivo non è riuscito a migliorare la formulazione in modo sicuro, quindi resta com’è."
+          }
+        }
+      }
+    },
+    "visitLoop_polishShareNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The link for your care team keeps the standard wording, in their own language."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lien pour votre équipe soignante garde la formulation standard, dans sa propre langue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El enlace para su equipo médico conserva la redacción estándar, en su propio idioma."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Link für Ihr Behandlungsteam behält die Standardformulierung, in dessen eigener Sprache."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il link per il tuo team di cura mantiene la formulazione standard, nella sua lingua."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_ADC_OTHER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An antibody–drug conjugate: an antibody that finds a marker on cancer cells and carries a strong cancer medicine straight to them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anticorps conjugué : un anticorps qui repère une cible sur les cellules cancéreuses et leur apporte directement un médicament anticancéreux puissant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anticuerpo conjugado: un anticuerpo que encuentra una señal en las células del cáncer y les lleva directamente un medicamento potente contra el cáncer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Antikörper-Wirkstoff-Konjugat: ein Antikörper, der ein Merkmal auf Krebszellen findet und ein starkes Krebsmedikament direkt zu ihnen bringt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anticorpo coniugato: un anticorpo che trova un segnale sulle cellule tumorali e porta loro direttamente un farmaco antitumorale potente."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_ADC_TOPO1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An antibody–drug conjugate that carries a topoisomerase I inhibitor, a medicine that stops cancer cells from copying their DNA, straight to the cells it targets."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anticorps conjugué qui transporte un inhibiteur de la topo-isomérase I, un médicament qui empêche les cellules cancéreuses de copier leur ADN, jusqu’aux cellules visées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anticuerpo conjugado que lleva un inhibidor de la topoisomerasa I, un medicamento que impide que las células del cáncer copien su ADN, directamente a las células que busca."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Antikörper-Wirkstoff-Konjugat mit einem Topoisomerase-I-Hemmer, einem Medikament, das Krebszellen daran hindert, ihre DNA zu kopieren, direkt zu den Zielzellen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anticorpo coniugato che porta un inibitore della topoisomerasi I, un farmaco che impedisce alle cellule tumorali di copiare il loro DNA, direttamente alle cellule bersaglio."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_ALK_TKI": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted pill that blocks the ALK protein, which drives some lung cancers with an ALK change."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé ciblé qui bloque la protéine ALK, moteur de certains cancers du poumon avec une anomalie ALK."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla dirigida que bloquea la proteína ALK, que impulsa algunos cánceres de pulmón con un cambio en ALK."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Tablette, die das Eiweiß ALK blockiert, das manche Lungenkrebsarten mit einer ALK-Veränderung antreibt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa mirata che blocca la proteina ALK, che spinge alcuni tumori del polmone con un’alterazione di ALK."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_ANTHRACYCLINE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A type of chemotherapy that damages the DNA of fast-growing cells. Care teams often check heart function before and during it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un type de chimiothérapie qui abîme l’ADN des cellules qui se multiplient vite. L’équipe vérifie souvent le cœur avant et pendant le traitement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo de quimioterapia que daña el ADN de las células que crecen rápido. El equipo suele revisar el corazón antes y durante el tratamiento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Art Chemotherapie, die die DNA schnell wachsender Zellen schädigt. Das Team prüft oft vorher und währenddessen das Herz."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo di chemioterapia che danneggia il DNA delle cellule che crescono in fretta. Il team spesso controlla il cuore prima e durante la cura."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_ANTIMETABOLITE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A type of chemotherapy that looks like the building blocks cells use to make DNA, so fast-growing cancer cells cannot copy themselves."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un type de chimiothérapie qui ressemble aux briques dont les cellules ont besoin pour fabriquer leur ADN : les cellules cancéreuses ne peuvent plus se copier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo de quimioterapia que se parece a las piezas que las células usan para fabricar ADN, así las células del cáncer no pueden copiarse."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Art Chemotherapie, die den Bausteinen ähnelt, aus denen Zellen ihre DNA bauen, sodass sich schnell wachsende Krebszellen nicht kopieren können."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo di chemioterapia che assomiglia ai mattoni che le cellule usano per costruire il DNA, così le cellule tumorali non riescono a copiarsi."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_ANTI_HER2_ANTIBODY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An antibody that attaches to the HER2 protein on cancer cells and blocks the growth signals it sends."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anticorps qui se fixe sur la protéine HER2 des cellules cancéreuses et bloque les signaux de croissance qu’elle envoie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anticuerpo que se une a la proteína HER2 de las células del cáncer y bloquea las señales de crecimiento que envía."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Antikörper, der sich an das Eiweiß HER2 auf Krebszellen bindet und dessen Wachstumssignale blockiert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anticorpo che si lega alla proteina HER2 delle cellule tumorali e blocca i segnali di crescita che invia."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_ANTI_HER2_TKI": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted pill that blocks the HER2 growth signal from inside the cancer cell."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé ciblé qui bloque le signal de croissance HER2 depuis l’intérieur de la cellule cancéreuse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla dirigida que bloquea la señal de crecimiento HER2 desde dentro de la célula del cáncer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Tablette, die das HER2-Wachstumssignal im Inneren der Krebszelle blockiert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa mirata che blocca il segnale di crescita HER2 dall’interno della cellula tumorale."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_ANTI_VEGF": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A medicine that blocks VEGF, a signal tumors use to grow new blood vessels."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un médicament qui bloque le VEGF, un signal que les tumeurs utilisent pour fabriquer de nouveaux vaisseaux sanguins."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un medicamento que bloquea el VEGF, una señal que los tumores usan para formar nuevos vasos sanguíneos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Medikament, das VEGF blockiert, ein Signal, mit dem Tumoren neue Blutgefäße bilden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un farmaco che blocca il VEGF, un segnale che i tumori usano per formare nuovi vasi sanguigni."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_AROMATASE_INHIBITOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hormone therapy pill that lowers estrogen in the body by blocking the enzyme aromatase. It is used for hormone receptor–positive breast cancer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé d’hormonothérapie qui fait baisser les œstrogènes en bloquant l’enzyme aromatase. Il sert pour les cancers du sein hormonosensibles."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla de terapia hormonal que baja el estrógeno del cuerpo al bloquear la enzima aromatasa. Se usa en el cáncer de mama con receptores hormonales positivos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Tablette zur Hormontherapie, die das Östrogen im Körper senkt, indem sie das Enzym Aromatase blockiert. Sie wird bei hormonrezeptor-positivem Brustkrebs eingesetzt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa di terapia ormonale che abbassa gli estrogeni nel corpo bloccando l’enzima aromatasi. Si usa nel tumore al seno con recettori ormonali positivi."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_CDK46_INHIBITOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted pill that blocks CDK4 and CDK6, proteins that help cancer cells divide. It is usually given with hormone therapy."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé ciblé qui bloque CDK4 et CDK6, des protéines qui aident les cellules cancéreuses à se diviser. Il est souvent donné avec une hormonothérapie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla dirigida que bloquea CDK4 y CDK6, proteínas que ayudan a las células del cáncer a dividirse. Suele darse junto con terapia hormonal."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Tablette, die CDK4 und CDK6 blockiert, Eiweiße, die Krebszellen bei der Teilung helfen. Sie wird meist mit einer Hormontherapie gegeben."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa mirata che blocca CDK4 e CDK6, proteine che aiutano le cellule tumorali a dividersi. Di solito si dà insieme alla terapia ormonale."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_CHEMOTHERAPY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A medicine that kills fast-growing cells, such as cancer cells, or stops them from dividing."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un médicament qui tue les cellules qui se multiplient vite, comme les cellules cancéreuses, ou les empêche de se diviser."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un medicamento que mata las células que crecen rápido, como las del cáncer, o impide que se dividan."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Medikament, das schnell wachsende Zellen wie Krebszellen abtötet oder ihre Teilung stoppt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un farmaco che uccide le cellule che crescono in fretta, come quelle tumorali, o impedisce che si dividano."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_CTLA4_INHIBITOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An immunotherapy that releases a brake on the immune system called CTLA-4, so it can attack cancer cells."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une immunothérapie qui lève un frein du système immunitaire appelé CTLA-4, pour qu’il puisse attaquer les cellules cancéreuses."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una inmunoterapia que quita un freno del sistema inmunitario llamado CTLA-4, para que pueda atacar a las células del cáncer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Immuntherapie, die eine Bremse des Immunsystems namens CTLA-4 löst, damit es Krebszellen angreifen kann."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’immunoterapia che toglie un freno del sistema immunitario chiamato CTLA-4, così può attaccare le cellule tumorali."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_EGFR_TKI": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted pill that blocks EGFR, a growth signal that drives some lung cancers with an EGFR change."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé ciblé qui bloque l’EGFR, un signal de croissance moteur de certains cancers du poumon avec une anomalie EGFR."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla dirigida que bloquea el EGFR, una señal de crecimiento que impulsa algunos cánceres de pulmón con un cambio en EGFR."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Tablette, die EGFR blockiert, ein Wachstumssignal, das manche Lungenkrebsarten mit einer EGFR-Veränderung antreibt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa mirata che blocca l’EGFR, un segnale di crescita che spinge alcuni tumori del polmone con un’alterazione di EGFR."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_ENDOCRINE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hormone therapy that lowers hormones such as estrogen, or blocks their effect on cancer cells that need them to grow."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une hormonothérapie qui fait baisser des hormones comme les œstrogènes, ou bloque leur effet sur les cellules cancéreuses qui en ont besoin pour grandir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una terapia hormonal que baja hormonas como el estrógeno, o bloquea su efecto en las células del cáncer que las necesitan para crecer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Hormontherapie, die Hormone wie Östrogen senkt oder ihre Wirkung auf Krebszellen blockiert, die sie zum Wachsen brauchen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una terapia ormonale che abbassa ormoni come gli estrogeni, o ne blocca l’effetto sulle cellule tumorali che ne hanno bisogno per crescere."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_KRAS_G12C_INHIBITOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted pill that blocks one specific change in the KRAS protein, called G12C, found in some cancers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé ciblé qui bloque une anomalie précise de la protéine KRAS, appelée G12C, présente dans certains cancers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla dirigida que bloquea un cambio concreto en la proteína KRAS, llamado G12C, presente en algunos cánceres."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Tablette, die eine bestimmte Veränderung im Eiweiß KRAS blockiert, G12C genannt, die bei manchen Krebsarten vorkommt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa mirata che blocca una precisa alterazione della proteina KRAS, chiamata G12C, presente in alcuni tumori."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_MET_INHIBITOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted pill that blocks the MET protein, which drives some cancers with a MET change."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé ciblé qui bloque la protéine MET, moteur de certains cancers avec une anomalie MET."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla dirigida que bloquea la proteína MET, que impulsa algunos cánceres con un cambio en MET."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Tablette, die das Eiweiß MET blockiert, das manche Krebsarten mit einer MET-Veränderung antreibt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa mirata che blocca la proteina MET, che spinge alcuni tumori con un’alterazione di MET."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_OTHER_TARGETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted therapy: a medicine that blocks a specific protein or signal that helps some cancers grow."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une thérapie ciblée : un médicament qui bloque une protéine ou un signal précis qui aide certains cancers à grandir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una terapia dirigida: un medicamento que bloquea una proteína o señal concreta que ayuda a crecer a algunos cánceres."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Therapie: ein Medikament, das ein bestimmtes Eiweiß oder Signal blockiert, das manchen Krebsarten beim Wachsen hilft."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una terapia mirata: un farmaco che blocca una proteina o un segnale preciso che aiuta alcuni tumori a crescere."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_PARP_INHIBITOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted pill that blocks PARP, a protein cells use to repair their DNA. It is used most often for cancers with a BRCA change."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé ciblé qui bloque PARP, une protéine qui sert aux cellules à réparer leur ADN. Il sert surtout pour les cancers avec une anomalie BRCA."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla dirigida que bloquea PARP, una proteína que las células usan para reparar su ADN. Se usa sobre todo en cánceres con un cambio en BRCA."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Tablette, die PARP blockiert, ein Eiweiß, mit dem Zellen ihre DNA reparieren. Sie wird vor allem bei Krebs mit einer BRCA-Veränderung eingesetzt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa mirata che blocca PARP, una proteina che le cellule usano per riparare il loro DNA. Si usa soprattutto nei tumori con un’alterazione di BRCA."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_PD1_PDL1_INHIBITOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An immunotherapy that blocks the PD-1 or PD-L1 checkpoint, so the immune system can recognize and attack cancer cells."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une immunothérapie qui bloque le point de contrôle PD-1 ou PD-L1, pour que le système immunitaire reconnaisse et attaque les cellules cancéreuses."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una inmunoterapia que bloquea el punto de control PD-1 o PD-L1, para que el sistema inmunitario reconozca y ataque a las células del cáncer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Immuntherapie, die den Kontrollpunkt PD-1 oder PD-L1 blockiert, damit das Immunsystem Krebszellen erkennen und angreifen kann."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’immunoterapia che blocca il checkpoint PD-1 o PD-L1, così il sistema immunitario può riconoscere e attaccare le cellule tumorali."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_PI3K_AKT_MTOR_INHIBITOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted pill that blocks the PI3K, AKT or mTOR pathway, a growth signal that is overactive in some cancers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé ciblé qui bloque la voie PI3K, AKT ou mTOR, un signal de croissance trop actif dans certains cancers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla dirigida que bloquea la vía PI3K, AKT o mTOR, una señal de crecimiento demasiado activa en algunos cánceres."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Tablette, die den PI3K-, AKT- oder mTOR-Signalweg blockiert, ein Wachstumssignal, das bei manchen Krebsarten zu aktiv ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa mirata che blocca la via PI3K, AKT o mTOR, un segnale di crescita troppo attivo in alcuni tumori."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_PLATINUM": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A type of chemotherapy made with platinum. It binds to DNA so cancer cells cannot divide."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un type de chimiothérapie à base de platine. Il se fixe sur l’ADN pour que les cellules cancéreuses ne puissent plus se diviser."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo de quimioterapia hecha con platino. Se une al ADN para que las células del cáncer no puedan dividirse."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Art Chemotherapie mit Platin. Sie bindet sich an die DNA, sodass sich Krebszellen nicht teilen können."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo di chemioterapia a base di platino. Si lega al DNA così le cellule tumorali non possono dividersi."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_RET_INHIBITOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A targeted pill that blocks the RET protein, which drives some cancers with a RET change."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comprimé ciblé qui bloque la protéine RET, moteur de certains cancers avec une anomalie RET."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pastilla dirigida que bloquea la proteína RET, que impulsa algunos cánceres con un cambio en RET."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine zielgerichtete Tablette, die das Eiweiß RET blockiert, das manche Krebsarten mit einer RET-Veränderung antreibt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compressa mirata che blocca la proteina RET, che spinge alcuni tumori con un’alterazione di RET."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_SERD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hormone therapy that attaches to the estrogen receptor and breaks it down, so estrogen cannot fuel the cancer cells."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une hormonothérapie qui se fixe sur le récepteur des œstrogènes et le détruit, pour que les œstrogènes ne nourrissent plus les cellules cancéreuses."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una terapia hormonal que se une al receptor de estrógeno y lo destruye, para que el estrógeno no alimente a las células del cáncer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Hormontherapie, die sich an den Östrogenrezeptor bindet und ihn abbaut, damit Östrogen die Krebszellen nicht mehr antreibt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una terapia ormonale che si lega al recettore degli estrogeni e lo distrugge, così gli estrogeni non alimentano più le cellule tumorali."
+          }
+        }
+      }
+    },
+    "visitLoop_drugGlossary_TAXANE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A type of chemotherapy that stops cancer cells from splitting into two cells."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un type de chimiothérapie qui empêche les cellules cancéreuses de se diviser en deux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo de quimioterapia que impide que las células del cáncer se dividan en dos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Art Chemotherapie, die verhindert, dass sich Krebszellen in zwei Zellen teilen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tipo di chemioterapia che impedisce alle cellule tumorali di dividersi in due."
+          }
+        }
+      }
+    },
     "visitLoop_nextTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -62892,6 +64362,111 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pronte per la Sua prossima chiamata o visita."
+          }
+        }
+      }
+    },
+    "inbox_questions_titleFor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions for {name}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions pour {name}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntas para {name}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen für {name}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domande per {name}"
+          }
+        }
+      }
+    },
+    "inbox_doorNews_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 trial changed with your new results"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 essai a changé avec vos nouveaux résultats"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 ensayo cambió con sus nuevos resultados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Studie hat sich mit Ihren neuen Ergebnissen geändert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 studio è cambiato con i Suoi nuovi risultati"
+          }
+        }
+      }
+    },
+    "inbox_doorNews_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} trials changed with your new results"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} essais ont changé avec vos nouveaux résultats"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} ensayos cambiaron con sus nuevos resultados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} Studien haben sich mit Ihren neuen Ergebnissen geändert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} studi sono cambiati con i Suoi nuovi risultati"
           }
         }
       }
@@ -68076,6 +69651,181 @@
         }
       }
     },
+    "pulse_form_weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight (optional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poids (facultatif)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso (opcional)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht (optional)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso (facoltativo)"
+          }
+        }
+      }
+    },
+    "pulse_form_weightHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weigh yourself at about the same time of day, so the trend means something."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesez-vous à peu près à la même heure de la journée, pour que la tendance ait un sens."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pésese más o menos a la misma hora del día, para que la tendencia tenga sentido."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiegen Sie sich etwa zur gleichen Tageszeit, damit der Verlauf aussagekräftig ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si pesi più o meno alla stessa ora del giorno, così l’andamento ha un senso."
+          }
+        }
+      }
+    },
+    "pulse_form_unitKg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        }
+      }
+    },
+    "pulse_form_unitLb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lb"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lb"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lb"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lb"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lb"
+          }
+        }
+      }
+    },
+    "pulse_form_weightInvalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a body weight, such as 62.5 kg or 138 lb."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez un poids, par exemple 62,5 kg ou 138 lb."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escriba un peso corporal, por ejemplo 62,5 kg o 138 lb."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie ein Körpergewicht ein, zum Beispiel 62,5 kg oder 138 lb."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisca un peso corporeo, per esempio 62,5 kg o 138 lb."
+          }
+        }
+      }
+    },
     "pulse_form_ownWords": {
       "extractionState": "manual",
       "localizations": {
@@ -69231,6 +70981,76 @@
         }
       }
     },
+    "pulse_result_tipsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you can do now"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous pouvez faire maintenant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que puede hacer ahora"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Sie jetzt tun können"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa può fare adesso"
+          }
+        }
+      }
+    },
+    "pulse_result_activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your energy has been low for {days} days in a row. Some trials ask about daily activity (ECOG). It’s on your list for your next visit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre énergie est basse depuis {days} jours de suite. Certains essais posent des questions sur l’activité quotidienne (ECOG). C’est sur votre liste pour votre prochain rendez-vous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha tenido poca energía {days} días seguidos. Algunos ensayos preguntan por la actividad diaria (ECOG). Está en su lista para la próxima consulta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Energie ist seit {days} Tagen in Folge niedrig. Manche Studien fragen nach der Aktivität im Alltag (ECOG). Das steht auf Ihrer Liste für den nächsten Termin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha poca energia da {days} giorni di fila. Alcuni studi chiedono dell’attività quotidiana (ECOG). È nella sua lista per la prossima visita."
+          }
+        }
+      }
+    },
     "pulse_rule_fever": {
       "extractionState": "manual",
       "localizations": {
@@ -69717,6 +71537,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un dolore forte o nuovo è un motivo per avvisare la sua équipe."
+          }
+        }
+      }
+    },
+    "pulse_tip_takeTemperature": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take your temperature any time you feel warm, flushed, chilled or not well."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenez votre température chaque fois que vous avez chaud, le visage rouge, des frissons ou que vous ne vous sentez pas bien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tómese la temperatura siempre que sienta calor, enrojecimiento, escalofríos o que no se encuentre bien."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messen Sie Ihre Temperatur, wann immer Ihnen warm ist, Sie gerötet sind, frösteln oder sich nicht wohlfühlen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si misuri la temperatura ogni volta che si sente accaldato, arrossato, con brividi o non sta bene."
+          }
+        }
+      }
+    },
+    "pulse_tip_keepNumbers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your clinic’s numbers nearby, and know which one to call when the office is open and when it is closed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardez les numéros de votre clinique à portée de main, et sachez lequel appeler quand le cabinet est ouvert et quand il est fermé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenga a mano los números de su clínica y sepa a cuál llamar cuando la consulta está abierta y cuando está cerrada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halten Sie die Nummern Ihrer Klinik griffbereit und wissen Sie, welche Sie anrufen, wenn die Praxis geöffnet und wenn sie geschlossen ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenga a portata di mano i numeri del suo centro di cura, e sappia quale chiamare quando l’ambulatorio è aperto e quando è chiuso."
           }
         }
       }
@@ -70561,6 +72451,41 @@
         }
       }
     },
+    "pulse_trends_weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight: {from} on {fromDate}, {to} on {toDate}."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poids : {from} le {fromDate}, {to} le {toDate}."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso: {from} el {fromDate}, {to} el {toDate}."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht: {from} am {fromDate}, {to} am {toDate}."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso: {from} il {fromDate}, {to} il {toDate}."
+          }
+        }
+      }
+    },
     "pulse_trends_none": {
       "extractionState": "manual",
       "localizations": {
@@ -70802,6 +72727,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "Febbre in {days} degli ultimi 14 giorni; la più alta è stata {max} °C (l’ultima il {date})."
+          }
+        }
+      }
+    },
+    "pulse_agenda_weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight down {percent}% in the last {window} days: {from} kg on {date}, {to} kg now. Ask your team about it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poids en baisse de {percent} % sur les {window} derniers jours : {from} kg le {date}, {to} kg maintenant. Parlez-en à votre équipe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso un {percent} % más bajo en los últimos {window} días: {from} kg el {date}, {to} kg ahora. Pregunte a su equipo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht in den letzten {window} Tagen um {percent} % gesunken: {from} kg am {date}, jetzt {to} kg. Fragen Sie Ihr Team danach."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso sceso del {percent}% negli ultimi {window} giorni: {from} kg il {date}, {to} kg ora. Ne parli con la sua équipe."
           }
         }
       }
@@ -91767,6 +93727,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le notifiche di Inclusion sono disattivate. Può attivarle nelle impostazioni del telefono."
+          }
+        }
+      }
+    },
+    "android_resultsCheck_connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal connected. A few times a day, and whenever you check, this phone asks it for new results."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portail connecté. Plusieurs fois par jour, et chaque fois que vous vérifiez, ce téléphone lui demande les nouveaux résultats."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal conectado. Varias veces al día, y cada vez que usted revisa, este teléfono le pide los resultados nuevos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal verbunden. Einige Male am Tag und immer, wenn Sie nachsehen, fragt dieses Telefon dort nach neuen Ergebnissen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portale collegato. Alcune volte al giorno, e ogni volta che Lei controlla, questo telefono gli chiede i nuovi risultati."
           }
         }
       }
