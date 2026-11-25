@@ -425,6 +425,7 @@
     <string name="results_routeCloud">IA dans le cloud (résumé anonymisé)</string>
     <string name="results_routeRetriedOne">{count} reposée dans le cloud, car la réponse de l’appareil n’a pas passé les contrôles</string>
     <string name="results_routeRetriedOther">{count} reposées dans le cloud, car les réponses de l’appareil n’ont pas passé les contrôles</string>
+    <string name="results_routeAudited">Réponses vérifiées une deuxième fois sur cet appareil, chiffres comparés : {checked}. Non confirmées, donc non utilisées : {dropped}.</string>
     <string name="results_routeOpen">Toujours ouvertes</string>
     <string name="results_routeLedger">Voir chaque requête dans le registre de confidentialité</string>
     <string name="results_notChecked">Pas encore examiné en détail</string>

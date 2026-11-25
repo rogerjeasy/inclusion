@@ -425,6 +425,7 @@
     <string name="results_routeCloud">IA nel cloud (riepilogo anonimizzato)</string>
     <string name="results_routeRetriedOne">{count} riproposta nel cloud perché la risposta del dispositivo non ha superato i controlli</string>
     <string name="results_routeRetriedOther">{count} riproposte nel cloud perché le risposte del dispositivo non hanno superato i controlli</string>
+    <string name="results_routeAudited">Risposte che questo dispositivo ha verificato una seconda volta, confrontando i numeri: {checked}. Non confermate, quindi non usate: {dropped}.</string>
     <string name="results_routeOpen">Ancora aperte</string>
     <string name="results_routeLedger">Vedi ogni richiesta nel registro della privacy</string>
     <string name="results_notChecked">Non ancora verificato a fondo</string>

@@ -425,6 +425,7 @@
     <string name="results_routeCloud">KI in der Cloud (anonymisierte Zusammenfassung)</string>
     <string name="results_routeRetriedOne">{count} davon erneut in der Cloud gefragt, weil die Antwort des Geräts die Prüfung nicht bestand</string>
     <string name="results_routeRetriedOther">{count} davon erneut in der Cloud gefragt, weil die Antworten des Geräts die Prüfung nicht bestanden</string>
+    <string name="results_routeAudited">Antworten, die dieses Gerät ein zweites Mal geprüft hat, mit Vergleich der Zahlen: {checked}. Nicht bestätigt und daher nicht verwendet: {dropped}.</string>
     <string name="results_routeOpen">Noch offen</string>
     <string name="results_routeLedger">Jede Anfrage im Datenschutzprotokoll ansehen</string>
     <string name="results_notChecked">Noch nicht genau geprüft</string>

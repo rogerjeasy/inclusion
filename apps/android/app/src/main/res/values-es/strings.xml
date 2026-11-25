@@ -425,6 +425,7 @@
     <string name="results_routeCloud">IA en la nube (resumen anonimizado)</string>
     <string name="results_routeRetriedOne">{count} se volvió a preguntar en la nube porque la respuesta del dispositivo no pasó los controles</string>
     <string name="results_routeRetriedOther">{count} se volvieron a preguntar en la nube porque las respuestas del dispositivo no pasaron los controles</string>
+    <string name="results_routeAudited">Respuestas que este dispositivo comprobó una segunda vez, comparando las cifras: {checked}. Sin confirmar, así que no se usan: {dropped}.</string>
     <string name="results_routeOpen">Siguen abiertas</string>
     <string name="results_routeLedger">Ver cada solicitud en el registro de privacidad</string>
     <string name="results_notChecked">Aún no revisado a fondo</string>

@@ -425,6 +425,7 @@
     <string name="results_routeCloud">Cloud AI (de-identified summary)</string>
     <string name="results_routeRetriedOne">{count} of them asked again in the cloud after the device’s answer failed the checks</string>
     <string name="results_routeRetriedOther">{count} of them asked again in the cloud after the device’s answers failed the checks</string>
+    <string name="results_routeAudited">Answers this device checked a second time, comparing the numbers: {checked}. Not confirmed, so not used: {dropped}.</string>
     <string name="results_routeOpen">Still open</string>
     <string name="results_routeLedger">See every request in the Privacy ledger</string>
     <string name="results_notChecked">Not yet checked closely</string>

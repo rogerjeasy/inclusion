@@ -14841,6 +14841,41 @@
         }
       }
     },
+    "results_routeAudited": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answers this device checked a second time, comparing the numbers: {checked}. Not confirmed, so not used: {dropped}."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponses vérifiées une deuxième fois sur cet appareil, chiffres comparés : {checked}. Non confirmées, donc non utilisées : {dropped}."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respuestas que este dispositivo comprobó una segunda vez, comparando las cifras: {checked}. Sin confirmar, así que no se usan: {dropped}."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antworten, die dieses Gerät ein zweites Mal geprüft hat, mit Vergleich der Zahlen: {checked}. Nicht bestätigt und daher nicht verwendet: {dropped}."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risposte che questo dispositivo ha verificato una seconda volta, confrontando i numeri: {checked}. Non confermate, quindi non usate: {dropped}."
+          }
+        }
+      }
+    },
     "results_routeOpen": {
       "extractionState": "manual",
       "localizations": {
