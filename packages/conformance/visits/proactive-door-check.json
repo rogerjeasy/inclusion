@@ -1,6 +1,6 @@
 {
   "id": "visits-proactive-door-check",
-  "description": "Visit Loop proactive Door Check trigger: confirmed PLANNED or NEW medicines map to a therapy class through the RxNorm table (records/drugs.json); one Door Check per class not already alerted; an alert only when the check closes at least one trial, running until the planned start if it is in the future, else for 14 days.",
+  "description": "Visit Loop proactive Door Check trigger: confirmed PLANNED or NEW medicines map to a therapy class through the RxNorm table (records/drugs.json); one Door Check per class not already alerted; an alert only when the check closes at least one trial, running until the planned start if it is in the future, else for 14 days. nearestKm is the smallest known distance among the trials it closes (null when none is known), for the alert headline (\"including one 64 km away\").",
   "cases": [
     {
       "id": "capecitabine-closes-three",
@@ -50,7 +50,8 @@
                 "distanceKm": 12
               }
             ],
-            "expiresOn": "2026-12-04"
+            "expiresOn": "2026-12-04",
+            "nearestKm": 12
           }
         ]
       }
@@ -91,7 +92,8 @@
                 "distanceKm": null
               }
             ],
-            "expiresOn": "2026-12-01"
+            "expiresOn": "2026-12-01",
+            "nearestKm": null
           }
         ]
       }
@@ -160,7 +162,8 @@
                 "distanceKm": null
               }
             ],
-            "expiresOn": "2026-12-04"
+            "expiresOn": "2026-12-04",
+            "nearestKm": null
           }
         ]
       }
@@ -201,7 +204,8 @@
                 "distanceKm": null
               }
             ],
-            "expiresOn": "2027-01-11"
+            "expiresOn": "2027-01-11",
+            "nearestKm": null
           }
         ]
       }

@@ -1,0 +1,59 @@
+{
+  "id": "visits-drug-explainer",
+  "description": "Visit Loop public drug explainer prompt (PREFER_IN_CLOUD, public text only): built only from a drug's exact canonical name in the RxNorm table (records/drugs.json) and one of the five app languages; the prompt carries the name, the table's classes and RxCUI, and nothing else. Anything else (an alias, a dose, free text, an unknown language) builds no prompt (null). therapyClass is the drug's first (most specific) class, for the built-in glossary.",
+  "cases": [
+    {
+      "id": "capecitabine-en",
+      "description": "The demo's planned medicine, with its RxCUI.",
+      "input": {
+        "drug": "capecitabine",
+        "language": "en"
+      },
+      "expect": {
+        "drug": "capecitabine",
+        "therapyClass": "ANTIMETABOLITE",
+        "text": "Explain what the medicine capecitabine is, in English, for a person living with cancer.\nUse plain words at a grade 6 to 8 reading level, in at most 120 words.\nSay what kind of medicine it is and how it generally works. This is general, public information.\nDo not talk about any person’s treatment. Do not give doses, a prognosis or treatment advice.\nEnd by saying that the care team explains what a medicine means for each person.\nPublic drug classes: ANTIMETABOLITE, CHEMOTHERAPY. RxNorm ingredient: 194000."
+      }
+    },
+    {
+      "id": "adc-fr-without-rxcui",
+      "description": "A drug without an RxCUI in the table, in French.",
+      "input": {
+        "drug": "sacituzumab govitecan",
+        "language": "fr"
+      },
+      "expect": {
+        "drug": "sacituzumab govitecan",
+        "therapyClass": "ADC_TOPO1",
+        "text": "Explain what the medicine sacituzumab govitecan is, in French, for a person living with cancer.\nUse plain words at a grade 6 to 8 reading level, in at most 120 words.\nSay what kind of medicine it is and how it generally works. This is general, public information.\nDo not talk about any person’s treatment. Do not give doses, a prognosis or treatment advice.\nEnd by saying that the care team explains what a medicine means for each person.\nPublic drug classes: ADC_TOPO1, ADC."
+      }
+    },
+    {
+      "id": "brand-name-refused",
+      "description": "Only the canonical name builds a prompt: the brand name the summary used does not.",
+      "input": {
+        "drug": "xeloda",
+        "language": "en"
+      },
+      "expect": null
+    },
+    {
+      "id": "free-text-refused",
+      "description": "A dose or any private words around the name never reach the cloud.",
+      "input": {
+        "drug": "capecitabine 1000 mg/m2 from 1 December",
+        "language": "en"
+      },
+      "expect": null
+    },
+    {
+      "id": "unknown-language-refused",
+      "description": "Only the five app languages.",
+      "input": {
+        "drug": "capecitabine",
+        "language": "pt"
+      },
+      "expect": null
+    }
+  ]
+}

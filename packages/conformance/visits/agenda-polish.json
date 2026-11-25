@@ -1,0 +1,197 @@
+{
+  "id": "visits-agenda-polish",
+  "description": "Visit Loop optional polishing of the agenda's wording, on the device: the prompt (exact text), and the fail-closed validator. A rewrite is kept only when the reply is an object with an items array, the id is one of the lines (first answer wins), the text (runs of space, tab, CR and LF collapsed to one space, trimmed) is 8 to 280 UTF-16 code units long, has no { } < or >, has exactly the same set of digit runs as the original, contains every keep value (case-insensitive), and adds none of the banned stems (eligib, éligib, elegib, berechtigt, guarant, garant) that the original lacks. Otherwise the line keeps its original wording (absent from accepted).",
+  "cases": [
+    {
+      "id": "keeps-a-faithful-rewrite",
+      "description": "The LVEF question, reworded, with its fact name and its count.",
+      "input": {
+        "language": "en",
+        "lines": [
+          {
+            "id": "unknown:lvef_percent",
+            "text": "Ask for your Heart pumping strength (LVEF) result. It decides 7 trials.",
+            "keep": ["Heart pumping strength (LVEF)"]
+          },
+          {
+            "id": "door:alert:ANTIMETABOLITE",
+            "text": "Starting capecitabine would close 3 trials that are open to you today. Ask about them before the first dose.",
+            "keep": ["capecitabine"]
+          }
+        ],
+        "reply": {
+          "items": [
+            {
+              "id": "unknown:lvef_percent",
+              "text": "Could you share my latest heart pumping strength (LVEF) result?\n  It decides 7 trials."
+            },
+            {
+              "id": "door:alert:ANTIMETABOLITE",
+              "text": "Before my first dose of capecitabine: it would close 3 trials that are open to me today. Can we talk about them?"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "prompt": "You polish the wording of a patient's questions for a medical visit, in English.\nRewrite each line so it sounds warm, clear and natural, at a grade 6 to 8 reading level.\nKeep the meaning of each line. Keep every number, date, trial ID, test name and medicine name exactly as written.\nDo not add facts, advice or new questions. Do not say that anyone is eligible.\nAnswer with JSON only: {\"items\":[{\"id\":\"...\",\"text\":\"...\"}]}, one item per line, with the same ids.\nLines:\n[unknown:lvef_percent] Ask for your Heart pumping strength (LVEF) result. It decides 7 trials.\n[door:alert:ANTIMETABOLITE] Starting capecitabine would close 3 trials that are open to you today. Ask about them before the first dose.",
+        "accepted": {
+          "unknown:lvef_percent": "Could you share my latest heart pumping strength (LVEF) result? It decides 7 trials.",
+          "door:alert:ANTIMETABOLITE": "Before my first dose of capecitabine: it would close 3 trials that are open to me today. Can we talk about them?"
+        }
+      }
+    },
+    {
+      "id": "drops-changed-numbers-and-lost-values",
+      "description": "A changed count, a dropped medicine name, a new number and a new promise are refused line by line.",
+      "input": {
+        "language": "fr",
+        "lines": [
+          {
+            "id": "unknown:lvef_percent",
+            "text": "Demandez votre résultat de FEVG. Il décide 7 essais.",
+            "keep": ["FEVG"]
+          },
+          {
+            "id": "door:alert:ANTIMETABOLITE",
+            "text": "Commencer capécitabine fermerait 3 essais.",
+            "keep": ["capécitabine"]
+          },
+          {
+            "id": "door:calendar:NCT99000001",
+            "text": "NCT99000001 pourrait ouvrir le 4 décembre 2026.",
+            "keep": ["NCT99000001", "4 décembre 2026"]
+          },
+          {
+            "id": "unknown:ecog",
+            "text": "Demandez votre score ECOG.",
+            "keep": ["ECOG"]
+          }
+        ],
+        "reply": {
+          "items": [
+            {
+              "id": "unknown:lvef_percent",
+              "text": "Demandez votre FEVG : elle décide 8 essais."
+            },
+            {
+              "id": "door:alert:ANTIMETABOLITE",
+              "text": "Ce médicament fermerait 3 essais."
+            },
+            {
+              "id": "door:calendar:NCT99000001",
+              "text": "L’essai NCT99000001 pourrait ouvrir le 4 décembre 2026, dans 2 semaines."
+            },
+            {
+              "id": "unknown:ecog",
+              "text": "Demandez votre score ECOG : vous serez éligible."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "prompt": "You polish the wording of a patient's questions for a medical visit, in French.\nRewrite each line so it sounds warm, clear and natural, at a grade 6 to 8 reading level.\nKeep the meaning of each line. Keep every number, date, trial ID, test name and medicine name exactly as written.\nDo not add facts, advice or new questions. Do not say that anyone is eligible.\nAnswer with JSON only: {\"items\":[{\"id\":\"...\",\"text\":\"...\"}]}, one item per line, with the same ids.\nLines:\n[unknown:lvef_percent] Demandez votre résultat de FEVG. Il décide 7 essais.\n[door:alert:ANTIMETABOLITE] Commencer capécitabine fermerait 3 essais.\n[door:calendar:NCT99000001] NCT99000001 pourrait ouvrir le 4 décembre 2026.\n[unknown:ecog] Demandez votre score ECOG.",
+        "accepted": {}
+      }
+    },
+    {
+      "id": "unknown-ids-duplicates-and-shapes",
+      "description": "Unknown ids, a second answer for the same id, non-string fields, too short or too long text, and placeholders are ignored.",
+      "input": {
+        "language": "de",
+        "lines": [
+          {
+            "id": "a",
+            "text": "Fragen Sie nach Ihrem ECOG-Wert.",
+            "keep": ["ECOG"]
+          },
+          {
+            "id": "b",
+            "text": "Fragen Sie nach Ihrem HER2-Ergebnis.",
+            "keep": ["HER2"]
+          },
+          {
+            "id": "c",
+            "text": "Fragen Sie nach Ihrem Wert.",
+            "keep": []
+          }
+        ],
+        "reply": {
+          "items": [
+            {
+              "id": "zz",
+              "text": "Fragen Sie nach etwas anderem."
+            },
+            {
+              "id": "a",
+              "text": "Bitte fragen Sie nach Ihrem ECOG-Wert."
+            },
+            {
+              "id": "a",
+              "text": "Fragen Sie bitte nach dem ECOG."
+            },
+            {
+              "id": "b",
+              "text": 42
+            },
+            {
+              "id": "b",
+              "text": "HER2?"
+            },
+            {
+              "id": "c",
+              "text": "Fragen Sie nach {fact}."
+            },
+            "nonsense",
+            null
+          ]
+        }
+      },
+      "expect": {
+        "prompt": "You polish the wording of a patient's questions for a medical visit, in German.\nRewrite each line so it sounds warm, clear and natural, at a grade 6 to 8 reading level.\nKeep the meaning of each line. Keep every number, date, trial ID, test name and medicine name exactly as written.\nDo not add facts, advice or new questions. Do not say that anyone is eligible.\nAnswer with JSON only: {\"items\":[{\"id\":\"...\",\"text\":\"...\"}]}, one item per line, with the same ids.\nLines:\n[a] Fragen Sie nach Ihrem ECOG-Wert.\n[b] Fragen Sie nach Ihrem HER2-Ergebnis.\n[c] Fragen Sie nach Ihrem Wert.",
+        "accepted": {
+          "a": "Bitte fragen Sie nach Ihrem ECOG-Wert."
+        }
+      }
+    },
+    {
+      "id": "not-an-object",
+      "description": "A reply that is not an object with an items array keeps every original line.",
+      "input": {
+        "language": "it",
+        "lines": [
+          {
+            "id": "a",
+            "text": "Chiedi il tuo valore ECOG.",
+            "keep": ["ECOG"]
+          }
+        ],
+        "reply": ["Chiedi il tuo valore ECOG, per favore."]
+      },
+      "expect": {
+        "prompt": "You polish the wording of a patient's questions for a medical visit, in Italian.\nRewrite each line so it sounds warm, clear and natural, at a grade 6 to 8 reading level.\nKeep the meaning of each line. Keep every number, date, trial ID, test name and medicine name exactly as written.\nDo not add facts, advice or new questions. Do not say that anyone is eligible.\nAnswer with JSON only: {\"items\":[{\"id\":\"...\",\"text\":\"...\"}]}, one item per line, with the same ids.\nLines:\n[a] Chiedi il tuo valore ECOG.",
+        "accepted": {}
+      }
+    },
+    {
+      "id": "unknown-language",
+      "description": "A language the app does not speak builds no prompt.",
+      "input": {
+        "language": "pt",
+        "lines": [
+          {
+            "id": "a",
+            "text": "Pergunte o seu ECOG.",
+            "keep": ["ECOG"]
+          }
+        ],
+        "reply": {
+          "items": []
+        }
+      },
+      "expect": {
+        "prompt": null,
+        "accepted": {}
+      }
+    }
+  ]
+}
