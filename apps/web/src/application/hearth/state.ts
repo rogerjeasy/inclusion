@@ -121,8 +121,14 @@ export function parseHearth(raw: unknown): HearthState {
     host: s.host === true,
     autoServe: s.autoServe === true,
     share: typeof s.share === 'boolean' ? s.share : DEFAULT_HEARTH_SETTINGS.share,
+    // Fails closed: a circle saved before Daily Pulse had its own switch keeps the patient's
+    // single sharing choice, so an earlier "off" never turns Pulse sharing on.
     sharePulse:
-      typeof s.sharePulse === 'boolean' ? s.sharePulse : DEFAULT_HEARTH_SETTINGS.sharePulse,
+      typeof s.sharePulse === 'boolean'
+        ? s.sharePulse
+        : typeof s.share === 'boolean'
+          ? s.share
+          : DEFAULT_HEARTH_SETTINGS.sharePulse,
     ...(s.simulateNoModel === true && { simulateNoModel: true }),
     ...(s.push === true && { push: true }),
   };

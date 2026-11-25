@@ -19,7 +19,7 @@ import {
 } from './circle';
 import type { MailItem } from './ports';
 import { circleSharing, sharingWrites } from './sharing';
-import type { HearthMembership } from './state';
+import { parseHearth, type HearthMembership } from './state';
 
 const all = (deps: CircleDeps, circle: string, box: 'hearthDocs' | 'hearthPair') =>
   new Promise<readonly MailItem[]>((resolve) => {
@@ -143,6 +143,21 @@ describe('Hearth sharing switches', () => {
   it('a caregiver never publishes sharing switches', async () => {
     const c = await circleWithCaregiver();
     expect(sharingWrites(off(c.ana, { share: false, sharePulse: false }))).toEqual([]);
+  });
+
+  it('a circle saved before Daily Pulse had its own switch keeps an earlier "off" (fails closed)', async () => {
+    const { owner } = await circleWithCaregiver();
+    const stored = (settings: Record<string, unknown>) =>
+      parseHearth(JSON.parse(JSON.stringify({ v: 1, membership: { ...owner, settings } })))
+        .membership?.settings;
+    const old = { familyRelay: true, host: false, autoServe: false };
+    expect(stored({ ...old, share: false })).toMatchObject({ share: false, sharePulse: false });
+    expect(stored({ ...old, share: true })).toMatchObject({ share: true, sharePulse: true });
+    expect(stored(old)).toMatchObject({ share: true, sharePulse: true });
+    expect(stored({ ...old, share: false, sharePulse: true })).toMatchObject({
+      share: false,
+      sharePulse: true,
+    });
   });
 
   it('a missing switch reads as on', () => {
