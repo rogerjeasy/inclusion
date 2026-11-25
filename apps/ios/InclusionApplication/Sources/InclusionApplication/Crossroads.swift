@@ -282,6 +282,19 @@ private func matches(_ s: String, _ pattern: String) -> [String] {
 
 private let numberPattern = "\\d+(?:[.,]\\d+)?"
 
+/// The same check for a reply that arrives as text, bare or in a ```json fence (as on the web);
+/// anything that is not the expected JSON keeps nothing.
+public func validateNarrative(text reply: String, _ t: ComparisonTable) -> [NarrativeSentence] {
+    var s = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+    if s.hasPrefix("```"), s.hasSuffix("```"), s.count >= 6 {
+        s = String(s.dropFirst(3).dropLast(3))
+        if s.hasPrefix("json") { s = String(s.dropFirst(4)) }
+        s = s.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    guard let v = try? JSONValue.parse(s) else { return [] }
+    return validateNarrative(v, t)
+}
+
 /// Keeps only sentences that cite real cells and quote nothing else; [] when nothing survives.
 public func validateNarrative(_ reply: JSONValue, _ t: ComparisonTable) -> [NarrativeSentence] {
     guard let list = reply["sentences"]?.arrayValue else { return [] }
