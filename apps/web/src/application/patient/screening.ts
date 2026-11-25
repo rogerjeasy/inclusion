@@ -183,21 +183,32 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
       }
       let validated = validateJudgeReply(reply, batch, summary);
       const viaFamily = r.rung === 'FAMILY_DEVICE';
-      // On-device audit: every definite answer this device gave is asked again, one at a time,
-      // with the stricter audit prompt; it stays only if both readings agree (fail closed).
+      // On-device audit: every definite answer a device gave is asked again, one at a time, with
+      // the stricter audit prompt; it stays only if both readings agree (fail closed). This
+      // device asks its own model; a family device that ran the audit sent its second readings
+      // with its answers (a definite answer it sent no reading for becomes Unknown).
       const audit = input.judge.audit?.bind(input.judge);
-      if (audit && source === 'ON_DEVICE' && !viaFamily) {
+      const familyAudits = viaFamily && reply.kind !== 'ERROR' ? r.audits : undefined;
+      const secondReading = familyAudits
+        ? async (q: JudgeQuestion) => {
+            const a = familyAudits[q.qhash];
+            return a ? readAuditReply(a) : null;
+          }
+        : audit && source === 'ON_DEVICE' && !viaFamily
+          ? async (q: JudgeQuestion) => {
+              const a = await audit(summary, q);
+              return a.source === 'ON_DEVICE' ? readAuditReply(a.reply) : null;
+            }
+          : null;
+      if (secondReading) {
         const targets = new Set(auditTargets(validated, batch).map((q) => q.qhash));
         const checked = new Map<string, ValidatedVerdict>();
         for (const q of batch.questions) {
           if (!targets.has(q.qhash) || input.signal?.aborted) continue;
-          const a = await audit(summary, q);
+          const reading = await secondReading(q);
           const first = validated.find((v) => v.qhash === q.qhash);
           if (!first) continue;
-          const second = applyAudit(
-            first,
-            a.source === 'ON_DEVICE' ? readAuditReply(a.reply) : null,
-          );
+          const second = applyAudit(first, reading);
           audited++;
           if (second !== first) auditDropped++;
           checked.set(q.qhash, second);

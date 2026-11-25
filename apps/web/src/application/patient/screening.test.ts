@@ -178,6 +178,64 @@ describe('on-device audit', () => {
   });
 });
 
+describe('the audit of a family device’s answers (Hearth)', () => {
+  const auditText = (verdict: string) => JSON.stringify({ value: 'x', check: 'x', verdict });
+  /** A family device answers every question; its own audit says `reading` (absent: no audit). */
+  const family = (
+    reading: ((qhash: string) => string | undefined) | null,
+    localAudit = vi.fn(),
+  ): JudgePort => ({
+    judge: vi.fn(async (s: DeidentifiedSummary, b: JudgeBatch): Promise<JudgeResult> => {
+      const r = await answering('APPLIES').judge(s, b, 'DEVICE_ONLY');
+      const audits: Record<string, { kind: 'TEXT'; text: string }> = {};
+      if (reading)
+        for (const q of b.questions) {
+          const t = reading(q.qhash);
+          if (t !== undefined) audits[q.qhash] = { kind: 'TEXT', text: t };
+        }
+      return { ...r, rung: 'FAMILY_DEVICE', ...(reading && { audits }) };
+    }),
+    audit: localAudit,
+  });
+
+  it('keeps a family answer its host’s audit confirms, without asking this device', async () => {
+    const judge = family(() => auditText('TRUE'));
+    const out = await runScreening({ ...base, mode: 'DEVICE_ONLY', judge });
+    expect(out.stats.audited).toBeGreaterThan(0);
+    expect(out.stats.auditDropped).toBe(0);
+    expect(judge.audit).not.toHaveBeenCalled();
+    expect(Object.values(out.verdicts)).toContain('APPLIES');
+    expect(new Set(Object.values(out.sources))).toEqual(new Set(['FAMILY_DEVICE']));
+  });
+
+  it('turns a family answer its host’s audit contradicts into Unknown', async () => {
+    const out = await runScreening({
+      ...base,
+      mode: 'DEVICE_ONLY',
+      judge: family(() => auditText('FALSE')),
+    });
+    expect(out.stats.audited).toBeGreaterThan(0);
+    expect(out.stats.auditDropped).toBe(out.stats.audited);
+    expect(Object.values(out.verdicts)).not.toContain('APPLIES');
+  });
+
+  it('a definite family answer with no audit reading stays out of the cache (fails closed)', async () => {
+    const out = await runScreening({
+      ...base,
+      mode: 'DEVICE_ONLY',
+      judge: family(() => undefined),
+    });
+    expect(out.stats.auditDropped).toBe(out.stats.audited);
+    expect(Object.values(out.verdicts)).not.toContain('APPLIES');
+  });
+
+  it('a host that ran no audit (older app, prepared demo answers) is taken as before', async () => {
+    const out = await runScreening({ ...base, mode: 'DEVICE_ONLY', judge: family(null) });
+    expect(out.stats.audited).toBeUndefined();
+    expect(Object.values(out.verdicts)).toContain('APPLIES');
+  });
+});
+
 describe('needsCloudRetry', async () => {
   const { needsCloudRetry } = await import('./screening');
   const { summarize } = await import('../../domain');

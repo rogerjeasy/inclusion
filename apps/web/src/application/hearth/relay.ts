@@ -3,8 +3,16 @@
 // sealed to a family device's public key, through the circle's inbox. The host runs it with
 // Firebase AI Logic ONLY_ON_DEVICE and seals the reply back. The requester runs the SAME
 // fail-closed validator on it; a timeout or a refusal becomes Unknown. No cloud model is involved.
+// The on-device audit travels too: the requester sends an audit prompt per question (built by
+// buildAuditPrompt from the same de-identified summary, so nothing new leaves), the host asks
+// again on its own device each question it answered definitely, and the requester keeps a verdict
+// only when both readings agree, exactly as it does for its own device's answers.
 import {
+  buildAuditPrompt,
   buildJudgePrompt,
+  MAX_AUDIT_PROMPT_CHARS,
+  MAX_AUDIT_REPLY_CHARS,
+  relayAuditLabels,
   chooseRung,
   HEARTH_FORMAT,
   inboxAad,
@@ -18,8 +26,10 @@ import {
   type MemberInfo,
   type DeidentifiedSummary,
   type JudgeBatch,
+  type JudgeReply,
   type JudgeRung,
   type LadderChoice,
+  type RelayAudit,
   type RelayRequest,
   type RelayResponse,
   type RelayStatus,
@@ -67,8 +77,20 @@ export function pickHost(
 // ---------- requester ----------
 
 export type RelayOutcome =
-  | { readonly status: 'OK'; readonly text: string }
+  | {
+      readonly status: 'OK';
+      readonly text: string;
+      /** The host's audit replies by label, when it ran the audit. */
+      readonly audits?: Readonly<Record<string, string>>;
+    }
   | { readonly status: 'TIMEOUT' | 'DECLINED' | 'UNAVAILABLE' };
+
+/** The audit prompt of each question, from the same de-identified summary as the judge prompt. */
+export function relayAudits(summary: DeidentifiedSummary, batch: JudgeBatch): RelayAudit[] {
+  return batch.questions
+    .map((q) => ({ label: q.label, prompt: buildAuditPrompt(summary, q) }))
+    .filter((a) => a.prompt.length <= MAX_AUDIT_PROMPT_CHARS);
+}
 
 /** Waits for answers by request id, each from one expected signer; the inbox watcher resolves. */
 export class RelayWaiters {
@@ -112,6 +134,7 @@ export async function sendRelay(
   batch: JudgeBatch,
   waiters: RelayWaiters,
   timeoutMs = RELAY_TIMEOUT_MS,
+  audits: readonly RelayAudit[] = [],
 ): Promise<RelayOutcome> {
   const id = deps.crypto.randomId();
   const req = {
@@ -123,6 +146,7 @@ export async function sendRelay(
     prompt,
     questions: batch.questions.map((q) => ({ label: q.label, qhash: q.qhash })),
     at: deps.now().toISOString(),
+    ...(audits.length > 0 && { audits }),
   };
   const sealed = await sealSignedTo(deps, m.device, host.pub, inboxAad(m.keys.circle, id), req);
   const answer = waiters.wait(id, host.sig, timeoutMs);
@@ -142,7 +166,7 @@ export async function sendRelay(
     return { status: 'TIMEOUT' };
   }
   return res.status === 'OK' && res.text !== undefined
-    ? { status: 'OK', text: res.text }
+    ? { status: 'OK', text: res.text, ...(res.audits && { audits: res.audits }) }
     : { status: res.status === 'DECLINED' ? 'DECLINED' : 'UNAVAILABLE' };
 }
 
@@ -195,6 +219,32 @@ export async function readInbox(
 
 /** Runs one prompt on this device only (DeviceModelPort.readText is ONLY_ON_DEVICE). */
 export type HostModel = (req: RelayRequest) => Promise<string>;
+/** Runs one audit prompt on this device only (the audit's own response schema). */
+export type HostAudit = (prompt: string) => Promise<string>;
+
+/**
+ * The host's audit: each question its own reply answered definitely is asked again, one at a
+ * time, with the requester's audit prompt. A reading that fails or is too long is left out (the
+ * requester then keeps that question Unknown).
+ */
+export async function runRelayAudits(
+  req: RelayRequest,
+  text: string,
+  audit: HostAudit,
+): Promise<Record<string, string>> {
+  const definite = new Set(relayAuditLabels(text));
+  const out: Record<string, string> = {};
+  for (const a of req.audits ?? []) {
+    if (!definite.has(a.label)) continue;
+    try {
+      const reply = await audit(a.prompt);
+      if (reply.length <= MAX_AUDIT_REPLY_CHARS) out[a.label] = reply;
+    } catch {
+      // Not read: fails closed on the requester.
+    }
+  }
+  return out;
+}
 
 export async function answerRelay(
   deps: CircleDeps,
@@ -202,12 +252,15 @@ export async function answerRelay(
   req: RelayRequest,
   status: RelayStatus,
   model: HostModel,
+  audit?: HostAudit,
 ): Promise<RelayStatus> {
   let final: RelayStatus = status;
   let text: string | undefined;
+  let audits: Record<string, string> | undefined;
   if (status === 'OK') {
     try {
       text = await model(req);
+      if (audit && req.audits) audits = await runRelayAudits(req, text, audit);
     } catch {
       final = 'UNAVAILABLE';
     }
@@ -219,6 +272,7 @@ export async function answerRelay(
     id: req.id,
     status: final,
     ...(final === 'OK' && text !== undefined && { text }),
+    ...(final === 'OK' && audits && { audits }),
   };
   // req.from was matched against the roster when the request was read.
   const sealed = await sealSignedTo(deps, m.device, req.from, inboxAad(m.keys.circle, id), res);
@@ -241,7 +295,12 @@ export interface LadderContext {
   readonly deviceReady: () => Promise<boolean>;
   readonly host: () => HostInfo | null;
   readonly familyAllowed: () => boolean;
-  readonly relay: (host: HostInfo, prompt: string, batch: JudgeBatch) => Promise<RelayOutcome>;
+  readonly relay: (
+    host: HostInfo,
+    prompt: string,
+    batch: JudgeBatch,
+    audits: readonly RelayAudit[],
+  ) => Promise<RelayOutcome>;
   readonly onChoice?: (c: LadderChoice) => void;
 }
 
@@ -267,12 +326,18 @@ export function ladderJudge(ctx: LadderContext, local: JudgePort) {
       case 'THIS_DEVICE':
         return tag(await local.judge(summary, batch, 'DEVICE_ONLY'), 'THIS_DEVICE');
       case 'FAMILY_DEVICE': {
-        const out = await ctx.relay(host as HostInfo, buildJudgePrompt(summary, batch), batch);
+        const out = await ctx.relay(
+          host as HostInfo,
+          buildJudgePrompt(summary, batch),
+          batch,
+          relayAudits(summary, batch),
+        );
         if (out.status === 'OK')
           return {
             reply: { kind: 'TEXT', text: out.text },
             source: 'ON_DEVICE',
             rung: 'FAMILY_DEVICE',
+            ...(out.audits && { audits: auditsByQuestion(out.audits, batch) }),
           };
         // Fail closed: a timeout or a refusal leaves this batch Unknown (and retried next time).
         return {
@@ -289,6 +354,19 @@ export function ladderJudge(ctx: LadderContext, local: JudgePort) {
         return { reply: { kind: 'ERROR', error: 'SDK' }, source: null, rung: 'RULES_ONLY' };
     }
   };
+}
+
+/** The host's audit replies, keyed by question hash for the screening. */
+function auditsByQuestion(
+  byLabel: Readonly<Record<string, string>>,
+  batch: JudgeBatch,
+): Record<string, JudgeReply> {
+  const out: Record<string, JudgeReply> = {};
+  for (const q of batch.questions) {
+    const text = byLabel[q.label];
+    if (text !== undefined) out[q.qhash] = { kind: 'TEXT', text };
+  }
+  return out;
 }
 
 // ---------- the demo's simulated laptop: answers from the prepared demo pack ----------

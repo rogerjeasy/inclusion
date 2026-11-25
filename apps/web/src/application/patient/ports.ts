@@ -121,6 +121,11 @@ export interface JudgeResult {
   readonly source: InferenceSource | null;
   /** Hearth: the ladder rung that answered (absent = this device or the cloud, as before). */
   readonly rung?: JudgeRung;
+  /**
+   * Hearth: the family device's own audit of its answers, by question hash, when it ran the audit
+   * (absent: not audited). A definite answer with no audit reply here fails closed to Unknown.
+   */
+  readonly audits?: Readonly<Record<string, JudgeReply>>;
 }
 
 /**

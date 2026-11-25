@@ -1058,7 +1058,8 @@ export function PatientProvider({
               });
               return r;
             },
-            // On-device audit of this device's answers (never a family device's or the cloud's).
+            // On-device audit of this device's answers. A family device audits its own answers
+            // and sends the readings back with them; the cloud's are never audited.
             ...(deviceAudit && { audit: deviceAudit }),
           },
           signal: ctrl.signal,

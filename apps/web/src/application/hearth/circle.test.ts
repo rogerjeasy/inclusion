@@ -5,8 +5,10 @@ import { createHearthCrypto } from '../../infra/hearth/crypto';
 import { createMemoryMailbox } from '../../infra/hearth/memoryMailbox';
 import { createLedger } from '../../infra/ledger';
 import {
+  buildAuditPrompt,
   docAad,
   docLabel,
+  summarize,
   inboxAad,
   keysAad,
   signingInput,
@@ -251,6 +253,65 @@ describe('Hearth circle', () => {
     ]);
     expect(entries.some((e) => e.purpose === 'HEARTH_RELAY_SERVE')).toBe(true);
     expect(entries.some((e) => e.purpose === 'MODEL_CLOUD_BACKUP')).toBe(false);
+    host.close();
+    patient.close();
+  });
+
+  it('the host audits, on its own device, only what it answered definitely', async () => {
+    const { deps } = setup();
+    let owner = await announce(deps, await createCircle(deps, 'Rosa', 'Phone'));
+    const p = await pair(deps, owner, 'caregiver', "Ana's laptop");
+    owner = p.owner;
+    const audited: string[] = [];
+    const reading = '{"value":"60","check":"60 is at least 18","verdict":"TRUE"}';
+    const host = new CircleSession(deps, p.member, {
+      onMembership: () => undefined,
+      onView: () => undefined,
+      onRequest: (r) =>
+        void host.serve(
+          r,
+          'OK',
+          async () =>
+            '[{"id":"q1","verdict":"APPLIES","facts":["F1"]},{"id":"q2","verdict":"UNKNOWN","facts":[]}]',
+          async (prompt) => {
+            audited.push(prompt);
+            return reading;
+          },
+        ),
+    });
+    await host.advertise(true);
+    let hostInfo: ReturnType<typeof pickHost> = null;
+    const patient = new CircleSession(deps, owner, {
+      onMembership: () => undefined,
+      onView: (v) => (hostInfo = pickHost(v.caps, v.members, owner.deviceId, new Date())),
+    });
+    await vi.waitFor(() => expect(hostInfo?.name).toBe("Ana's laptop"));
+    const summary = summarize({ age_years: { value: 60 } } as never, '2026-11-21');
+    const batch: JudgeBatch = {
+      questions: [
+        {
+          label: 'q1',
+          qhash: 'sha256:aa',
+          question: 'Is the patient an adult?',
+          facts: ['age_years'],
+        },
+        { label: 'q2', qhash: 'sha256:bb', question: 'Is the patient pregnant?', facts: [] },
+      ],
+    };
+    const judge = ladderJudge(
+      {
+        deviceReady: async () => false,
+        familyAllowed: () => true,
+        host: () => hostInfo,
+        relay: (h, prompt, b, audits) => patient.relay(h, prompt, b, audits),
+      },
+      { judge: vi.fn() },
+    );
+    const r = await judge(summary, batch, 'DEVICE_ONLY');
+    expect(r.rung).toBe('FAMILY_DEVICE');
+    // One second reading, of q1's own audit prompt; q2 (Unknown) is not asked again.
+    expect(audited).toEqual([buildAuditPrompt(summary, batch.questions[0] as never)]);
+    expect(r.audits).toEqual({ 'sha256:aa': { kind: 'TEXT', text: reading } });
     host.close();
     patient.close();
   });

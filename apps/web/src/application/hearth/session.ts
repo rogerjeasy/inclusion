@@ -1,7 +1,7 @@
 // One open circle on this device: it watches the circle's mailboxes, keeps the merged view, applies
 // key rotations, answers relay requests (when hosting) and resolves relay answers. Not React:
 // HearthProvider and the demo's simulated laptop both drive one.
-import type { DocKind, JudgeBatch, RelayRequest, RelayStatus } from '../../domain';
+import type { DocKind, JudgeBatch, RelayAudit, RelayRequest, RelayStatus } from '../../domain';
 import {
   applyRekey,
   EMPTY_VIEW,
@@ -21,6 +21,7 @@ import {
   RelayWaiters,
   sendRelay,
   type HostInfo,
+  type HostAudit,
   type HostModel,
   type RelayOutcome,
 } from './relay';
@@ -173,8 +174,22 @@ export class CircleSession {
     await note();
   }
 
-  async relay(host: HostInfo, prompt: string, batch: JudgeBatch): Promise<RelayOutcome> {
-    const out = await sendRelay(this.deps, this.m, host, prompt, batch, this.waiters);
+  async relay(
+    host: HostInfo,
+    prompt: string,
+    batch: JudgeBatch,
+    audits: readonly RelayAudit[] = [],
+  ): Promise<RelayOutcome> {
+    const out = await sendRelay(
+      this.deps,
+      this.m,
+      host,
+      prompt,
+      batch,
+      this.waiters,
+      undefined,
+      audits,
+    );
     await this.update((m) =>
       logRelay(m, {
         at: this.deps.now().toISOString(),
@@ -188,8 +203,13 @@ export class CircleSession {
     return out;
   }
 
-  async serve(req: RelayRequest, status: RelayStatus, model: HostModel): Promise<RelayStatus> {
-    const final = await answerRelay(this.deps, this.m, req, status, model);
+  async serve(
+    req: RelayRequest,
+    status: RelayStatus,
+    model: HostModel,
+    audit?: HostAudit,
+  ): Promise<RelayStatus> {
+    const final = await answerRelay(this.deps, this.m, req, status, model, audit);
     await this.update((m) =>
       logRelay(m, {
         at: this.deps.now().toISOString(),

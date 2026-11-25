@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  AUDIT_RESPONSE_SCHEMA,
   cleanName,
   JUDGE_RESPONSE_SCHEMA,
   lwwValues,
@@ -301,6 +302,11 @@ export function HearthProvider({
     async (req: RelayRequest) => services.device.readText(req.prompt, JUDGE_RESPONSE_SCHEMA),
     [services],
   );
+  // The on-device audit of a relayed batch, on this device only (as the requester would run it).
+  const hostAudit = useCallback(
+    async (prompt: string) => services.device.readText(prompt, AUDIT_RESPONSE_SCHEMA),
+    [services],
+  );
   // Auto-serve, or wait for the person's yes; a device that cannot host says so.
   useEffect(() => {
     const s = sessionRef.current;
@@ -310,8 +316,8 @@ export function HearthProvider({
     if (ready.length === 0) return;
     setRequests((q) => q.filter((r) => !ready.includes(r)));
     for (const r of ready)
-      void s.serve(r, hosting ? 'OK' : 'UNAVAILABLE', hostModel).catch(() => undefined);
-  }, [requests, hosting, hostModel]);
+      void s.serve(r, hosting ? 'OK' : 'UNAVAILABLE', hostModel, hostAudit).catch(() => undefined);
+  }, [requests, hosting, hostModel, hostAudit]);
 
   // ---- the ladder router for PatientProvider ----
   const host = useMemo(
@@ -336,9 +342,9 @@ export function HearthProvider({
               (await services.device.availability().catch(() => 'unavailable')) === 'available',
             familyAllowed: () => mRef.current?.settings.familyRelay !== false,
             host: () => hostRef.current,
-            relay: async (h, prompt, b) => {
+            relay: async (h, prompt, b, audits) => {
               const s = sessionRef.current;
-              return s ? s.relay(h, prompt, b) : { status: 'UNAVAILABLE' };
+              return s ? s.relay(h, prompt, b, audits) : { status: 'UNAVAILABLE' };
             },
             onChoice: setLastChoice,
           },
@@ -554,7 +560,7 @@ export function HearthProvider({
       const r = requests.find((x) => x.id === id);
       if (!s || !r) return;
       setRequests((q) => q.filter((x) => x.id !== id));
-      await s.serve(r, yes && hosting ? 'OK' : 'DECLINED', hostModel);
+      await s.serve(r, yes && hosting ? 'OK' : 'DECLINED', hostModel, hostAudit);
     },
     async publishCircleAlert(kind, messageKey, params = {}) {
       const s = sessionRef.current;
@@ -654,12 +660,20 @@ export function HearthProvider({
           onMembership: () => undefined,
           onView: () => undefined,
           onRequest: (r) =>
-            void sim.serve(r, 'OK', async (req) => {
-              if ((await services.device.availability().catch(() => null)) === 'available') {
-                return services.device.readText(req.prompt, JUDGE_RESPONSE_SCHEMA);
-              }
-              return packReply(req.prompt, req, (q) => verdicts[q]);
-            }),
+            void (async () => {
+              // With this browser's model, the laptop answers and audits with it; otherwise it
+              // answers from the prepared pack (answers computed in advance, not audited here).
+              const live = (await services.device.availability().catch(() => null)) === 'available';
+              await sim.serve(
+                r,
+                'OK',
+                async (req) =>
+                  live
+                    ? services.device.readText(req.prompt, JUDGE_RESPONSE_SCHEMA)
+                    : packReply(req.prompt, req, (q) => verdicts[q]),
+                live ? hostAudit : undefined,
+              );
+            })(),
         },
         { port: services.direct, stun: false },
       );
