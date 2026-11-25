@@ -1,8 +1,9 @@
 // Dev-only on-device evaluation runner (OPS-08). Opened at /eval-runner.html on the Vite dev server
 // (pnpm dev:web) in Chrome with Gemini Nano. It runs the evaluation benchmarks through the app's
 // own model adapters, ONLY_ON_DEVICE:
-//   E3: every batch goes to the app's JudgePort (createAiLogicModels: buildJudgePrompt, device
-//       session, timeout), exactly as screening calls it;
+//   E3: the app's pipeline. The rules settler answers what it can; every remaining batch goes to the
+//       app's JudgePort (createAiLogicModels: buildJudgePrompt, device session, timeout), exactly as
+//       screening calls it; every definite answer then goes to JudgePort.audit, one at a time;
 //   E2: every synthetic note goes to the app's DeviceModelPort.readText with the lens prompt.
 // It saves only the raw replies (inclusion-device-run-1) for eval/scripts/run-eval.ts to re-score;
 // the numbers shown here are a preview from the same scorer.
@@ -20,9 +21,16 @@ import {
   type DeviceRun,
 } from '../../../../eval/harness/device';
 import { planE2, runE2, type NotesBenchmark } from '../../../../eval/harness/e2';
-import { planE3, runE3, type JudgeBenchmark } from '../../../../eval/harness/e3';
+import {
+  auditTasks,
+  E3_PIPELINE,
+  planE3,
+  runE3,
+  type JudgeBenchmark,
+} from '../../../../eval/harness/e3';
 import { promptHash, type ReplyError } from '../../../../eval/harness/model';
 import type { LedgerPort } from '../application';
+import { MAX_BATCH_SIZE } from '../domain';
 import { initFirebase } from '../infra/firebase';
 import { createAiLogicModels } from '../infra/model';
 
@@ -80,10 +88,11 @@ async function refreshAvailability(): Promise<boolean> {
 }
 
 async function runE3OnDevice(): Promise<void> {
-  const batches = planE3(E3);
+  const batches = planE3(E3, MAX_BATCH_SIZE, E3_PIPELINE);
+  const audit = models.judge.audit?.bind(models.judge);
   for (const [i, b] of batches.entries()) {
     progress.textContent = `E3: batch ${i + 1} of ${batches.length}`;
-    const t0 = performance.now();
+    let t0 = performance.now();
     const { reply, source } = await models.judge.judge(b.summary, b.batch, 'DEVICE_ONLY');
     replies.push({
       kind: 'judge',
@@ -93,6 +102,20 @@ async function runE3OnDevice(): Promise<void> {
       source,
       ms: Math.round(performance.now() - t0),
     });
+    if (!audit) continue;
+    for (const a of auditTasks(b, { reply, source })) {
+      progress.textContent = `E3: batch ${i + 1} of ${batches.length}, audit ${a.question.label}`;
+      t0 = performance.now();
+      const r = await audit(b.summary, a.question);
+      replies.push({
+        kind: 'judge',
+        id: a.task.id,
+        promptHash: promptHash(a.task.prompt),
+        reply: r.reply,
+        source: r.source,
+        ms: Math.round(performance.now() - t0),
+      });
+    }
   }
   ran.push(E3.id);
 }
@@ -142,7 +165,7 @@ async function preview(): Promise<void> {
   const run = deviceRun();
   const lines: string[] = [`${run.replies.length} replies recorded (${run.benchmarks.join(', ')})`];
   if (run.benchmarks.includes(E3.id)) {
-    const m = (await runE3(E3, replayBackend(run))).metrics;
+    const m = (await runE3(E3, replayBackend(run), E3_PIPELINE)).metrics;
     lines.push(
       `E3 preview: agreement ${pct(m.agreement)}, unsafe ${pct(m.unsafeErrorRate)}, unknown ${pct(m.unknownRate)}, model errors ${m.modelErrors}, n ${m.measured}/${m.n}`,
     );
