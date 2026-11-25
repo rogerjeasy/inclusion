@@ -80,6 +80,21 @@ class PulseScreenTest {
         compose.onAllNodesWithText(app.getString(R.string.pulse_result_redTitle))[0].assertExists()
         compose.onAllNodesWithText("(555) 010-0142", substring = true)[0].assertExists()
         assertTrue(compose.onAllNodesWithText("CDC: ", substring = true).fetchSemanticsNodes().isNotEmpty())
+        // A CDC self-care tip under the decision, and the card says it does not replace the clinic.
+        scrollTo(app.getString(R.string.pulse_tip_keepNumbers))
+        compose.onAllNodesWithText(app.getString(R.string.pulse_result_tipsTitle))[0].assertExists()
+        compose.onAllNodesWithText(app.getString(R.string.pulse_tip_keepNumbers))[0].assertExists()
+        assertEquals(1, compose.onAllNodesWithText(app.getString(R.string.pulse_notInstead)).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun `a weight typed in pounds is saved in kilograms`() {
+        scrollTo(app.getString(R.string.pulse_form_weightHint))
+        field(app.getString(R.string.pulse_form_weight)).performTextInput("150")
+        scrollTo(app.getString(R.string.pulse_form_save))
+        compose.onAllNodesWithText(app.getString(R.string.pulse_form_save))[0].performClick()
+        idle()
+        assertEquals(68.0, PulseJson.decode(app.patient.view.value.state.pulse).checkins.single().weightKg)
     }
 
     @Test

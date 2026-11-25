@@ -73,7 +73,11 @@ import app.inclusion.domain.pulse.TriageLevel
 import app.inclusion.domain.pulse.TriageResult
 import app.inclusion.domain.pulse.celsiusToFahrenheit
 import app.inclusion.domain.pulse.cleanTemperature
+import app.inclusion.domain.pulse.cleanWeight
 import app.inclusion.domain.pulse.fahrenheitToCelsius
+import app.inclusion.domain.pulse.kgToPounds
+import app.inclusion.domain.pulse.poundsToKg
+import app.inclusion.domain.pulse.weightChange
 import app.inclusion.domain.pulse.lastDays
 import app.inclusion.domain.pulse.symptomSeries
 import app.inclusion.domain.pulse.temperatureSeries
@@ -93,8 +97,9 @@ fun PulseScreen(app: InclusionApplication) {
     Screen {
         if (v.isDemo) item { SyntheticBanner() }
         item { PageHeader(t(R.string.pulse_eyebrow), t(R.string.pulse_title), t(R.string.pulse_lede)) }
-        item { Muted(t(R.string.pulse_notInstead)) }
         val result = v.result
+        // The triage card carries this line itself once it shows.
+        if (result == null || editing) item { Muted(t(R.string.pulse_notInstead)) }
         if (result != null && !editing) {
             item { TriageCard(v, result) }
             item { TextButton(onClick = { editing = true }, modifier = Modifier.heightIn(min = Tap)) { Text(t(R.string.pulse_form_edit)) } }
@@ -181,6 +186,15 @@ private fun TriageCard(v: PulseView, result: TriageResult) {
             for (c in f.cites) Muted(t(R.string.pulse_result_source, "publisher" to (sources[c.source]?.publisher ?: ""), "span" to c.span))
         }
         if (result.level == TriageLevel.RED) Muted(t(R.string.pulse_result_emergency))
+        if (result.tips.isNotEmpty()) {
+            Text(t(R.string.pulse_result_tipsTitle), fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+            for (tip in result.tips) {
+                Text(key("pulse_tip_${tip.message}", tip.message))
+                for (c in tip.cites) Muted(t(R.string.pulse_result_source, "publisher" to (sources[c.source]?.publisher ?: ""), "span" to c.span))
+            }
+        }
+        v.activityDays?.let { Muted(t(R.string.pulse_result_activity, "days" to it)) }
+        Muted(t(R.string.pulse_notInstead))
         Muted(t(R.string.pulse_result_rulesVersion, "revision" to result.revision))
     }
 }
@@ -218,6 +232,9 @@ private fun CheckInCard(app: InclusionApplication, initial: CheckIn?, isDemo: Bo
     var nothing by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var tempError by remember { mutableStateOf(false) }
+    var pounds by remember { mutableStateOf(english) }
+    var weight by remember { mutableStateOf(initial?.weightKg?.let { if (english) kgToPounds(it) else it }?.toString() ?: "") }
+    var weightError by remember { mutableStateOf(false) }
     val modelReady = app.patient.view.collectAsState().value.modelAvailability == ModelAvailability.AVAILABLE
 
     SectionCard(t(R.string.pulse_form_title)) {
@@ -238,6 +255,14 @@ private fun CheckInCard(app: InclusionApplication, initial: CheckIn?, isDemo: Bo
         }
         Muted(t(R.string.pulse_form_temperatureHint))
         if (tempError) Banner(t(R.string.pulse_form_temperatureInvalid), Tone.ERROR)
+        Text(t(R.string.pulse_form_weight), fontWeight = FontWeight.SemiBold)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
+            OutlinedTextField(weight, { weight = it }, label = { Text(t(R.string.pulse_form_weight)) }, singleLine = true, isError = weightError, modifier = Modifier.heightIn(min = Tap))
+            FilterChip(selected = !pounds, onClick = { pounds = false }, label = { Text(t(R.string.pulse_form_unitKg)) }, modifier = Modifier.heightIn(min = Tap))
+            FilterChip(selected = pounds, onClick = { pounds = true }, label = { Text(t(R.string.pulse_form_unitLb)) }, modifier = Modifier.heightIn(min = Tap))
+        }
+        Muted(t(R.string.pulse_form_weightHint))
+        if (weightError) Banner(t(R.string.pulse_form_weightInvalid), Tone.ERROR)
         OutlinedTextField(note, { note = it.take(MAX_PULSE_TEXT) }, label = { Text(t(R.string.pulse_form_ownWords)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
         Muted(t(R.string.pulse_form_ownWordsHint))
         if (!modelReady) Muted(t(R.string.pulse_form_noModel))
@@ -260,11 +285,14 @@ private fun CheckInCard(app: InclusionApplication, initial: CheckIn?, isDemo: Bo
         Button(onClick = {
             val raw = temp.trim().replace(',', '.')
             val c = if (raw.isEmpty()) null else raw.toDoubleOrNull()?.let { cleanTemperature(if (fahrenheit) fahrenheitToCelsius(it) else it) }
-            if (raw.isNotEmpty() && c == null) { tempError = true; return@Button }
-            tempError = false
+            val rawWeight = weight.trim().replace(',', '.')
+            val kg = if (rawWeight.isEmpty()) null else rawWeight.toDoubleOrNull()?.let { cleanWeight(if (pounds) poundsToKg(it) else it) }
+            tempError = raw.isNotEmpty() && c == null
+            weightError = rawWeight.isNotEmpty() && kg == null
+            if (tempError || weightError) return@Button
             val map = HashMap<String, MutableMap<String, Int>>()
             for ((k, n) in ratings) if (n > 0) { val (s, a) = k.split(":"); map.getOrPut(s) { HashMap() }[a] = n }
-            app.pulse.save(CheckInDraft(map, c, note, items))
+            app.pulse.save(CheckInDraft(map, c, note, items, kg))
             onSaved()
         }, modifier = Modifier.fillMaxWidth().heightIn(min = Tap)) { Text(t(R.string.pulse_form_save)) }
     }
@@ -354,6 +382,12 @@ private fun Trends(v: PulseView) {
     SectionCard(t(R.string.pulse_trends_title)) {
         if (v.state.checkins.isEmpty()) { Muted(t(R.string.pulse_trends_none)); return@SectionCard }
         Muted(t(R.string.pulse_trends_lede))
+        weightChange(v.state.checkins, v.today)?.let { w ->
+            // Shown in the unit the check-in offers first (pounds in English, else kilograms).
+            val english = ctx.resources.configuration.locales[0].language == "en"
+            val mass = { kg: Double -> if (english) "${ctx.formatNumber(kgToPounds(kg))} lb" else "${ctx.formatNumber(kg)} kg" }
+            Text(t(R.string.pulse_trends_weight, "from" to mass(w.fromKg), "fromDate" to ctx.formatDate(w.fromDate), "to" to mass(w.toKg), "toDate" to ctx.formatDate(w.toDate)))
+        }
         val temps = temperatureSeries(v.state.checkins, v.today, TREND_DAYS)
         if (temps.any { it != null }) {
             Bars(t(R.string.pulse_trends_temperature), temps.map { it?.let { c -> (c - 35.0).coerceAtLeast(0.0) } }, 5.0, { it + 35.0 >= FEVER_C }, { "${ctx.formatNumber(it + 35.0)} °C" }, days)
