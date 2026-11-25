@@ -1,26 +1,36 @@
-# Inclusion: the trial matcher that asks your own device first
+# Inclusion: the private co-pilot for life with cancer
 
-Inclusion checks a cancer patient's records against recruiting clinical trials. Every decision about
-**where the AI runs** is made per question and shown to the patient: rules on the device first, then
-the on-device model, then a trusted family device, then the cloud model with a de-identified summary,
-and nothing at all if the patient says no. It is built on **Firebase AI Logic** for web, Android and
-iOS. Apache-2.0.
+Twenty seconds a day to feel heard, understand your results and get ready for your next visit.
+Quietly, every daily interaction keeps the patient's clinical-trial options current, so they never
+discover too late that a door has closed. **The cloud reads medicine. Your phone reads you.**
+
+The cloud compiles _public_ oncology knowledge once (recruiting trials, a symptom-triage program, test
+explanations). The patient's own device applies it to them, privately, every day. Every decision
+about **where the AI runs** is made by data class and shown to the patient. Built on **Firebase AI
+Logic** for web, Android and iOS. Apache-2.0.
 
 **Live app:** https://inclusion-2fd28-app.web.app (no account, synthetic patients only)
 
 ## TL;DR for judges
 
-1. Open the live app and tap **Try the demo**. Pick **Rosa**.
-2. Follow the demo rail at the top: **Confirm all and check trials**. It works in any browser. With
-   Gemini Nano in Chrome, questions are answered on the device. Without it, the de-identified cloud
-   backup answers (the demo is a synthetic patient, so the backup starts on).
-3. Read **How each answer was reached** on the results page: rules, answers prepared in advance, this
-   device, a family device, the cloud, still open. Each count is real for that run.
-4. Open a trial and tap a rule: the **evidence trail** shows the rule as written, the fact it used, the
-   sentence in the record that fact came from, and **which model or rule answered it**.
-5. Open **Privacy**: the dial (device only, or device first with a private cloud backup), the exact
-   text that can leave, and the **Privacy Ledger** of every request with its size and data class.
-6. Try **Door Check** ("trastuzumab deruxtecan"): which of today's open trials a treatment would close.
+Tap **Try the demo** and pick **Rosa** (synthetic). The app has four tabs: **Today, Doors, Records,
+Circle** (a bottom tab bar on phones, a sidebar on wide screens).
+
+1. **Today → Daily Pulse.** "Use Rosa's words": the on-device model turns _"mouth sores, can't eat
+   much, felt hot last night 38.4"_ into graded symptom items, each quoting her words. A deterministic
+   triage program (never the model) shows a red card with the clinic's number first.
+2. **Today → New results.** Her recovered blood count and a CT report arrive. The report's "what
+   changed" sentence is shown word for word; "What is a CEA test?" is public, so it may use the cloud,
+   on the same screen as the private on-device reading. Then: which trials' blood-count rules now pass.
+3. **Today → Visits.** The agenda leads with the one question that settles the most trials. Snap the
+   After-Visit Summary: "Plan: start capecitabine" fires **Door Check** before the first dose.
+4. **Doors.** Follow the demo rail: **Confirm all and check trials** (485 real recruiting trials).
+   **How each answer was reached** counts rules, answers prepared in advance, this device, the
+   on-device audit, a family device and the cloud. Open a trial and tap a rule for the evidence trail.
+   **Crossroads** shows what each treatment path leaves open.
+5. **Circle.** The family circle (a family laptop with Gemini Nano can answer for a phone without one,
+   end to end encrypted), the Privacy dial, and the **Privacy Ledger** of every request with its size
+   and data class.
 
 <p>
   <img src="brand/screenshots/evidence-trail.png" alt="Evidence trail: the rule ECOG 0-2 as written, settled by the rules on this device with no AI, from the fact ECOG 1 and the sentence in the record it came from" width="49%">
@@ -29,26 +39,47 @@ iOS. Apache-2.0.
 
 ## The problem
 
-About 7 in 100 US adults with cancer take part in a treatment trial
-([Unger et al., 2024](https://pubmed.ncbi.nlm.nih.gov/38564681/)). One reason is that finding out which
-trials might fit means reading hundreds of pages of eligibility text against your own records. The
-records are the most private data a person has, so sending them to a cloud model to do that reading is
-the wrong trade. Inclusion does the reading where the records are.
+- **Between visits, symptoms go unreported** until they become emergency visits. In a randomized trial,
+  electronic symptom monitoring during chemotherapy raised median overall survival from 26.0 to 31.2
+  months ([Basch et al., JAMA 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5817466/)). Most patients
+  have no tool, or a portal questionnaire that sends everything to a vendor's cloud.
+- **Results reach the patient first**, often at night, before any clinician has called.
+- **Trial options close silently.** About 7 in 100 US adults with cancer take part in a treatment trial
+  ([Unger et al., 2024](https://pubmed.ncbi.nlm.nih.gov/38564681/)). The moment a patient loses one is
+  often the moment a new standard drug is prescribed, because of prior-therapy exclusions and washout
+  windows.
+
+Every tool that could help asks for the patient's records. Inclusion does the reading where the records
+are.
+
+## Inference is routed by data class, not by convenience
+
+| Data class          | Examples                                                 | Mode                                                                     | Why                                                        |
+| ------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Public, heavy       | Compile trials and the triage program                    | `ONLY_IN_CLOUD` (operator console, once)                                 | A strong model, run once, shared by every patient          |
+| Public, interactive | "What is a CEA test?"                                    | `PREFER_IN_CLOUD` → on-device → glossary                                 | Best quality for public text; still works in airplane mode |
+| De-identified       | The trial-question judge                                 | `ONLY_ON_DEVICE` + on-device audit → family device → cloud, with consent | The patient's privacy setting chooses                      |
+| Private raw         | Pulse words, report photos, After-Visit Summaries, notes | `ONLY_ON_DEVICE`, never routable                                         | Identifying: never leaves the device                       |
+| Decisions           | Match, triage, ranking, Door Check, Crossroads           | No model                                                                 | Safety-critical: deterministic and conformance-tested      |
 
 ## How Firebase AI Logic is used
 
-| Task                                                   | Inference mode                                                     | Why there                                                       | Code                                                                                                                                                                                                                |
-| ------------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trial questions (the judge)                            | `ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` with the patient's consent | Private: sees only a de-identified summary (no names or dates)  | [web](apps/web/src/infra/model/aiLogic.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/AiLogicGateway.kt) · [iOS](apps/ios/InclusionInfra/Sources/InclusionInfra/AILogic.swift)       |
-| Hybrid retry: a device answer that failed the checks   | `ONLY_IN_CLOUD`, only with the backup on                           | Load-bearing hybrid: the cloud fixes what the device got wrong  | [`needsCloudRetry`](apps/web/src/application/patient/screening.ts)                                                                                                                                                  |
-| Reading reports, notes, photos; Trial Q&A; Daily Pulse | `ONLY_ON_DEVICE`, always                                           | Raw records never leave the device, in any mode                 | [web](apps/web/src/infra/model/aiLogic.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/device/OnDeviceModel.kt)                                                                              |
-| "What is a CEA test?" (public explainer)               | `PREFER_IN_CLOUD` → device → glossary                              | Public question, no patient data: the cloud is the better model | [web](apps/web/src/infra/model/explainer.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/ExplainerGateway.kt) · [iOS](apps/ios/InclusionInfra/Sources/InclusionInfra/Explainer.swift) |
-| Compiling trial eligibility text into checklists       | `ONLY_IN_CLOUD` (operator console)                                 | Public registry text, a large model, run once per trial         | [console](apps/console/src/infra/model.ts)                                                                                                                                                                          |
+| Task                                                                                           | Inference mode                                                     | Why there                                                                            | Code                                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trial questions (the judge)                                                                    | `ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` with the patient's consent | Private: sees only a de-identified summary (no names or dates)                       | [web](apps/web/src/infra/model/aiLogic.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/AiLogicGateway.kt) · [iOS](apps/ios/InclusionInfra/Sources/InclusionInfra/AILogic.swift)       |
+| On-device audit: each definite device answer, asked again one at a time with a stricter prompt | `ONLY_ON_DEVICE`, always                                           | On-device models are weakest on numbers; an answer stays only if both readings agree | [`audit.ts`](apps/web/src/domain/engine/audit.ts) · [screening](apps/web/src/application/patient/screening.ts)                                                                                                      |
+| Hybrid retry: a device answer that failed the checks                                           | `ONLY_IN_CLOUD`, only with the backup on                           | Load-bearing hybrid: the cloud fixes what the device got wrong                       | [`needsCloudRetry`](apps/web/src/application/patient/screening.ts)                                                                                                                                                  |
+| Reading reports, notes, photos; Trial Q&A; Daily Pulse                                         | `ONLY_ON_DEVICE`, always                                           | Raw records never leave the device, in any mode                                      | [web](apps/web/src/infra/model/aiLogic.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/device/OnDeviceModel.kt)                                                                              |
+| "What is a CEA test?" (public explainer)                                                       | `PREFER_IN_CLOUD` → device → glossary                              | Public question, no patient data: the cloud is the better model                      | [web](apps/web/src/infra/model/explainer.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/ExplainerGateway.kt) · [iOS](apps/ios/InclusionInfra/Sources/InclusionInfra/Explainer.swift) |
+| Compiling trial eligibility text into checklists                                               | `ONLY_IN_CLOUD` (operator console)                                 | Public registry text, a large model, run once per trial                              | [console](apps/console/src/infra/model.ts)                                                                                                                                                                          |
 
 Before any model runs, a deterministic engine settles what rules can settle: hard criteria, and simple
 soft questions such as "ECOG 0-2" or "ANC ≥ 1,500/mm³" ([`settle.ts`](apps/web/src/domain/engine/settle.ts)).
 Every model answer goes through a fail-closed validator that turns anything it cannot prove into
-"Unknown". The device port throws unless the SDK reports the answer really came from the device.
+"Unknown", and every definite answer from this device's model is audited on the device
+([`audit.ts`](apps/web/src/domain/engine/audit.ts)): the model must copy the fact value and compare it
+before it answers again, and a disagreement becomes "Unknown" (or, with the backup on, a question for
+the cloud). The device port throws unless the SDK reports the answer really came from the device.
 
 ```mermaid
 flowchart LR
@@ -56,12 +87,15 @@ flowchart LR
   R -- yes --> A[Answer: rules, no AI]
   R -- no --> D{On-device model?}
   D -- yes --> V[Fail-closed validator]
+  V -- device said yes or no --> AU{On-device audit agrees?}
+  AU -- yes --> A2
+  AU -- no, backup on --> CR
   D -- no --> F{Trusted family device?}
   F -- yes, end-to-end encrypted --> V
   F -- no --> C{Cloud backup on?}
   C -- yes, de-identified summary only --> V
   C -- no --> O[Stays open: a question for the care team]
-  V -- accepted --> A2[Answer, labelled with its source]
+  V -- accepted, cloud or family --> A2[Answer, labelled with its source]
   V -- failed, backup on --> CR[Ask the cloud once] --> V
   V -- failed --> O
 ```
