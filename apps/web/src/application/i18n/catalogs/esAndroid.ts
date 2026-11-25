@@ -48,6 +48,10 @@ export const esAndroid = {
       denied:
         'Las notificaciones de Inclusion están desactivadas. Puede activarlas en los ajustes del teléfono.',
     },
+    resultsCheck: {
+      connected:
+        'Portal conectado. Varias veces al día, y cada vez que usted revisa, este teléfono le pide los resultados nuevos.',
+    },
     watch: {
       title: 'Vigilancia de cambios',
       body: 'Cuando sale una nueva lista de ensayos, este teléfono vuelve a revisar sus ensayos, en el dispositivo. El servidor nunca sabe qué estudios sigue. Si un estudio guardado o posible cambia, recibe una notificación discreta.',

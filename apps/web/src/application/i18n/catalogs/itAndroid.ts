@@ -49,6 +49,10 @@ export const itAndroid = {
       denied:
         'Le notifiche di Inclusion sono disattivate. Può attivarle nelle impostazioni del telefono.',
     },
+    resultsCheck: {
+      connected:
+        'Portale collegato. Alcune volte al giorno, e ogni volta che Lei controlla, questo telefono gli chiede i nuovi risultati.',
+    },
     watch: {
       title: 'Controllo delle modifiche',
       body: 'Quando esce un nuovo elenco di studi, questo telefono ricontrolla i suoi studi, sul dispositivo. Il server non sa mai quali studi segue. Se uno studio salvato o possibile cambia, riceve una notifica discreta.',

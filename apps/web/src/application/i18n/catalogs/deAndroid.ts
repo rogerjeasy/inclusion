@@ -48,6 +48,10 @@ export const deAndroid = {
       denied:
         'Benachrichtigungen für Inclusion sind aus. Sie können sie in den Einstellungen Ihres Telefons einschalten.',
     },
+    resultsCheck: {
+      connected:
+        'Portal verbunden. Einige Male am Tag und immer, wenn Sie nachsehen, fragt dieses Telefon dort nach neuen Ergebnissen.',
+    },
     watch: {
       title: 'Änderungswache',
       body: 'Wenn eine neue Studienliste erscheint, prüft dieses Telefon Ihre Studien erneut, auf dem Gerät. Der Server weiß nie, welchen Studien Sie folgen. Ändert sich eine gespeicherte oder mögliche Studie, bekommen Sie eine unauffällige Benachrichtigung.',

@@ -50,6 +50,10 @@ export const frAndroid = {
       denied:
         'Les notifications d’Inclusion sont désactivées. Vous pouvez les activer dans les réglages de votre téléphone.',
     },
+    resultsCheck: {
+      connected:
+        'Portail connecté. Plusieurs fois par jour, et chaque fois que vous vérifiez, ce téléphone lui demande les nouveaux résultats.',
+    },
     watch: {
       title: 'Veille des modifications',
       body: 'Quand une nouvelle liste d’essais paraît, ce téléphone revérifie vos essais, sur l’appareil. Le serveur ne sait jamais quelles études vous suivez. Si une étude enregistrée ou possible change, vous recevez une notification discrète.',

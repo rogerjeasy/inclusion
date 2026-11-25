@@ -52,6 +52,10 @@ export const enAndroid = {
       later: 'Not now',
       denied: 'Notifications are off for Inclusion. You can turn them on in your phone’s settings.',
     },
+    resultsCheck: {
+      connected:
+        'Portal connected. A few times a day, and whenever you check, this phone asks it for new results.',
+    },
     watch: {
       title: 'Amendment Watch',
       body: 'When a new trial list comes out, this phone checks your trials again, on the device. The server never knows which studies you follow. If a saved or possible study changes, you get a quiet notification.',
