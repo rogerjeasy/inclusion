@@ -5,7 +5,10 @@
 // trials are screened again with the new verdicts. Before any of that, the soft questions rules can
 // settle (ECOG, lab thresholds, age; domain/engine/settle.ts) are answered without a model.
 import {
+  applyAudit,
+  auditTargets,
   mergeVerdicts,
+  readAuditReply,
   planJudging,
   type DeidentifiedSummary,
   type JudgeBatch,
@@ -56,6 +59,10 @@ export interface ScreeningStats {
   readonly judgedInCloud: number;
   /** Of judgedInCloud: questions a device answered badly, asked again in the cloud. */
   readonly retriedInCloud?: number;
+  /** On-device audit: definite device answers asked again on the device. */
+  readonly audited?: number;
+  /** Of audited: answers the audit did not confirm, turned into Unknown (or retried in the cloud). */
+  readonly auditDropped?: number;
   /** Hearth: questions answered on a trusted family device (end to end encrypted). */
   readonly judgedOnFamily?: number;
   /** Answers the validator turned into Unknown, or that the model could not answer. */
@@ -140,6 +147,8 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
   let onFamily = 0;
   let unknown = 0;
   let retried = 0;
+  let audited = 0;
+  let auditDropped = 0;
   let rulesOnly = false;
   const sources: Record<string, VerdictSource> = {};
   for (const q of settledByRules) sources[q] = 'RULES';
@@ -173,10 +182,31 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
         break;
       }
       let validated = validateJudgeReply(reply, batch, summary);
+      const viaFamily = r.rung === 'FAMILY_DEVICE';
+      // On-device audit: every definite answer this device gave is asked again, one at a time,
+      // with the stricter audit prompt; it stays only if both readings agree (fail closed).
+      const audit = input.judge.audit?.bind(input.judge);
+      if (audit && source === 'ON_DEVICE' && !viaFamily) {
+        const targets = new Set(auditTargets(validated, batch).map((q) => q.qhash));
+        const checked = new Map<string, ValidatedVerdict>();
+        for (const q of batch.questions) {
+          if (!targets.has(q.qhash) || input.signal?.aborted) continue;
+          const a = await audit(summary, q);
+          const first = validated.find((v) => v.qhash === q.qhash);
+          if (!first) continue;
+          const second = applyAudit(
+            first,
+            a.source === 'ON_DEVICE' ? readAuditReply(a.reply) : null,
+          );
+          audited++;
+          if (second !== first) auditDropped++;
+          checked.set(q.qhash, second);
+        }
+        validated = validated.map((v) => checked.get(v.qhash) ?? v);
+      }
       verdicts = mergeVerdicts(verdicts, validated);
       questions += batch.questions.length;
       done += batch.questions.length;
-      const viaFamily = r.rung === 'FAMILY_DEVICE';
       if (viaFamily && reply.kind !== 'ERROR') onFamily += batch.questions.length;
       else if (source === 'ON_DEVICE') onDevice += batch.questions.length;
       if (source === 'IN_CLOUD') inCloud += batch.questions.length;
@@ -231,6 +261,7 @@ export async function runScreening(input: ScreeningInput): Promise<ScreeningOutp
     judgedOnDevice: onDevice,
     judgedInCloud: inCloud,
     ...(retried > 0 && { retriedInCloud: retried }),
+    ...(audited > 0 && { audited, auditDropped }),
     ...(onFamily > 0 && { judgedOnFamily: onFamily }),
     unknown,
     rulesOnly,

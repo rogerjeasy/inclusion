@@ -118,6 +118,66 @@ describe('hybrid retry in the cloud', () => {
   });
 });
 
+describe('on-device audit', () => {
+  const auditReply = (
+    verdict: 'TRUE' | 'FALSE' | 'UNKNOWN',
+    source: 'ON_DEVICE' | null = 'ON_DEVICE',
+  ) =>
+    vi.fn(async (): Promise<JudgeResult> => ({
+      reply: { kind: 'TEXT', text: JSON.stringify({ value: 'x', check: 'x', verdict }) },
+      source,
+    }));
+
+  it('keeps a device answer the audit confirms, asking one question at a time', async () => {
+    const judge: JudgePort = { ...answering('APPLIES'), audit: auditReply('TRUE') };
+    const plain = await runScreening({ ...base, mode: 'DEVICE_ONLY', judge: answering('APPLIES') });
+    const out = await runScreening({ ...base, mode: 'DEVICE_ONLY', judge });
+    expect(out.verdicts).toEqual(plain.verdicts);
+    const definite = Object.values(plain.verdicts).filter((v) => v !== 'UNKNOWN').length;
+    expect(definite).toBeGreaterThan(0);
+    expect(judge.audit).toHaveBeenCalledTimes(out.stats.audited ?? -1);
+    expect(out.stats.auditDropped).toBe(0);
+    for (const [, q] of (judge.audit as ReturnType<typeof vi.fn>).mock.calls)
+      expect(typeof (q as { question: string }).question).toBe('string');
+  });
+
+  it('turns an answer the audit contradicts into Unknown', async () => {
+    const judge: JudgePort = { ...answering('APPLIES'), audit: auditReply('FALSE') };
+    const out = await runScreening({ ...base, mode: 'DEVICE_ONLY', judge });
+    expect(out.stats.audited).toBeGreaterThan(0);
+    expect(out.stats.auditDropped).toBe(out.stats.audited);
+    expect(Object.values(out.verdicts).every((v) => v === 'UNKNOWN')).toBe(true);
+  });
+
+  it('never caches an answer whose audit did not run on the device', async () => {
+    const judge: JudgePort = { ...answering('APPLIES'), audit: auditReply('TRUE', null) };
+    const out = await runScreening({ ...base, mode: 'DEVICE_ONLY', judge });
+    expect(out.stats.auditDropped).toBe(out.stats.audited);
+    expect(Object.values(out.verdicts).some((v) => v === 'APPLIES')).toBe(false);
+  });
+
+  it('sends what the audit dropped to the cloud when the backup is on', async () => {
+    const cloud = answering('APPLIES', 'IN_CLOUD');
+    const device = answering('APPLIES');
+    const judge: JudgePort = {
+      judge: vi.fn(async (s: DeidentifiedSummary, b: JudgeBatch, mode, opts) =>
+        opts?.cloud === true ? cloud.judge(s, b, mode) : device.judge(s, b, mode),
+      ),
+      audit: auditReply('FALSE'),
+    };
+    const out = await runScreening({ ...base, mode: 'CLOUD_BACKUP', judge });
+    expect(out.stats.retriedInCloud).toBeGreaterThanOrEqual(out.stats.auditDropped ?? 0);
+    expect(new Set(Object.values(out.sources))).toContain('IN_CLOUD');
+  });
+
+  it('does not audit cloud answers', async () => {
+    const judge: JudgePort = { ...answering('APPLIES', 'IN_CLOUD'), audit: auditReply('FALSE') };
+    const out = await runScreening({ ...base, mode: 'CLOUD_BACKUP', judge });
+    expect(judge.audit).not.toHaveBeenCalled();
+    expect(out.stats.audited).toBeUndefined();
+  });
+});
+
 describe('needsCloudRetry', async () => {
   const { needsCloudRetry } = await import('./screening');
   const { summarize } = await import('../../domain');

@@ -1029,6 +1029,7 @@ export function PatientProvider({
           }
         }
         const availability = await services.device.availability().catch(() => null);
+        const deviceAudit = services.judge.audit?.bind(services.judge);
         const out = await runScreening({
           facts,
           programs,
@@ -1057,6 +1058,8 @@ export function PatientProvider({
               });
               return r;
             },
+            // On-device audit of this device's answers (never a family device's or the cloud's).
+            ...(deviceAudit && { audit: deviceAudit }),
           },
           signal: ctrl.signal,
           onEvent: (event) => setScreening((r) => ({ ...r, event })),

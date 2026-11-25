@@ -1,6 +1,12 @@
 // Ports the patient side needs from infrastructure (architecture §6.3). The application decides;
 // infra stores, encrypts, talks to the model and records every network request.
-import type { DeidentifiedSummary, JudgeBatch, JudgeReply, JudgeRung } from '../../domain';
+import type {
+  DeidentifiedSummary,
+  JudgeBatch,
+  JudgeQuestion,
+  JudgeReply,
+  JudgeRung,
+} from '../../domain';
 import type { OcrWord } from '../../records/notes/locate';
 
 // ---------- Vault (PRV-09) ----------
@@ -134,6 +140,12 @@ export interface JudgePort {
     mode: PrivacyMode,
     options?: JudgeOptions,
   ): Promise<JudgeResult>;
+  /**
+   * On-device audit (domain/engine/audit.ts): asks this device's model one question again with the
+   * stricter audit prompt, ONLY_ON_DEVICE whatever the dial says. Absent where no on-device model
+   * can run it (then device answers are not audited).
+   */
+  audit?(summary: DeidentifiedSummary, question: JudgeQuestion): Promise<JudgeResult>;
 }
 
 /**
