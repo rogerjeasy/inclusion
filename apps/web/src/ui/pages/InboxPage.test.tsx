@@ -119,4 +119,21 @@ describe('Results inbox (demo)', () => {
     expect(screen.getByText('Added to your facts')).toBeVisible();
     void patient;
   });
+
+  it('leaving the inbox marks what it showed as opened', async () => {
+    await renderPatient('/new-results', {
+      state: {
+        ...rosaState(),
+        results: { v: 1, calm: 'EXPLAIN', labs: [], reports: [], deliveries: [] },
+      },
+    });
+    await check();
+    expect(screen.getByText('New', { selector: '.badge' })).toBeVisible();
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Main sections' })).getByRole('link', {
+        name: 'Today',
+      }),
+    );
+    expect(await screen.findByText('Nothing new since you last looked.')).toBeVisible();
+  });
 });

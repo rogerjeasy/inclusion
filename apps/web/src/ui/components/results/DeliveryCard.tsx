@@ -7,6 +7,7 @@ import {
   doorAnnouncements,
   flagOf,
   publicTest,
+  questionsHeading,
   trendOf,
   usePatient,
   usePreferences,
@@ -179,7 +180,9 @@ function Doors({ delivery }: { delivery: Delivery }) {
 export function DeliveryCard({ delivery }: { delivery: Delivery }) {
   const { t, language } = usePreferences();
   const { results, actions } = useResults();
+  const { state, now } = usePatient();
   const questions = deliveryQuestions(delivery, results.labs);
+  const heading = questionsHeading(state.visitLoop, now);
   const status =
     delivery.status === 'ADDED'
       ? 'statusAdded'
@@ -238,7 +241,7 @@ export function DeliveryCard({ delivery }: { delivery: Delivery }) {
       </p>
       {questions.length > 0 && (
         <section className="stack stack--sm">
-          <h3 className="title-md">{t('inbox.questions.title')}</h3>
+          <h3 className="title-md">{t(heading.key, heading.params)}</h3>
           <p className="fine-print">{t('inbox.questions.hint')}</p>
           <ol className="stack stack--sm questions">
             {questions.map((q) => (

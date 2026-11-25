@@ -108,6 +108,11 @@ export function InboxPage() {
     }
   };
 
+  // Leaving the inbox: what it showed as new is now opened (the Today count goes back to zero).
+  const markAllSeen = useRef(actions.markAllSeen);
+  markAllSeen.current = actions.markAllSeen;
+  useEffect(() => () => markAllSeen.current(), []);
+
   // Back from the portal's sign-in: finish it once and pull the records.
   useEffect(() => {
     if (!patientReady || finishing.current || !actions.portalReturning()) return;
