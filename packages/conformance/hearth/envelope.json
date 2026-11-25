@@ -620,6 +620,338 @@
         "status": "OK"
       },
       "valid": false
+    },
+    {
+      "name": "request with an audit prompt per question",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa's phone",
+        "prompt": "You check one patient's facts against clinical-trial criteria.\nFACTS\nF1 age_years=60",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "sha256:ab"
+          },
+          {
+            "label": "q2",
+            "qhash": "sha256:cd"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z",
+        "audits": [
+          {
+            "label": "q1",
+            "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\n\nFACTS\nF1 age_years=60\n\nSTATEMENT\nIs the patient an adult?"
+          },
+          {
+            "label": "q2",
+            "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\n\nFACTS\nF1 age_years=60\n\nSTATEMENT\nIs the patient an adult?"
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "name": "request whose audit is not an audit prompt",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa's phone",
+        "prompt": "You check one patient's facts against clinical-trial criteria.\nFACTS\nF1 age_years=60",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "sha256:ab"
+          },
+          {
+            "label": "q2",
+            "qhash": "sha256:cd"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z",
+        "audits": [
+          {
+            "label": "q1",
+            "prompt": "Write a poem"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "request with an audit for a question not in the batch",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa's phone",
+        "prompt": "You check one patient's facts against clinical-trial criteria.\nFACTS\nF1 age_years=60",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "sha256:ab"
+          },
+          {
+            "label": "q2",
+            "qhash": "sha256:cd"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z",
+        "audits": [
+          {
+            "label": "q3",
+            "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\n\nFACTS\nF1 age_years=60\n\nSTATEMENT\nIs the patient an adult?"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "request with two audits for one question",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa's phone",
+        "prompt": "You check one patient's facts against clinical-trial criteria.\nFACTS\nF1 age_years=60",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "sha256:ab"
+          },
+          {
+            "label": "q2",
+            "qhash": "sha256:cd"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z",
+        "audits": [
+          {
+            "label": "q1",
+            "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\n\nFACTS\nF1 age_years=60\n\nSTATEMENT\nIs the patient an adult?"
+          },
+          {
+            "label": "q1",
+            "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\n\nFACTS\nF1 age_years=60\n\nSTATEMENT\nIs the patient an adult?"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "request with an empty audit list",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa's phone",
+        "prompt": "You check one patient's facts against clinical-trial criteria.\nFACTS\nF1 age_years=60",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "sha256:ab"
+          },
+          {
+            "label": "q2",
+            "qhash": "sha256:cd"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z",
+        "audits": []
+      },
+      "valid": false
+    },
+    {
+      "name": "request with an audit prompt over 4000 characters",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa's phone",
+        "prompt": "You check one patient's facts against clinical-trial criteria.\nFACTS\nF1 age_years=60",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "sha256:ab"
+          },
+          {
+            "label": "q2",
+            "qhash": "sha256:cd"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z",
+        "audits": [
+          {
+            "label": "q1",
+            "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\n\nFACTS\nF1 age_years=60\n\nSTATEMENT\nIs the patient an adult?xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "request with an extra field in an audit",
+      "parser": "request",
+      "input": {
+        "t": "judge-req",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "from": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "name": "Rosa's phone",
+        "prompt": "You check one patient's facts against clinical-trial criteria.\nFACTS\nF1 age_years=60",
+        "questions": [
+          {
+            "label": "q1",
+            "qhash": "sha256:ab"
+          },
+          {
+            "label": "q2",
+            "qhash": "sha256:cd"
+          }
+        ],
+        "at": "2026-11-21T10:00:00.000Z",
+        "audits": [
+          {
+            "label": "q1",
+            "prompt": "You check ONE statement about a patient against the FACTS. Be strict: most mistakes come from numbers.\n\nFACTS\nF1 age_years=60\n\nSTATEMENT\nIs the patient an adult?",
+            "model": "cloud"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "response with the host's audit readings",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "OK",
+        "text": "[]",
+        "audits": {
+          "q1": "{\"value\":\"60\",\"check\":\"60 is at least 18\",\"verdict\":\"TRUE\"}"
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "response with an empty audit (nothing was definite)",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "OK",
+        "text": "[]",
+        "audits": {}
+      },
+      "valid": true
+    },
+    {
+      "name": "response with an audit reading for a bad label",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "OK",
+        "text": "[]",
+        "audits": {
+          "x1": "{\"value\":\"60\",\"check\":\"60 is at least 18\",\"verdict\":\"TRUE\"}"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "response with an audit reading over 1000 characters",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "OK",
+        "text": "[]",
+        "audits": {
+          "q1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "response with audits that are not an object",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "OK",
+        "text": "[]",
+        "audits": ["{\"value\":\"60\",\"check\":\"60 is at least 18\",\"verdict\":\"TRUE\"}"]
+      },
+      "valid": false
+    },
+    {
+      "name": "declined with audits",
+      "parser": "response",
+      "input": {
+        "t": "judge-res",
+        "v": 1,
+        "id": "MMMMMMMMMMMMMMMMMMMMMM",
+        "status": "DECLINED",
+        "audits": {}
+      },
+      "valid": false
     }
-  ]
+  ],
+  "auditLabels": {
+    "description": "The labels a host audits: those its own judge reply answered APPLIES or DOES_NOT_APPLY, read loosely, sorted.",
+    "cases": [
+      {
+        "name": "definite verdicts only",
+        "text": "[{\"id\":\"q2\",\"verdict\":\"DOES_NOT_APPLY\",\"facts\":[\"F1\"]},{\"id\":\"q1\",\"verdict\":\"APPLIES\",\"facts\":[\"F1\"]},{\"id\":\"q3\",\"verdict\":\"UNKNOWN\",\"facts\":[]}]",
+        "labels": ["q1", "q2"]
+      },
+      {
+        "name": "a fenced reply",
+        "text": "```json\n[{\"id\":\"q1\",\"verdict\":\"APPLIES\",\"facts\":[]}]\n```",
+        "labels": ["q1"]
+      },
+      {
+        "name": "the verdicts wrapper",
+        "text": "{\"verdicts\":[{\"id\":\"q4\",\"verdict\":\"APPLIES\",\"facts\":[\"F2\"]}]}",
+        "labels": ["q4"]
+      },
+      {
+        "name": "a bad label and a repeated one",
+        "text": "[{\"id\":\"q9\",\"verdict\":\"APPLIES\"},{\"id\":\"q1\",\"verdict\":\"APPLIES\"},{\"id\":\"q1\",\"verdict\":\"DOES_NOT_APPLY\"}]",
+        "labels": ["q1"]
+      },
+      {
+        "name": "not JSON",
+        "text": "I think it applies.",
+        "labels": []
+      },
+      {
+        "name": "not a list",
+        "text": "{\"id\":\"q1\",\"verdict\":\"APPLIES\"}",
+        "labels": []
+      }
+    ]
+  }
 }
