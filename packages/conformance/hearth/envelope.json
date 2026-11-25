@@ -998,6 +998,67 @@
       },
       "valid": true,
       "fields": ["2026-11-13", "2026-11-14", "2026-11-15"]
+    },
+    {
+      "name": "circle doc keeps the owner's sharing switches (booleans only)",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "circle",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "name": {
+            "v": "Rosa",
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "clinicPhone": {
+            "v": "+1 555 0100",
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "shareRecords": {
+            "v": false,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "sharePulse": {
+            "v": true,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "shareAlerts": {
+            "v": false,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": ["clinicPhone", "name", "sharePulse", "shareRecords"]
+    },
+    {
+      "name": "circle doc drops a sharing switch that is not a boolean",
+      "parser": "doc",
+      "input": {
+        "t": "doc",
+        "kind": "circle",
+        "by": "AAAAAAAAAAA",
+        "fields": {
+          "shareRecords": {
+            "v": "no",
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          },
+          "sharePulse": {
+            "v": null,
+            "at": "2026-11-21T10:00:00.000Z",
+            "by": "AAAAAAAAAAA"
+          }
+        }
+      },
+      "valid": true,
+      "fields": ["sharePulse"]
     }
   ],
   "auditLabels": {
