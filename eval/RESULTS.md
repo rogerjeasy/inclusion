@@ -173,7 +173,9 @@ do not carry over. Two findings come first:
    8 s, 23 of 29 judge batches timed out: 34.0% agreement, 0.0% unsafe, 80.1% Unknown, 108 model
    errors, so that run cannot be published. The published row was run with `judge_timeout_ms`
    60000 (a value Remote Config can set; the row's model name says so). A judge batch then took 23.7
-   s at the median (up to 64 s; 1 of 29 still timed out); an audit call 3.4 s.
+   s at the median (up to 64 s; 1 of 29 still timed out); an audit call 3.4 s. **Fixed the same
+   day:** the iOS app now gives on-device judge and audit calls 60 s, as the web and Android do, and
+   `judge_timeout_ms` bounds the cloud only, so the published row is what the app now does.
 2. **Apple's guardrails refuse many audit prompts.** 21 of 73 audit calls failed within a second
    with an SDK error; the 4 asked again by hand were each refused by Foundation Models' guardrail
    ("May contain sensitive content"). A failed audit fails closed (Unknown, asked again by the next
