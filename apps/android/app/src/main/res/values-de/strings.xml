@@ -2230,6 +2230,16 @@
     <string name="hearth_pulseLevel_AMBER">heute das Behandlungsteam informieren</string>
     <string name="hearth_pulseLevel_GREEN">kein Warnzeichen</string>
     <string name="hearth_pulseLevel_NONE">eingetragen</string>
+    <string name="hearth_shareTitle">Mit Ihrem Kreis teilen</string>
+    <string name="hearth_shareBody">Ihr Kreis sieht nur, was Sie hier wählen. Es wird auf diesem Gerät verschlüsselt, bevor es geht.</string>
+    <string name="hearth_shareRecords">Fakten, Ergebnisse und Ihre letzte Studienprüfung</string>
+    <string name="hearth_shareRecordsBody">Ihre Gesundheitsfakten, Ihre möglichen Studientreffer und eine kurze Zusammenfassung Ihrer letzten Studienprüfung.</string>
+    <string name="hearth_sharePulse">Tagespuls</string>
+    <string name="hearth_sharePulseBody">Wie Ihre letzten {days} Tage waren: die Stufe und wie stark jedes Symptom war. Nie Ihre eigenen Worte.</string>
+    <string name="hearth_shareOffNote">Wenn Sie einen Schalter ausschalten, wird auch entfernt, was Sie schon geteilt haben. Wieder eingeschaltet, wird es erneut geteilt.</string>
+    <string name="hearth_shareAlertsNote">Meldungen, dass Sie vielleicht einen Anruf brauchen, gehen immer an Ihren Kreis.</string>
+    <string name="hearth_notSharingRecords">{name} teilt gerade keine Fakten und Ergebnisse.</string>
+    <string name="hearth_notSharingPulse">{name} teilt gerade den Tagespuls nicht.</string>
     <string name="hearth_copyFacts">In dieses Profil kopieren</string>
     <string name="hearth_copyDone">{count} Fakten in dieses Profil kopiert.</string>
     <string name="hearth_sendChanges">Meine Änderungen senden ({count})</string>

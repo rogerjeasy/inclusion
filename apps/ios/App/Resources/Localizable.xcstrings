@@ -78016,6 +78016,356 @@
         }
       }
     },
+    "hearth_shareTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share with your circle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager avec votre cercle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir con su círculo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Ihrem Kreis teilen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi con la tua cerchia"
+          }
+        }
+      }
+    },
+    "hearth_shareBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your circle sees only what you choose here. It is encrypted on this device before it goes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre cercle ne voit que ce que vous choisissez ici. Tout est chiffré sur cet appareil avant de partir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su círculo solo ve lo que usted elige aquí. Se cifra en este dispositivo antes de salir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Kreis sieht nur, was Sie hier wählen. Es wird auf diesem Gerät verschlüsselt, bevor es geht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua cerchia vede solo ciò che scegli qui. Viene cifrato su questo dispositivo prima di partire."
+          }
+        }
+      }
+    },
+    "hearth_shareRecords": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facts, results and your last trial check"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faits, résultats et votre dernière vérification des essais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos, resultados y su última revisión de ensayos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fakten, Ergebnisse und Ihre letzte Studienprüfung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dati, risultati e la tua ultima verifica degli studi"
+          }
+        }
+      }
+    },
+    "hearth_shareRecordsBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your health facts, your possible trial matches and a short summary of your last trial check."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos faits de santé, vos correspondances possibles et un court résumé de votre dernière vérification des essais."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus datos de salud, sus posibles coincidencias y un breve resumen de su última revisión de ensayos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Gesundheitsfakten, Ihre möglichen Studientreffer und eine kurze Zusammenfassung Ihrer letzten Studienprüfung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dati di salute, le tue possibili corrispondenze e un breve riepilogo della tua ultima verifica degli studi."
+          }
+        }
+      }
+    },
+    "hearth_sharePulse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Pulse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pouls du jour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulso diario"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagespuls"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polso quotidiano"
+          }
+        }
+      }
+    },
+    "hearth_sharePulseBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How your last {days} days went: the level and how bad each symptom was. Never your own words."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment se sont passés vos {days} derniers jours : le niveau et l’intensité de chaque symptôme. Jamais vos propres mots."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo fueron sus últimos {days} días: el nivel y la intensidad de cada síntoma. Nunca sus propias palabras."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie Ihre letzten {days} Tage waren: die Stufe und wie stark jedes Symptom war. Nie Ihre eigenen Worte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com’erano i tuoi ultimi {days} giorni: il livello e quanto era forte ogni sintomo. Mai le tue parole."
+          }
+        }
+      }
+    },
+    "hearth_shareOffNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turning a switch off also removes what you already shared. Turning it back on shares it again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couper un partage retire aussi ce que vous avez déjà partagé. Le rallumer le partage à nouveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al desactivar un interruptor también se retira lo que ya compartió. Al activarlo de nuevo, se vuelve a compartir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Sie einen Schalter ausschalten, wird auch entfernt, was Sie schon geteilt haben. Wieder eingeschaltet, wird es erneut geteilt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spegnere un interruttore toglie anche ciò che hai già condiviso. Riaccenderlo lo condivide di nuovo."
+          }
+        }
+      }
+    },
+    "hearth_shareAlertsNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts that you may need a call always go to your circle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les alertes disant que vous avez peut-être besoin d’un appel vont toujours à votre cercle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las alertas de que quizá necesite una llamada siempre llegan a su círculo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldungen, dass Sie vielleicht einen Anruf brauchen, gehen immer an Ihren Kreis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli avvisi che potresti aver bisogno di una telefonata arrivano sempre alla tua cerchia."
+          }
+        }
+      }
+    },
+    "hearth_notSharingRecords": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} isn’t sharing facts and results right now."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} ne partage pas ses faits et résultats pour le moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} no está compartiendo datos ni resultados ahora."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} teilt gerade keine Fakten und Ergebnisse."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} non sta condividendo dati e risultati in questo momento."
+          }
+        }
+      }
+    },
+    "hearth_notSharingPulse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} isn’t sharing Daily Pulse right now."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} ne partage pas son Pouls du jour pour le moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} no está compartiendo el Pulso diario ahora."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} teilt gerade den Tagespuls nicht."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} non sta condividendo il Polso quotidiano in questo momento."
+          }
+        }
+      }
+    },
     "hearth_copyFacts": {
       "extractionState": "manual",
       "localizations": {

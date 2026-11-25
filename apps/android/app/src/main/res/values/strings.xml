@@ -2230,6 +2230,16 @@
     <string name="hearth_pulseLevel_AMBER">tell the care team today</string>
     <string name="hearth_pulseLevel_GREEN">no warning sign</string>
     <string name="hearth_pulseLevel_NONE">checked in</string>
+    <string name="hearth_shareTitle">Share with your circle</string>
+    <string name="hearth_shareBody">Your circle sees only what you choose here. It is encrypted on this device before it goes.</string>
+    <string name="hearth_shareRecords">Facts, results and your last trial check</string>
+    <string name="hearth_shareRecordsBody">Your health facts, your possible trial matches and a short summary of your last trial check.</string>
+    <string name="hearth_sharePulse">Daily Pulse</string>
+    <string name="hearth_sharePulseBody">How your last {days} days went: the level and how bad each symptom was. Never your own words.</string>
+    <string name="hearth_shareOffNote">Turning a switch off also removes what you already shared. Turning it back on shares it again.</string>
+    <string name="hearth_shareAlertsNote">Alerts that you may need a call always go to your circle.</string>
+    <string name="hearth_notSharingRecords">{name} isn’t sharing facts and results right now.</string>
+    <string name="hearth_notSharingPulse">{name} isn’t sharing Daily Pulse right now.</string>
     <string name="hearth_copyFacts">Copy into this profile</string>
     <string name="hearth_copyDone">Copied {count} facts into this profile.</string>
     <string name="hearth_sendChanges">Send my changes ({count})</string>

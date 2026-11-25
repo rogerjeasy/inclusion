@@ -2230,6 +2230,16 @@
     <string name="hearth_pulseLevel_AMBER">avvisare oggi l’équipe di cura</string>
     <string name="hearth_pulseLevel_GREEN">nessun segnale d’allarme</string>
     <string name="hearth_pulseLevel_NONE">controllo fatto</string>
+    <string name="hearth_shareTitle">Condividi con la tua cerchia</string>
+    <string name="hearth_shareBody">La tua cerchia vede solo ciò che scegli qui. Viene cifrato su questo dispositivo prima di partire.</string>
+    <string name="hearth_shareRecords">Dati, risultati e la tua ultima verifica degli studi</string>
+    <string name="hearth_shareRecordsBody">I tuoi dati di salute, le tue possibili corrispondenze e un breve riepilogo della tua ultima verifica degli studi.</string>
+    <string name="hearth_sharePulse">Polso quotidiano</string>
+    <string name="hearth_sharePulseBody">Com’erano i tuoi ultimi {days} giorni: il livello e quanto era forte ogni sintomo. Mai le tue parole.</string>
+    <string name="hearth_shareOffNote">Spegnere un interruttore toglie anche ciò che hai già condiviso. Riaccenderlo lo condivide di nuovo.</string>
+    <string name="hearth_shareAlertsNote">Gli avvisi che potresti aver bisogno di una telefonata arrivano sempre alla tua cerchia.</string>
+    <string name="hearth_notSharingRecords">{name} non sta condividendo dati e risultati in questo momento.</string>
+    <string name="hearth_notSharingPulse">{name} non sta condividendo il Polso quotidiano in questo momento.</string>
     <string name="hearth_copyFacts">Copia in questo profilo</string>
     <string name="hearth_copyDone">{count} dati copiati in questo profilo.</string>
     <string name="hearth_sendChanges">Invia le mie modifiche ({count})</string>

@@ -2230,6 +2230,16 @@
     <string name="hearth_pulseLevel_AMBER">avisar al equipo médico hoy</string>
     <string name="hearth_pulseLevel_GREEN">ninguna señal de alerta</string>
     <string name="hearth_pulseLevel_NONE">registro hecho</string>
+    <string name="hearth_shareTitle">Compartir con su círculo</string>
+    <string name="hearth_shareBody">Su círculo solo ve lo que usted elige aquí. Se cifra en este dispositivo antes de salir.</string>
+    <string name="hearth_shareRecords">Datos, resultados y su última revisión de ensayos</string>
+    <string name="hearth_shareRecordsBody">Sus datos de salud, sus posibles coincidencias y un breve resumen de su última revisión de ensayos.</string>
+    <string name="hearth_sharePulse">Pulso diario</string>
+    <string name="hearth_sharePulseBody">Cómo fueron sus últimos {days} días: el nivel y la intensidad de cada síntoma. Nunca sus propias palabras.</string>
+    <string name="hearth_shareOffNote">Al desactivar un interruptor también se retira lo que ya compartió. Al activarlo de nuevo, se vuelve a compartir.</string>
+    <string name="hearth_shareAlertsNote">Las alertas de que quizá necesite una llamada siempre llegan a su círculo.</string>
+    <string name="hearth_notSharingRecords">{name} no está compartiendo datos ni resultados ahora.</string>
+    <string name="hearth_notSharingPulse">{name} no está compartiendo el Pulso diario ahora.</string>
     <string name="hearth_copyFacts">Copiar a este perfil</string>
     <string name="hearth_copyDone">Se copiaron {count} datos a este perfil.</string>
     <string name="hearth_sendChanges">Enviar mis cambios ({count})</string>

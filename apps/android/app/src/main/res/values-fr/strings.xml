@@ -2230,6 +2230,16 @@
     <string name="hearth_pulseLevel_AMBER">prévenir l’équipe soignante aujourd’hui</string>
     <string name="hearth_pulseLevel_GREEN">aucun signe d’alerte</string>
     <string name="hearth_pulseLevel_NONE">bilan fait</string>
+    <string name="hearth_shareTitle">Partager avec votre cercle</string>
+    <string name="hearth_shareBody">Votre cercle ne voit que ce que vous choisissez ici. Tout est chiffré sur cet appareil avant de partir.</string>
+    <string name="hearth_shareRecords">Faits, résultats et votre dernière vérification des essais</string>
+    <string name="hearth_shareRecordsBody">Vos faits de santé, vos correspondances possibles et un court résumé de votre dernière vérification des essais.</string>
+    <string name="hearth_sharePulse">Pouls du jour</string>
+    <string name="hearth_sharePulseBody">Comment se sont passés vos {days} derniers jours : le niveau et l’intensité de chaque symptôme. Jamais vos propres mots.</string>
+    <string name="hearth_shareOffNote">Couper un partage retire aussi ce que vous avez déjà partagé. Le rallumer le partage à nouveau.</string>
+    <string name="hearth_shareAlertsNote">Les alertes disant que vous avez peut-être besoin d’un appel vont toujours à votre cercle.</string>
+    <string name="hearth_notSharingRecords">{name} ne partage pas ses faits et résultats pour le moment.</string>
+    <string name="hearth_notSharingPulse">{name} ne partage pas son Pouls du jour pour le moment.</string>
     <string name="hearth_copyFacts">Copier dans ce profil</string>
     <string name="hearth_copyDone">{count} faits copiés dans ce profil.</string>
     <string name="hearth_sendChanges">Envoyer mes changements ({count})</string>
