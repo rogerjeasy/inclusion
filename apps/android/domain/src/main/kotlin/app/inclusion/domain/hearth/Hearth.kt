@@ -103,7 +103,7 @@ object Pairing {
 
 enum class CircleRole { owner, caregiver, viewer }
 
-enum class DocKind { members, circle, caps, alerts, facts, results, screening }
+enum class DocKind { members, circle, caps, alerts, facts, results, screening, pulse }
 
 object Envelope {
     const val FORMAT = 1
@@ -191,6 +191,26 @@ object Envelope {
 
     private fun count(e: JsonElement?) = int(e)?.let { it in 0 until 1_000_000 } == true
 
+    /** How many days of Daily Pulse the patient's device shares (older days are withdrawn). */
+    const val PULSE_SHARE_DAYS = 14
+    private val PULSE_DATE = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+    private val SYMPTOM_ID = Regex("^[a-z_]{1,32}$")
+
+    /**
+     * One day of Daily Pulse as the circle sees it: the triage level shown that day, the worst rating
+     * (1 to 4) of each symptom felt and the temperature. Never the patient's words or a note.
+     */
+    fun parsePulseDay(e: JsonElement?): Boolean {
+        val o = obj(e) ?: return false
+        if (!o.only("level", "worst", "temperatureC")) return false
+        if (o["level"] != null && str(o["level"]) !in listOf("RED", "AMBER", "GREEN")) return false
+        val worst = obj(o["worst"]) ?: return false
+        if (worst.size > 20 || !worst.all { (k, v) -> SYMPTOM_ID.matches(k) && int(v)?.let { it in 1..4 } == true }) return false
+        val t = o["temperatureC"] ?: return true
+        val c = (t as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toDoubleOrNull() ?: return false
+        return c in 30.0..45.0
+    }
+
     private fun parseScreening(e: JsonElement?): Boolean {
         val o = obj(e) ?: return false
         return o.only("at", "trials", "possible", "conversation", "unknown", "rung") && isTime(o["at"]) &&
@@ -220,6 +240,7 @@ object Envelope {
             DocKind.facts -> FACT_ID.matches(key) && factValue(v)
             DocKind.results -> NCT.matches(key) && str(v) in setOf("POSSIBLE_MATCH", "NEEDS_CONVERSATION", "NOT_A_MATCH")
             DocKind.screening -> key == "last" && parseScreening(v)
+            DocKind.pulse -> PULSE_DATE.matches(key) && parsePulseDay(v)
         }
     }
 
