@@ -96,7 +96,7 @@ public func defaultPaths(_ results: ScreeningResults, _ calendar: [CalendarEntry
 // MARK: - The comparison table
 
 public enum CellRow: String, Sendable, CaseIterable {
-    case open, closed, after, dates, start, stop, visits, travel, distance, biopsy, placebo
+    case open, closed, after, dates, start, stop, visits, trip, travel, distance, biopsy, placebo
 }
 
 public struct Cell: Sendable, Equatable {
@@ -157,6 +157,7 @@ public func buildTable(_ result: CrossroadsResult, _ specs: [PathSpec], _ progra
         cells[.start] = cell(.start, o.startDate)
         cells[.stop] = cell(.stop, o.stopDate)
         cells[.visits] = cell(.visits, o.travel?.visitsPerMonthTenths.map { "\($0 / 10).\($0 % 10)" })
+        cells[.trip] = cell(.trip, o.travel.map { String($0.roundTripMinutes) })
         cells[.travel] = cell(.travel, o.travel?.monthlyMinutes.map { String($0) })
         cells[.distance] = cell(.distance, o.travel.map { String(Int(jsRoundUp($0.km))) })
         cells[.biopsy] = cell(.biopsy, burden("NEW_BIOPSY"))
@@ -194,7 +195,8 @@ private let languageName = ["en": "English", "fr": "French", "es": "Spanish", "d
 private let rowMeaning: [CellRow: String] = [
     .open: "trials open today", .closed: "of those, trials that would close", .after: "trials still open if the path stops working",
     .dates: "trials that would open later on a date", .start: "start date", .stop: "date the path is assumed to stop working",
-    .visits: "study visits per month", .travel: "travel minutes per month", .distance: "km to the nearest study site",
+    .visits: "study visits per month", .trip: "travel minutes for each round trip to the study site",
+    .travel: "travel minutes per month", .distance: "km to the nearest study site",
     .biopsy: "new biopsy", .placebo: "placebo",
 ]
 

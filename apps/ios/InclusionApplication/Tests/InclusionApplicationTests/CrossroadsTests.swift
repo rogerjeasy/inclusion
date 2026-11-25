@@ -49,6 +49,8 @@ import Testing
         let t = try table()
         #expect(t.columns[0].cell(.closed) == Cell(id: "A.closed", row: .closed, value: "3"))
         #expect(t.columns[1].cell(.travel).value == "297")
+        #expect(t.columns[1].cell(.trip) == Cell(id: "B.trip", row: .trip, value: "208"))
+        #expect(t.columns[0].cell(.trip).value == nil)
         #expect(t.columns[1].cell(.visits).value == "1.4")
         #expect(t.columns[3].cell(.after).value == "4")
     }
