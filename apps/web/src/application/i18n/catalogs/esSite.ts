@@ -155,12 +155,7 @@ export const esSite = {
   },
   shell: {
     workspace: 'Espacio',
-    groupOverview: 'Resumen general',
-    groupHealth: 'Su salud',
-    groupTrials: 'Ensayos',
-    groupCare: 'Cuidados y aprendizaje',
     groupSettings: 'Ajustes',
-    groupMore: 'Más herramientas',
     timeline: 'Cronología',
     interview: 'Preguntas guiadas',
     people: 'Personas',

@@ -161,12 +161,7 @@ export const frSite = {
   },
   shell: {
     workspace: 'Espace',
-    groupOverview: 'Vue d’ensemble',
-    groupHealth: 'Votre santé',
-    groupTrials: 'Essais',
-    groupCare: 'Soins et apprentissage',
     groupSettings: 'Réglages',
-    groupMore: 'Autres outils',
     timeline: 'Historique',
     interview: 'Questions guidées',
     people: 'Personnes',

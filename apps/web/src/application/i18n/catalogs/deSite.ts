@@ -162,12 +162,7 @@ export const deSite = {
   },
   shell: {
     workspace: 'Bereich',
-    groupOverview: 'Überblick',
-    groupHealth: 'Ihre Gesundheit',
-    groupTrials: 'Studien',
-    groupCare: 'Versorgung und Wissen',
     groupSettings: 'Einstellungen',
-    groupMore: 'Weitere Werkzeuge',
     timeline: 'Verlauf',
     interview: 'Geführte Fragen',
     people: 'Personen',

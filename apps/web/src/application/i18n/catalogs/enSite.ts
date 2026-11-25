@@ -147,12 +147,7 @@ export const enSite = {
   },
   shell: {
     workspace: 'Workspace',
-    groupOverview: 'Overview',
-    groupHealth: 'Your health',
-    groupTrials: 'Trials',
-    groupCare: 'Care and learning',
     groupSettings: 'Settings',
-    groupMore: 'More tools',
     timeline: 'Timeline',
     interview: 'Guided questions',
     people: 'People',

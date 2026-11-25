@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import {
   PATIENT_KEY,
@@ -120,7 +120,11 @@ describe('Caregiver profiles', () => {
     fireEvent.change(report, { target: { value: 'HER2 (IHC): 1+. ER positive (80%).' } });
     fireEvent.click(screen.getByRole('button', { name: REPORT_BUTTON }));
     // Switch to a new person while the model is still reading.
-    fireEvent.click(screen.getByRole('link', { name: 'Home' }));
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Your workspace' })).getByRole('link', {
+        name: 'Today',
+      }),
+    );
     fireEvent.click(await screen.findByRole('link', { name: /someone else/i }));
     await addPerson('Mom');
     release('{"facts":[{"id":"her2_status","value":"LOW","quote":"HER2 (IHC): 1+"}]}');

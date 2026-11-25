@@ -233,7 +233,7 @@ describe('workspace frame', () => {
       'page',
     );
     expect(within(nav).getByRole('link', { name: 'Results' })).not.toHaveAttribute('aria-current');
-    expect(within(nav).getByText('Your health')).toBeInTheDocument();
+    expect(within(nav).getByText('Records')).toBeInTheDocument();
   });
 
   it('collapses the sidebar to a rail and back', async () => {
