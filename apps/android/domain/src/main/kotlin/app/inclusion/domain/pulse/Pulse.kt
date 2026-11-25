@@ -1,7 +1,8 @@
 // Daily Pulse, deterministic half (mirror apps/web/src/domain/pulse/pulse.ts and
 // apps/web/src/application/pulse/agenda.ts). The triage engine evaluates triage-program-1 over the
-// check-ins; trends, the weekly Symptom Story, ECOG drift proposals and the visit-agenda items come
-// from the same data. No model anywhere. packages/conformance/triage keeps the three engines equal.
+// check-ins (its rules and its self-care tips); trends, weight change, the weekly Symptom Story, ECOG
+// drift proposals and the visit-agenda items come from the same data. No model anywhere.
+// packages/conformance/triage keeps the three engines equal.
 package app.inclusion.domain.pulse
 
 import app.inclusion.domain.engine.addDays
@@ -58,6 +59,8 @@ data class CheckIn(
     val note: String? = null,
     val items: List<PulseItem> = emptyList(),
     val triage: StoredTriage? = null,
+    /** Body weight in kg, one decimal (optional; the trend goes to the visit agenda). */
+    val weightKg: Double? = null,
 )
 
 // ---------- triage-program-1 ----------
@@ -73,7 +76,9 @@ sealed interface Condition {
 data class Cite(val source: String, val span: String)
 data class TriageRule(val id: String, val level: TriageLevel, val whenTrue: Condition, val message: String, val cites: List<Cite>)
 data class TriageSource(val id: String, val publisher: String, val title: String, val url: String)
-data class TriageProgram(val revision: Int, val rules: List<TriageRule>, val sources: List<TriageSource>)
+/** A self-care tip: shown under the day's triage when [whenTrue] holds; never changes the level. */
+data class TriageTip(val id: String, val whenTrue: Condition, val message: String, val cites: List<Cite>)
+data class TriageProgram(val revision: Int, val rules: List<TriageRule>, val sources: List<TriageSource>, val tips: List<TriageTip> = emptyList())
 
 object TriageProgramJson {
     private fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -103,6 +108,10 @@ object TriageProgramJson {
         }
     }
 
+    private fun cites(x: JsonObject): List<Cite> = (x["cites"] as? JsonArray)?.mapNotNull { c ->
+        (c as? JsonObject)?.let { Cite(it.str("source") ?: return@mapNotNull null, it.str("span") ?: return@mapNotNull null) }
+    }.orEmpty()
+
     /** A light structural check (the full gates ran before publishing); anything unexpected is null. */
     fun parse(raw: JsonElement?): TriageProgram? {
         val o = raw as? JsonObject ?: return null
@@ -111,17 +120,25 @@ object TriageProgramJson {
         val rules = (o["rules"] as? JsonArray ?: return null).map { r ->
             val x = r as? JsonObject ?: return null
             val level = when (x.str("level")) { "RED" -> TriageLevel.RED; "AMBER" -> TriageLevel.AMBER; else -> return null }
-            val cites = (x["cites"] as? JsonArray)?.mapNotNull { c ->
-                (c as? JsonObject)?.let { Cite(it.str("source") ?: return@mapNotNull null, it.str("span") ?: return@mapNotNull null) }
-            }.orEmpty()
+            val cites = cites(x)
             if (cites.isEmpty()) return null
             TriageRule(x.str("id") ?: return null, level, condition(x["when"]) ?: return null, x.str("message") ?: return null, cites)
         }
         val sources = (o["sources"] as? JsonArray ?: return null).mapNotNull { s ->
             (s as? JsonObject)?.let { TriageSource(it.str("id") ?: return@mapNotNull null, it.str("publisher") ?: "", it.str("title") ?: "", it.str("url") ?: "") }
         }
+        val tips = when (val t = o["tips"]) {
+            null -> emptyList()
+            is JsonArray -> t.map { e ->
+                val x = e as? JsonObject ?: return null
+                val cites = cites(x)
+                if (cites.isEmpty()) return null
+                TriageTip(x.str("id") ?: return null, condition(x["when"]) ?: return null, x.str("message") ?: return null, cites)
+            }
+            else -> return null
+        }
         val fever = rules.any { it.level == TriageLevel.RED && (it.whenTrue as? Condition.TemperatureAtLeast)?.let { c -> c.celsius <= FEVER_C } == true }
-        return if (fever) TriageProgram(revision, rules, sources) else null
+        return if (fever) TriageProgram(revision, rules, sources, tips) else null
     }
 
     /** The newer valid program (by revision), else [fallback]. */
@@ -143,6 +160,20 @@ fun cleanTemperature(c: Double): Double? {
     if (!c.isFinite()) return null
     val r = round1(c)
     return if (r >= MIN_TEMPERATURE_C && r <= MAX_TEMPERATURE_C) r else null
+}
+
+const val MIN_WEIGHT_KG = 20.0
+const val MAX_WEIGHT_KG = 300.0
+private const val KG_PER_POUND = 0.45359237
+
+fun poundsToKg(lb: Double): Double = round1(lb * KG_PER_POUND)
+fun kgToPounds(kg: Double): Double = round1(kg / KG_PER_POUND)
+
+/** A plausible body weight in kg (one decimal), or null. */
+fun cleanWeight(kg: Double): Double? {
+    if (!kg.isFinite()) return null
+    val r = round1(kg)
+    return if (r >= MIN_WEIGHT_KG && r <= MAX_WEIGHT_KG) r else null
 }
 
 fun score(c: CheckIn?, symptom: String, attribute: String): Int {
@@ -179,7 +210,9 @@ private fun byDate(checkins: List<CheckIn>): Map<String, CheckIn> {
 // ---------- triage ----------
 
 data class FiredRule(val id: String, val level: TriageLevel, val message: String, val cites: List<Cite>)
-data class TriageResult(val level: TriageLevel, val fired: List<FiredRule>, val revision: Int)
+/** A self-care tip whose condition holds today. */
+data class ShownTip(val id: String, val message: String, val cites: List<Cite>)
+data class TriageResult(val level: TriageLevel, val fired: List<FiredRule>, val revision: Int, val tips: List<ShownTip> = emptyList())
 
 private fun holds(cond: Condition, date: String, days: Map<String, CheckIn>, depth: Int): Boolean {
     val today = days[date]
@@ -200,8 +233,10 @@ fun triage(program: TriageProgram, checkins: List<CheckIn>, date: String): Triag
     val days = byDate(checkins.filter { it.date <= date })
     val fired = if (!days.containsKey(date)) emptyList() else program.rules.filter { holds(it.whenTrue, date, days, 0) }
         .map { FiredRule(it.id, it.level, it.message, it.cites) }
+    val tips = if (!days.containsKey(date)) emptyList() else program.tips.filter { holds(it.whenTrue, date, days, 0) }
+        .map { ShownTip(it.id, it.message, it.cites) }
     val ordered = fired.filter { it.level == TriageLevel.RED } + fired.filter { it.level == TriageLevel.AMBER }
-    return TriageResult(ordered.firstOrNull()?.level ?: TriageLevel.GREEN, ordered, program.revision)
+    return TriageResult(ordered.firstOrNull()?.level ?: TriageLevel.GREEN, ordered, program.revision, tips)
 }
 
 // ---------- trends ----------
@@ -226,6 +261,20 @@ fun fatigueStreak(checkins: List<CheckIn>, end: String): Int {
         n++
         d = shift(d, -1)
     }
+}
+
+/** The first and the latest weight logged in the window, and the percent lost (negative: gained). */
+data class WeightChange(val fromKg: Double, val fromDate: String, val toKg: Double, val toDate: String, val lossPercent: Double)
+
+const val WEIGHT_WINDOW_DAYS = 30
+
+fun weightChange(checkins: List<CheckIn>, end: String, n: Int = WEIGHT_WINDOW_DAYS): WeightChange? {
+    val days = byDate(checkins)
+    val weighed = lastDays(end, n).mapNotNull { d -> days[d]?.weightKg?.let { d to it } }
+    if (weighed.size < 2) return null
+    val (fromDate, from) = weighed.first()
+    val (toDate, to) = weighed.last()
+    return WeightChange(from, fromDate, to, toDate, round1((from - to) / from * 100))
 }
 
 // ---------- fact drift (ECOG) ----------
@@ -302,6 +351,9 @@ data class AgendaContribution(
 
 const val AGENDA_WINDOW_DAYS = 14
 const val ACTIVITY_STREAK_DAYS = 3
+/** Weight lost (percent) before the agenda raises it: CTCAE grade 1 starts at 5%, grade 2 at 10%. */
+const val WEIGHT_LOSS_PERCENT = 5.0
+const val WEIGHT_LOSS_SOONER_PERCENT = 10.0
 
 fun pulseAgendaItems(checkins: List<CheckIn>, now: String): List<AgendaContribution> {
     val today = now.take(10)
@@ -323,6 +375,13 @@ fun pulseAgendaItems(checkins: List<CheckIn>, now: String): List<AgendaContribut
         out += AgendaContribution(
             "pulse-symptom-$s", "symptom", if ((rated.maxOrNull() ?: 0) >= 3) 2 else 1,
             "pulse.agenda.symptoms.$s", mapOf("days" to days, "window" to AGENDA_WINDOW_DAYS), "pulse:symptom:$s",
+        )
+    }
+    weightChange(checkins, today)?.takeIf { it.lossPercent >= WEIGHT_LOSS_PERCENT }?.let { w ->
+        out += AgendaContribution(
+            "pulse-weight", "symptom", if (w.lossPercent >= WEIGHT_LOSS_SOONER_PERCENT) 2 else 1, "pulse.agenda.weight",
+            mapOf("percent" to w.lossPercent, "from" to w.fromKg, "to" to w.toKg, "date" to w.fromDate, "window" to WEIGHT_WINDOW_DAYS),
+            "pulse:trend:weight",
         )
     }
     val streak = fatigueStreak(checkins, today)
