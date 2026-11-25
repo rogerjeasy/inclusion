@@ -20,6 +20,7 @@ import {
   parseRekey,
   parseRelayRequest,
   parseRelayResponse,
+  relayAuditLabels,
   parseSigned,
   signingInput,
   lwwValues,
@@ -72,6 +73,11 @@ describe('Hearth envelope (conformance)', () => {
         expect(Object.keys((out as { fields: Json }).fields).sort()).toEqual([...c.fields].sort());
     });
   }
+  const audit = (
+    v as unknown as { auditLabels: { cases: { name: string; text: string; labels: string[] }[] } }
+  ).auditLabels;
+  for (const c of audit.cases)
+    it(`audit labels: ${c.name}`, () => expect(relayAuditLabels(c.text)).toEqual(c.labels));
   it('binds each ciphertext to its slot', () => {
     const [c, d, e, doc] = v.aad.doc as [string, string, number, string];
     expect(docAad(c, d, e)).toBe(doc);

@@ -450,6 +450,20 @@ export const JUDGE_PROMPT_PREFIX = "You check one patient's facts against clinic
 export const MAX_RELAY_PROMPT_CHARS = 12_000;
 export const MAX_RELAY_REPLY_CHARS = 4_000;
 
+/**
+ * The on-device audit's prompt (buildAuditPrompt's fixed first line). A host runs an audit prompt
+ * only when it starts with this, as it runs a judge prompt only when it starts with its own.
+ */
+export const AUDIT_PROMPT_PREFIX = 'You check ONE statement about a patient against the FACTS.';
+export const MAX_AUDIT_PROMPT_CHARS = 4_000;
+export const MAX_AUDIT_REPLY_CHARS = 1_000;
+
+/** One question's audit prompt, built by the requester from the same de-identified summary. */
+export interface RelayAudit {
+  readonly label: string;
+  readonly prompt: string;
+}
+
 export interface RelayRequest {
   readonly t: 'judge-req';
   readonly id: string;
@@ -460,6 +474,11 @@ export interface RelayRequest {
   /** Batch labels and their public question hashes (the demo's simulated host answers by them). */
   readonly questions: readonly { readonly label: string; readonly qhash: string }[];
   readonly at: string;
+  /**
+   * Optional: an audit prompt per question. The host asks again, on its own device, each question
+   * its model answered definitely, and returns those second readings with the verdicts.
+   */
+  readonly audits?: readonly RelayAudit[];
 }
 
 export type RelayStatus = 'OK' | 'DECLINED' | 'UNAVAILABLE';
@@ -469,14 +488,21 @@ export interface RelayResponse {
   readonly id: string;
   readonly status: RelayStatus;
   readonly text?: string;
+  /**
+   * With OK only, when the request carried audits: the host's audit reply per label it audited.
+   * Present means the host ran the audit; a definite verdict with no reply here fails closed.
+   */
+  readonly audits?: Readonly<Record<string, string>>;
 }
+
+const LABEL = /^q[1-5]$/;
 
 const MSG_ID = /^[A-Za-z0-9_-]{22}$/;
 
 export function parseRelayRequest(raw: unknown): RelayRequest | null {
   if (
     !isObject(raw) ||
-    !onlyKeys(raw, ['t', 'v', 'id', 'from', 'name', 'prompt', 'questions', 'at'])
+    !onlyKeys(raw, ['t', 'v', 'id', 'from', 'name', 'prompt', 'questions', 'at', 'audits'])
   )
     return null;
   const { id, from, name, prompt, questions, at } = raw;
@@ -498,15 +524,38 @@ export function parseRelayRequest(raw: unknown): RelayRequest | null {
   const qs: { label: string; qhash: string }[] = [];
   for (const q of questions) {
     if (!isObject(q) || !onlyKeys(q, ['label', 'qhash'])) return null;
-    if (typeof q.label !== 'string' || !/^q[1-5]$/.test(q.label)) return null;
+    if (typeof q.label !== 'string' || !LABEL.test(q.label)) return null;
     if (typeof q.qhash !== 'string' || !/^[A-Za-z0-9:_-]{1,80}$/.test(q.qhash)) return null;
     qs.push({ label: q.label, qhash: q.qhash });
   }
-  return { t: 'judge-req', id, from, name, prompt, questions: qs, at };
+  const req: RelayRequest = { t: 'judge-req', id, from, name, prompt, questions: qs, at };
+  if (raw.audits === undefined) return req;
+  const audits = parseRelayAudits(raw.audits, new Set(qs.map((q) => q.label)));
+  return audits ? { ...req, audits } : null;
+}
+
+/** 1 to 5 audit prompts, one per question label at most, each a real audit prompt. */
+function parseRelayAudits(raw: unknown, labels: ReadonlySet<string>): RelayAudit[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 5) return null;
+  const out: RelayAudit[] = [];
+  for (const a of raw) {
+    if (!isObject(a) || !onlyKeys(a, ['label', 'prompt'])) return null;
+    const { label, prompt } = a;
+    if (typeof label !== 'string' || !labels.has(label) || out.some((x) => x.label === label))
+      return null;
+    if (
+      typeof prompt !== 'string' ||
+      prompt.length > MAX_AUDIT_PROMPT_CHARS ||
+      !prompt.startsWith(AUDIT_PROMPT_PREFIX)
+    )
+      return null;
+    out.push({ label, prompt });
+  }
+  return out;
 }
 
 export function parseRelayResponse(raw: unknown): RelayResponse | null {
-  if (!isObject(raw) || !onlyKeys(raw, ['t', 'v', 'id', 'status', 'text'])) return null;
+  if (!isObject(raw) || !onlyKeys(raw, ['t', 'v', 'id', 'status', 'text', 'audits'])) return null;
   const { id, status, text } = raw;
   if (
     raw.t !== 'judge-res' ||
@@ -517,11 +566,46 @@ export function parseRelayResponse(raw: unknown): RelayResponse | null {
     return null;
   if (status !== 'OK' && status !== 'DECLINED' && status !== 'UNAVAILABLE') return null;
   if (status === 'OK') {
-    return typeof text === 'string' && text.length <= MAX_RELAY_REPLY_CHARS
-      ? { t: 'judge-res', id, status, text }
-      : null;
+    if (typeof text !== 'string' || text.length > MAX_RELAY_REPLY_CHARS) return null;
+    if (raw.audits === undefined) return { t: 'judge-res', id, status, text };
+    const audits = parseAuditReplies(raw.audits);
+    return audits ? { t: 'judge-res', id, status, text, audits } : null;
   }
-  return text === undefined ? { t: 'judge-res', id, status } : null;
+  return text === undefined && raw.audits === undefined ? { t: 'judge-res', id, status } : null;
+}
+
+function parseAuditReplies(raw: unknown): Record<string, string> | null {
+  if (!isObject(raw)) return null;
+  const entries = Object.entries(raw);
+  if (entries.length > 5) return null;
+  const out: Record<string, string> = {};
+  for (const [label, text] of entries) {
+    if (!LABEL.test(label) || typeof text !== 'string' || text.length > MAX_AUDIT_REPLY_CHARS)
+      return null;
+    out[label] = text;
+  }
+  return out;
+}
+
+/**
+ * The host's side of the relayed audit: the labels its own judge reply answered definitely
+ * (APPLIES or DOES_NOT_APPLY). Read loosely, since the requester's fail-closed validator decides
+ * what counts; a label missing here is simply not audited (and, if the requester accepts a
+ * definite verdict for it, becomes Unknown there).
+ */
+export function relayAuditLabels(text: string): string[] {
+  const t = text.trim();
+  const fenced = /^```(?:json)?\s*\n?([\s\S]*?)\n?```$/.exec(t);
+  const payload = parseJson(fenced ? (fenced[1] ?? '').trim() : t);
+  const list = isObject(payload) ? payload.verdicts : payload;
+  if (!Array.isArray(list)) return [];
+  const out: string[] = [];
+  for (const it of list) {
+    if (!isObject(it) || typeof it.id !== 'string' || !LABEL.test(it.id)) continue;
+    if ((it.verdict === 'APPLIES' || it.verdict === 'DOES_NOT_APPLY') && !out.includes(it.id))
+      out.push(it.id);
+  }
+  return out.sort();
 }
 
 // ---------- helpers ----------
