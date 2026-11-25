@@ -57,6 +57,12 @@ export const frInbox = {
       current: 'Votre choix : {choice}',
       change: 'Modifier',
     },
+    today: {
+      none: 'Rien de nouveau depuis votre dernière visite.',
+      newOne: '1 nouveau résultat à lire.',
+      newOther: '{count} nouveaux résultats à lire.',
+      open: 'Ouvrir les nouveaux résultats',
+    },
     held: {
       title: 'Des résultats vous attendent',
       bodyOne:

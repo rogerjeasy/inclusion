@@ -12,6 +12,11 @@ export const dePatient = {
     doorCheck: 'Door Check',
     brief: 'Kurzbericht',
     privacy: 'Datenschutz',
+    today: 'Heute',
+    doors: 'Türen',
+    recordsTab: 'Unterlagen',
+    circle: 'Kreis',
+    tabsLabel: 'Hauptbereiche',
   },
   capability: {
     device: 'KI auf diesem Gerät',

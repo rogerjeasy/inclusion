@@ -56,6 +56,12 @@ export const itInbox = {
       current: 'La Sua scelta: {choice}',
       change: 'Cambia',
     },
+    today: {
+      none: 'Niente di nuovo dall’ultima volta.',
+      newOne: '1 nuovo risultato da leggere.',
+      newOther: '{count} nuovi risultati da leggere.',
+      open: 'Apri i nuovi risultati',
+    },
     held: {
       title: 'Ci sono risultati che La aspettano',
       bodyOne:

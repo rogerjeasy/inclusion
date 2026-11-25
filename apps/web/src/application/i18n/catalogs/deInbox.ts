@@ -57,6 +57,12 @@ export const deInbox = {
       current: 'Ihre Wahl: {choice}',
       change: 'Ändern',
     },
+    today: {
+      none: 'Nichts Neues seit Ihrem letzten Blick.',
+      newOne: '1 neues Ergebnis zum Lesen.',
+      newOther: '{count} neue Ergebnisse zum Lesen.',
+      open: 'Neue Ergebnisse öffnen',
+    },
     held: {
       title: 'Ergebnisse warten auf Sie',
       bodyOne:

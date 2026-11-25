@@ -52,6 +52,12 @@ export const enInbox = {
       current: 'Your choice: {choice}',
       change: 'Change',
     },
+    today: {
+      none: 'Nothing new since you last looked.',
+      newOne: '1 new result to read.',
+      newOther: '{count} new results to read.',
+      open: 'Open new results',
+    },
     held: {
       title: 'Results are waiting for you',
       bodyOne: '1 new result is waiting. You chose to see results after your team has called.',

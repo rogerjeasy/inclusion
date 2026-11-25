@@ -12,6 +12,11 @@ export const enPatient = {
     doorCheck: 'Door Check',
     brief: 'Brief',
     privacy: 'Privacy',
+    today: 'Today',
+    doors: 'Doors',
+    recordsTab: 'Records',
+    circle: 'Circle',
+    tabsLabel: 'Main sections',
   },
   capability: {
     device: 'AI on this device',

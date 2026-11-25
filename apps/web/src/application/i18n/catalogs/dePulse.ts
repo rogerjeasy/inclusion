@@ -224,6 +224,7 @@ export const dePulse = {
       due: 'Sie haben heute noch keinen Eintrag gemacht.',
       done: 'Heute eingetragen.',
       open: 'Eintragen',
+      openPage: 'Tagespuls öffnen',
     },
   },
 } satisfies Translation;

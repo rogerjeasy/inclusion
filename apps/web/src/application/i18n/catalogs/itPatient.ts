@@ -12,6 +12,11 @@ export const itPatient = {
     doorCheck: 'Door Check',
     brief: 'Riepilogo',
     privacy: 'Privacy',
+    today: 'Oggi',
+    doors: 'Porte',
+    recordsTab: 'Documenti',
+    circle: 'Cerchia',
+    tabsLabel: 'Sezioni principali',
   },
   capability: {
     device: 'IA su questo dispositivo',

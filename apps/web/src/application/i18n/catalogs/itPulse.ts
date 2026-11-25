@@ -225,6 +225,7 @@ export const itPulse = {
       due: 'Oggi non ha ancora compilato la scheda.',
       done: 'Scheda di oggi compilata.',
       open: 'Compila la scheda',
+      openPage: 'Apri il Polso quotidiano',
     },
   },
 } satisfies Translation;

@@ -227,6 +227,7 @@ export const frPulse = {
       due: 'Vous n’avez pas encore fait votre bilan aujourd’hui.',
       done: 'Bilan fait aujourd’hui.',
       open: 'Faire le bilan',
+      openPage: 'Ouvrir le Pouls du jour',
     },
   },
 } satisfies Translation;

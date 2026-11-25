@@ -55,6 +55,12 @@ export const esInbox = {
       current: 'Su elección: {choice}',
       change: 'Cambiar',
     },
+    today: {
+      none: 'Nada nuevo desde la última vez.',
+      newOne: '1 resultado nuevo para leer.',
+      newOther: '{count} resultados nuevos para leer.',
+      open: 'Abrir los resultados nuevos',
+    },
     held: {
       title: 'Hay resultados esperándole',
       bodyOne:

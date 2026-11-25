@@ -217,6 +217,7 @@ export const enPulse = {
       due: 'You haven’t checked in today.',
       done: 'Checked in today.',
       open: 'Check in',
+      openPage: 'Open Daily Pulse',
     },
   },
 };

@@ -223,6 +223,7 @@ export const esPulse = {
       due: 'Hoy todavía no ha hecho su registro.',
       done: 'Registro de hoy hecho.',
       open: 'Hacer el registro',
+      openPage: 'Abrir el Pulso diario',
     },
   },
 } satisfies Translation;
