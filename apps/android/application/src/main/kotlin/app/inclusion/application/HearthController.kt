@@ -86,8 +86,18 @@ class HearthController(
     val ui: StateFlow<HearthUi> = _ui.asStateFlow()
     private val lock = Mutex()
     private val bindLock = Mutex()
-    /** Sharing, withdrawing and the switches run one at a time, so a late share never undoes a switch. */
-    private val shareLock = Mutex()
+    /**
+     * Every read-modify-save of the membership runs under this lock and reads the membership inside
+     * it ([change]), so a slow step (an alert, a share, a rekey) never writes back a stale copy over
+     * a newer one, such as a sharing switch the patient just turned off.
+     */
+    private val memberLock = Mutex()
+
+    /** Runs [block] on the current membership, one change at a time (null: no circle). */
+    private suspend fun <T> change(block: suspend (HearthMembership) -> T): T? = memberLock.withLock {
+        val m = _ui.value.membership ?: return@withLock null
+        block(m)
+    }
 
     /**
      * One open workspace: its vault, a generation and the coroutines started for it. Every async
@@ -165,16 +175,17 @@ class HearthController(
         _ui.update { it.copy(view = v, host = circle.pickHost(v, m.deviceId), alerts = alerts, clinicPhone = phone, shared = HearthShare.shared(v)) }
         // One quiet notice for alerts from someone else this device hasn't shown yet.
         val fresh = alerts.filter { it.id !in m.seenAlerts && it.by != m.deviceId }
-        if (fresh.isNotEmpty() && save(w, m.copy(seenAlerts = (m.seenAlerts + fresh.map { it.id }).takeLast(SEEN_ALERTS_MAX)))) onAlert?.invoke(m.keys.name)
-        if (m.awaitingRoster && circle.rosterListsMe(m, v)) save(w, circle.resumeUploads(m))
+        if (fresh.isNotEmpty() && change { cur -> save(w, cur.copy(seenAlerts = (cur.seenAlerts + fresh.map { it.id }).distinct().takeLast(SEEN_ALERTS_MAX))) } == true) onAlert?.invoke(m.keys.name)
+        change { cur -> if (cur.awaitingRoster && circle.rosterListsMe(cur, v)) save(w, circle.resumeUploads(cur)) }
         hub?.let { h -> launchIn(w) { runCatching { h.sync() } } }
     }
 
     private suspend fun rekey(w: Ws, items: List<MailItem>) = lock.withLock {
         if (w !== ws) return@withLock
-        val m = _ui.value.membership ?: return@withLock
-        val next = circle.applyRekey(m, items) ?: return@withLock
-        if (save(w, next)) open(w, next)
+        change { m ->
+            val next = circle.applyRekey(m, items) ?: return@change
+            if (save(w, next)) open(w, next)
+        }
     }
 
     private suspend fun readInbox(w: Ws) {
@@ -217,10 +228,9 @@ class HearthController(
     suspend fun admit() {
         val w = ws
         val s = _ui.value
-        val m = s.membership ?: return
         val inv = s.invite ?: return
         val p = s.pending ?: return
-        if (save(w, circle.admit(m, inv, p))) _ui.update { it.copy(invite = null, pending = null) }
+        change { m -> if (save(w, circle.admit(m, inv, p))) _ui.update { it.copy(invite = null, pending = null) } }
     }
 
     fun cancelInvite() = _ui.update { it.copy(invite = null, pending = null) }
@@ -255,9 +265,10 @@ class HearthController(
 
     suspend fun revoke(deviceId: String) {
         val w = ws
-        val m = _ui.value.membership ?: return
-        val next = circle.revoke(m, deviceId, docs)
-        if (save(w, next)) open(w, next)
+        change { m ->
+            val next = circle.revoke(m, deviceId, docs)
+            if (save(w, next)) open(w, next)
+        }
     }
 
     suspend fun leave() {
@@ -265,18 +276,19 @@ class HearthController(
         _ui.value.membership?.let { m -> push?.forget(m) }
         unsubs.forEach { it() }
         unsubs = emptyList()
-        save(w, null)
+        memberLock.withLock { save(w, null) }
         hub?.reset()
     }
 
     suspend fun setSettings(familyRelay: Boolean? = null, host: Boolean? = null, autoServe: Boolean? = null) {
         val w = ws
-        val m = _ui.value.membership ?: return
-        val next = m.copy(familyRelay = familyRelay ?: m.familyRelay, host = host ?: m.host, autoServe = autoServe ?: m.autoServe)
-        val canHost = next.host && device.availability() == ModelAvailability.AVAILABLE
-        save(w, circle.publish(next, DocKind.caps, mapOf("device" to buildJsonObject {
-            put("name", next.deviceName); put("pub", next.device.pub); put("canHost", canHost); put("autoServe", next.autoServe)
-        })))
+        val ready = device.availability() == ModelAvailability.AVAILABLE
+        change { m ->
+            val next = m.copy(familyRelay = familyRelay ?: m.familyRelay, host = host ?: m.host, autoServe = autoServe ?: m.autoServe)
+            save(w, circle.publish(next, DocKind.caps, mapOf("device" to buildJsonObject {
+                put("name", next.deviceName); put("pub", next.device.pub); put("canHost", next.host && ready); put("autoServe", next.autoServe)
+            })))
+        }
     }
 
     suspend fun answerRequest(id: String, yes: Boolean) {
@@ -288,16 +300,16 @@ class HearthController(
     /** The integration point for Daily Pulse's red flag: a generic alert, quiet on the lock screen. */
     suspend fun publishCircleAlert(kind: String, messageKey: String, params: Map<String, String>): Boolean {
         val w = ws
-        val m = _ui.value.membership ?: return false
-        val next = circle.publishAlert(m, kind, messageKey, params) ?: return false
-        push?.let { p -> launchIn(w) { p.ping(next) } }
-        return save(w, next)
+        return change { m ->
+            val next = circle.publishAlert(m, kind, messageKey, params) ?: return@change false
+            push?.let { p -> launchIn(w) { p.ping(next) } }
+            save(w, next)
+        } ?: false
     }
 
     suspend fun setClinicPhone(phone: String) {
         val w = ws
-        val m = _ui.value.membership ?: return
-        save(w, circle.publish(m, DocKind.circle, mapOf("clinicPhone" to phone.trim().takeIf { it.isNotEmpty() }?.let(::JsonPrimitive))))
+        change { m -> save(w, circle.publish(m, DocKind.circle, mapOf("clinicPhone" to phone.trim().takeIf { it.isNotEmpty() }?.let(::JsonPrimitive)))) }
     }
 
     /**
@@ -305,26 +317,30 @@ class HearthController(
      * was shared of that kind and tells the circle; back on, the usual sharing publishes it again.
      * Alerts are never covered.
      */
-    suspend fun setSharing(records: Boolean? = null, pulse: Boolean? = null): Unit = shareLock.withLock {
+    suspend fun setSharing(records: Boolean? = null, pulse: Boolean? = null) {
         val w = ws
-        val m = _ui.value.membership ?: return@withLock
-        if (m.keys.role != CircleRole.owner) return@withLock
-        var next = m.copy(share = records ?: m.share, sharePulse = pulse ?: m.sharePulse)
-        for ((kind, fields) in HearthShare.sharingWrites(next)) next = circle.publish(next, kind, fields)
-        save(w, next)
+        change { m ->
+            if (m.keys.role != CircleRole.owner) return@change
+            var next = m.copy(share = records ?: m.share, sharePulse = pulse ?: m.sharePulse)
+            for ((kind, fields) in HearthShare.sharingWrites(next)) next = circle.publish(next, kind, fields)
+            save(w, next)
+        }
     }
 
     /**
      * Owner: shares this workspace's facts (as the engine reads them), live trial results and the
      * last screening's summary with the circle. Only a part that changed is published.
      */
-    suspend fun share(s: HearthSnapshot, vault: VaultPort?): Unit = shareLock.withLock {
+    suspend fun share(s: HearthSnapshot, vault: VaultPort?) {
         val w = ws
         // Only into the circle of the workspace the snapshot came from.
-        if (vault == null || w.vault !== vault) return@withLock
-        var m = _ui.value.membership ?: return@withLock
-        if (m.keys.role != CircleRole.owner || !m.share) return@withLock
-        val start = m
+        if (vault == null || w.vault !== vault) return
+        change { start -> shareIn(w, start, s) }
+    }
+
+    private suspend fun shareIn(w: Ws, start: HearthMembership, s: HearthSnapshot) {
+        if (start.keys.role != CircleRole.owner || !start.share) return
+        var m = start
         val facts = Lww.values(m.own[DocKind.facts].orEmpty())
         if (facts != s.facts) m = circle.publish(m, DocKind.facts, HearthShare.fields(facts, s.facts))
         val results = Lww.values(m.own[DocKind.results].orEmpty())
@@ -336,25 +352,27 @@ class HearthController(
     }
 
     /** Owner: shares these Daily Pulse days (by date); a day no longer listed is withdrawn. */
-    suspend fun sharePulse(days: Map<String, JsonElement>, vault: VaultPort?): Unit = shareLock.withLock {
+    suspend fun sharePulse(days: Map<String, JsonElement>, vault: VaultPort?) {
         val w = ws
-        if (vault == null || w.vault !== vault) return@withLock
-        val m = _ui.value.membership ?: return@withLock
-        if (m.keys.role != CircleRole.owner || !m.sharePulse) return@withLock
-        val current = Lww.values(m.own[DocKind.pulse].orEmpty())
-        if (current == days) return@withLock
-        save(w, circle.publish(m, DocKind.pulse, HearthShare.fields(current, days)))
+        if (vault == null || w.vault !== vault) return
+        change { m ->
+            if (m.keys.role != CircleRole.owner || !m.sharePulse) return@change
+            val current = Lww.values(m.own[DocKind.pulse].orEmpty())
+            if (current == days) return@change
+            save(w, circle.publish(m, DocKind.pulse, HearthShare.fields(current, days)))
+        }
     }
 
     /** Caregiver: sends the facts this profile holds that differ from the shared ones; the patient approves each. */
     suspend fun sendLocalChanges(facts: app.inclusion.domain.engine.Facts): Int {
         val w = ws
-        val m = _ui.value.membership ?: return 0
-        if (m.keys.role != CircleRole.caregiver) return 0
-        val changes = HearthShare.localChanges(facts, _ui.value.shared.facts)
-        if (changes.isEmpty()) return 0
-        save(w, circle.publish(m, DocKind.facts, changes.mapValues { HearthFacts.json(it.value) }))
-        return changes.size
+        return change { m ->
+            if (m.keys.role != CircleRole.caregiver) return@change 0
+            val changes = HearthShare.localChanges(facts, _ui.value.shared.facts)
+            if (changes.isEmpty()) return@change 0
+            save(w, circle.publish(m, DocKind.facts, changes.mapValues { HearthFacts.json(it.value) }))
+            changes.size
+        } ?: 0
     }
 
     /** Owner: caregiver changes that differ from this profile's [facts], to accept or ignore. */
@@ -367,13 +385,13 @@ class HearthController(
     /** "Keep mine": re-asserts the patient's own value (newer) in the circle, which settles it. */
     suspend fun ignoreSuggestion(id: String, mine: app.inclusion.domain.engine.FactInput?) {
         val w = ws
-        val m = _ui.value.membership ?: return
-        if (m.keys.role != CircleRole.owner) return
-        // With sharing off, a newer tombstone settles it, so "Keep mine" never shares the value.
-        val value = mine?.takeIf { m.share }?.let(HearthFacts::json) ?: kotlinx.serialization.json.JsonNull
-        if (save(w, circle.publish(m, DocKind.facts, mapOf(id to value)))) {
-            launchIn(w) { refresh(w) }
+        val saved = change { m ->
+            if (m.keys.role != CircleRole.owner) return@change false
+            // Read in turn: with sharing off, a newer tombstone settles it, so "Keep mine" never shares the value.
+            val value = mine?.takeIf { m.share }?.let(HearthFacts::json) ?: kotlinx.serialization.json.JsonNull
+            save(w, circle.publish(m, DocKind.facts, mapOf(id to value)))
         }
+        if (saved == true) launchIn(w) { refresh(w) }
     }
 
     // ---- the ladder ----

@@ -14,6 +14,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
@@ -275,6 +276,55 @@ class HearthTest {
         assertEquals(setOf("ecog"), seen.facts.keys)
         assertEquals(7, seen.screening?.trials)
         assertEquals(1, seen.pulse.size)
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+    }
+
+    /** A mailbox whose next alert or facts upload waits at a gate, so another change can start meanwhile. */
+    private class GatedMailbox(val inner: MemoryMailbox) : app.inclusion.application.CircleMailboxPort by inner {
+        @Volatile var gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+        val waiting = kotlinx.coroutines.CompletableDeferred<Unit>()
+        override suspend fun put(circle: String, box: String, id: String, sealed: SealedBox, v: Int, rk: String?, purpose: app.inclusion.application.LedgerPurpose?) {
+            gate?.let { g -> gate = null; waiting.complete(Unit); g.await() }
+            inner.put(circle, box, id, sealed, v, rk, purpose)
+        }
+    }
+
+    @Test
+    fun `turning sharing off while an alert or a Keep mine is in flight leaves it off and shares nothing`() = runBlocking<Unit> {
+        val mailbox = GatedMailbox(MemoryMailbox())
+        val c = circle(mailbox.inner)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default + kotlinx.coroutines.SupervisorJob())
+        val owner = app.inclusion.application.HearthController(crypto, mailbox, noModel, scope)
+        val a = Vault()
+        owner.bind(a)
+        owner.create("Rosa", "Rosa's phone")
+        owner.share(snapshot, a)
+        val (_, ana) = pair(c, mailbox.inner, owner.ui.value.membership!!, CircleRole.caregiver, "Ana's phone")
+        val circleId = owner.ui.value.membership!!.keys.circle
+        suspend fun anaSees() = app.inclusion.application.HearthShare.shared(c.readView(ana, mailbox.inner.list(circleId, "hearthDocs")))
+
+        // An alert is on its way when the patient turns facts and results off.
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        mailbox.gate = gate
+        val alert = async(kotlinx.coroutines.Dispatchers.Default) { owner.publishCircleAlert("RED_FLAG", "hearth.alertMsg.redFlag", emptyMap()) }
+        mailbox.waiting.await()
+        val off = async(kotlinx.coroutines.Dispatchers.Default) { owner.setSharing(records = false) }
+        kotlinx.coroutines.delay(100)
+        gate.complete(Unit)
+        assertTrue(alert.await())
+        off.await()
+        val m = owner.ui.value.membership!!
+        assertFalse(m.share)
+        assertFalse(app.inclusion.application.HearthController.decode(a.map[app.inclusion.application.HearthController.KEY]!!.jsonObject).share)
+        assertTrue(anaSees().facts.isEmpty())
+        assertFalse(anaSees().sharing.records)
+        assertEquals(1, c.readView(ana, mailbox.inner.list(circleId, "hearthDocs")).merged[DocKind.alerts].orEmpty().size)
+
+        // "Keep mine" while sharing is off publishes a tombstone, never the patient's value.
+        val ecog = app.inclusion.application.HearthFacts.parse("ecog", buildJsonObject { put("value", 1) })!!
+        owner.ignoreSuggestion("ecog", ecog)
+        assertEquals(JsonNull, owner.ui.value.membership!!.own[DocKind.facts]?.get("ecog")?.v)
+        assertTrue(anaSees().facts.isEmpty())
         scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
 
