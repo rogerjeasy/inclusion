@@ -139,6 +139,10 @@ public enum ValidationReason: String, Sendable, Codable {
     case uncited = "UNCITED"
     case citedUnavailableFact = "CITED_UNAVAILABLE_FACT"
     case citedFactNotInQuestion = "CITED_FACT_NOT_IN_QUESTION"
+    /// The on-device audit (Audit.swift) gave a different answer: definitive UNKNOWN.
+    case auditDisagreed = "AUDIT_DISAGREED"
+    /// The on-device audit could not be read: UNKNOWN, retried by the next screening.
+    case auditFailed = "AUDIT_FAILED"
 
     /// Transient failures are retried instead of cached.
     var isTransient: Bool {
