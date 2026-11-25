@@ -365,13 +365,12 @@ func withTimeout<T: Sendable>(milliseconds: Int, _ op: @escaping @Sendable () as
 
 struct AILogicJudgeBackend: JudgeBackend {
     let egress: Egress
+    private var device: OnDeviceJudge { OnDeviceJudge(ledger: egress.ledger) }
+
     func availability() -> ModelAvailability { OnDeviceModel.availability() }
 
     func onDevice(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, today: String) async throws -> JSONValue? {
-        let sink = VerdictSink()
-        _ = try await OnDeviceModel.session(tools: judgeTools(summary, today: today, sink: sink)).respond(to: buildJudgeToolPrompt(summary, batch))
-        await egress.ledger.append(onDeviceLedgerEntry)
-        return sink.payload
+        try await device.judge(summary, batch, today: today)
     }
 
     func inCloud(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, today: String, model: String) async throws -> JSONValue? {
@@ -380,10 +379,27 @@ struct AILogicJudgeBackend: JudgeBackend {
         return sink.payload
     }
 
-    /// Guided generation on Apple's on-device model, never GeminiLanguageModel.
+    func audit(_ summary: DeidentifiedSummary, _ question: JudgeQuestion) async throws -> JSONValue {
+        try await device.audit(summary, question)
+    }
+}
+
+/// The judge's device half: Apple's on-device model with the judge tools (the answer is
+/// recordVerdicts' arguments), and the audit as guided generation, never GeminiLanguageModel. It
+/// needs only the ledger, so the on-device evaluation runner (DeviceRunE3) runs exactly this.
+struct OnDeviceJudge: Sendable {
+    let ledger: LedgerPort
+
+    func judge(_ summary: DeidentifiedSummary, _ batch: JudgeBatch, today: String) async throws -> JSONValue? {
+        let sink = VerdictSink()
+        _ = try await OnDeviceModel.session(tools: judgeTools(summary, today: today, sink: sink)).respond(to: buildJudgeToolPrompt(summary, batch))
+        await ledger.append(onDeviceLedgerEntry)
+        return sink.payload
+    }
+
     func audit(_ summary: DeidentifiedSummary, _ question: JudgeQuestion) async throws -> JSONValue {
         let reading = try await OnDeviceModel.session().respond(to: buildAuditPrompt(summary, question), generating: AuditReading.self).content
-        await egress.ledger.append(onDeviceLedgerEntry)
+        await ledger.append(onDeviceLedgerEntry)
         return reading.json
     }
 }
