@@ -27,8 +27,10 @@ export interface HearthSettings {
   readonly host: boolean;
   /** Answer without asking each time (otherwise a prompt asks). */
   readonly autoServe: boolean;
-  /** Owner: share facts, results and screening summaries with caregivers. */
+  /** Owner: share facts, results and screening summaries with caregivers (default on). */
   readonly share: boolean;
+  /** Owner: share the last days of Daily Pulse with caregivers (default on). */
+  readonly sharePulse: boolean;
   /** Demo only: this browser plays a phone without a model, so the family rung is used. */
   readonly simulateNoModel?: boolean;
   /** Hearth push: a generic notice on this device when the circle raises an alert (push.ts). */
@@ -40,6 +42,7 @@ export const DEFAULT_HEARTH_SETTINGS: HearthSettings = {
   host: false,
   autoServe: false,
   share: true,
+  sharePulse: true,
 };
 
 export interface RelayLogEntry {
@@ -118,6 +121,8 @@ export function parseHearth(raw: unknown): HearthState {
     host: s.host === true,
     autoServe: s.autoServe === true,
     share: typeof s.share === 'boolean' ? s.share : DEFAULT_HEARTH_SETTINGS.share,
+    sharePulse:
+      typeof s.sharePulse === 'boolean' ? s.sharePulse : DEFAULT_HEARTH_SETTINGS.sharePulse,
     ...(s.simulateNoModel === true && { simulateNoModel: true }),
     ...(s.push === true && { push: true }),
   };

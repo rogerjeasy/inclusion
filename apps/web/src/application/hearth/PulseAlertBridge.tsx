@@ -38,9 +38,11 @@ export function PulseShareBridge(): null {
   const { checkins, today, ready } = usePulse();
   const hearth = useHearthOptional();
   const owner = hearth?.membership?.keys.role === 'owner';
+  // Off: nothing is shared (the provider withdraws what was); back on: every day is shared again.
+  const on = hearth?.membership?.settings.sharePulse !== false;
   const circle = hearth?.membership?.keys.circle;
   const share = hearth?.actions.sharePulse;
-  const days = JSON.stringify(ready && owner ? pulseDays(checkins, today) : null);
+  const days = JSON.stringify(ready && owner && on ? pulseDays(checkins, today) : null);
   useEffect(() => {
     if (!share || days === 'null') return;
     const timer = setTimeout(() => void share(JSON.parse(days)).catch(() => undefined), 1_500);

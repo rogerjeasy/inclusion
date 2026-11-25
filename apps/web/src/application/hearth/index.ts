@@ -8,6 +8,7 @@ export * from './direct';
 export * from './HearthProvider';
 export { PulseAlertBridge, PulseShareBridge } from './PulseAlertBridge';
 export * from './pulseShare';
+export * from './sharing';
 export * from './push';
 export {
   HearthPushHost,

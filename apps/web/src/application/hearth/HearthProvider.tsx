@@ -61,6 +61,7 @@ import {
 import type { CircleMailboxPort, HearthCryptoPort, MailItem } from './ports';
 import { ladderJudge, packReply, pickHost, type HostInfo } from './relay';
 import { sharedPulseDays } from './pulseShare';
+import { circleSharing, sharingWrites, type CircleSharing } from './sharing';
 import { openCircleSession, type DirectLinkPort } from './direct';
 import type { CircleSession } from './session';
 import { HearthPushHost } from './HearthPush';
@@ -128,6 +129,8 @@ export interface HearthValue {
   readonly sharedPulse: readonly { readonly date: string; readonly day: PulseDay }[];
   readonly alerts: readonly SharedAlert[];
   readonly clinicPhone: string | null;
+  /** What the patient shares with the circle right now (both on unless the patient turned one off). */
+  readonly sharing: CircleSharing;
   /** Caregiver: facts in this profile that differ from the shared ones. */
   readonly localChanges: number;
   /** Per member: whether this device reaches it directly right now, or through the mailbox. */
@@ -365,6 +368,16 @@ export function HearthProvider({
   const facts = useMemo(() => engineFacts(patient.state.facts), [patient.state.facts]);
   const role = membership?.keys.role ?? null;
   const share = membership?.settings.share !== false;
+  // The patient's switches: tell the circle, and withdraw what a switch that is off still shares.
+  const sharingKey = membership ? JSON.stringify(sharingWrites(membership)) : '[]';
+  useEffect(() => {
+    const s = sessionRef.current;
+    const m = mRef.current;
+    if (!s || !m || sharingKey === '[]') return;
+    void (async () => {
+      for (const w of sharingWrites(m)) await s.publish(w.kind, w.fields);
+    })().catch(() => undefined);
+  }, [sharingKey, circleKey]);
   useEffect(() => {
     const s = sessionRef.current;
     const m = mRef.current;
@@ -424,6 +437,7 @@ export function HearthProvider({
   );
   const clinicPhone =
     typeof merged.circle?.clinicPhone?.v === 'string' ? merged.circle.clinicPhone.v : null;
+  const sharing = useMemo(() => circleSharing(merged.circle), [merged.circle]);
   const alerts = useMemo(() => {
     const out: SharedAlert[] = [];
     for (const [id, f] of Object.entries(merged.alerts ?? {})) {
@@ -596,8 +610,10 @@ export function HearthProvider({
       else patientActions.setFact(id, sug.value);
     },
     async ignoreSuggestion(id) {
-      // Re-asserting the patient's own value (newer) settles it.
-      await sessionRef.current?.publish('facts', { [id]: facts[id] ?? null });
+      // Re-asserting the patient's own value (newer) settles it; with sharing off, a newer
+      // tombstone does, so "Keep mine" never shares the patient's value.
+      const sharing = mRef.current?.settings.share !== false;
+      await sessionRef.current?.publish('facts', { [id]: sharing ? (facts[id] ?? null) : null });
     },
     copySharedFacts() {
       const entries = Object.entries(sharedFacts);
@@ -617,7 +633,7 @@ export function HearthProvider({
     async sharePulse(days) {
       const s = sessionRef.current;
       const m = mRef.current;
-      if (!s || !m || m.keys.role !== 'owner' || m.settings.share === false) return;
+      if (!s || !m || m.keys.role !== 'owner' || m.settings.sharePulse === false) return;
       const current = lwwValues(m.own.pulse ?? {});
       const fields: Record<string, unknown> = {};
       for (const [date, day] of Object.entries(days))
@@ -739,6 +755,7 @@ export function HearthProvider({
     sharedPulse,
     alerts,
     clinicPhone,
+    sharing,
     localChanges: Object.keys(localChanges).length,
     routes,
     actions,
