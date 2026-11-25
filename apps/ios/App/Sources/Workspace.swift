@@ -1,6 +1,6 @@
 // The signed-in workspace: four tabs (Today, Doors, Records, Circle) from WorkspaceTab, each in its
 // own navigation stack and landing on its section's first screen, which links the section's other
-// screens. Mirrors the web's TabBar and workspaceNav.ts.
+// screens. Mirrors the web's TabBar and workspaceNav.ts. The Doors tab carries door news.
 import InclusionApplication
 import SwiftUI
 
@@ -14,12 +14,26 @@ struct Workspace: View {
                     Tab(t(section.labelKey), systemImage: section.systemImage, value: section) {
                         NavigationStack { ScreenView(screen: section.landing) }
                     }
+                    // Results Before the Call: how many trials changed after new results, until
+                    // Doors is opened (a number, not a colour; VoiceOver also hears it announced).
+                    .badge(section == .doors ? patient.resultsDoorNews.count : 0)
                 }
+            }
+            .onChange(of: tab, initial: true) { _, now in if now == .doors { patient.resultsDoorsSeen() } }
+            .onChange(of: patient.resultsDoorNews.count) { before, count in
+                guard count > before else { return }
+                if tab == .doors { patient.resultsDoorsSeen(); return }
+                AccessibilityNotification.Announcement(doorNewsLabel(count)).post()
             }
             // PRV-08: where the AI runs, on every screen.
             .tabViewBottomAccessory { CapabilityBadge() }
         }
     }
+}
+
+/// "4 trials changed with your new results": what the Doors tab's badge means.
+func doorNewsLabel(_ count: Int) -> String {
+    count == 1 ? t("inbox_doorNews_one") : t("inbox_doorNews_other", ["count": count])
 }
 
 /// The view for each workspace screen.
