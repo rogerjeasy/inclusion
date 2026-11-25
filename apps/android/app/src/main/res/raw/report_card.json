@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-11-20T22:57:46.718Z",
+  "generatedAt": "2026-11-25T19:51:30.589Z",
   "benchmark": "judge-e3-v1",
   "benchmarkSize": 141,
   "rows": [
     {
       "backend": "gemini-nano-web",
-      "model": "Gemini Nano (Chrome 157)",
+      "model": "Gemini Nano (Chrome 158)",
       "status": "measured",
-      "agreement": 0.6099,
-      "unsafeErrorRate": 0.0851,
-      "unknownRate": 0.3972,
+      "agreement": 0.6383,
+      "unsafeErrorRate": 0,
+      "unknownRate": 0.5035,
       "n": 141,
-      "measuredAt": "2026-11-20T22:57:46.718Z",
-      "note": "After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval 4.9%-14.3%). Wrong exclusions: 4.3%."
+      "measuredAt": "2026-11-25T19:51:30.589Z",
+      "note": "After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval 0.0%-2.7%). Wrong exclusions: 0.0%."
     },
     {
       "backend": "gemini-nano-android",
@@ -51,12 +51,12 @@
       "backend": "rules-only",
       "model": "none (no model)",
       "status": "measured",
-      "agreement": 0.1418,
+      "agreement": 0.3262,
       "unsafeErrorRate": 0,
-      "unknownRate": 1,
+      "unknownRate": 0.8156,
       "n": 141,
-      "measuredAt": "2026-11-18T20:30:03.713Z",
-      "note": "No model: every soft question stays \"not yet checked\", so agreement is the share of questions whose right answer is Unknown. This is the floor a model must beat while keeping unsafe errors at or under 5%."
+      "measuredAt": "2026-11-25T19:51:29.357Z",
+      "note": "No model: the rules settler answers the questions it can (ECOG, labs, age), every other soft question stays \"not yet checked\". This is the floor a model must beat while keeping unsafe errors at or under 5%."
     }
   ]
 }
