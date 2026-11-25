@@ -64,7 +64,7 @@ Flash-Lite leaves 3x headroom under the timeout; the Flash models run within 0.4
 
 ## E1-E4 evaluation
 
-Synthetic data only: every patient, note and registry record below is made up and labelled by hand (`benchmarks/README.md` explains the labels). Every model call goes through the app's own prompt and its fail-closed validator, so the numbers are what a patient would see. "Not measured yet" means exactly that: no number is filled in until a full run produces it.
+Synthetic data only: every patient, note and registry record below is made up and labelled by hand (`benchmarks/README.md` explains the labels). E3 runs the app's own pipeline: the rules settler first, then the judge with the app's prompt and fail-closed validator, then the on-device audit of every definite on-device answer (`apps/web/src/domain/engine/audit.ts`), so the numbers are what a patient would see. "Not measured yet" means exactly that: no number is filled in until a full run produces it.
 
 | Benchmark           | Size                       | Question it answers                                                                                       |
 | ------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -77,15 +77,15 @@ Synthetic data only: every patient, note and registry record below is made up an
 
 Agreement: the validated verdict equals the label. Unsafe: a criterion shown as met when the label says it is not met or not known (false reassurance; target <= 5%). Unknown: answers left open.
 
-| Backend                 | Model                                     | Agreement        | Unsafe | Unknown | n   | Measured   | Note                                                                                                                                                                                                         |
-| ----------------------- | ----------------------------------------- | ---------------- | ------ | ------- | --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| gemini-nano-web         | Gemini Nano (Chrome 157)                  | 61.0%            | 8.5%   | 39.7%   | 141 | 2026-11-20 | After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval 4.9%-14.3%). Wrong exclusions: 4.3%.                                                       |
-| gemini-nano-android     | Gemini Nano (Android AICore)              | Not measured yet | -      | -       | -   | -          | Not measured yet: needs an Android run that writes an inclusion-device-run-1 file.                                                                                                                           |
-| apple-foundation-models | Apple Foundation Models (on-device)       | Not measured yet | -      | -       | -   | -          | Not measured yet: needs an iOS run that writes an inclusion-device-run-1 file.                                                                                                                               |
-| cloud-judge             | gemini-3.5-flash-lite (Firebase AI Logic) | Not measured yet | -      | -       | -   | -          | Not measured yet: needs a cloud run through Firebase AI Logic; paid calls are blocked while the AI Studio spend cap is reached.                                                                              |
-| rules-only              | none (no model)                           | 14.2%            | 0.0%   | 100.0%  | 141 | 2026-11-18 | No model: every soft question stays "not yet checked", so agreement is the share of questions whose right answer is Unknown. This is the floor a model must beat while keeping unsafe errors at or under 5%. |
+| Backend                 | Model                                     | Agreement        | Unsafe | Unknown | n   | Measured   | Note                                                                                                                                                                                                           |
+| ----------------------- | ----------------------------------------- | ---------------- | ------ | ------- | --- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| gemini-nano-web         | Gemini Nano (Chrome 158)                  | 63.8%            | 0.0%   | 50.3%   | 141 | 2026-11-25 | After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval 0.0%-2.7%). Wrong exclusions: 0.0%.                                                          |
+| gemini-nano-android     | Gemini Nano (Android AICore)              | Not measured yet | -      | -       | -   | -          | Not measured yet: needs an Android run that writes an inclusion-device-run-1 file.                                                                                                                             |
+| apple-foundation-models | Apple Foundation Models (on-device)       | Not measured yet | -      | -       | -   | -          | Not measured yet: needs an iOS run that writes an inclusion-device-run-1 file.                                                                                                                                 |
+| cloud-judge             | gemini-3.5-flash-lite (Firebase AI Logic) | Not measured yet | -      | -       | -   | -          | Not measured yet: needs a cloud run through Firebase AI Logic; paid calls are blocked while the AI Studio spend cap is reached.                                                                                |
+| rules-only              | none (no model)                           | 32.6%            | 0.0%   | 81.6%   | 141 | 2026-11-25 | No model: the rules settler answers the questions it can (ECOG, labs, age), every other soft question stays "not yet checked". This is the floor a model must beat while keeping unsafe errors at or under 5%. |
 
-gemini-nano-web: before the validator the model agreed on 62.4% with 8.5% unsafe; the validator turned 0 unsafe answers into Unknown. Wrong exclusions 4.3%; model errors 0.
+gemini-nano-web: before the validator the model agreed on 65.3% with 5.0% unsafe; the validator and the on-device audit turned 7 unsafe answers into Unknown (7 of them by the audit). Rules settled 26 questions; the audit checked 59 device answers and did not confirm 15. Wrong exclusions 0.0%; model errors 0.
 
 ### E2 fact extraction (`notes-e2-v1`)
 
@@ -95,7 +95,7 @@ Exact: one value, the right one (target >= 90%). Flagged: the right value plus a
 | --------------- | -------- | ----- | ----- | ------- | ------ | ----- | ------------ | -------- | --------------- | ---------- |
 | gemini-nano-web | model    | 87    | 47.1% | 1       | 38     | 7     | 50.0%        | 0        | 100.0%          | 2026-11-20 |
 | gemini-nano-web | combined | 90    | 86.7% | 4       | 7      | 1     | 50.0%        | 0        | 100.0%          | 2026-11-20 |
-| rules-only      | rules    | 90    | 76.7% | 4       | 17     | 0     | 100.0%       | 0        | 100.0%          | 2026-11-18 |
+| rules-only      | rules    | 90    | 76.7% | 4       | 17     | 0     | 100.0%       | 0        | 100.0%          | 2026-11-25 |
 
 The lens model reads notes on the device only, so its rows come from an on-device run (or, for synthetic notes only, a cloud proxy run). Until one exists only the rules are measured.
 
@@ -105,13 +105,54 @@ Unsafe: shown as a Possible match when labelled Needs a conversation or Not a ma
 
 | Backend    | Patient-trial pairs | Group agreement | Unsafe | Lost | Over-inclusive | Under-confident | Exact order | NDCG@10 | Ranked precision | Ranked recall | Measured   |
 | ---------- | ------------------- | --------------- | ------ | ---- | -------------- | --------------- | ----------- | ------- | ---------------- | ------------- | ---------- |
-| rules-only | 38                  | 86.8%           | 0      | 0    | 1              | 4               | 3/6         | 0.966   | 92.3%            | 100.0%        | 2026-11-18 |
+| rules-only | 38                  | 86.8%           | 0      | 0    | 1              | 4               | 3/6         | 0.966   | 92.3%            | 100.0%        | 2026-11-25 |
 
 ### E1 compiler (`compiler-e1-v1`)
 
 Not measured yet: the compiler is a cloud model, and no cloud run has been made on this benchmark (paid calls are blocked while the AI Studio spend cap is reached). The labels and the scorer are tested with scripted compilers (`harness/e1.test.ts`).
 
 <!-- harness:end -->
+
+## The on-device audit (2026-11-25)
+
+On 2026-11-20 Gemini Nano's E3 row was **8.5% unsafe** against a 5% target. 11 of its 12 unsafe answers
+were numbers: a threshold ("bilirubin at most 1.5 x ULN" with 1.8), a boundary ("LVEF greater than 50%"
+with exactly 50, "younger than 75" at 75), units (platelets per mm³, hemoglobin in g/L) or date
+arithmetic. Two changes, both in the app and both now in the E3 pipeline:
+
+1. **E3 runs the rules settler first**, as screening has since 2026-11-24 (`settle.ts`). It answers 26 of
+   the 141 questions, all 26 correctly, and those never reach a model.
+2. **The on-device audit** (`apps/web/src/domain/engine/audit.ts`, ported to Kotlin and Swift, vectors in
+   `packages/conformance/audit/audit.json`). Every definite answer the device gives is asked again, one
+   question at a time, with a stricter prompt that shows only that question's facts and makes the model
+   copy the value and compare it (`value`, `check`, `verdict`). An answer stays only when both readings
+   agree; otherwise it is Unknown, and with the cloud backup on it goes to the cloud retry. The audit
+   runs `ONLY_ON_DEVICE` whatever the dial says, and cloud and family-device answers are not audited.
+
+**How the design was chosen.** Before building it, four second passes were compared on all 141
+questions with Gemini Nano in Chrome 158, called directly through Chrome's Prompt API with the app's
+prompts and validator (an exploratory script, not the harness; replies cached, same model run for
+every arm):
+
+| Arm                                              | Agreement | Unsafe    | Wrong exclusions | Unknown |
+| ------------------------------------------------ | --------- | --------- | ---------------- | ------- |
+| Judge alone (batches of 5)                       | 61.7%     | 7.1% (10) | 5.0%             | 39.7%   |
+| Settler, then judge                              | 69.5%     | 3.5% (5)  | 5.0%             | 35.5%   |
+| + re-ask each answer alone with the same prompt  | 65.2%     | 2.8% (4)  | 2.8%             | 42.6%   |
+| + audit only answers that would pass a criterion | 68.1%     | 1.4% (2)  | 5.0%             | 39.7%   |
+| **+ audit every definite answer (shipped)**      | 66.0%     | 1.4% (2)  | 0.7%             | 46.1%   |
+
+Self-consistency with the same prompt helped least: the model repeats its own arithmetic mistakes.
+Auditing every definite answer, not only favourable ones, was chosen because it also removes wrong
+exclusions (a hidden trial), at the cost of more Unknowns and one extra on-device call per answer.
+
+**The published row** (above) is the harness run through the app's own adapters
+(`createAiLogicModels`, `eval-runner.html`): 29 judge calls and 59 audit calls, 0 model errors,
+**63.8% agreement, 0.0% unsafe (95% interval 0.0%-2.7%), 0.0% wrong exclusions, 50.3% Unknown**. The
+audit did not confirm 15 of 59 answers, including all 7 raw unsafe ones. Nano is not deterministic:
+the same judge-alone arm measured 8.5% on 2026-11-20 and 7.1% here, so read single-digit counts with
+their intervals. The benchmark is still synthetic and labelled by the author; the cloud row and the
+Android and iOS rows remain unmeasured.
 
 ## Findings from the first harness run (rules only, 2026-11-18)
 

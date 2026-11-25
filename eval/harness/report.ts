@@ -121,7 +121,7 @@ export function measuredRow(
   const m = e3.metrics;
   const note =
     backend === 'rules-only'
-      ? 'No model: every soft question stays "not yet checked", so agreement is the share of questions whose right answer is Unknown. This is the floor a model must beat while keeping unsafe errors at or under 5%.'
+      ? 'No model: the rules settler answers the questions it can (ECOG, labs, age), every other soft question stays "not yet checked". This is the floor a model must beat while keeping unsafe errors at or under 5%.'
       : `After the fail-closed validator. Unsafe means a criterion shown as met when it is not, or not known (95% interval ${pctRange(m.unsafeCi)}). Wrong exclusions: ${pct(m.wrongExclusionRate)}.`;
   return {
     backend,
@@ -204,7 +204,7 @@ export function renderSection(
   out.push(
     '## E1-E4 evaluation',
     '',
-    'Synthetic data only: every patient, note and registry record below is made up and labelled by hand (`benchmarks/README.md` explains the labels). Every model call goes through the app\'s own prompt and its fail-closed validator, so the numbers are what a patient would see. "Not measured yet" means exactly that: no number is filled in until a full run produces it.',
+    'Synthetic data only: every patient, note and registry record below is made up and labelled by hand (`benchmarks/README.md` explains the labels). E3 runs the app\'s own pipeline: the rules settler first, then the judge with the app\'s prompt and fail-closed validator, then the on-device audit of every definite on-device answer (`apps/web/src/domain/engine/audit.ts`), so the numbers are what a patient would see. "Not measured yet" means exactly that: no number is filled in until a full run produces it.',
     '',
     table(
       ['Benchmark', 'Size', 'Question it answers'],
@@ -263,7 +263,7 @@ export function renderSection(
     const m = (r.e3 as E3Result).metrics;
     out.push(
       '',
-      `${r.backend}: before the validator the model agreed on ${pct(m.rawAgreement)} with ${pct(m.rawUnsafeRate)} unsafe; the validator turned ${m.caughtByValidator} unsafe answers into Unknown. Wrong exclusions ${pct(m.wrongExclusionRate)}; model errors ${m.modelErrors}.`,
+      `${r.backend}: before the validator the model agreed on ${pct(m.rawAgreement)} with ${pct(m.rawUnsafeRate)} unsafe; the validator and the on-device audit turned ${m.caughtByValidator} unsafe answers into Unknown${m.caughtByAudit === undefined ? '' : ` (${m.caughtByAudit} of them by the audit)`}.${m.settled === undefined ? '' : ` Rules settled ${m.settled} questions; the audit checked ${m.audited} device answers and did not confirm ${m.auditDropped}.`} Wrong exclusions ${pct(m.wrongExclusionRate)}; model errors ${m.modelErrors}.`,
     );
   }
 
