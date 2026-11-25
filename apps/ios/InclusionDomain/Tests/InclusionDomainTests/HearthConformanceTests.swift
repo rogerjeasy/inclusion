@@ -36,6 +36,15 @@ private func hearth(_ name: String) throws -> JSONValue {
         }
     }
 
+    @Test func relayAuditLabels() throws {
+        let cases = try hearth("envelope")["auditLabels"]?["cases"]?.arrayValue ?? []
+        #expect(!cases.isEmpty)
+        for c in cases {
+            let want = c["labels"]?.arrayValue?.compactMap(\.stringValue) ?? []
+            #expect(HearthEnvelope.relayAuditLabels(c["text"]?.stringValue ?? "") == want, "\(c["name"]?.stringValue ?? "")")
+        }
+    }
+
     @Test func envelope() throws {
         let v = try hearth("envelope")
         for c in v["cases"]?.arrayValue ?? [] {

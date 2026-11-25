@@ -111,6 +111,10 @@ public struct HearthSigned: Sendable, Equatable {
 public enum HearthEnvelope {
     public static let format = 1
     public static let judgePromptPrefix = "You check one patient's facts against clinical-trial criteria."
+    /** The on-device audit's prompt (buildAuditPrompt's first line): the only other prompt a host runs. */
+    public static let auditPromptPrefix = "You check ONE statement about a patient against the FACTS."
+    public static let maxAuditPromptChars = 4_000
+    public static let maxAuditReplyChars = 1_000
     public static let boxInfo = "hearth-box-v1"
     public static let alertMessageKeys: Set<String> = ["hearth.alertMsg.redFlag", "hearth.alertMsg.test"]
     public static let boxTtlHours = ["hearthDocs": 720, "hearthInbox": 24, "hearthKeys": 720, "hearthPair": 1]
@@ -258,7 +262,7 @@ public enum HearthEnvelope {
     }
 
     public static func parseRequest(_ v: JSONValue?) -> [String: JSONValue]? {
-        guard let o = v?.objectValue, only(o, ["t", "v", "id", "from", "name", "prompt", "questions", "at"]), str(o["t"]) == "judge-req",
+        guard let o = v?.objectValue, only(o, ["t", "v", "id", "from", "name", "prompt", "questions", "at", "audits"]), str(o["t"]) == "judge-req",
               int(o["v"]) == format, matches(str(o["id"]), "^[A-Za-z0-9_-]{22}$"), isPub(o["from"]), isName(o["name"]), isTime(o["at"]),
               let prompt = str(o["prompt"]), prompt.count <= 12_000, prompt.hasPrefix(judgePromptPrefix),
               let qs = o["questions"]?.arrayValue, !qs.isEmpty, qs.count <= 5 else { return nil }
@@ -266,15 +270,58 @@ public enum HearthEnvelope {
             guard let qo = q.objectValue, only(qo, ["label", "qhash"]) else { return false }
             return matches(str(qo["label"]), "^q[1-5]$") && matches(str(qo["qhash"]), "^[A-Za-z0-9:_-]{1,80}$")
         }
-        return ok ? o : nil
+        guard ok else { return nil }
+        guard let audits = o["audits"] else { return o }
+        let labels = Set(qs.compactMap { str($0.objectValue?["label"]) })
+        return auditsOK(audits, labels) ? o : nil
+    }
+
+    /** 1 to 5 audit prompts, at most one per question of the batch, each a real audit prompt. */
+    static func auditsOK(_ v: JSONValue, _ labels: Set<String>) -> Bool {
+        guard let list = v.arrayValue, !list.isEmpty, list.count <= 5 else { return false }
+        var seen = Set<String>()
+        return list.allSatisfy { a in
+            guard let ao = a.objectValue, only(ao, ["label", "prompt"]), let label = str(ao["label"]), labels.contains(label),
+                  seen.insert(label).inserted, let prompt = str(ao["prompt"]), prompt.count <= maxAuditPromptChars,
+                  prompt.hasPrefix(auditPromptPrefix) else { return false }
+            return true
+        }
+    }
+
+    /** The host's audit readings: an object of at most 5 labels, each a string of at most 1000 characters. */
+    static func auditRepliesOK(_ v: JSONValue) -> Bool {
+        guard let o = v.objectValue, o.count <= 5 else { return false }
+        return o.allSatisfy { k, r in matches(k, "^q[1-5]$") && (str(r)?.count ?? Int.max) <= maxAuditReplyChars }
+    }
+
+    /**
+     * The host's side of the relayed audit: the labels its own judge reply answered APPLIES or
+     * DOES_NOT_APPLY, read loosely (the requester's validator decides what counts), sorted.
+     */
+    public static func relayAuditLabels(_ text: String) -> [String] {
+        var t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.hasPrefix("```"), t.hasSuffix("```"), t.count >= 6 {
+            t = String(t.dropFirst(3).dropLast(3))
+            if t.hasPrefix("json") { t = String(t.dropFirst(4)) }
+            t = t.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let payload = parseJSON(t)
+        let list = payload?.objectValue?["verdicts"] ?? payload
+        guard let items = list?.arrayValue else { return [] }
+        var out = Set<String>()
+        for item in items {
+            guard let io = item.objectValue, let id = str(io["id"]), matches(id, "^q[1-5]$") else { continue }
+            if let v = str(io["verdict"]), v == "APPLIES" || v == "DOES_NOT_APPLY" { out.insert(id) }
+        }
+        return out.sorted()
     }
 
     public static func parseResponse(_ v: JSONValue?) -> [String: JSONValue]? {
-        guard let o = v?.objectValue, only(o, ["t", "v", "id", "status", "text"]), str(o["t"]) == "judge-res", int(o["v"]) == format,
+        guard let o = v?.objectValue, only(o, ["t", "v", "id", "status", "text", "audits"]), str(o["t"]) == "judge-res", int(o["v"]) == format,
               matches(str(o["id"]), "^[A-Za-z0-9_-]{22}$") else { return nil }
         switch str(o["status"]) {
-        case "OK": return (str(o["text"])?.count ?? Int.max) <= 4_000 ? o : nil
-        case "DECLINED", "UNAVAILABLE": return o["text"] == nil ? o : nil
+        case "OK": return (str(o["text"])?.count ?? Int.max) <= 4_000 && (o["audits"].map(auditRepliesOK) ?? true) ? o : nil
+        case "DECLINED", "UNAVAILABLE": return o["text"] == nil && o["audits"] == nil ? o : nil
         default: return nil
         }
     }
