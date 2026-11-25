@@ -142,6 +142,7 @@ fun ResultsScreen(app: InclusionApplication, nav: NavHostController, view: Patie
     Screen {
         if (view.isDemo) item { SyntheticBanner() }
         item { PageHeader(t(R.string.results_eyebrow), t(R.string.results_title), t(R.string.results_lede)) }
+        item { SectionLinks(Section.DOORS, view) { nav.navigate(it) } }
         item { Banner(t(R.string.common_onlyTeam)) }
         when {
             view.programs.isEmpty() -> item { Banner(if (view.trials.loading) t(R.string.trials_loading) else t(R.string.results_noTrials), Tone.WARNING) }

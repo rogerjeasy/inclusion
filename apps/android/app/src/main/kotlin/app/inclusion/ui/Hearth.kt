@@ -46,14 +46,23 @@ import app.inclusion.domain.hearth.Pairing
 import kotlinx.coroutines.launch
 
 @Composable
-fun HearthScreen(app: InclusionApplication, view: PatientView) {
-    val hearth = app.hearth ?: return
+fun HearthScreen(app: InclusionApplication, view: PatientView, onOpen: (String) -> Unit) {
+    val hearth = app.hearth
+    // Without a circle on this device, the rest of the section (Brief, People, Privacy) stays reachable.
+    if (hearth == null) {
+        Screen {
+            item { PageHeader(t(R.string.hearth_eyebrow), t(R.string.hearth_title), t(R.string.hearth_lede)) }
+            item { SectionLinks(Section.CIRCLE, view, onOpen) }
+        }
+        return
+    }
     val ui by hearth.ui.collectAsState()
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     val m = ui.membership
     Screen {
         item { PageHeader(t(R.string.hearth_eyebrow), t(R.string.hearth_title), t(R.string.hearth_lede)) }
+        item { SectionLinks(Section.CIRCLE, view, onOpen) }
         item { Muted(t(R.string.hearth_profileNote, "name" to (view.activeProfile?.label ?: t(R.string.hearth_profileSelf)))) }
         val joining = ui.joining
         if (joining != null) {

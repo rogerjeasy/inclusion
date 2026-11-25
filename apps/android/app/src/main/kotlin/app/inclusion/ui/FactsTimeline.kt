@@ -245,6 +245,7 @@ fun FactsScreen(app: InclusionApplication, nav: NavHostController, view: Patient
     Screen {
         if (view.isDemo) item { SyntheticBanner() }
         item { PageHeader(t(R.string.facts_eyebrow), t(R.string.facts_title), t(R.string.facts_lede)) }
+        item { SectionLinks(Section.RECORDS, view) { nav.navigate(it) } }
         if (facts.isEmpty()) {
             item { Banner(t(R.string.facts_empty)) }
             item { Button(onClick = { nav.navigate(Routes.RECORDS) }) { Text(t(R.string.facts_addRecords)) } }

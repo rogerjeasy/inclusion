@@ -155,7 +155,7 @@ private fun Workspace(app: InclusionApplication, nav: NavHostController, user: S
                 composable(Routes.VISITS) { VisitsScreen(app, nav, view) }
                 composable(Routes.NEW_RESULTS) { NewResultsScreen(app, nav, view) }
                 composable(Routes.PULSE) { PulseScreen(app) }
-                composable(Routes.CIRCLE) { HearthScreen(app, view) }
+                composable(Routes.CIRCLE) { HearthScreen(app, view) { nav.navigate(it) } }
             }
         }
     }
