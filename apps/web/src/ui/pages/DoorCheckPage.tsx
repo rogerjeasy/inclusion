@@ -8,7 +8,7 @@ import {
   type DoorCheckItem,
   type DoorCheckSummary,
 } from '../../application';
-import { Alert, Button, EmptyState, Icon, TextField } from '../components';
+import { Alert, Button, ButtonLink, EmptyState, Icon, TextField } from '../components';
 import { PageHeader } from '../components/patient/bits';
 import { PatientShell } from '../components/patient/PatientShell';
 import { enumLabel } from '../lib/facts';
@@ -208,8 +208,17 @@ export function DoorCheckPage() {
               <Icon name="stethoscope" />
               {t('door.addToBrief')}
             </Button>
+            <ButtonLink
+              variant="secondary"
+              to={PATHS.crossroads}
+              state={{ therapyClass: result.therapyClass, label: result.label }}
+            >
+              <Icon name="signpost" />
+              {t('crossroads.fromDoor')}
+            </ButtonLink>
             {added && <span role="status">{t('door.added')}</span>}
           </div>
+          <p className="fine-print muted">{t('crossroads.fromDoorHint')}</p>
         </section>
       )}
       <p className="fine-print muted">{t('common.notAdvice')}</p>

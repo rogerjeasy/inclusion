@@ -194,6 +194,20 @@ describe('Door Check', () => {
     ).toBeInTheDocument();
   });
 
+  it('opens Crossroads with the checked drug as path A', async () => {
+    await open();
+    fireEvent.change(await screen.findByLabelText('Drug name your oncologist suggested'), {
+      target: { value: 'Enhertu' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    await result();
+    fireEvent.click(screen.getByRole('link', { name: 'Compare paths in Crossroads' }));
+    const a = await screen.findByRole('article', { name: /^Path A:/ });
+    expect(a).toHaveTextContent(/trastuzumab deruxtecan/i);
+    expect(a).toHaveTextContent(/Closes \d+ of \d+ trials open today/);
+    expect(screen.getByText('For a conversation with your oncologist')).toBeInTheDocument();
+  });
+
   it('asks for facts first when there is nothing to compare', async () => {
     await renderPatient('/door-check', { programs: PROGRAMS });
     expect(await screen.findByText('Check trials first')).toBeInTheDocument();

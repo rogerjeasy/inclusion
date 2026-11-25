@@ -3,11 +3,13 @@
 // the device by the deterministic simulator. For a conversation with the oncologist: it never
 // recommends a path and shows no survival or efficacy numbers.
 import { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   addPath,
   keepDoorsOpen,
   MAX_PATHS,
   MIN_PATHS,
+  parseTherapySeed,
   removePath,
   replacePath,
   STOP_CHOICES,
@@ -15,6 +17,7 @@ import {
   useCrossroads,
   usePatient,
   usePreferences,
+  withTherapy,
   type CrossroadsScenario,
   type PathSpec,
 } from '../../application';
@@ -41,11 +44,15 @@ export function CrossroadsPage() {
   const [name, setName] = useState('');
   const [notice, setNotice] = useState<'SAVED' | 'BRIEF' | null>(null);
   const loadingTrials = programs.length === 0 && counts.confirmed > 0;
+  // Opened from Door Check: the drug the patient just checked is path A.
+  const { state: routeState } = useLocation();
+  const seed = useMemo(() => parseTherapySeed(routeState), [routeState]);
 
   // Start from sensible paths once the results are in (never a suggestion of what to choose).
   useEffect(() => {
-    if (paths.length === 0 && cr.defaults.length > 0) setPaths(cr.defaults);
-  }, [cr.defaults, paths.length]);
+    if (paths.length === 0 && cr.defaults.length > 0)
+      setPaths(seed ? withTherapy(cr.defaults, seed) : cr.defaults);
+  }, [cr.defaults, paths.length, seed]);
 
   const table = useMemo(() => cr.compare(paths, months), [cr, paths, months]);
   const span = useMemo(
