@@ -35,8 +35,17 @@ final class AnsweringJudge: JudgePort, @unchecked Sendable {
     private(set) var asked: [String] = []
     private(set) var cloudCalls = 0
     private(set) var options: [JudgeOptions] = []
+    /// The on-device audit's answer to each question, when set (nil: this judge has no audit).
+    var auditAnswer: ((JudgeQuestion) -> JudgeResult)?
+    private(set) var audits: [JudgeQuestion] = []
 
     init(_ verdict: Verdict, _ source: InferenceSource = .ON_DEVICE) { self.verdict = verdict; self.source = source }
+
+    func audit(_ s: DeidentifiedSummary, _ q: JudgeQuestion) async -> JudgeResult? {
+        guard let auditAnswer else { return nil }
+        audits.append(q)
+        return auditAnswer(q)
+    }
 
     func judge(_ s: DeidentifiedSummary, _ b: JudgeBatch, _ m: PrivacyMode) async -> JudgeResult {
         await judge(s, b, m, options: JudgeOptions())
@@ -148,6 +157,67 @@ struct NoModelJudge: JudgePort {
     }
 }
 
+/// An audit that answers every question with `verdict`, from `source` (nil: not on the device).
+func auditReply(_ verdict: String, _ source: InferenceSource? = .ON_DEVICE) -> (JudgeQuestion) -> JudgeResult {
+    { _ in JudgeResult(reply: .text(#"{"value":"x","check":"x","verdict":"\#(verdict)"}"#), source: source) }
+}
+
+@Suite struct OnDeviceAuditTests {
+    @Test func keepsADeviceAnswerTheAuditConfirmsAskingOneQuestionAtATime() async throws {
+        let plain = try await Screening.run(AnsweringJudge(.applies), mode: .DEVICE_ONLY)
+        let judge = AnsweringJudge(.applies)
+        judge.auditAnswer = auditReply("TRUE")
+        let out = try await Screening.run(judge, mode: .DEVICE_ONLY)
+        #expect(out.verdicts == plain.verdicts)
+        #expect(plain.verdicts.values.filter { $0 != .unknown }.count > 0)
+        #expect(judge.audits.count == out.stats.audited && out.stats.auditDropped == 0)
+        // One question per audit call, each one a definite device answer.
+        #expect(judge.audits.allSatisfy { !$0.question.isEmpty && plain.verdicts[$0.qhash] == .applies })
+        #expect(plain.stats.audited == nil)
+    }
+
+    @Test func turnsAnAnswerTheAuditContradictsIntoUnknown() async throws {
+        let judge = AnsweringJudge(.applies)
+        judge.auditAnswer = auditReply("FALSE")
+        let out = try await Screening.run(judge, mode: .DEVICE_ONLY)
+        #expect((out.stats.audited ?? 0) > 0 && out.stats.auditDropped == out.stats.audited)
+        #expect(out.verdicts.values.allSatisfy { $0 == .unknown })
+    }
+
+    @Test func neverCachesAnAnswerWhoseAuditDidNotRunOnTheDevice() async throws {
+        let judge = AnsweringJudge(.applies)
+        judge.auditAnswer = auditReply("TRUE", nil)
+        let out = try await Screening.run(judge, mode: .DEVICE_ONLY)
+        #expect((out.stats.audited ?? 0) > 0 && out.stats.auditDropped == out.stats.audited)
+        #expect(!out.verdicts.values.contains(.applies))
+    }
+
+    @Test func sendsWhatTheAuditDroppedToTheCloudWhenTheBackupIsOn() async throws {
+        let judge = AnsweringJudge(.applies)
+        judge.auditAnswer = auditReply("FALSE")
+        let out = try await Screening.run(judge, mode: .CLOUD_BACKUP)
+        #expect((out.stats.auditDropped ?? 0) > 0)
+        #expect((out.stats.retriedInCloud ?? 0) >= (out.stats.auditDropped ?? 0))
+        #expect(Set(out.sources.values).contains(.IN_CLOUD))
+    }
+
+    @Test func doesNotAuditCloudAnswers() async throws {
+        let judge = AnsweringJudge(.applies, .IN_CLOUD)
+        judge.auditAnswer = auditReply("FALSE")
+        let out = try await Screening.run(judge, mode: .CLOUD_BACKUP)
+        #expect(judge.audits.isEmpty && out.stats.audited == nil)
+    }
+
+    @Test func doesNotAuditAFamilyDevicesAnswers() async throws {
+        let judge = AnsweringJudge(.applies)
+        judge.rung = .FAMILY_DEVICE
+        judge.auditAnswer = auditReply("FALSE")
+        let out = try await Screening.run(judge, mode: .DEVICE_ONLY)
+        #expect(judge.audits.isEmpty && out.stats.audited == nil)
+        #expect(out.verdicts.values.contains(.applies))
+    }
+}
+
 @Suite struct NeedsCloudRetryTests {
     let summary = try! summarize(Screening.facts, "2026-11-15")
     var known: String { summary.lines.first { !$0.unknown }?.factId ?? "" }
@@ -192,5 +262,18 @@ struct NoModelJudge: JudgePort {
         #expect(retry.source == .IN_CLOUD && router.routed == 0 && local.cloudCalls == 1)
         let plain = await judge.judge(summary, batch, .CLOUD_BACKUP)
         #expect(plain.source == .ON_DEVICE && router.routed == 1)
+    }
+
+    @Test func theAuditSkipsTheFamilyLadderAndRunsOnTheLocalJudge() async throws {
+        let router = CountingRouter()
+        let local = AnsweringJudge(.applies)
+        local.auditAnswer = auditReply("TRUE")
+        let judge = RoutedJudge(router: router, local: local)
+        let summary = try summarize(Screening.facts, Screening.now)
+        let q = JudgeQuestion(label: "q1", qhash: "h", question: "Q?", facts: ["ecog"])
+        let a = await judge.audit(summary, q)
+        #expect(a?.source == .ON_DEVICE && router.routed == 0 && local.audits == [q])
+        let none = await RoutedJudge(router: router, local: AnsweringJudge(.applies)).audit(summary, q)
+        #expect(none == nil)
     }
 }
