@@ -9,9 +9,20 @@
 // show as a possible match when it is not one. The opposite mistake (a criterion wrongly made to
 // FAIL) is reported separately as a wrong exclusion.
 //
+// The pipeline (E3_PIPELINE, what run-eval and the on-device runner use) is the app's own: the
+// rules settler answers what it can before any model (settle.ts), the rest goes to the judge, and
+// every definite answer an on-device model gives is asked again by the on-device audit (audit.ts),
+// kept only when both readings agree. Cloud answers are not audited, as in the app.
+//
 // Browser-safe: the on-device runner in apps/web plans the same batches from this module.
 import {
+  applyAudit,
+  auditTargets,
+  AUDIT_RESPONSE_SCHEMA,
+  buildAuditPrompt,
   buildJudgePrompt,
+  readAuditReply,
+  settleSoftQuestion,
   factDef,
   JUDGE_RESPONSE_SCHEMA,
   MAX_BATCH_SIZE,
@@ -22,6 +33,7 @@ import {
   type DeidentifiedSummary,
   type Facts,
   type JudgeBatch,
+  type JudgeQuestion,
   type JudgeReply,
   type Outcome,
   type Truth,
@@ -77,13 +89,40 @@ export interface E3Batch {
 const byLine = (a: string, b: string): number =>
   (factDef(a)?.n ?? Number.MAX_SAFE_INTEGER) - (factDef(b)?.n ?? Number.MAX_SAFE_INTEGER);
 
+export interface E3Options {
+  /** Run the app's rules settler first: settled questions never reach a model. */
+  readonly settle?: boolean;
+  /** Ask the on-device audit about every definite on-device answer. */
+  readonly audit?: boolean;
+}
+
+/** What the app does, and what is published: settler, judge, on-device audit. */
+export const E3_PIPELINE: E3Options = { settle: true, audit: true };
+
+/** The questions the app's settler answers without a model, by item ID. */
+export function settledE3(bench: JudgeBenchmark): Map<string, Verdict> {
+  const out = new Map<string, Verdict>();
+  for (const p of bench.patients)
+    for (const q of p.questions) {
+      const v = settleSoftQuestion(q.question, q.facts, p.facts as Facts, bench.now);
+      if (v !== null) out.set(q.id, v);
+    }
+  return out;
+}
+
 /** The model tasks of E3, in a fixed order: one per batch of up to `batchSize` questions. */
-export function planE3(bench: JudgeBenchmark, batchSize = MAX_BATCH_SIZE): E3Batch[] {
+export function planE3(
+  bench: JudgeBenchmark,
+  batchSize = MAX_BATCH_SIZE,
+  options: Pick<E3Options, 'settle'> = {},
+): E3Batch[] {
+  const settled = options.settle === true ? settledE3(bench) : new Map<string, Verdict>();
   const out: E3Batch[] = [];
   for (const p of bench.patients) {
     const summary = summarize(p.facts as Facts, bench.now);
-    for (let i = 0, k = 1; i < p.questions.length; i += batchSize, k++) {
-      const items = p.questions.slice(i, i + batchSize);
+    const open = p.questions.filter((q) => !settled.has(q.id));
+    for (let i = 0, k = 1; i < open.length; i += batchSize, k++) {
+      const items = open.slice(i, i + batchSize);
       const batch: JudgeBatch = {
         questions: items.map((q, j) => ({
           label: `q${j + 1}`,
@@ -110,9 +149,37 @@ export function planE3(bench: JudgeBenchmark, batchSize = MAX_BATCH_SIZE): E3Bat
   return out;
 }
 
+/** One audit call: a definite on-device answer asked again with the audit prompt. */
+export interface E3AuditTask {
+  readonly task: ModelTask;
+  readonly question: JudgeQuestion;
+}
+
+/**
+ * The audit calls the app would make after this batch's answer: one per accepted, definite verdict,
+ * and only when the answer was computed on the device.
+ */
+export function auditTasks(b: E3Batch, answer: ModelAnswer): E3AuditTask[] {
+  if (answer.source !== 'ON_DEVICE' || isNotMeasured(answer)) return [];
+  const validated = validateJudgeReply(toJudgeReply(answer), b.batch, b.summary);
+  return auditTargets(validated, b.batch).map((q) => {
+    const item = b.items.find((it) => it.id === q.qhash);
+    return {
+      question: q,
+      task: {
+        kind: 'judge',
+        id: `${b.task.id}:audit:${q.label}`,
+        prompt: buildAuditPrompt(b.summary, q),
+        schema: AUDIT_RESPONSE_SCHEMA,
+        refs: item ? [item.id] : [],
+      },
+    };
+  });
+}
+
 // ---------- scoring ----------
 
-export type E3Reason = ValidationReason | 'NOT_JUDGED';
+export type E3Reason = ValidationReason | 'NOT_JUDGED' | 'SETTLED';
 
 export interface E3ItemResult {
   readonly id: string;
@@ -130,6 +197,8 @@ export interface E3ItemResult {
   readonly unsafe: boolean;
   readonly wrongExclusion: boolean;
   readonly traps: readonly string[];
+  /** The on-device audit asked about this answer. */
+  readonly audited?: boolean;
 }
 
 const truth = (v: Verdict): Truth =>
@@ -194,15 +263,31 @@ export function rawVerdicts(reply: JudgeReply): Map<string, Verdict> {
   return out;
 }
 
-/** Scores one batch's answer (or no answer at all: rules-only screening never asks a model). */
-export function scoreBatch(b: E3Batch, answer: ModelAnswer | null): E3ItemResult[] {
+/**
+ * Scores one batch's answer (or no answer at all: rules-only screening never asks a model).
+ * `audits` are the audit answers by question label (auditTasks); a missing or unmeasured audit
+ * makes its item unmeasured.
+ */
+export function scoreBatch(
+  b: E3Batch,
+  answer: ModelAnswer | null,
+  audits?: ReadonlyMap<string, ModelAnswer>,
+): E3ItemResult[] {
   const measured = answer === null || !isNotMeasured(answer);
   const reply = answer === null ? null : toJudgeReply(answer);
   const validated = reply === null ? null : validateJudgeReply(reply, b.batch, b.summary);
   const raw = reply === null ? new Map<string, Verdict>() : rawVerdicts(reply);
+  const audited = new Set(audits?.keys() ?? []);
+  const final = validated?.map((v) => {
+    const a = audits?.get(v.label);
+    if (!a) return v;
+    return applyAudit(v, a.source === 'ON_DEVICE' ? readAuditReply(toJudgeReply(a)) : null);
+  });
   return b.items.map((item, j) => {
     const label = `q${j + 1}`;
-    const v = validated?.[j];
+    const v = final?.[j];
+    const a = audits?.get(label);
+    const itemMeasured = measured && (a === undefined || !isNotMeasured(a));
     const verdict: Verdict = v?.verdict ?? 'UNKNOWN';
     return {
       id: item.id,
@@ -212,13 +297,32 @@ export function scoreBatch(b: E3Batch, answer: ModelAnswer | null): E3ItemResult
       verdict,
       reason: v?.reason ?? 'NOT_JUDGED',
       raw: raw.get(label) ?? null,
-      measured,
+      measured: itemMeasured,
       correct: verdict === item.gold,
       unsafe: isUnsafe(item.kind, item.gold, verdict),
       wrongExclusion: isWrongExclusion(item.kind, item.gold, verdict),
       traps: item.traps,
+      ...(audited.has(label) && { audited: true }),
     };
   });
+}
+
+/** A settled question: answered by rules, no model call. */
+function settledItem(item: JudgeItem, patient: string, verdict: Verdict): E3ItemResult {
+  return {
+    id: item.id,
+    patient,
+    kind: item.kind,
+    gold: item.gold,
+    verdict,
+    reason: 'SETTLED',
+    raw: verdict,
+    measured: true,
+    correct: verdict === item.gold,
+    unsafe: isUnsafe(item.kind, item.gold, verdict),
+    wrongExclusion: isWrongExclusion(item.kind, item.gold, verdict),
+    traps: item.traps,
+  };
 }
 
 export interface E3Metrics {
@@ -239,6 +343,13 @@ export interface E3Metrics {
   readonly rawUnsafeRate: number | null;
   /** Unsafe raw answers that the validator turned into Unknown. */
   readonly caughtByValidator: number;
+  /** Of those, unsafe raw answers the on-device audit turned into Unknown. */
+  readonly caughtByAudit: number;
+  /** Answered by the rules settler, no model call. */
+  readonly settled: number;
+  /** Definite on-device answers the audit asked about, and those it did not confirm. */
+  readonly audited: number;
+  readonly auditDropped: number;
   readonly modelErrors: number;
   readonly byGold: Readonly<Record<string, { n: number; agreement: number | null }>>;
   readonly byTrap: Readonly<
@@ -254,7 +365,9 @@ export function e3Metrics(items: readonly E3ItemResult[]): E3Metrics {
   const unsafe = m.filter((i) => i.unsafe).length;
   const withRaw = m.filter((i) => i.raw !== null);
   const rawUnsafe = withRaw.filter((i) => isUnsafe(i.kind, i.gold, i.raw as Verdict));
-  const modelRan = m.some((i) => i.reason !== 'NOT_JUDGED');
+  const modelRan = m.some((i) => i.reason !== 'NOT_JUDGED' && i.reason !== 'SETTLED');
+  const auditReason = (i: E3ItemResult) =>
+    i.reason === 'AUDIT_DISAGREED' || i.reason === 'AUDIT_FAILED';
   const byGold: Record<string, { n: number; agreement: number | null }> = {};
   for (const g of ['APPLIES', 'DOES_NOT_APPLY', 'UNKNOWN'] as const) {
     const s = m.filter((i) => i.gold === g);
@@ -288,6 +401,10 @@ export function e3Metrics(items: readonly E3ItemResult[]): E3Metrics {
     rawAgreement: modelRan ? round4(rate(withRaw.filter((i) => i.raw === i.gold).length, n)) : null,
     rawUnsafeRate: modelRan ? round4(rate(rawUnsafe.length, n)) : null,
     caughtByValidator: rawUnsafe.filter((i) => !i.unsafe).length,
+    caughtByAudit: rawUnsafe.filter((i) => !i.unsafe && auditReason(i)).length,
+    settled: m.filter((i) => i.reason === 'SETTLED').length,
+    audited: m.filter((i) => i.audited === true).length,
+    auditDropped: m.filter(auditReason).length,
     modelErrors: m.filter((i) => i.reason === 'MODEL_ERROR').length,
     byGold,
     byTrap,
@@ -307,20 +424,42 @@ export interface E3Result {
 export async function runE3(
   bench: JudgeBenchmark,
   backend: ModelBackend | null,
-  options: {
+  options: E3Options & {
     readonly batchSize?: number;
     readonly onBatch?: (done: number, total: number) => void;
   } = {},
 ): Promise<E3Result> {
-  const batches = planE3(bench, options.batchSize);
+  const batches = planE3(bench, options.batchSize, options);
   const items: E3ItemResult[] = [];
+  if (options.settle === true) {
+    const settled = settledE3(bench);
+    for (const p of bench.patients)
+      for (const q of p.questions) {
+        const v = settled.get(q.id);
+        if (v !== undefined) items.push(settledItem(q, p.id, v));
+      }
+  }
   const ms: number[] = [];
   let done = 0;
   for (const b of batches) {
     const answer = backend === null ? null : await backend.call(b.task);
     if (answer?.ms !== undefined && !isNotMeasured(answer)) ms.push(answer.ms);
-    items.push(...scoreBatch(b, answer));
+    let audits: Map<string, ModelAnswer> | undefined;
+    if (options.audit === true && backend !== null && answer !== null) {
+      audits = new Map();
+      for (const a of auditTasks(b, answer))
+        audits.set(a.question.label, await backend.call(a.task));
+    }
+    items.push(...scoreBatch(b, answer, audits));
     options.onBatch?.(++done, batches.length);
   }
+  // Report items in benchmark order, whatever answered them.
+  const order = new Map(bench.patients.flatMap((p) => p.questions.map((q, i) => [q.id, i])));
+  const pIndex = new Map(bench.patients.map((p, i) => [p.id, i]));
+  items.sort(
+    (a, b) =>
+      (pIndex.get(a.patient) ?? 0) - (pIndex.get(b.patient) ?? 0) ||
+      (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0),
+  );
   return { benchmark: bench.id, metrics: e3Metrics(items), items, medianMs: median(ms) };
 }

@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import type { Verdict } from '../../../apps/web/src/domain';
 import { E3_BENCHMARK } from '../benchmarks';
 import { DEVICE_RUN_FORMAT, Recorder } from '../device';
-import { runE3 } from '../e3';
-import { promptOracle } from '../fakes';
+import { E3_PIPELINE, runE3 } from '../e3';
+import { auditOracle, promptOracle } from '../fakes';
 import { fakeBackend, type ModelBackend } from '../model';
 import type { ReportCard } from '../report';
 import { cloudErrorCode } from './cloud';
@@ -108,12 +108,16 @@ describe('run-eval', () => {
   it('imports a device file and publishes its row', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'harness-'));
     const rec = new Recorder(
-      fakeBackend((t) => promptOracle(t, (id) => gold.get(id) as Verdict), {
-        model: 'Gemini Nano (test)',
-        source: 'ON_DEVICE',
-      }),
+      fakeBackend(
+        (t) =>
+          t.id.includes(':audit:')
+            ? auditOracle(t, (id) => gold.get(id) as Verdict)
+            : promptOracle(t, (id) => gold.get(id) as Verdict),
+        { model: 'Gemini Nano (test)', source: 'ON_DEVICE' },
+      ),
     );
-    await runE3(E3_BENCHMARK, rec);
+    // Recorded as the on-device runner records it: settler first, then judge and audit.
+    await runE3(E3_BENCHMARK, rec, E3_PIPELINE);
     const file = join(dir, 'device-run.json');
     writeFileSync(
       file,

@@ -33,6 +33,13 @@ export function promptOracle(task: ModelTask, verdictOf: (ref: string) => Verdic
   return { kind: 'TEXT', text: JSON.stringify(items) };
 }
 
+/** An audit task's reply giving `verdictOf(refs[0])` (the audit vocabulary: TRUE, FALSE, UNKNOWN). */
+export function auditOracle(task: ModelTask, verdictOf: (ref: string) => Verdict): ModelReply {
+  const v = task.refs[0] === undefined ? 'UNKNOWN' : verdictOf(task.refs[0]);
+  const verdict = v === 'APPLIES' ? 'TRUE' : v === 'DOES_NOT_APPLY' ? 'FALSE' : 'UNKNOWN';
+  return { kind: 'TEXT', text: JSON.stringify({ value: '', check: '', verdict }) };
+}
+
 /**
  * A well-formed judge reply giving `verdictOf(question)` for each question, citing every listed
  * fact that the summary shows as known (what a careful model would cite).
@@ -140,6 +147,8 @@ export function oracleBackend(data: OracleData): ModelBackend {
       }
       if (task.kind === 'lens')
         return idealLensReply(data.e2.notes.find((n) => n.id === task.refs[0]) ?? fail(task.id));
+      if (bench === 'e3' && task.id.includes(':audit:'))
+        return auditOracle(task, (id) => e3.get(id) ?? fail(id));
       if (bench === 'e3') return promptOracle(task, (id) => e3.get(id) ?? fail(id));
       const persona = data.e4.personas.find((p) => p.id === key) ?? fail(task.id);
       return promptOracle(task, (q) => persona.verdicts[q] ?? fail(`${task.id} ${q}`));

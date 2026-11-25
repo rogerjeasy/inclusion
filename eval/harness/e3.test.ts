@@ -3,14 +3,16 @@ import { factDef, summarize, type Facts, type Verdict } from '../../apps/web/src
 import { E3_BENCHMARK as bench, TRAP_TAGS } from './benchmarks';
 import {
   benchmarkSize,
+  E3_PIPELINE,
   e3Metrics,
   isUnsafe,
   isWrongExclusion,
   planE3,
   runE3,
+  settledE3,
   type E3Batch,
 } from './e3';
-import { judgeReply } from './fakes';
+import { auditOracle, judgeReply, promptOracle } from './fakes';
 import { CallMeter, fakeBackend, type ModelBackend } from './model';
 
 const batches = planE3(bench);
@@ -190,5 +192,64 @@ describe('E3 scoring', () => {
     const m = e3Metrics([]);
     expect(m.agreement).toBeNull();
     expect(m.complete).toBe(true);
+  });
+});
+
+describe('the app pipeline: settler, judge, on-device audit', () => {
+  const settled = settledE3(bench);
+  const always = (verdict: Verdict) =>
+    fakeBackend((task) =>
+      task.id.includes(':audit:')
+        ? auditOracle(task, (id) => gold.get(id) as Verdict)
+        : promptOracle(task, () => verdict),
+    );
+
+  it('answers settled questions by rules and never sends them to a model', async () => {
+    expect(settled.size).toBeGreaterThan(0);
+    for (const [id, v] of settled) expect(v, id).toBe(gold.get(id));
+    const planned = planE3(bench, undefined, { settle: true }).flatMap((b) =>
+      b.items.map((i) => i.id),
+    );
+    for (const id of settled.keys()) expect(planned).not.toContain(id);
+    const r = await runE3(bench, null, { settle: true });
+    expect(r.metrics.n).toBe(benchmarkSize(bench));
+    expect(r.metrics.settled).toBe(settled.size);
+    expect(r.metrics.unsafeErrorRate).toBe(0);
+    expect(r.metrics.rawAgreement).toBeNull();
+    expect(r.items.map((i) => i.id)).toEqual(
+      bench.patients.flatMap((p) => p.questions.map((q) => q.id)),
+    );
+  });
+
+  it('keeps only the device answers an audit confirms, and never audits Unknown', async () => {
+    const r = await runE3(bench, always('APPLIES'), E3_PIPELINE);
+    expect(r.metrics.audited).toBeGreaterThan(0);
+    for (const i of r.items) {
+      if (i.reason === 'SETTLED') continue;
+      // The judge said APPLIES everywhere; the audit (labels) kept it only where the label agrees.
+      if (i.gold === 'APPLIES') expect(i.verdict, i.id).toBe('APPLIES');
+      else expect(i.verdict, i.id).toBe('UNKNOWN');
+    }
+    expect(r.metrics.unsafeErrorRate).toBe(0);
+    expect(r.metrics.caughtByAudit).toBeGreaterThan(0);
+    expect(r.metrics.auditDropped).toBe(
+      r.items.filter((i) => i.reason === 'AUDIT_DISAGREED').length,
+    );
+  });
+
+  it('does not audit answers that came from the cloud', async () => {
+    const cloud = fakeBackend((task) => promptOracle(task, () => 'APPLIES'), {
+      source: 'IN_CLOUD',
+    });
+    const r = await runE3(bench, cloud, E3_PIPELINE);
+    expect(r.metrics.audited).toBe(0);
+  });
+
+  it('counts an item as unmeasured when its audit was not made', async () => {
+    const capped = new CallMeter(always('APPLIES'), {
+      maxCalls: planE3(bench, undefined, { settle: true }).length,
+    });
+    const r = await runE3(bench, capped, E3_PIPELINE);
+    expect(r.metrics.complete).toBe(false);
   });
 });

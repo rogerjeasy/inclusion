@@ -7,7 +7,7 @@ import { E1_BENCHMARK, E2_BENCHMARK, E3_BENCHMARK, E4_BENCHMARK, E4_INPUTS } fro
 import { parseDeviceRun, replayBackend } from '../device';
 import { runE1 } from '../e1';
 import { runE2 } from '../e2';
-import { benchmarkSize, runE3 } from '../e3';
+import { benchmarkSize, E3_PIPELINE, runE3 } from '../e3';
 import { runE4 } from '../e4';
 import { oracleBackend } from '../fakes';
 import { CallMeter, type ModelBackend } from '../model';
@@ -163,7 +163,7 @@ export async function runEval(o: RunOptions): Promise<RunOutcome> {
     finishedAt: startedAt,
     calls: { judge: 0, lens: 0, compile: 0, total: 0, capped: 0 },
   };
-  if (only.includes('e3')) result.e3 = await runE3(E3_BENCHMARK, meter);
+  if (only.includes('e3')) result.e3 = await runE3(E3_BENCHMARK, meter, E3_PIPELINE);
   if (only.includes('e4')) result.e4 = await runE4(E4_INPUTS, meter);
   if (only.includes('e2')) result.e2 = await runE2(E2_BENCHMARK, meter);
   if (only.includes('e1'))
