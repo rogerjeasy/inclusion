@@ -1,6 +1,6 @@
 // Ports Results Before the Call needs from infrastructure. The application decides; infra talks to
 // the portal and the models, and records every request in the privacy ledger (egress module).
-import type { PublicTestPrompt } from '../../domain';
+import type { PublicPrompt } from '../../records/drugExplainer';
 import type { InferenceSource } from '../patient/ports';
 
 /** A portal delivery: the resources as JSON text, and the token state to keep (sealed) for next time. */
@@ -32,8 +32,8 @@ export interface Explanation {
 
 /**
  * The public test explainer: a model instance of its own that PREFERS THE CLOUD (public text only),
- * falling back to the on-device model. Its only input type is a PublicTestPrompt, which can only be
- * built from the public test table. Null when no model answered (the precompiled glossary entry is
+ * falling back to the on-device model. Its only input type is a PublicPrompt (a PublicTestPrompt or a
+ * PublicDrugPrompt), which can only be built from the public test table or the RxNorm table. Null when no model answered (the precompiled glossary entry is
  * shown instead). Every call is on the privacy ledger with the source the SDK reports.
  */
 export interface ExplainOptions {
@@ -42,5 +42,5 @@ export interface ExplainOptions {
 }
 
 export interface TestExplainerPort {
-  explain(prompt: PublicTestPrompt, options?: ExplainOptions): Promise<Explanation | null>;
+  explain(prompt: PublicPrompt, options?: ExplainOptions): Promise<Explanation | null>;
 }

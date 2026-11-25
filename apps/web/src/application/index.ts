@@ -28,6 +28,13 @@ export type { Box, OcrWord } from '../records/notes/locate';
 export type { Timeline, Regimen, Setting } from '../records/lines';
 export { mergeWithNext, splitCourse, setSetting, countLines } from '../records/lines';
 export { searchDrugs, findDrug, type DrugEntry } from '../records/drugs';
+export {
+  publicDrug,
+  publicDrugPrompt,
+  isDrugPrompt,
+  type PublicDrugPrompt,
+  type PublicPrompt,
+} from '../records/drugExplainer';
 export { SAMPLE_PATIENTS, type SampleId } from '../records/samples';
 export {
   acceptsFreeText,

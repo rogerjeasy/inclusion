@@ -43,4 +43,5 @@ export {
   type SummaryReading,
   type SummaryChoice,
   type SaveOutcome,
+  type DrugExplainOutcome,
 } from './VisitLoopProvider';

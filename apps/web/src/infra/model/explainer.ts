@@ -1,7 +1,8 @@
 // The public test explainer (RBC-06, data-class mode map: "public, interactive"). A model instance of
 // its own, constructed in exactly one place with PREFER_IN_CLOUD: public medicine reads best on the
 // strong cloud model, and the SDK falls back to the on-device model offline. Its prompt type
-// (PublicTestPrompt) can only be built from the public test table, so no patient value can reach it.
+// (PublicPrompt: a PublicTestPrompt or Visit Loop's PublicDrugPrompt) can only be built from the
+// public test table or the RxNorm drug table, so no patient value can reach it.
 // When the cloud is not allowed (development builds, cost control) the same prompt runs ONLY_ON_DEVICE.
 // Every call is on the privacy ledger with the inference source the SDK reports.
 import {
@@ -14,8 +15,15 @@ import {
   type GenerativeModel,
 } from 'firebase/ai';
 import type { FirebaseApp } from 'firebase/app';
-import type { ExplainOptions, Explanation, LedgerPort, TestExplainerPort } from '../../application';
-import { cleanExplanation, type PublicTestPrompt } from '../../domain';
+import {
+  isDrugPrompt,
+  type ExplainOptions,
+  type Explanation,
+  type LedgerPort,
+  type PublicPrompt,
+  type TestExplainerPort,
+} from '../../application';
+import { cleanExplanation } from '../../domain';
 import { byteLength } from '../ledger';
 import { deviceAvailability } from './aiLogic';
 
@@ -82,10 +90,10 @@ export function createTestExplainer(
     options.online ?? (() => (typeof navigator === 'undefined' ? true : navigator.onLine));
 
   return {
-    async explain(
-      prompt: PublicTestPrompt,
-      call: ExplainOptions = {},
-    ): Promise<Explanation | null> {
+    async explain(prompt: PublicPrompt, call: ExplainOptions = {}): Promise<Explanation | null> {
+      const purpose = isDrugPrompt(prompt)
+        ? 'MODEL_PUBLIC_DRUG_EXPLAINER'
+        : 'MODEL_PUBLIC_EXPLAINER';
       const device = await deviceAvailability();
       const cloud = call.allowCloud !== false && (options.cloudAllowed?.() ?? false) && online();
       if (!cloud && device !== 'available') return null;
@@ -102,7 +110,7 @@ export function createTestExplainer(
           source === 'IN_CLOUD'
             ? {
                 host: CLOUD_HOST,
-                purpose: 'MODEL_PUBLIC_EXPLAINER',
+                purpose,
                 bytesOut: byteLength(prompt.text),
                 bytesIn: byteLength(raw),
                 dataClass: 'PUBLIC',
@@ -110,7 +118,7 @@ export function createTestExplainer(
               }
             : {
                 host: 'this device',
-                purpose: 'MODEL_PUBLIC_EXPLAINER',
+                purpose,
                 bytesOut: 0,
                 bytesIn: 0,
                 dataClass: 'NONE',
@@ -124,7 +132,7 @@ export function createTestExplainer(
           // The public question may have left before it failed: it is on the record, as public.
           await ledger.append({
             host: CLOUD_HOST,
-            purpose: 'MODEL_PUBLIC_EXPLAINER',
+            purpose,
             bytesOut: byteLength(prompt.text),
             bytesIn: 0,
             dataClass: 'PUBLIC',

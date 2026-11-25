@@ -32,6 +32,7 @@ vi.mock('firebase/ai', () => ({
 const { createTestExplainer } = await import('./explainer');
 const { createLedger } = await import('../ledger');
 const { publicTestPrompt } = await import('../../domain');
+const { publicDrugPrompt } = await import('../../records/drugExplainer');
 
 const prompt = () => {
   const p = publicTestPrompt('cea', 'en');
@@ -104,6 +105,23 @@ describe('public test explainer', () => {
     });
     expect(await ex.explain(prompt())).toBeNull();
     expect((await ledger.list())[0]).toMatchObject({
+      dataClass: 'PUBLIC',
+      carriesPatientData: false,
+    });
+  });
+
+  it('serves the Visit Loop drug explainer on the same instance, ledgered as its own public purpose', async () => {
+    const ledger = createLedger();
+    const ex = createTestExplainer({} as never, ledger, {
+      cloudAllowed: () => true,
+      online: () => true,
+    });
+    const drug = publicDrugPrompt('capecitabine', 'en');
+    if (!drug) throw new Error('no prompt');
+    expect((await ex.explain(drug))?.source).toBe('IN_CLOUD');
+    expect(created[0]?.mode).toBe('prefer_in_cloud');
+    expect((await ledger.list())[0]).toMatchObject({
+      purpose: 'MODEL_PUBLIC_DRUG_EXPLAINER',
       dataClass: 'PUBLIC',
       carriesPatientData: false,
     });

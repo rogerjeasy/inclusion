@@ -168,7 +168,10 @@ export function AppRoutes({
                                   services={results ?? NO_RESULTS_SERVICES}
                                   device={patient}
                                 >
-                                  <VisitLoopProvider services={patient}>
+                                  <VisitLoopProvider
+                                    services={patient}
+                                    explainer={(results ?? NO_RESULTS_SERVICES).explainer}
+                                  >
                                     <PulseProvider services={pulse}>
                                       {hearth ? (
                                         <HearthProvider services={hearth}>

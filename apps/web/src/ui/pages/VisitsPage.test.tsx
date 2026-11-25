@@ -165,7 +165,11 @@ describe('Visit Loop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Read on this device' }));
     const review = await screen.findByRole('region', { name: 'Check what was found' });
     expect(within(review).getByText('LVEF 61%')).toBeInTheDocument();
-    expect(within(review).getByText(/capecitabine/)).toBeInTheDocument();
+    expect(within(review).getByText(/capecitabine \(/)).toBeInTheDocument();
+    // The public "what is this drug" question sits next to the private reading.
+    expect(
+      within(review).getByRole('button', { name: 'What is capecitabine?' }),
+    ).toBeInTheDocument();
   });
 
   it('says a photo needs the on-device model', async () => {

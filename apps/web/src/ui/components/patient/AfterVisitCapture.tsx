@@ -14,6 +14,7 @@ import { formatNumber } from '../../lib/format';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
+import { DrugExplainer } from './DrugExplainer';
 import { longDate } from './VisitLoopCards';
 
 type Pick = { answers: number[]; meds: number[]; procs: number[]; next: boolean };
@@ -26,6 +27,7 @@ function Item({
   quote,
   checked,
   notes,
+  children,
 }: {
   on: boolean;
   onToggle: () => void;
@@ -33,6 +35,8 @@ function Item({
   quote: string;
   checked: boolean;
   notes: readonly string[];
+  /** Extra help under the item (the public drug explainer). */
+  children?: ReactNode;
 }) {
   const { t } = usePreferences();
   return (
@@ -48,6 +52,7 @@ function Item({
           {n}
         </p>
       ))}
+      {children}
       <div>
         <Button variant={on ? 'secondary' : 'primary'} aria-pressed={on} onClick={onToggle}>
           <Icon name="check" />
@@ -141,7 +146,9 @@ function Review({
                 quote={m.quote}
                 checked={m.checked}
                 notes={model(m.fromModel)}
-              />
+              >
+                <DrugExplainer drug={m.drug} />
+              </Item>
             ))}
           </ul>
         </div>

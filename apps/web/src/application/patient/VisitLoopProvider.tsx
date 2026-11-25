@@ -27,14 +27,16 @@ import {
   type AvsReading,
 } from '../../records/afterVisit';
 import { sampleAfterVisit, SAMPLE_VISIT } from '../../records/afterVisitSamples';
+import { publicDrugPrompt } from '../../records/drugExplainer';
 import type { Candidate } from '../../records/facts';
 import { useSettings } from '../config';
-import { useT } from '../preferences';
+import { usePreferences, useT } from '../preferences';
+import type { TestExplainerPort } from '../results/ports';
 import { AGENDA_CONTRIBUTORS } from './agendaContributors';
 import type { AgendaContribution, AgendaContributor } from './agendaContribution';
 import { careTeamQuestions, type BriefExtras } from './brief';
 import { localIsoDate, MAX_PHOTO_BYTES, usePatient } from './PatientProvider';
-import type { DeviceModelPort, NotifierPort, TextLocatorPort } from './ports';
+import type { DeviceModelPort, InferenceSource, NotifierPort, TextLocatorPort } from './ports';
 import type { SharedBrief } from './state';
 import {
   activeAlerts,
@@ -111,6 +113,15 @@ export interface SaveOutcome extends RescreenSummary {
   readonly alerts: readonly DoorAlert[];
 }
 
+/**
+ * "What is capecitabine?": public medicine, so the question may go to the cloud model
+ * (PREFER_IN_CLOUD); only the drug's public name from the RxNorm table is ever asked. GLOSSARY when
+ * no model answered: the built-in entry for the drug's class (visitLoop.drugGlossary.<class>).
+ */
+export type DrugExplainOutcome =
+  | { readonly kind: 'MODEL'; readonly source: InferenceSource; readonly text: string }
+  | { readonly kind: 'GLOSSARY'; readonly therapyClass: string | null };
+
 export interface VisitLoopValue {
   readonly loop: VisitLoopState;
   readonly upcoming: readonly Visit[];
@@ -136,6 +147,8 @@ export interface VisitLoopValue {
     /** Shares the brief with this agenda through the encrypted Round-Trip link. */
     shareAgenda(visit: Visit | null): Promise<SharedBrief>;
     briefExtras(visit: Visit | null): BriefExtras;
+    /** The public drug explainer (public name only; never the patient's dose, dates or notes). */
+    explainDrug(drug: string): Promise<DrugExplainOutcome>;
   };
 }
 
@@ -153,12 +166,18 @@ interface PendingSave {
   readonly startOn?: IsoDate;
 }
 
+/** No explainer model: the built-in glossary answers. */
+const NO_EXPLAINER: TestExplainerPort = { explain: async () => null };
+
 export function VisitLoopProvider({
   services,
+  explainer = NO_EXPLAINER,
   contributors = AGENDA_CONTRIBUTORS,
   children,
 }: {
   services: VisitLoopServices;
+  /** The public explainer (the same PREFER_IN_CLOUD instance as Results Before the Call's). */
+  explainer?: TestExplainerPort;
   /**
    * INTEGRATION POINT: other features' agenda items (Daily Pulse symptoms, Results flagged for
    * questions). Defaults to the registry in agendaContributors.ts; tests inject their own.
@@ -169,6 +188,7 @@ export function VisitLoopProvider({
   const patient = usePatient();
   const { state, insights, isDemo, ready, actions: pa } = patient;
   const t = useT();
+  const { language } = usePreferences();
   const settings = useSettings();
   const today = localIsoDate(services.now());
   const loop = state.visitLoop ?? EMPTY_VISIT_LOOP;
@@ -444,6 +464,16 @@ export function VisitLoopProvider({
       clearLastSave: () => setLastSave(null),
       briefExtras: (visit) => ({ agenda, ...(visit && { visitDate: visit.date }) }),
       shareAgenda: (visit) => pa.shareBrief({ agenda, ...(visit && { visitDate: visit.date }) }),
+      async explainDrug(drug) {
+        const prompt = publicDrugPrompt(drug, language);
+        if (!prompt) return { kind: 'GLOSSARY', therapyClass: null };
+        const still = pa.workspaceGuard();
+        // A demo never spends on a cloud model (on-device, then the glossary).
+        const r = await explainer.explain(prompt, { allowCloud: !isDemo }).catch(() => null);
+        // Public text only, and nothing is written; still, an answer is not shown in another workspace.
+        if (!still() || !r) return { kind: 'GLOSSARY', therapyClass: prompt.therapyClass };
+        return { kind: 'MODEL', source: r.source, text: r.text };
+      },
     },
   };
   return <VisitLoopContext.Provider value={value}>{children}</VisitLoopContext.Provider>;

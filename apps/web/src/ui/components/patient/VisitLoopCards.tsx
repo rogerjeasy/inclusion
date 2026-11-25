@@ -22,6 +22,7 @@ import { Button, ButtonLink } from '../Button';
 import { Icon } from '../Icon';
 import { TextField } from '../TextField';
 import { AgendaList } from './AgendaList';
+import { DrugExplainer } from './DrugExplainer';
 
 export const longDate = (language: Language, iso: string) =>
   formatDate(language, iso, {
@@ -255,6 +256,9 @@ export function DoorAlertCard({ alert }: { alert: DoorAlert }) {
         ))}
       </ul>
       <p>{t('visitLoop.alertAsk')}</p>
+      <div className="no-print">
+        <DrugExplainer drug={alert.drug} />
+      </div>
       <p className="fine-print muted">
         {t('visitLoop.alertUntil', { date: longDate(language, alert.expiresOn) })}
       </p>
