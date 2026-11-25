@@ -102,16 +102,30 @@ export function narrativePrompt(table: ComparisonTable, language: Language): str
   ].join('\n');
 }
 
-/** Advice, ranking, prognosis or a verdict about the reader, in the five app languages. */
-const FORBIDDEN: readonly RegExp[] = [
-  /\b(?:recommend\w*|should|best|better|worse|prefer\w*|ideal|optimal|choose|wisest)\b/i,
-  /\b(?:survival|survive|efficacy|effective\w*|response rate|cure\w*|prognosis|life expectancy)\b/i,
-  /\b(?:eligible|ineligible|qualif\w+)\b/i,
-  /\b(?:recommand\w*|devriez|meilleur\w*|pire|survie|efficacit\w*|éligible)\b/i,
-  /\b(?:recomiend\w*|recomend\w*|debería\w*|mejor\w*|peor|supervivencia|eficacia|elegible)\b/i,
-  /\b(?:empfehl\w*|sollten|besser\w*|beste\w*|schlechter\w*|überleben\w*|wirksam\w*|geeignet)\b/i,
-  /\b(?:raccomand\w*|dovrebbe|miglior\w*|peggior\w*|sopravvivenza|efficacia|idone\w*)\b/i,
+/**
+ * A word character in any script. `\b` and `\w` are ASCII-only in JavaScript, so "éligible" or
+ * "Überleben" after a space never matched them; these edges hold for every letter, the same as
+ * the ICU regexes on Android and iOS.
+ */
+const WORD = '[\\p{L}\\p{N}_]';
+const words = (alternatives: string): RegExp =>
+  new RegExp(`(?<!${WORD})(?:${alternatives.replaceAll('\\w', WORD)})(?!${WORD})`, 'iu');
+
+/**
+ * Advice, ranking, prognosis or a verdict about the reader, in the five app languages. The same
+ * word lists are in Kotlin and Swift; the shared vectors (packages/conformance/crossroads) hold
+ * replies all three platforms must drop.
+ */
+export const FORBIDDEN_WORDS: readonly string[] = [
+  'recommend\\w*|should|best|better|worse|prefer\\w*|ideal|optimal|choose|wisest',
+  'survival|survive|efficacy|effective\\w*|response rate|cure\\w*|prognosis|life expectancy',
+  'eligible|ineligible|qualif\\w+',
+  'recommand\\w*|devriez|meilleur\\w*|pire|survie|efficacit\\w*|éligible',
+  'recomiend\\w*|recomend\\w*|debería\\w*|mejor\\w*|peor|supervivencia|eficacia|elegible',
+  'empfehl\\w*|sollten|besser\\w*|beste\\w*|schlechter\\w*|überleben\\w*|wirksam\\w*|geeignet',
+  'raccomand\\w*|dovrebbe|miglior\\w*|peggior\\w*|sopravvivenza|efficacia|idone\\w*',
 ];
+const FORBIDDEN: readonly RegExp[] = FORBIDDEN_WORDS.map(words);
 
 function unfence(text: string): string {
   const t = text.trim();

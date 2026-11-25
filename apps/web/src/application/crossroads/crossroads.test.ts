@@ -155,6 +155,19 @@ describe('Crossroads narrative', () => {
     expect(validateNarrative('not json', table)).toEqual([]);
   });
 
+  it('drops advice and prognosis words that start with an accented letter', () => {
+    const reply = JSON.stringify({
+      sentences: [
+        { text: 'Avec le chemin A, vous êtes éligible à 3 essais.', cites: ['A.open'] },
+        { text: 'Das Überleben ist auf Weg D länger.', cites: ['D.after'] },
+        { text: 'Le chemin D garde 4 essais ouverts.', cites: ['D.after'] },
+      ],
+    });
+    expect(validateNarrative(reply, table).map((s) => s.text)).toEqual([
+      'Le chemin D garde 4 essais ouverts.',
+    ]);
+  });
+
   it('has a template that cites real cells', () => {
     const cells = cellIndex(table);
     const sentences = templateSentences(table);
