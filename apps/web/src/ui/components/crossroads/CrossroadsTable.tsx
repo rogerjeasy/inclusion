@@ -9,7 +9,7 @@ import {
   type MessageKey,
 } from '../../../application';
 import { burdenValue } from '../../lib/burden';
-import { pathName } from '../../lib/crossroads';
+import { durationText, pathName } from '../../lib/crossroads';
 import { formatDate, formatNumber } from '../../lib/format';
 
 const ROW_KEY = {
@@ -20,6 +20,7 @@ const ROW_KEY = {
   start: 'crossroads.rowStart',
   stop: 'crossroads.rowStop',
   visits: 'crossroads.rowVisits',
+  trip: 'crossroads.rowTrip',
   travel: 'crossroads.rowTravel',
   distance: 'crossroads.rowDistance',
   biopsy: 'crossroads.rowBiopsy',
@@ -39,8 +40,9 @@ export function CrossroadsTable({ table, id }: { table: ComparisonTable; id: str
         return burdenValue(t, language, c.value);
       case 'visits':
         return formatNumber(language, Number(c.value));
+      case 'trip':
       case 'travel':
-        return t('crossroads.minutes', { minutes: formatNumber(language, Number(c.value)) });
+        return durationText(language, Number(c.value));
       case 'distance':
         return t('common.km', { km: formatNumber(language, Number(c.value)) });
       default:

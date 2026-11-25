@@ -32,6 +32,7 @@ const ROW_MEANING: Readonly<Record<(typeof CELL_ROWS)[number], string>> = {
   start: 'start date',
   stop: 'date the path is assumed to stop working',
   visits: 'study visits per month',
+  trip: 'travel minutes for each round trip to the study site',
   travel: 'travel minutes per month',
   distance: 'km to the nearest study site',
   biopsy: 'new biopsy',

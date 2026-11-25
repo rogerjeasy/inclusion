@@ -121,6 +121,9 @@ describe('Crossroads table', () => {
     expect(a?.cells.closed).toEqual({ id: 'A.closed', row: 'closed', value: '3' });
     expect(a?.closed[0]?.spans[0]).toMatch(/topoisomerase-I/);
     expect(table.columns[1]?.cells.travel.value).toBe('297');
+    // Each round trip, not only the month: 104 km each way at 60 km/h.
+    expect(table.columns[1]?.cells.trip).toEqual({ id: 'B.trip', row: 'trip', value: '208' });
+    expect(table.columns[0]?.cells.trip.value).toBeNull();
     expect(table.columns[1]?.cells.biopsy.value).toBe('REQUIRED');
     expect(table.columns[3]?.cells.after.value).toBe('4');
   });

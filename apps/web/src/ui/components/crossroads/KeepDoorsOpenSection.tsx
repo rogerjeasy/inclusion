@@ -1,7 +1,7 @@
 // The Keep-doors-open brief (Crossroads) as a section of the printable brief and the clinician's
 // viewer. It lists what each path leaves open; it never names a preferred path.
 import { usePreferences, type KeepDoorsOpenBrief } from '../../../application';
-import { briefPathLine, pathName } from '../../lib/crossroads';
+import { briefPathLine, durationText, pathName } from '../../lib/crossroads';
 import { formatDate, formatNumber } from '../../lib/format';
 
 export function KeepDoorsOpenSection({ section }: { section: KeepDoorsOpenBrief }) {
@@ -26,7 +26,10 @@ export function KeepDoorsOpenSection({ section }: { section: KeepDoorsOpenBrief 
               <p className="fine-print muted">
                 {p.monthlyMinutes === null
                   ? t('crossroads.travelKmOnly', { km: n(p.km) })
-                  : t('crossroads.travelLine', { km: n(p.km), minutes: n(p.monthlyMinutes) })}
+                  : t('crossroads.travelLine', {
+                      km: n(p.km),
+                      duration: durationText(language, p.monthlyMinutes),
+                    })}
               </p>
             )}
             {p.closed.length > 0 && (

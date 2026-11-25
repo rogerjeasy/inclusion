@@ -75,7 +75,10 @@ describe('Crossroads', () => {
     // Another trial: travel comes from its site's coordinates and its visit schedule.
     const editor = screen.getByRole('group', { name: 'Path B' });
     fireEvent.change(within(editor).getByLabelText('Trial'), { target: { value: 'NCT99000401' } });
-    expect(await card('B')).toHaveTextContent(/104 km to the nearest site · about 297 min/);
+    expect(await card('B')).toHaveTextContent(
+      /104 km to the nearest site · about 4 hr 57 min of travel a month/,
+    );
+    expect(await card('B')).toHaveTextContent('About 3 hr 28 min for each round trip');
   });
 
   it('has a table alternative whose cells the summary cites', async () => {

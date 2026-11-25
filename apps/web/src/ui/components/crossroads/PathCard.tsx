@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom';
 import { usePreferences, type DoorRef, type PathColumn } from '../../../application';
 import { burdenValue } from '../../lib/burden';
-import { monthsText, pathName } from '../../lib/crossroads';
+import { durationText, monthsText, pathName } from '../../lib/crossroads';
 import { tDynamic } from '../../lib/facts';
 import { formatDate, formatNumber } from '../../lib/format';
 import { trialPath } from '../../routing/paths';
@@ -164,9 +164,16 @@ export function PathCard({
                     ? t('crossroads.travelKmOnly', { km: n(Math.round(travel.km)) })
                     : t('crossroads.travelLine', {
                         km: n(Math.round(travel.km)),
-                        minutes: n(travel.monthlyMinutes),
+                        duration: durationText(language, travel.monthlyMinutes),
                       })}
             </p>
+            {travel && column.kind !== 'THERAPY' && column.kind !== 'WATCH' && (
+              <p className="fine-print">
+                {t('crossroads.travelTrip', {
+                  duration: durationText(language, travel.roundTripMinutes),
+                })}
+              </p>
+            )}
           </section>
 
           <Doors title={t('crossroads.closedList')} doors={column.closed} quotes />

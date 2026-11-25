@@ -12,6 +12,20 @@ import { enumLabel } from './facts';
 import type { PdfBlock } from './briefPdf';
 import { formatDate, formatNumber, pluralOf } from './format';
 
+/**
+ * A travel time in the active language's units: "45 min", "2 hr", "9 hr 20 min" (Intl, short
+ * unit names). Whole minutes in; a negative or non-finite value reads as zero.
+ */
+export function durationText(language: Language, minutes: number): string {
+  const total = Number.isFinite(minutes) ? Math.max(0, Math.round(minutes)) : 0;
+  const unit = (u: 'hour' | 'minute', v: number) =>
+    new Intl.NumberFormat(language, { style: 'unit', unit: u, unitDisplay: 'short' }).format(v);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h === 0) return unit('minute', m);
+  return m === 0 ? unit('hour', h) : `${unit('hour', h)} ${unit('minute', m)}`;
+}
+
 /** "6 months" / "1 month". */
 export function monthsText(t: Translate, language: Language, n: number): string {
   return t(pluralOf(language, n) === 'one' ? 'crossroads.monthsOne' : 'crossroads.monthsOther', {
@@ -95,7 +109,10 @@ export function crossroadsPdfBlocks(
         text:
           p.monthlyMinutes === null
             ? t('crossroads.travelKmOnly', { km: n(p.km) })
-            : t('crossroads.travelLine', { km: n(p.km), minutes: n(p.monthlyMinutes) }),
+            : t('crossroads.travelLine', {
+                km: n(p.km),
+                duration: durationText(language, p.monthlyMinutes),
+              }),
       });
     if (p.closed.length > 0) {
       out.push({ kind: 'small', text: t('crossroads.briefClosed') });

@@ -1,6 +1,6 @@
 import { translatorFor, type KeepDoorsOpenBrief } from '../../application';
 import { briefPdfBlocks } from './briefPdf';
-import { crossroadsPdfBlocks, monthsText, pathName } from './crossroads';
+import { crossroadsPdfBlocks, durationText, monthsText, pathName } from './crossroads';
 
 const t = translatorFor('en');
 const section: KeepDoorsOpenBrief = {
@@ -55,6 +55,16 @@ describe('Crossroads words', () => {
     );
   });
 
+  it('says travel time in hours and minutes, in the active language', () => {
+    expect(durationText('en', 45)).toBe('45 min');
+    expect(durationText('en', 120)).toBe('2 hr');
+    expect(durationText('en', 297)).toBe('4 hr 57 min');
+    expect(durationText('fr', 297)).toMatch(/^4\sh 57\smin$/);
+    expect(durationText('de', 297)).toBe('4 Std. 57 Min.');
+    expect(durationText('en', -5)).toBe('0 min');
+    expect(durationText('en', Number.NaN)).toBe('0 min');
+  });
+
   it('lays out the Keep-doors-open section for the PDF', () => {
     const text = crossroadsPdfBlocks(section, t, 'en')
       .map((b) => ('text' in b ? b.text : ''))
@@ -62,7 +72,7 @@ describe('Crossroads words', () => {
     expect(text).toContain('Keep-doors-open brief');
     expect(text).toContain('Closes 1 of 3 open trials');
     expect(text).toContain('NCT99000401: Prior topoisomerase-I ADC');
-    expect(text).toContain('104 km to the nearest site · about 297 min of travel a month');
+    expect(text).toContain('104 km to the nearest site · about 4 hr 57 min of travel a month');
     expect(text).not.toMatch(/recommend(ed|s)? path|eligible/i);
   });
 
