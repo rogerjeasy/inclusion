@@ -230,6 +230,7 @@ fun CrossroadsScreen(
             }
         }
         item { Muted(t(R.string.crossroads_notAdvice)) }
+        table?.let { item { Muted(t(R.string.crossroads_asOf, "date" to ctx.formatDate(it.now))) } }
     }
 }
 
