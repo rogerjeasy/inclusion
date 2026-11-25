@@ -107,6 +107,10 @@ data class HearthMembership(
     val host: Boolean = false,
     val autoServe: Boolean = false,
     val awaitingRoster: Boolean = false,
+    /** Owner: share facts, results and the screening summary with caregivers (default on). */
+    val share: Boolean = true,
+    /** Owner: share the last days of Daily Pulse with caregivers (default on). */
+    val sharePulse: Boolean = true,
     /** Alerts this device already gave a quiet notice for (the newest few). */
     val seenAlerts: List<String> = emptyList(),
 )

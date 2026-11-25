@@ -86,6 +86,8 @@ class HearthController(
     val ui: StateFlow<HearthUi> = _ui.asStateFlow()
     private val lock = Mutex()
     private val bindLock = Mutex()
+    /** Sharing, withdrawing and the switches run one at a time, so a late share never undoes a switch. */
+    private val shareLock = Mutex()
 
     /**
      * One open workspace: its vault, a generation and the coroutines started for it. Every async
@@ -299,15 +301,29 @@ class HearthController(
     }
 
     /**
+     * Owner: the switches for what the circle sees (null keeps one as it is). Off withdraws what
+     * was shared of that kind and tells the circle; back on, the usual sharing publishes it again.
+     * Alerts are never covered.
+     */
+    suspend fun setSharing(records: Boolean? = null, pulse: Boolean? = null): Unit = shareLock.withLock {
+        val w = ws
+        val m = _ui.value.membership ?: return@withLock
+        if (m.keys.role != CircleRole.owner) return@withLock
+        var next = m.copy(share = records ?: m.share, sharePulse = pulse ?: m.sharePulse)
+        for ((kind, fields) in HearthShare.sharingWrites(next)) next = circle.publish(next, kind, fields)
+        save(w, next)
+    }
+
+    /**
      * Owner: shares this workspace's facts (as the engine reads them), live trial results and the
      * last screening's summary with the circle. Only a part that changed is published.
      */
-    suspend fun share(s: HearthSnapshot, vault: VaultPort?) {
+    suspend fun share(s: HearthSnapshot, vault: VaultPort?): Unit = shareLock.withLock {
         val w = ws
         // Only into the circle of the workspace the snapshot came from.
-        if (vault == null || w.vault !== vault) return
-        var m = _ui.value.membership ?: return
-        if (m.keys.role != CircleRole.owner) return
+        if (vault == null || w.vault !== vault) return@withLock
+        var m = _ui.value.membership ?: return@withLock
+        if (m.keys.role != CircleRole.owner || !m.share) return@withLock
         val start = m
         val facts = Lww.values(m.own[DocKind.facts].orEmpty())
         if (facts != s.facts) m = circle.publish(m, DocKind.facts, HearthShare.fields(facts, s.facts))
@@ -320,13 +336,13 @@ class HearthController(
     }
 
     /** Owner: shares these Daily Pulse days (by date); a day no longer listed is withdrawn. */
-    suspend fun sharePulse(days: Map<String, JsonElement>, vault: VaultPort?) {
+    suspend fun sharePulse(days: Map<String, JsonElement>, vault: VaultPort?): Unit = shareLock.withLock {
         val w = ws
-        if (vault == null || w.vault !== vault) return
-        val m = _ui.value.membership ?: return
-        if (m.keys.role != CircleRole.owner) return
+        if (vault == null || w.vault !== vault) return@withLock
+        val m = _ui.value.membership ?: return@withLock
+        if (m.keys.role != CircleRole.owner || !m.sharePulse) return@withLock
         val current = Lww.values(m.own[DocKind.pulse].orEmpty())
-        if (current == days) return
+        if (current == days) return@withLock
         save(w, circle.publish(m, DocKind.pulse, HearthShare.fields(current, days)))
     }
 
@@ -353,7 +369,9 @@ class HearthController(
         val w = ws
         val m = _ui.value.membership ?: return
         if (m.keys.role != CircleRole.owner) return
-        if (save(w, circle.publish(m, DocKind.facts, mapOf(id to (mine?.let(HearthFacts::json) ?: kotlinx.serialization.json.JsonNull))))) {
+        // With sharing off, a newer tombstone settles it, so "Keep mine" never shares the value.
+        val value = mine?.takeIf { m.share }?.let(HearthFacts::json) ?: kotlinx.serialization.json.JsonNull
+        if (save(w, circle.publish(m, DocKind.facts, mapOf(id to value)))) {
             launchIn(w) { refresh(w) }
         }
     }
@@ -405,6 +423,7 @@ class HearthController(
                 m.own.forEach { (kind, map) -> put(kind.name, buildJsonObject { map.forEach { (k, f) -> put(k, buildJsonObject { put("v", f.v); put("at", f.at); put("by", f.by) }) } }) }
             })
             put("familyRelay", m.familyRelay); put("host", m.host); put("autoServe", m.autoServe); put("awaitingRoster", m.awaitingRoster)
+            put("share", m.share); put("sharePulse", m.sharePulse)
             put("seenAlerts", kotlinx.serialization.json.JsonArray(m.seenAlerts.map(::JsonPrimitive)))
         }
 
@@ -425,6 +444,9 @@ class HearthController(
                 host = Envelope.bool(o["host"]) ?: false,
                 autoServe = Envelope.bool(o["autoServe"]) ?: false,
                 awaitingRoster = Envelope.bool(o["awaitingRoster"]) ?: false,
+                share = Envelope.bool(o["share"]) ?: true,
+                // Fails closed: a circle saved with only the one switch keeps an earlier "off" for Pulse too.
+                sharePulse = Envelope.bool(o["sharePulse"]) ?: Envelope.bool(o["share"]) ?: true,
                 seenAlerts = (o["seenAlerts"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { Envelope.str(it) }.orEmpty(),
             )
         }

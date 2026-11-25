@@ -231,6 +231,54 @@ class HearthTest {
     }
 
     @Test
+    fun `the owner's switches withdraw what was shared, keep alerts, and share again when back on`() = runBlocking<Unit> {
+        val mailbox = MemoryMailbox()
+        val c = circle(mailbox)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default + kotlinx.coroutines.SupervisorJob())
+        val owner = app.inclusion.application.HearthController(crypto, mailbox, noModel, scope)
+        val a = Vault()
+        owner.bind(a)
+        owner.create("Rosa", "Rosa's phone")
+        val day = mapOf("2026-11-15" to buildJsonObject { put("level", "AMBER"); put("worst", buildJsonObject { put("pain", 2) }) })
+        owner.share(snapshot, a)
+        owner.sharePulse(day, a)
+        owner.publishCircleAlert("RED_FLAG", "hearth.alertMsg.redFlag", emptyMap())
+        val (_, ana) = pair(c, mailbox, owner.ui.value.membership!!, CircleRole.caregiver, "Ana's phone")
+        val circleId = owner.ui.value.membership!!.keys.circle
+        suspend fun anaSees() = app.inclusion.application.HearthShare.shared(c.readView(ana, mailbox.list(circleId, "hearthDocs")))
+        suspend fun anaAlerts() = c.readView(ana, mailbox.list(circleId, "hearthDocs")).merged[DocKind.alerts].orEmpty()
+
+        owner.setSharing(records = false)
+        var seen = anaSees()
+        assertEquals(app.inclusion.application.HearthSharing(records = false, pulse = true), seen.sharing)
+        assertTrue(seen.facts.isEmpty() && seen.results.isEmpty())
+        assertNull(seen.screening)
+        assertEquals(1, seen.pulse.size)
+        assertEquals(1, anaAlerts().size)
+        // While off, sharing publishes nothing, and the vault keeps the switch.
+        owner.share(snapshot, a)
+        assertTrue(anaSees().facts.isEmpty())
+        assertFalse(app.inclusion.application.HearthController.decode(a.map[app.inclusion.application.HearthController.KEY]!!.jsonObject).share)
+
+        owner.setSharing(pulse = false)
+        seen = anaSees()
+        assertEquals(app.inclusion.application.HearthSharing(records = false, pulse = false), seen.sharing)
+        assertTrue(seen.pulse.isEmpty())
+        owner.sharePulse(day, a)
+        assertTrue(anaSees().pulse.isEmpty())
+
+        owner.setSharing(records = true, pulse = true)
+        owner.share(snapshot, a)
+        owner.sharePulse(day, a)
+        seen = anaSees()
+        assertEquals(app.inclusion.application.HearthSharing(), seen.sharing)
+        assertEquals(setOf("ecog"), seen.facts.keys)
+        assertEquals(7, seen.screening?.trials)
+        assertEquals(1, seen.pulse.size)
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+    }
+
+    @Test
     fun `a caregiver sees what is shared, sends its changes, and gets one quiet notice per new alert`() = runBlocking<Unit> {
         val mailbox = MemoryMailbox()
         val c = circle(mailbox)

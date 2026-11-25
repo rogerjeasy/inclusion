@@ -43,7 +43,12 @@ data class HearthShared(
     val screening: HearthScreening? = null,
     /** Daily Pulse, newest day first. */
     val pulse: List<HearthPulseDay> = emptyList(),
+    /** What the patient shares right now, as the circle document says (both on unless turned off). */
+    val sharing: HearthSharing = HearthSharing(),
 )
+
+/** The patient's switches: facts, results and the screening summary; and Daily Pulse. Alerts are never covered. */
+data class HearthSharing(val records: Boolean = true, val pulse: Boolean = true)
 
 /** One shared Daily Pulse day: the level shown (null: none saved) and the worst rating per symptom. */
 data class HearthPulseDay(val date: String, val level: String?, val worst: Map<String, Int>, val temperatureC: Double?)
@@ -109,7 +114,39 @@ object HearthShare {
                 (o["temperatureC"] as? JsonPrimitive)?.content?.toDoubleOrNull(),
             )
         }.sortedByDescending { it.date }
-        return HearthShared(facts, results, screening, pulse)
+        return HearthShared(facts, results, screening, pulse, sharing(view.merged[DocKind.circle]))
+    }
+
+    /** The documents each switch covers. */
+    val RECORD_DOCS = listOf(DocKind.facts, DocKind.results, DocKind.screening)
+    val PULSE_DOCS = listOf(DocKind.pulse)
+
+    /** What the patient shares, as the circle document says (a missing switch means on). */
+    fun sharing(circle: Map<String, Envelope.Field>?): HearthSharing = HearthSharing(
+        records = Envelope.bool(circle?.get("shareRecords")?.v) != false,
+        pulse = Envelope.bool(circle?.get("sharePulse")?.v) != false,
+    )
+
+    /**
+     * What the patient's device publishes so the circle matches its switches (the web's
+     * sharingWrites): first a changed switch in the circle document, then, for a switch that is off,
+     * a tombstone for every value it still shares. Empty when all matches, and always for a caregiver or viewer.
+     */
+    fun sharingWrites(m: HearthMembership): List<Pair<DocKind, Map<String, JsonElement?>>> {
+        if (m.keys.role != app.inclusion.domain.hearth.CircleRole.owner) return emptyList()
+        val said = sharing(m.own[DocKind.circle])
+        val switches = buildMap<String, JsonElement?> {
+            if (said.records != m.share) put("shareRecords", JsonPrimitive(m.share))
+            if (said.pulse != m.sharePulse) put("sharePulse", JsonPrimitive(m.sharePulse))
+        }
+        val out = mutableListOf<Pair<DocKind, Map<String, JsonElement?>>>()
+        if (switches.isNotEmpty()) out += DocKind.circle to switches
+        val off = (if (m.share) emptyList() else RECORD_DOCS) + (if (m.sharePulse) emptyList() else PULSE_DOCS)
+        for (kind in off) {
+            val live = Lww.values(m.own[kind].orEmpty()).keys
+            if (live.isNotEmpty()) out += kind to live.associateWith { null }
+        }
+        return out
     }
 
     /** One check-in as the circle sees it: never the patient's words, a quote or a note. */
