@@ -34,6 +34,7 @@ object Notifications {
     const val ID_REMINDER = 1003
     const val ID_PULSE = 1004
     const val ID_RESULTS_HELD = 1005
+    const val ID_RESULTS_NEW = 1010
 
     /** Creates (or renames, after a language change) the channels. Safe to call often. */
     fun setUp(ctx: Context) {
@@ -102,6 +103,12 @@ object Notifications {
      * in Inclusion." No result, test or date, even unlocked; the lock screen shows the public text.
      */
     fun resultsHeld(ctx: Context) = post(ctx, ID_RESULTS_HELD, quiet(ctx, QuietChannel.REMINDERS, ctx.getString(R.string.inbox_notify_body)))
+
+    /**
+     * Results Before the Call: the background check found new results. The same quiet words as the
+     * held reminder ("Something is waiting for you in Inclusion."), never a result, test or date.
+     */
+    fun resultsNew(ctx: Context) = post(ctx, ID_RESULTS_NEW, quiet(ctx, QuietChannel.UPDATES, ctx.getString(R.string.inbox_notify_body)))
 
     /** The foreground screening service's notification, with a Stop action. */
     fun screening(ctx: Context, done: Int?, total: Int?, stop: PendingIntent): android.app.Notification {

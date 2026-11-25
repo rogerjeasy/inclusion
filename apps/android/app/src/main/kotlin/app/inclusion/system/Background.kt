@@ -17,9 +17,11 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
@@ -130,6 +132,41 @@ class WatchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             Notifications.amendment(applicationContext)
             Watch.notified(app.devicePrefs, now)
         }
+        return Result.success()
+    }
+}
+
+// ---------- Results Before the Call: the background check ----------
+
+/**
+ * A few times a day, while an account has a portal connected, the phone asks the portal for new
+ * results with its refresh token and diffs them on the device (Health Connect gives no change
+ * notice for medical records, so it is read when the person checks). The job carries no data at
+ * all: it only wakes the app, which reads its own vault. Off in a demo and after sign-out.
+ */
+object ResultsCheck {
+    private const val NAME = "results-check"
+    const val HOURS = 6L
+
+    fun sync(context: Context, wanted: Boolean) {
+        // WorkManager not set up (JVM tests): nothing to schedule.
+        val work = runCatching { WorkManager.getInstance(context) }.getOrNull() ?: return
+        if (!wanted) { work.cancelUniqueWork(NAME); return }
+        val request = PeriodicWorkRequestBuilder<ResultsCheckWorker>(HOURS, TimeUnit.HOURS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setInitialDelay(HOURS, TimeUnit.HOURS)
+            .build()
+        work.enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, request)
+    }
+}
+
+/** Checks the portal on the device; one quiet notification when something new may be read now. */
+class ResultsCheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val app = applicationContext as InclusionApplication
+        val news = runCatching { app.results.backgroundCheck() }.getOrElse { return Result.retry() }
+        // The open app shows new results itself.
+        if (news && !app.foreground.state.value) Notifications.resultsNew(applicationContext)
         return Result.success()
     }
 }

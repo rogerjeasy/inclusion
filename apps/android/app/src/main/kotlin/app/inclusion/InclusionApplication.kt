@@ -31,6 +31,7 @@ import app.inclusion.records.ZipIndex
 import app.inclusion.system.AppLock
 import app.inclusion.system.ForegroundTracker
 import app.inclusion.system.Notifications
+import app.inclusion.system.ResultsCheck
 import app.inclusion.system.ScreeningService
 import app.inclusion.system.SharedPrefsPreferences
 import app.inclusion.system.Watch
@@ -45,6 +46,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -110,6 +113,7 @@ open class InclusionApplication : Application() {
         auth.observe { user -> patient.bindSession(user) }
         auth.setLanguage(resources.configuration.locales[0].language)
         keepScreeningInForeground()
+        keepResultsCheck()
     }
 
     /** Builds the real adapters; tests override this with fakes. */
@@ -160,6 +164,7 @@ open class InclusionApplication : Application() {
                 clock = systemClock,
                 terms = { reportGlossary },
                 reminders = WorkReminders(this),
+                foreground = foreground.state,
             ),
         )
         // Hearth: the open workspace's circle follows the patient's vault, and judge calls go down
@@ -210,6 +215,21 @@ open class InclusionApplication : Application() {
                 .distinctUntilChanged()
                 .collect { if (it) ScreeningService.start(this@InclusionApplication) }
         }
+    }
+
+    /**
+     * Results Before the Call: the periodic portal check runs only while an open account workspace
+     * has a portal connected; a demo, a disconnected portal or a sign-out stops it.
+     */
+    private fun keepResultsCheck() {
+        scope.launch {
+            patient.view
+                .map { v -> if (v.ready) results.backgroundCheckWanted(v) else null }
+                .filterNotNull()
+                .distinctUntilChanged()
+                .collect { ResultsCheck.sync(this@InclusionApplication, it) }
+        }
+        auth.observe { user -> if (user == null) ResultsCheck.sync(this, false) }
     }
 
     companion object {

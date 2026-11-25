@@ -42,4 +42,16 @@ class QuietRemindersTest {
         assertEquals(app.getString(R.string.android_notify_publicText), public.extras.getString(Notification.EXTRA_TEXT))
         assertEquals("reminders", posted.channelId)
     }
+
+    @Test
+    fun `results found by the background check post the same generic words`() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        Notifications.setUp(app)
+        Notifications.resultsNew(app)
+        val nm = app.getSystemService(NotificationManager::class.java)
+        val posted = assertNotNull(shadowOf(nm).allNotifications.singleOrNull())
+        assertEquals(app.getString(R.string.inbox_notify_body), posted.extras.getString(Notification.EXTRA_TEXT))
+        assertEquals(Notification.VISIBILITY_PRIVATE, posted.visibility)
+        assertEquals(app.getString(R.string.android_notify_publicText), assertNotNull(posted.publicVersion).extras.getString(Notification.EXTRA_TEXT))
+    }
 }
