@@ -100,4 +100,23 @@ describe('AI Logic models', () => {
     await device.readText('x', { type: 'object' });
     expect(created.every((c) => c.mode === 'only_on_device')).toBe(true);
   });
+
+  it('audits on the device only, never through the cloud, and not without a device model', async () => {
+    const ledger = createLedger();
+    const { judge } = createAiLogicModels({} as never, ledger);
+    const q = batch.questions[0] as (typeof batch.questions)[number];
+    const none = await judge.audit?.(summarize({}, '2026-11-15'), q);
+    expect(none?.reply.kind).toBe('ERROR');
+    expect(created).toHaveLength(0);
+    (globalThis as { LanguageModel?: unknown }).LanguageModel = {
+      availability: async () => 'available',
+    };
+    const r = await judge.audit?.(summarize({}, '2026-11-15'), q);
+    expect(r?.source).toBe('ON_DEVICE');
+    expect(created.map((c) => c.mode)).toEqual(['only_on_device']);
+    const entries = await ledger.list();
+    expect(entries.every((e) => e.purpose === 'MODEL_ON_DEVICE' && !e.carriesPatientData)).toBe(
+      true,
+    );
+  });
 });

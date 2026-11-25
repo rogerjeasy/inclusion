@@ -26,6 +26,8 @@ import type {
   PrivacyMode,
 } from '../../application';
 import {
+  AUDIT_RESPONSE_SCHEMA,
+  buildAuditPrompt,
   buildJudgePrompt,
   JUDGE_RESPONSE_SCHEMA,
   type JudgeBatch,
@@ -256,6 +258,27 @@ export function createAiLogicModels(
             carriesPatientData: true,
           });
         }
+        return { reply: { kind: 'ERROR', error: errorCode(e) }, source: null };
+      }
+    },
+    // The audit is a second reading by THIS device's model only: the ONLY_ON_DEVICE instance,
+    // whatever the dial says, so it can never reach the cloud. Its prompt, like the judge's, is
+    // built only from the de-identified summary and a public question.
+    async audit(summary, question): Promise<JudgeResult> {
+      if ((await deviceAvailability()) !== 'available')
+        return { reply: { kind: 'ERROR', error: 'SDK' }, source: null };
+      try {
+        const res = await withTimeout(
+          deviceModel(AUDIT_RESPONSE_SCHEMA, false).generateContent(
+            buildAuditPrompt(summary, question),
+          ),
+          DEVICE_TIMEOUT_MS,
+        );
+        if (sourceOf(res.response.inferenceSource) !== 'ON_DEVICE')
+          return { reply: { kind: 'ERROR', error: 'SDK' }, source: null };
+        await onDevice();
+        return { reply: { kind: 'TEXT', text: res.response.text() }, source: 'ON_DEVICE' };
+      } catch (e) {
         return { reply: { kind: 'ERROR', error: errorCode(e) }, source: null };
       }
     },
