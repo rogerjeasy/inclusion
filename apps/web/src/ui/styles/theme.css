@@ -118,6 +118,7 @@
   --sidebar-w: 17rem;
   --sidebar-rail: 4.75rem;
   --topbar-h: 4rem;
+  --tabbar-h: 3.75rem; /* the phone and tablet section tabs, above the bottom safe area */
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

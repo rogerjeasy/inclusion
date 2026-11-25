@@ -1,6 +1,7 @@
 /*
  * The signed-in workspace: sidebar, topbar and the dashboard widgets. Tokens from theme.css only.
- * Phones and tablets get a drawer; from 64rem the sidebar is a column that can collapse to a rail.
+ * Phones and tablets get a drawer and the four section tabs along the bottom; from 64rem the
+ * sidebar is a column (the same four sections as headings) that can collapse to a rail.
  * Every chart pairs its marks with icons and words, so status is never shown by colour alone.
  */
 
@@ -220,6 +221,98 @@
 .ws--rail .sidebar__capability {
   display: flex;
   justify-content: center;
+}
+
+/* ---------- Section tabs (phones and tablets) ---------- */
+.tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-topbar);
+  backdrop-filter: saturate(1.6) blur(16px);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+}
+.tabbar__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+}
+.tabbar__item {
+  display: flex;
+  min-width: 0;
+}
+.tabbar__link {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--tabbar-h);
+  padding: var(--space-2) var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.tabbar__link:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+.tabbar__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+.tabbar__icon {
+  display: inline-grid;
+  place-items: center;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+}
+.tabbar__label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* Active: a bar on top, a filled icon tile and bolder text, so it never relies on colour alone. */
+.tabbar__link--active,
+.tabbar__link--active:hover {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.tabbar__link--active .tabbar__icon {
+  background: var(--color-sidebar-active);
+}
+.tabbar__link--active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 25%;
+  left: 25%;
+  height: 3px;
+  border-radius: 0 0 var(--radius-pill) var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+/* The page's end stays above the tabs. */
+.ws__main {
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 64rem) {
+  .tabbar {
+    display: none;
+  }
+  .ws__main {
+    padding-bottom: 0;
+  }
 }
 
 /* ---------- Topbar ---------- */

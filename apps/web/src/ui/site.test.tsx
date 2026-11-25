@@ -236,6 +236,28 @@ describe('workspace frame', () => {
     expect(within(nav).getByText('Records')).toBeInTheDocument();
   });
 
+  it('shows the four section tabs, marking the one the page belongs to', async () => {
+    renderAt('/facts', demo());
+    const tabs = await screen.findByRole('navigation', { name: 'Main sections' });
+    const links = within(tabs).getAllByRole('link');
+    expect(links.map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
+      ['Today', '/dashboard'],
+      ['Doors', '/results'],
+      ['Records', '/records'],
+      ['Circle', '/circle'],
+    ]);
+    // A page inside the section marks its tab; only the landing page itself is "page".
+    expect(within(tabs).getByRole('link', { name: 'Records' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(within(tabs).getByRole('link', { name: 'Today' })).not.toHaveAttribute('aria-current');
+    fireEvent.click(within(tabs).getByRole('link', { name: 'Today' }));
+    expect(
+      await within(tabs).findByRole('link', { name: 'Today', current: 'page' }),
+    ).toBeInTheDocument();
+  });
+
   it('collapses the sidebar to a rail and back', async () => {
     renderAt('/dashboard', demo());
     const toggle = await screen.findByRole('button', { name: 'Collapse sidebar' });

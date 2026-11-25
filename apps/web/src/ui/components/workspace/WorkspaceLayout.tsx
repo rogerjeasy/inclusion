@@ -9,6 +9,7 @@ import { CapabilityBadge } from '../patient/CapabilityBadge';
 import { HeaderPreferences } from '../preferences/HeaderPreferences';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { SidebarBody } from './SidebarBody';
+import { TabBar } from './TabBar';
 import { TopbarSearch } from './TopbarSearch';
 import { UserMenu } from './UserMenu';
 import { activeNavItem } from './workspaceNav';
@@ -16,7 +17,8 @@ import { activeNavItem } from './workspaceNav';
 /**
  * The signed-in frame, mounted once for every workspace route so it never re-animates between
  * pages: a sidebar (a collapsible rail on wide screens, a drawer on phones and tablets), a frosted
- * topbar with the page title, trial search, preferences and the account menu, then the page.
+ * topbar with the page title, trial search, preferences and the account menu, then the page. Phones
+ * and tablets also get the four section tabs along the bottom.
  */
 export function WorkspaceLayout() {
   const t = useT();
@@ -89,6 +91,7 @@ export function WorkspaceLayout() {
         <footer className="ws__footer">
           <p>{t('shell.footer')}</p>
         </footer>
+        <TabBar />
       </div>
     </div>
   );
