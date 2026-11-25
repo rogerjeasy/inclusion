@@ -90,9 +90,40 @@ struct PulseTests {
         #expect(n.daily.first?.3 == "Time for your daily check-in.")
     }
 
+    @Test func chillsBringTheSelfCareTipsAndARunOfTiringDaysTheActivityLine() async {
+        let (c, pulse) = await pair(device: NoModel(), user: SessionUser(uid: "u1", anonymous: false))
+        let r = pulse.save(CheckInDraft(ratings: ["chills": ["frequency": 1], "fatigue": ["severity": 2]]))
+        #expect(r.level == .AMBER)
+        #expect(r.tips.map(\.id) == ["take-temperature", "keep-numbers"])
+        #expect(r.tips.first?.cites.first?.source == "cdc-fever")
+        #expect(pulse.activityDays == nil)
+        var s = pulse.state
+        s.checkins = ["2026-11-19", "2026-11-20"].map { CheckIn(date: $0, at: "\($0)T19:00:00Z", ratings: ["fatigue": ["severity": 2]]) } + s.checkins
+        c.updatePulse { _ in PulseJSON.encode(s) }
+        #expect(pulse.activityDays == 3)
+    }
+
+    @Test func aWeightIsSavedInKgAndTenPercentLostGoesOnTheAgenda() async {
+        let (c, pulse) = await pair(device: NoModel(), user: SessionUser(uid: "u1", anonymous: false))
+        var s = PulseState()
+        s.checkins = [CheckIn(date: "2026-11-01", at: "2026-11-01T19:00:00Z", ratings: [:], weightKg: 70)]
+        c.updatePulse { _ in PulseJSON.encode(s) }
+        pulse.save(CheckInDraft(ratings: [:], weightKg: 63))
+        #expect(PulseJSON.decode(c.state.pulse).checkins.last?.weightKg == 63)
+        #expect(pulse.weight?.lossPercent == 10)
+        let item = pulse.agenda.first { $0.id == "pulse-weight" }
+        #expect(item?.urgency == 2)
+    }
+
     @Test func thePulseRecordKeepsTheWebShape() {
         let s = samplePulse("mei", today: "2026-11-21", program: Self.program)
         #expect(PulseJSON.decode(PulseJSON.encode(s)) == s)
+        var weighed = s
+        weighed.checkins = s.checkins.map { var c = $0; c.weightKg = 61.3; return c }
+        #expect(PulseJSON.decode(PulseJSON.encode(weighed)) == weighed)
+        var wrong = s
+        wrong.checkins = s.checkins.map { var c = $0; c.weightKg = 900; return c }
+        #expect(PulseJSON.decode(PulseJSON.encode(wrong)).checkins.first?.weightKg == nil)
         #expect(s.checkins.last?.triage?.rules == ["diarrhea-lasting", "diarrhea"])
         #expect(cleanPhone(" (555) 010-0142 ") == "(555) 010-0142")
         #expect(cleanPhone("12") == nil)

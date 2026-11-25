@@ -139,7 +139,8 @@ public enum PulseJSON {
             }
             let note = c["note"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
             return CheckIn(date: d, at: c["at"]?.stringValue ?? "\(d)T12:00:00.000Z", ratings: ratings,
-                           temperatureC: c["temperatureC"]?.finiteNumber.flatMap(cleanTemperature), note: note, items: items, triage: triage)
+                           temperatureC: c["temperatureC"]?.finiteNumber.flatMap(cleanTemperature), note: note, items: items, triage: triage,
+                           weightKg: c["weightKg"]?.finiteNumber.flatMap(cleanWeight))
         }.sorted { $0.date < $1.date }
         if let c = o["clinic"], let after = c["afterHours"]?.stringValue {
             s.clinic = ClinicContact(name: c["name"]?.stringValue, afterHours: after, daytime: c["daytime"]?.stringValue)
@@ -165,6 +166,7 @@ public enum PulseJSON {
             }
             x["ratings"] = .object(ratings)
             if let t = c.temperatureC { x["temperatureC"] = .number(t) }
+            if let w = c.weightKg { x["weightKg"] = .number(w) }
             if let n = c.note { x["note"] = .string(n) }
             if !c.items.isEmpty {
                 x["items"] = .array(c.items.map { .object(["symptom": .string($0.symptom), "attribute": .string($0.attribute), "value": .number(Double($0.value)), "quote": .string($0.quote)]) })
@@ -250,9 +252,9 @@ public func samplePulse(_ id: String, today: String, program: TriageProgram) -> 
 // MARK: - Controller
 
 public struct CheckInDraft: Sendable {
-    public var ratings: PulseRatings, temperatureC: Double?, note: String?, items: [PulseItem]
-    public init(ratings: PulseRatings, temperatureC: Double? = nil, note: String? = nil, items: [PulseItem] = []) {
-        self.ratings = ratings; self.temperatureC = temperatureC; self.note = note; self.items = items
+    public var ratings: PulseRatings, temperatureC: Double?, note: String?, items: [PulseItem], weightKg: Double?
+    public init(ratings: PulseRatings, temperatureC: Double? = nil, note: String? = nil, items: [PulseItem] = [], weightKg: Double? = nil) {
+        self.ratings = ratings; self.temperatureC = temperatureC; self.note = note; self.items = items; self.weightKg = weightKg
     }
 }
 
@@ -282,6 +284,13 @@ public final class PulseController {
     public var result: TriageResult? { todayCheckIn.map { _ in triage(program, state.checkins, today) } }
     public var story: SymptomStory { symptomStory(state.checkins, today) }
     public var agenda: [AgendaContribution] { pulseAgendaItems(state.checkins, today).map(AgendaContribution.init(pulse:)) }
+    /// Tiring days in a row, when the visit agenda asks about daily activity (else nil).
+    public var activityDays: Int? {
+        guard case .number(let n) = pulseAgendaItems(state.checkins, today).first(where: { $0.id == "pulse-activity" })?.params["days"] else { return nil }
+        return Int(n)
+    }
+    /// The first and latest weights of the last 30 days (nil with fewer than two).
+    public var weight: WeightChange? { weightChange(state.checkins, today) }
     public var drift: [DriftProposal] {
         let s = state
         var ecog: Int?
@@ -327,7 +336,7 @@ public final class PulseController {
     public func save(_ draft: CheckInDraft) -> TriageResult {
         let note = draft.note?.trimmingCharacters(in: .whitespacesAndNewlines)
         var base = CheckIn(date: today, at: clock.nowIso(), ratings: mergeItems(draft.ratings, draft.items), temperatureC: draft.temperatureC,
-                           note: note?.isEmpty == false ? note : nil, items: draft.items)
+                           note: note?.isEmpty == false ? note : nil, items: draft.items, weightKg: draft.weightKg)
         let r = triage(program, state.checkins.filter { $0.date != today } + [base], today)
         base.triage = StoredTriage(level: r.level, rules: r.fired.map(\.id), revision: r.revision)
         change { s in s.checkins = (s.checkins.filter { $0.date != base.date } + [base]).sorted { $0.date < $1.date }.suffix(400).map { $0 } }
