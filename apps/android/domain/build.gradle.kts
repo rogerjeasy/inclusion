@@ -16,6 +16,8 @@ tasks.test {
     inputs.dir(rootProject.file("../../packages/conformance/triage")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(rootProject.file("../../packages/conformance/records/triage-program-1.json")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootProject.file("../../packages/conformance/hearth")).withPathSensitivity(PathSensitivity.RELATIVE)
+    // The on-device audit of the judge.
+    inputs.dir(rootProject.file("../../packages/conformance/audit")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {
