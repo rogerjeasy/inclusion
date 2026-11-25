@@ -49,6 +49,16 @@ class HearthConformanceTest {
     }
 
     @Test
+    fun relayAuditLabels() {
+        val cases = load("envelope")["auditLabels"]!!.jsonObject["cases"]!!.jsonArray.map { it.jsonObject }
+        assertTrue(cases.isNotEmpty())
+        for (c in cases) {
+            val want = c["labels"]!!.jsonArray.map { it.jsonPrimitive.content }
+            assertEquals(want, Envelope.relayAuditLabels(c["text"]!!.jsonPrimitive.content), c["name"].toString())
+        }
+    }
+
+    @Test
     fun envelope() {
         val v = load("envelope")
         for (c in v["cases"]!!.jsonArray.map { it.jsonObject }) {

@@ -108,6 +108,10 @@ enum class DocKind { members, circle, caps, alerts, facts, results, screening }
 object Envelope {
     const val FORMAT = 1
     const val JUDGE_PROMPT_PREFIX = "You check one patient's facts against clinical-trial criteria."
+    /** The on-device audit's prompt (buildAuditPrompt's first line): the only other prompt a host runs. */
+    const val AUDIT_PROMPT_PREFIX = "You check ONE statement about a patient against the FACTS."
+    const val MAX_AUDIT_PROMPT_CHARS = 4_000
+    const val MAX_AUDIT_REPLY_CHARS = 1_000
     const val BOX_INFO = "hearth-box-v1"
     val ALERT_MESSAGE_KEYS = setOf("hearth.alertMsg.redFlag", "hearth.alertMsg.test")
     val BOX_TTL_HOURS = mapOf("hearthDocs" to 720, "hearthInbox" to 24, "hearthKeys" to 720, "hearthPair" to 1)
@@ -278,7 +282,7 @@ object Envelope {
 
     fun parseRequest(e: JsonElement?): JsonObject? {
         val o = obj(e) ?: return null
-        if (!o.only("t", "v", "id", "from", "name", "prompt", "questions", "at") || str(o["t"]) != "judge-req" || int(o["v"]) != FORMAT) return null
+        if (!o.only("t", "v", "id", "from", "name", "prompt", "questions", "at", "audits") || str(o["t"]) != "judge-req" || int(o["v"]) != FORMAT) return null
         if (str(o["id"])?.let(MSG_ID::matches) != true || !isPub(o["from"]) || !isName(o["name"]) || !isTime(o["at"])) return null
         val prompt = str(o["prompt"]) ?: return null
         if (prompt.length > 12_000 || !prompt.startsWith(JUDGE_PROMPT_PREFIX)) return null
@@ -286,19 +290,65 @@ object Envelope {
         if (qs.isEmpty() || qs.size > 5) return null
         val ok = qs.all { q ->
             val qo = obj(q)
-            qo != null && qo.only("label", "qhash") && str(qo["label"])?.let { Regex("^q[1-5]$").matches(it) } == true &&
+            qo != null && qo.only("label", "qhash") && str(qo["label"])?.let { LABEL.matches(it) } == true &&
                 str(qo["qhash"])?.let { Regex("^[A-Za-z0-9:_-]{1,80}$").matches(it) } == true
         }
-        return if (ok) o else null
+        if (!ok) return null
+        val audits = o["audits"] ?: return o
+        val labels = qs.mapNotNull { str(obj(it)?.get("label")) }.toSet()
+        return if (auditsOk(audits, labels)) o else null
+    }
+
+    private val LABEL = Regex("^q[1-5]$")
+
+    /** 1 to 5 audit prompts, at most one per question of the batch, each a real audit prompt. */
+    private fun auditsOk(e: JsonElement, labels: Set<String>): Boolean {
+        val list = e as? JsonArray ?: return false
+        if (list.isEmpty() || list.size > 5) return false
+        val seen = mutableSetOf<String>()
+        return list.all { a ->
+            val ao = obj(a) ?: return@all false
+            val label = str(ao["label"])
+            val prompt = str(ao["prompt"])
+            ao.only("label", "prompt") && label != null && label in labels && seen.add(label) &&
+                prompt != null && prompt.length <= MAX_AUDIT_PROMPT_CHARS && prompt.startsWith(AUDIT_PROMPT_PREFIX)
+        }
+    }
+
+    /** The host's audit readings: an object of at most 5 labels, each a string of at most 1000 characters. */
+    private fun auditRepliesOk(e: JsonElement): Boolean {
+        val o = obj(e) ?: return false
+        return o.size <= 5 && o.all { (k, v) -> LABEL.matches(k) && (str(v)?.length ?: Int.MAX_VALUE) <= MAX_AUDIT_REPLY_CHARS }
+    }
+
+    /**
+     * The host's side of the relayed audit: the labels its own judge reply answered APPLIES or
+     * DOES_NOT_APPLY, read loosely (the requester's validator decides what counts), sorted.
+     */
+    fun relayAuditLabels(text: String): List<String> {
+        val t = text.trim()
+        val fenced = Regex("^```(?:json)?\\s*\\n?([\\s\\S]*?)\\n?```$").find(t)
+        val payload = parseJson(fenced?.groupValues?.get(1)?.trim() ?: t)
+        val list = (payload as? JsonObject)?.get("verdicts") ?: payload
+        if (list !is JsonArray) return emptyList()
+        val out = sortedSetOf<String>()
+        for (item in list) {
+            val io = obj(item) ?: continue
+            val id = str(io["id"]) ?: continue
+            if (!LABEL.matches(id)) continue
+            val v = str(io["verdict"])
+            if (v == "APPLIES" || v == "DOES_NOT_APPLY") out += id
+        }
+        return out.toList()
     }
 
     fun parseResponse(e: JsonElement?): JsonObject? {
         val o = obj(e) ?: return null
-        if (!o.only("t", "v", "id", "status", "text") || str(o["t"]) != "judge-res" || int(o["v"]) != FORMAT) return null
+        if (!o.only("t", "v", "id", "status", "text", "audits") || str(o["t"]) != "judge-res" || int(o["v"]) != FORMAT) return null
         if (str(o["id"])?.let(MSG_ID::matches) != true) return null
         return when (str(o["status"])) {
-            "OK" -> o.takeIf { (str(it["text"])?.length ?: Int.MAX_VALUE) <= 4_000 }
-            "DECLINED", "UNAVAILABLE" -> o.takeIf { it["text"] == null }
+            "OK" -> o.takeIf { (str(it["text"])?.length ?: Int.MAX_VALUE) <= 4_000 && (it["audits"]?.let(::auditRepliesOk) ?: true) }
+            "DECLINED", "UNAVAILABLE" -> o.takeIf { it["text"] == null && it["audits"] == null }
             else -> null
         }
     }
