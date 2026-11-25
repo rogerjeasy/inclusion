@@ -26,8 +26,11 @@ import app.inclusion.domain.engine.ValidatedVerdict
 import app.inclusion.domain.engine.ValidationReason
 import app.inclusion.domain.engine.Verdict
 import app.inclusion.domain.engine.Verdicts
+import app.inclusion.domain.engine.applyAudit
+import app.inclusion.domain.engine.auditTargets
 import app.inclusion.domain.engine.mergeVerdicts
 import app.inclusion.domain.engine.planJudging
+import app.inclusion.domain.engine.readAuditReply
 import app.inclusion.domain.engine.screen
 import app.inclusion.domain.engine.settleQuestions
 import app.inclusion.domain.engine.summarize
@@ -58,6 +61,10 @@ data class ScreeningStats(
     val retriedInCloud: Int = 0,
     /** Hearth: questions answered on a trusted family device (end to end encrypted). */
     val judgedOnFamily: Int = 0,
+    /** On-device audit: definite device answers asked again on the device. */
+    val audited: Int = 0,
+    /** Of audited: answers the audit did not confirm, turned into Unknown (or retried in the cloud). */
+    val auditDropped: Int = 0,
 )
 
 /**
@@ -159,6 +166,8 @@ suspend fun runScreening(
     var unknown = 0
     var onFamily = 0
     var retried = 0
+    var audited = 0
+    var auditDropped = 0
     var rulesOnly = false
     val sources = LinkedHashMap<String, VerdictSource>()
     for (q in settledByRules) sources[q] = VerdictSource.RULES
@@ -209,10 +218,27 @@ suspend fun runScreening(
                 break@rounds
             }
             var validated = validateJudgeReply(reply, batch, summary)
+            val viaFamily = result.rung == JudgeRung.FAMILY_DEVICE
+            // On-device audit: every definite answer this device gave is asked again, one at a time,
+            // with the stricter audit prompt; it stays only if both readings agree (fail closed).
+            // A family device's answers and the cloud's are not audited.
+            if (source == InferenceSource.ON_DEVICE && !viaFamily) {
+                val targets = auditTargets(validated, batch).map { it.qhash }.toSet()
+                val checked = HashMap<String, ValidatedVerdict>()
+                for (q in batch.questions) {
+                    if (q.qhash !in targets || !currentCoroutineContext().isActive) continue
+                    val a = judge.audit(summary, q) ?: break // this port has no audit
+                    val first = validated.firstOrNull { it.qhash == q.qhash } ?: continue
+                    val second = applyAudit(first, if (a.source == InferenceSource.ON_DEVICE) readAuditReply(a.reply) else null)
+                    audited++
+                    if (second !== first) auditDropped++
+                    checked[q.qhash] = second
+                }
+                validated = validated.map { checked[it.qhash] ?: it }
+            }
             current = mergeVerdicts(current, validated)
             questions += batch.questions.size
             done += batch.questions.size
-            val viaFamily = result.rung == JudgeRung.FAMILY_DEVICE
             if (viaFamily && reply !is JudgeReply.Error) onFamily += batch.questions.size
             else if (source == InferenceSource.ON_DEVICE) onDevice += batch.questions.size
             if (source == InferenceSource.IN_CLOUD) inCloud += batch.questions.size
@@ -258,6 +284,8 @@ suspend fun runScreening(
         settledByRules = settledByRules.size,
         retriedInCloud = retried,
         judgedOnFamily = onFamily,
+        audited = audited,
+        auditDropped = auditDropped,
     )
     if (paused == null) onEvent(ScreeningEvent.Done(stats))
     return ScreeningOutput(results, current, stats, paused, sources, settledByRules)

@@ -7,6 +7,7 @@ import app.inclusion.domain.DeidentifiedSummary
 import app.inclusion.domain.engine.CriteriaProgram
 import app.inclusion.domain.engine.JudgeBatch
 import app.inclusion.domain.engine.JudgeError
+import app.inclusion.domain.engine.JudgeQuestion
 import app.inclusion.domain.engine.JudgeReply
 import app.inclusion.domain.hearth.JudgeRung
 import kotlinx.serialization.json.JsonElement
@@ -162,6 +163,13 @@ interface JudgePort {
      */
     suspend fun judgeInCloud(summary: DeidentifiedSummary, batch: JudgeBatch, mode: PrivacyMode): JudgeResult =
         JudgeResult(JudgeReply.Error(JudgeError.SDK), null, ModelFault.UNAVAILABLE)
+
+    /**
+     * On-device audit (the domain's Audit.kt): asks this device's model one question again with the
+     * stricter audit prompt, ONLY_ON_DEVICE whatever the dial says. Null, the default, where no
+     * on-device model can run it (then device answers are not audited).
+     */
+    suspend fun audit(summary: DeidentifiedSummary, question: JudgeQuestion): JudgeResult? = null
 
     /** Loads the on-device model before a screening, so the first question isn't slow (PLT-02). */
     suspend fun warmUp() {}
