@@ -46,7 +46,31 @@ private func strings(_ j: JSONValue?, _ k: String) -> [String] { (j?[k]?.arrayVa
                 "alerts": .array(alerts.map { a in .object([
                     "therapyClass": .string(a.therapyClass), "drug": .string(a.drug), "expiresOn": .string(a.expiresOn),
                     "closes": .array(a.closes.map { .object(["nctId": .string($0.nctId), "title": .string($0.title), "distanceKm": $0.distanceKm.map(JSONValue.number) ?? .null]) }),
+                    "nearestKm": nearestClosingKm(a).map(JSONValue.number) ?? .null,
                 ]) }),
+            ])
+            #expect(got == c["expect"]!, "\(str(c, "id"))")
+        }
+    }
+
+    @Test func drugExplainerPromptMatchesTheSharedVectors() {
+        let drugs = TestData().drugs
+        for c in suite("drug-explainer.json") {
+            let i = c["input"]!
+            let got: JSONValue = PublicDrugPrompt.make(drug: str(i, "drug"), language: str(i, "language"), table: drugs).map {
+                .object(["drug": .string($0.drug), "therapyClass": .string($0.therapyClass), "text": .string($0.text)])
+            } ?? .null
+            #expect(got == c["expect"]!, "\(str(c, "id"))")
+        }
+    }
+
+    @Test func agendaPolishingMatchesTheSharedVectors() {
+        for c in suite("agenda-polish.json") {
+            let i = c["input"]!
+            let lines = (i["lines"]?.arrayValue ?? []).map { AgendaLine(id: str($0, "id"), text: str($0, "text"), keep: strings($0, "keep")) }
+            let got: JSONValue = .object([
+                "prompt": polishPrompt(lines, language: str(i, "language")).map(JSONValue.string) ?? .null,
+                "accepted": .object(validatePolish(lines, i["reply"]).mapValues(JSONValue.string)),
             ])
             #expect(got == c["expect"]!, "\(str(c, "id"))")
         }
@@ -121,6 +145,50 @@ struct VisitLoopControllerTests {
         _ = try await loop.shareAgenda(loop.next)
         let agenda = relay.shared.last?["agenda"]?.arrayValue ?? []
         #expect(agenda.contains { $0["id"]?.stringValue == "door:alert:ANTIMETABOLITE" } && agenda.allSatisfy { $0["sourceRef"] == nil })
+    }
+
+    private func controller(device: DeviceModelPort, explainer: ExplainerPort, uid: String, anonymous: Bool) async -> PatientController {
+        let box = self.box
+        let c = PatientController(services: PatientServices(
+            openVault: { uid in box.vaultFor(uid) }, ledger: MemoryLedger(), trials: FixtureTrials(bundle: bundle), judge: FakeJudge(), device: device,
+            relay: relay, reports: NoReports(), config: FakeConfig(), data: TestData(), clock: FixedClock(), preferences: MemoryPrefs(), explainer: explainer))
+        c.start(); c.bindSession(SessionUser(uid: uid, anonymous: anonymous))
+        for _ in 0..<100 where !c.ready { await Task.yield(); try? await Task.sleep(nanoseconds: 20_000_000) }
+        return c
+    }
+
+    @Test func theDrugExplainerAsksWithThePublicNameOnlyAndNeverTheCloudInADemo() async {
+        let explainer = DrugExplainerSpy()
+        let demo = VisitLoopController(patient: await controller(device: NoModel(), explainer: explainer, uid: "demo", anonymous: true), hour: { 9 })
+        #expect(await demo.explainDrug("capecitabine", language: "en") == .glossary(therapyClass: "ANTIMETABOLITE"))
+        #expect(explainer.asked.map(\.1) == [false], "a demo never asks the cloud")
+        #expect(explainer.asked.first?.0.contains("the medicine capecitabine") == true)
+        #expect(await demo.explainDrug("capecitabine 1000 mg/m2", language: "en") == .glossary(therapyClass: nil), "free text builds no prompt")
+        #expect(explainer.asked.count == 1)
+        let account = VisitLoopController(patient: await controller(device: NoModel(), explainer: explainer, uid: "u1", anonymous: false), hour: { 9 })
+        #expect(await account.explainDrug("capecitabine", language: "en") == .model(text: "Capecitabine is a chemotherapy pill.", source: .IN_CLOUD))
+    }
+
+    @Test func agendaPolishingRunsOnTheDeviceAndKeepsOnlyFaithfulRewrites() async {
+        let lines = [AgendaLine(id: "unknown:lvef_percent", text: "Ask for your LVEF result. It decides 7 trials.", keep: ["LVEF"])]
+        let none = VisitLoopController(patient: await controller(device: NoModel(), explainer: NoExplainer(), uid: "u1", anonymous: false), hour: { 9 })
+        #expect(await none.polishAgenda(lines, language: "en") == .unavailable)
+        let device = FakeDevice()
+        device.readings[.agendaPolish] = ["items": [["id": "unknown:lvef_percent", "text": "Could you share my LVEF result? It decides 7 trials."]]]
+        let loop = VisitLoopController(patient: await controller(device: device, explainer: NoExplainer(), uid: "u2", anonymous: false), hour: { 9 })
+        #expect(await loop.polishAgenda(lines, language: "en") == .polished(["unknown:lvef_percent": "Could you share my LVEF result? It decides 7 trials."]))
+        #expect(device.calls == [.agendaPolish], "only the on-device task runs")
+        #expect(await loop.polishAgenda(lines, language: "pt") == .polished([:]))
+        #expect(device.calls.count == 1)
+    }
+}
+
+final class DrugExplainerSpy: ExplainerPort, @unchecked Sendable {
+    var asked: [(String, Bool)] = []
+    func explain(_ prompt: PublicTestPrompt, allowCloud: Bool) async -> Explanation? { nil }
+    func explain(_ prompt: PublicDrugPrompt, allowCloud: Bool) async -> Explanation? {
+        asked.append((prompt.text, allowCloud))
+        return allowCloud ? Explanation(text: "Capecitabine is a chemotherapy pill.", source: .IN_CLOUD) : nil
     }
 }
 

@@ -217,4 +217,42 @@ public final class VisitLoopController {
 
     /// Shares the brief with this agenda through the encrypted Round-Trip link.
     public func shareAgenda(_ visit: Visit?) async throws -> SharedBrief { try await patient.shareBrief(extra: briefExtras(visit)) }
+
+    // MARK: The hybrid extras
+
+    /// The public drug explainer: only the drug's public name from the RxNorm table is asked (never a
+    /// dose, a date or a note). A demo never asks the cloud.
+    public func explainDrug(_ drug: String, language: String) async -> DrugExplainOutcome {
+        guard let prompt = PublicDrugPrompt.make(drug: drug, language: language, table: services.data.drugs) else { return .glossary(therapyClass: nil) }
+        let gen = patient.generation
+        let r = await services.explainer.explain(prompt, allowCloud: !patient.isDemo)
+        await patient.refreshLedger()
+        // Public text only, and nothing is written; still, an answer is not shown in another workspace.
+        guard let r, gen == patient.generation else { return .glossary(therapyClass: prompt.therapyClass) }
+        return .model(text: r.text, source: r.source)
+    }
+
+    /// Optional polishing of the agenda's wording, ON THE DEVICE only; failed lines keep their wording.
+    public func polishAgenda(_ lines: [AgendaLine], language: String) async -> PolishOutcome {
+        guard let prompt = polishPrompt(lines, language: language) else { return .polished([:]) }
+        guard await services.device.availability() == .available else { return .unavailable }
+        let gen = patient.generation
+        // The device-only port: the agenda's lines never go to the cloud.
+        let reply = await patient.deviceReading(.agendaPolish, prompt)
+        guard gen == patient.generation else { return .polished([:]) }
+        return .polished(validatePolish(lines, reply))
+    }
+}
+
+/// "What is capecitabine?": what answered the public question.
+public enum DrugExplainOutcome: Sendable, Equatable {
+    case model(text: String, source: InferenceSource)
+    /// No model answered: the built-in entry for the drug's class (visitLoop_drugGlossary_<class>).
+    case glossary(therapyClass: String?)
+}
+
+/// The agenda's wording polished on the device: accepted rewrites by line ID, or no model here.
+public enum PolishOutcome: Sendable, Equatable {
+    case polished([String: String])
+    case unavailable
 }

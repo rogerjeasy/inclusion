@@ -223,6 +223,10 @@ public func doorAlert(_ s: DoorCheckSummary, drug: String, distances: [String: D
                      before: s.before, createdAt: at, expiresOn: expires)
 }
 
+/// How far the nearest trial the alert would close is (km), for the headline ("including one 64 km
+/// away"); nil when no closing trial has a known distance.
+public func nearestClosingKm(_ a: DoorAlert) -> Double? { a.closes.compactMap { $0.distanceKm }.filter(\.isFinite).min() }
+
 public func activeAlerts(_ s: VisitLoopState, today: String) -> [DoorAlert] { s.alerts.filter { $0.expiresOn >= today && $0.dismissedAt == nil } }
 
 public func withAlerts(_ s: VisitLoopState, _ alerts: [DoorAlert]) -> VisitLoopState {
