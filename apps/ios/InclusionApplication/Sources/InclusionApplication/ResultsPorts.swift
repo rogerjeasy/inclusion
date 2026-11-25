@@ -1,6 +1,7 @@
 // Ports Results Before the Call needs from InclusionInfra.
 import Foundation
 import InclusionDomain
+import InclusionRecords
 
 public struct Explanation: Sendable, Equatable {
     public let text: String
@@ -21,11 +22,16 @@ public struct Explanation: Sendable, Equatable {
 public protocol ExplainerPort: Sendable {
     /// `allowCloud` is false in a demo: a demo never spends on a cloud model (on-device, then the glossary).
     func explain(_ prompt: PublicTestPrompt, allowCloud: Bool) async -> Explanation?
+    /// Visit Loop's "What is capecitabine?" on the same route. Its only input is a PublicDrugPrompt,
+    /// buildable from the RxNorm table only.
+    func explain(_ prompt: PublicDrugPrompt, allowCloud: Bool) async -> Explanation?
 }
 
 public extension ExplainerPort {
     /// Outside a demo: the cloud may be used (when the build and the kill switch allow it).
     func explain(_ prompt: PublicTestPrompt) async -> Explanation? { await explain(prompt, allowCloud: true) }
+    /// A port without a drug route answers nothing (the glossary entry for the class is shown).
+    func explain(_ prompt: PublicDrugPrompt, allowCloud: Bool) async -> Explanation? { nil }
 }
 
 /// New clinical records since the last check (HealthKit anchored query), on the device.

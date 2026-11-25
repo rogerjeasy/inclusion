@@ -69,6 +69,8 @@ public enum LedgerPurpose: String, Sendable, CaseIterable {
     case ROUTING_TELEMETRY, IMPACT_COUNT, PUSH_REGISTRATION
     /// RBC-06: the public test explainer (a test's public name only; prefers the cloud).
     case MODEL_PUBLIC_EXPLAINER
+    /// Visit Loop: the public drug explainer (a medicine's public name only; prefers the cloud).
+    case MODEL_PUBLIC_DRUG_EXPLAINER
     /// Hearth (PRV-14): pairing, encrypted shared updates, the relay to and from a family device.
     case HEARTH_PAIRING, HEARTH_SYNC, HEARTH_RELAY_REQUEST, HEARTH_RELAY_VERDICTS, HEARTH_RELAY_SERVE
     /// Hearth push: this device's Cloud Messaging token under a random slot, and a content-free ping.
@@ -161,7 +163,7 @@ public extension JudgePort {
 }
 
 /// What a device-only model call is for; each has its own structured (@Generable) reading.
-public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, crossroads, afterVisit, narrative, reportPhoto, pulse, relayJudge }
+public enum DeviceTask: String, Sendable, CaseIterable { case lens, interview, qa, crossroads, afterVisit, narrative, reportPhoto, pulse, relayJudge, agendaPolish }
 
 /// Always on-device, whatever the Privacy Dial says (Pathology Lens, interview, Trial Q&A). It can
 /// never fall back to the cloud (ONLY_ON_DEVICE, on Apple's Foundation Models SystemLanguageModel). Text only on iOS: a photo is

@@ -14,6 +14,7 @@ import Foundation
 import FoundationModels
 import InclusionApplication
 import InclusionDomain
+import InclusionRecords
 import UserNotifications
 
 let firestoreHost = "firestore.googleapis.com"
@@ -190,10 +191,20 @@ public final class Egress: @unchecked Sendable {
 extension Egress {
     /// One public explanation through Gemini in Firebase AI Logic (ExplainerRouter records it first).
     func cloudExplain(_ prompt: PublicTestPrompt, model: String) async throws -> String {
+        try await cloudExplainPublic(prompt.text, model: model)
+    }
+
+    /// Visit Loop's public drug explainer (a PublicDrugPrompt only: a drug's public name).
+    func cloudExplain(_ prompt: PublicDrugPrompt, model: String) async throws -> String {
+        try await cloudExplainPublic(prompt.text, model: model)
+    }
+
+    /// Only ever called with the text of a PublicTestPrompt or a PublicDrugPrompt (above).
+    private func cloudExplainPublic(_ publicText: String, model: String) async throws -> String {
         #if compiler(>=6.4) && canImport(GeminiLanguageModel)
         if #available(iOS 27.0, macOS 27.0, *) {
             let gemini = FirebaseAI.firebaseAI(backend: .googleAI()).geminiLanguageModel(name: model)
-            return try await LanguageModelSession(model: gemini).respond(to: prompt.text).content
+            return try await LanguageModelSession(model: gemini).respond(to: publicText).content
         }
         #endif
         throw CloudUnavailable()

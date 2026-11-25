@@ -141,6 +141,19 @@ extension NarrativeReply {
     var json: JSONValue { ["sentences": .array(sentences.map { ["text": .string($0.text), "cites": .array($0.cites.map(JSONValue.string))] })] }
 }
 
+/// Visit Loop: the agenda's lines, reworded on the device; the caller keeps only faithful ones.
+@Generable struct AgendaPolishReply {
+    @Generable struct Item {
+        @Guide(description: "The line's id, exactly as given in brackets") var id: String
+        @Guide(description: "The line, reworded, keeping every number, date, trial ID and name") var text: String
+    }
+    @Guide(description: "One item per line") var items: [Item]
+}
+
+extension AgendaPolishReply {
+    var json: JSONValue { ["items": .array(items.map { ["id": .string($0.id), "text": .string($0.text)] })] }
+}
+
 // Visit Loop: an After-Visit Summary in three fact groups, each item with its exact words.
 @Generable struct AvsAnswerReading {
     @Guide(description: "The fact id from the allowed list") var id: String
@@ -459,6 +472,8 @@ struct FoundationModelsGenerator: DeviceGenerator {
         case .pulse: return try await session.respond(to: prompt, generating: PulseTextReading.self).content.json
         // Hearth: a relayed judge batch, answered here for a family member (ONLY_ON_DEVICE).
         case .relayJudge: return try await session.respond(to: prompt, generating: RelayJudgeReply.self).content.json
+        // Visit Loop: the agenda's wording, polished here; the caller validates every line.
+        case .agendaPolish: return try await session.respond(to: prompt, generating: AgendaPolishReply.self).content.json
         }
     }
 }
