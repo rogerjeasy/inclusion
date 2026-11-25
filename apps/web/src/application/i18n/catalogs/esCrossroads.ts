@@ -3,6 +3,9 @@
 export const esCrossroads = {
   crossroads: {
     nav: 'Encrucijada',
+    fromDoor: 'Comparar caminos en Encrucijada',
+    fromDoorHint:
+      'Abre Encrucijada con este tratamiento como camino A, junto a un ensayo y a esperar, para ver qué dejaría abierto cada camino.',
     eyebrow: 'Encrucijada',
     title: '¿Qué dejaría abierto cada camino?',
     lede: 'Arme de dos a cuatro caminos. Para cada uno, vea qué ensayos siguen abiertos, cuáles se cierran y cuáles se abren más tarde en una fecha. Calculado en este dispositivo con sus datos confirmados.',

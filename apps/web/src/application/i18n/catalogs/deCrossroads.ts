@@ -3,6 +3,9 @@
 export const deCrossroads = {
   crossroads: {
     nav: 'Weggabelung',
+    fromDoor: 'Wege in der Weggabelung vergleichen',
+    fromDoorHint:
+      'Öffnet die Weggabelung mit dieser Behandlung als Weg A, neben einer Studie und dem Abwarten, um zu sehen, was jeder Weg offen ließe.',
     eyebrow: 'Weggabelung',
     title: 'Was ließe jeder Weg offen?',
     lede: 'Legen Sie zwei bis vier Wege an. Für jeden sehen Sie, welche Studien offen bleiben, welche sich schließen und welche sich später an einem Datum öffnen. Auf diesem Gerät aus Ihren bestätigten Angaben berechnet.',

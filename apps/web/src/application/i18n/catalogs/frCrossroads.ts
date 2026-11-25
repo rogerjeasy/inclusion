@@ -3,6 +3,9 @@
 export const frCrossroads = {
   crossroads: {
     nav: 'Carrefour',
+    fromDoor: 'Comparer les chemins dans Carrefour',
+    fromDoorHint:
+      'Ouvre Carrefour avec ce traitement comme chemin A, à côté d’un essai et de l’attente, pour voir ce que chaque chemin laisserait ouvert.',
     eyebrow: 'Carrefour',
     title: 'Que laisserait ouvert chaque chemin ?',
     lede: 'Construisez deux à quatre chemins. Pour chacun, voyez quels essais restent ouverts, lesquels se ferment et lesquels s’ouvrent plus tard à une date. Calculé sur cet appareil à partir de vos informations confirmées.',

@@ -5,6 +5,9 @@
 export const enCrossroads = {
   crossroads: {
     nav: 'Crossroads',
+    fromDoor: 'Compare paths in Crossroads',
+    fromDoorHint:
+      'Opens Crossroads with this treatment as path A, next to a trial and waiting, to see what each path would leave open.',
     eyebrow: 'Crossroads',
     title: 'What would each path leave open?',
     lede: 'Build two to four paths. For each one, see which trials stay open, which close, and which open later on a date. Worked out on this device from your confirmed facts.',

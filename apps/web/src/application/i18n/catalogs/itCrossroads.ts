@@ -3,6 +3,9 @@
 export const itCrossroads = {
   crossroads: {
     nav: 'Bivio',
+    fromDoor: 'Confronta i percorsi nel Bivio',
+    fromDoorHint:
+      'Apre il Bivio con questa terapia come percorso A, accanto a uno studio e all’attesa, per vedere cosa lascerebbe aperto ogni percorso.',
     eyebrow: 'Bivio',
     title: 'Che cosa lascerebbe aperto ogni percorso?',
     lede: 'Costruisca da due a quattro percorsi. Per ognuno, veda quali studi restano aperti, quali si chiudono e quali si aprono più avanti in una data. Calcolato su questo dispositivo dai suoi dati confermati.',
