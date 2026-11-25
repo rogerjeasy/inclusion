@@ -87,6 +87,14 @@ function RouteSummary({ stats, isDemo }: { stats: ScreeningStats; isDemo: boolea
           )}
         </p>
       )}
+      {(stats.audited ?? 0) > 0 && (
+        <p className="fine-print muted">
+          {t('results.routeAudited', {
+            checked: n(stats.audited ?? 0),
+            dropped: n(stats.auditDropped ?? 0),
+          })}
+        </p>
+      )}
       <p className="fine-print">
         <Link to={PATHS.privacy}>{t('results.routeLedger')}</Link>
       </p>

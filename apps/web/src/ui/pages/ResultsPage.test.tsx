@@ -172,7 +172,9 @@ describe('Results', () => {
     });
     const empty = await screen.findByRole('region', { name: 'No trial is a possible match yet' });
     const e = within(empty);
-    expect(e.getByText('Your closest trials are listed above. These steps can open more doors:')).toBeInTheDocument();
+    expect(
+      e.getByText('Your closest trials are listed above. These steps can open more doors:'),
+    ).toBeInTheDocument();
     expect(e.getByRole('link', { name: 'Widen how far you can travel.' })).toHaveAttribute(
       'href',
       '/facts#travel',
@@ -253,6 +255,60 @@ describe('Results', () => {
     expect(screen.getByText('Cloud AI (de-identified summary)')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'See every request in the Privacy ledger' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('the on-device audit, made visible', () => {
+  it('says how many device answers were checked a second time and how many were not used', async () => {
+    const withQuestion = fakeProgram('NCT90000011', {
+      soft: [
+        {
+          id: 's1',
+          kind: 'INCLUSION',
+          span: 'ECOG 0-1 with no recent decline',
+          question: 'The patient has ECOG 0 or 1 with no recent decline.',
+          plainQuestion: 'Can you do your usual activities?',
+          facts: ['ecog'],
+          qhash: 'q-audit',
+        },
+      ],
+    });
+    const deviceAnswer = async (
+      summary: { lines: readonly { factId: string; label: string; unknown: boolean }[] },
+      batch: { questions: readonly { label: string; facts: readonly string[] }[] },
+    ) => {
+      const known = new Map(
+        summary.lines.filter((l) => !l.unknown).map((l) => [l.factId, l.label]),
+      );
+      const items = batch.questions.map((q) => {
+        const cite = q.facts.map((f) => known.get(f)).filter(Boolean);
+        return { id: q.label, verdict: cite.length > 0 ? 'APPLIES' : 'UNKNOWN', facts: cite };
+      });
+      return {
+        reply: { kind: 'TEXT' as const, text: JSON.stringify(items) },
+        source: 'ON_DEVICE' as const,
+      };
+    };
+    await renderPatient('/results', {
+      account: true,
+      programs: [...PROGRAMS, withQuestion],
+      state: { facts: BREAST_FACTS },
+      patient: {
+        judge: {
+          judge: deviceAnswer as never,
+          audit: async () => ({
+            reply: { kind: 'TEXT', text: '{"value":"1","check":"not shown","verdict":"UNKNOWN"}' },
+            source: 'ON_DEVICE',
+          }),
+        },
+      },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Check trials now' }));
+    expect(
+      await screen.findByText(
+        /Answers this device checked a second time, comparing the numbers: 1\. Not confirmed, so not used: 1\./,
+      ),
     ).toBeInTheDocument();
   });
 });
