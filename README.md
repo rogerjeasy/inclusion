@@ -1,590 +1,341 @@
-# Inclusion: the private co-pilot for life with cancer
-
-Twenty seconds a day to feel heard, understand your results and get ready for your next visit.
-Quietly, every daily interaction keeps the patient's clinical-trial options current, so they never
-discover too late that a door has closed. **The cloud reads medicine. Your phone reads you.**
-
-The cloud compiles _public_ oncology knowledge once (recruiting trials, a symptom-triage program, test
-explanations). The patient's own device applies it to them, privately, every day. Every decision
-about **where the AI runs** is made by data class and shown to the patient. Built on **Firebase AI
-Logic** for web, Android and iOS. Apache-2.0.
-
-**Live app:** https://inclusion-2fd28-app.web.app (no account, synthetic patients only)
-
-## TL;DR for judges
-
-Tap **Try the demo** and pick **Rosa** (synthetic). The app has four tabs: **Today, Doors, Records,
-Circle** (a bottom tab bar on phones, a sidebar on wide screens).
-
-1. **Today → Daily Pulse.** "Use Rosa's words": the on-device model turns _"mouth sores, can't eat
-   much, felt hot last night 38.4"_ into graded symptom items, each quoting her words. A deterministic
-   triage program (never the model) shows a red card with the clinic's number first.
-2. **Today → New results.** Her recovered blood count and a CT report arrive. The report's "what
-   changed" sentence is shown word for word; "What is a CEA test?" is public, so it may use the cloud,
-   on the same screen as the private on-device reading. Then: which trials' blood-count rules now pass.
-3. **Today → Visits.** The agenda leads with the one question that settles the most trials. Snap the
-   After-Visit Summary: "Plan: start capecitabine" fires **Door Check** before the first dose.
-4. **Doors.** Follow the demo rail: **Confirm all and check trials** (485 real recruiting trials).
-   **How each answer was reached** counts rules, answers prepared in advance, this device, the
-   on-device audit, a family device and the cloud. Open a trial and tap a rule for the evidence trail.
-   **Crossroads** shows what each treatment path leaves open.
-5. **Circle.** The family circle (a family laptop with Gemini Nano can answer for a phone without one,
-   end to end encrypted), the Privacy dial, and the **Privacy Ledger** of every request with its size
-   and data class.
-
-<p>
-  <img src="brand/screenshots/evidence-trail.png" alt="Evidence trail: the rule ECOG 0-2 as written, settled by the rules on this device with no AI, from the fact ECOG 1 and the sentence in the record it came from" width="49%">
-  <img src="brand/screenshots/privacy-dial.png" alt="Where the AI runs: Device only, or Device first with a private cloud backup, and a button to see exactly what would leave" width="49%">
+<p align="center">
+  <img src="brand/png/inclusion-icon-rounded-256.png" width="112" alt="Inclusion: a figure stepping through an open door into the light">
 </p>
+
+<h1 align="center">Inclusion</h1>
+
+<p align="center">
+  <strong>The private co-pilot for life with cancer.</strong><br>
+  <em>The cloud reads medicine. Your phone reads you.</em>
+</p>
+
+<p align="center">
+  <a href="https://github.com/rogerjeasy/inclusion/actions/workflows/ci.yml"><img alt="CI: web, Firebase, Android and iOS" src="https://github.com/rogerjeasy/inclusion/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-2D6A5A"></a>
+  <img alt="Firebase AI Logic hybrid inference" src="https://img.shields.io/badge/Firebase%20AI%20Logic-hybrid%20inference-DD2C00?logo=firebase&logoColor=white">
+  <img alt="Platforms: web, Android and iOS" src="https://img.shields.io/badge/platforms-web%20%C2%B7%20Android%20%C2%B7%20iOS-0B2B26">
+  <img alt="Five languages" src="https://img.shields.io/badge/languages-EN%20%C2%B7%20FR%20%C2%B7%20ES%20%C2%B7%20DE%20%C2%B7%20IT-F2A65A">
+</p>
+
+<p align="center">
+  <strong><a href="https://inclusion-2fd28-app.web.app">Open the live app</a></strong> ·
+  <a href="#try-it-in-five-minutes">Try it in five minutes</a> ·
+  <a href="#inference-is-routed-by-data-class">How hybrid works</a> ·
+  <a href="#evidence">Evidence</a> ·
+  <a href="#what-is-real-and-what-is-not">What is real</a><br>
+  <sub>No account needed. The demo patients are synthetic; the trials are real.</sub>
+</p>
+
+Her scan results reach her phone at 11 p.m., before her doctor has called. A new drug is prescribed, and nobody
+mentions that taking it rules out clinical trials she could have joined. Tools that could help usually start by
+asking for her medical records.
+
+**Inclusion does the reading where the records already are.** The cloud turns _public_ medicine into checklists
+once, for everyone. The patient's own device applies them to her, privately, every day. Twenty seconds a day helps
+her report symptoms, understand new results and prepare for visits, and keeps her trial options up to date.
+
+> **The idea in one line:** inference is routed by **data class**, not by convenience. What the data _is_ decides
+> where the AI may run, the patient can see that decision, and **no model ever decides** a match or an alarm.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="brand/screenshots/daily-pulse-red.png" width="100%" alt="Daily Pulse: a red card headed Call your oncology team now, with the button to call the clinic above it, because a temperature of 38.0 °C or higher during cancer treatment needs same-day advice"><br>
+      <sub><b>Daily Pulse.</b> “Felt hot last night 38.4” leads to a red card with the clinic's number first. Published rules raise the alarm, never the model.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="brand/screenshots/new-results-report.png" width="100%" alt="New results: a CT report marked Read on this device only, its What changed since last time sentences highlighted and copied word for word, and questions for the care team"><br>
+      <sub><b>Results Before the Call.</b> What changed, word for word from her report, with questions for her care team. Never an interpretation.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="brand/screenshots/door-check-alert.png" width="100%" alt="Before the first dose: starting capecitabine would close 2 trials that are open to you today, including one 6 km away"><br>
+      <sub><b>Visit Loop and Door Check.</b> Her visit summary says “start capecitabine”. Inclusion shows which trials that would close, <i>before the first dose</i>.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="brand/screenshots/crossroads.png" width="100%" alt="Crossroads: treatment paths side by side, each with the trials open today, those it would close, and those still open after six months"><br>
+      <sub><b>Crossroads.</b> Not what to choose, but what each choice leaves open, for a conversation with her oncologist.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="brand/screenshots/privacy-ladder.png" width="100%" alt="Where your trial questions are answered: this device, a trusted family device (in use: Ana's laptop), the cloud backup if turned on, then rules only. 0 bytes sent to any cloud model"><br>
+      <sub><b>Family circle.</b> With no AI model on her phone, a family laptop can answer, end-to-end encrypted. This demo uses a simulated laptop.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="brand/screenshots/how-answers-were-reached.png" width="100%" alt="How each answer was reached: 148 by rules on this device, 583 answered in advance for this synthetic patient, 0 by AI on this device, 0 by cloud AI, 510 still open"><br>
+      <sub><b>Every answer shows its source.</b> This browser had no on-device model, so 510 questions stayed open instead of being guessed.</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>All six were captured on 30 November 2026 from a local build with the synthetic patient Rosa, in a browser with no on-device model. Counts change with the date and the trial list.</sub>
 
 ## The problem
 
-- **Between visits, symptoms go unreported** until they become emergency visits. In a randomized trial,
-  electronic symptom monitoring during chemotherapy raised median overall survival from 26.0 to 31.2
-  months ([Basch et al., JAMA 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5817466/)). Most patients
-  have no tool, or a portal questionnaire that sends everything to a vendor's cloud.
-- **Results reach the patient first**, often at night, before any clinician has called.
-- **Trial options close silently.** About 7 in 100 US adults with cancer take part in a treatment trial
-  ([Unger et al., 2024](https://pubmed.ncbi.nlm.nih.gov/38564681/)). The moment a patient loses one is
-  often the moment a new standard drug is prescribed, because of prior-therapy exclusions and washout
-  windows.
+- **Symptoms go unreported between visits.** In a randomized trial, electronic symptom monitoring during
+  chemotherapy raised median overall survival from **26.0 to 31.2 months**
+  ([Basch et al., JAMA 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5817466/)). That is evidence for this kind of
+  monitoring. Inclusion itself has not been clinically tested.
+- **Results can arrive before the call.** Potentially cancer-diagnostic results seen this way carry higher odds of
+  added worry (OR 1.55, [Suresh et al., JAMA Netw Open 2026](https://doi.org/10.1001/jamanetworkopen.2026.40246)).
+- **Trial options close silently.** About **7 in 100** US adults with cancer take part in a treatment trial
+  ([Unger et al., 2024](https://pubmed.ncbi.nlm.nih.gov/38564681/)). Trials often exclude people who have had
+  certain treatments, so starting a new drug can close one.
 
-Every tool that could help asks for the patient's records. Inclusion does the reading where the records
-are.
+## Inference is routed by data class
 
-## Inference is routed by data class, not by convenience
+Inclusion uses all four Firebase AI Logic inference modes, each for a stated reason. This table covers the web and
+Android apps and the operator console. iOS applies the same policy [its own way](#one-engine-three-platforms).
 
-| Data class          | Examples                                                 | Mode                                                                     | Why                                                        |
-| ------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Public, heavy       | Compile trials and the triage program                    | `ONLY_IN_CLOUD` (operator console, once)                                 | A strong model, run once, shared by every patient          |
-| Public, interactive | "What is a CEA test?"                                    | `PREFER_IN_CLOUD` → on-device → glossary                                 | Best quality for public text; still works in airplane mode |
-| De-identified       | The trial-question judge                                 | `ONLY_ON_DEVICE` + on-device audit → family device → cloud, with consent | The patient's privacy setting chooses                      |
-| Private raw         | Pulse words, report photos, After-Visit Summaries, notes | `ONLY_ON_DEVICE`, never routable                                         | Identifying: never leaves the device                       |
-| Decisions           | Match, triage, ranking, Door Check, Crossroads           | No model                                                                 | Safety-critical: deterministic and conformance-tested      |
+| Data class               | Examples                                             | Where the AI runs                                                                                                                                                                                                 | Why                                                                            |
+| ------------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Public, heavy**        | Turning trial criteria into checklists               | `ONLY_IN_CLOUD`, in the [operator console](apps/console/src/infra/model.ts)                                                                                                                                       | A strong model runs once per trial, and every patient shares the result        |
+| **Public, interactive**  | “What is a CEA test?”                                | `PREFER_IN_CLOUD` → device → built-in glossary ([web](apps/web/src/infra/model/explainer.ts), [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/ExplainerGateway.kt))                       | No patient data in the question, so the stronger model goes first              |
+| **De-identified**        | Trial questions that rules can't settle              | `ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` if she turns on the cloud backup ([web](apps/web/src/infra/model/aiLogic.ts), [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/AiLogicGateway.kt)) | **Her privacy setting is the inference mode**                                  |
+| **De-identified, retry** | A device answer that failed its checks               | `ONLY_IN_CLOUD`, once, only with the backup on ([`screening.ts`](apps/web/src/application/patient/screening.ts))                                                                                                  | The cloud is asked again only where the device fell short                      |
+| **Private, raw**         | Her own words, report photos, visit summaries        | `ONLY_ON_DEVICE`, with no cloud path ([web](apps/web/src/infra/model/aiLogic.ts), [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/device/OnDeviceModel.kt))                                      | It can identify her                                                            |
+| **Decisions**            | Matches, red alerts, ranking, Door Check, Crossroads | **No model**                                                                                                                                                                                                      | Safety-critical, so it is rule-based and tested the same way on every platform |
 
-## How Firebase AI Logic is used
+One screen can use two modes. In **New results**, her CT report is read on the device only, while “What is a CEA
+test?” may go to the cloud. That prompt can only be built from a [public table of tests](apps/web/src/domain/results/tests.ts),
+so her results can't be added to it.
 
-| Task                                                                                           | Inference mode                                                     | Why there                                                                            | Code                                                                                                                                                                                                                |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trial questions (the judge)                                                                    | `ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` with the patient's consent | Private: sees only a de-identified summary (no names or dates)                       | [web](apps/web/src/infra/model/aiLogic.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/AiLogicGateway.kt) · [iOS](apps/ios/InclusionInfra/Sources/InclusionInfra/AILogic.swift)       |
-| On-device audit: each definite device answer, asked again one at a time with a stricter prompt | `ONLY_ON_DEVICE`, always                                           | On-device models are weakest on numbers; an answer stays only if both readings agree | [`audit.ts`](apps/web/src/domain/engine/audit.ts) · [screening](apps/web/src/application/patient/screening.ts)                                                                                                      |
-| Hybrid retry: a device answer that failed the checks                                           | `ONLY_IN_CLOUD`, only with the backup on                           | Load-bearing hybrid: the cloud fixes what the device got wrong                       | [`needsCloudRetry`](apps/web/src/application/patient/screening.ts)                                                                                                                                                  |
-| Reading reports, notes, photos; Trial Q&A; Daily Pulse                                         | `ONLY_ON_DEVICE`, always                                           | Raw records never leave the device, in any mode                                      | [web](apps/web/src/infra/model/aiLogic.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/device/OnDeviceModel.kt)                                                                              |
-| "What is a CEA test?" (public explainer)                                                       | `PREFER_IN_CLOUD` → device → glossary                              | Public question, no patient data: the cloud is the better model                      | [web](apps/web/src/infra/model/explainer.ts) · [Android](apps/android/infra/src/main/kotlin/app/inclusion/infra/egress/ExplainerGateway.kt) · [iOS](apps/ios/InclusionInfra/Sources/InclusionInfra/Explainer.swift) |
-| Compiling trial eligibility text into checklists                                               | `ONLY_IN_CLOUD` (operator console)                                 | Public registry text, a large model, run once per trial                              | [console](apps/console/src/infra/model.ts)                                                                                                                                                                          |
-
-Before any model runs, a deterministic engine settles what rules can settle: hard criteria, and simple
-soft questions such as "ECOG 0-2" or "ANC ≥ 1,500/mm³" ([`settle.ts`](apps/web/src/domain/engine/settle.ts)).
-Every model answer goes through a fail-closed validator that turns anything it cannot prove into
-"Unknown", and every definite answer from this device's model is audited on the device
-([`audit.ts`](apps/web/src/domain/engine/audit.ts)): the model must copy the fact value and compare it
-before it answers again, and a disagreement becomes "Unknown" (or, with the backup on, a question for
-the cloud). The device port throws unless the SDK reports the answer really came from the device.
+### What happens to one trial question
 
 ```mermaid
 flowchart LR
-  Q[Trial question] --> R{Rules can settle it?}
+  Q[Trial question] --> R{Can rules settle it?}
   R -- yes --> A[Answer: rules, no AI]
-  R -- no --> D{On-device model?}
+  R -- no --> D{AI on this device?}
   D -- yes --> V[Fail-closed validator]
-  V -- device said yes or no --> AU{On-device audit agrees?}
-  AU -- yes --> A2
-  AU -- no, backup on --> CR
+  V -- "device says yes or no" --> AU{On-device audit agrees?}
+  AU -- yes --> A2[Answer, labelled with its source]
   D -- no --> F{Trusted family device?}
-  F -- yes, end-to-end encrypted --> V
+  F -- "yes, end-to-end encrypted" --> V2[Same validator, plus the host's audit]
+  V2 -- accepted --> A2
   F -- no --> C{Cloud backup on?}
-  C -- yes, de-identified summary only --> V
+  C -- "yes, de-identified summary only" --> V3[Same validator]
+  V3 -- accepted --> A2
   C -- no --> O[Stays open: a question for the care team]
-  V -- accepted, cloud or family --> A2[Answer, labelled with its source]
-  V -- failed, backup on --> CR[Ask the cloud once] --> V
-  V -- failed --> O
+  V -- failed --> B{Cloud backup on?}
+  AU -- no --> B
+  B -- yes --> V3
+  B -- no --> O
+  V2 -- failed --> O
+  V3 -- failed --> O
 ```
+
+1. **Rules go first.** [`settle.ts`](apps/web/src/domain/engine/settle.ts) answers simple questions such as “ECOG 0–2”
+   or “ANC ≥ 1,500/mm³” without a model.
+2. **Every model answer is checked.** If the [validator](apps/web/src/domain/engine/judge.ts) can't verify an answer,
+   it becomes **Unknown**.
+3. **The device checks itself.** The [audit](apps/web/src/domain/engine/audit.ts) asks again about each yes-or-no
+   answer. The model must copy the fact's value and compare it. If the two readings disagree, the answer is dropped.
+4. **The source is always shown:** rules, prepared in advance, this device, a family device or the cloud.
+
+<p align="center">
+  <img src="brand/screenshots/evidence-trail.png" width="720" alt="Evidence trail: the trial's ECOG rule as written, settled by the rules on this device with no AI, using the fact ECOG 1 and the line it came from"><br>
+  <sub><b>Evidence trail.</b> The trial's own wording, how the question was settled, and the line in her record.</sub>
+</p>
+
+## Try it in five minutes
+
+Open the **[live app](https://inclusion-2fd28-app.web.app)** and choose **Try the demo**. There is no sign-up, and each
+demo is private to you. If the app says a new version is ready, choose **Update now** first. **Use Rosa** for these steps.
+
+1. **Check trials.** Choose **Use Rosa**, then **Confirm all and check trials**. Her facts are checked against 485
+   recruiting trials. **How each answer was reached** shows what rules, prepared answers, AI and the cloud each did.
+2. **Raise a red alert.** In **Daily Pulse**, choose **Use Rosa's words (demo)**, **Read my words on this device**,
+   **Use these**, then **Save today's check-in**. The red card puts the clinic's number first. _With Gemini Nano, the
+   model also turns her words into graded symptoms, each with a quote. Without it, a simple rule reads only the
+   temperature, and the alert is still red._
+3. **Watch trial doors close and reopen.** In **New results**, choose **Show me results with explanations**, **Check
+   the synthetic portal**, then **Add these values to my facts**. Her low ANC of 0.9 closes doors. Check the portal
+   again and add those values too: an ANC of 1.8 reopens them. When we tested it, **13 trials** closed and all 13
+   reopened. The second delivery also has the CT report.
+4. **Catch a decision in time.** In **Visits**, choose **Use the synthetic After-Visit Summary**, choose **Confirm** on
+   each item, then **Save confirmed items**. The **Before the first dose** alert shows which trials capecitabine would close.
+5. **Compare paths.** **Crossroads** opens with paths from Rosa's story. Compare what each one closes and leaves open.
+6. **Borrow a family laptop's AI.** In **Family circle**, choose **Pair a simulated family laptop**. Then open
+   **Privacy** to see which step is in use, and the **Privacy ledger** of requests.
+
+**To use the on-device AI,** use desktop Chrome with Gemini Nano on Windows 10 or 11, macOS 13 or later, or Linux.
+It needs about 22 GB of free storage, and either more than 4 GB of graphics memory or 16 GB of RAM. The **Privacy**
+page shows whether your browser is ready. Every step above also works without it, with more questions left open.
 
 ## Evidence
 
-| Measure                                                                                                            | Result                                                                                                                                                                                                                                 | Source                                    |
-| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Judge, Gemini Nano in Chrome (141 labelled questions), the app pipeline: settler, judge, on-device audit           | **0.0% unsafe** (95% CI 0–2.7%; target ≤ 5%), 0.0% wrong exclusions, 63.8% agreement, 50.3% Unknown. On 2026-11-20, before the settler and the audit: 8.5% unsafe, 61.0% agreement                                                     | [eval/RESULTS.md](eval/RESULTS.md)        |
-| Judge, Apple Foundation Models (the iOS app's own judge and audit code, run on a Mac with macOS 27, not an iPhone) | 0.7% unsafe (1 of 141; 95% CI 0.1–3.9%), 1.4% wrong exclusions, 48.9% agreement, 61.7% Unknown. Apple's guardrails refused 21 of 73 audit prompts; those fail closed to Unknown                                                        | [eval/RESULTS.md](eval/RESULTS.md)        |
-| Physician labels: NIH TrialGPT criterion annotations, 489 held-out pairs                                           | Gemini Nano: 0.0% unsafe (95% CI 0–0.8%), 32.9% agreement, 97.8% Unknown. Rules alone: 0.0% unsafe, 32.3% agreement. Out of domain: general-medicine patients against a breast/lung fact model, so most answers stay Unknown by design | [eval/RESULTS.md](eval/RESULTS.md)        |
-| Judge, cloud model                                                                                                 | Not measured yet (the project's AI spend cap blocked paid calls)                                                                                                                                                                       | [eval/RESULTS.md](eval/RESULTS.md)        |
-| Rules settler on the live trial list                                                                               | Settles 149 of 6,037 distinct soft questions for Rosa before any model is called                                                                                                                                                       | `eval/scripts/settle-coverage.ts`         |
-| Shared engine vectors                                                                                              | The same answers on web, Android and iOS (`packages/conformance`)                                                                                                                                                                      | `pnpm test`, `:domain:test`, `swift test` |
+We publish the numbers that don't flatter us, too. **Unsafe** means false reassurance: a criterion shown as met when
+it isn't, or isn't known. Our target was at most 5%. **Unknown** is the safe outcome: it becomes a question for the
+care team.
 
-The 141-question set is synthetic and labelled by the author. The TrialGPT pairs are labelled by physicians (Jin et al., Nature Communications 2024); the cloud and hybrid arms on them are built and waiting on the spend cap (`eval/scripts/run-trialgpt.ts`).
-Nano started above the target (8.5% unsafe, mostly numbers: thresholds, "more than" against "at least",
-units). The rules settler and the on-device audit brought it to 0 of 141, at the cost of more Unknowns;
-how the audit was chosen, including the variants that lost, is in [eval/RESULTS.md](eval/RESULTS.md).
-Results still say "possible match: only the study team can confirm".
+| On-device model and test set                                                        | Unsafe                             | Agreement | Unknown   |
+| ----------------------------------------------------------------------------------- | ---------------------------------- | --------- | --------- |
+| Gemini Nano in Chrome, **before** the rules step and audit (20 Nov) · 141 questions | 8.5%                               | 61.0%     | –         |
+| **Gemini Nano in Chrome, full app pipeline (25 Nov)** · 141 questions               | **0.0%** (0 of 141; 95% CI 0–2.7%) | 63.8%     | about 50% |
+| Apple's on-device model, full iOS pipeline **run on a Mac** · 141 questions         | 0.7% (1 of 141; 95% CI 0.1–3.9%)   | 48.9%     | 61.7%     |
+| Gemini Nano on **physician-labelled** TrialGPT data · 489 held-out pairs            | 0.0% (95% CI 0–0.8%)               | 32.9%     | 97.8%     |
+| Rules only, no model · 141 questions                                                | 0.0%                               | 32.6%     | 81.6%     |
 
-## Who pays: free for patients, forever
+**How to read it.** Safety improved because the app learned to say “I don't know”. It can check numbers and drop
+answers it can't confirm, but about half the questions still go to the care team. The two web runs used different
+Chrome versions, and Nano's answers vary between runs, so not all of the change comes from the new steps.
 
-Patient-side inference runs on the patient's own device, so a new patient costs almost nothing. Cloud
-cost grows with the number of **trials** (compiled once, shared by everyone), not with the number of
-users. That is what makes "free for patients" sustainable. **Ranking is never for sale.**
+- **The 141 questions are synthetic and were labelled by the author**, not by clinicians.
+- **TrialGPT is a stress test outside our scope.** Its patients have general medical conditions, while our facts cover
+  breast and lung cancer. Its agreement is close to rules alone (32.3%), so **it shows caution, not matching skill**.
+- **We compared five designs on the same model** before choosing this audit, and
+  [published the ones that lost](eval/RESULTS.md#the-on-device-audit-2026-11-25). Asking the same prompt twice helped
+  least, because the model repeated its own arithmetic mistakes.
+- **Not measured:** the cloud model, Gemini Nano on Android, and an iPhone. Those rows say so in the app's
+  **Model Report Card** as well.
 
-| Line                         | Buyer                                                                     | What they pay for                                                                                                                                           | Why it is credible                                                                                                                                                                                                                                                                                                                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Free for patients            | -                                                                         | -                                                                                                                                                           | On-device inference has no per-patient cloud cost                                                                                                                                                                                                                                                                                                                                                       |
-| Practice ePRO channel        | Oncology practices, starting with those in CMS's Enhancing Oncology Model | A clinic view that receives **patient-approved, encrypted** Symptom Stories and red-flag escalations, never a vendor cloud of raw patient-reported outcomes | "Collect and monitor electronic Patient Reported Outcomes (ePROs)" is one of EOM's eight required participant redesign activities ([EOM FAQ](https://www.cms.gov/eom-frequently-asked-questions)). Cohort 1 must implement ePROs from performance period 5 and Cohort 2 from period 9, ramping over time ([CMS ePRO fact sheet](https://www.cms.gov/priorities/innovation/media/document/eom-epros-fs)) |
-| Verified Pre-Screen Passport | Trial sites and sponsors                                                  | A patient-initiated referral carrying the evidence trail against the same compiled criteria program the site can check, with consent and no raw records     | Recruitment is the trial bottleneck: 19% of phase 2/3 trials were terminated or under-enrolled for poor accrual ([Carlisle et al., 2015](https://doi.org/10.1177/1740774514558307)). Needs IRB-approved materials and legal review, so it starts after launch                                                                                                                                           |
-| Advocacy white-label         | Disease foundations                                                       | Branded Inclusion for their communities                                                                                                                     | Same app, their brand; no patient data changes hands                                                                                                                                                                                                                                                                                                                                                    |
-| OpenCriteria data licence    | Researchers, registries                                                   | Validated, span-grounded criteria programs and the differentially private Criteria Pressure Map                                                             | Sponsors learn which criteria shut patients out, without any patient's record                                                                                                                                                                                                                                                                                                                           |
+Methods, errors and raw results: **[`eval/RESULTS.md`](eval/RESULTS.md)**.
 
-**Scale path.** The daily features (Daily Pulse, Results Before the Call, Visit Loop) work for every
-cancer from day one; trial matching grows one cancer at a time (breast and NSCLC today; colorectal,
-prostate and blood cancers next, each a fact-schema extension plus a compile batch), then Spanish-language
-US, then the EU's trial register using the five languages already shipped.
+## One engine, three platforms
 
-## Honest limits
+Each app has its own native interface and the same rules engine, written in TypeScript, Kotlin and Swift. Shared
+[conformance vectors](packages/conformance) hold the three to the same answers, and CI checks them on every push.
 
-- **Not a medical device and not medical advice.** Results say "possible match", never "eligible".
-- **Android and iOS** build and pass their unit and conformance tests, but have not been run on Gemini
-  Nano hardware or an iOS 27 device. On iOS, on-device inference uses Apple's Foundation Models
-  (`SystemLanguageModel`) directly, because firebase-ios-sdk 13 removed `HybridModel`; the cloud path
-  uses Firebase AI Logic's `GeminiLanguageModel`.
-- **Synthetic data only** in the demo; the trial list is real (recruiting US breast-cancer and NSCLC
-  trials from ClinicalTrials.gov).
-- See [NOTICE](NOTICE) for third-party data and terms (LOINC, ClinicalTrials.gov, PRO-CTCAE).
+|                    | Web                                       | Android                                                         | iOS                                                 |
+| ------------------ | ----------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------- |
+| **Built with**     | React PWA                                 | Kotlin, Jetpack Compose                                         | Swift, SwiftUI                                      |
+| **On-device AI**   | Gemini Nano, through Firebase AI Logic    | Gemini Nano, through Firebase AI Logic (`firebase-ai-ondevice`) | Apple's `SystemLanguageModel`, called directly      |
+| **Cloud AI**       | Firebase AI Logic                         | Firebase AI Logic                                               | Firebase AI Logic's `GeminiLanguageModel` (iOS 27+) |
+| **Hybrid routing** | Firebase SDK modes                        | Firebase SDK modes                                              | The same policy, applied by the app                 |
+| **Records**        | SMART on FHIR sandbox, FHIR files, photos | Also Health Connect                                             | Also Apple Health Records                           |
 
-**Conformance (OPS-04):** the shared engine vectors in `packages/conformance/vectors` run on every push
-against all three engines: web (`apps/web/src/domain/engine/conformance.test.ts`), Android
-(`:domain:test`) and iOS (`swift test` in `InclusionDomain`).
+**Why iOS differs.** firebase-ios-sdk 13 removed `HybridModel` and points developers to Apple's Foundation Models
+framework with Firebase's `GeminiLanguageModel`. Every iOS model call goes through
+[one adapter](apps/ios/InclusionInfra/Sources/InclusionInfra/AILogic.swift), and a test fails if a model session is
+opened anywhere else. Reading text from a photo also
+happens on the device, outside Firebase AI Logic. On iOS, Apple Vision turns the photo into text for the model. On
+Android, Gemini Nano reads the photo, and ML Kit reads the page so the app can check the model's quotes against it. [More on iOS](FEATURES.md#ios-and-firebase-ai-logic).
 
-# Feature reference
+## Architecture
 
-## What the web app does (patient side)
+```mermaid
+flowchart TB
+  subgraph PUB["Public medicine: prepared once in the cloud"]
+    CT[ClinicalTrials.gov] --> ING[Cloud Functions: import]
+    ING --> CON["Operator console<br/>Firebase AI Logic, ONLY_IN_CLOUD"]
+    CON --> GATE[Validation gates]
+    GATE --> BUN["Trial bundle<br/>signed with Cloud KMS"]
+  end
+  subgraph DEV["Patient's device: web, Android or iOS"]
+    REC["Records, photos and daily words"] --> READ[On-device reading]
+    READ --> FACT["Facts she confirms"]
+    FACT --> ENG["Rules engine<br/>matches, alerts, Door Check, Crossroads"]
+    ENG <--> JUDGE["Checked AI answers"]
+    ENG --> UI["Today · Doors · Records · Circle"]
+    LED["Privacy ledger"]
+  end
+  BUN -- public download --> ENG
+  JUDGE <-- "end-to-end encrypted" --> FAM["Trusted family device"]
+  JUDGE -. "de-identified summary, only with the backup on" .-> GEM["Cloud Gemini<br/>via Firebase AI Logic"]
+  FACT -- "encrypted on the device first" --> FS[("Firestore: ciphertext")]
+```
 
-| Area       | Features                                                                                                                                                                                                                                                                                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Records    | FHIR R4 file import, SMART on FHIR portal connect (sandbox), synthetic sample patients, Guided Fact Interview (one question at a time; free text read on the device, quote-checked, confirmed before saving), Pathology Lens (rules + on-device model, verbatim quotes), Report Snap (photo, on-device only), Treatment Line Reconstructor, manual editor for every fact |
-| Your facts | Fact Forge: value, source, quote, date; records that disagree shown side by side; only confirmed facts are used                                                                                                                                                                                                                                                          |
-| Screening  | Rules over every trial, then soft questions via Firebase AI Logic (`ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` with consent), fail-closed validator, a one-time cloud retry for a device's bad answers (backup on), checkpoints after every batch, narrated progress                                                                                                         |
-| Results    | Possible match / Needs a conversation / Not a match, Evidence Trail per criterion, One Fact Away, Coming-up calendar, near misses, Burden Profile, transparent ranking, empty-result care path                                                                                                                                                                           |
-| Trials     | Browse every trial before adding records (cancer type, phase, distance, burden, search; filters in the URL), saved trials, side-by-side compare (burden, distance, rules, open facts), Trial Q&A (one question, answered on the device from the listing's numbered sentences, uncited answers fail closed), plain-language glossary with tappable terms                  |
-| Door Check | Drug name → class (RxNorm-based table) → which trials a treatment would close or open, with the rule wording                                                                                                                                                                                                                                                             |
-| Care team  | Printable Oncologist Brief and questions, encrypted share link (key only in the `#fragment`), clinician viewer with encrypted answers the patient approves one by one, Contact Kit with selective disclosure                                                                                                                                                             |
-| Open data  | Criteria Pressure Map (`/pressure`): opt-in, one category per week randomized on the device (k-ary randomized response, ε = ln 4), server keeps only totals, debiased and suppressed estimates; method in `packages/schema/src/pressure.ts`                                                                                                                              |
-| Privacy    | Encrypted IndexedDB vault per user or demo (non-extractable AES-GCM key), append-only Privacy Ledger, Privacy Dial, model readiness and download, capability badge, Panic Wipe and auto-expire, Remote Config kill switch                                                                                                                                                |
+| Firebase and Google Cloud         | What it does here                                                                                                                                    |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AI Logic**                      | Hybrid inference on web and Android, cloud inference on iOS, and turning trial criteria into checklists                                              |
+| **App Check**                     | Enforced for AI Logic and callable functions, so only the real apps can use them. Firestore enforcement is written in Terraform but not applied yet. |
+| **Authentication**                | Optional accounts, and a separate anonymous user for each demo                                                                                       |
+| **Firestore**                     | Trial data, plus health data that was encrypted on the device first                                                                                  |
+| **Cloud Functions and Cloud KMS** | Import, validate, build, sign and serve the trial list. **The functions run no AI.**                                                                 |
+| **Remote Config**                 | Model names, limits and an off switch for the cloud backup                                                                                           |
+| **Cloud Messaging**               | Family alerts that say only “Inclusion has an update”                                                                                                |
+| **Hosting and Terraform**         | The web app and console, with the cloud infrastructure defined in [code](firebase/terraform)                                                         |
 
-### Crossroads: what each path leaves open
+## Private by design
 
-`/crossroads` (web), the Crossroads button on Home (Android) and Home or Door Check (iOS). The patient
-builds two to four paths: a standard treatment now (drug or drug type, mapped by the same RxNorm-based
-table as Door Check), a trial now, a trial from its Eligibility Calendar date, or wait and watch. Paths
-start from today's top possible match and first calendar door; outside a demo the app never picks a
-treatment. A demo opens on the two standard options its synthetic story weighs (Mei: trastuzumab
-deruxtecan or trastuzumab emtansine, as in DESTINY-Breast03; Rosa: sacituzumab govitecan or eribulin, as
-in ASCENT), then the top possible match and waiting. On the published list (v7, 485 trials, no demo-pack
-answers), Mei's topoisomerase-I ADC closes 15 of her 241 open doors, trastuzumab emtansine 8 and waiting
-none; Rosa's closes 8 of 93, eribulin 3. Only 14 listed trials have a rule the engine can check about a prior
-topoisomerase-I ADC; most prior-therapy exclusions stay a question for the study team. The simulator (`apps/web/src/domain/engine/crossroads.ts`, ported to Kotlin and Swift) is
-deterministic and uses no model: it applies each path to a copy of the confirmed facts with Door Check's
-`applyPlan` (class added, one more metastatic line, washout dates reset), re-runs the three-valued engine
-on the day the path is assumed to stop working (3, 6 or 12 months), and asks the Eligibility Calendar
-which doors then open on a date. Each path shows the doors open today, closed, still open and opening on
-dates, the trial's Burden Profile, and travel from site coordinates (straight-line distance at 60 km/h
-times the listing's visit schedule, shown as the time of each round trip and hours of travel a month),
-with a horizontal timeline and an accessible table whose cells have
-IDs. An optional summary is written `ONLY_ON_DEVICE` from the table alone; each sentence must cite a cell
-and quote only its numbers, or it is dropped (fail closed to the template wording). The header says _For a
-conversation with your oncologist_; there is no ranking, recommendation, survival or efficacy figure.
-Door Check opens Crossroads with the checked drug as the first path ("Compare paths in Crossroads"; the
-drug is handed over in memory, never in a URL). The summary check reads word edges in every script, so
-French or German advice words with accents are dropped as English ones are. Scenarios are saved in the
-encrypted vault, and _Add to the brief_ puts a Keep-doors-open section in the
-printed brief, its PDF and the encrypted share link (same JSON on all three platforms). Conformance:
-`packages/conformance/vectors/crossroads-*.json`, with five synthetic fixtures for Rosa's progression in
-which a topoisomerase-I ADC closes every open door and waiting keeps them all open; the table cells,
-template, brief JSON, summary validator and Door Check hand-off are pinned by
-`packages/conformance/crossroads/crossroads.json`.
+- **The server can't read her health data.** It is encrypted on the device before it is saved, and the
+  [security rules](firebase/firestore.rules) reject extra fields. **No rule lets one user read another user's data.**
+- **Only a de-identified summary can go to a cloud model,** and only with the cloud backup on. Real accounts start
+  with it **off**. Synthetic demos start with it **on**, to show the hybrid path.
+- **She can check for herself.** **See exactly what would leave** previews the summary. The **Privacy ledger** lists
+  each request with its size and type of data, and **Erase everything now** clears the app.
+- **The family circle is end-to-end encrypted.** People compare six digits when pairing, and removing someone
+  changes every key. She chooses whether to share her facts and results, and her Daily Pulse. Alerts that she may
+  need a call always go to the circle.
+- **The wording stays honest.** Inclusion says “possible match: only the study team can confirm”, never “eligible”,
+  and “Keep logging. Call if anything changes”, never “you're fine”.
 
-| Platform | Crossroads                                                                                                   |
-| -------- | ------------------------------------------------------------------------------------------------------------ |
-| Web      | Full: paths, side-by-side cards (stacked below 640 px), table, on-device summary, vault, brief, PDF, link    |
-| Android  | Full (Compose); summary through `firebase-ai-ondevice` (Gemini Nano)                                         |
-| iOS      | Full (SwiftUI); summary through Apple Foundation Models guided generation, like the other on-device features |
+These rules apply to every change, whether a person or an AI agent makes it: **[`AGENTS.md`](AGENTS.md)**.
 
-### Daily Pulse
+## What is real, and what is not
 
-Twenty seconds a day (`/pulse`): a tap scale for 11 core symptoms, with items adapted from NCI's
-PRO-CTCAE (frequency, severity and interference where PRO-CTCAE rates them; see [NOTICE](NOTICE) for its
-terms), a temperature, and optional words in the patient's own voice.
+| Part                                             | In this submission                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Trials**                                       | **Real:** 485 recruiting US breast and lung (NSCLC) trials from ClinicalTrials.gov, in the list built on 23 November 2026. Check the registry for updates.                                                                                                                                                                                                                                                                                                                                   |
+| **Patients, records, portal and clinic**         | **Synthetic**, and labelled that way in the demo. The demo never uses real patient data.                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Rules, Door Check, Crossroads and red alerts** | **Live**, on your device, with no model                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **On-device AI**                                 | **Live** where the model is available. Otherwise, the app says it isn't.                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Demo trial answers**                           | **Some are prepared.** Gemini Nano (Chrome 157) answered these in advance, **before the audit existed**, so the 0.0% result doesn't cover them. They apply only while a patient's summary is exactly the same, so they expire as dates change. On 30 November they worked for Rosa but had expired for Daniel and Mei. Without a refresh, Rosa's will also have expired by 9 December. Questions without a prepared answer go to a live model if one is available; otherwise they stay open. |
+| **Cloud AI**                                     | **Built, but not measured.** When last checked (24 November), the project's spending cap was blocking cloud calls. If a call fails, trial questions stay open and explanations fall back to the device or glossary.                                                                                                                                                                                                                                                                          |
+| **Family laptop**                                | **Simulated in the demo**, in the same browser tab. It runs the real pairing and encryption steps, but may use prepared answers. Two separate devices can also pair.                                                                                                                                                                                                                                                                                                                         |
+| **Android and iOS**                              | Both pass CI: Android builds and runs its unit tests, and iOS runs its core package tests. **Neither app has been tested on a phone with on-device AI.**                                                                                                                                                                                                                                                                                                                                     |
+| **Clinical review**                              | **Not done yet.** Inclusion is a prototype, **not a medical device or medical advice**. Clinicians need to review the triage rules and Door Check before patients use it.                                                                                                                                                                                                                                                                                                                    |
 
-| Step                                              | Where it runs                                                                                                                                                                                                                                   |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Free text → graded PRO-CTCAE items                | `ONLY_ON_DEVICE` (Firebase AI Logic on web and Android; on iOS the same on-device path as the Lens). Every item must quote the words verbatim (the Pathology Lens check): no quote, no item. The patient keeps or drops each one before saving. |
-| Temperature in the words ("38.4", "101.2F")       | A deterministic rule, never the model                                                                                                                                                                                                           |
-| Red / amber / green                               | No model: a deterministic engine over `triage-program-1`                                                                                                                                                                                        |
-| Compiling the triage program from public guidance | `ONLY_IN_CLOUD`, once, in the console; then `validateTriage` gates it and the next bundle ships it                                                                                                                                              |
+See [NOTICE](NOTICE) for third-party data and terms, including ClinicalTrials.gov, LOINC and PRO-CTCAE.
 
-- **The program.** `packages/schema/schemas/triage-program-1.schema.json`; the hand-curated revision 2 is
-  `packages/conformance/records/triage-program-1.json`, with 14 rules citing verbatim spans of CDC
-  "Preventing Infections in Cancer Patients" (fever ≥100.4 °F / 38.0 °C), NCI side-effect pages and NCI's
-  PRO-CTCAE overview. Gates (`packages/trials/src/triage.ts`): schema, CDC and NCI sources only,
-  every span verbatim in its source, symptom/attribute references, and a fever floor no compiled program
-  can drop or loosen. Apps take a newer bundled revision only if it parses; otherwise they keep the one
-  they ship. Revision 2 adds plain-language **self-care tips**, each citing verbatim CDC spans and gated
-  like the rules; every triage card shows the tips that apply, the line "This doesn't replace your
-  clinic's instructions", and, under a red card, the quieter activity line when tiring days are on
-  the agenda.
-- **Weight.** An optional weight (kg or lb) with the check-in; a 30-day trend, and a visit-agenda item
-  at 5% lost (raised at 10%). Weight is not a trial fact yet.
-- **Safety copy.** RED shows the clinic's after-hours number first (set at first use, kept in the
-  encrypted vault). GREEN never says "you're fine": "Keep logging. Call if anything changes." Every card
-  says the app doesn't replace the clinic's instructions.
-- **Trends and drift.** Two weeks of bars per symptom and temperature; five of seven days limited "quite a
-  bit" propose ECOG 2 (or 3), which the patient may confirm into the fact base (trials re-screen on the
-  device). The weekly **Symptom Story** prints on its own page and is a section of the Oncologist Brief
-  (ratings only, never the patient's words).
-- **Visit Loop contract.** `pulseAgendaItems(checkins, now)` returns `AgendaContribution` items
-  (`apps/web/src/application/patient/agendaContribution.ts`, mirrored in Kotlin and Swift).
-- **Reminder.** One quiet daily notification ("Time for your daily check-in"): a notification while the
-  web app is open plus a daily calendar file; WorkManager on Android; a repeating local notification on iOS.
-- **Demo.** Rosa, Daniel and Mei bring a synthetic week (Rosa: tiring days, mouth sores and last night's
-  38.4 °C fever, RED) and a synthetic clinic number; "Use Rosa's words" fills today's entry.
-- **Conformance.** `packages/conformance/triage` (triage, °F conversion, streaks, drift, agenda, story) runs
-  on web (`application/pulse/conformance.test.ts`), Android (`:domain:test`) and iOS (`swift test` in
-  `InclusionDomain`). The brief's `symptomStory` JSON is pinned by `packages/conformance/pulse`
-  (web `application/pulse/storyFixture.test.ts`, Android `BriefStoryTest`, iOS `BriefStoryTests`), so the
-  share-link viewer reads a phone's story like a browser's.
+## Free for patients, and built to last
 
-| Platform | Daily Pulse                                                                                                 |
-| -------- | ----------------------------------------------------------------------------------------------------------- |
-| Web      | Everything above                                                                                            |
-| Android  | Everything above; the story prints through the print service and is in the brief's PDF, print view and link |
-| iOS      | Everything above; the story shares as a PDF (share sheet, Print) and is in the brief's PDF, screen and link |
+Patient-side AI is designed to run on devices people already own, with the cloud as an optional backup. The main
+cloud AI cost is preparing trials, so it grows with the number of **trials**, not patients. That is how we plan to
+keep Inclusion free for patients. **Ranking will never be for sale.** None of these plans has customers yet:
 
-All five languages (English, French, Spanish, German, Italian) are complete. The web catalogs are the
-single source: the Android string resources and the iOS string catalog are generated from them and
-checked by `apps/web/src/application/i18n/nativeCatalogs.test.ts`.
+- **Oncology practices** could receive symptom summaries that patients approve and encrypt. Collecting
+  electronic patient-reported outcomes is required, in phases, in
+  [CMS's Enhancing Oncology Model](https://www.cms.gov/eom-frequently-asked-questions).
+- **Trial sites** could receive patient-started referrals with the evidence but no raw records, after ethics (IRB) and
+  legal review. Of the phase 2 and 3 trials studied, 19% stopped early or under-enrolled because of poor recruitment
+  ([Carlisle et al., 2015](https://doi.org/10.1177/1740774514558307)).
+- **Patient foundations** could offer their own branded version, and **researchers** could license the trial checklists.
 
-## Visit Loop: walk in with the right questions, walk out with the doors updated
+**Next:** clinician review, testing on phones, then colorectal, prostate and blood cancers. Daily Pulse, New results
+and Visits are not tied to one cancer type. Only trial matching has to be added cancer by cancer.
 
-Open **Visits** (web `/visits`, Android and iOS from Home).
+## For judges: where to look
 
-- **Visits.** Add, change and delete visits (date, optional time, clinician, place). They are kept in the encrypted vault. On the morning of a visit there is a quiet local reminder that never says what it is about. On the web it shows when the app is open and comes with a calendar file with a 9:00 alert.
-- **Agenda.** A deterministic ranking of `AgendaContribution` items (`application/patient/agendaContribution.ts`):
-  - order: urgency, then the trials an answer settles (One Fact Away), then kind (symptom, unknown, result, door), then ID;
-  - Visit Loop contributes the open unknowns, Eligibility Calendar and near-miss doors, and running door alerts;
-  - other features plug in at `application/patient/agendaContributors.ts` (and `AgendaContributors` on Android and iOS).
+| Criterion                        | Start here                                                                                                                                                                                                                                |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Technological implementation** | [Routing by data class](#inference-is-routed-by-data-class), the [on-device audit](apps/web/src/domain/engine/audit.ts), the [shared test vectors](packages/conformance) and the [results](eval/RESULTS.md)                               |
+| **Design**                       | The [five-minute demo](#try-it-in-five-minutes): four areas (**Today, Doors, Records, Circle**), five languages, light and dark themes, and [accessibility rules](AGENTS.md#3-responsive-layout-any-screen-nothing-overlaps-or-overflows) |
+| **Potential impact**             | [The problem](#the-problem), daily tools for patients and families, and [how it stays free](#free-for-patients-and-built-to-last)                                                                                                         |
+| **Quality of the idea**          | Bring public knowledge to private data: the privacy setting _is_ the inference mode, and [families can share on-device AI](FEATURES.md#hearth-the-family-circle-that-lends-its-intelligence-prv-14)                                       |
 
-  The agenda prints, and it is shared inside the encrypted Round-Trip Brief link as catalog keys and values only, so the clinician reads it in their own language. Answers come back through the existing viewer and are approved one by one in the brief.
+## Run it yourself
 
-- **After the visit.** A photo of the printed After-Visit Summary or typed notes, read on the device only (Firebase AI Logic `ONLY_ON_DEVICE`; the rules run first and the model only adds). Three fact groups:
-  - answers to open unknowns;
-  - new or planned medicines, mapped to classes with the RxNorm table;
-  - planned procedures and the next visit.
-
-  Every value carries a verbatim quote that is checked against the text (a number must appear in its quote, and a medicine's quote must name it). Each item is confirmed before saving. Saving re-screens incrementally: "Trials re-screened: X. Now a possible match: Y."
-
-- **What is this drug?** Each medicine found in the After-Visit Summary, and the Door Check alert, has a public explainer: the same `PREFER_IN_CLOUD` → on-device → glossary path as "What is a CEA test?", with a prompt type that can only be built from an exact name in the bundled RxNorm table (no dose, no free text), logged on the Privacy Ledger as public (`MODEL_PUBLIC_DRUG_EXPLAINER`). A demo never asks the cloud.
-- **Polished wording (optional, on the device).** The agenda's lines can be reworded by the on-device model; a rewrite is kept only if it keeps every number and shown value and adds no "eligible" or guarantee wording. The original wording is one tap away, and the shared link keeps the standard wording.
-- **Proactive Door Check.** A confirmed planned or started medicine runs Door Check for its class. When trials would close, a time-boxed alert ("Starting capecitabine would close 3 trials you match today…") runs until the first dose (or for 14 days), links the trials and tops the agenda.
-- **Demo.** Rosa's synthetic After-Visit Summary ("Echo 2026-10: LVEF 58%", "Plan: start capecitabine") plays the whole loop without a model. A demo reads only its synthetic summary.
-
-The alert names the nearest closing trial's distance ("…including one 64 km away"). Conformance: `packages/conformance/visits` (agenda ranking, proactive Door Check trigger and nearest distance, After-Visit Summary rules, the drug prompt, agenda polishing) runs on all three platforms.
-
-| Platform | After-Visit Summary                                                                  | Reminder                             | Print / share                 |
-| -------- | ------------------------------------------------------------------------------------ | ------------------------------------ | ----------------------------- |
-| Web      | Photo (Gemini Nano, image input) or text                                             | In-app on the day + `.ics`           | Browser print, encrypted link |
-| Android  | Photo (Gemini Nano via `firebase-ai-ondevice`) or text                               | WorkManager local notification, 8:00 | Print service, encrypted link |
-| iOS      | Photo (camera or library; Apple Vision reads the words, then the text model) or text | Local notification, 8:00             | Share sheet, encrypted link   |
-
-## Android and iOS
-
-Both apps implement the patient workspace natively (Compose / SwiftUI) on the same engine. iOS reads Apple Health Records through HealthKit (FHIR R4, clinical notes included; never in a demo). Android also reads FHIR medical records from Health Connect (read-only, on the device; a demo reads only Inclusion's synthetic source, and debug builds can add a synthetic patient to try it). Both apps connect a patient portal (SMART on FHIR with PKCE, in a Custom Tab on Android and an ephemeral `ASWebAuthenticationSession` on iOS, the SMART Health IT sandbox as on the web), and both have browse, saved and compare, and the glossary (its patterns shared through `packages/conformance/records/glossary.json`). Both are checked
-against the shared conformance vectors: demo and sign-in, sample patients, FHIR file import, pasted
-reports (Pathology Lens), facts with sources and an editor, travel, treatment timeline, screening
-(rules first, then the on-device model; cloud backup only with consent), results with evidence, One
-Fact Away, calendar and near misses, trial page with Contact Kit, Door Check, the brief (print and an
-encrypted share link the web viewer opens), and Privacy (dial, ledger, wipe). Records parsing is
-ported and checked against `packages/conformance/records`, generated from the web code by
-`apps/web/src/records/nativeFixtures.test.ts`.
-
-| Platform | On-device model                                                                                                                                                 | Cloud backup (opt-in)                             | Not yet                                                                                                                       |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Android  | Gemini Nano through `firebase-ai-ondevice` (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE`; the download starts at launch, in the ledger)                                | Firebase AI Logic                                 | Nothing                                                                                                                       |
-| iOS      | Apple's Foundation Models `SystemLanguageModel`, called directly (the iOS SDK has no hybrid mode; the app applies `ONLY_ON_DEVICE` / `PREFER_ON_DEVICE` itself) | Firebase AI Logic `GeminiLanguageModel` (iOS 27+) | Image input to the on-device model (Apple's on-device model takes text only; photos go through Apple Vision text recognition) |
-
-### iOS and Firebase AI Logic
-
-Every model call on iOS goes through one adapter, `apps/ios/InclusionInfra/Sources/InclusionInfra/AILogic.swift`;
-`AILogicScanTests` fails the build of the tests if a model session is opened anywhere else.
-
-- **What the SDK offers.** firebase-ios-sdk 13.2.0 (the newest SwiftPM release) is Firebase AI Logic on iOS. Its 13.0.0 changelog
-  removed the interim `FirebaseAI.SystemLanguageModel`, `HybridModel` and `GenerativeModelSession`: "Going forward, use
-  `GeminiLanguageModel` via `ai.geminiLanguageModel(name:)` directly with Apple's native Foundation Models framework."
-  The [Foundation Models guide](https://firebase.google.com/docs/ai-logic/apple-foundation-models-framework/get-started)
-  says to "swap the model instance to send requests to on-device or cloud inference". So the app opens one Foundation
-  Models `LanguageModelSession`. It holds Apple's on-device `SystemLanguageModel` for local execution, or Firebase AI
-  Logic's `GeminiLanguageModel` (iOS 27+, only inside the egress module, recorded on the ledger before it is sent).
-  Both use the same `@Generable` types and the same `recordVerdicts` tool as the output channel.
-- **Inference modes.** The SDK has no hybrid mode, so the app applies the web's and Android's `InferenceMode` itself (`inferenceOrder`).
-  Every private task (Lens, interview, Trial Q&A, Crossroads, After-Visit Summary, report narrative, report photo text,
-  Daily Pulse) is `ONLY_ON_DEVICE`, and the device-task port has no cloud path at all. The judge is `ONLY_ON_DEVICE`, or
-  `PREFER_ON_DEVICE` with consent, and then a question the device answered badly is asked once more in the cloud only
-  (`GeminiLanguageModel`, with the backup on and the kill switch off). The public test explainer is `PREFER_IN_CLOUD`. The ledger records the source that answered.
-- **Photos.** The [hybrid guide](https://firebase.google.com/docs/ai-logic/hybrid/ios/get-started) lists "multimodal
-  inputs of images" as unsupported for on-device inference, and 13.2.0 added image input to `GeminiLanguageModel`
-  (the cloud) only. Report Snap (Records), the paper-report photo (New results) and the After-Visit Summary photo (Visits)
-  therefore take a photo with the camera or `PhotosPicker`. Apple Vision's `RecognizeTextRequest` reads the words on the
-  device (`PageReader.swift`, the same split as Android's ML Kit `PageReader`), and the existing text pipelines read that
-  text. Every quote and printed number is checked against the recognized words. The photo is never saved or sent.
-  The OCR step sits outside Firebase AI Logic, as on Android.
-- **Demo.** "Try a synthetic photo" draws a synthetic page on the device and reads it. The page is the sample patient's
-  pathology note, a synthetic paper CBC or chemistry panel (`SamplePaperReports`), or the synthetic After-Visit Summary.
-  A real photo is refused in a demo.
-
-## Results Before the Call
-
-**New results** (`/new-results`) is the inbox for new lab values and reports.
-
-**What it does:**
-
-- **Only what is new.** It pulls from the patient portal, HealthKit, Health Connect, a FHIR file or a photo of a paper report. It diffs that against what the vault already holds and shows only the new items.
-- **Lab values.** They map to facts by LOINC code, using the public table in `apps/web/src/domain/results/tests.ts`. Each value is drawn against the patient's own history and the lab's reference range, with a "what changed since last time" line.
-- **Reports.** Radiology and pathology reports are read on the device. Their impression and comparison sentences are shown word for word. Any sentence the model returns that is not in the report is dropped. Every term links to the glossary, and a fixed set of neutral questions for the care team is filled in. It never gives a prognosis or an interpretation.
-- **Calm mode (opt-in).** Immediately released results that are potentially cancer-diagnostic carry higher odds of more worry (OR 1.55), and the authors recommend identifying and supporting anxious patients before and during release ([Suresh et al., JAMA Netw Open 2026](https://doi.org/10.1001/jamanetworkopen.2026.40246)). Results can wait until the care team has called, followed by a reminder after 2 days: a card in the app and, on Android, one quiet system notification (WorkManager; the job sees only an opaque key and a time, and the lock screen shows only "Inclusion has an update").
-- **Trial doors.** Adding the values re-screens the trials and says which doors opened or closed, for example "Your ANC is back to 1.8. 2 trials' blood-count rules now pass."
-- **"What is a CEA test?"** This question goes to a separate model instance set to `PREFER_IN_CLOUD`. Its prompt type (`PublicTestPrompt`) can only be built from the public test table. It falls back to the on-device model, then to the built-in glossary. A badge on the same screen as the private, on-device reading says which one ran, and the Privacy Ledger records it as public.
-- **The Doors tab.** When new values open or close trial doors, the Doors tab carries a count ("4 trials changed with your new results" for screen readers; the pulse stops under reduced motion) until a Doors screen is opened.
-- **Questions for the next visit's clinician.** The neutral questions are headed with the clinician of the next visit ("Questions for Dr. Patel") when one is set.
-- **Visit agenda.** `resultsAgendaItems(results, now)` exports the same results to the visit agenda (`AgendaContribution`).
-
-**Demo:** the synthetic portal sends Rosa's low CBC from 6 Nov, then her recovered CBC and a CT report with a new 6 mm nodule. Daniel and Mei each get one delivery.
-
-**Conformance:** the diff, trend, door-change, narrative-reading and report-term logic is checked on all three platforms by `packages/conformance/results/results.json`. The web generates it with `UPDATE_FIXTURES=1`.
-
-| Platform | New results from                                                                                                                                                                                                  | Public explainer                                                                                        | Gaps                                                                                                                                                                                                               |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Web      | SMART portal re-pull (refresh token or reconnect), FHIR file, photo                                                                                                                                               | `PREFER_IN_CLOUD` → on-device → glossary                                                                | Photo needs Chrome's on-device model; sentences need the text detector                                                                                                                                             |
-| Android  | SMART portal re-pull, Health Connect (re-read, then diff), FHIR file, photo (gallery)                                                                                                                             | `PREFER_IN_CLOUD` → `ONLY_ON_DEVICE` → glossary                                                         | No Health Connect change token for medical records, so each check re-reads them. A connected portal is checked in the background every 6 hours (WorkManager, one quiet notification; calm mode holds results back) |
-| iOS      | SMART portal re-pull (refresh token or reconnect), HealthKit anchored and observer queries with background delivery (a quiet generic notification when the vault is locked), FHIR file, photo (camera or library) | `PREFER_IN_CLOUD` (iOS 27+) → on-device → glossary, applied by the app (the iOS SDK has no hybrid mode) | The photo's words are read by Apple Vision on the device, not by the model (Apple's on-device model takes no images); the calm-mode reminder is a quiet local notification at its time                             |
-
-## Hearth: the family circle that lends its intelligence (PRV-14)
-
-A patient's circle (Family circle in the app, `/circle`) shares facts, results, screening summaries
-and alerts with the people who help, end to end encrypted, and lets a family device with Gemini Nano
-answer the patient's trial questions when the patient's own device has no model.
-
-- **Capability mailboxes, ciphertext only.** `circles/{128-bit id}/{hearthDocs|hearthInbox|hearthKeys|hearthPair}/{doc}`
-  hold `{ ct, iv, v, updatedAt, expireAt, rk? }` and nothing readable; knowing the circle id is the
-  capability, as with brief links. No rule reaches `users/{uid}`. The rules check shape, size, the
-  server clock and each box's expiry; TTL policies are in `firebase/terraform/hearth.tf` (not applied).
-- **Pairing.** The owner shows a QR code (drawn on the device) or a 16-character code (80 bits, 15
-  minutes). Both devices then show the same six digits (a SAS over both devices' public keys); the
-  people compare them before the owner admits the new device.
-- **Keys.** ECDH P-256 boxes (HKDF-SHA256, AES-256-GCM) and ECDSA P-256 signatures: Web Crypto,
-  java.security on Android, CryptoKit on iOS, byte-compatible (`packages/conformance/hearth/crypto.json`).
-  Every message is signed by its writer; the roster must verify under the owner key pinned at pairing.
-- **Roles.** Owner; caregiver (sees facts and results, suggests changes the patient approves one by
-  one); viewer (alerts only: viewers never receive the full key and never host). Removing a member
-  rotates every key to a new circle id at once.
-- **The privacy ladder.** This device, then a trusted family device (the same de-identified
-  `buildJudgePrompt` batch, sealed to the host's roster key; the host runs it with `ONLY_ON_DEVICE`;
-  the requester runs the same fail-closed validator; a timeout or refusal stays Unknown; the host also
-  runs the on-device audit on its own definite answers, and the requester keeps only what both readings
-  agree on), then the
-  opt-in de-identified cloud, then rules only. The capability badge says "AI on Ana's laptop:
-  end-to-end encrypted, never the cloud"; the ledger records the rung and shows "0 bytes sent to any
-  cloud model". Routing and host selection are conformance vectors (`ladder.json`, `hosts.json`).
-- **The patient decides what is shared.** Two switches in the Family circle: facts, results and the
-  screening summary; and Daily Pulse. Turning one off withdraws what the circle holds of that kind (a
-  sealed, empty write) and caregivers see a plain "isn't sharing this right now" line; turning it back
-  on shares again. Red-flag alerts are never covered by the switches. A circle saved before the Pulse
-  switch existed keeps an earlier "off" for Pulse too (fails closed), and every membership change runs
-  one at a time, only in the profile it started in, so a late share never undoes a switch or lands in
-  another profile's circle.
-- **Daily Pulse in the circle.** The patient's device shares the last 14 days of Pulse with the owner
-  and caregivers (level, worst rating per symptom, temperature; never the patient's words). Viewers get
-  alerts only.
-- **Alerts.** `publishCircleAlert(kind, messageKey, params)` (web `useCircleAlerts()`, Android
-  `HearthController.publishCircleAlert`, iOS `HearthController.publishCircleAlert`) is the integration
-  point for Daily Pulse's red flag: a newly saved RED check-in sends one quiet alert (web
-  `PulseAlertBridge`, Android `pulse.onRedFlag`, iOS `PulseAlertBridge` in `HearthWiring`). Alerts carry message keys only, so the lock screen says just "Inclusion:
-  Rosa may need a call."; tapping the notice opens the Family circle at the alert, with a "Call the
-  clinic" button (the owner sets the clinic phone in the circle).
-- **Direct link (WebRTC fast path).** When two members are open at the same time, a WebRTC data
-  channel opens between them; the relay goes only over it, and shared documents go over it at once
-  as well as to the mailbox (which keeps them for members who are offline). Signalling (hello, offer,
-  answer; ICE candidates inside the SDP, gathered first) is ordinary inbox ciphertext: signed by its
-  writer, sealed to the recipient's roster key, acted on only when the roster key verifies it. The
-  signed offer and answer carry the DTLS fingerprint: the SDP must state exactly that one SHA-256
-  fingerprint, and the certificate the platform saw on the wire must match it, or the link closes.
-  Frames are mailbox items moved as they are (still sealed and signed). Public STUN only
-  (`stun.l.google.com`), no TURN relay, so nothing new holds data; with no direct path the mailbox is
-  used automatically. The circle shows each member's route ("Direct link" or "Through the mailbox"),
-  and the ledger records the STUN lookup, the signals (not patient data) and every frame under
-  `peer-to-peer (WebRTC)`. Vectors: `packages/conformance/hearth/direct.json`. In the demo, the
-  simulated laptop links over a real `RTCPeerConnection` inside the tab (local addresses, no STUN).
-- **Demo.** "Pair a simulated family laptop" pairs, for real, a second device that lives in the same
-  browser tab (the browser plays Rosa's phone without a model; the laptop answers with this browser's
-  model, or the prepared demo pack). Two demo tabs can also pair over Firestore: they are separate
-  anonymous users, which capability mailboxes allow.
-
-| Platform | Circle and sync                                                                                                                                                                                                                                                                                              | Relay client | Relay host                                             | Not yet                                                             |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------ | ------------------------------------------------------------------- |
-| Web      | Create, pair (QR, code, SAS), roles, revoke, sync, caregiver fact review, direct link (RTCPeerConnection, public STUN only)                                                                                                                                                                                  | Yes          | Yes (Gemini Nano in Chrome)                            | Push while closed (lane D)                                          |
-| Android  | Create, pair (QR drawn and scanned with CameraX + ZXing, code, SAS), roles, revoke, sync of facts, results, the screening summary and Pulse (the patient's device publishes them), alerts with an in-app notice that opens the circle, caregiver view and fact review, direct link (`stream-webrtc-android`) | Yes          | Yes (Gemini Nano, with consent)                        | No simulated laptop in the demo (the direct link needs two devices) |
-| iOS      | Create, pair (QR drawn with CoreImage, camera scan with VisionKit, code, SAS), roles (change by rotation), revoke, sync, caregiver fact review, alerts with a quiet notice                                                                                                                                   | Yes          | Yes (Apple's on-device model, `DeviceTask.relayJudge`) | Direct link (mailbox only)                                          |
-
-### Hearth push: alerts that reach a family member while the app is closed
-
-The server never learns what happened or who is ill. A push says only "Inclusion has an update"; the
-app then fetches and decrypts the alert from the circle's mailbox.
-
-- **Registration.** A device that turns alerts on writes its Cloud Messaging token to
-  `circles/{id}/hearthPush/{slot}` (`token`, `ts`, `mac`, `updatedAt`, `expireAt` ≤ 30 days). The slot
-  is an HMAC of the device id under the circle's alert key, so it has no uid and only members can
-  derive it. No client can read tokens (rules: write-only, shape and size checked, `request.time`).
-- **Only members count.** Every member derives the circle's push-auth key,
-  `HKDF-SHA256(alertKey, salt "", info "inclusion-hearth-push-v1")`. It decrypts nothing, and the
-  alert key can't be recovered from it. A member registers it once at `circles/{id}/hearthPushAuth/key`
-  (create-only). Registrations and pings carry an HMAC under it with a fresh timestamp. `hearthPushCap`
-  deletes any registration no member signed, and keeps the newest 20 per circle. `hearthPing` ignores
-  any ping no member signed.
-- **Pings.** Raising an alert (`publishCircleAlert` on web and Android, `HearthCircle.publishAlert` on
-  iOS) also writes `circles/{id}/hearthPing/{id}` (`slot`, `ts`, `mac`). The `hearthPing` function
-  deletes the ping, then sends one generic notification to the circle's other devices, excluded by
-  slot and by token, and prunes dead tokens.
-- **Limits that never lose an alert.** Each sender slot has its own budget: timestamps only move
-  forward, one ping per 10 s, 12 per hour. Each circle has one push per 30 s and a hard cap of 30 per
-  hour, whoever sends. A ping that can't go now becomes the circle's single pending push, and
-  several such pings coalesce into it. `hearthPushFlush` runs every minute and sends any pending push
-  that is due. No function sleeps.
-- **The message.** It is the same for every circle: data `{t: "hearth"}`. Web and Android show the
-  generic text from their own catalog. iOS shows an APNs alert whose text keys
-  (`hearthPush_title`, `hearthPush_body`) come from the app's string catalog.
-- **Ledger.** `HEARTH_PUSH_REGISTRATION` covers the token request, the slot write or removal and the
-  auth key. `HEARTH_PUSH_PING` covers each ping. Both are class `NONE`, with no patient data.
-- **Formats.** `packages/conformance/hearth/push.json` is checked by the function, web, Android and
-  iOS tests.
-
-| Platform | Token and permission                                                         | Notice when closed                                                                   | Turn on                                                            |
-| -------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Web      | `firebase/messaging` behind a port, VAPID key from `VITE_FIREBASE_VAPID_KEY` | `/hearth-push-sw.js` (own scope, generated from the catalogs, never reads a payload) | Family circle page, per circle                                     |
-| Android  | `firebase-messaging`, POST_NOTIFICATIONS with the quiet-notice explainer     | "Family circle alerts" channel, same generic text even unlocked                      | Family circle screen (one switch for the device)                   |
-| iOS      | `FirebaseMessaging` after APNs registration, `UNUserNotificationCenter`      | APNs alert with catalog keys; quiet in the foreground                                | `AppModel.hearthPush` is ready; the SwiftUI Hearth screen wires it |
-
-**Steps that need the console (Terraform can't do them).**
-
-1. **APNs auth key.** In the Apple Developer portal, go to Certificates, IDs & Profiles, then Keys, and
-   create a key with "Apple Push Notifications service (APNs)". Download the `.p8` file (you can
-   download it only once). Note the Key ID and your Team ID. In the Firebase console, open Project
-   settings, then Cloud Messaging, then the Apple app `app.inclusion`. Under "APNs Authentication
-   Key", upload the `.p8` with the Key ID and Team ID. Make sure the App ID `app.inclusion` has the
-   Push Notifications capability.
-2. **Web Push (VAPID) key.** In the Firebase console, open Project settings, then Cloud Messaging,
-   then "Web configuration" and "Web Push certificates". Click "Generate key pair" and copy the
-   public key. Set it as `VITE_FIREBASE_VAPID_KEY` in `apps/web/.env.local`, and as the GitHub
-   repository variable `FIREBASE_VAPID_KEY` for the deploy workflow. This is a public key, not a
-   secret. Without it, the web shows "can't get alerts while Inclusion is closed".
-3. **Apply and deploy.** Run a targeted `terraform plan` and `apply` for the new APIs, the TTL fields
-   and the rules release. Then deploy the functions (`hearthPing`, `hearthPushFlush`, `hearthPushCap`)
-   through CI.
-
-## AI cost control
-
-| Where                 | What it costs      | How it is kept down                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| --------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Demo (any platform)   | Little at runtime  | The three synthetic patients' questions are answered in advance by `eval/scripts/build-demo-pack.ts` and published at `/bundles/oncology-us-v{N}.demo.json`. Answers are keyed by question text and by the exact de-identified summary, so they survive a new trial list. A demo screens with them first; only leftover questions go to the device, then (backup on by default for synthetic patients) the cloud judge, under the AI spend cap and the Remote Config kill switch. Replies are cached in Firestore (`demoPackCache`, keyed by model and exact prompt), so a rebuild only pays for new questions. |
-| Development and tests | Nothing by default | Dev and test builds can't reach the cloud judge unless `VITE_AI_LIVE=true`; unit tests use fakes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Compiling trials      | The main cost      | Only new or amended eligibility text is compiled (`sourceHash`). `compile-batch.ts` meters every call (input, prompt-cache share, output, thinking) and stops at `MAX_TOKENS` (default 2M).                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Accounts              | Only with consent  | The cloud backup runs only when the patient turned it on, and the Remote Config kill switch can stop it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-
-Run after each bundle build: `MAX_CALLS=600 pnpm --filter @inclusion/eval exec tsx scripts/build-demo-pack.ts` (add `--dry-run` to see how many calls it would make, at no cost).
-To build the pack at no cost, let Gemini Nano answer instead: start the dev server (`pnpm dev:web`), then run
-`JUDGE=device CHROME_PROFILE=<dir> pnpm --filter @inclusion/eval exec tsx scripts/build-demo-pack.ts`. It opens
-Chrome with that profile on the dev-only `/demo-pack-runner.html`, which sends each question batch to the app's own
-on-device judge; the pack records which model answered, and the same fail-closed validator applies.
-
-Operator scripts (run the deployed code paths once, with operator credentials):
-`eval/scripts/compile-batch.ts` (compile queued trials), `eval/scripts/requeue-review.ts` (re-queue
-gate-held trials for the newest compiler), `eval/scripts/pipeline-status.ts` (queue and gate report),
-`functions/scripts/revalidate.ts` (re-run the gates), `functions/scripts/build-bundle.ts` (publish a
-bundle).
-
-## Layout
-
-| Path                   | What                                                                                                     |
-| ---------------------- | -------------------------------------------------------------------------------------------------------- |
-| `apps/web`             | React + Vite PWA, clinician viewer at `/b`, Firebase JS SDK (hybrid), fhirclient                         |
-| `apps/console`         | Compiler and reviewer console (own Hosting site)                                                         |
-| `apps/android`         | Kotlin + Compose: `:domain` (pure JVM), `:records`, `:infra`, `:app`                                     |
-| `apps/ios`             | Swift + SwiftUI: `InclusionDomain`, `InclusionRecords`, `InclusionInfra` packages + `App/`               |
-| `packages/schema`      | JSON Schemas (`facts-onc-1`, `criteria-program-1`, `predicates-1`), lookup tables, code generation       |
-| `packages/conformance` | Shared vectors and fixtures that keep the three engines identical                                        |
-| `functions`            | `ingestRegistry`, `validateCompiled`, `buildBundle`, `serveBundle`, `pressureReport` (TypeScript, no AI) |
-| `firebase`             | Firestore rules/indexes, Remote Config template, Storage rules, rules tests                              |
-| `eval`                 | Benchmarks, scripts, `RESULTS.md`                                                                        |
-
-## Prerequisites
-
-Node 22+ and pnpm 9, JDK 17, Android SDK (platform 37), Xcode with Swift 6.2+, `xcodegen`.
-
-## Getting started
+You need Node 22 or later and pnpm 9. These commands need no Firebase project, because the tests use stand-ins.
 
 ```sh
+git clone https://github.com/rogerjeasy/inclusion.git && cd inclusion
 pnpm install
-cp apps/web/.env.example apps/web/.env.local           # Firebase web config, to run the web app
-cp apps/console/.env.example apps/console/.env.local   # the same, for the console
-cp .env.example .env                                   # operator scripts only
-
-pnpm dev:web                                 # web app
-pnpm dev:console                             # console
-pnpm test && pnpm typecheck && pnpm lint     # all JS/TS checks
-pnpm schema:generate                         # regenerate types from packages/schema
-pnpm emulators                               # Firestore, Functions, Hosting, Auth
-
-# Android (needs sdk.dir in apps/android/local.properties)
-cd apps/android && ./gradlew :domain:test :records:testDebugUnitTest :application:testDebugUnitTest :infra:testDebugUnitTest :app:assembleDebug
-
-# iOS
-cd apps/ios && xcodegen generate && open Inclusion.xcodeproj
-for p in InclusionDomain InclusionRecords InclusionApplication InclusionInfra; do (cd $p && swift test); done
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
-Firebase config files (`google-services.json`, `GoogleService-Info.plist`, `.env*`) are git-ignored.
-`pnpm install && pnpm build && pnpm test` needs none of them: tests use fakes, and the build works
-without a Firebase project.
+On 30 November 2026, all **1,932** web, console, functions, shared-package and evaluation tests that ran locally
+passed. Eight more need the Firestore emulator. CI runs the emulator, Android and iOS tests separately.
 
-### Android release builds
+To **run** the app, add your Firebase web settings and an App Check key (or a debug token registered to your own
+project) to `apps/web/.env.local`, as described in [`apps/web/.env.example`](apps/web/.env.example). Then run
+`pnpm dev:web`. [DEVELOPMENT.md](DEVELOPMENT.md) covers Android, iOS, the emulators, deployment and AI costs.
 
-Release builds are signed with the upload key when these properties are set in `~/.gradle/gradle.properties`
-(never in the repo): `INCLUSION_UPLOAD_STORE_FILE`, `INCLUSION_UPLOAD_STORE_PASSWORD`, `INCLUSION_UPLOAD_KEY_ALIAS`,
-`INCLUSION_UPLOAD_KEY_PASSWORD`. Without them, `assembleRelease` produces an unsigned APK.
+| Path                                                                             | What it contains                                               |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [`apps/web`](apps/web) · [`apps/android`](apps/android) · [`apps/ios`](apps/ios) | The three patient apps                                         |
+| [`apps/console`](apps/console)                                                   | The operator console that prepares and reviews trials          |
+| [`packages/schema`](packages/schema) · [`packages/trials`](packages/trials)      | Data formats, trial parsing and validation gates               |
+| [`packages/conformance`](packages/conformance)                                   | Shared tests for the three engines                             |
+| [`functions`](functions) · [`firebase`](firebase)                                | Cloud Functions, security rules and their tests, and Terraform |
+| [`eval`](eval)                                                                   | Test sets, evaluation code and results                         |
 
-```sh
-cd apps/android && ./gradlew :app:assembleRelease   # app/build/outputs/apk/release/app-release.apk
-```
+**More:** [every feature, by platform](FEATURES.md) · [development guide](DEVELOPMENT.md) · [rules for every change](AGENTS.md)
 
-To share a build with judges and testers without Google Play, publish it as a GitHub pre-release:
+## License
 
-```sh
-pnpm release:android              # dry run: build, check the signature, preview the release notes
-pnpm release:android --publish    # tag android-v<versionName> and upload the APK and its SHA-256
-```
-
-Publishing requires a clean, pushed `main` and a new `versionName`.
-
-The key's SHA-1 and SHA-256 are registered through `android_sha1_hashes` / `android_sha256_hashes` in
-`firebase/terraform/terraform.tfvars`, which Google sign-in needs. The same key becomes the Play upload key later.
-
-## Deployment
-
-Every push to `main` that passes `ci` is deployed by `.github/workflows/deploy.yml`: the web app, the
-compiler console and Cloud Functions, keyless through Workload Identity Federation. Infrastructure
-changes (security rules, Remote Config, IAM) are applied with Terraform (`firebase/terraform`). Setup
-and details: `firebase/terraform/README.md`.
-
-## Project rules
-
-Every change follows [AGENTS.md](AGENTS.md): privacy and security, authentication and per-user isolation,
-responsive layout, code quality, and the definition of done.
-
-## Layer rules
-
-UI → Application → Domain / Records / Infrastructure ports. Only the infrastructure layer may import
-Firebase, network or crypto APIs; the domain layer is pure. In the web app this is enforced by ESLint
-(`apps/web/eslint-layer-rules.mjs`); on Android by Gradle module boundaries; on iOS by Swift packages.
+[Apache-2.0](LICENSE), with third-party terms in [NOTICE](NOTICE). Built for the
+[Firebase Hybrid AI Hackathon](https://firebasehybridaihackathon.devpost.com) (#BuildHybridAI 2026).
