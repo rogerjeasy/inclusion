@@ -18,6 +18,7 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://youtu.be/W30hawlQWeQ">Watch the demo (3:00)</a></strong> ·
   <strong><a href="https://inclusion-2fd28-app.web.app">Open the live app</a></strong> ·
   <a href="#try-it-in-five-minutes">Try it in five minutes</a> ·
   <a href="#inference-is-routed-by-data-class">How hybrid works</a> ·
@@ -33,6 +34,13 @@ asking for her medical records.
 **Inclusion does the reading where the records already are.** The cloud turns _public_ medicine into checklists
 once, for everyone. The patient's own device applies them to her, privately, every day. Twenty seconds a day helps
 her report symptoms, understand new results and prepare for visits, and keeps her trial options up to date.
+
+<p align="center">
+  <a href="https://youtu.be/W30hawlQWeQ">
+    <img src="brand/screenshots/demo-video.png" width="860" alt="Watch the 3-minute Inclusion demo on YouTube. The iPhone app shows a red card in Daily Pulse, with the clinic's number above Call your oncology team now">
+  </a><br>
+  <sub><b><a href="https://youtu.be/W30hawlQWeQ">▶ Watch the 3-minute demo on YouTube</a></b><br>Real on-device AI in the iOS simulator, and real cloud Gemini calls from a local build of the web app (sped up 20×). Edited for time, with an AI-generated voice.</sub>
+</p>
 
 > **The idea in one line:** inference is routed by **data class**, not by convenience. What the data _is_ decides
 > where the AI may run, the patient can see that decision, and **no model ever decides** a match or an alarm.
@@ -100,7 +108,7 @@ Android apps and the operator console. iOS applies the same policy [its own way]
 
 One screen can use two modes. In **New results**, her CT report is read on the device only, while “What is a CEA
 test?” may go to the cloud. That prompt can only be built from a [public table of tests](apps/web/src/domain/results/tests.ts),
-so her results can't be added to it.
+so her results can't be added to it. **In the demo, these questions never go to the cloud;** only real accounts can use it for them.
 
 ### What happens to one trial question
 
@@ -274,9 +282,9 @@ These rules apply to every change, whether a person or an AI agent makes it: **[
 | **Rules, Door Check, Crossroads and red alerts** | **Live**, on your device, with no model                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | **On-device AI**                                 | **Live** where the model is available. Otherwise, the app says it isn't.                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | **Demo trial answers**                           | **Some are prepared.** Gemini Nano (Chrome 157) answered these in advance, **before the audit existed**, so the 0.0% result doesn't cover them. They apply only while a patient's summary is exactly the same, so they expire as dates change. On 30 November they worked for Rosa but had expired for Daniel and Mei. Without a refresh, Rosa's will also have expired by 9 December. Questions without a prepared answer go to a live model if one is available; otherwise they stay open. |
-| **Cloud AI**                                     | **Built, but not measured.** When last checked (24 November), the project's spending cap was blocking cloud calls. If a call fails, trial questions stay open and explanations fall back to the device or glossary.                                                                                                                                                                                                                                                                          |
+| **Cloud AI**                                     | **Works on the web, but its accuracy has not been measured.** On 30 November, a local build of the web app made 123 cloud Gemini calls through Firebase AI Logic with no errors and handled 610 questions, as the video shows. We have not confirmed that iOS cloud AI works end to end. Cloud use depends on the project's credit and spending cap. If a call fails, trial questions stay open and explanations fall back to the device or glossary.                                        |
 | **Family laptop**                                | **Simulated in the demo**, in the same browser tab. It runs the real pairing and encryption steps, but may use prepared answers. Two separate devices can also pair.                                                                                                                                                                                                                                                                                                                         |
-| **Android and iOS**                              | Both pass CI: Android builds and runs its unit tests, and iOS runs its core package tests. **Neither app has been tested on a phone with on-device AI.**                                                                                                                                                                                                                                                                                                                                     |
+| **Android and iOS**                              | Both pass CI: Android builds and runs its unit tests, and iOS runs its core package tests. On 30 November, the iOS app also ran in the iPhone 18 Pro simulator with Apple's real on-device model, as the video shows. The video does not show Android. **Neither app has been tested on a physical phone with on-device AI.**                                                                                                                                                                |
 | **Clinical review**                              | **Not done yet.** Inclusion is a prototype, **not a medical device or medical advice**. Clinicians need to review the triage rules and Door Check before patients use it.                                                                                                                                                                                                                                                                                                                    |
 
 See [NOTICE](NOTICE) for third-party data and terms, including ClinicalTrials.gov, LOINC and PRO-CTCAE.
