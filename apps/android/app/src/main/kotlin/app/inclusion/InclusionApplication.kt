@@ -118,6 +118,7 @@ open class InclusionApplication : Application() {
             WorkPulseReminders(this),
             bundledSource = pulseProgram,
         )
+        hearth?.let(::linkPulseToCircle)
         patient.start()
         auth.observe { user -> patient.bindSession(user) }
         auth.setLanguage(resources.configuration.locales[0].language)
@@ -193,8 +194,6 @@ open class InclusionApplication : Application() {
             onAlert = { name -> app.inclusion.system.HearthPushNotice.showAlert(this, name) },
         )
         hearth = circle
-        // Daily Pulse → Hearth: a red check-in sends the family circle one quiet alert.
-        pulse.onRedFlag = { scope.launch { circle.publishCircleAlert("RED_FLAG", "hearth.alertMsg.redFlag", emptyMap()) } }
         patient.judgeRouter = circle
         patient.onWorkspace = { v -> workspaceVault = v; scope.launch { circle.bind(v) } }
         // The patient's own device shares facts, results and the screening summary with the circle,
@@ -207,7 +206,14 @@ open class InclusionApplication : Application() {
                 else m.keys.circle to app.inclusion.application.HearthShare.snapshot(v, v.screening.stats?.judgedOnFamily ?: 0)
             }.distinctUntilChanged().debounce(1_500).collect { s -> if (s != null) circle.share(s.second, workspaceVault) }
         }
-        // Daily Pulse → Hearth: the last two weeks of check-ins (levels and ratings, never words).
+    }
+
+    /** Daily Pulse → Hearth. Runs after [pulse] exists: wire() runs before it is created. */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private fun linkPulseToCircle(circle: app.inclusion.application.HearthController) {
+        // A red check-in sends the family circle one quiet alert.
+        pulse.onRedFlag = { scope.launch { circle.publishCircleAlert("RED_FLAG", "hearth.alertMsg.redFlag", emptyMap()) } }
+        // The last two weeks of check-ins (levels and ratings, never words).
         scope.launch {
             kotlinx.coroutines.flow.combine(pulse.view, circle.ui) { p, h ->
                 val m = h.membership
